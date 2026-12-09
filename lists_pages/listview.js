@@ -1,6 +1,6 @@
 // A shared list as both pages show it (2026-12-08, the owner: a list inside Your bills should look and work the same as its
 // own page, /list/<slug>): its top (title, introduction, "A list by ... · 61 bills · updated Dec 8"), Sort by (Sections ·
-// State · How far along · Coming up, kept per list), groups that fold to their headings with "Collapse all", and the order
+// State · How far along), "Only bills still moving", groups that fold to their headings with "Collapse all", and the order
 // inside each group. list.html and yourbills.html (its lists' tabs) both draw a list with this, after common.js (stepOf(),
 // progress(), parted(), sectionGroups()) and onelist.js; build_site.sh puts it inside both pages. Each page keeps its own
 // actions (Follow on the list's page; Unfollow, news and Edit on Your bills).
@@ -35,13 +35,15 @@ const ListView = (() => {
   const factsHtml = (l, n) => [l.group ? `<span>A list by ${l.gslug ? `<a href="/by/${esc(l.gslug)}">${esc(l.group)}</a>` : esc(l.group)}</span>` : "",
     `<span>${n} bill${n === 1 ? "" : "s"}</span>`, l.updated ? `<span>updated ${shortDay(l.updated.slice(0, 10))}</span>` : ""].filter(Boolean).join("");
 
-  // ---- Sort by (2026-12-06, the owner): Sections (the author's headings, the first choice when the list has them) · State
-  // · How far along · Coming up (the watchlist's groups). Kept per list in this browser, the same on both pages:
-  // abt:listsort {slug: way}. ----
-  const SORT_KEY = "abt:listsort";
+  // ---- Sort by (2026-12-06, the owner): Sections (the author's headings) · State (a list of several states' bills) · How
+  // far along. (2026-12-09, the owner: every list opens in its author's Sections, else State, else How far along; a choice
+  // lasts while the page is open, not kept in the browser (abt:listsort, kept per list until then, is cleared); "Coming
+  // up", the watchlist's groups, is no longer a list's sort: the watchlist keeps them.) ----
   const hasSections = (l) => Array.isArray(l?.sections) && l.sections.some((s) => s && s.title);
-  const ways = (l) => [...(hasSections(l) ? [["sections", "Sections"]] : []), ...(l.state === "all" ? [["state", "State"]] : []), ["stage", "How far along"], ["due", "Coming up"]];
-  // (The kept choices, the last 200 lists, newest last.)
+  const ways = (l) => [...(hasSections(l) ? [["sections", "Sections"]] : []), ...(l.state === "all" ? [["state", "State"]] : []), ["stage", "How far along"]];
+  try { localStorage.removeItem("abt:listsort"); } catch (e) {}
+  const SORT_NOW = new Map();
+  // (The folds kept, the last 200 lists, newest last.)
   function keep(key, k, v) {
     try {
       const o = JSON.parse(localStorage.getItem(key) || "{}") || {};
@@ -53,17 +55,45 @@ const ListView = (() => {
     } catch (e) {}
   }
   function sortWay(l) {
-    let v = "";
-    try { v = (JSON.parse(localStorage.getItem(SORT_KEY) || "{}") || {})[l.slug] || ""; } catch (e) {}
-    return ways(l).some(([k]) => k === v) ? v : hasSections(l) ? "sections" : "due";
+    const v = SORT_NOW.get(l.slug), ws = ways(l);
+    return ws.some(([k]) => k === v) ? v : ws[0][0];
   }
-  const setSortWay = (l, v) => keep(SORT_KEY, l.slug, v);
-  // What the groups are called, for the column's heading and "Jump to a …".
-  const heading = (way) => ({ sections: "Sections", state: "States", stage: "Stages", due: "Coming up" })[way] || "";
+  const setSortWay = (l, v) => SORT_NOW.set(l.slug, v);
+  // What the groups are called, for the column's heading (the same on both pages) and "Jump to a …".
+  const heading = (way) => ({ sections: "Sections", state: "States", stage: "Stages" })[way] || "";
   const what = (way) => ({ sections: "section", state: "state" })[way] || "group";
-  // The bar: "Sort by: Sections · State · How far along · Coming up" (n: the bills; none for one bill), then `extra` (Your
-  // bills' Edit). "Collapse all" is added by drawFoldAll() once the bills are drawn.
-  const sortBarHtml = (l, n, extra = "") => (n > 1 || extra ? `<div class="wr-bar-top">${n > 1 ? `<span class="wr-gby" role="group" aria-label="Sort by"><span class="sb-l">Sort by: </span>${ways(l).map(([k, w]) => `<button type="button" class="linkish" data-sort="${k}" aria-pressed="${sortWay(l) === k}">${w}</button>`).join('<span class="wr-dot" aria-hidden="true">·</span>')}</span>` : ""}${extra}</div>` : "");
+  // ---- "Only bills still moving (N)" (2026-12-09, mock): a box beside Sort by that leaves out the laws and the bills that
+  // didn't pass, in every sort; a section with no moving bills goes too, and the column's groups follow. "Still moving" is
+  // common.js's KINDS[0], the same as the groups' small "Still moving" label and How far along's moving steps (stepOf():
+  // not law; not died, vetoed or out of time). Shown only where it changes something: some bills moving, not all. Off at
+  // first; kept for this browser, every list: abt:listmoving ("1" when ticked). ----
+  const MOVING_KEY = "abt:listmoving";
+  const isMoving = (x) => KINDS[0][1].includes(stepOf(x));
+  const movingN = (rows) => rows.filter(isMoving).length;
+  function movingOn() { try { return localStorage.getItem(MOVING_KEY) === "1"; } catch (e) { return false; } }
+  function setMoving(on) { try { if (on) localStorage.setItem(MOVING_KEY, "1"); else localStorage.removeItem(MOVING_KEY); } catch (e) {} }
+  // (The box only means something where some bills are moving and some aren't.)
+  const movingBox = (rows) => { const n = movingN(rows); return n > 0 && n < rows.length ? n : 0; };
+  // The bills to draw: the moving ones when the box is shown and ticked, else all.
+  const shownRows = (rows) => (movingOn() && movingBox(rows) ? rows.filter(isMoving) : rows);
+  // The bar: "Sort by: Sections · State · How far along" (rows: the list's bills; no sort for one bill), then
+  // "Only bills still moving (N)", then `extra` (Your bills' Edit). "Collapse all" is added by drawFoldAll() once the bills
+  // are drawn.
+  function sortBarHtml(l, rows, extra = "") {
+    const n = rows.length, m = movingBox(rows);
+    if (n < 2 && !extra) return "";
+    const sort = n > 1 ? `<span class="wr-gby" role="group" aria-label="Sort by"><span class="sb-l">Sort by: </span>${ways(l).map(([k, w]) => `<button type="button" class="linkish" data-sort="${k}" aria-pressed="${sortWay(l) === k}">${w}</button>`).join('<span class="wr-dot" aria-hidden="true">·</span>')}</span>` : "";
+    const box = m ? `<label class="sb-mov"><input type="checkbox" data-moving${movingOn() ? " checked" : ""}> Only bills still moving (${m})</label>` : "";
+    return `<div class="wr-bar-top">${sort}${box}${extra}</div>`;
+  }
+  // The list's "Add ... to my watchlist" (2026-12-09, the owner, mock): only the bills still moving go on the watchlist, the
+  // ones not on it yet, the box ticked or not. "Add all 90 to my watchlist" where every bill is moving, else "Add the 27
+  // still moving to my watchlist"; nothing where no moving bill is left to add. {xs: the bills it adds, label} or null.
+  function addMoving(rows) {
+    const mv = rows.filter(isMoving), xs = mv.filter((x) => !(`${x.session}:${x.num}` in readWatch(x.st)));
+    if (!xs.length) return null;
+    return { xs, label: mv.length === rows.length ? `Add all ${xs.length} to my watchlist` : `Add the ${xs.length} still moving to my watchlist` };
+  }
 
   // ---- The groups (2026-12-06, the owner). Inside every group: bills still moving first, the furthest along at the top;
   // then the laws, newest first; then those that didn't pass (common.js's progress(), parted()). A list its author
@@ -76,14 +106,13 @@ const ListView = (() => {
   function byStates(xs) {
     const by = new Map();
     for (const x of xs) (by.get(x.st) || by.set(x.st, []).get(x.st)).push(x);
-    return [...by.keys()].sort((a, b) => (a === "us" ? -1 : b === "us" ? 1 : stName(a).localeCompare(stName(b)))).map((st) => parted({ name: stName(st), xs: by.get(st).sort(progress) }));
+    return [...by.keys()].sort((a, b) => (a === "us" ? -1 : b === "us" ? 1 : stName(a).localeCompare(stName(b)))).map((st) => parted({ name: stName(st), href: `/${st}/`, xs: by.get(st).sort(progress) }));
   }
-  // The list's bills in a way's groups: [{name, xs, parts?}] (Coming up: none, the watchlist's own groups).
+  // The list's bills in a way's groups: [{name, xs, parts?}].
   function groupsOf(l, rows, way) {
     if (way === "sections") return sectionGroups(l, rows);
     // (State groups by state alone, sections or not: under a list's sections it looked the same as Sections.)
     if (way === "state") return byStates(rows);
-    if (way !== "stage") return null;
     return STEP_GROUPS.map(([, steps, name]) => {
       const xs = rows.filter((x) => steps.includes(stepOf(x))).sort(progress);
       return { name: xs.length ? name(xs) : "", xs };
@@ -93,7 +122,7 @@ const ListView = (() => {
   // ---- Folded groups (2026-12-06, the owner): a group's heading folds it to its name and count. Kept per list and sort in
   // this browser: abt:listfold {slug: [section names], "slug|state": [...], "slug|stage": [...]} ([] once every group is
   // open). A sort this browser hasn't folded yet opens with every group closed when it has 3 or more, like a table of
-  // contents; fewer stay open. (Coming up is one list by date: no folds.) ----
+  // contents; fewer stay open. ----
   const FOLD_KEY = "abt:listfold";
   const foldKey = (l, way) => (way === "sections" ? l.slug : `${l.slug}|${way}`);
   function foldedNow(l, groups, way) {
@@ -136,15 +165,22 @@ const ListView = (() => {
 
   // The rows' options for onelist.js's draw() in the list's chosen way: its groups, which of them are folded, and the
   // state's name on each row (fullState; none on a list of one state's bills).
-  function rowOpt(l, rows, way = sortWay(l)) {
-    const groups = groupsOf(l, rows, way);
-    return { fullState: true, oneState: l.state !== "all", byState: way === "state", groupBy: "deadline", groups: groups || undefined, folded: groups ? foldedNow(l, groups, way) : undefined };
+  // (only: the rows to draw, when "Only bills still moving" is ticked; onelist.js's draw() leaves the others out.)
+  function rowOpt(l, all, way = sortWay(l)) {
+    const rows = shownRows(all), cut = rows.length < all.length;
+    // (Sections are found from all the bills, each heading placed at its first bill, then emptied of the others: a
+    // section whose first bill has ended keeps its own moving bills.)
+    const groups = cut && way === "sections" ? sectionGroups(l, all).map((g) => { const xs = g.xs.filter(isMoving); return l.order === "author" ? { ...g, xs } : parted({ name: g.name, xs }); })
+      : groupsOf(l, rows, way);
+    // (allActs: the last action's words beside its day on every row, a new one too, the same on both pages; 2026-12-09.)
+    return { only: cut ? isMoving : undefined, allActs: true, fullState: true, oneState: l.state !== "all", byState: way === "state", groupBy: "deadline", groups, folded: foldedNow(l, groups, way) };
   }
   // A click on the bar or the bills: a fold, Collapse all, or a sort. ctx: {l, box (the bills), bar, redraw(), count
   // (the visit counter's prefix: "list", "your-bills/list")}. True when it was one.
   function click(e, ctx) {
     const { l, box, bar } = ctx;
-    const f = e.target.closest("button[data-fold]");
+    // (A heading whose name is a link, State: a click on it outside the link folds it too.)
+    const f = e.target.closest("button[data-fold]") || (!e.target.closest("a") && e.target.closest("h2.wr-sec-a")?.querySelector("button[data-fold]")) || null;
     if (f && box.contains(f)) {
       const set = foldedShown(box), shut = f.getAttribute("aria-expanded") === "true";
       if (shut) set.add(f.dataset.fold); else set.delete(f.dataset.fold);
@@ -163,6 +199,14 @@ const ListView = (() => {
       bar.querySelector("[data-foldall]")?.focus();
       return true;
     }
+    const mv = e.target.closest("input[data-moving]");
+    if (mv && bar?.contains(mv)) {
+      setMoving(mv.checked);
+      countUse(`${ctx.count}/only moving ${mv.checked ? "on" : "off"}`);
+      ctx.redraw();
+      bar.querySelector("[data-moving]")?.focus();
+      return true;
+    }
     const s = e.target.closest("button[data-sort]");
     if (s && bar?.contains(s)) {
       if (s.getAttribute("aria-pressed") !== "true") {
@@ -175,5 +219,5 @@ const ListView = (() => {
     }
     return false;
   }
-  return { introHtml, introClick, factsHtml, sortWay, sortBarHtml, heading, what, groupsOf, rowOpt, drawFoldAll, unfold, click };
+  return { introHtml, introClick, factsHtml, sortWay, sortBarHtml, addMoving, heading, what, groupsOf, rowOpt, drawFoldAll, unfold, click };
 })();

@@ -279,7 +279,9 @@ const SecNav = {
   },
   // Same groups, same counts: nothing to draw again.
   sig: (xs) => xs.map((x) => `${x.title}|${x.n}`).join("\n"),
-  links: (xs) => (xs.length ? `<div class="yl-secs" role="none">${xs.map((x, i) => `<button type="button" class="yl-sec" data-jump="${i}"><span class="yl-st">${esc(x.title)}</span>${x.n != null ? `<span class="yl-sn">${x.n}</span>` : ""}</button>`).join("")}</div>` : ""),
+  // (head: what the groups are, "Sections", "States", "Stages", above them: a list's, on its page and on Your bills alike,
+  // 2026-12-09, the owner.)
+  links: (xs, head = "") => (xs.length ? `<div class="yl-secs" role="none">${head ? `<p class="yl-sh">${esc(head)}</p>` : ""}<div class="yl-secl" role="none">${xs.map((x, i) => `<button type="button" class="yl-sec" data-jump="${i}"><span class="yl-st">${esc(x.title)}</span>${x.n != null ? `<span class="yl-sn">${x.n}</span>` : ""}</button>`).join("")}</div></div>` : ""),
   // The phone's menu, named for what the groups are: "section", "state" or "group".
   options: (xs, what = "section") => (xs.length ? `<option value="">Jump to a ${what}…</option>${xs.map((x, i) => `<option value="${i}">${esc(x.title)}${x.n != null ? ` (${x.n})` : ""}</option>`).join("")}` : ""),
   // A group's heading at the top of the window.

@@ -170,7 +170,9 @@ const OneList = (() => {
     const rows = list.map((x) => (x.later && x.later[0] > x.session ? { ...x, laterStar: again(x) } : x));
     // (opt.view(rows): the page's own options for these rows, a list's groups and folds on Your bills: listview.js's
     // rowOpt(), worked out when the rows are drawn.)
-    WatchRows.draw(box, rows, { ...opt, ...(opt.view?.(rows) || {}), stName, newText: (x) => `${x.action || ""}${x.news ? ` · ${fmtDay(x.news)}` : ""}`, wroteOf: opt.mine ? wrote : undefined,
+    // (only: the rows the view keeps, a list's "Only bills still moving"; listview.js.)
+    const v = { ...opt, ...(opt.view?.(rows) || {}) };
+    WatchRows.draw(box, v.only ? rows.filter(v.only) : rows, { ...v, stName, newText: (x) => `${x.action || ""}${x.news ? ` · ${fmtDay(x.news)}` : ""}`, wroteOf: opt.mine ? wrote : undefined,
       // The star, then the list button (named.js, where the page has it: Your bills, shared lists).
       // (No star where every bill is the person's own, opt.noStar: Starred and their own lists, 2026-12-05, the owner.)
       buttons: (x) => (opt.noStar ? "" : star(x.st, x.session, x.full || x.num, nameOf(x)))
@@ -187,7 +189,11 @@ const OneList = (() => {
   // embed.js's Opener.write(), tracker.html's writeMine()). 2026-12-06, the owner: in place of "2 of these need Sen.
   // Thune. Copy one message about all 2" above each group (leaders and chairs stay in each bill's card). Asked of each
   // state's current session with bills on the list; nothing shows where the reader hasn't set their legislators.
+  // (Where: above Sort by, apart from it, in the page's .wr-wslot beside the bills' box (list.html, Your bills' Starred and
+  // lists' tabs), as an outlined button: under Sort by in the same link style it read like another sort choice, 2026-12-09,
+  // the owner. Else at the top of the box.)
   function writeLines(box, list) {
+    const host = box.parentElement?.querySelector(":scope > .wr-wslot") || box;
     const by = new Map();
     // (Asked only where it can answer: the reader set their legislators in that state (abt:<st>:reps, or its county) and
     // took a side on the bill (its star's, abt:<st>:watch, or its card's, abt:<st>:stance), so no state's page loads for
@@ -200,6 +206,7 @@ const OneList = (() => {
       const k = `${x.st}|${x.session}`;
       (by.get(k) || by.set(k, []).get(k)).push(x);
     }
+    if (!by.size) host.querySelector(":scope > .wr-writes")?.remove();
     const draw = (box._drawn = {});
     const order = [...by.keys()].sort((a, b) => (a.startsWith("us|") ? -1 : b.startsWith("us|") ? 1 : stName(a.slice(0, 2)).localeCompare(stName(b.slice(0, 2)))));
     const got = new Map();
@@ -208,17 +215,17 @@ const OneList = (() => {
       Opener.write(xs[0], xs.map((x) => baseNum(x.full || x.num))).then((w) => {
         if (box._drawn !== draw) return;   // (drawn again since)
         got.set(k, w);
-        let el = box.querySelector(":scope > .wr-writes");
-        if (!el) { box.insertAdjacentHTML("afterbegin", '<div class="wr-writes"></div>'); el = box.querySelector(":scope > .wr-writes"); }
+        let el = host.querySelector(":scope > .wr-writes");
+        if (!el) { host.insertAdjacentHTML("afterbegin", '<div class="wr-writes"></div>'); el = host.querySelector(":scope > .wr-writes"); }
         // (In the same order whichever frame answers first; an open draft stays open.)
         const open = new Set([...el.querySelectorAll(".wr-write")].filter((d) => !d.querySelector(".wr-wbox").hidden).map((d) => d.dataset.k));
         el.innerHTML = order.filter((o) => got.get(o)).map((o) => WatchRows.writeHtml(got.get(o)).replace('<div class="wr-write">', `<div class="wr-write" data-k="${esc(o)}">`)).join("");
         for (const o of open) { const d = el.querySelector(`.wr-write[data-k="${CSS.escape(o)}"]`); if (d) { d.querySelector(".wr-wbox").hidden = false; d.querySelector("[data-wwrite]").setAttribute("aria-expanded", "true"); } }
       });
     }
-    if (!box._writeWired) {
-      box._writeWired = true;
-      box.addEventListener("click", (e) => { if (WatchRows.writeClick(e)) countUse("list/wrote to my legislators about several"); });
+    if (!host._writeWired) {
+      host._writeWired = true;
+      host.addEventListener("click", (e) => { if (WatchRows.writeClick(e)) countUse("list/wrote to my legislators about several"); });
     }
   }
   // The bills in the order the list shows them.

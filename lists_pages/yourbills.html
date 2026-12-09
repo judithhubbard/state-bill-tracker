@@ -159,6 +159,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
       <div class="bystate" id="gbar"></div>
       <div id="panels">
         <section role="tabpanel" id="p-starred" data-tab="starred" aria-labelledby="t-starred">
+          <div class="wr-wslot"></div>
           <div class="ytop"><p class="sub" id="sum">&nbsp;</p></div>
           <p class="sub wcal" id="cal" hidden></p>
           <div id="news"></div>
@@ -226,7 +227,7 @@ function tabOrder() {
 // bills · updated Dec 8") and actions (listview.js), its news, Sort by, its bills (each state's card, drawn by the state's
 // page: embed.js) and, for a list made here, the key for another device.
 const LIST_PANEL = '<div class="ltop"><h2 class="ltitle"></h2><div class="intro"></div><p class="sub lmeta lfacts">Loading…</p>'
-  + '<div class="lactbox"><div class="lacts"></div><p class="lmsg2" aria-live="polite"></p></div></div><div class="lnews"></div><div class="ytop"></div><div class="sbills"></div><div class="lfoot"></div>';
+  + '<div class="lactbox"><div class="lacts"></div><p class="lmsg2" aria-live="polite"></p></div></div><div class="lnews"></div><div class="wr-wslot"></div><div class="ytop"></div><div class="sbills"></div><div class="lfoot"></div>';
 // Makes a tab and an empty panel for each list, and drops those no longer kept.
 function syncTabs() {
   dropOwnFollows();
@@ -473,17 +474,18 @@ function drawGbar() {
   if (row) { if (g.parentNode !== row) row.append(g); } else if (g.parentNode !== $("panels").parentNode) $("panels").before(g);
   g.classList.toggle("lsort", !!l);
   const edit = `<button type="button" class="wr-edit" data-wedit aria-pressed="${EDIT}">${EDIT ? "Done" : "Edit"}</button>`;
-  g.innerHTML = CUR === "issues" || !xs.length ? "" : l ? ListView.sortBarHtml(l, xs.length, canEdit(CUR) ? edit : "") : WatchRows.groupBar(GROUP, { states: many, edit: canEdit(CUR), editing: EDIT });
+  g.innerHTML = CUR === "issues" || !xs.length ? "" : l ? ListView.sortBarHtml(l, xs, canEdit(CUR) ? edit : "") : WatchRows.groupBar(GROUP, { states: many, edit: canEdit(CUR), editing: EDIT });
   if (l) ListView.drawFoldAll(rowsBox(CUR), g);
 }
 // The list behind a list's tab (a list made here, or followed), else null.
-const listOf = (id) => (id?.startsWith("list:") ? readNamed()[id.slice(5)] || null : id?.startsWith("follow:") ? FOLLOWSIDES[id.slice(7)] || null : null);
+// (A list made here read as the Worker keeps it, a list of several states' bills: its copy here has no `state`.)
+const listOf = (id) => { const m = id?.startsWith("list:") ? readNamed()[id.slice(5)] : null; return m ? { ...m, state: "all" } : id?.startsWith("follow:") ? FOLLOWSIDES[id.slice(7)] || null : null; };
 // Sort by, a group's fold and "Collapse all" on a list's tab (listview.js).
 const viewCtx = (id) => ({ l: listOf(id), box: rowsBox(id), bar: $("gbar"), count: "your-bills/list",
   redraw: () => { const t = TABS.get(id); if (t?.items && panelOf(id)) { OneList.draw(rowsBox(id), t.items, t.opt); listNews(id); } drawGbar(); drawStrip(); } });
 $("panels").addEventListener("click", (e) => {
   const id = e.target.closest("[data-tab]")?.dataset.tab;
-  if (listOf(id) && e.target.closest("button[data-fold]")) ListView.click(e, viewCtx(id));
+  if (listOf(id) && (e.target.closest("button[data-fold]") || (!e.target.closest("a") && e.target.closest("h2.wr-sec-a")))) ListView.click(e, viewCtx(id));
 });
 $("gbar").addEventListener("click", (e) => {
   if (listOf(CUR) && ListView.click(e, viewCtx(CUR))) return;
@@ -664,7 +666,9 @@ const navWhat = (id) => (listOf(id) ? ListView.what(ListView.sortWay(listOf(id))
 let NAV = [], NAV_SIG = "";
 function secLinks(id) {
   NAV = secNames(id); NAV_SIG = SecNav.sig(NAV);
-  return SecNav.links(NAV);
+  // (A list's groups under its name with the same heading as on the list's page: "Sections", "States", "Stages".)
+  const l = listOf(id);
+  return SecNav.links(NAV, l ? ListView.heading(ListView.sortWay(l)) : "");
 }
 function drawSecSel() {
   const el = $("secSel");
@@ -962,7 +966,10 @@ async function drawList(l) {
   const all = [...bills, ...[...off.values()].map((r) => parseCross(r.c)).filter(Boolean).map((b) => ({ ...b, stance: sideOf(l, b.sign) }))];
   const isOff = (x) => off.has(x.key);
   // (Its groups and folds as the list's own page draws them: listview.js, read when the rows are drawn.)
-  const opt = { tab: `l${domId(l.slug)}`, sideWho: "list", view: (rows) => ListView.rowOpt(readNamed()[l.slug] || l, rows), stance: showStance(l), noteOf: (x) => noteOf(l, x),
+  // (This browser's copy has no `state`: read as a list of several states' bills, as the Worker's copy says, so each row
+  // finds its note by its full key and Sort by offers State: 2026-12-09, the owner saw a list made here with no notes on
+  // Your bills but its notes on its page. The side shown as on its page, stance: true.)
+  const opt = { tab: `l${domId(l.slug)}`, sideWho: "list", view: (rows) => ListView.rowOpt({ ...(readNamed()[l.slug] || l), state: "all" }, rows), stance: true, noteOf: (x) => noteOf({ ...l, state: "all" }, x),
     isNew: (x) => !isOff(x) && WatchRows.news.isNew(x), noStar: true, ownList: l.slug, isOff, rowOdds: true, listName: l.title || "",
     after: (x) => rmBit(isOff(x), rowName(x), `data-lrm="${esc(l.slug)}|${esc(x.key)}"`, `data-lundo="${esc(l.slug)}|${esc(x.key)}"`),
     onOpen: (oid, x) => seenIn(id, x) };
@@ -1085,7 +1092,7 @@ async function drawFollow(slug) {
   const known = new Set(was.known || []);
   const added = (x) => { const rec = readSeen()[id]; return rec ? !(x.key in rec) : !known.has(x.key); };
   // (Its groups and folds as the list's own page draws them: listview.js, read when the rows are drawn.)
-  const opt = { tab: `f${domId(slug)}`, sideWho: "list", view: (rows) => ListView.rowOpt(FOLLOWSIDES[slug] || l, rows), stance: showStance(l), noteOf: (x) => noteOf(l, x),
+  const opt = { tab: `f${domId(slug)}`, sideWho: "list", view: (rows) => ListView.rowOpt(FOLLOWSIDES[slug] || l, rows), stance: true, noteOf: (x) => noteOf(l, x),
     isNew: (x) => added(x) || WatchRows.news.isNew(x), onOpen: (oid, x) => seenIn(id, x), rowOdds: true, listName: l.title || "" };
   const kept = OneList.cached(bills);
   if (kept.length === bills.length && !t?.items) OneList.draw(sb, kept, opt);
@@ -1120,7 +1127,8 @@ function followMeta(slug) {
   // (Not while its Share menu is open.)
   if (!acts.querySelector('[aria-expanded="true"]')) {
     acts.innerHTML = `<button type="button" class="btn" data-unfollow="${esc(slug)}" aria-pressed="true" title="Unfollow">Following ✓</button>`
-      + (!bills.length ? "" : missing ? `<button type="button" class="linkish" data-addall="${esc(slug)}">Add all to my watchlist</button>` : `<span class="lall">All on your watchlist${off}</span>`)
+      // (Only the bills still moving go on: listview.js's addMoving(); 2026-12-09, mock.)
+      + (!bills.length ? "" : missing ? ((am) => (am ? `<button type="button" class="linkish" data-addall="${esc(slug)}">${am.label}</button>` : ""))(ListView.addMoving(bills)) : `<span class="lall">All on your watchlist${off}</span>`)
       // (A list followed can be passed on too: the same Share menu as one's own, 2026-12-05, the owner.)
       + sharePop(slug, l.title || "A shared list", l.by);
   }
@@ -1290,7 +1298,7 @@ $("panels").addEventListener("click", (e) => {
     const slug = a.dataset.addall, l = FOLLOWSIDES[slug];
     if (!l) return;
     // (The list's own side only where the list states sides; otherwise no side yet, as any star. Kept for its Undo.)
-    BulkWatch.addAll(l, FOLLOWED[slug] || listBills(l), today());
+    BulkWatch.addAll(l, ListView.addMoving(FOLLOWED[slug] || listBills(l))?.xs || [], today());
     FMETA[slug] = { just: true };
     countUse("your-bills/added all");
     followMeta(slug);

@@ -205,7 +205,7 @@ ARCHITECTURE.md (repo root) is the map of the whole site: the pipeline from down
     groups, order and deadlines: lists_pages/watchrows.js (`WatchRows`: `place()` a bill's group and deadline, `draw()`,
     `rowHtml()`, `newsHtml()`, `ordered()`, `where()`) and rows.css draw both (build_data.py puts them in each state page
     beside watchrules.js; build_site.sh with common.js/common.css). Groups: Coming up, Before the session ends, the state's
-    year-end group (`passedBothGroup`), Later, Out of time this session (current session, nothing to ask for:
+    year-end group (`passedBothGroup`), Waiting for the next session ("Later" until 2026-12-09), Out of time this session (current session, nothing to ask for:
     watchrules.js's `canAct` false), Decided or ended (laws, vetoes, past sessions); within a group the soonest deadline,
     then furthest along, then the latest action. No drag order any more (the old `abt:<st>:worder` values are left alone,
     not read). A row opens its card below it: on the state page drawn by the page itself (`toggleRow()`, `watchCard(x,
@@ -278,7 +278,7 @@ ARCHITECTURE.md (repo root) is the map of the whole site: the pipeline from down
   - Your bills as one list (2026-11-19): every tab of /your-bills/ draws its bills from all states and sessions as one
     list (lists_pages/onelist.js, drawn by watchrows.js, as each state's Watchlist tab): Coming up, Before the session
     ends, a later deadline (a state's `passedBothGroup` name when the group is one state's, else "Due later"), No
-    deadline yet → Later, Out of time this session, then Decided or ended (laws, vetoes, past
+    deadline yet → Waiting for the next session, Out of time this session, then Decided or ended (laws, vetoes, past
     sessions), soonest deadline first; "Group by state" (abt:yourbills:bystate) instead. A starred bill is new until
     it's opened anywhere (its watch entry's `seen`, which the state's page, the front page and Your bills all set; not
     abt:tabseen, which only list tabs use), and paperwork (the state's `routine`, else `WatchRows.ROUTINE`) isn't news;

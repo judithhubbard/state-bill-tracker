@@ -33,10 +33,6 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   the House's changes" above "Passed the House" on the same day (Jul 29, 2025).
 - **Issue / Topics lines** sit between the action rows and History in every bill panel (the owner: "weirdly
   sandwiched"); options being mocked: under the title, or with the reference sections at the bottom.
-- **"Only bills still moving (N)" checkbox** on lists (listview.js, both /list/ and Your bills): mock under way in a
-  worktree; screenshots to the owner before it goes live.
-- **"Later" group name** (lists_pages/watchrows.js NAMES.later) is unclear to the owner; offered "Next session" or
-  "Waiting for the next session"; waiting on her pick.
 - **Which New York AI list** she means: "New York AI bills" (/list/muaby8j34g) is the likely one; no edit key here.
 - **Carried over, not yet done:** NY 2017 S700B at stage 2 despite a veto and a Senate override; IL HB3773's "What it
   does" shows the introduced version; AZ HB2175 missing from the AI issue; axe flags `#statFunnel`; card_parity

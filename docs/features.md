@@ -46,7 +46,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Your bills). `adoptShared()` takes a state's own bills, once, from the watchlist, log and stances saved under the plain
   names before this; New York's page moves its own once (`moveNewYork()`: odd-year A and S bills, odd-year sessions'
   settings). Every watchlist scan (`/^abt:([a-z]{2}):watch$/`) needs the state in the name. Site-wide names stay plain:
-  abt:follows, abt:lists, abt:all:published, abt:yourbills:*, abt:tabseen, abt:billseen, abt:groupby, abt:listsort, abt:listfold, abt:bulkwatch (Add all's Undo, below), abt:issueview, abt:supportnote, abt:laststate (the
+  abt:follows, abt:lists, abt:all:published, abt:yourbills:*, abt:tabseen, abt:billseen, abt:groupby, abt:listmoving (a list's "Only bills still moving"), abt:listfold, abt:bulkwatch (Add all's Undo, below), abt:issueview, abt:supportnote, abt:laststate (the
   front page's "Your state" menu: the last state page visited, set by tracker.html and the front page's links),
   abt:signoff (Take action's "Your name and town", for every state), abt:nudge (the first-step prompts' state, below) and abt:sendwith (how its emails are sent: gmail,
   outlook, yahoo, app). Per state, STORE + "why": Take action's "Why it matters to you", one per bill; never published.
@@ -1303,9 +1303,21 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   so every count and older reader is unchanged. A save from a page that doesn't send `sections` keeps the headings still
   before a bill on the list; a bill taken off moves its heading to the next bill (named.js's `unhead()`). The editor shows
   headings among the bills (rename, "Remove heading", "+ Heading" above a bill; ↑/↓ past a heading moves a bill into the
-  next section). (3) **Sort by** on /list/: Sections (first when the list has any) · State · How far along · Coming up (the
-  watchlist's groups, the only way before; the first choice for a list without sections), kept per list in
-  `abt:listsort` ({slug: way}, the last 200). **The order inside every group (the owner, after the mock):** bills still
+  next section). (3) **Sort by** on /list/ and a list's tab on Your bills: Sections · State (a list of several states' bills) · How far
+  along. (2026-12-09, the owner: every list opens in its author's Sections, else State, else How far along; a choice lasts
+  while the page is open and isn't kept (`abt:listsort`, per list until then, is cleared on load); "Coming up", the
+  watchlist's groups, is no longer a list's sort: the state Watchlist tab and Your bills' Starred keep their own groups.)
+  Under State each state's name in its heading links to the state's tracker (/ca/, Congress /us/, DC /dc/), looking like
+  the heading, underlined on hover or focus; the heading's chevron is its fold button and a click elsewhere on the heading
+  folds it too (watchrows.js's `g.href`, `.wr-sec-a`). **"Only bills still moving (N)"** (2026-12-09, the owner), a
+  checkbox beside Sort by: leaves out the laws and the bills that didn't pass, in every sort; a section left with no
+  moving bills is hidden and the column follows; "moving" is `stepOf()` in `KINDS[0]` (common.js: on a governor's desk,
+  passed both houses, passed one house, in committee), the same as the groups' "Still moving" label. Off at first, one
+  setting for every list in this browser (`abt:listmoving`); shown only when some bills are moving and some aren't. The
+  list's add link adds only the moving bills not on the watchlist yet, ticked or not: "Add the 27 still moving to my
+  watchlist", "Add all 90 to my watchlist" when every bill is moving, none when no moving bill is left to add
+  (`ListView.addMoving()`, both pages). A list's rows show the last action's words with its day on both pages, a new
+  action too (`allActs`). **The order inside every group (the owner, after the mock):** bills still
   moving first, the furthest along at the top (on the governor's or President's desk, passed both houses, passed one
   house, in committee), then the laws, newest first, then those that didn't pass (died, then vetoed), newest first
   (list.html's `progress`). Inside sections, an author who moved a bill by hand in the editor keeps their own order (the
@@ -1378,12 +1390,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   /list/ was mocked and turned down (2026-12-08).
 - **The column follows the grouping, on /list/ too (2026-12-08, the owner approved a mock with this change):** the links
   under the list's name are its groups as the bills are shown now, not only its sections: on /list/ by Sort by (Sections;
-  State, "California 14"; How far along and Coming up, "Became law 7"), on Your bills by Group by (Sections, Deadline,
+  State, "California 14"; How far along, "Became law 7"), on Your bills by Group by (Sections, Deadline,
   State, Your side), for every tab, Starred too. A link goes to its group (opened if folded on /list/) and never changes
   the sort; the group in view is marked as you scroll, whatever the sort; narrower than 900px the menu above the bills
   follows the same way ("Jump to a section…", "a state…", "a group…"). Shown where there are two groups or more, so a
   list with no sections gets it under State or How far along. /list/ has the column at 900px and wider, headed by
-  what it lists (Sections, States, Stages, Coming up), the page widening to 1010px like Your bills. One copy, common.js's `SecNav`, reading
+  what it lists (Sections, States, Stages; the same heading under the list's name on Your bills, `SecNav.links(xs, head)`, 2026-12-09), the page widening to 1010px like Your bills. One copy, common.js's `SecNav`, reading
   the groups from the bills as drawn (each group a `<section>` with its heading: `SecNav.groups()`); its styles in
   common.css (moved from yourbills.html). Your bills redraws the links when the selected tab's bills are drawn again (a
   MutationObserver on the rows' boxes, `navAgain()`, only when the groups or counts changed).
@@ -1404,9 +1416,9 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   one shared module, lists_pages/listview.js (`ListView`; build_site.sh puts it in both pages): the list's name (hidden
   narrower than 900px, where the button above names it), its introduction, "A list by … · 61 bills · updated Dec 8"
   (`factsHtml()`), then a row of actions: on a followed list "Following ✓" (pressed, it unfollows and leaves Your bills),
-  Add all to my watchlist and Share ▾, their messages on their own line (`.lmsg2`); on a list made here "Rename or add
-  bills" and Share ▾. Sort by is the list's (Sections · State · How far along · Coming up, `abt:listsort`, the same
-  choice on both pages), with the groups folding and "Collapse all" (`abt:listfold`), and Edit (Remove on each row) on a
+  the add link ("Add the 27 still moving to my watchlist", above) and Share ▾, their messages on their own line (`.lmsg2`); on a list made here "Rename or add
+  bills" and Share ▾. Sort by is the list's (Sections · State · How far along, for the visit, above),
+  "Only bills still moving" beside it, with the groups folding and "Collapse all" (`abt:listfold`), and Edit (Remove on each row) on a
   list made here; the rows name their state in full (`fullState`). What stays Your bills' own: the column of lists with
   each list's groups under its name, the news box ("61 with news since you last looked", Mark all as seen), New on rows,
   "Write to your legislators", the key for another device. Starred keeps its Sort by (Deadline · State · Your side ·
@@ -1491,7 +1503,13 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Congress bills you support or oppose ›" ("you support" or "you oppose" when all the reader's sides are the same, 2026-12-07, the owner), opening one drafted message to them, bills grouped by the reader's side, with
   "Email them" (where their emails are known) and "Copy" (tracker.html's `writeMine()`, `embedWrite()` for the list
   pages through the state's frame, embed.js's `Opener.write()`, watchrows.js's `writeHtml()`). Nothing without
-  legislators set. Leaders and chairs stay in each bill's card.
+  legislators set. Leaders and chairs stay in each bill's card. **As a button above Sort by (2026-12-09, the owner):** under
+  Sort by in the same link style it read like another sort choice, so it is an outlined button, one per state, stacked,
+  above Sort by with space under it (the page's `.wr-wslot`: list.html, Your bills' Starred and lists' tabs, the state's
+  Watchlist tab), and shorter: "Write to your legislators about 8 New York bills ›" ("your members of Congress" for
+  Congress); who exactly is on the draft's "To" line. A list's tab on Your bills shows the same rows as its page: a list
+  made in this browser is read as a list of several states' bills (its copy here has no `state`), so its notes show and
+  Sort by offers State (2026-12-09: the owner's own lists showed no notes on Your bills).
   **No side unless the reader chose one** (2026-12-06): a watchlist entry that is just a date (from before sides were
   kept) reads as no side, not support (tracker.html's loadWatch(), status.js's entryOf(), welcome-ny.html); a bill carried
   to its new number keeps its side or none; "Add all to my watchlist", a followed list's Add all, another device's list
