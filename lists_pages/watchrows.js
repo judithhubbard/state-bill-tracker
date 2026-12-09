@@ -245,9 +245,12 @@ const WatchRows = (() => {
     // (Not when it says what the status label beside it says: "Passed both houses · Passed both houses · Jun 4, 2026".)
     const plain = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     // (Nor words that only say what the label says, "Sent to the Energy and Commerce Committee" under "In the Energy and
-    // Commerce Committee": then "Since Mar 20, 2026", a bill still on its way; 2026-12-09, the owner, BillFacts.restates().)
-    const told = plain(x.action) && (plain(x.label).includes(plain(x.action)) || BillFacts.restates(x.action, x.label));
-    const since = told && x.stage <= 4 && !x.via ? "Since\u00a0" : "";
+    // Commerce Committee": then a short verb and the day, "Sent there Mar 20, 2026", "Passed Mar 18, 2026"; where there's
+    // no short verb for it, the action's own words; 2026-12-09, the owner, BillFacts.restates() and restateVerb().)
+    const said = plain(x.action) && (plain(x.label).includes(plain(x.action)) || BillFacts.restates(x.action, x.label));
+    const verb = said && x.stage <= 4 && !x.via ? BillFacts.restateVerb(x.action) : "";
+    const told = said && (!!verb || !(x.stage <= 4) || !!x.via);
+    const since = verb ? `${verb}\u00a0` : "";
     // (opt.allActs, a shared list's rows on both pages: the words on a new action too; 2026-12-09, the owner.)
     const act = x.via ? `${h(x.via.num)}: ${h(x.via.label)} · ` : x.action && !told && (!fresh || opt.allActs) ? `${h(x.action)} · ` : "";
     const when = [x.found && lastDay && !sameDay ? `<span>${act}${since}${fullDay(lastDay).replace(/ /g, "\u00a0")}</span>` : "",

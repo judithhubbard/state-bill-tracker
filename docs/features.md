@@ -1076,6 +1076,25 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   In committee, the "Your Assembly member and state senator" row (whereRow()) says the lookup also shows "whether they
   sit on these committees" ("this committee" for one); once they're known and neither sits on it, one line says so
   ("Neither sits on these committees; you can still ask them to support it.").
+- **An opened bill's order, and "Who to ask (N)" (2026-12-09, the owner):** "What it does" comes first, right under the
+  top link ("The bill on ... ↗"), at the body's size (15px, not the panel's 14px), about three lines with "Read more" and
+  its source sentence small at the end (`whatBox()`, `.wb-body.clamp`); a bill with none starts with its road. Then the
+  road and the "Next:" block, then "Your side", then every row to ask or thank in one fold, "Who to ask (N) ›" (N: the
+  people in it; "Who to thank" when there are only thank-yous), closed by default, styled as the panel's other folds
+  (`details.pfold.ta2-fold`, taList()). It is open while one of its drafts, an "I did this" or a "Noted" is, or the place
+  lookup in its row, and stays open once opened (TA_STATE's `fold`); closing it by hand puts the draft away. Inside, the
+  lead rows and "More people to ask (N) ›" work as before; the follow-up row stays above it, "Your actions" and the quiet
+  "+ Log an action · Copy link to share" row below it, then History, Who sponsors it, Similar bills, Issues and Topics. On
+  a watchlist card opened below its row (Watchlist tab, Your bills, /list/, issue pages), fillDetail() puts "What it does"
+  in the card's own slot above its road (`.wcwhat`), not in "More about this bill".
+- **A row's latest action that only repeats its status (2026-12-09, the owner):** when the row's latest action says what
+  its status label says (billfacts.js's `restates()`: "Referred to the Energy and Commerce Committee" under "In the Energy
+  and Commerce Committee"), the row gives a short verb and the day (`restateVerb()`): a referral "Sent there Mar 20, 2026",
+  a house's vote "Passed Mar 18, 2026", a committee's report "Approved Mar 3, 2026", sent to the governor "Sent Dec 8,
+  2026" (its deadline after it as before); any other such action keeps its own words. "Since Mar 20, 2026" was unclear.
+  The Bills tab (`statusParts()`) and every watchlist row (watchrows.js) alike. A bill one house passed, whose line was the
+  day alone ("Feb 3, 2026"), now says "Passed Feb 3, 2026"; Congress's "Referred to the House Committee on Ways and Means"
+  counts as restating "In the Ways and Means Committee".
 - **No ⓘ icons, again (2026-12-03; the owner's rule of 2026-11-28):** the money lines, fiscal notes' headlines, the
   members row ("who don't sponsor it"), testimony rows (the verb: "speak up") and the omnibus counts explain themselves
   with TERM() on their own words; TIP/TIPI/TIPR are gone, and `test/no_info_icons.py` (in check.sh) fails on a new icon.

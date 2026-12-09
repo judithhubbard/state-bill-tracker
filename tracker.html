@@ -154,6 +154,12 @@ html.embed body { padding: 0; background: var(--sheet); }
 .ta2-more { list-style: none; border-top: 1px solid var(--rule); padding: 10px 0; }
 .ta2-more .linkish { font-size: 14.5px; font-weight: 600; text-decoration: none; }
 .ta2-more .linkish:hover { text-decoration: underline; }
+/* "Who to ask (N)": every row to ask or thank, one fold, closed (taList(); 2026-12-09, the owner). The rows' own rules
+   meet the fold's: no doubled line at its top or bottom. */
+details.pfold.ta2-fold { margin-top: 6px; border-bottom: 0; }
+details.ta2-fold .ta2-who:first-of-type { margin-top: 0; }
+details.ta2-fold .ta2-who:first-of-type > .ta2-row:first-child { border-top: 0; padding-top: 4px; }
+details.ta2-fold .ta2-who:last-child > :last-child { border-bottom: 0; }
 /* A bill's own actions under whom to write to (billActs()), each email's "Show message". */
 details.billacts { margin: 12px 0 4px; max-width: 78ch; }
 details.billacts > summary { cursor: pointer; font-weight: 600; font-size: 14.5px; color: var(--navy); }
@@ -934,6 +940,11 @@ table.st col.c-m { width: 80px; }
 .wcard.open .chev::before { content: "▾"; }
 .wcard .wbody { display: none; gap: 9px; padding-bottom: 14px; }
 .wcard.open .wbody { display: grid; }
+/* (One column that can't grow past the card: a wide piece inside, a long address or a menu, wraps or scrolls in itself
+   instead of widening the column, which the card's overflow cut off at the right, "The bill on Congress.gov" and "Remove
+   from your watchlist" with it; 2026-12-09, the owner.) */
+.wcard, .wcard .wbody, .wcan { grid-template-columns: minmax(0, 1fr); }
+.wcard .wbody > *, .wcan > * { min-width: 0; }
 .wcard.open .wask { display: none; }
 .wcard .wask { margin: 0; font-size: 14px; background: var(--gold-soft); border-radius: 6px; padding: 6px 10px; justify-self: start; max-width: 100%; }
 .wcard .wwhen { margin: 0; font-size: 12.5px; color: var(--ink-2); }
@@ -1376,14 +1387,16 @@ textarea.ta-fld { resize: vertical; min-height: 4.6em; }
 .ta-did { margin: 0; padding-top: 10px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14.5px; }
 .ta-wrote { margin: 6px 0 0; font-size: 14px; font-weight: 600; color: var(--st-5-ink); }
 /* The rest of a bill's panel, folded (fillDetail()'s pfold()): a line each, with a hint of what's inside. */
-.whatbox { max-width: 78ch; margin: 14px 0 12px; }
+/* (First in the panel, at the body's size, not the panel's smaller one: 2026-12-09, the owner found it "tiny and low down".) */
+.whatbox { max-width: 78ch; margin: 0; font-size: 15px; line-height: 1.5; }
+.whatbox .whatdoes .wd-stmt p:not(.muted) { font-size: inherit; }
 /* "Every action", at the end of History (2026-11-26, the owner): each version's actions open, no second click. */
 .allacts { margin-top: 14px; }
 .allacts .aa-h { margin: 0 0 6px; font: 700 12px/1.3 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
 .allacts details.acts > summary { display: none; }
 .whatbox .wb-h { margin: 0 0 4px; font: 700 12px/1.3 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
 .whatbox .wb-body p { margin: 0 0 8px; }
-.whatbox .wb-body.clamp { max-height: 7.8em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+.whatbox .wb-body.clamp { max-height: 5.4em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
 .whatbox .wb-more { font-size: 14px; }
 /* The bill's own veto message (or the pocket-veto line) right under its road: vetoTop(). */
 .next .vetobox { margin: 4px 0 6px; }
@@ -2843,9 +2856,10 @@ function statusParts(b) {
   const [lastDay, latest, all] = latestStep(b);
   const what = latest ? rowStep(b, latest, lastDay, all) : "Last action";
   const f = BF.factsOf(b), t = BillFacts.words(STATE, f);
-  // (Not words that only say what the label says: "Since Mar 20, 2026" under "In the Health Committee", BillFacts.restates();
-  // 2026-12-09, the owner.)
-  let small = latest && b.stage <= 4 && BillFacts.restates(what, t) ? `Since ${fmtDate(lastDay)}` : `${what} · ${fmtDate(lastDay)}`;
+  // (Not words that only say what the label says: "Sent there Mar 20, 2026" under "In the Health Committee", "Passed Mar 18,
+  // 2026" under "Passed the Senate", BillFacts.restates() and restateVerb(); 2026-12-09, the owner: "Since" was unclear.)
+  const verb = latest && b.stage <= 4 && BillFacts.restates(what, t) ? BillFacts.restateVerb(what) : "";
+  let small = verb ? `${verb} ${fmtDate(lastDay)}` : `${what} · ${fmtDate(lastDay)}`;
   const passedOn = () => fmtDate([D.passS, D.passA].sort().pop());
   if (b.stage === 0 && !DATA.upcoming) {
     const passed = D.passS ? HOUSE.S : D.passA ? HOUSE[LOW] : null;
@@ -2865,7 +2879,8 @@ function statusParts(b) {
     // (Passed by the first house, its text replaced by the second since: the day of the rewrite.)
     small = `Rewritten ${fmtDate(b.rewrite.day)}`;
   } else if (b.stage === 2 && b.passedIn && !f.ended) {
-    small = fmtDate(b.passedIn === "Senate" ? D.passS : D.passA);
+    // ("Passed Feb 3, 2026", not the day alone: 2026-12-09, the owner found a bare day unclear.)
+    small = `Passed ${fmtDate(b.passedIn === "Senate" ? D.passS : D.passA)}`;
   } else if (b.stage === 3 && f.voted) {
     // A constitutional amendment (or a measure referred to the voters) whose election day has passed.
     small = `Passed ${passedOn()}`;
@@ -6279,7 +6294,15 @@ function taList(b, stance) {
   const askHtml = shown.map((g, i) => head(g, i, shown) + row(g)).join("") + (folds.length
     ? `<li class="ta2-more"><button type="button" class="linkish" data-ta-more="${b.idx}" data-ta-folds="${esc(folds.map((g) => g.k).join("|"))}" aria-expanded="${more}">${more ? "Fewer people" : `More people to ask${nMore ? ` (${num(nMore)})` : ""} ›`}</button></li>${more ? folds.map(row).join("") : ""}`
     : "");
-  return `<div class="ta ta2" data-ta="${b.idx}" data-tastance="${stance === "oppose" ? "oppose" : stance ? "support" : ""}">${fu.length ? `<ul class="ta2-who ta2-fu">${fu.map(row).join("")}</ul>` : ""}${asks.length ? `<ul class="ta2-who">${askHtml}</ul>` : ""}${thx.length ? `<ul class="ta2-who ta2-thx">${thx.map((g) => row(g).replace('class="ta2-row', 'class="ta2-row thx')).join("")}</ul>` : ""}</div>`;
+  // Every row to ask or thank in one fold, "Who to ask (N)", closed (2026-12-09, the owner: "I thought we were putting the
+  // asks behind an openable section"); N counts the people. Open while one of its drafts, "I did this" or "Noted" is, or
+  // the place lookup in its row, or since it was opened (st.fold; closing it puts a draft away). The follow-up stays out.
+  const inFold = [...asks, ...thx];
+  const nAll = new Set(inFold.flatMap((g) => (g.gov ? ["gov"] : (g.people || []).map((p) => `${p.house}:${lastName(p.name)}`)))).size;
+  const used = inFold.some((g) => st.m === g.k || st.did === g.k || st.noted?.k === g.k) || WHERE_AT === b.idx;
+  const fold = (html) => `<details class="pfold ta2-fold" data-ta-fold="${b.idx}"${st.fold || used ? " open" : ""}><summary><span class="pfn">${thx.length && !asks.length ? "Who to thank" : "Who to ask"}</span>${nAll ? `<span class="pfh"> (${num(nAll)})</span>` : ""}</summary>${html}</details>`;
+  const rows = `${asks.length ? `<ul class="ta2-who">${askHtml}</ul>` : ""}${thx.length ? `<ul class="ta2-who ta2-thx">${thx.map((g) => row(g).replace('class="ta2-row', 'class="ta2-row thx')).join("")}</ul>` : ""}`;
+  return `<div class="ta ta2" data-ta="${b.idx}" data-tastance="${stance === "oppose" ? "oppose" : stance ? "support" : ""}">${fu.length ? `<ul class="ta2-who ta2-fu">${fu.map(row).join("")}</ul>` : ""}${rows ? fold(rows) : ""}</div>`;
 }
 // The panel redrawn in place wherever it shows (the bill's panel, its watchlist card).
 function taRedraw(b) {
@@ -9504,7 +9527,7 @@ function watchCard(x, bodyOnly) {
       const can = `${top}${sl}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}${odds}${whyNow}${tl || action}${note}${log}`;
       // The bill's steps first, as in its own panel (roadPic(): 2026-11-24, the owner missed it on watchlist cards).
       return `<article class="wcard open${ONE_CARD() ? "" : " inplace"}" data-idx="${b.idx}"><div class="wbody">
-        ${topLinks(b)}${ns}
+        ${topLinks(b)}<div class="wcwhat" data-wcwhat="${b.idx}"></div>${ns}
         ${can.trim() ? `<div class="wcan">${can}</div>` : ""}
         <details class="bill morebill inplace" data-idx="${b.idx}" open><summary>More about this bill</summary><div class="detail"></div></details>
       </div></article>`;
@@ -10080,9 +10103,13 @@ function fillDetail(el) {
   const ns = inCard ? "" : nextSteps(b);
   // (The footer: "+ Log an action", as on every card (2026-12-05); "Your actions" here when the block above has none.)
   const foot = inCard ? "" : logBlock({ b, ...keyAction(b, panelStance(b) || "support") }, myReps().length || !taGroups(b, panelStance(b)).some((g) => g.kind === "where") ? repsLine() : "", !ns.includes('class="billacts"'), false);
-  const html = `${inCard || EMBED ? "" : followNudge(b)}${own}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${refiledLine(b)}${ns}
+  // "What it does" first, right under the top link (2026-12-09, the owner: it was "tiny and low down"), at the body's size;
+  // a card opened below its row puts it in its own slot above its road (watchCard()'s .wcwhat), not down in here.
+  const slot = inCard && !folded ? el.closest(".wcard")?.querySelector(`.wcwhat[data-wcwhat="${b.idx}"]`) : null;
+  const wb = whatBox(what);
+  const html = `${inCard || EMBED ? "" : followNudge(b)}${own}${slot ? "" : wb}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${refiledLine(b)}${ns}
     ${STATE.resetNote?.(b) ? `<p class="reset">${esc(STATE.resetNote(b))}</p>` : ""}
-    ${whatBox(what)}${fiscalNote(b)}
+    ${fiscalNote(b)}
     ${fin ? pfold(b.stage === 5 ? "Bills that became law inside it" : "Bills now part of it", fin.hint, fin.html) : ""}
     ${pfold("History", histHint(hist), hearingTerm(hist + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`))}
     ${vdiffFold(b)}
@@ -10104,6 +10131,7 @@ function fillDetail(el) {
   const lv = headingLevel(d);
   d.dataset.hl = lv;
   d.innerHTML = html.replace(/<(\/?)h[34]\b/g, `<$1h${lv}`);
+  if (slot) { slot.dataset.hl = lv; slot.innerHTML = wb.replace(/<(\/?)h[34]\b/g, `<$1h${lv}`); }
   if (!inCard) pinBill(el, b);
   el.parentElement?.querySelector(":scope > .rowstar")?.classList.toggle("nudged", !!d.querySelector('[data-nudgebox="follow"]'));
 }
@@ -10442,6 +10470,17 @@ function wire() {
     d.dataset.got = "1";
     const b = BILLS[+d.dataset.idx];
     if (b) vdiffFill(d, b);
+  }, true);
+  // "Who to ask (N)" (taList()): opened stays open through redraws; closed by hand, its open draft is put away.
+  document.addEventListener("toggle", (e) => {
+    const d = e.target;
+    if (!d.matches?.("details[data-ta-fold]")) return;
+    const b = BILLS[+d.dataset.taFold], k = b && billKey(b), st = (k && TA_STATE.get(k)) || {};
+    if (!b || !!st.fold === d.open) return;
+    if (d.open) { TA_STATE.set(k, { ...st, fold: true }); countOnce("act/who to ask opened"); return; }
+    TA_STATE.set(k, { ...st, fold: false, m: st.m === "fu" ? st.m : null, did: null, noted: null });
+    if (WHERE_AT === b.idx) homeWhere();
+    if (st.m || st.did || st.noted) taRedraw(b);
   }, true);
   // "Laws it changes": its rows (a law piece) fetched the first time the fold opens.
   document.addEventListener("toggle", (e) => {
