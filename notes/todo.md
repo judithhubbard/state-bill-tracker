@@ -20,6 +20,29 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   on Hochul's desk (S6954, A6578, S8451, S9934, A9581; A9349 and A11560 not yet delivered).
 - The AI list's side review was finished 2026-12-09 (90 bills, 11 sections).
 
+### Added 2026-12-09 (list review and the publish after the veto endings)
+- **Gut-and-amend bills (the owner likes the approach, 2026-12-09):** a vote taken before a committee replaced the
+  bill's text shows as a vote on the new subject (NC H565: House 110-1 on organ donation, now "Limit Use of AI
+  Medicaid/Commercial Insurance"). Mock in worktree-agent-a60718f16ebdd52da (states/rewrites_mock.json, Congress's
+  `rewrite` field with a 4th "by" field, stage stays 2, "Passed the House; rewritten in the Senate", "(earlier text)" in
+  History). Revision under way: fold the note to one line, and topics kept from the old text (H565 shows Taxes,
+  Transportation). Survey: about 65 in NC 2025, 150-160 in CA 2025, 45-50 in IL 104th; none in OH, TX, WA, NJ. To
+  build: detection (NC vote `billTitle` vs current title after a "Com Substitute"; CA version subjects, not "Budget
+  Act of"; IL everything-replacing amendments naming another Act), a rename filter, data_check (FAIL `rewrite` below
+  stage 2; LOOK for unflagged subject changes), docs/data-traps.md. Also found: S55's history puts "Senate accepted
+  the House's changes" above "Passed the House" on the same day (Jul 29, 2025).
+- **Issue / Topics lines** sit between the action rows and History in every bill panel (the owner: "weirdly
+  sandwiched"); options being mocked: under the title, or with the reference sections at the bottom.
+- **"Only bills still moving (N)" checkbox** on lists (listview.js, both /list/ and Your bills): mock under way in a
+  worktree; screenshots to the owner before it goes live.
+- **"Later" group name** (lists_pages/watchrows.js NAMES.later) is unclear to the owner; offered "Next session" or
+  "Waiting for the next session"; waiting on her pick.
+- **Which New York AI list** she means: "New York AI bills" (/list/muaby8j34g) is the likely one; no edit key here.
+- **Carried over, not yet done:** NY 2017 S700B at stage 2 despite a veto and a Senate override; IL HB3773's "What it
+  does" shows the introduced version; AZ HB2175 missing from the AI issue; axe flags `#statFunnel`; card_parity
+  ny:A7620; the visitors' Share menu has a "Preview" item; CA titles keep a trailing period ("California AI
+  Transparency Act."); Montana's mail-poll tallies appear after the next download run (check MT HB5 and the polls).
+
 ### Calendar files and hearing video (2026-12-03, live; notes/hearing-video-survey.md)
 - **Alaska's "Video ↗" links work** (the owner, 2026-12-07: SB124's 2026-03-27 Senate L&C meeting page plays its
   2h48m video; blocked on her VPN, which akleg.gov's challenge refuses, fine without it). Found with it: hearings didn't

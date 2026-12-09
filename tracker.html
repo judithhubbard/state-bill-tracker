@@ -3774,11 +3774,11 @@ function holdUp(b, v, oppose) {
   // The leader runs Rules in New York and Virginia's House; Virginia's Senate Rules has its own chair.
   const rules = (DATA.contacts?.committees || {})[`${house}:rules`];
   const runsRules = lead && (!rules?.chair || lastName(rules.chair) === lastName(lead.name))
-    ? `The ${leadTitle} runs the Rules Committee, so it's up to the ${leadTitle} whether this gets a vote.`
+    ? `The ${leadTitle} runs the Rules Committee, so it's up to them whether this gets a vote.`
     : rules?.chair ? `The Rules Committee's chair, ${TITLE[house]} ${rules.chair}, decides whether it gets a vote.` : "";
   // Illinois: every bill starts in a gatekeeper committee the leader controls, and goes back there when it misses a deadline.
   const gate = STATE.gates?.[house];
-  if (gate && cname === gate) return lead ? { leader: true, note: `The ${leadTitle} controls the ${gate} Committee, so it's up to the ${leadTitle} whether this goes to a committee for a hearing.` } : null;
+  if (gate && cname === gate) return lead ? { leader: true, note: `The ${leadTitle} controls the ${gate} Committee, so it's up to them whether this goes to a committee for a hearing.` } : null;
   if (commKey(cname) === "rules") return lead ? { note: runsRules } : null;
   // Sent to Rules earlier in the session and back in committee now (as happens each January).
   const toRules = !gate && v.actions.find(([, t]) => /^(REPORTED REFERRED|COMMITTED|REFERRED) TO RULES$/.test(t));
