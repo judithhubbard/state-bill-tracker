@@ -124,8 +124,13 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   named for a committee amendment ("Adopted in Executive Committee"); a floor amendment's is "". Topics from the committees
   from the rewrite on and the synopsis, not the short description. **Title (2026-12-09, the owner):** the files' short
   description is the bill's as filed and never changes (SB 1950 read "Sanitary Food Preparation"), so a rewritten bill's
-  title is its new subject from the synopsis now (`new_title()`: the Act it creates, else the name it may be referred to
-  by, else the first Act it amends: "End-of-Life Options for Terminally Ill Patients Act", SB 3222 "Illinois Hemp Act");
+  title is its new subject from the synopsis now (`new_title()`: the Act its lead sentence creates or says it may be
+  referred to as, else the Act it amends when it amends one or two: "End-of-Life Options for Terminally Ill Patients Act",
+  SB 3222 "Illinois Hemp Act"). A bill about several things (three Acts or more amended, no lead Act; or a "-VARIOUS" or
+  "OMNIBUS" short title) keeps its short title: HB 2755 of 2025, "Revenue-Various", had read "American Hostage Tax
+  Liability Postponement Act", the fourth Act its synopsis named. 47 of the 104th's 64 rewritten bills take a new title
+  (39 of 64 in the 103rd, 80 of 110 in the 102nd); one Act amended can be a broad code ("Property Tax Code", "Illinois
+  Insurance Code"), accurate but general;
   the short title is the rewrite's sixth field, searched, and said in "More about the rewrite" ("Its official short title
   is still “Sanitary Food Preparation.”").
 

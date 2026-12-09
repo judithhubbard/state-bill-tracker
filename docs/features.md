@@ -120,7 +120,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   data_check FAILs on a `rewrite` below stage 2 or on a bill the first house hadn't passed, and on a law with no floor vote
   on or after the rewrite; it LOOKs at changes of subject not marked (the converters' `subjectWas`). Illinois's short description
   never changes, so a rewritten bill's title there is its new subject from the synopsis ("End-of-Life Options for
-  Terminally Ill Patients Act" for SB 1950, filed as "Sanitary Food Preparation"), the short title kept as the rewrite's
+  Terminally Ill Patients Act" for SB 1950, filed as "Sanitary Food Preparation"; a bill about several things keeps its
+  short title, "Revenue-Various"), the short title kept as the rewrite's
   sixth field, searched and said in the fold ("Its official short title is still ..."): states/il/NOTES.md.
 - **National issues (built 2026-11-15):** the same subjects across states, seventy-one of them: data centers, PFAS, AI, children
   online, phones in schools, housing supply, minimum wage, right to repair, sports betting, prescription drug costs (the

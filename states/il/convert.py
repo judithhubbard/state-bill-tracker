@@ -224,19 +224,30 @@ def rewrite_of(b, steps, origin):
     return None, was
 
 
-def new_title(synopsis):
-    """A rewritten bill's title from its synopsis now (the Legislative Reference Bureau's, official): the Act it creates
-    ("Creates the End-of-Life Options for Terminally Ill Patients Act"), else the name it says the Act may be referred to by,
-    else the first Act it amends; "" when it names none. (The files' short title never changes: SB 1950 of 2025 still reads
-    "SANITARY FOOD PREPARATION".)"""
-    m = re.search(r"\bCreates the ([A-Z][A-Za-z0-9,'\u2019\- ]*?(?:Act|Code|Law)(?: of \d{4})?)\b", synopsis or "")
-    if m:
-        return m.group(1)
-    m = re.search(r"may be referred to as (?:the )?([A-Z][A-Za-z0-9,'\u2019\- ]*?(?:Act|Law)(?: of \d{4})?)\b", synopsis or "")
-    if m:
+def _named(name):
+    """An Act's name as names are written: each word capitalized but the small ones, a year ("Criminal Code of 2012"); not
+    a phrase the pattern caught ("Section 3 years after the effective date of the amendatory Act")."""
+    small = {"of", "the", "and", "for", "on", "in", "to", "a", "an", "by", "with", "or"}
+    words = name.split()
+    return bool(words) and words[0] != "Section" and all(w[0].isupper() or w[0].isdigit() and len(w) == 4 or w in small for w in words)
+
+
+def new_title(synopsis, short=""):
+    """A rewritten bill's title from its synopsis now (the Legislative Reference Bureau's, official), since the files'
+    short title never changes (SB 1950 of 2025 still reads "SANITARY FOOD PREPARATION"): the Act its lead sentence creates
+    ("Creates the End-of-Life Options for Terminally Ill Patients Act") or names ("Provides that the Act may be referred to
+    as the Bond Authorization Act of 2025"), else the Act it amends when it amends one or two; "" otherwise, and the bill
+    keeps its short title. (2026-12-09, the owner: a bill about several things doesn't take one Act's name, which misled:
+    HB 2755 of 2025, "REVENUE-VARIOUS", read "American Hostage Tax Liability Postponement Act", the fourth Act its synopsis
+    named; nor does a short title that says so, "-VARIOUS" or "OMNIBUS".)"""
+    if re.search(r"\bVARIOUS\b|\bOMNIBUS\b", short or "", re.I):
+        return ""
+    lead = re.split(r"(?<=\.)\s+(?=[A-Z])", (synopsis or "").strip())[0]
+    m = re.match(r"(?:Creates the|Provides that the Act may be referred to as (?:the )?)\s*([A-Z][A-Za-z0-9,'’\- ]*?(?:Act|Code|Law)(?: of \d{4})?)\b", lead)
+    if m and _named(m.group(1)):
         return m.group(1)
     acts = acts_of(synopsis)
-    return acts[0] if acts else ""
+    return acts[0] if 1 <= len(acts) <= 2 and _named(acts[0]) else ""
 
 
 def is_shell(b):
@@ -497,9 +508,9 @@ def load_session(session):
         rewrite, subject_was = (None, None) if amendment or stage < 2 else rewrite_of(b, steps, origin)
         # A rewritten bill's title: its new subject (the Act its synopsis now creates or amends), its official short title
         # kept as the rewrite's sixth field (searched, and said in "More about the rewrite"). (2026-12-09, the owner.)
-        if rewrite and new_title(b["synopsis"]):
+        if rewrite and new_title(b["synopsis"], b["short"]):
             rewrite = rewrite + [title]
-            title = new_title(b["synopsis"])
+            title = new_title(b["synopsis"], b["short"])
         # Its topics from the new text only: the committees from the rewrite on (and the one that rewrote it), and the
         # synopsis, not the short title, which the files keep from the bill as filed ("SANITARY FOOD PREPARATION" on SB
         # 1950, the End-of-Life Options Act).
