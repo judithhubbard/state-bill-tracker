@@ -27,24 +27,36 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   sourced note corrections listed in the scratchpad's earth_evidence.md (reasons for HR4776, HR4018, FL SB56, NJ A5246,
   MI HB5103; facts for HR1849, HR8845, HR2385, HR664, NY S9072, NY S2129, NJ A320, NY A11560, NY A7594, VA SB852).
 
-### Added 2026-12-09 (list review and the publish after the veto endings)
-- **Gut-and-amend bills (the owner likes the approach, 2026-12-09):** a vote taken before a committee replaced the
-  bill's text shows as a vote on the new subject (NC H565: House 110-1 on organ donation, now "Limit Use of AI
-  Medicaid/Commercial Insurance"). Mock in worktree-agent-a60718f16ebdd52da (states/rewrites_mock.json, Congress's
-  `rewrite` field with a 4th "by" field, stage stays 2, "Passed the House; rewritten in the Senate", "(earlier text)" in
-  History). Revision under way: fold the note to one line, and topics kept from the old text (H565 shows Taxes,
-  Transportation). Survey: about 65 in NC 2025, 150-160 in CA 2025, 45-50 in IL 104th; none in OH, TX, WA, NJ. To
-  build: detection (NC vote `billTitle` vs current title after a "Com Substitute"; CA version subjects, not "Budget
-  Act of"; IL everything-replacing amendments naming another Act), a rename filter, data_check (FAIL `rewrite` below
-  stage 2; LOOK for unflagged subject changes), docs/data-traps.md. Also found: S55's history puts "Senate accepted
-  the House's changes" above "Passed the House" on the same day (Jul 29, 2025).
-- **Issue / Topics lines** sit between the action rows and History in every bill panel (the owner: "weirdly
-  sandwiched"); options being mocked: under the title, or with the reference sections at the bottom.
-- **Which New York AI list** she means: "New York AI bills" (/list/muaby8j34g) is the likely one; no edit key here.
+### Added 2026-12-09 (list review, list pages, rewritten bills)
+- **Gut-and-amend (rewritten) bills: built, not yet merged.** Branch `rewrite-gut-and-amend` (22668a71, then a rebase
+  onto main with the Issue/Topics move and the list pages): states/rewrites.py detects them in NC (124), CA (~410, budget
+  spot bills counted but not marked) and IL (~240); "Passed the House; rewritten in the Senate", the folded note, road
+  lanes "earlier text"/"new text", "(earlier text)" in History, topics from the new text only, data_check FAILs and a
+  LOOK, the same-day history order fix (NC roll calls by time; "sent it to the floor" before that day's floor vote).
+  Last step in progress: IL rewritten bills show the new Act's name as their title (their short title never updates).
+  Then merge, check.sh, publish, read the site check. The owner approved the approach.
+- **Private suggestions to a list's author (the owner said yes, 2026-12-09):** a "Suggest a bill or a change ›" form on
+  published lists (message; bill optional; state required; name optional; "Email, if you'd like a reply"), stored by
+  the Lists Worker for the list's editors only, shown on Your bills with Mark read/Delete; spam limits. Being built in a
+  worktree; screenshots to her before it goes live.
+- **Watchlist bulk actions (the owner, 2026-12-09):** every "Add N to watchlist" asks to confirm first (the site's own
+  inline confirm); no Edit mode on the Watchlist tab or Your bills' Starred: the filled star takes a bill off, with
+  "Removed · Undo"; audit of other bulk actions. Being built in a worktree.
+- **Links from everything named (the owner, 2026-12-09):** bill numbers on rows link to the bill's page (outside the
+  row button, e.g. "Congress ↗ · HR 8031 ↗"), names link to legislator pages, an opened bill's top line names the lead
+  sponsor as a link; a site-wide audit and mock under way.
+- **The Lists Worker's "opened N times" counts my own keyless reads:** read the owner's lists with their edit key
+  (ai_multi.py does), and make the Worker skip reads with User-Agent statebilltracker-admin. Not done yet.
+- **The New York AI list** (/list/muaby8j34g) has no sides; nine of its ten bills are on the AI list with support.
+  Offered to copy those sides; waiting on her. Its tenth, S10685 (FOCUS Act), was added to the AI list with support.
 - **Carried over, not yet done:** NY 2017 S700B at stage 2 despite a veto and a Senate override; IL HB3773's "What it
   does" shows the introduced version; AZ HB2175 missing from the AI issue; axe flags `#statFunnel`; card_parity
   ny:A7620; the visitors' Share menu has a "Preview" item; CA titles keep a trailing period ("California AI
   Transparency Act."); Montana's mail-poll tallies appear after the next download run (check MT HB5 and the polls).
+- **Done 2026-12-09:** Issue/Topics at the bottom of every opened bill; the list pages (Only bills still moving, Add the
+  N still moving, State headings link, Sections first, no Coming up sort, same headings, last action and notes on Your
+  bills, "Waiting for the next session", the Write button, 7-day dismissable bulk Undo); "it's up to them"; errors from
+  visitors' browser extensions no longer counted.
 
 ### Calendar files and hearing video (2026-12-03, live; notes/hearing-video-survey.md)
 - **Alaska's "Video ↗" links work** (the owner, 2026-12-07: SB124's 2026-03-27 Senate L&C meeting page plays its

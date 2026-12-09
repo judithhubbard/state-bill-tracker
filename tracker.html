@@ -8762,8 +8762,12 @@ function countError(msg) {
   ERRORS_SENT++;
   countUse(`error/${String(msg || "unknown").replace(/https?:\/\/\S+/g, "").slice(0, 90)} (${browserKind()})`);
 }
-window.addEventListener("error", (e) => countError(e.message));
-window.addEventListener("unhandledrejection", (e) => countError(e.reason?.message || e.reason));
+// (Not errors from visitors' browser extensions, which aren't the site's: "Invalid call to runtime.sendMessage(). Tab not
+// found." from a Safari extension, 2026-12-09.)
+const EXT_FILE = /^(chrome|moz|safari|safari-web|ms-browser)-extension:|^webkit-masked-url:/, EXT_MSG = /runtime\.sendMessage|Extension context|-extension:\/\//i;
+const notOurs = (file, msg) => EXT_MSG.test(String(msg || "")) || (!!file && (EXT_FILE.test(file) || !file.startsWith(location.origin)));
+window.addEventListener("error", (e) => { if (!notOurs(e.filename, e.message)) countError(e.message); });
+window.addEventListener("unhandledrejection", (e) => { const m = e.reason?.message || e.reason; if (!notOurs("", m)) countError(m); });
 // Once a day per browser: a first visit or a return, and how big the watchlist is. Only those
 // labels are sent; the browser keeps the date of its last visit to itself.
 function countVisit() {
