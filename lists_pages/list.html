@@ -31,9 +31,9 @@
 .makerline { position: relative; margin: 34px 0 0; }
 .makerline:empty { display: none; }
 .makerline .maker { font: 400 14px/1.4 var(--body); color: var(--ink-2); letter-spacing: 0; }
-/* The column's heading: what it lists, as Sort by shows the bills. */
-.ycol .ycol-h { margin: 4px 0 6px 10px; font: 700 12px/1.3 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
-.ycol .ycol-h + .yl-secs { margin-left: 10px; }
+/* The column: its heading (what it lists, as Sort by shows the bills) and the groups, common.css's .yl-secs. */
+.ycol .yl-secs { margin: 0 0 8px 10px; }
+.ycol .yl-sh { margin-top: 4px; }
 /* State on a list with sections: a small heading for each state inside a section. */
 .wrows h3.wr-sub { margin: 12px 0 6px; font: 700 14px/1.3 var(--body); color: var(--navy); }
 /* A column beside the bills, as on Your bills (2026-12-08, the owner): a heading naming what it lists, then the groups as Sort by
@@ -61,6 +61,7 @@
     <nav class="ycol" id="ycol" aria-label="Sections" hidden></nav>
     <div class="ymain">
       <select id="secSel" class="secsel" hidden aria-label="Jump to a section"></select>
+      <div class="wr-wslot"></div>
       <div id="sortbar" class="lsort"></div>
       <div id="bills"></div>
     </div>
@@ -155,7 +156,7 @@ $("intro").addEventListener("click", (e) => ListView.introClick(e, () => LIST?.i
 function drawRows(rows) {
   if (!LIST) return;
   ROWS_NOW = rows;
-  $("sortbar").innerHTML = ListView.sortBarHtml(LIST, rows.length);
+  $("sortbar").innerHTML = ListView.sortBarHtml(LIST, rows);
   OneList.draw($("bills"), rows, rowOpt());
   ListView.drawFoldAll($("bills"), $("sortbar"));
   drawSecs();
@@ -173,7 +174,7 @@ function drawSecs() {
   $("ycol").setAttribute("aria-label", `The list's ${what}s`);
   // (Its heading names what it lists, as Sort by shows the bills: Sections, States, Stages, Coming up. 2026-12-08, the owner.)
   const head = ListView.heading(ListView.sortWay(LIST));
-  $("ycol").innerHTML = on ? `<p class="ycol-h">${head}</p>${SecNav.links(NAV)}` : "";
+  $("ycol").innerHTML = on ? SecNav.links(NAV, head) : "";
   $("secSel").hidden = !on;
   $("secSel").setAttribute("aria-label", `Jump to a ${what}`);
   $("secSel").innerHTML = SecNav.options(NAV, what);
@@ -255,7 +256,9 @@ function drawButtons() {
   const bulk = BulkWatch.line(LIST, ROWS, ASK, JUST), was = $("msg").innerHTML, msg = bulk || (was.includes("data-bulk") ? "" : was);
   // (Every bill on the watchlist and nothing to undo: "Take them off", for an Add all made before its Undo was kept.)
   const off = !missing && !bulk && BulkWatch.offerOff(ROWS) ? '<button type="button" class="linkish" data-bulk="ask">Take them off</button>' : "";
-  const add = !n ? "" : missing ? '<button type="button" class="linkish" id="addAll">Add all to my watchlist</button>' : `<span class="lall">All on your watchlist${off}</span>`;
+  // (Only the bills still moving go on: listview.js's addMoving(); 2026-12-09, mock.)
+  const am = ListView.addMoving(ROWS);
+  const add = !n ? "" : missing ? (am ? `<button type="button" class="linkish" id="addAll">${am.label}</button>` : "") : `<span class="lall">All on your watchlist${off}</span>`;
   $("acts").innerHTML = OWN
     ? `<a class="btn" href="${readNamed()[LIST.slug] ? `/lists/edit/#${esc(encodeURIComponent(LIST.slug))}` : "/your-bills/#starred"}">Edit</a>${sharePop(LIST.slug, LIST.title || "Shared list", LIST.by)}`
     : `<button type="button" class="btn${on ? "" : " primary"}" id="follow" aria-pressed="${on}"${on ? ' title="Unfollow"' : ""}>${on ? "Following ✓" : "Follow"}</button>${add}${sharePop(LIST.slug, LIST.title || "Shared list", LIST.by)}`;
@@ -269,7 +272,7 @@ $("actbox").addEventListener("click", (e) => {
   }
   if (e.target.closest("#addAll")) {
     // (Only the side the list's author chose for the bill: none where it has none, 2026-12-06. Kept for its Undo.)
-    BulkWatch.addAll(LIST, ROWS, today());
+    BulkWatch.addAll(LIST, ListView.addMoving(ROWS)?.xs || [], today());
     ASK = null; JUST = true;
     countUse("list/added all");
     drawRows(ROWS_NOW);
@@ -287,6 +290,7 @@ $("actbox").addEventListener("click", (e) => {
     JUST = false;
     countUse(`list/undid ${p?.kind === "off" ? "take off" : "add all"}`);
   }
+  if (how === "forget") { BulkWatch.forget(LIST.slug); JUST = false; countUse("list/dismissed undo"); }
   if (how === "ask") ASK = BulkWatch.plan(LIST, ROWS);
   if (how === "cancel") ASK = null;
   if (how === "off") {

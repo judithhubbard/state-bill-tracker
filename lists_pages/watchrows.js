@@ -24,7 +24,7 @@
 //   news.see(x); see below.
 const WatchRows = (() => {
   const ORDER = ["soon", "session", "year", "later", "idle", "done"];
-  const NAMES = { soon: "Coming up", session: "In the legislature", later: "Later", idle: "Out of time this session", done: "Decided or ended" };
+  const NAMES = { soon: "Coming up", session: "In the legislature", later: "Waiting for the next session", idle: "Out of time this session", done: "Decided or ended" };
   // (No general note under a heading: the headings say it. A state's own note on a group, with its dates, still shows.)
   const NOTES = {};
   const h = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -225,7 +225,8 @@ const WatchRows = (() => {
     // (Not when it says what the status label beside it says: "Passed both houses · Passed both houses · Jun 4, 2026".)
     const plain = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     const told = plain(x.action) && plain(x.label).includes(plain(x.action));
-    const act = x.via ? `${h(x.via.num)}: ${h(x.via.label)} · ` : x.action && !told && !fresh ? `${h(x.action)} · ` : "";
+    // (opt.allActs, a shared list's rows on both pages: the words on a new action too; 2026-12-09, the owner.)
+    const act = x.via ? `${h(x.via.num)}: ${h(x.via.label)} · ` : x.action && !told && (!fresh || opt.allActs) ? `${h(x.action)} · ` : "";
     const when = [x.found && lastDay && !sameDay ? `<span>${act}${fullDay(lastDay).replace(/ /g, "\u00a0")}</span>` : "",
       due ? `<span class="wr-dl">${h(due).replace(/\b([A-Z][a-z]{2}) (\d)/g, "$1 $2")}</span>` : x.out && (opt.byState || opt.groupBy === "side" || opt.groupBy === "latest") && !/ · floor votes over$/.test(x.label || "") ? '<span class="wr-dl">Out of time this session</span>' : ""].filter(Boolean).join("");
     // The sponsors' party before the status words, "D", "R" or "D+R" (x.party: build_data.py's sponsor_class(), as on the
@@ -333,7 +334,11 @@ const WatchRows = (() => {
         // (The list's name in the heading, shown while it's stuck at the top of the window on a phone, so a reader scrolled deep
         // into a list knows which list it is: opt.listName; rows.css's .wr-secof. 2026-12-08, the owner.)
         const of = opt.listName ? `<span class="wr-secof" aria-hidden="true"><span>${h(opt.listName)}</span></span>` : "";
-        const head = !g.name ? "" : opt.folded ? `<h2 class="wr-sec" data-sec="${h(g.name)}"><button type="button" class="wr-fold" data-fold="${h(g.name)}" aria-expanded="${!shut}"><span class="wr-chev" aria-hidden="true"></span><span class="wr-sect">${of}${h(g.name)} ${n(g)}</span></button></h2>`
+        // (g.href: the group's name links there, a list sorted by State: the state's tracker; 2026-12-09, mock. A link can't
+        // sit inside the fold button, so the button holds the chevron and the rest of the heading folds it too, by a click
+        // on the heading outside the link: listview.js's click().)
+        const head = !g.name ? "" : g.href ? `<h2 class="wr-sec wr-sec-a" data-sec="${h(g.name)}">${opt.folded ? `<button type="button" class="wr-fold" data-fold="${h(g.name)}" aria-expanded="${!shut}" aria-label="${h(`${g.name}, ${g.xs.length} bill${g.xs.length === 1 ? "" : "s"}`)}"><span class="wr-chev" aria-hidden="true"></span></button>` : ""}<span class="wr-sect">${of}<a class="wr-sech" href="${h(g.href)}">${h(g.name)}</a> ${n(g)}</span></h2>`
+          : opt.folded ? `<h2 class="wr-sec" data-sec="${h(g.name)}"><button type="button" class="wr-fold" data-fold="${h(g.name)}" aria-expanded="${!shut}"><span class="wr-chev" aria-hidden="true"></span><span class="wr-sect">${of}${h(g.name)} ${n(g)}</span></button></h2>`
           : `<h2 class="wr-sec" data-sec="${h(g.name)}"><span class="wr-sect">${of}${h(g.name)} ${n(g)}</span></h2>`;
         return `<section class="wr-grp wr-cus">${head}<div class="wr-body"${shut ? " hidden" : ""}>`
           + (g.subs ? g.subs.map((s) => `<h3 class="wr-sub">${h(s.name)}</h3>${body(s)}`).join("") : body(g)) + "</div></section>";
@@ -564,7 +569,9 @@ const WatchRows = (() => {
   function writeHtml(w) {
     if (!w || !w.n) return "";
     const href = w.to?.length ? `mailto:${w.to.map(encodeURIComponent).join(",")}?subject=${encodeURIComponent(w.subject || "")}&body=${encodeURIComponent(w.text)}` : "";
-    return `<div class="wr-write"><button type="button" class="linkish wr-wbtn" data-wwrite aria-expanded="false">Write to ${h(w.whom)} about the ${w.n === 1 ? "" : `${w.n} `}${h(w.place)} bill${w.n === 1 ? "" : "s"} you ${h(w.verb || "support or oppose")} ›</button>`
+    // ("Write to your legislators about 8 New York bills ›", an outlined button; who exactly is on the draft's "To" line.
+    // 2026-12-09, the owner: shorter, and an action, not a link like Sort by's.)
+    return `<div class="wr-write"><button type="button" class="btn wr-wbtn" data-wwrite aria-expanded="false">Write to your ${w.place === "Congress" ? "members of Congress" : "legislators"} about ${w.n} ${h(w.place)} bill${w.n === 1 ? "" : "s"}&nbsp;›</button>`
       + `<div class="wr-wbox" hidden><p class="wr-wto">To ${h((w.who || []).join(", "))}</p><textarea class="draft" rows="9" readonly aria-label="The message">${h(w.text)}</textarea>`
       + `<p class="wr-wgo">${href ? `<a class="btn small" href="${h(href)}">Email them</a>` : ""}<button type="button" class="btn small quiet" data-wcopy>Copy</button></p></div></div>`;
   }

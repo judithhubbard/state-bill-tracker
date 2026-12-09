@@ -183,7 +183,11 @@ main { position: relative; }
 .yl-n { flex: 0 0 auto; min-width: 2em; text-align: right; color: var(--ink-2); font-weight: 400; font-size: 13px; font-variant-numeric: tabular-nums; padding-top: 1px; }
 /* The selected list's sections under its name (2026-12-08): smaller, indented on a thin rule, each a link to its section;
    the one at the top of the window marked (common.js's SecNav.mark()). Narrower than 900px: "Jump to a section" above the list instead. */
-.yl-secs { display: flex; flex-direction: column; margin: 2px 0 8px 18px; border-left: 1px solid var(--rule); }
+.yl-secs { margin: 2px 0 8px 18px; }
+.yl-secl { display: flex; flex-direction: column; border-left: 1px solid var(--rule); }
+/* A list's column heading, what it lists as Sort by shows the bills ("Sections", "States", "Stages"): the same on the
+   list's page and under the list's name on Your bills. */
+.yl-sh { margin: 6px 0 6px; font: 700 12px/1.3 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
 .yl-sec { display: flex; align-items: baseline; gap: 8px; width: 100%; margin: 0 0 0 -1px; padding: 4px 8px 4px 11px; border: 0; border-left: 2px solid transparent; background: none;
   font: 400 13px/1.3 var(--body); color: var(--ink-2); text-align: left; cursor: pointer; border-radius: 0 6px 6px 0; }
 .yl-sec:hover { color: var(--navy); background: color-mix(in srgb, var(--navy) 6%, transparent); }
@@ -214,6 +218,9 @@ main { position: relative; }
 .lmsg2 { margin: 10px 0 0; font-size: 14px; color: var(--ink-2); }
 .lmsg2 .linkish { margin-left: 5px; font-size: 14px; }
 .lmsg2:empty { display: none; }
+/* The Undo line's × (common.js's BulkWatch.line()): quiet, at the end of the line. */
+.lmsg2 .bulk-x { margin-left: 8px; padding: 0 6px; font-size: 17px; line-height: 1; color: var(--ink-2); text-decoration: none; }
+.lmsg2 .bulk-x:hover { color: var(--ink); }
 /* Sort by on a phone (2026-12-06): its words on their own line, the four choices on one line below, none left alone;
    "Collapse all" at the right of the words' line (2026-12-08). */
 @media (max-width: 520px) { .lsort .wr-bar-top { position: relative; } .lsort .wr-gby { display: block; } .lsort .sb-l { display: block; } .lsort .wr-gby .linkish { padding: 6px 0; } .lsort .wr-dot { margin: 0 5px; }

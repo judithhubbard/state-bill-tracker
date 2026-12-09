@@ -279,7 +279,9 @@ const SecNav = {
   },
   // Same groups, same counts: nothing to draw again.
   sig: (xs) => xs.map((x) => `${x.title}|${x.n}`).join("\n"),
-  links: (xs) => (xs.length ? `<div class="yl-secs" role="none">${xs.map((x, i) => `<button type="button" class="yl-sec" data-jump="${i}"><span class="yl-st">${esc(x.title)}</span>${x.n != null ? `<span class="yl-sn">${x.n}</span>` : ""}</button>`).join("")}</div>` : ""),
+  // (head: what the groups are, "Sections", "States", "Stages", above them: a list's, on its page and on Your bills alike,
+  // 2026-12-09, the owner.)
+  links: (xs, head = "") => (xs.length ? `<div class="yl-secs" role="none">${head ? `<p class="yl-sh">${esc(head)}</p>` : ""}<div class="yl-secl" role="none">${xs.map((x, i) => `<button type="button" class="yl-sec" data-jump="${i}"><span class="yl-st">${esc(x.title)}</span>${x.n != null ? `<span class="yl-sn">${x.n}</span>` : ""}</button>`).join("")}</div></div>` : ""),
   // The phone's menu, named for what the groups are: "section", "state" or "group".
   options: (xs, what = "section") => (xs.length ? `<option value="">Jump to a ${what}…</option>${xs.map((x, i) => `<option value="${i}">${esc(x.title)}${x.n != null ? ` (${x.n})` : ""}</option>`).join("")}` : ""),
   // A group's heading at the top of the window.
@@ -296,12 +298,12 @@ const SecNav = {
   },
 };
 // ---- "Add all to my watchlist", and taking a list's bills off again (2026-12-08, the owner: an accidental Add all put 98
-// bills on her watchlist, with no way back). What the last such step did for a list is kept in this browser for 30 days,
-// so its Undo is offered on the list's page and on its tab in Your bills, after a reload too: abt:bulkwatch (site-wide)
+// bills on her watchlist, with no way back). What the last such step did for a list is kept in this browser for 7 days
+// (30 until 2026-12-09, the owner: too long, with no way to put it away; its × forgets it now), so its Undo is offered on the list's page and on its tab in Your bills, after a reload too: abt:bulkwatch (site-wide)
 // {slug: {kind: "add" | "off", at: ISO time, entries: {st: {"2025:SB12": the watch entry}}}}. Undo takes off only the
 // bills still on the watchlist ("add"), or puts back only those not on it again ("off").
 const BulkWatch = (() => {
-  const KEY = "abt:bulkwatch", DAYS = 30;
+  const KEY = "abt:bulkwatch", DAYS = 7;
   const wkey = (x) => `${x.session}:${baseNum(x.full || x.num)}`;
   function read() {
     let o = {};
@@ -415,12 +417,14 @@ const BulkWatch = (() => {
     if (p) {
       const what = p.kind === "add" ? (just ? `Added ${bills(p.n)} to ${to}.` : `You added ${bills(p.n)} from this list to your watchlist on ${day(p.at)}.`)
         : just ? `Took ${bills(p.n)} off your watchlist.` : `You took ${bills(p.n)} from this list off your watchlist on ${day(p.at)}.`;
-      return `<span>${what}</span> <button type="button" class="linkish" data-bulk="undo">Undo</button>`;
+      return `<span>${what}</span> <button type="button" class="linkish" data-bulk="undo">Undo</button><button type="button" class="linkish bulk-x" data-bulk="forget" aria-label="Dismiss" title="Dismiss">×</button>`;
     }
     return "";
   }
+  // The line's ×: the step forgotten, its Undo no longer offered (the bills stay as they are).
+  function forget(slug) { const o = read(); delete o[slug]; write(o); }
   // Every bill of the list on the watchlist and nothing to undo: the take-off is offered.
   const offerOff = (rows) => rows.length > 1 && rows.every((x) => wkey(x) in readWatch(x.st));
   const day = (at) => new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  return { addAll, pending, undo, plan, takeOff, line, offerOff };
+  return { addAll, pending, undo, plan, takeOff, line, offerOff, forget };
 })();

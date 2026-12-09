@@ -9227,11 +9227,13 @@ function renderWatchView() {
     // ("Your actions", one line per action: actionList().)
     const acts = actionList(byIdx);
     // "Sort by: Deadline · Your side · Latest action" (the same choice as on Your bills) and Edit, which shows Remove on each
-    // row, on the right of the count's line, then the news, then "Write to ..." (2026-12-08, the owner); no star on the rows
+    // row, on the right of the count's line, then the news ("Write to ..." above them all since 2026-12-09); no star on the rows
     // (2026-12-05, the owner: every row here is starred). A bill removed stays, greyed, to undo.
     const gb = ["side", "latest"].includes(WatchRows.groupBy()) ? WatchRows.groupBy() : "deadline";
     const nOn = rows.filter((r) => isWatched(r.b)).length;
-    $("wlList").innerHTML = !list.length ? "" : `${WatchRows.groupBar(gb, { states: false, edit: true, editing: W_EDIT, count: `${num(nOn)} bill${nOn === 1 ? "" : "s"}` })}${newsBox(rows.filter((r) => isWatched(r.b)))}${SHARED ? "" : WatchRows.writeHtml(writeMine(here))}<div class="wrows" id="wlRows"></div>${acts ? acts.html : actionRecord(here)}`;
+    // (The button to write to one's legislators above Sort by, apart from it, as on Your bills' Starred: 2026-12-09, the owner.)
+    const wr = SHARED ? "" : WatchRows.writeHtml(writeMine(here));
+    $("wlList").innerHTML = !list.length ? "" : `${wr ? `<div class="wr-wslot"><div class="wr-writes">${wr}</div></div>` : ""}${WatchRows.groupBar(gb, { states: false, edit: true, editing: W_EDIT, count: `${num(nOn)} bill${nOn === 1 ? "" : "s"}` })}${newsBox(rows.filter((r) => isWatched(r.b)))}<div class="wrows" id="wlRows"></div>${acts ? acts.html : actionRecord(here)}`;
     if (!list.length) { $("wlList")._rows = rowMap; return; }
     if (acts) { for (const [id, r] of acts.map) rowMap.set(id, r); $("wlList")._acts = acts.rows; }
     // (A shared list shown here: its sides are the list's, "List supports"; else the reader's own, "You support".)
