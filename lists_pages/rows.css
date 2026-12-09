@@ -228,22 +228,30 @@
    did about it; "Take action" (the row opens its card, with whom to write to). The side is in words under the star
    (2026-12-06). Above the list, one line: "3 with news since you last looked". */
 .wrows .wr-row { position: relative; }
-/* A bill taken off the list this visit (Edit's Remove, or the card's): greyed, "Removed · Undo" under its number. Edit
-   shows Remove on each row (.wr-rmbtn). */
+/* A bill taken off the list this visit (the row's Remove, or the card's): greyed, "Removed · Undo" under its number. The
+   person's own rows (the Watchlist tab, Starred, lists made here) always have a quiet Remove under the list button
+   (.wr-rmbtn, 2026-12-09, the owner: no Edit to press first): grey text, red on pointing, a full-size target on a phone. */
 .wrows .wr-row.wr-off > .wr-btn { opacity: .5; }
 .wrows .wr-btns .wr-rm { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; max-width: 86px; margin-top: 2px; font-size: 12.5px; line-height: 1.35; color: var(--ink-2); }
 .wrows .wr-btns .wr-rm .linkish { font-size: 12.5px; }
-.wrows .wr-btns .wr-rmbtn { appearance: none; margin-top: 4px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); font: 600 12.5px/1.4 var(--body); border-radius: 5px; padding: 2px 10px; min-height: 30px; cursor: pointer; }
-.wrows .wr-btns .wr-rmbtn:hover { color: var(--veto-ink); border-color: var(--veto-ink); }
-.wrows .wr-row:has(.wr-btns .wr-rmbtn, .wr-btns .wr-rm) .wr-num { padding-bottom: 72px; }
-.wrows .wr-row:has(.wr-btns .wr-stance):has(.wr-btns .wr-rmbtn, .wr-btns .wr-rm) .wr-num { padding-bottom: 92px; }
+.wrows .wr-btns .wr-rmbtn { appearance: none; margin: 0 0 0 4px; border: 0; background: none; color: var(--ink-2); font: 500 12.5px/1.3 var(--body); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 2px; padding: 3px 0; cursor: pointer; }
+.wrows .wr-btns .wr-rmbtn:hover, .wrows .wr-btns .wr-rmbtn:focus-visible { color: var(--veto-ink); text-decoration-color: currentColor; }
+.wrows .wr-row:has(.wr-btns .wr-rmbtn) .wr-num { padding-bottom: 54px; }
+.wrows .wr-row:has(.wr-btns .wr-stance):has(.wr-btns .wr-rmbtn) .wr-num { padding-bottom: 70px; }
+.wrows .wr-row:has(.wr-btns .wr-rm) .wr-num { padding-bottom: 72px; }
+.wrows .wr-row:has(.wr-btns .wr-stance):has(.wr-btns .wr-rm) .wr-num { padding-bottom: 92px; }
 @media (max-width: 640px) {
-  .wrows .wr-btns .wr-rmbtn { min-height: 40px; padding: 2px 12px; }
-  .wrows .wr-row:has(.wr-btns .wr-rmbtn, .wr-btns .wr-rm) .wr-num { padding-bottom: 92px; }
-  .wrows .wr-row:has(.wr-btns .wr-stance):has(.wr-btns .wr-rmbtn, .wr-btns .wr-rm) .wr-num { padding-bottom: 110px; }
+  .wrows .wr-btns .wr-rmbtn { min-height: 36px; padding: 0 6px 0 4px; margin-left: 2px; }
+  .wrows .wr-row:has(.wr-btns .wr-rmbtn) .wr-num { padding-bottom: 80px; }
+  .wrows .wr-row:has(.wr-btns .wr-stance):has(.wr-btns .wr-rmbtn) .wr-num { padding-bottom: 96px; }
+  .wrows .wr-row:has(.wr-btns .wr-rm) .wr-num { padding-bottom: 92px; }
+  .wrows .wr-row:has(.wr-btns .wr-stance):has(.wr-btns .wr-rm) .wr-num { padding-bottom: 110px; }
 }
-/* "Sort by: Deadline · State · Your side · Latest action", and Edit, on the right of the list's count (WatchRows.groupBar();
-   2026-12-08). On a phone the sort and Edit go under the count, Edit at the right. */
+/* A quiet line with its Undo above Your bills' Starred: "Stopped following “Clean water”  Undo" (2026-12-09). */
+.wr-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin: 0 0 16px; font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+.wr-bulk .linkish { font-size: 14px; }
+/* "Sort by: Deadline · State · Your side · Latest action" on the right of the list's count (WatchRows.groupBar();
+   2026-12-08). On a phone the sort goes under the count. */
 .wr-bar-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin: 0 0 10px; font-size: 14px; color: var(--ink-2); }
 .wr-bar-top .wr-gby .linkish { font-size: 14px; color: var(--navy); }
 .wr-bar-top .wr-gby .linkish[aria-pressed="true"] { color: var(--ink); font-weight: 700; text-decoration: none; cursor: default; }
@@ -253,13 +261,11 @@
 .wr-bar-top .wr-opt + .wr-opt .wr-dot { margin-left: 2px; }
 .wr-bar-top .wr-cnt { font-size: 14.5px; color: var(--ink-2); }
 .wr-bar-top .wr-sortr { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 16px; margin-left: auto; }
-.wr-bar-top .wr-edit { font: 600 13.5px/1.3 var(--body); color: var(--navy); background: var(--sheet); border: 1px solid var(--navy); border-radius: 8px; padding: 4px 14px; cursor: pointer; }
-.wr-bar-top .wr-edit[aria-pressed="true"] { background: var(--navy); color: var(--sheet); border-color: var(--navy); }
-/* A list's "Only bills still moving (N)" (listview.js), just after Sort by; Collapse all and Edit stay at the right. */
+/* A list's "Only bills still moving (N)" (listview.js), just after Sort by; Collapse all stays at the right. */
 .wr-bar-top .sb-mov { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; font-size: 14px; color: var(--ink); white-space: nowrap; cursor: pointer; }
 .wr-bar-top .sb-mov input { width: 16px; height: 16px; margin: 0; accent-color: var(--navy); cursor: pointer; }
 @media (max-width: 640px) {
-  .wr-bar-top .wr-gby .linkish { padding: 8px 0; } .wr-bar-top .wr-edit { min-height: 40px; }
+  .wr-bar-top .wr-gby .linkish { padding: 8px 0; }
   .wr-bar-top .wr-sortr { flex: 1 1 100%; justify-content: space-between; flex-wrap: nowrap; align-items: flex-start; margin-left: 0; }
   .wr-bar-top .wr-gby { min-width: 0; }
   .wr-bar-top .wr-gby { padding-top: 2px; line-height: 1.2; }

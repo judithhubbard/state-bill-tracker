@@ -8187,6 +8187,7 @@ function lineage(b) {
 }
 
 let STAR_UNDO = null; // bills just added by "Add all to watchlist", until the view changes
+let STAR_ASK = false; // "Add 258 bills to your watchlist?" waiting for its Add or Cancel, until the view changes
 let LIST_LATER = false;
 function renderList() {
   const rows = sortBills(BILLS.filter((b) => matches(b)));
@@ -8200,8 +8201,11 @@ function renderList() {
   // Turn a filtered view into watchlist entries in one click (with undo).
   const toAdd = rows.filter((b) => !isWatched(b));
   const filtered = rows.length < total;
+  // (Every add asks first, 2026-12-09, the owner: "Add 258 bills to your watchlist? Add · Cancel".)
   $("starAllBox").innerHTML = STAR_UNDO
     ? `<span class="muted">Added ${num(STAR_UNDO.length)} to your watchlist.</span> <button type="button" class="linkish" data-starall="undo">Undo</button>`
+    : STAR_ASK && toAdd.length
+      ? `<span>Add ${num(toAdd.length)} bill${toAdd.length === 1 ? "" : "s"} to your watchlist?</span> <button class="act-btn primary" type="button" data-starall="yes">Add</button> <button type="button" class="linkish" data-starall="cancel">Cancel</button>`
     : filtered && rows.length > 1 && ONE == null && toAdd.length && toAdd.length <= 1000
       ? `<button class="act-btn" type="button" data-starall="add" title="Star every bill shown">☆ Add ${toAdd.length === rows.length ? `all ${num(rows.length)}` : `${num(toAdd.length)} more`} to watchlist</button>`
       : "";
@@ -8417,6 +8421,12 @@ function loadWatch() {
     const raw = JSON.parse(localStorage.getItem(WATCH_STORE) || "{}");
     // (An entry from before sides were kept is just the day seen: no side, as any star, 2026-12-06; it read as support.)
     WATCH = new Map(Object.entries(raw).map(([k, v]) => [k, typeof v === "string" ? { seen: v, stance: null } : v]));
+    // (A lasting "Take them off" line for "Add all" was tried and dropped on 2026-12-09, the owner: every add asks first now.
+    // What it kept goes: STORE "bulkadd", and each entry's bulk time.)
+    let old = false;
+    for (const v of WATCH.values()) if (v && "bulk" in v) { delete v.bulk; old = true; }
+    if (old) localStorage.setItem(WATCH_STORE, JSON.stringify(Object.fromEntries(WATCH)));
+    localStorage.removeItem(STORE + "bulkadd");
   } catch (e) { WATCH = new Map(); }
 }
 function saveWatch() { try { localStorage.setItem(WATCH_STORE, JSON.stringify(Object.fromEntries(WATCH))); } catch (e) {} schedulePub(); }
@@ -8583,12 +8593,18 @@ const W_SEC_OPEN = () => recall("wsec") || {};
 const newsWhat = (t, d, b) => BF.newsWhat(t, d, b);
 // Top of the watchlist: every bill with news, the biggest news first (watchrows.js's box, as on /your-bills/; rows:
 // watchRow()'s, each row's button data-wnews="<its key>").
-// Under a row's number on the Watchlist tab: Remove (while Edit is on), or, once removed, "Removed · Undo".
-let W_EDIT = false;
-function removeBit(b) {
-  if (!isWatched(b)) return `<span class="wr-rm">Removed <span aria-hidden="true">·</span> <button type="button" class="linkish" data-wrundo="${b.idx}" aria-label="Undo: put ${esc(b.nums[0])} back on your watchlist">Undo</button></span>`;
-  return W_EDIT ? `<button type="button" class="wr-rmbtn" data-wrm="${b.idx}" aria-label="Remove ${esc(b.nums[0])} from your watchlist">Remove</button>` : "";
+// Under a row's number on the Watchlist tab: Remove, always (2026-12-09, the owner: no Edit to press first), or, once
+// removed, "Removed · Undo".
+const removeLink = (b) => (isWatched(b) ? `<button type="button" class="wr-rmbtn" data-wrm="${b.idx}" aria-label="Remove ${esc(b.nums[0])} from your watchlist">Remove</button>` : "");
+// A shared list's "Add all to my watchlist", asking first (2026-12-09, the owner: every bulk add): "Add 12 bills to your
+// watchlist? Add · Cancel" (W_IMPORT_ASK), with "Show my own watchlist" beside it.
+let W_IMPORT_ASK = false;
+function importLine() {
+  const n = BILLS.filter((b) => sharedStance(b) && !isWatched(b)).length, mine = '<button class="act-btn" type="button" data-wl="mine">Show my own watchlist</button>';
+  return W_IMPORT_ASK && n ? `<p>Add ${num(n)} bill${n === 1 ? "" : "s"} to your watchlist? <button class="act-btn primary" type="button" data-wl="import">Add</button> <button class="linkish" type="button" data-wl="noimport">Cancel</button></p>`
+    : `<p><button class="act-btn" type="button" data-wl="askimport">Add all to my watchlist</button> ${mine}</p>`;
 }
+const removedBit = (b) => (isWatched(b) ? "" : `<span class="wr-rm">Removed <span aria-hidden="true">·</span> <button type="button" class="linkish" data-wrundo="${b.idx}" aria-label="Undo: put ${esc(b.nums[0])} back on your watchlist">Undo</button></span>`);
 function newsBox(rows) {
   const items = rows.map((r) => ({ r, acts: newActions(r.b) })).filter((x) => x.acts.length)
     .sort((x, y) => BF.newsWeight(x.r.b, x.acts[0]) - BF.newsWeight(y.r.b, y.acts[0]) || y.acts[0][0].localeCompare(x.acts[0][0]));
@@ -9069,14 +9085,33 @@ function capMsgs() {
 // One logged action as a line: its day, how, whom, note; "Show message" (the email as written here).
 // del: the × that deletes it (the watchlist's card; its handler is there).
 function logLine(e, del) {
+  // (A line just deleted with its ×: "Deleted · Undo", 2026-12-09; LOG_GONE.)
+  if (e.gone) return `<li class="gone"><time>${fmtDate(e.d)}</time> <span class="muted">${esc(e.how)} · deleted</span> <button class="linkish" type="button" data-relog="${e.id}">Undo</button></li>`;
   const msg = e.msg ? ` <button class="linkish lm-btn" type="button" data-logmsg="${e.id}" aria-expanded="false">Show message</button>` : e.msgGone ? ' <span class="muted">(message no longer kept)</span>' : "";
   return `<li><time>${fmtDate(e.d)}</time> <b>${esc(e.how)}</b> · ${esc(e.who)}${e.note ? ` · <span class="note">${esc(e.note)}</span>` : ""}${msg}${del ? ` <button class="x" type="button" data-unlog="${e.id}" title="Delete this entry">×</button>` : ""}`
     + `${msg && e.msg ? `<div class="logmsg" data-logmsgbox="${e.id}" hidden><p class="lm-h">The message as you wrote it here</p><pre>${esc(e.msg)}</pre></div>` : ""}</li>`;
 }
 // A bill's own actions, folded, just under whom to write to: "Your actions (2)".
 // (On someone else's list too: it's the visitor's own log, 2026-12-05.)
-const billActs = (b, del) => { const es = logOf(b); return es.length ? `<details class="billacts"><summary>Your actions (${num(es.length)})</summary><ul class="logged">${es.map((e) => logLine(e, del)).join("")}</ul></details>` : ""; };
-function removeLog(id) { for (const k of Object.keys(LOG)) { LOG[k] = LOG[k].filter((e) => e.id !== id); if (!LOG[k].length) delete LOG[k]; } saveLog(); }
+const billActs = (b, del) => {
+  const n = logOf(b).length, es = logShown(b), gone = es.length > n;
+  return es.length ? `<details class="billacts"${gone ? " open" : ""}><summary>Your actions (${num(n)})</summary><ul class="logged">${es.map((e) => logLine(e, del)).join("")}</ul></details>` : "";
+};
+// An entry deleted with its × is kept until the page is loaded again, to put back (LOG_GONE: id -> {k, e}; 2026-12-09: one
+// tap deleted a note and the email's text for good). "I did this"'s own Undo (noted) takes its entry out for good.
+const LOG_GONE = new Map();
+function removeLog(id, keep = false) {
+  for (const k of Object.keys(LOG)) {
+    const e = LOG[k].find((x) => x.id === id);
+    if (e && keep) LOG_GONE.set(id, { k, e });
+    LOG[k] = LOG[k].filter((x) => x.id !== id);
+    if (!LOG[k].length) delete LOG[k];
+  }
+  saveLog();
+}
+function restoreLog(id) { const g = LOG_GONE.get(id); if (!g) return; (LOG[g.k] ||= []).push(g.e); LOG_GONE.delete(id); saveLog(); }
+// A bill's entries with those just deleted, in their places.
+const logShown = (b) => { const ks = new Set(keysOf(b)); return [...logOf(b), ...[...LOG_GONE.values()].filter((g) => ks.has(g.k)).map((g) => ({ ...g.e, gone: true }))].sort((x, y) => y.d.localeCompare(x.d) || y.id - x.id); };
 
 // (reps: "Your legislators: ... change" joins the quiet row, as at the foot of a bill's own panel.)
 // (acts: "Your actions" above the row; the bill panel has them under whom to write to, where there are rows.)
@@ -9218,10 +9253,10 @@ function renderWatchView() {
     card.innerHTML = `<h2>${esc(SHARED_META.title)}</h2><p>${SHARED_META.group ? `Maintained by <b>${esc(SHARED_META.group)}</b> · ` : ""}${num(list.length)} bill${list.length === 1 ? "" : "s"} · updated ${fmtDate(SHARED_META.updated.slice(0, 10))}.${back}</p>
       ${SHARED_META.intro ? `<div class="pubintro">${esc(SHARED_META.intro)}</div>` : ""}
       ${SHARED_META.other ? `<p class="muted">This list is for the ${span(SHARED_META.other)} session.</p>` : ""}
-      <p><button class="act-btn" type="button" data-wl="import">Add all to my watchlist</button> <button class="act-btn" type="button" data-wl="mine">Show my own watchlist</button></p>`;
+      ${importLine()}`;
   } else if (SHARED) {
     card.innerHTML = `<h2>Shared watchlist</h2><p>${num(list.length)} bill${list.length === 1 ? "" : "s"} someone shared with you.${back}</p>
-      <p><button class="act-btn" type="button" data-wl="import">Add all to my watchlist</button> <button class="act-btn" type="button" data-wl="mine">Show my own watchlist</button></p>`;
+      ${importLine()}`;
   } else {
     // One line: the count, and Share on the right; the share options open below it (with an empty list too, to connect
     // another device's list). Sharing is on the public site only.
@@ -9258,14 +9293,14 @@ function renderWatchView() {
     const byIdx = new Map(every.map((x) => [x.b.idx, x])), rows = list.map((b) => watchRow(b, byIdx.get(b.idx))), rowMap = new Map();
     // ("Your actions", one line per action: actionList().)
     const acts = actionList(byIdx);
-    // "Sort by: Deadline · Your side · Latest action" (the same choice as on Your bills) and Edit, which shows Remove on each
-    // row, on the right of the count's line, then the news ("Write to ..." above them all since 2026-12-09); no star on the rows
-    // (2026-12-05, the owner: every row here is starred). A bill removed stays, greyed, to undo.
+    // "Sort by: Deadline · Your side · Latest action" (the same choice as on Your bills) on the right of the count's line,
+    // then the news ("Write to ..." above them all since 2026-12-09); no star on the rows (2026-12-05, the owner: every row
+    // here is starred), but Remove under each row's number (2026-12-09). A bill removed stays, greyed, to undo.
     const gb = ["side", "latest"].includes(WatchRows.groupBy()) ? WatchRows.groupBy() : "deadline";
     const nOn = rows.filter((r) => isWatched(r.b)).length;
     // (The button to write to one's legislators above Sort by, apart from it, as on Your bills' Starred: 2026-12-09, the owner.)
     const wr = SHARED ? "" : WatchRows.writeHtml(writeMine(here));
-    $("wlList").innerHTML = !list.length ? "" : `${wr ? `<div class="wr-wslot"><div class="wr-writes">${wr}</div></div>` : ""}${WatchRows.groupBar(gb, { states: false, edit: true, editing: W_EDIT, count: `${num(nOn)} bill${nOn === 1 ? "" : "s"}` })}${newsBox(rows.filter((r) => isWatched(r.b)))}<div class="wrows" id="wlRows"></div>${acts ? acts.html : actionRecord(here)}`;
+    $("wlList").innerHTML = !list.length ? "" : `${wr ? `<div class="wr-wslot"><div class="wr-writes">${wr}</div></div>` : ""}${WatchRows.groupBar(gb, { states: false, count: `${num(nOn)} bill${nOn === 1 ? "" : "s"}` })}${newsBox(rows.filter((r) => isWatched(r.b)))}<div class="wrows" id="wlRows"></div>${acts ? acts.html : actionRecord(here)}`;
     if (!list.length) { $("wlList")._rows = rowMap; return; }
     if (acts) { for (const [id, r] of acts.map) rowMap.set(id, r); $("wlList")._acts = acts.rows; }
     // (A shared list shown here: its sides are the list's, "List supports"; else the reader's own, "You support".)
@@ -9273,7 +9308,7 @@ function renderWatchView() {
       isNew: (r) => isWatched(r.b) && hasNews(r.b),
       newText: (r) => { const [d, t] = newActions(r.b)[0]; return `${newsWhat(t, d, r.b)} · ${fmtDate(d)}`; },
       oddsOf: (r) => (r.b.stage >= 5 || BF.foldOf(r.b) || (r.b.stage <= 2 && endedOf(r.b)) ? "" :stepOdds(r.b, roadOf(r.b, false).now)), wroteOf: (r) => fuLine(r.b) || taWrote(r.b),
-      buttons: (r) => listButton(r.b), groupBy: gb, isOff: (r) => !isWatched(r.b), after: (r) => removeBit(r.b),
+      buttons: (r) => listButton(r.b), groupBy: gb, isOff: (r) => !isWatched(r.b), rm: (r) => removeLink(r.b), after: (r) => removedBit(r.b),
       card: (r) => (W_OPEN.has(billKey(r.b)) && r.w ? watchCard(r.w, true) : null),
       onRow: (id, r) => rowMap.set(id, r),
       // (No "2 of these need Sen. Thune" above a group, 2026-12-06: one line to the reader's own legislators instead, writeMine().)
@@ -9523,11 +9558,12 @@ function actionList(byIdx) {
 }
 // Every action logged on the watched bills, newest first.
 function actionRecord(list) {
-  const rows = list.flatMap((b) => logOf(b).map((e) => ({ b, e }))).sort((x, y) => y.e.d.localeCompare(x.e.d) || y.e.id - x.e.id);
+  const rows = list.flatMap((b) => logShown(b).map((e) => ({ b, e }))).sort((x, y) => y.e.d.localeCompare(x.e.d) || y.e.id - x.e.id);
   if (!rows.length) return "";
-  return `<details class="actrec"><summary>Your actions (${num(rows.length)})</summary>
+  const n = rows.filter((r) => !r.e.gone).length;
+  return `<details class="actrec"${n < rows.length ? " open" : ""}><summary>Your actions (${num(n)})</summary>
     <div class="tablewrap"><table class="logtable"><thead><tr><th>Date</th><th>Bill</th><th>How</th><th>Who</th><th>Note</th><th></th></tr></thead><tbody>
-    ${rows.map(({ b, e }) => `<tr><td>${fmtDate(e.d)}</td><td><span class="bn">${esc(b.nums[0])}</span> ${esc(b.title.length > 60 ? b.title.slice(0, 57) + "…" : b.title)}</td><td>${esc(e.how)}</td><td>${esc(e.who)}</td><td>${esc(e.note || "")}</td><td><button class="x" type="button" data-unlog="${e.id}" title="Delete this entry">×</button></td></tr>`).join("")}
+    ${rows.map(({ b, e }) => `<tr><td>${fmtDate(e.d)}</td><td><span class="bn">${esc(b.nums[0])}</span> ${esc(b.title.length > 60 ? b.title.slice(0, 57) + "…" : b.title)}</td><td>${esc(e.how)}</td><td>${esc(e.who)}</td><td>${esc(e.note || "")}</td><td>${e.gone ? `<span class="muted">Deleted</span> <button class="linkish" type="button" data-relog="${e.id}">Undo</button>` : `<button class="x" type="button" data-unlog="${e.id}" title="Delete this entry">×</button>`}</td></tr>`).join("")}
     </tbody></table></div></details>`;
 }
 
@@ -9656,7 +9692,7 @@ function drawAll() {
     SEARCH_LATER = true;
     need("search").then(() => { SEARCH_LATER = false; if (state.q) render(); }, () => { SEARCH_LATER = false; });
   }
-  STAR_UNDO = null; // any change to the view ends the chance to undo "Add all"
+  STAR_UNDO = null; STAR_ASK = false; // any change to the view ends the chance to undo "Add all" (it asks first)
   // A bill in a shared list's page shows only its card: nothing else is drawn (the list, its filters and counts are most
   // of a page's work).
   if (EMBED) return renderWatchView();
@@ -10204,9 +10240,15 @@ function wire() {
   });
   $("starAllBox").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-starall]"); if (!btn) return;
-    if (btn.dataset.starall === "add") {
-      const n = BILLS.filter((b) => matches(b) && !isWatched(b)).length;
-      if (n > 100 && !confirm(`Add ${num(n)} bills to your watchlist? You can undo this right after.`)) return;
+    const how = btn.dataset.starall;
+    // (Add asks first; Cancel puts the button back.)
+    if (how === "add" || how === "cancel") {
+      STAR_ASK = how === "add";
+      renderList();
+      $("starAllBox").querySelector(STAR_ASK ? '[data-starall="yes"]' : '[data-starall="add"]')?.focus();
+      return;
+    }
+    if (how === "yes") {
       STAR_UNDO = sortBills(BILLS.filter((b) => matches(b))).filter((b) => !isWatched(b));
       for (const b of STAR_UNDO) WATCH.set(billKey(b), { seen: b.last || "", stance: null });
       saveWatch(); countUse("starred-all");
@@ -10214,8 +10256,10 @@ function wire() {
       for (const b of STAR_UNDO || []) setWatch(b, null);
       saveWatch(); STAR_UNDO = null;
     }
+    STAR_ASK = false;
     const keep = STAR_UNDO; render(); STAR_UNDO = keep;
     renderList();
+    $("starAllBox").querySelector("[data-starall]")?.focus();
   });
   // The law box matches any law whose name contains the typed text (3+ characters),
   // so "cannabis" finds the Cannabis Law and "conservation" the Environmental Conservation Law.
@@ -10593,9 +10637,10 @@ function wire() {
     if (open) { const f = open.closest(".log")?.querySelector("[data-logform]"); if (f) { f.hidden = false; open.hidden = true; } return; }
     const cancel = e.target.closest?.("[data-logcancel]");
     if (cancel) { const f = cancel.closest("form"); f.hidden = true; f.closest(".log")?.querySelector("[data-logopen]")?.removeAttribute("hidden"); return; }
-    const del = e.target.closest?.("[data-unlog]");
+    const del = e.target.closest?.("[data-unlog], [data-relog]");
     if (del) {
-      removeLog(+del.dataset.unlog);
+      const id = +(del.dataset.unlog ?? del.dataset.relog);
+      if (del.dataset.unlog != null) removeLog(id, true); else restoreLog(id);
       for (const d of document.querySelectorAll("#list .bill .detail, #openNow .bill .detail, #govRec .bill .detail")) {
         if (!d.dataset.done) continue;
         delete d.dataset.done;
@@ -10651,7 +10696,6 @@ function wire() {
     if (e.target.closest("[data-wseenall]")) { for (const b of BILLS) if (isWatched(b) && hasNews(b)) markSeen(b); renderWatchView(); return; }
     const gby = e.target.closest("[data-groupby]");
     if (gby) { WatchRows.setGroupBy(gby.dataset.groupby); countUse(`watchlist/group by ${gby.dataset.groupby}`); renderWatchView(); $("wlList").querySelector(`[data-groupby="${gby.dataset.groupby}"]`)?.focus(); return; }
-    if (e.target.closest("[data-wedit]")) { W_EDIT = !W_EDIT; renderWatchView(); $("wlList").querySelector("[data-wedit]")?.focus(); return; }
     const rm = e.target.closest("[data-wrm], [data-wrundo]");
     if (rm) {
       e.stopPropagation();
@@ -10695,7 +10739,7 @@ function wire() {
     const head = e.target.closest("[data-wtoggle]");
     if (head && (e.target.closest("[data-wtitle]") || !e.target.closest("button, a, input, select, textarea, [data-tip]"))) { toggleCard(head); return; }
     // ("+ Log an action", Cancel and × are the document's: above.)
-    if (e.target.closest("[data-logopen], [data-logcancel], [data-unlog]")) return;
+    if (e.target.closest("[data-logopen], [data-logcancel], [data-unlog], [data-relog]")) return;
     const link = e.target.closest("[data-cardlink]");
     if (link) { countUse(/[?&]side=/.test(link.dataset.link || "") ? "bill-link-copied/side" : "bill-link-copied"); copyText(link, link.dataset.link || billLink(BILLS[+link.dataset.cardlink])); return; }
     const btn = e.target.closest("[data-email]"); if (!btn) return;
@@ -10710,7 +10754,14 @@ function wire() {
     if (sb) { countUse(`list-shared-by/${sb.dataset.shareby}`); return; }
     const btn = e.target.closest("[data-wl]"); if (!btn) return;
     if (btn.dataset.wl === "share") { W_SHARE_OPEN = !W_SHARE_OPEN; renderWatchView(); return; }
+    if (btn.dataset.wl === "askimport" || btn.dataset.wl === "noimport") {
+      W_IMPORT_ASK = btn.dataset.wl === "askimport";
+      renderWatchView();
+      $("wl").querySelector(W_IMPORT_ASK ? '[data-wl="import"]' : '[data-wl="askimport"]')?.focus();
+      return;
+    }
     if (btn.dataset.wl === "import") {
+      W_IMPORT_ASK = false;
       countUse("shared-list-added");
       // (The list's own side comes along only where the list states it, 2026-12-06: "-" oppose; "+" support on a list saved
       // since then (SHARED_META.sides; SHARED_META.none, those without one). An older list wrote support with no sign, as its

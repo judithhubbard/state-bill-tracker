@@ -29,7 +29,7 @@
 /*common.css*/
 .grp { font-weight: 600; color: var(--ink); }
 .bystate:empty { display: none; }
-/* The tab's count on the left and "Sort by: ..." and Edit on the right of one line (2026-12-08, the owner: not stacked
+/* The tab's count on the left and "Sort by: ..." on the right of one line (2026-12-08, the owner: not stacked
    over the "Write to ..." lines); on a phone the sort goes under the count. drawGbar() moves #gbar into the tab's .ytop. */
 .ytop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 18px; margin: 0 0 14px; }
 .ytop > .sub { margin: 0; }
@@ -162,6 +162,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
           <div class="wr-wslot"></div>
           <div class="ytop"><p class="sub" id="sum">&nbsp;</p></div>
           <p class="sub wcal" id="cal" hidden></p>
+          <div id="bulkadd"></div>
           <div id="news"></div>
           <div id="bills"></div>
           <div id="acts" hidden></div>
@@ -296,7 +297,6 @@ $("ycol").addEventListener("keydown", (e) => { if (e.key === "Escape" && documen
 WIDE.addEventListener?.("change", () => openPick(false));
 function select(id, how = {}) {
   if (!TABS.has(id)) id = "starred";
-  if (id !== CUR) EDIT = false;
   CUR = id;
   try { localStorage.setItem(TAB_KEY, id); } catch (e) {}
   const t0 = TABS.get(id);
@@ -459,13 +459,13 @@ const NO_BILLS = '<p class="muted">No bills on it yet.</p>';
 // ---- Starred bills: one list across states, what's due first (onelist.js) ----
 // "Sort by: Deadline · State · Your side · Latest action" (2026-12-05, the owner; it was a "Group by state" box; "Sort by"
 // and Latest action 2026-12-08), on the tab's count line at the right, kept in this browser
-// and the same on every state's Watchlist tab (watchrows.js's groupBy()). Edit (the person's own: Starred and the lists
-// made here) shows Remove on each row; a bill removed stays, greyed, with Undo, until the page is loaded again.
-let GROUP = WatchRows.groupBy(), BY_STATE = GROUP === "state", EDIT = false;
-const canEdit = (id) => id === "starred" || id.startsWith("list:");
+// and the same on every state's Watchlist tab (watchrows.js's groupBy()). The person's own rows (Starred and the lists
+// made here) have Remove under each number, always (2026-12-09, the owner: "Why should I have to click Edit to edit my own
+// watchlist?"); a bill removed stays, greyed, with Undo, until the page is loaded again.
+let GROUP = WatchRows.groupBy(), BY_STATE = GROUP === "state";
 // (State only where the tab in view has bills of more than one state.) A list's tab (2026-12-08, the owner: as on the list's
 // own page): the list's Sort by, kept per list (Sections · State · How far along · Coming up), "Collapse all" where its
-// groups fold, and Edit on a list made here (listview.js).
+// groups fold (listview.js).
 function drawGbar() {
   const t = TABS.get(CUR), xs = CUR === "starred" ? ITEMS : t?.items || [], l = listOf(CUR);
   const many = new Set(xs.map((x) => x.st)).size > 1;
@@ -473,8 +473,7 @@ function drawGbar() {
   const g = $("gbar"), row = panelOf(CUR)?.querySelector(".ytop");
   if (row) { if (g.parentNode !== row) row.append(g); } else if (g.parentNode !== $("panels").parentNode) $("panels").before(g);
   g.classList.toggle("lsort", !!l);
-  const edit = `<button type="button" class="wr-edit" data-wedit aria-pressed="${EDIT}">${EDIT ? "Done" : "Edit"}</button>`;
-  g.innerHTML = CUR === "issues" || !xs.length ? "" : l ? ListView.sortBarHtml(l, xs, canEdit(CUR) ? edit : "") : WatchRows.groupBar(GROUP, { states: many, edit: canEdit(CUR), editing: EDIT });
+  g.innerHTML = CUR === "issues" || !xs.length ? "" : l ? ListView.sortBarHtml(l, xs) : WatchRows.groupBar(GROUP, { states: many });
   if (l) ListView.drawFoldAll(rowsBox(CUR), g);
 }
 // The list behind a list's tab (a list made here, or followed), else null.
@@ -498,13 +497,13 @@ $("gbar").addEventListener("click", (e) => {
     $("gbar").querySelector(`[data-groupby="${GROUP}"]`)?.focus();
     return;
   }
-  if (e.target.closest("[data-wedit]")) { EDIT = !EDIT; countUse(`your-bills/edit ${EDIT ? "on" : "off"}`); redrawAll(); drawGbar(); $("gbar").querySelector("[data-wedit]")?.focus(); }
 });
 // How a tab's rows group: "state" only with more than one state.
 const groupFor = (list) => (GROUP === "state" && new Set(list.map((x) => x.st)).size <= 1 ? "deadline" : GROUP);
-// Under a row's number: Remove (while Edit is on), or once removed, "Removed · Undo" (rm, undo: the buttons' data).
-const rmBit = (off, name, rm, undo) => (off ? `<span class="wr-rm">Removed <span aria-hidden="true">·</span> <button type="button" class="linkish" ${undo} aria-label="Undo: put ${esc(name)} back">Undo</button></span>`
-  : EDIT ? `<button type="button" class="wr-rmbtn" ${rm} aria-label="Remove ${esc(name)}">Remove</button>` : "");
+// Under a row's number: Remove (watchrows.js's opt.rm), or once removed, "Removed · Undo" (opt.after; rm, undo: the
+// buttons' data).
+const rmLink = (off, name, rm) => (off ? "" : `<button type="button" class="wr-rmbtn" ${rm} aria-label="Remove ${esc(name)}">Remove</button>`);
+const rmGone = (off, name, undo) => (off ? `<span class="wr-rm">Removed <span aria-hidden="true">·</span> <button type="button" class="linkish" ${undo} aria-label="Undo: put ${esc(name)} back">Undo</button></span>` : "");
 const rowName = (x) => `${x.st === "us" ? "" : `${stName(x.st)} `}${WatchRows.numText(x.st, x.full || x.num)}`;
 if (window.NamedLists) { NamedLists.setApi(LISTS_API); NamedLists.wire(); }
 // The day of the last visit to the starred bills' states before today (each state's page keeps it: abt:<st>:visit, and
@@ -561,8 +560,40 @@ const newsEntries = (fresh, all) => {
   const one = new Set(all.map((x) => x.st)).size <= 1;
   return fresh.map((x) => ({ key: x.key, kind: x.stage === 5 ? "ok" : x.stage === 6 ? "no" : "", what: x.action || "", num: one ? WatchRows.numText(x.st, x.full || x.num) : rowName(x), title: x.title, date: fmtDay(x.news || x.last) }));
 };
+// Above the news: a list just unfollowed (a pressed "Following ✓"): "Stopped following “Clean water”  Undo" (UNFOLLOWED:
+// {slug, entry: its abt:follows entry, seen: its tab's seen mark}; 2026-12-09).
+let UNFOLLOWED = null;
+function drawBulk() {
+  $("bulkadd").innerHTML = UNFOLLOWED ? `<p class="wr-bulk"><span>Stopped following “${esc(UNFOLLOWED.entry.title || "a shared list")}”</span> <button type="button" class="linkish" data-refollow>Undo</button></p>` : "";
+}
+$("bulkadd").addEventListener("click", (e) => {
+  if (!e.target.closest("[data-refollow]") || !UNFOLLOWED) return;
+  const { slug, entry, seen } = UNFOLLOWED, f = readFollows(), s = readSeen();
+  f[slug] = entry; writeFollows(f);
+  if (seen != null) { s[`follow:${slug}`] = seen; writeSeen(s); }
+  UNFOLLOWED = null;
+  countUse("your-bills/undid unfollow");
+  syncTabs(); drawBulk(); drawFollow(slug);
+  select(`follow:${slug}`, { user: true, focus: true });
+});
+// (A lasting "Take them off" line for a state page's bulk add was tried on 2026-12-09 and dropped the same day, the owner:
+// every add asks first now. What it kept in this browser goes: abt:<st>:bulkadd, and each watch entry's bulk time.)
+(() => {
+  try {
+    for (const k of Object.keys(localStorage)) {
+      const m = /^abt:([a-z]{2}):(bulkadd|watch)$/.exec(k);
+      if (!m) continue;
+      if (m[2] === "bulkadd") { localStorage.removeItem(k); continue; }
+      const w = readWatch(m[1]);
+      let n = 0;
+      for (const v of Object.values(w)) if (v && typeof v === "object" && "bulk" in v) { delete v.bulk; n++; }
+      if (n) writeWatch(m[1], w);
+    }
+  } catch (e) {}
+})();
 // "New since you last looked", at the top (watchrows.js's box, as on each state's Watchlist tab).
 function drawNews() {
+  drawBulk();
   const fresh = ITEMS.filter(freshStar).sort((a, b) => String(b.last).localeCompare(String(a.last)));
   $("news").innerHTML = WatchRows.newsHtml(newsEntries(fresh, ITEMS.filter((x) => x.on)), $("news"));
   const t = TABS.get("starred");
@@ -593,7 +624,8 @@ function opened(id) {
 function drawStarred(list) {
   const one = new Set(list.map((x) => x.st)).size <= 1, g = groupFor(list);
   OneList.draw($("bills"), list, { tab: "s", byState: g === "state", groupBy: g, oneState: one, isNew: freshStar, remove: true, mine: true, onOpen: (id) => opened(id),
-    noStar: true, isOff: (x) => x.on === false, after: (x) => rmBit(x.on === false, rowName(x), `data-ybrm="${esc(x.key)}"`, `data-ybundo="${esc(x.key)}"`) });
+    noStar: true, isOff: (x) => x.on === false, rm: (x) => rmLink(x.on === false, rowName(x), `data-ybrm="${esc(x.key)}"`),
+    after: (x) => rmGone(x.on === false, rowName(x), `data-ybundo="${esc(x.key)}"`) });
   if (CUR === "starred") drawGbar();
 }
 async function draw() {
@@ -971,7 +1003,7 @@ async function drawList(l) {
   // Your bills but its notes on its page. The side shown as on its page, stance: true.)
   const opt = { tab: `l${domId(l.slug)}`, sideWho: "list", view: (rows) => ListView.rowOpt({ ...(readNamed()[l.slug] || l), state: "all" }, rows), stance: true, noteOf: (x) => noteOf({ ...l, state: "all" }, x),
     isNew: (x) => !isOff(x) && WatchRows.news.isNew(x), noStar: true, ownList: l.slug, isOff, rowOdds: true, listName: l.title || "",
-    after: (x) => rmBit(isOff(x), rowName(x), `data-lrm="${esc(l.slug)}|${esc(x.key)}"`, `data-lundo="${esc(l.slug)}|${esc(x.key)}"`),
+    rm: (x) => rmLink(isOff(x), rowName(x), `data-lrm="${esc(l.slug)}|${esc(x.key)}"`), after: (x) => rmGone(isOff(x), rowName(x), `data-lundo="${esc(l.slug)}|${esc(x.key)}"`),
     onOpen: (oid, x) => seenIn(id, x) };
   const kept = OneList.cached(all);
   if (kept.length === all.length && !t?.items) OneList.draw(sb, kept, opt);
@@ -1113,14 +1145,16 @@ $("panels").addEventListener("click", (e) => ListView.introClick(e, (slug) => (F
 // updated Dec 8"; then "Following ✓" (a real button: pressed, the list is unfollowed and leaves Your bills), Add all to
 // my watchlist (or "All on your watchlist", with Take them off) and Share; under them what Add all's Undo or taking its
 // bills off says (common.js's BulkWatch; FMETA[slug]: {ask: the take-off waiting for its confirm, just: the step was taken
-// in this visit, msg: what was said after an Undo}).
+// in this visit, msg: what was said after an Undo, adding: Add all asking first, "Add 61 bills to your watchlist? Add ·
+// Cancel", 2026-12-09}).
 const FMETA = {};
 function followMeta(slug) {
   const l = FOLLOWSIDES[slug], p = panelOf(`follow:${slug}`);
   if (!l || !p) return;
   const bills = FOLLOWED[slug] || listBills(l), s = FMETA[slug] || {};
   const missing = bills.filter((x) => !(`${x.session}:${x.num}` in readWatch(x.st))).length;
-  const bulk = BulkWatch.line(l, bills, s.ask || null, !!s.just, "Starred");
+  const am = ListView.addMoving(bills);
+  const bulk = s.adding && am ? BulkWatch.askAdd(am.xs.length) : BulkWatch.line(l, bills, s.ask || null, !!s.just, "Starred");
   const off = !missing && !bulk && BulkWatch.offerOff(bills) ? `<button type="button" class="linkish" data-bulk="ask" data-slug="${esc(slug)}">Take them off</button>` : "";
   p.querySelector(".lmeta").innerHTML = ListView.factsHtml(l, bills.length);
   const acts = p.querySelector(".lacts");
@@ -1285,25 +1319,24 @@ $("panels").addEventListener("click", (e) => {
   if (g) { const all = readNamed(); delete all[g.dataset.forget]; writeNamed(all); syncTabs(); return select("starred"); }
   const u = e.target.closest("button[data-unfollow]");
   if (u) {
-    const f = readFollows();
-    delete f[u.dataset.unfollow];
+    const f = readFollows(), slug = u.dataset.unfollow, s = readSeen();
+    // (Kept for its Undo on Starred, until the page is loaded again: UNFOLLOWED.)
+    UNFOLLOWED = f[slug] ? { slug, entry: f[slug], seen: s[`follow:${slug}`] } : null;
+    delete f[slug];
     writeFollows(f);
-    const s = readSeen(); delete s[`follow:${u.dataset.unfollow}`]; writeSeen(s);
+    delete s[`follow:${slug}`]; writeSeen(s);
     countUse("your-bills/unfollowed");
     syncTabs();
+    drawBulk();
     return select("starred", { user: true, focus: true });
   }
   const a = e.target.closest("button[data-addall]");
   if (a) {
     const slug = a.dataset.addall, l = FOLLOWSIDES[slug];
     if (!l) return;
-    // (The list's own side only where the list states sides; otherwise no side yet, as any star. Kept for its Undo.)
-    BulkWatch.addAll(l, ListView.addMoving(FOLLOWED[slug] || listBills(l))?.xs || [], today());
-    FMETA[slug] = { just: true };
-    countUse("your-bills/added all");
+    FMETA[slug] = { adding: true };
     followMeta(slug);
-    panelOf(`follow:${slug}`)?.querySelector('[data-bulk="undo"]')?.focus();
-    bulkDrawn(slug);
+    panelOf(`follow:${slug}`)?.querySelector('[data-bulk="add"]')?.focus();
     return;
   }
   // Add all's Undo, and taking a followed list's bills off again (with its confirm step).
@@ -1312,6 +1345,18 @@ $("panels").addEventListener("click", (e) => {
     const slug = bk.dataset.slug, l = FOLLOWSIDES[slug], how = bk.dataset.bulk;
     if (!l) return;
     const rows = FOLLOWED[slug] || listBills(l), s = (FMETA[slug] ||= {});
+    if (how === "add") {
+      // (The list's own side only where the list states sides; otherwise no side yet, as any star. Kept for its Undo.)
+      BulkWatch.addAll(l, ListView.addMoving(rows)?.xs || [], today());
+      FMETA[slug] = { just: true };
+      countUse("your-bills/added all");
+      followMeta(slug);
+      panelOf(`follow:${slug}`)?.querySelector('[data-bulk="undo"]')?.focus();
+      bulkDrawn(slug);
+      return;
+    }
+    const wasAdding = !!s.adding;
+    s.adding = false;
     s.msg = "";
     if (how === "undo") {
       const p = BulkWatch.pending(slug), n = BulkWatch.undo(slug);
@@ -1325,7 +1370,7 @@ $("panels").addEventListener("click", (e) => {
     if (how === "off") { BulkWatch.takeOff(l, s.ask ? s.ask.go : []); s.ask = null; s.just = true; countUse("your-bills/took all off"); }
     followMeta(slug);
     const box = panelOf(`follow:${slug}`)?.querySelector(".ltop");
-    box?.querySelector(how === "ask" ? '[data-bulk="off"], [data-bulk="cancel"]' : "[data-bulk], [data-addall], [data-unfollow]")?.focus();
+    box?.querySelector(how === "ask" ? '[data-bulk="off"], [data-bulk="cancel"]' : wasAdding ? "[data-addall]" : "[data-bulk], [data-addall], [data-unfollow]")?.focus();
     if (how === "undo" || how === "off") bulkDrawn(slug);
     return;
   }
