@@ -166,6 +166,8 @@ function schedule() {
 async function save() {
   TIMER = null;
   if (SAVING) return schedule();
+  // (A copy kept in an older form waits for the Worker's, read as the page opens: named.js's stale().)
+  if (L.slug && NamedLists.stale(L)) return;
   const p = payload(L), s = sig(p);
   if (L.slug && s === L.saved) return say("Saved.");
   SAVING = true;
@@ -181,6 +183,7 @@ async function save() {
       await api(`/lists/${encodeURIComponent(L.slug)}`, { method: "PUT", headers: { "X-Edit-Key": L.editKey }, body: JSON.stringify(p) });
       L.saved = s;
     }
+    if (!(L.sections || []).length) delete L.dropSections;
     LAST_SAVE = L.savedAt = Date.now();
     keep();
     SAVING = false;
@@ -194,7 +197,7 @@ async function save() {
 }
 // Leaving with a save still waiting: send it now.
 addEventListener("pagehide", () => {
-  if (!TIMER || !L?.slug || !LISTS_API) return;
+  if (!TIMER || !L?.slug || !LISTS_API || NamedLists.stale(L)) return;
   clearTimeout(TIMER); TIMER = null;
   const p = payload(L);
   try {
@@ -234,18 +237,18 @@ async function openList() {
   // (A save made from a bill's list button counts toward the Worker's 10 seconds between saves.)
   LAST_SAVE = L.savedAt || 0;
   start();
-  // Unsaved changes here go first; otherwise the Worker's copy is the list.
-  if (sig(payload(L)) !== L.saved) return schedule();
+  // Unsaved changes here go first; otherwise the Worker's copy is the list. (A copy kept in an older form is always
+  // rebuilt from the Worker's first: named.js's merge().)
+  if (!NamedLists.stale(L) && sig(payload(L)) !== L.saved) return schedule();
   try {
     const l = await api(`/lists/${encodeURIComponent(slug)}`, { headers: { "X-Edit-Key": L.editKey } });
     if (l.state !== "all") return;
     // (A group's list's short address, kept by the Worker alone: PUT /lists/<slug>/short.)
     if ((l.short || "") !== (L.short || "") || (l.gslug || "") !== (L.gslug || "")) { Object.assign(L, { short: l.short || "", gslug: l.gslug || "" }); keep(); drawShort(); drawShare(); }
-    const p = { title: l.title || "", bills: l.bills, intro: l.intro || "", notes: l.notes || {}, sections: l.sections || [], order: l.order || "" };
-    if (sig(p) !== L.saved && sig(payload(L)) === L.saved) {
-      // (An older list's signs are rewritten, then saved so: named.js's upgrade().)
-      const up = NamedLists.upgrade({ bills: [...l.bills], group: l.group || "", sides: l.sides });
-      Object.assign(L, p, { bills: up.bills, sides: 1, group: l.group || "", saved: sig(p) });
+    // (An older list's signs are rewritten, then saved so: named.js's upgrade().)
+    const m = NamedLists.merge(readNamed()[slug] || L, l);
+    if (m) {
+      L = NamedLists.upgrade({ notes: {}, intro: "", group: "", sections: [], ...m, bills: [...m.bills], sections: (m.sections || []).map((x) => ({ ...x })) });
       keep();
       start();
       if (sig(payload(L)) !== L.saved) schedule();
@@ -373,6 +376,8 @@ $("bills").addEventListener("click", (e) => {
   // A heading's own button.
   if (act === "unhead") {
     L.sections = (L.sections || []).filter((s) => s.first !== li.dataset.first);
+    // (The last heading taken off: the Worker keeps a list's headings unless told this was meant. named.js's payload().)
+    if (!L.sections.length) L.dropSections = true;
     changed(); drawBills();
     return;
   }

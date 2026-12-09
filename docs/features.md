@@ -1314,6 +1314,17 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   owner: keeping the sections with states inside looked the same as Sections). How far along: Sent to the governor (or President), Passed both
   houses, Passed one house, Not yet through either house (in committee or waiting for a floor vote), Became law, Didn't pass. Under Sections (not in the author's own order) and inside each state, a group with bills of two kinds or more has small grey labels, "Still moving · 3", "Became law · 2", "Didn't pass · 1" (died, out of time, vetoed or voted down: one honest name; `parted()`). Under Sections, State and How far along each heading is a button (a chevron, aria-expanded) that folds its group to its name and count, kept per list and sort in `abt:listfold` ({slug: [section names], "slug|state": [...], "slug|stage": [...]}, the last 200; [] once all are open); a sort this browser hasn't folded yet opens with every group closed when it has 3 or more, like a table of contents, and fewer stay open (2026-12-06, the owner; Coming up is one list by date); "Collapse all" / "Expand all" at the right of Sort by where two groups or more fold. Drawn by watchrows.js's `opt.groups` (parts: `.wr-lab`). (4) Every row on /list/ names its state in full above the number ("New Jersey",
   "Congress"; `opt.fullState`), not the grey "NJ" badge; Your bills and Watchlist tabs are unchanged.
+- **A list's saves keep its sections and sides (2026-12-09, after the owner's Earth and environment list lost its 11
+  headings and 4 unsided bills became support):** pasting the list's key into Your bills' "Have a list's key?" kept only
+  its title, bills, intro and notes, with a signature in another form ([title, bills, intro, notes]); named.js then read it
+  as a pre-sides list (`upgrade()`: every unsided bill on a group's list became "+") and, the signature never matching,
+  sent it at once with `sections: []`. Now every copy taken from the Worker is kept whole (named.js's `fromWorker()`, used
+  by connectNamed and refreshLists on Your bills and by the editor through `merge()`), and a copy whose signature is in an
+  older form (`stale()`) is never sent as it stands: it's rebuilt from the Worker's copy first (`sync()`, `merge()`), keeping
+  only bills, title, intro and notes changed here. The Worker (`guardSave()`) keeps a list's headings when a save sends
+  none while they're still before its bills, unless the editor says the last one was taken off (`dropSections: true`), and
+  keeps no side on the bills when a save turns every unsided bill (3 or more) to support at once. test/lists_save_check.mjs
+  (in check.sh).
 - **Shared lists: headings and the open bill kept in sight, each state's "How" (2026-12-08, the owner; a mock on a
   branch first):** (1) Under Sort by's groups (Sections, State, How far along) each group's heading (`h2.wr-sec`) is
   `position: sticky` at the top of the window while its bills scroll by, until the next one takes its place, with a rule

@@ -35,6 +35,11 @@ if [ -n "$BADRUN" ]; then echo "A command's failure would stop the step under ba
 node test/deadlines.js > "$TMP/deadlines.txt" || { grep -v '^KNOWN' "$TMP/deadlines.txt"; exit 1; }
 tail -1 "$TMP/deadlines.txt"
 
+# A named list's save keeps its sections and sides (named.js and the lists Worker; 2026-12-09, the owner's list lost its
+# headings when its key was pasted on Your bills).
+node test/lists_save_check.mjs > "$TMP/lists_save.txt" || { cat "$TMP/lists_save.txt"; exit 1; }
+tail -1 "$TMP/lists_save.txt"
+
 # Every file the build reads is in the build cache's key (state_hash.py), so the cache can't go stale (about 30 s).
 python3 test/cache_key_check.py wy
 

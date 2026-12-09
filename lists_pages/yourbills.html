@@ -1023,19 +1023,17 @@ $("panels").addEventListener("click", (e) => {
 function drawLists() { return Promise.all(Object.values(readNamed()).map(drawList)); }
 // The Worker's copy may be newer (changed on another device): take its bills and name, unless this browser has changes
 // still to save (the editor sends them next time it's opened).
+// (Every field kept, sections, sides and order too, with named.js's signature: NamedLists.merge(). Keeping only some of
+// them once sent the owner's list back without its headings and with unsided bills as support, 2026-12-09.)
 async function refreshLists() {
-  const sigOf = (p) => JSON.stringify([p.title, p.bills, p.intro, p.notes]);
   await Promise.all(Object.values(readNamed()).map(async (l) => {
     try {
       const w = await api(`/lists/${encodeURIComponent(l.slug)}`, { headers: { "X-Edit-Key": l.editKey } });
-      const now = readNamed(), mine = now[l.slug];
-      if (!mine || w.state !== "all") return;
-      const p = { title: w.title || "", bills: w.bills, intro: w.intro || "", notes: w.notes || {} };
-      if (sigOf(p) === mine.saved) return;
-      const local = { title: (mine.title || "").trim(), bills: mine.bills || [], intro: mine.group ? (mine.intro || "").trim() : "", notes: mine.notes || {} };
-      if (mine.saved && sigOf(local) !== mine.saved) return;
-      now[l.slug] = { ...mine, ...p, group: w.group || "", saved: sigOf(p), updated: w.updated || mine.updated };
+      const now = readNamed(), m = NamedLists.merge(now[l.slug], w);
+      if (!m) return;
+      now[l.slug] = m;
       writeNamed(now);
+      NamedLists.refresh();
     } catch (e) { if (e.status === 404) GONE.add(l.slug); }
   }));
   syncTabs();
@@ -1342,10 +1340,12 @@ $("listConnect").addEventListener("click", async () => {
     return await connectNamed(slug, key, w);
   } catch (err) { msg.classList.add("err"); msg.textContent = err.message; }
 });
+// (The list as the Worker holds it, sections, sides and order too, marked saved: nothing is sent back until the person
+// changes something. NamedLists.fromWorker(); 2026-12-09, the owner's list lost its 11 headings and 4 bills became
+// "support" the moment its key was pasted here.)
 async function connectNamed(slug, key, w) {
-  const p = { title: w.title || "", bills: w.bills, intro: w.intro || "", notes: w.notes || {} };
   const all = readNamed();
-  all[slug] = { slug, editKey: key, ...p, group: w.group || "", saved: JSON.stringify([p.title, p.bills, p.intro, p.notes]), updated: w.updated };
+  all[slug] = NamedLists.fromWorker(w, { ...(all[slug] || {}), slug, editKey: key });
   writeNamed(all);
   $("listKey").value = ""; $("listMsg").textContent = ""; $("connectList").open = false;
   countUse("your-bills/connected a list");

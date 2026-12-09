@@ -15,11 +15,18 @@ window.NamedLists = (() => {
   const CROSS = /^([-+]?)([a-z]{2}):(\d{4}):([A-Z]{1,7}\d{1,6})$/;
   let API = "";
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // A list kept with a signature in an older form (Your bills' key box wrote [title, bills, intro, notes] until 2026-12-09;
+  // this script did before sections and order): what it holds may lack the list's sections, sides or order, so it is
+  // never sent as it stands. The Worker's copy is read first and the list rebuilt from it (merge()): sync().
+  function stale(l) {
+    if (!l || !l.saved) return false;
+    try { const a = JSON.parse(l.saved); return !Array.isArray(a) || a.length !== 6; } catch (e) { return true; }
+  }
   // A list from before 2026-12-06 (no `sides`) wrote support with no sign: support where the list showed sides (a group's
   // list, or one with a bill opposed), else no side (common.js's sideOf()). Rewritten here with "+" for support, so it is
   // saved in the new form the next time it's sent.
   function upgrade(l) {
-    if (!l || typeof l !== "object" || l.sides || !Array.isArray(l.bills)) return l;
+    if (!l || typeof l !== "object" || l.sides || !Array.isArray(l.bills) || stale(l)) return l;
     const sup = !!l.group || l.bills.some((c) => String(c).startsWith("-"));
     l.bills = l.bills.map((c) => (sup && /^[a-z]/.test(c) ? "+" + c : c));
     l.sides = 1;
@@ -45,9 +52,46 @@ window.NamedLists = (() => {
       const title = String(s?.title || "").trim().replace(/\s+/g, " ");
       if (title && keep.has(s.first) && !at.has(s.first)) { at.add(s.first); sections.push({ title, first: s.first }); }
     }
-    return { state: "all", sides: 1, title: (l.title || "").trim(), bills, intro: l.group ? (l.intro || "").trim() : "", notes, sections, order: l.order === "author" ? "author" : "" };
+    // (dropSections: the person took the last heading off, in the editor. Without it the Worker keeps a list's headings
+    // when a save sends none, 2026-12-09.)
+    return { state: "all", sides: 1, title: (l.title || "").trim(), bills, intro: l.group ? (l.intro || "").trim() : "", notes, sections, order: l.order === "author" ? "author" : "",
+      ...(l.dropSections && !sections.length ? { dropSections: true } : {}) };
   }
   const sig = (p) => JSON.stringify([p.title, p.bills, p.intro, p.notes, p.sections, p.order || ""]);
+  // The Worker's copy as this browser keeps it (a list's key pasted on Your bills, or a newer copy from another device):
+  // every field the payload sends, its sides, sections and order too, and `saved` its signature, so nothing goes back to
+  // the Worker until the person changes something. (2026-12-09: Your bills kept only the title, bills, intro and notes,
+  // with a signature in another form, so the next page sent the list straight back with no sections and every unsided
+  // bill on a group's list read as support: the owner's "Earth and environment bills" lost its 11 headings.) base: the
+  // fields kept from this browser (slug, editKey, savedAt).
+  function fromWorker(w, base) {
+    const raw = { title: w.title || "", bills: Array.isArray(w.bills) ? [...w.bills] : [], intro: w.intro || "", notes: w.notes || {},
+      sections: Array.isArray(w.sections) ? w.sections.map((x) => ({ ...x })) : [], order: w.order === "author" ? "author" : "", group: w.group || "" };
+    // (A list from before sides were kept is rewritten by upgrade() and, differing from `saved`, sent once in the new form.)
+    const saved = sig(payload({ ...raw })), l = upgrade({ ...raw, bills: [...raw.bills], sides: w.sides === 1 ? 1 : 0 });
+    return { ...(base || {}), ...l, sides: 1, saved, updated: w.updated || base?.updated || "" };
+  }
+  // This browser's copy (mine, as stored) against the Worker's (w): the copy to keep, or null to keep mine as it is. Changes
+  // not sent yet go first (they're sent next); else the Worker's copy, which may be newer (changed on another device). A
+  // stale copy (stale()) takes its sections, sides and order from the Worker, keeping only bills, title, introduction and
+  // notes changed here since its last save.
+  function merge(mine, w) {
+    if (!mine || !w || w.state !== "all") return null;
+    const fresh = fromWorker(w, mine);
+    if (stale(mine)) {
+      let old = [];
+      try { old = JSON.parse(mine.saved); } catch (e) {}
+      const n = Array.isArray(old) ? old.length : 0, p = payload(mine);
+      const raw = [mine.title || "", mine.bills || [], mine.intro || "", mine.notes || {}, mine.sections || [], mine.order || ""];
+      const same = n > 0 && [JSON.stringify([p.title, p.bills, p.intro, p.notes, p.sections, p.order].slice(0, n)), JSON.stringify(raw.slice(0, n))].includes(mine.saved);
+      if (same) return fresh;
+      const bills = upgrade({ bills: (mine.bills || []).filter((c) => CROSS.test(c)), group: fresh.group, sides: w.sides === 1 ? 1 : 0 }).bills;
+      const sections = (fresh.sections || []).filter((x) => bills.some((c) => bare(c) === x.first));
+      return { ...fresh, title: mine.title ?? fresh.title, bills, intro: mine.intro ?? fresh.intro, notes: mine.notes || fresh.notes, sections };
+    }
+    if (mine.saved && sig(payload(mine)) !== mine.saved) return null;
+    return fresh.saved === mine.saved ? null : fresh;
+  }
   // A bill's code: state, session, number without its version letter.
   const code = (st, session, num) => `${st}:${session}:${String(num).replace(/(\d)[A-Z]$/, "$1")}`;
   // A bill taken off a list (at index i, before it's spliced out): a heading on it moves to the next bill, unless that one
@@ -79,10 +123,29 @@ window.NamedLists = (() => {
   const ready = () => !!API;
 
   // ---- Saving ----
-  const TIMERS = {};
+  const TIMERS = {}, SYNCING = {};
+  // A stale list (stale()): rebuilt from the Worker's copy, then sent if it holds changes made here.
+  async function sync(slug) {
+    const l = read()[slug];
+    if (!l || !API || SYNCING[slug]) return;
+    SYNCING[slug] = true;
+    try {
+      const r = await fetch(`${API}/lists/${encodeURIComponent(slug)}`, { headers: { "X-Edit-Key": l.editKey } });
+      const all = read();
+      if (r.status === 404 && all[slug]) { delete all[slug]; write(all); return refresh(); }
+      if (!r.ok || !all[slug]) return;
+      const m = merge(all[slug], await r.json());
+      if (!m) return;
+      all[slug] = m;
+      write(all);
+      refresh();
+    } catch (e) { return; } finally { delete SYNCING[slug]; }
+    schedule(slug);
+  }
   function schedule(slug, soon = 2500) {
     const l = read()[slug];
     if (!l || !API) return;
+    if (stale(l)) return void sync(slug);
     clearTimeout(TIMERS[slug]); delete TIMERS[slug];
     if (sig(payload(l)) === l.saved) return;
     TIMERS[slug] = setTimeout(() => save(slug), Math.max(soon, (l.savedAt || 0) + GAP - Date.now()));
@@ -90,7 +153,7 @@ window.NamedLists = (() => {
   async function save(slug) {
     delete TIMERS[slug];
     const l = read()[slug];
-    if (!l) return;
+    if (!l || stale(l)) return;
     const p = payload(l), s = sig(p);
     if (s === l.saved) return;
     let r;
@@ -99,7 +162,7 @@ window.NamedLists = (() => {
     } catch (e) { return void setTimeout(() => schedule(slug), 30e3); }
     const all = read(), now = all[slug];
     if (!now) return;
-    if (r.ok) { now.saved = s; now.savedAt = Date.now(); write(all); schedule(slug); return; }
+    if (r.ok) { now.saved = s; now.savedAt = Date.now(); if (!(now.sections || []).length) delete now.dropSections; write(all); schedule(slug); return; }
     // Saved a moment ago (from another page): again after the gap. Gone (deleted elsewhere): forgotten here.
     if (r.status === 429) { now.savedAt = Date.now(); write(all); return schedule(slug); }
     if (r.status === 404) { delete all[slug]; write(all); return refresh(); }
@@ -110,7 +173,7 @@ window.NamedLists = (() => {
     for (const slug of Object.keys(TIMERS)) {
       clearTimeout(TIMERS[slug]); delete TIMERS[slug];
       const l = read()[slug];
-      if (!l || !API || Date.now() - (l.savedAt || 0) < GAP) continue;
+      if (!l || !API || stale(l) || Date.now() - (l.savedAt || 0) < GAP) continue;
       try { fetch(`${API}/lists/${encodeURIComponent(slug)}`, { method: "PUT", keepalive: true, headers: { "Content-Type": "application/json", "X-Edit-Key": l.editKey }, body: JSON.stringify(payload(l)) }); } catch (e) {}
     }
   }
@@ -315,5 +378,5 @@ window.NamedLists = (() => {
     // Another tab changed the lists.
     addEventListener("storage", (e) => { if (e.key === KEY) refresh(); });
   }
-  return { setApi, wire, ready, button, refresh, code, payload, sig, upgrade, read, write, lists, edit, insert, ORDER, order, setOrder, ordered };
+  return { setApi, wire, ready, button, refresh, code, payload, sig, upgrade, fromWorker, merge, stale, read, write, lists, edit, insert, ORDER, order, setOrder, ordered };
 })();
