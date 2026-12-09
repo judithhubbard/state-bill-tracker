@@ -199,3 +199,6 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   A surname two members share keeps the district ("H?Jones (47th)"). Roll calls count empty seats ("VACANT, 68TH") in
   "NotVoting": they're code "vacant", shown "(13 not voting, 3 seats empty)" (HB 946 of 2025: NotVoting 7 and Excused 9,
   three of them empty seats).
+- **"Date Signed by Governor" on vetoes (2026-12-08).** HDSG/SDSG is the day the governor acted, on every veto too (the
+  same day as "Signed Gov" "Veto Vn", all 45 vetoes of 2023-26). convert.py leaves it out on a veto's day (History read
+  "Signed" then "Vetoed"); tools/accuracy/ga.py reads the veto first (HB 1192 of 2025-26 was "theirs 5, ours 6").

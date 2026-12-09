@@ -159,7 +159,11 @@ def bill_stage(b):
         return 5
     if b["vetoed"] or "VETOED" in ms:
         return 6
-    if "DELIVERED_TO_GOV" in ms:
+    # (Delivered to the governor only after both houses' passage in its record (2026-12-08): A8392 of 2025 was "DELIVERED
+    # TO GOVERNOR" on 2026-12-08 while the Senate's record and the Assembly's both show it only referred to the Senate's
+    # Mental Health committee, its Senate twin S10421 still in committee; shown as passed by the Assembly. Every other
+    # bill delivered in 2017-25 has both passages.)
+    if "DELIVERED_TO_GOV" in ms and {"PASSED_SENATE", "PASSED_ASSEMBLY"} <= ms:
         return 4
     if {"PASSED_SENATE", "PASSED_ASSEMBLY"} <= ms:
         return 3

@@ -657,7 +657,9 @@ def main():
         except ValueError:
             data = None
         if y > TODAY.year and not os.path.exists(path) and not (
-                isinstance(data, list) and any(str(b.get("BillNumber", ""))[:2] in ("HB", "SB") for b in data if isinstance(b, dict))):
+                isinstance(data, list) and any(str(b.get("BillNumber", ""))[:2] in ("HB", "SB") and not re.match(r"ITO Test", str(b.get("Title") or ""), re.I)
+                                               for b in data if isinstance(b, dict))):
+            # (Not the IT office's test records, "ITO Testing for 2027 Legislative Session Bill 1": convert.py's TEST_BILL.)
             print(f"{y}: no bills prefiled yet")  # no file (so no empty session shows) until one is listed
         elif data:
             json.dump(data, open(path + ".tmp", "w"), ensure_ascii=False)

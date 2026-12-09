@@ -269,3 +269,8 @@ bill is law. test/data_check.py prints the shares (law_refs.py's `checks()`).
 - **Same-as bills' votes (2026-12-06).** A record's votes on its same-as bill (the Senate's committee votes on S 15 under
   A 1365A) name it in History, "S15: Approved by the Senate Health Committee" (vote[9], `collect_votes()`); amended
   versions are the bill's own.
+- **Delivered without the Senate's passage (2026-12-08).** A8392 of 2025 was "DELIVERED TO GOVERNOR" on 2026-12-08 with
+  no Senate passage in the Senate's API or the Assembly's page (last: "REFERRED TO MENTAL HEALTH", 2026-03-09; its twin
+  S10421 in committee). `bill_stage()` counts a delivery only with both passages, so it shows as passed by the Assembly,
+  the delivery in its History; data_check LOOKs at such records. If the governor signs or vetoes it, data_check FAILs
+  again: then look again.

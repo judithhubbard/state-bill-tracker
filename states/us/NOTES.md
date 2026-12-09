@@ -65,7 +65,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   "Engrossed Amendment Senate"/"House", at BILLSTATUS's textVersions addresses on GovInfo) are read once by fetch.py's
   `differ_texts()` (a second apart, at most 3 minutes a run; only bills with an engrossed amendment and no enrolled bill:
   4 in the 117th, 3 in the 118th, 11 in the 119th, the same as the differ records) into data/us/<congress>/differ/, and
-  compared on every build (states/us/differ.py, convert.py's `differ_how()`): an amendment striking all after the enacting
+  compared on every build (states/us/differ.py, convert.py's `differ_how()`; GovInfo posts an engrossed amendment days
+  to weeks after the vote, so data_check only LOOKs at a bill with no level for 30 days after its last passage: H.R. 4931,
+  passed by the Senate with an amendment on 2026-12-07, had no text the next day): an amendment striking all after the enacting
   clause section by section (4-word runs, those many sections share left out; a section with the same heading in a title
   of the same name is the same provision revised), an amendment of a few lines by its size. Rewrote: under 40% of the
   first text's runs kept, or a `rewrite`; small: 85% or more both ways and nothing named. On 2026-12-05: rewrote 4

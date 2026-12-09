@@ -615,6 +615,13 @@ def check(state):
         missing = [r["nums"][0] for r in recs if r["stage"] >= 3 and not (r["passedS"] and r["passedA"])]
         if missing:
             say(state, "FAIL", f"{s}: {len(missing)} bills past both houses without both houses' passage, e.g. {missing[:4]}")
+        # (Sent to the governor with one house's passage missing from the record: kept at the passages' stage, a LOOK to
+        # check by hand. New York's A8392 of 2025, delivered 2026-12-08 with no Senate passage in either house's record.)
+        sent_early = [r["nums"][0] for r in recs if r["stage"] < 3 and len(r.get("keyDates") or []) > 4 and r["keyDates"][4]
+                      and "const" not in (r.get("topics") or [])]
+        if sent_early:
+            say(state, "LOOK", f"{s}: {len(sent_early)} bills sent to the governor whose record lacks a house's passage "
+                               f"(shown at the passages' stage; check the legislature's pages), e.g. {sent_early[:4]}")
         # Passed both houses while the houses still disagree: MA's "House NON-concurred in the Senate amendment", read as
         # a concurrence, then "Committee of conference appointed" (H5576 of 2025-26, and 12 more). A bill whose last step
         # is a refusal to concur or a conference committee's appointment hasn't passed both houses in one version.
@@ -690,7 +697,17 @@ def check(state):
                                         + (f" (adds {', '.join(r['differHow']['add'][:2])})" if (r.get('differHow') or {}).get('add') else "")
                                         for r in differ[:4]))
         if state == "us":
+            # (A passage of the last 30 days is a LOOK: GovInfo posts the engrossed amendment days to weeks after the vote,
+            # and fetch.py reads it once BILLSTATUS lists it. HR 4931 of the 119th, passed by the Senate with an amendment on
+            # 2026-12-07, had no "Engrossed Amendment Senate" text on 2026-12-08.)
+            passed_on = lambda r: max((x.replace("-", "")[:8] for i in (1, 2) for x in str(r["keyDates"][i] or "").split(";") if x), default="")
+            recent = (date.today() - timedelta(days=30)).strftime("%Y%m%d")
             bad = [r["nums"][0] for r in differ if (r.get("differHow") or {}).get("lv") not in ("small", "substantial", "rewrote")]
+            new = [n for n in bad if passed_on(next(r for r in differ if r["nums"][0] == n)) >= recent]
+            bad = [n for n in bad if n not in new]
+            if new:
+                say(state, "LOOK", f"{s}: {len(new)} bills passed in different versions in the last 30 days with no level yet "
+                                   f"(GovInfo hasn't posted the amendment's text), e.g. {new[:4]}")
             if bad:
                 say(state, "FAIL", f"{s}: {len(bad)} bills passed in different versions with no level (their texts not read? "
                                    f"fetch.py's differ_texts()), e.g. {bad[:4]}")
