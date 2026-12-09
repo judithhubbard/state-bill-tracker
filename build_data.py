@@ -4024,8 +4024,9 @@ def compute(prev=None):
                          (steps[i] or "").replace("-", "") if (steps[i] or "") != (r["last"] or "") else 0,
                          # Its text replaced by the second house (Congress's "vehicle" bills: states/us/convert.py's
                          # rewrite_of()): [that house, the day, the earlier version in a few words]; a state's "gut and
-                         # amend" (states/rewrites.py) adds the committee and the earlier version's official name.
-                         [r["rewrite"][0], r["rewrite"][1].replace("-", ""), *r["rewrite"][2:5]] if r.get("rewrite") else 0,
+                         # amend" (states/rewrites.py) adds the committee and the earlier version's official name, and
+                         # Illinois's its official short title when the title shown is the new subject's.
+                         [r["rewrite"][0], r["rewrite"][1].replace("-", ""), *r["rewrite"][2:6]] if r.get("rewrite") else 0,
                          # The bill not (yet) a law its history says it went into (states/part_of.py's into()): [its
                          # number, the day] ("Folded into HB148"; a law's is column 29).
                          pin.get(i, 0),

@@ -118,9 +118,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   House passed it in April; the Senate has since replaced its text."; the news "The Senate replaced its text". Topics come
   from the new text only (the committees from the rewrite on and the title: NC's keyword list keeps every edition's).
   data_check FAILs on a `rewrite` below stage 2 or on a bill the first house hadn't passed, and on a law with no floor vote
-  on or after the rewrite; it LOOKs at changes of subject not marked (the converters' `subjectWas`). Illinois's title stays
-  the short description the files keep from the bill as filed (SB 1950, the End-of-Life Options Act, reads "Sanitary Food
-  Preparation"): see states/il/NOTES.md.
+  on or after the rewrite; it LOOKs at changes of subject not marked (the converters' `subjectWas`). Illinois's short description
+  never changes, so a rewritten bill's title there is its new subject from the synopsis ("End-of-Life Options for
+  Terminally Ill Patients Act" for SB 1950, filed as "Sanitary Food Preparation"), the short title kept as the rewrite's
+  sixth field, searched and said in the fold ("Its official short title is still ..."): states/il/NOTES.md.
 - **National issues (built 2026-11-15):** the same subjects across states, seventy-one of them: data centers, PFAS, AI, children
   online, phones in schools, housing supply, minimum wage, right to repair, sports betting, prescription drug costs (the
   first ten, chosen in notes/issues-draft.md with the owner's answers), and abortion, firearms, school vouchers and

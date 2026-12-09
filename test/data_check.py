@@ -678,11 +678,11 @@ def check(state):
         # from stage 2, on a bill the first house passed. Never below stage 2: nothing was voted on before.
         rw = [r for r in recs if r.get("rewrite")]
         first_passed = lambda r: r["passedA"] if r["rewrite"][0] == "S" else r["passedS"]
-        bad = [r["nums"][0] for r in rw if r["stage"] < 2 or not first_passed(r) or len(r["rewrite"]) not in (3, 5) or not r["rewrite"][1]
+        bad = [r["nums"][0] for r in rw if r["stage"] < 2 or not first_passed(r) or len(r["rewrite"]) not in (3, 5, 6) or not r["rewrite"][1]
                or (len(r["rewrite"]) == 3 and not ((r["stage"] == 2 and r.get("differ")) or r["stage"] >= 3))]
         if bad:
             say(state, "FAIL", f"{s}: {len(bad)} bills marked as rewritten by the second house that the first house hadn't "
-                               f"passed (or below stage 2, or not in [house, day, words, committee, name]), e.g. {bad[:4]}")
+                               f"passed (or below stage 2, or not in [house, day, words, committee, name(, short title)]), e.g. {bad[:4]}")
         # A law made from a rewritten bill has a floor vote on the new text: a passage or roll call on or after the rewrite
         # (the second house's passage, the first house's agreeing to it). Without one, the rewrite's day or the stage is wrong.
         def voted_after(r):

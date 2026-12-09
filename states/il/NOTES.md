@@ -122,9 +122,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Act), HB 3374 (coal resources law -> Bond Authorization Act), SB 2008 (Grocery Initiative Act -> Statewide Innovation
   Development and Economy Act), SB 3496 (Nurse Practice Act -> Prescription Drug Affordability Board). The committee is
   named for a committee amendment ("Adopted in Executive Committee"); a floor amendment's is "". Topics from the committees
-  from the rewrite on and the synopsis, not the short description. **The title stays the files' short description, which
-  is the bill's as filed** (SB 1950 reads "Sanitary Food Preparation", SB 3222 "Video Streaming Ad Volume"): the line under
-  the road says the vote was on an earlier version, but the row's title is the earlier subject's (notes/todo.md).
+  from the rewrite on and the synopsis, not the short description. **Title (2026-12-09, the owner):** the files' short
+  description is the bill's as filed and never changes (SB 1950 read "Sanitary Food Preparation"), so a rewritten bill's
+  title is its new subject from the synopsis now (`new_title()`: the Act it creates, else the name it may be referred to
+  by, else the first Act it amends: "End-of-Life Options for Terminally Ill Patients Act", SB 3222 "Illinois Hemp Act");
+  the short title is the rewrite's sixth field, searched, and said in "More about the rewrite" ("Its official short title
+  is still “Sanitary Food Preparation.”").
 
 - **The money step (2026-12-03, notes/todo.md item 19(a); states/il/money.py, tracker.html's moneyAhead() and
   fundStep()):** the rules (ilga.gov bars robots; read in FindLaw's copies): the governor's budget the third Wednesday in

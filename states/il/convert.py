@@ -224,6 +224,21 @@ def rewrite_of(b, steps, origin):
     return None, was
 
 
+def new_title(synopsis):
+    """A rewritten bill's title from its synopsis now (the Legislative Reference Bureau's, official): the Act it creates
+    ("Creates the End-of-Life Options for Terminally Ill Patients Act"), else the name it says the Act may be referred to by,
+    else the first Act it amends; "" when it names none. (The files' short title never changes: SB 1950 of 2025 still reads
+    "SANITARY FOOD PREPARATION".)"""
+    m = re.search(r"\bCreates the ([A-Z][A-Za-z0-9,'\u2019\- ]*?(?:Act|Code|Law)(?: of \d{4})?)\b", synopsis or "")
+    if m:
+        return m.group(1)
+    m = re.search(r"may be referred to as (?:the )?([A-Z][A-Za-z0-9,'\u2019\- ]*?(?:Act|Law)(?: of \d{4})?)\b", synopsis or "")
+    if m:
+        return m.group(1)
+    acts = acts_of(synopsis)
+    return acts[0] if acts else ""
+
+
 def is_shell(b):
     """A shell bill: a placeholder kept to be rewritten later ("Makes a technical change", or a $2 appropriation). Once an
     amendment rewrites it, its synopsis is the new one and it's a real bill."""
@@ -480,6 +495,11 @@ def load_session(session):
             title = "Constitutional amendment: " + (re.sub(r"^Con[\s-]*Amend(?:ment)?\.?\s*[-:]?\s*", "", title, flags=re.I) or title)
         synopsis = re.sub(r"^\s*(Amends|Creates)\b", r"\1", b["synopsis"])
         rewrite, subject_was = (None, None) if amendment or stage < 2 else rewrite_of(b, steps, origin)
+        # A rewritten bill's title: its new subject (the Act its synopsis now creates or amends), its official short title
+        # kept as the rewrite's sixth field (searched, and said in "More about the rewrite"). (2026-12-09, the owner.)
+        if rewrite and new_title(b["synopsis"]):
+            rewrite = rewrite + [title]
+            title = new_title(b["synopsis"])
         # Its topics from the new text only: the committees from the rewrite on (and the one that rewrote it), and the
         # synopsis, not the short title, which the files keep from the bill as filed ("SANITARY FOOD PREPARATION" on SB
         # 1950, the End-of-Life Options Act).

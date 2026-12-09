@@ -2503,7 +2503,7 @@ function parseQuery(q) {
 const queryMatches = ({ groups, not }, hay) => !not.some((t) => hay.includes(t)) && (!groups.length || groups.some((g) => g.every((t) => hay.includes(t))));
 // What the search box looks in, made once per bill (again once the details part brings the summaries).
 // "partial veto" finds the laws the governor vetoed part of.
-const hayOf = (b) => (b._hay ??= [b.title, b.summary, b.law, ...b.sponsors, ...b.nums, ...b.nums.map((n) => n.replace(/(\d)[A-Z]$/, "$1")), partlyVetoed(b) ? "partial veto part vetoed" : ""].join(" ").toLowerCase());
+const hayOf = (b) => (b._hay ??= [b.title, b.rewrite?.official || "", b.summary, b.law, ...b.sponsors, ...b.nums, ...b.nums.map((n) => n.replace(/(\d)[A-Z]$/, "$1")), partlyVetoed(b) ? "partial veto part vetoed" : ""].join(" ").toLowerCase());
 let PARSED_Q = ["", null];
 const parsedQuery = (q) => (PARSED_Q[0] === q && PARSED_Q[1] ? PARSED_Q[1] : (PARSED_Q = [q, parseQuery(q)])[1]);
 function matches(b, skip) {
@@ -5018,7 +5018,7 @@ function rewriteNote(b) {
   const lead = `<b>Rewritten in the ${esc(HOUSE[r.h])}:</b> the ${esc(HOUSE[first])}${pre ? "" : "'s first"} vote was on an earlier version${about}`;
   const who = r.by ? `The ${esc(HOUSE[r.h])} ${esc(commWord(r.by))}` : `The ${esc(HOUSE[r.h])}`;
   const did = TERM(r.newVer ? "replaced most of this bill's text" : "replaced this bill's text", "Its text was taken out and new text on another subject put in. The bill keeps its number and its place in the process, so it doesn't start over. Often called “gut and amend.”");
-  const more = `<b>${who} ${did}</b> on ${fmtDate(r.day)}.${r.was ? ` The ${esc(HOUSE[first])} had passed it${when ? ` in ${esc(when)}` : ""} as ${esc(r.was.replace(/[.\s]+$/, "").replace(/”$/, ".”"))}${/”$/.test(r.was.trim()) ? "" : "."}` : ""}${pre ? ` The ${esc(HOUSE[first])} hasn't voted on the new text.` : ""}`;
+  const more = `<b>${who} ${did}</b> on ${fmtDate(r.day)}.${r.was ? ` The ${esc(HOUSE[first])} had passed it${when ? ` in ${esc(when)}` : ""} as ${esc(r.was.replace(/[.\s]+$/, "").replace(/”$/, ".”"))}${/”$/.test(r.was.trim()) ? "" : "."}` : ""}${pre ? ` The ${esc(HOUSE[first])} hasn't voted on the new text.` : ""}${r.official ? ` Its official short title is still “${esc(r.official.replace(/[.\s]+$/, ""))}.”` : ""}`;
   return `<div class="rwnote rwfold"><p>${lead}</p><details class="memo"><summary>More about the rewrite</summary><p>${more}</p></details></div>`;
 }
 // A joined pair (twins, same-as, companions) whose copies each passed only their own house (the owner, 2026-12-05:
@@ -11766,9 +11766,10 @@ function decode(raw) {
       differ: flags & 8192 ? (passedIn === HOUSE.S ? "S" : LOW) : "", conf: !!(flags & 16384),
       // Its text replaced by the second house (Congress's "vehicle" bills, states/us/convert.py's rewrite_of(); a state's
       // "gut and amend", states/rewrites.py): {h, the house; day; was, the earlier version in a few words; by, the
-      // committee that did it ("" on the floor or not known); about, the earlier version's official name; newVer, the new
+      // committee that did it ("" on the floor or not known); about, the earlier version's official name; official, its
+      // official short title when the title shown is the new subject's (Illinois's never changes); newVer, the new
       // text a version of its own (Congress: the Senate's engrossed amendment), not the same bill's text replaced}.
-      rewrite: Array.isArray(rewrite) ? { h: rewrite[0], day: day(rewrite[1]), was: rewrite[2] || "", by: rewrite[3] || "", about: rewrite[4] || "", newVer: rewrite.length <= 3 } : null,
+      rewrite: Array.isArray(rewrite) ? { h: rewrite[0], day: day(rewrite[1]), was: rewrite[2] || "", by: rewrite[3] || "", about: rewrite[4] || "", official: rewrite[5] || "", newVer: rewrite.length <= 3 } : null,
       // Passed both houses in different versions, how different (build_data.py's differ_how(), 2026-12-05): {lv: "small",
       // "substantial" or "rewrote"; add, drop: the parts the other house added and dropped (Congress, from the two
       // texts); more: [added, dropped] left unnamed; lines: the amendments' own lines (a state whose texts are read)}.
