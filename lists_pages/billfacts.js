@@ -409,11 +409,28 @@ const BillFacts = (() => {
       for (const [re, w] of rules) if (re.test(words)) return words.replace(re, w);
       return words;
     }
+    // A try at overriding a veto that ended without an override (2026-12-08, the owner: it reads "Override failed", with
+    // no tally when no override vote was taken): on a bill still vetoed, a motion to override tabled the same day (New
+    // Jersey's A4296 of 2024: "MOTION: TO OVERRIDE VETO (KANITRA)", then "MOTION: TO TABLE (GREENWALD) (44-21-1)"), or
+    // one house's override the other never voted on, once the session is over (Mississippi's HB 1648 of 2026, "The House
+    // overrode the veto"; while the session goes on it is news, and the other house may still vote). The other house's
+    // failed vote reads "Override failed" itself (overrideWords()); its paperwork ("No override vote in the Senate: the
+    // veto stands") is skipped (vetoPaper()), leaving the first house's override as the latest step.
+    function overrideStopped(b, d, t) {
+      const v = b && b.stage === 6 && b.dates && b.dates.vetoed;
+      if (!v || !d || !t || d < v || overrideFailed(t)) return false;
+      if (OVERRIDE_MOTION.test(t)) return acts(b).some(([x, u]) => x === d && OVERRIDE_TABLED.test(u || ""));
+      if (!OVERRIDE_CARRIED.test(t)) return false;
+      if (!F().current) return true;
+      try { return !!opt.WR.floorVotesOver(); } catch (e) { return false; }
+    }
     // The words cut to a row's line, named as that bill's when the step is another's (the name kept whole), or as the
     // second house's step (stepHouse()).
     function withCopy(b, d, t, words) {
       // (An override that fell short, its vote from the bill's roll calls when the line gives none: overrideWords().)
       if (/^Override failed$/.test(words) && overrideFailed(t)) words = overrideWords(t, d, b, false);
+      // (A try at an override that ended without one: a tabled motion, one house's override: overrideStopped().)
+      else if (overrideStopped(b, d, t)) words = "Override failed";
       const c = copyOf(b, d, t), hs = S.houses || {};
       if (!c && !lawStep(t, words)) words = inHouse(words, stepHouse(b, d));
       if (!c || lawStep(t, words)) return cutStep(words);
@@ -645,6 +662,13 @@ const BillFacts = (() => {
   // Indefinitely (Senator King) Adopted", the veto left to stand without a vote). Not the governor's changes (New
   // Jersey's conditional vetoes) or a motion to override.
   const AFTER_VETO = /^(?:stricken from file|tabled\.?$|motion to table carried|governor'?s (?:veto )?message read\b|messaged$|returned to (?:the )?(?:house|senate|assembly) from (?:the )?governor having been vetoed|received in the (?:house|senate|assembly) for a vote on the governor'?s veto|placed on (?:the )?(?:floor|calendar|desk)|withdrawn from cal|(?:re-?)?referred to|sent back to|passed by (?:for the day|temporarily)|debate adjourned|at desk upon adjournment|no further action|(?:filed|delivered) (?:with|in the office of|to) (?:the )?secretary of|died\b|to (?:senate|house|assembly)$|measure sent to|received from|delivered to (?:senate|assembly|house)$|action calendar|unfinished business|rules suspended|without objection\b|exempted from the deadlines|(?:a )?motion to reconsider\b|reconsider\b|\w+ roll call: reconsider|the veto stands\b|motion (?:to )?(?:postpone indefinitely|special order)\b)/i;
+  // A motion to override and its tabling (overrideStopped(): New Jersey's "MOTION: TO OVERRIDE VETO (KANITRA)" and
+  // "MOTION: TO TABLE (GREENWALD) (44-21-1)"); one house's override that carried: Mississippi's "The House overrode the
+  // veto", Colorado's "OVERRIDDEN" (the Senate's; SB 86 of 2025), Kansas's and New Mexico's "The Senate voted to override
+  // the veto", North Carolina's "Veto Overridden", Oklahoma's "Veto overridden: Ayes: 45 Nays: 0".
+  const OVERRIDE_MOTION = /^motion:? to override\b/i;
+  const OVERRIDE_TABLED = /^motion:? to (?:lay on the )?table\b|^(?:motion to override )?tabled\b|\bmotion to table carried\b/i;
+  const OVERRIDE_CARRIED = /\boverr?ode\b|^(?:veto )?overridden\b|\bveto (?:was )?overridden\b|\bpassed,? notwithstanding the objections\b|\boverride (?:passed|adopted|carried|successful)\b|\bvoted to override\b/i;
   // An override vote that fell short (not a line saying the veto stood without one).
   const overrideFailed = (t) => OVERRIDE_FAILED.test(t || "") && !VETO_AUTO.test(t || "");
   // A line after a bill's veto that isn't news: veto paperwork anywhere; on a vetoed bill, AFTER_VETO's steps after the
@@ -664,6 +688,9 @@ const BillFacts = (() => {
   // 20"), else from the bill's floor votes that day (b.votes: {kind, date, yes, no}); house: the one the line names, for
   // History ("Override failed in the Senate, 15–20"); need: what it needed, where the line says.
   function overrideWords(t, d, b, long) {
+    // (Both houses' totals, Montana's mail poll: "Override failed: House 44–44, Senate 16–23".)
+    const both = [...(t || "").matchAll(/\b(House|Senate|Assembly) (\d+)-(\d+)\b/g)];
+    if (both.length > 1) return `Override failed: ${both.map(([, h, y, n]) => `${h} ${y}–${n}`).join(", ")}`;
     const m = /(\d+)-Y\s+(\d+)-N/.exec(t) || /\bAyes:?\s*(\d+),?\s*Nays:?\s*(\d+)/i.exec(t) || /\bYeas\s*=\s*(\d+),\s*Nays\s*=\s*(\d+)/i.exec(t)
       || /\b(\d+)\s*-\s*(\d+)\b/.exec(t);
     let n = m ? [+m[1], +m[2]] : null;

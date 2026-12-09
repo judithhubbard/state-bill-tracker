@@ -482,6 +482,65 @@ def veto_letters(s, minutes=10):
     print(f"{s['year']}: veto letters: {got} of {len(todo)} read now", flush=True)
 
 
+POLL_DONE = re.compile(r"Veto Overridden by Legislature|Veto Override Failed in Legislature|VETO_(?:NOT_)?OVERRIDDEN")
+POLL_TOTALS = {"house": re.compile(r"HOUSE TOTALS\s+(\d+)\s+(\d+)"), "senate": re.compile(r"SENATE TOTALS\s+(\d+)\s+(\d+)")}
+
+
+def poll_of(docs):
+    """The Secretary of State's veto poll among a bill's other documents (getBillOther): DocumentType "PollingResult"
+    (2025 on), or a file name like "HB0033VetoPoll.pdf" (2023's have no type)."""
+    def attr(d, name):
+        return next((a.get("stringValue") for a in d.get("attributes") or [] if a.get("name") == name), None)
+    for d in docs if isinstance(docs, list) else []:
+        kind, name = attr(d, "DocumentType") or "", d.get("fileName") or ""
+        if (kind == "PollingResult" or (not kind and re.search(r"veto.?poll", name, re.I))) and attr(d, "DocumentLink"):
+            return attr(d, "DocumentLink")
+    return None
+
+
+def veto_polls(s, minutes=10):
+    """Each mail poll on overriding a veto (after adjournment, the Secretary of State polls the legislators), its House
+    and Senate totals into polls/<HB182>.json: {"url", "house": [for, against], "senate": [for, against]} (2026-12-08,
+    the owner: a failed poll reads "Override failed" with its tally). The poll's PDF has a text layer: "HOUSE TOTALS 44
+    44 SENATE TOTALS 16 23". Only bills whose history shows the poll decided; two requests each at the crawl delay; a
+    bill with no poll document (an override voted in session) is asked again a week later. At most `minutes` a run."""
+    folder = os.path.join(DATA, str(s["year"]))
+    if not os.path.isdir(os.path.join(folder, "bills")):
+        return
+    stop_at = time.time() + minutes * 60
+    out = os.path.join(folder, "polls")
+    asked_path = os.path.join(out, "asked.json")
+    asked = load(asked_path, {})
+    week = (TODAY - timedelta(days=7)).isoformat()
+    todo = [k for k, b in bills_on_disk(folder).items()
+            if POLL_DONE.search(json.dumps(b)) and not os.path.exists(os.path.join(out, f"{k}.json")) and asked.get(k, "") < week]
+    got = 0
+    for k in todo:
+        if time.time() > stop_at or out_of_time():
+            break
+        m = re.fullmatch(r"([A-Z]+)(\d+)", k)
+        q = urllib.parse.urlencode({"legislatureOrdinal": 69 + (s["year"] - 2025) // 2, "sessionOrdinal": f"{s['year']}1",
+                                    "billType": m.group(1), "billNumber": m.group(2)})
+        url = poll_of(request(f"{API}/docs/v1/documents/getBillOther?{q}", f"{s['year']} {k} documents"))
+        body = get_pdf(url) if url else None
+        text_ = L.pdf_text(body) if body and body.startswith(b"%PDF") else ""
+        rec = {"url": url} if url else None
+        for h, rx in POLL_TOTALS.items():
+            t = rx.search(text_)
+            if t and rec is not None:
+                rec[h] = [int(t.group(1)), int(t.group(2))]
+        os.makedirs(out, exist_ok=True)
+        if not rec or "house" not in rec or "senate" not in rec:
+            if url and body is None:
+                continue  # (the download failed: tried again next run)
+            asked[k] = TODAY.isoformat()
+            save(asked, asked_path)
+            continue
+        save(rec, os.path.join(out, f"{k}.json"))
+        got += 1
+    print(f"{s['year']}: veto polls: {got} of {len(todo)} read now", flush=True)
+
+
 def titles(s, minutes):
     """Each bill's full title from its latest text (states/mt/texts.py), for "What it does", for at most `minutes`;
     then texts_<year>.json. Never holds Montana back: a refusal stops this step, any other error is logged."""
@@ -618,6 +677,12 @@ def main():
                 raise
             except Exception as e:  # never holds Montana back
                 print(f"{s['year']}: veto letters: failed ({type(e).__name__})", flush=True)
+            try:
+                veto_polls(s)
+            except Refused:
+                raise
+            except Exception as e:  # never holds Montana back
+                print(f"{s['year']}: veto polls: failed ({type(e).__name__})", flush=True)
         until = time.time() + TITLE_MINUTES * 60  # one allowance for every session, the newest first
         for s in sessions_seen:
             titles(s, max(0, (until - time.time()) / 60))

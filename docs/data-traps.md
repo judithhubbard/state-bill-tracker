@@ -948,9 +948,22 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   build_data.py's `label_inputs()` gives vetoed bills their floor votes for the status rows' count. test/wording_check.js
   (via data_check, check 12) FAILs on a vetoed bill whose row step or news day comes after the veto with no override line
   or floor vote that day (found by its own words, so new wording is caught), and on a failed override not worded
-  "Override failed". Left as they are: New Jersey's conditional-veto steps (the governor's changes), one-house overrides
-  the other house didn't follow (MS HB 1648 of 2026 "The House overrode the veto", NC, NM, KS), and NJ A4296 of 2024's
-  "Motion: to override veto" (the motion was then tabled, 44-21).
+  "Override failed". Left as they are: New Jersey's conditional-veto steps (the governor's changes).
+  Decided later that day (the owner): three more ways an override fails, all "Override failed". (1) Montana's mail poll
+  after the session that falls short: its tally is in the Secretary of State's poll PDF, not the bill's record
+  (states/mt/NOTES.md "Veto polls"); the row reads "Override failed: House 44–44, Senate 16–23" (HB 182 of 2025; 45 polls
+  in 2023 and 2025, 39 failed). (2) A motion to override tabled the same day: NJ A4296 of 2024 ("MOTION: TO OVERRIDE
+  VETO (KANITRA)", then "MOTION: TO TABLE (GREENWALD) (44-21-1)"), no tally (the 44-21 is the vote to table). (3) One
+  house's override the other house never voted on, once the session is over (while it goes on, the other house may
+  still vote, and the first house's override is news): MS HB 1648 of 2026 ("The House overrode the veto"), CO SB 86 of
+  2025 ("OVERRIDDEN", the Senate's; the House let it go), KS SB 79 of 2025 (the House's "No override vote" is paperwork),
+  NM HB 65 of 2025, NC H171 and S50 of 2025, OK 24 (2023-26, either house's, e.g. SB 123 of 2023, 45-0 in the Senate on
+  May 25, 2023); no tally (the first house's would read as a failed vote's). History keeps each line as it is.
+  lists_pages/billfacts.js: `overrideStopped()` (OVERRIDE_MOTION, OVERRIDE_TABLED, OVERRIDE_CARRIED; the session over:
+  not the current one, or `floorVotesOver()`) through `withCopy()`; `overrideWords()` names both houses' totals when the
+  line has two. test/wording_check.js check 12 (c) FAILs, by the lines' own words, on a tabled override motion or a past
+  session's one-house override whose row doesn't read "Override failed", and (d) on a Montana poll with its tally whose
+  row doesn't show it.
   Added the same day: Maryland's motions on a veto in the next session, "Motion Special Order vote on veto until next
   session (Delegate Moon) Adopted" (a delay) and "Motion to Postpone Indefinitely (Senator King) Adopted" (the veto left
   to stand without a vote): MD 2023 SB 217, 2024 SB 60, 2025 HB 481 and 9 others, 2026 HB 1151, SB 448, SB 459 (AFTER_VETO).
