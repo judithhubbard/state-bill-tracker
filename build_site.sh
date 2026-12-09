@@ -223,7 +223,8 @@ meta = site_meta.tags("About · State Bill Tracker", "Why State Bill Tracker was
 open(sys.argv[1], "w").write(page.replace("<!--meta-->\n", meta, 1).replace("SUPPORT_URL", site_meta.SUPPORT))
 PY
 # "Your bills" across states (/your-bills/), a shared list's page (/list/#<slug>) and the list editor (/lists/edit/#<slug>),
-# from lists_pages/: the shared styles and script put inside each (on the first two also embed.js, bills opened in place, and watchrules.js and onelist.js, their one list across states;
+# from lists_pages/: the shared styles and script put inside each (on the first two also embed.js, bills opened in place, and watchrules.js and onelist.js, their one list across states,
+# and listview.js, a shared list's top, Sort by and folding groups;
 # on Your bills also named.js),
 # the link preview tags, the visit counter, the lists Worker's address (LISTS_API, default the state-lists Worker), the
 # contributions link and, for the editor's search, the states with "Find a bill" data (search/<st>.json, written above).
@@ -242,7 +243,7 @@ for src, path, title, desc in (("yourbills.html", "your-bills", "Your bills · S
     page = site_fonts.swap_google(open(os.path.join("lists_pages", src)).read())
     meta = site_meta.tags(title, desc, site_meta.root() + path + "/", canonical=False) + site_meta.analytics()
     page = (page.replace("<!--meta-->\n", meta, 1).replace("/*common.css*/", css, 1).replace("/*common.js*/", js, 1).replace("/*named.js*/", named, 1)
-            .replace("/*embed.js*/", embed, 1).replace("/*watchrules.js*/", rules, 1).replace("/*onelist.js*/", one, 1).replace("/*issuefollow.js*/", open("lists_pages/issuefollow.js").read(), 1).replace("LISTS_API_URL", api).replace("SUPPORT_URL", site_meta.SUPPORT).replace("SEARCH_STATES", searchable))
+            .replace("/*embed.js*/", embed, 1).replace("/*watchrules.js*/", rules, 1).replace("/*onelist.js*/", one, 1).replace("/*listview.js*/", open("lists_pages/listview.js").read(), 1).replace("/*issuefollow.js*/", open("lists_pages/issuefollow.js").read(), 1).replace("LISTS_API_URL", api).replace("SUPPORT_URL", site_meta.SUPPORT).replace("SEARCH_STATES", searchable))
     os.makedirs(os.path.join(sys.argv[1], path), exist_ok=True)
     open(os.path.join(sys.argv[1], path, "index.html"), "w").write(page)
 PY

@@ -194,3 +194,27 @@ main { position: relative; }
 .secsel { display: block; width: 100%; margin: 0 0 12px; padding: 9px 10px; font: 600 15px/1.3 var(--body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
 @media (min-width: 900px) { .secsel { display: none !important; } }
 @media (max-width: 899.98px) { .yl-secs { display: none; } }
+/* A shared list's top and Sort by (listview.js), on its own page (/list/) and its tab on Your bills (2026-12-08, the
+   owner: the two look and work the same). The title, what the list is about (a long one cut short with "More"), one quiet
+   line ("A list by Judith Hubbard · 107 bills · updated Dec 8"), then one row of actions, anything they say on its own
+   line under them. */
+.intro { margin: -2px 0 10px; overflow-wrap: anywhere; font-size: 16.5px; }
+.intro p { margin: 0 0 8px; }
+.intro .linkish { font-size: 15px; }
+.lfacts { margin: 0 0 14px; font-size: 14.5px; color: var(--ink-2); }
+.lfacts a { color: var(--navy); font-weight: 600; text-decoration: none; }
+.lfacts a:hover { text-decoration: underline; }
+.lactbox { margin: 0 0 22px; }
+.lacts { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 14.5px; }
+.lacts .btn { padding: 6px 16px; }
+.lacts .btn[aria-pressed="true"] { border-color: var(--rule); color: var(--ink); font-weight: 600; }
+.lacts .linkish, .lacts .spop > .linkish { font-size: 14.5px; }
+.lacts .lall { color: var(--ink-2); }
+.lacts .lall .linkish { margin-left: 10px; }
+.lmsg2 { margin: 10px 0 0; font-size: 14px; color: var(--ink-2); }
+.lmsg2 .linkish { margin-left: 5px; font-size: 14px; }
+.lmsg2:empty { display: none; }
+/* Sort by on a phone (2026-12-06): its words on their own line, the four choices on one line below, none left alone;
+   "Collapse all" at the right of the words' line (2026-12-08). */
+@media (max-width: 520px) { .lsort .wr-bar-top { position: relative; } .lsort .wr-gby { display: block; } .lsort .sb-l { display: block; } .lsort .wr-gby .linkish { padding: 6px 0; } .lsort .wr-dot { margin: 0 5px; }
+  .lsort .sb-all { position: absolute; right: 0; top: 0; } }

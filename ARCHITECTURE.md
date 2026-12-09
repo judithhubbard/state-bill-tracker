@@ -162,7 +162,7 @@ Without `--github` it writes `site/<st>/<session>.html` with all data embedded (
   `#power` from `front_page.map_data()`, `#after` from `front_page.next_data()`, `#past` from
   `states/party_history.json`), /about/, /your-bills/, /list/, /lists/edit/ (from `lists_pages/*.html` with
   `common.css`+`rows.css`, `billfacts.js`+`status.js`+`common.js`+`watchrows.js`, `named.js`, `embed.js`, `watchrules.js`,
-  `onelist.js` spliced at `/*name*/` markers; the front page gets `billfacts.js`, `status.js` and `named.js` the same way), /welcome/ny/, `_headers`, `robots.txt`, 404.html.
+  `onelist.js`, `listview.js` spliced at `/*name*/` markers; the front page gets `billfacts.js`, `status.js` and `named.js` the same way), /welcome/ny/, `_headers`, `robots.txt`, 404.html.
 - Fails above 19,500 files (Cloudflare Pages' limit is 20,000 a deployment).
 - `ONLY="wy sd" ./build_site.sh /tmp/out` builds a few states locally.
 
@@ -299,6 +299,8 @@ opened (`later()`, `STALE`, `showView()`).
 - `lists_pages/watchrows.js` (`WatchRows`): the watchlist's rows and groups, news box; `rows.css` styles them (classes
   `wr-*`).
 - `lists_pages/onelist.js` (`OneList`): /your-bills/'s list across states; runs each state's `profile.<hash>.js`.
+- `lists_pages/listview.js` (`ListView`): a shared list's top, Sort by, folding groups and their order, the same on
+  /list/ and a list's tab on /your-bills/.
 - `lists_pages/embed.js` (`Frames`, `Opener`, `listCodes`, `listGroups`): state pages in frames at `#embed=...`. The issue pages carry its `Opener` part with `issueopen.js`.
 - `lists_pages/named.js` (`NamedLists`): the list button beside each star; on state pages, the front page, the editor.
 - `lists_pages/sankey.js` (`drawSankey`): the odds chart, for the Statistics tab and /compare/.
