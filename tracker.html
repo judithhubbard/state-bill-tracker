@@ -7458,6 +7458,9 @@ function renderOutcomes() {
 }
 
 // A legislator's numbers next to the typical member of their party in their house.
+// A legislator (one of LEGS) as a link to their page here, with the words given ("Sen. Hoylman-Sigal"; 2026-12-09: your
+// own legislators in a vote's line); plain words where there's no page.
+const legA = (L, text) => (L && ROOT && L.slug ? `<a href="${esc(ROOT + L.slug)}/">${esc(text)}</a>` : esc(text));
 // A legislator's name as a link to their own page (GitHub Pages only), as bills spell it.
 function legLink(house, name) {
   const same = LEGS.filter((x) => x.house === house && lastName(x.name) === lastName(name));
@@ -7577,7 +7580,7 @@ function reportLine(v, people) {
     if (!groups.has(words)) groups.set(words, []);
     groups.get(words).push(name);
     const L = seat && people.find((x) => x.id === seat);
-    if (L) mine.push(`${L.title} ${esc(shortName(L.name))}: <b>${esc(words)}</b>`);
+    if (L) mine.push(`${legA(L, `${L.title} ${shortName(L.name)}`)}: <b>${esc(words)}</b>`);
   }
   const what = `${HOUSE[v.house]} ${esc(v.committee || "")}${/ommittee$/.test(v.committee || "") ? "" : " Committee"} report`;
   const list = [...groups].map(([w, ns]) => `<b>${esc(w)}</b>: ${ns.map(esc).join(", ")}`).join("; ");
@@ -7726,7 +7729,7 @@ function historyBlock(b) {
     if (v.kind === "R") { items.push({ d: v.date || "", html: reportLine(v, people), seq, rank: 1 }); return; }
     // (An empty seat the roll call lists, code "vacant": Georgia's "VACANT, 68TH".)
     const other = [...v.notYes.values()].filter((c) => c !== "N" && c !== "vacant").length, empty = [...v.notYes.values()].filter((c) => c === "vacant").length;
-    const theirs = people.map((L) => { const x = voteOf(v, L); return x ? `${L.title} ${esc(shortName(L.name))}: <b class="v${x.startsWith("Yes") ? "y" : x === "No" ? "n" : "o"}">${x}</b>` : ""; }).filter(Boolean).join(" · ");
+    const theirs = people.map((L) => { const x = voteOf(v, L); return x ? `${legA(L, `${L.title} ${shortName(L.name)}`)}: <b class="v${x.startsWith("Yes") ? "y" : x === "No" ? "n" : "o"}">${x}</b>` : ""; }).filter(Boolean).join(" · ");
     const rest = othersYes(v);
     // (A voice vote has no count: Utah's "0-0-75".)
     const tally = voteVoice(v) ? `by voice vote${theirs ? `<br><span class="theirs">${theirs}</span>` : ""}`
@@ -8085,10 +8088,13 @@ function officialMore(b) {
 }
 function verBlock(v, b) {
   if (!v) return "";
-  const acts = v.actions.slice().reverse().map((a) => `<li><time>${fmtDate(a[0])}</time><span>${esc(plainAction(a[1], a[0], v.actions))}</span></li>`).join("");
+  // (Another bill an action names, "Substituted by S1234", links that bill: billLinks().)
+  const acts = v.actions.slice().reverse().map((a) => `<li><time>${fmtDate(a[0])}</time><span>${billLinks(esc(plainAction(a[1], a[0], v.actions)), b)}</span></li>`).join("");
   // A bill that can't move any more says so here too, in the same words as its status at the top ("Died on the House
   // calendar", not the record's "On the House floor").
-  let st = esc(v.statusDesc), where = v.committee ? " · " + esc(commPlain(v.committee)) : "";
+  // (The committee links this session's bills in it, the Bills list's own Committee filter, where the filter has it:
+  // commLink(); 2026-12-09, mock.)
+  let st = esc(v.statusDesc), where = v.committee ? " · " + commLink(v.committee, v.p[0], commPlain(v.committee)) : "";
   if (b && b.stage <= 2 && !stillAlive(b)) {
     const inComm = v.committee && /committee/i.test(v.statusDesc || "");
     st = b.vers.length > 1 && inComm && !endedOf(b) ? esc(`Died in the ${commPlain(v.committee)} Committee`) : esc(statusLabel(b));
@@ -8103,6 +8109,33 @@ function verBlock(v, b) {
   </div>`;
 }
 
+// Bills this session by number, for links in the actions' words: "S1234" and "S 1234", "HB 109" for "HB0109", "H.R. 8031"
+// for "HR8031" (dots, spaces and leading zeros left out; no amendment letter).
+let NUM_INDEX = null;
+const numKey = (t) => { const m = /^([A-Z][A-Z.]*?)\.?\s?0*(\d{1,5})[A-Z]?$/.exec(String(t).replace(/\s+/g, " ").trim()); return m ? `${m[1].replace(/\./g, "")}${m[2]}` : ""; };
+function billByNum(t) {
+  if (!NUM_INDEX) {
+    NUM_INDEX = new Map();
+    for (const o of BILLS) for (const x of o.nums) { const k = numKey(baseNum(x)); if (k && !NUM_INDEX.has(k)) NUM_INDEX.set(k, o); }
+  }
+  return NUM_INDEX.get(numKey(t)) || null;
+}
+// Another bill named in escaped text (an action, "Substituted by A 4716"): a link to it, as the panel's other bill links
+// (billBtn(): its own page, opened here by a plain click). Only a number that is exactly a bill of this session, and not
+// the bill itself.
+function billLinks(html, b) {
+  return html.replace(/\b([A-Z](?:[A-Z]|\.(?=[A-Z]))*\.?)\s?(\d{1,5}[A-Z]?)\b(?![^<]*>)/g, (all) => {
+    const o = billByNum(all);
+    return o && o !== b ? billBtn(o, all) : all;
+  });
+}
+// A committee as its filter on the Bills list knows it ("S · Health", DATA.commList): a link to this session's bills in
+// it, where the filter has it; else the name alone. house: the version's ("S", "A", "H").
+function commLink(name, house, shown) {
+  const list = DATA.commList || [], k = `${house} · ${name}`;
+  const key = list.some(([c]) => c === k) ? k : list.filter(([c]) => c.split(" · ")[1] === name).length === 1 ? list.find(([c]) => c.split(" · ")[1] === name)[0] : "";
+  return key ? `<a href="${esc(viewHref(`comm=${encodeURIComponent(key)}`))}" data-commlink="${esc(key)}" title="This session's bills in this committee">${esc(shown)}</a>` : esc(shown);
+}
 // The date line on a watchlist card, saying what the date is.
 function whenLine(b) {
   const D = b.dates;
@@ -10613,13 +10646,14 @@ function wire() {
   window.addEventListener("popstate", syncFromUrl);
   // A topic picked at the bottom of an opened bill (topicLine()): on the state's own page, the Bills list with
   // that topic and no other filters, as its view link would open it; from a frame or a bill's own page, the link loads it.
+  // (And a committee in a version's line, data-commlink: the list with that committee's filter; 2026-12-09.)
   document.addEventListener("click", (e) => {
-    const a = e.target.closest?.("a[data-topiclink]");
+    const a = e.target.closest?.("a[data-topiclink], a[data-commlink]");
     if (!a || EMBED || document.documentElement.classList.contains("solo") || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     if (ONE != null) { ONE = null; ONE_SAVED = null; }
     clearHash();  // (then syncViewHash() writes the view's #v&topics=...)
-    Object.assign(state, blank(), { topics: new Set([a.dataset.topiclink]) });
+    Object.assign(state, blank(), a.dataset.commlink ? { comm: a.dataset.commlink } : { topics: new Set([a.dataset.topiclink]) });
     syncControls();
     showView("bills");
     render();

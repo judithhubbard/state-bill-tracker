@@ -222,6 +222,14 @@ ul.bills .rowbtn::after { content: ""; position: absolute; inset: 0; }
 ul.bills .rowbtn:focus-visible { outline: none; }
 ul.bills .rowbtn:focus-visible::after { outline: 3px solid var(--hover); outline-offset: -3px; }
 ul.bills li:has(> .rowbtn):hover .rowbtn { text-decoration: underline; }
+/* The number as a link to the bill's own page (num_button(), 2026-12-09): in the button's grid cell, over its unseen copy;
+   only the link takes clicks. */
+ul.bills li > .num, ul.bills li > .numl { grid-row: 1; grid-column: 1; }
+ul.bills .rowbtn .ng { visibility: hidden; }
+ul.bills li > .numl { justify-self: start; position: relative; z-index: 1; pointer-events: none; font-weight: 600; }
+ul.bills li > .numl a { pointer-events: auto; color: var(--navy); }
+ul.bills li > .numl a:hover { text-decoration: underline; }
+ul.bills li > .numl .rst { visibility: hidden; font: 600 12px/1.2 var(--body); letter-spacing: .03em; text-transform: uppercase; margin-right: 8px; }
 ul.bills li:has(> .rowbtn[aria-expanded="true"]) { border-bottom-color: transparent; }
 ul.bills li.emb { display: block; padding: 0 12px 10px; }
 ul.bills li.hidden + li.emb { display: none; }
@@ -362,7 +370,7 @@ ul.bills .tags > .stw { justify-self: end; text-align: right; white-space: nowra
 @media (max-width: 599.98px) {
   ul.bills li { grid-template-columns: 2.2em 40px minmax(0, 1fr) 6.6em; gap: 4px 8px; }
   ul.bills .tags { display: contents; }
-  ul.bills li > .num { grid-row: 1; grid-column: 1 / 4; }
+  ul.bills li > .num, ul.bills li > .numl { grid-row: 1; grid-column: 1 / 4; }
   ul.bills .tags > .stw { grid-row: 1; grid-column: 4; }
   ul.bills .tags > .pty { grid-row: 2; grid-column: 1; }
   ul.bills .tags > .pips { grid-row: 2; grid-column: 2; }
@@ -940,8 +948,18 @@ def num_button(st, f, b, href, text):
     shared lists), or for a bill from the older records (no page on this site) a short panel from the row with the
     legislature's link. data-h: the state's page for the bill, or the legislature's (else empty)."""
     rid = row_id(st, f, b)
+    # (2026-12-09, mock: the number links the bill's own page here, /ny/bill/S1234 (another session's
+    # /ny/bill/2023/S1234), as on the lists' rows (watchrows.js): the button keeps the number's place unseen (its name in
+    # aria-label), and the link (.numl) sits in the same grid cell over it; the rest of the row still opens the bill in
+    # place. Not for an older year's bill: no page here.)
+    if f.get("light"):
+        return (f'<button type="button" class="num rowbtn" data-open="{rid}" data-h="{e(href)}" aria-expanded="false" '
+                f'aria-controls="emb-{rid}">{e(text)}</button>')
+    num = re.sub(r"(?<=\d)[A-Z]$", "", b[2])
+    own = f"/{f['state']}/bill/{'' if f['page'] == './' else str(f['session']) + '/'}{num}"
     return (f'<button type="button" class="num rowbtn" data-open="{rid}" data-h="{e(href)}" aria-expanded="false" '
-            f'aria-controls="emb-{rid}">{e(text)}</button>')
+            f'aria-controls="emb-{rid}" aria-label="{e(text)}"><span class="ng">{e(text)}</span></button>'
+            f'<span class="numl"><a href="{e(own)}" title="{e(text)} on its own page">{e(text)}</a></span>')
 
 
 # The issue pages' first year (2026-11-29, the owner: back to 2015, from each state's light history).
