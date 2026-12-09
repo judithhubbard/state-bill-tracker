@@ -1544,8 +1544,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Watchlist tab stay in step.
 - **Add all's Undo (2026-12-08, the owner clicked Add all by accident: 98 bills, no way back).** On /list/ and on a
   followed list's tab in Your bills, "Add all to my watchlist" says "Added 98 bills to Your bills. Undo" (on Your bills,
-  "to Starred"), and the Undo stays after a reload for 30 days, as "You added 98 bills from this list to your watchlist
-  on Dec 8. Undo", until it's used or none of those bills is still on the watchlist. Undo takes off exactly the bills Add
+  "to Starred"), and the Undo stays after a reload for 7 days (30 until 2026-12-09, the owner), as "You added 98 bills from this list to your watchlist
+  on Dec 8. Undo ×", until it's used, dismissed with its × (a button, "Dismiss": `BulkWatch.forget()`) or none of those bills is still on the watchlist. Undo takes off exactly the bills Add
   all put on that are still there. Kept in abt:bulkwatch (site-wide; common.js's `BulkWatch`): per list, the last step
   ("add" or "off"), its time and the watch entries it added or took off. **Taking a list's bills off again** (for an Add
   all made before this was kept): when every bill of a list (two or more) is on the watchlist and there is nothing to

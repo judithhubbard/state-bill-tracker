@@ -290,6 +290,7 @@ $("actbox").addEventListener("click", (e) => {
     JUST = false;
     countUse(`list/undid ${p?.kind === "off" ? "take off" : "add all"}`);
   }
+  if (how === "forget") { BulkWatch.forget(LIST.slug); JUST = false; countUse("list/dismissed undo"); }
   if (how === "ask") ASK = BulkWatch.plan(LIST, ROWS);
   if (how === "cancel") ASK = null;
   if (how === "off") {

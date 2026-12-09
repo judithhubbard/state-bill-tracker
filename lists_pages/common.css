@@ -218,6 +218,9 @@ main { position: relative; }
 .lmsg2 { margin: 10px 0 0; font-size: 14px; color: var(--ink-2); }
 .lmsg2 .linkish { margin-left: 5px; font-size: 14px; }
 .lmsg2:empty { display: none; }
+/* The Undo line's × (common.js's BulkWatch.line()): quiet, at the end of the line. */
+.lmsg2 .bulk-x { margin-left: 8px; padding: 0 6px; font-size: 17px; line-height: 1; color: var(--ink-2); text-decoration: none; }
+.lmsg2 .bulk-x:hover { color: var(--ink); }
 /* Sort by on a phone (2026-12-06): its words on their own line, the four choices on one line below, none left alone;
    "Collapse all" at the right of the words' line (2026-12-08). */
 @media (max-width: 520px) { .lsort .wr-bar-top { position: relative; } .lsort .wr-gby { display: block; } .lsort .sb-l { display: block; } .lsort .wr-gby .linkish { padding: 6px 0; } .lsort .wr-dot { margin: 0 5px; }

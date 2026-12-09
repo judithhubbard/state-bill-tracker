@@ -1319,6 +1319,7 @@ $("panels").addEventListener("click", (e) => {
       s.just = false;
       countUse(`your-bills/undid ${p?.kind === "off" ? "take off" : "add all"}`);
     }
+    if (how === "forget") { BulkWatch.forget(slug); s.just = false; countUse("your-bills/dismissed undo"); }
     if (how === "ask") s.ask = BulkWatch.plan(l, rows);
     if (how === "cancel") s.ask = null;
     if (how === "off") { BulkWatch.takeOff(l, s.ask ? s.ask.go : []); s.ask = null; s.just = true; countUse("your-bills/took all off"); }
