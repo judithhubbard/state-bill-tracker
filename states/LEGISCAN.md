@@ -105,3 +105,24 @@ Moved from CLAUDE.md (2026-11-19). Each state's own notes: states/tn, ok, me, ri
   "The ... Committee recommended it not pass"). "Failed in ..." is "F" whatever LegiScan's passed flag says.
 - **Companions' votes (2026-12-06).** A record's roll calls of its companion bill name it in History ("SB 26: Approved by
   ..."; vote[9], `votes(bs, steps, lead)`): Tennessee's 640 to 1,760 a session, Rhode Island's 150 to 290.
+- **Datasets never asked for twice (2026-12-09; `may_take()` in legiscan.py, test/legiscan_datasets_check.py).** LegiScan
+  suspended the key's dataset downloads three times for "excessive downloads of unchanged datasets, same session_id +
+  dataset_hash", each time longer: 2026-11-28 (Maine's older years taken twice from the owner's computer), 2026-12-01 to
+  12-02 21:28 UTC (light-history.yml `--partof dc`, run 46747487734, took the District's 1155, 1434, 1657 and 1822 again,
+  first taken on 2026-11-24) and 2026-12-03 to 12-11 20:03 UTC (light-history.yml `--overrides`, runs 47191693530 and
+  47191704716, took Tennessee's 1113 and Oklahoma's 1109, 1171, 1260 again). The first downloads, on 2026-11-24, had left
+  no record: zips and taken.json were kept only from 2026-11-28, in a per-state Actions cache that `--overrides` runs for
+  TN, OK and VT didn't have, so their `fetch()` downloaded again. The download job itself took only 3 datasets from
+  2026-11-25 to 12-09 (each a new hash), but from 2026-12-07 05:02 UTC its every run asked for Tennessee's new 2027-28
+  dataset, was refused, and the refusal (a `Stop`) ended the run before any master list or bill: TN, OK, ME, RI and VT got
+  no LegiScan updates from then until this fix (35 runs; the month's count stood at 1,572 to 1,605).
+  Now every getDataset goes through `may_take()`, which reads every record of datasets taken: states/legiscan_taken/*.json
+  in git (2026-12-09-rebuilt.json: the owner's computer's taken.json and the downloads found in light-history.yml's logs;
+  each light run writes its own run-<id>.json and pushes it right after a download, and its last step commits it again),
+  data/legiscan/taken.json in the download job's saved copy (started from its sessions' meta.json hashes; with no saved
+  copy at all, only datasets made after that day are taken), and the light workflow's old taken.json. A dataset already
+  recorded (same hash, or for log-rebuilt entries a dataset_date not newer) is never asked for; one session at most every
+  6 days; 6 a run, 24 in 7 days; one asked for without a dataset back (not readable yet, or a failure) again only a day
+  later; getDataset is never retried. A refusal stops datasets for the rest of the run (master lists and bills go on, the
+  last copy stays) and records `paused_until` (LegiScan's "lift at" time plus 12 hours, else a week); every later run
+  obeys it. The current pause is recorded to 2026-12-12 08:03 UTC.

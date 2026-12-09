@@ -10,7 +10,10 @@ LegiScan's rules (breaking them gets the key suspended), kept as hard limits:
 - The free tier allows 10,000 queries a month: every query is counted in data/legiscan/usage.json ({"2026-11": n})
   before it's sent, and the run stops cleanly at 9,000 in a month. 0.6 seconds between requests.
 - getDatasetList at most once a day per state (its answer is kept with the date in data/legiscan/datasetlist_<st>.json).
-- getDataset (each session's weekly zip, made Sundays) only when the list's dataset_hash differs from the saved one.
+- getDataset (each session's weekly zip, made Sundays) only when the list's dataset_hash differs from the saved one and
+  from every dataset ever taken (`may_take()`: the records in states/legiscan_taken/ (git) and data/legiscan/taken.json),
+  sent once (no retry), at most once a week a session, 6 a run and 24 in 7 days; a refusal stops datasets for the run
+  (master lists and bills go on) and pauses them until the suspension's end plus 12 hours (else a week), recorded.
 - Between Sundays, for a session still running: getMasterList (not ...Raw, which lacks the status; one query either
   way) at most every 110 minutes, so every two-hourly run (hourly runs in busy hours, .github/schedule.json, read it
   every other run, and the month's count stays as planned): each bill's change_hash, status, status date and last action go into
@@ -203,6 +206,14 @@ class Stop(Exception):
     """A reason to stop the whole run cleanly: the monthly limit, a refused key, an answer that isn't OK."""
 
 
+class Refused(Stop):
+    """An answer that isn't OK, or HTTP 401/403 (`op` says which query): take_dataset() keeps a refused getDataset from
+    stopping the run."""
+    def __init__(self, message, op=None):
+        super().__init__(message)
+        self.op = op
+
+
 def out_of_time():
     return BUDGET and time.time() - START > BUDGET
 
@@ -267,7 +278,9 @@ def query(op, **params):
     """One API answer (a dict whose status is "OK"). Raises Stop when the answer isn't OK or the key is refused;
     returns None after three failed tries (network trouble)."""
     url = API + "?" + urllib.parse.urlencode({"key": KEY, "op": op, **params})
-    for attempt in range(3):
+    # (getDataset is sent once: a zip that fails midway may already count as a download, and LegiScan suspends dataset
+    # access for an unchanged dataset downloaded twice.)
+    for attempt in range(1 if op == "getDataset" else 3):
         wait = PAUSE - (time.time() - LAST[0])
         if wait > 0:
             time.sleep(wait)
@@ -280,7 +293,7 @@ def query(op, **params):
             answer = json.loads(body)
         except urllib.error.HTTPError as e:
             if e.code in (401, 403):
-                raise Stop(f"LegiScan {op}: refused (HTTP {e.code})")
+                raise Refused(f"LegiScan {op}: refused (HTTP {e.code})", op)
             print(scrub(f"LegiScan {op}: HTTP {e.code}; trying again"), flush=True)
             time.sleep(10 * (attempt + 1))
             continue
@@ -290,8 +303,8 @@ def query(op, **params):
             continue
         if not isinstance(answer, dict) or answer.get("status") != "OK":
             alert = answer.get("alert", {}).get("message") if isinstance(answer, dict) else None
-            raise Stop(scrub(f"LegiScan {op}: status {answer.get('status') if isinstance(answer, dict) else '?'}"
-                             + (f" ({alert})" if alert else "")))
+            raise Refused(scrub(f"LegiScan {op}: status {answer.get('status') if isinstance(answer, dict) else '?'}"
+                                + (f" ({alert})" if alert else "")), op)
         return answer
     return None
 
@@ -329,28 +342,260 @@ def safe_name(name):
     return re.sub(r"[^A-Za-z0-9_.-]", "_", str(name))
 
 
-def take_dataset(folder, meta, ds, raw=None, keep=None):
+# ---- The record of datasets taken (2026-12-09) -------------------------------------------------------------------
+# LegiScan suspends a key's dataset downloads when an unchanged dataset (same session_id + dataset_hash) is downloaded
+# again: 2026-11-28 (Maine's older years, twice from the owner's computer), 2026-12-01 (light-history.yml --partof for the
+# District: 4 sessions first taken 2026-11-24) and 2026-12-03 (light-history.yml --overrides for Tennessee and Oklahoma,
+# the same), each longer than the last (the third until 2026-12-11 20:03 UTC; "repeat occurrences ... up to permanent").
+# Each time the record of what had been taken lived somewhere the next reader couldn't see (another machine, a per-state
+# Actions cache that had expired or never existed). So every getDataset goes through may_take(), which reads:
+# - LEDGER_DIR, states/legiscan_taken/*.json, kept in git: every dataset taken by light-history.yml (each run writes its
+#   own file and pushes it at once, so runs for different states never conflict; a run reads main's files again before
+#   its first getDataset), the downloads rebuilt from run logs (2026-12-09), and the pause after a refusal;
+# - CACHE_LEDGER, data/legiscan/taken.json, in the LegiScan download job's saved copy (that job can't commit): the same
+#   for the weekly datasets of the running sessions;
+# - the light workflow's own LIGHT_KEEP/legiscan/taken.json ({session_id: hash}, 2026-11-28 to 2026-12-09).
+# A dataset is never asked for again when any record has its session with the same hash (or, for the entries rebuilt
+# from run logs without a hash, with a dataset_date as new), nor within 6 days of the session's last download, nor past
+# DATASETS_PER_RUN in a run or DATASETS_PER_WEEK in 7 days, nor while a pause is recorded. A refused getDataset stops
+# every further one in the run (the master lists and bills go on) and records a pause until LegiScan's "lift at" time
+# plus PAUSE_GRACE, else for PAUSE_DAYS. getDataset is never retried (a download that times out midway may have been
+# counted as one).
+LEDGER_DIR = os.path.join(ROOT, "states", "legiscan_taken")
+CACHE_LEDGER = os.path.join(SHARED, "taken.json")
+DATASETS_PER_RUN = 6          # getDataset requests in one run (one process), at most
+DATASETS_PER_WEEK = 24        # in any 7 days, every workflow's together (as far as the records show)
+SESSION_EVERY = 6 * 86400     # one session's dataset at most every 6 days (LegiScan makes them weekly, on Sundays)
+TRY_EVERY = 86400             # a dataset LegiScan says isn't readable yet ("Invalid access key"): asked again a day later
+PAUSE_DAYS = 7                # after a refusal that names no end
+PAUSE_GRACE = 12 * 3600       # after the end a refusal names (LegiScan adds a 1-hour grace period of its own)
+DATASETS_OFF = [None]         # the reason no more getDataset is sent in this run
+DATASETS_SENT = [0]           # getDataset requests sent in this run
+COLD = [None]                 # the download job's saved copy was lost: the date its record starts (see cold_start())
+SYNCED = [False]              # main's LEDGER_DIR read again in this process (light-history.yml)
+
+
+def _iso(t=None):
+    return datetime.fromtimestamp(time.time() if t is None else t, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _when(s):
+    try:
+        return datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
+    except (TypeError, ValueError):
+        return None
+
+
+def _light():
+    return bool(os.environ.get("LEGISCAN_LIGHT"))
+
+
+def own_ledger():
+    """The one record this process writes: the download job's CACHE_LEDGER, or a light run's own file in LEDGER_DIR."""
+    if not _light():
+        return CACHE_LEDGER
+    run = os.environ.get("GITHUB_RUN_ID") or "local"
+    return os.path.join(LEDGER_DIR, f"run-{safe_name(run)}.json")
+
+
+def ledgers():
+    """Every record to read: git's files, and the download job's (outside the light workflow)."""
+    out = sorted(os.path.join(LEDGER_DIR, f) for f in (os.listdir(LEDGER_DIR) if os.path.isdir(LEDGER_DIR) else [])
+                 if f.endswith(".json"))
+    if not _light() and os.path.exists(CACHE_LEDGER):
+        out.append(CACHE_LEDGER)
+    return out
+
+
+def _read_ledger(path):
+    d = read_json(path, {}) or {}
+    d.setdefault("sessions", {})
+    return d
+
+
+def _light_taken():
+    """The light workflow's older record ({session_id: hash}), where it is kept."""
+    store = os.path.join(os.environ.get("LIGHT_KEEP") or os.path.expanduser("~/.cache/statebilltracker"), "legiscan")
+    return read_json(os.path.join(store, "taken.json"), {}) or {}
+
+
+def _vcs(*args):
+    import subprocess
+    return subprocess.run(["git", "-C", ROOT, *args], capture_output=True, text=True).returncode == 0
+
+
+def sync_ledgers():
+    """A light run on GitHub: main's LEDGER_DIR as it is now (another state's run may have taken or been refused since
+    this checkout), once per process. Nothing else in the checkout changes."""
+    if SYNCED[0] or not _light() or not os.environ.get("GITHUB_ACTIONS"):
+        return
+    SYNCED[0] = True
+    if _vcs("fetch", "-q", "origin", "main"):
+        _vcs("checkout", "origin/main", "--", os.path.relpath(LEDGER_DIR, ROOT))
+
+
+def share_ledger():
+    """A light run on GitHub: its own record committed and pushed at once (light-history.yml commits it again at the end)."""
+    if not _light() or not os.environ.get("GITHUB_ACTIONS"):
+        return
+    path = os.path.relpath(own_ledger(), ROOT)
+    _vcs("add", path)
+    if _vcs("diff", "--cached", "--quiet"):
+        return
+    _vcs("-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+         "commit", "-q", "-m", "LegiScan: datasets taken by light history", "--", path)
+    for _ in range(5):
+        if _vcs("pull", "-q", "--rebase", "--autostash") and _vcs("push", "-q"):
+            return
+        time.sleep(10)
+    print("  (the record of datasets taken wasn't pushed yet: the workflow's last step commits it)", flush=True)
+
+
+def entries(sid):
+    """Every recorded download of one session ({"hash", "date", "taken", "by"}), from all the records."""
+    out = []
+    for path in ledgers():
+        out += _read_ledger(path)["sessions"].get(str(sid), [])
+    h = _light_taken().get(str(sid))
+    if h:
+        out.append({"hash": h, "by": "light keep"})
+    return out
+
+
+def paused_until():
+    """The latest pause any record holds (a timestamp), or 0."""
+    return max([_when(_read_ledger(p).get("paused_until")) or 0 for p in ledgers()] + [0])
+
+
+def week_count(now=None):
+    now = time.time() if now is None else now
+    seen = set()
+    for path in ledgers():
+        for sid, es in _read_ledger(path)["sessions"].items():
+            for e in es:
+                t = _when(e.get("taken"))
+                if t and now - t < 7 * 86400:
+                    seen.add((sid, e.get("hash"), e.get("taken")))
+    return len(seen)
+
+
+def may_take(ds, now=None):
+    """None when one getDataset for this dataset is allowed now, else the reason it isn't."""
+    sync_ledgers()
+    now = time.time() if now is None else now
+    sid, h, made = str(ds["session_id"]), ds.get("dataset_hash"), ds.get("dataset_date") or ""
+    if DATASETS_OFF[0]:
+        return DATASETS_OFF[0]
+    until = paused_until()
+    if now < until:
+        return f"getDataset paused until {_iso(until)} (LegiScan refused datasets; states/legiscan_taken/)"
+    for e in entries(sid):
+        if h and e.get("hash") == h:
+            return f"already taken ({e.get('taken') or 'date not kept'}, by {e.get('by') or '?'}): same session and dataset_hash"
+        if not e.get("hash") and (not e.get("date") or made <= e["date"]):
+            return f"already taken ({e.get('taken') or '?'}, dataset of {e.get('date') or '?'}; hash not kept): not newer"
+        t = _when(e.get("taken"))
+        if t and now - t < SESSION_EVERY:
+            return f"this session's dataset was taken {_iso(t)}: at most one a week"
+    for path in ledgers():
+        tried = (_read_ledger(path).get("tried") or {}).get(sid) or {}
+        t = _when(tried.get("at"))
+        if tried.get("hash") == h and t and now - t < TRY_EVERY:
+            return f"asked at {tried['at']} with no dataset back (not readable yet, or a failure): asked again a day later"
+    if COLD[0] and made <= COLD[0]:
+        return (f"the saved copy (and its record of datasets taken) was lost on {COLD[0]}: a dataset made before then may "
+                "have been taken already, so only a newer one is (the master list carries the session meanwhile)")
+    if DATASETS_SENT[0] >= DATASETS_PER_RUN:
+        return f"{DATASETS_PER_RUN} datasets already asked for in this run"
+    if week_count(now) >= DATASETS_PER_WEEK:
+        return f"{DATASETS_PER_WEEK} datasets taken in the last 7 days"
+    return None
+
+
+def _write_ledger(change):
+    path = own_ledger()
+    d = _read_ledger(path)
+    change(d)
+    write_json(path, d, indent=1, sort_keys=True)
+    share_ledger()
+
+
+def record_taken(ds, by):
+    e = {"hash": ds.get("dataset_hash"), "date": ds.get("dataset_date"), "taken": _iso(), "by": by}
+    _write_ledger(lambda d: d["sessions"].setdefault(str(ds["session_id"]), []).append(e))
+
+
+def record_tried(ds):
+    _write_ledger(lambda d: d.setdefault("tried", {}).__setitem__(str(ds["session_id"]),
+                                                                    {"hash": ds.get("dataset_hash"), "at": _iso()}))
+
+
+def record_refusal(message):
+    """Stop every getDataset in this run, and in later runs until LegiScan's end of the suspension plus PAUSE_GRACE (else
+    PAUSE_DAYS)."""
+    m = re.search(r"lift at (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) UTC", message)
+    end = (datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp() + PAUSE_GRACE
+           if m else time.time() + PAUSE_DAYS * 86400)
+    end = max(end, paused_until())
+    DATASETS_OFF[0] = f"getDataset refused in this run; paused until {_iso(end)}"
+
+    def change(d):
+        d["paused_until"] = _iso(end)
+        d["pause_reason"] = scrub(message)[:600]
+        d.setdefault("refusals", []).append({"at": _iso(), "message": scrub(message)[:600]})
+    _write_ledger(change)
+    print(f"  LegiScan refused getDataset: no more datasets in this run, nor until {_iso(end)} (recorded)", flush=True)
+
+
+def cold_start():
+    """The download job's first run with this record: its sessions' saved hashes (meta.json) go in. With none at all, the
+    saved copy was lost (an expired cache): datasets made before today may have been taken, so they aren't asked for."""
+    if os.path.exists(CACHE_LEDGER):
+        COLD[0] = (read_json(CACHE_LEDGER, {}) or {}).get("cold_since")
+        return
+    d = {"sessions": {}}
+    for st in STATES:
+        b = base(st)
+        for f in os.listdir(b) if os.path.isdir(b) else []:
+            meta = read_json(os.path.join(b, f, "meta.json")) or {}
+            if meta.get("dataset_hash"):
+                d["sessions"].setdefault(f, []).append({"hash": meta["dataset_hash"], "date": meta.get("dataset_date"),
+                                                        "by": "download job (from its saved meta.json)"})
+    if not d["sessions"]:
+        d["cold_since"] = COLD[0] = TODAY.isoformat()
+        print(f"No saved LegiScan copy: datasets made before {COLD[0]} aren't asked for (they may have been taken)", flush=True)
+    write_json(CACHE_LEDGER, d, indent=1, sort_keys=True)
+
+
+def take_dataset(folder, meta, ds, raw=None, keep=None, by="download job"):
     """Download and unpack a session's dataset. A bill read on its own since the dataset was made keeps that copy.
-    raw: the dataset's zip already in hand (no query); keep: a path to save a downloaded zip to (states/legiscan_light.py:
-    LegiScan suspends dataset access when an unchanged dataset is downloaded again, 2026-11-28)."""
+    raw: the dataset's zip already in hand (no query); keep: a path to save a downloaded zip to (states/legiscan_light.py).
+    Returns True, False (a network failure), "unreadable" (not out yet: the master list carries the session) or "paused"
+    (may_take() said no: the last copy stays)."""
     # A session still taking prefiled bills can be listed before its dataset can be read ("Invalid access key", Tennessee's
     # 115th on 2026-11-22): skip it, so the master list and single bills carry the session and the other states go on.
     if raw is None:
-        # (LegiScan suspended this key's dataset downloads until 2026-11-29 04:05 UTC, after a duplicate download while
-        # writing Maine's older years; no getDataset until well after it lifts, so no request lands during it.)
-        if datetime.now(timezone.utc) < datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc):
-            print(f"  {ds.get('session_id')}: getDataset paused until 2026-11-29 12:00 UTC (LegiScan suspension); kept the last copy")
-            return "unreadable"  # (the saved hash stays, so it's taken after the pause; the master list still runs)
+        why = may_take(ds)
+        if why:
+            print(f"  {ds.get('session_id')}: no getDataset ({why}); kept the last copy", flush=True)
+            return "paused"
+        DATASETS_SENT[0] += 1
         try:
             answer = query("getDataset", id=ds["session_id"], access_key=ds["access_key"])
-        except Stop as e:
-            if "access key" not in str(e).lower():
-                raise
-            print(scrub(f"  dataset not readable yet ({e}); using the master list"), flush=True)
-            return "unreadable"
+        except Refused as e:
+            if "access key" in str(e).lower():
+                record_tried(ds)
+                print(scrub(f"  dataset not readable yet ({e}); using the master list"), flush=True)
+                return "unreadable"
+            record_refusal(str(e))
+            print(scrub(f"  {e}"), flush=True)
+            return "paused"
         if answer is None:
+            # (Not asked again in this run or for a day: a download that failed midway may have counted.)
+            record_tried(ds)
             return False
         raw = base64.b64decode(answer["dataset"]["zip"])
+        record_taken(ds, by)
         if keep:
             os.makedirs(os.path.dirname(keep), exist_ok=True)
             with open(keep + ".tmp", "wb") as f:
@@ -814,6 +1059,8 @@ def prepare_state(st, sessions, dry=False):
             note = ("getDataset x1 if listed (never read" + why + ")") if not meta.get("dataset_hash") else \
                 "getDataset x1 (saved list's hash is newer)" if meta.get("dataset_hash") != ds["dataset_hash"] else \
                 "dataset unchanged in the saved list (getDataset only if today's list has a new hash: Sundays)"
+            if meta.get("dataset_hash") != ds["dataset_hash"] and may_take(ds):
+                note = f"no getDataset: {may_take(ds)}"
             run = running(ds)
             every = MASTERLIST_EVERY if begun(st, ds) else MASTERLIST_BEFORE
             ml = "" if not run else ("; getMasterList x1" if time.time() - meta.get("masterlist_time", 0) >= every
@@ -839,8 +1086,10 @@ def prepare_state(st, sessions, dry=False):
                     if not read_once:
                         undone.append(f"{sid}:dataset")
                     continue
-                if got != "unreadable":  # (a new session's dataset not out yet: the master list below carries it)
-                    write_json(meta_path, meta, indent=1)
+                if got == "paused" and not read_once:
+                    undone.append(f"{sid}:dataset")  # (never downloaded and held back: the master list still runs)
+                if got is True:  # ("unreadable": a new session's dataset not out yet; "paused": may_take() said no;
+                    write_json(meta_path, meta, indent=1)  # the master list below carries the session either way)
             else:
                 print(f"  dataset unchanged ({ds.get('dataset_date')})")
             # A session over waits for the weekly datasets; the running ones are caught up (and, once, a finished
@@ -894,6 +1143,10 @@ def main():
         return
     KEY = load_key()
     mark_day()
+    cold_start()
+    if paused_until() > time.time():
+        print(f"LegiScan datasets paused until {_iso(paused_until())} (states/legiscan_taken.json): master lists and bills only",
+              flush=True)
     stopped = None
     undone = {}
     sessions = []

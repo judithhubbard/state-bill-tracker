@@ -53,7 +53,8 @@ here; add a line here only for a new standing rule. Keep this file under about 2
   photos), NCSL's party tables (2026-11-29, read once; not leave for other sites: ask each time) and DC's committee reports
   the LIMS API links under lims.dccouncil.gov/downloads/ (2026-12-02; states/dc/NOTES.md) and Nevada's member pages'
   Cloudflare-obfuscated emails (2026-12-07, decoded, nothing else; states/nv/NOTES.md).
-- **LegiScan datasets** are downloaded only by GitHub Actions, never from the owner's computer. Don't bulk-download from
+- **LegiScan datasets** are downloaded only by GitHub Actions, never from the owner's computer, and only through
+  legiscan.py's `may_take()` (records in states/legiscan_taken/; three suspensions for re-downloads: states/LEGISCAN.md). Don't bulk-download from
   nyassembly.gov on the owner's computer either (`fetch_assembly_votes.py`, `fetch_agendas.py`).
 - **Generalize only what a state shows really varies.** Missing profile settings fall back to New York's rules and
   wording, silently: grep built pages for "Assembly", "Albany", "Hochul".

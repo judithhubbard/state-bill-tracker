@@ -19,6 +19,7 @@ def fetch(st, session, data, years=None):
     """Download the regular LegiScan datasets whose first year is in `years` (default: the session's own year) into
     data/legiscan/<session_id>/. True when every one was read."""
     sys.path.insert(0, HERE)
+    os.environ["LEGISCAN_LIGHT"] = "1"  # (legiscan.ledgers(): git's record, not the download job's)
     import legiscan as L
     L.KEY = L.load_key()
     years = set(years or [session])
@@ -66,7 +67,10 @@ def fetch(st, session, data, years=None):
             ok = False
             continue
         try:
-            got = L.take_dataset(folder, meta, ds, raw=raw, keep=zpath)
+            # (take_dataset() asks legiscan.may_take() first: states/legiscan_taken.json, kept in git, records every
+            # dataset taken and any pause after a refusal, so a missing zip or cache never leads to a second download.)
+            got = L.take_dataset(folder, meta, ds, raw=raw, keep=zpath,
+                                 by=f"light-history.yml run {os.environ.get('GITHUB_RUN_ID', '?')} ({st} {session})")
             if raw is None and got is True:
                 taken[str(ds["session_id"])] = ds["dataset_hash"]
                 L.write_json(taken_path, taken, indent=1)

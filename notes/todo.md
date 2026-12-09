@@ -9,14 +9,16 @@ in docs/hosting.md's launch checklist.
 Each item says what's left, who it waits on, and when to look again. Detail lives in the notes each names.
 
 ### Overdue (found 2026-12-09)
-- **LegiScan datasets are still suspended.** The LegiScan job of 2026-12-09 19:00 UTC: "getDataset: status ERROR (Your
-  access to datasets has been suspended because of excessive downloads of unchanged datasets, same session_id +
-  dataset_hash ...)" on Tennessee's 2027-28 session (1,605 of 9,000 queries used this month). The one-off for older
-  summaries (once-legiscan-what.yml, run 47236507908 of 2026-12-04) hit the same refusal: FL 2018-22, WV 2018-22 and VA
-  2017 got nothing. Master lists and getBill still work (TN, OK, ME, RI, VT, DC were all fresh on the live site
-  2026-12-09). Needs: find what keeps asking for an unchanged dataset (legiscan.py / legiscan_light.py on GitHub), fix it,
-  then the owner may need to write to LegiScan before January's 2027 datasets matter; rerun the one-off afterwards, then
-  delete .github/workflows/once-legiscan-what.yml (still there).
+- **LegiScan datasets suspended until 2026-12-11 20:03 UTC (third time); cause found and fixed 2026-12-09** (states/LEGISCAN.md,
+  "Datasets never asked for twice"): light-history.yml's `--partof`/`--overrides` runs re-downloaded finished sessions
+  first taken on 2026-11-24, whose record had never been kept. Every getDataset now goes through legiscan.py's
+  `may_take()` (records in git, states/legiscan_taken/), and a refusal no longer stops the LegiScan job: from 2026-12-07
+  05:02 UTC to the fix, no master list or bill was read for TN, OK, ME, RI, VT. Left: (1) after the fix is on main, read
+  the next LegiScan job's log (master lists and bills read; "no getDataset (getDataset paused until 2026-12-12 ...)");
+  (2) the owner's note to LegiScan (drafted 2026-12-09), before January's 2027 datasets matter; (3) after
+  2026-12-12 08:03 UTC, the older summaries again by hand, one state at a time, reading each run's log first:
+  `gh workflow run light-history.yml -f state=fl -f what=true -f sessions="2018 2019 2020 2021 2022"`, then wv (same
+  years), then va ("2017") (11 datasets, under the 24-a-week cap; once-legiscan-what.yml is deleted).
 - **Speakers chosen in December, not entered:** Idaho's caucuses (Dec 4), Vermont's Speaker (Dec 5; Lori Houghton
   expected, from 2027-01-06: states/vt/profile.py has only the Senate's LEADERS_NEXT), Kansas's Speaker (Dec 7;
   states/ks/profile.py still names Hawkins). Needs: a look at the news (notes/january-2027-leaders.md), then LEADERS_NEXT.
