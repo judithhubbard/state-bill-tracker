@@ -160,7 +160,7 @@
 .wrows .wr-row.wr-yr > .wr-btns, .wrows .wr-row.wr-two > .wr-btns { top: 52px; }
 .wrows .wr-row.wr-yr.wr-two > .wr-btns { top: 69px; }
 /* The star and the list button (named.js) side by side under the number, the same size; 40px to tap on a phone. */
-.wrows .wr-btns .nlbtn { min-height: 24px; margin-top: -2px; }
+.wrows .wr-btns .nlbtn { min-height: 24px; margin-top: -2px; font-size: 12.5px; }
 @media (max-width: 640px) {
   .wrows .wr-num { padding-bottom: 44px; }
   .wrows .wr-row:has(.wr-btns .wr-stance) .wr-num { padding-bottom: 58px; }
@@ -169,7 +169,7 @@
   .wrows .wr-icons { gap: 0; }
   .wrows .wr-icons { max-width: 76px; }
   .wrows .wr-icons > button:not(.nlbtn) { width: 40px; height: 40px; display: inline-grid; place-items: center; padding: 0; }
-  .wrows .wr-icons > .nlbtn { min-height: 32px; margin-top: -6px; padding-left: 10px; }
+  .wrows .wr-icons > .nlbtn { min-height: 32px; margin-top: -6px; padding-left: 6px; }
   .wrows .wr-btns .wr-stance { margin: -4px 0 0 10px; }
 }
 /* One message to your own legislators about the bills you took a side on (watchrows.js's writeHtml(), 2026-12-06): one
