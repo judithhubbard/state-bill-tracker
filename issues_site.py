@@ -463,7 +463,7 @@ ul.bills li:has(> .rbtns) > .num { grid-row: 1; grid-column: 1; }
 ul.bills li:has(> .rbtns) > .tags { grid-row: 1; grid-column: 4; }
 ul.bills .rbtns { grid-row: 1; grid-column: 2; position: relative; z-index: 1; display: flex; align-items: center; gap: 4px; margin: -4px 0; align-self: start; }
 ul.bills .rbtns .star { position: static; margin: 0; width: 28px; height: 28px; font-size: 18px; }
-ul.bills .rbtns .nlbtn { width: 28px; height: 28px; border-radius: 6px; }
+ul.bills .rbtns .nlbtn { height: 28px; border-radius: 6px; white-space: nowrap; }
 @media (max-width: 599.98px) {
   ul.bills li:has(> .rbtns) { grid-template-columns: 2.2em 40px minmax(0, 1fr) 6.6em; }
   ul.bills li:has(> .rbtns) > .num { grid-column: 1 / 4; }
@@ -471,11 +471,12 @@ ul.bills .rbtns .nlbtn { width: 28px; height: 28px; border-radius: 6px; }
   ul.bills li:has(> .rbtns) .tags > .stg { grid-column: 3; }
   ul.bills li:has(> .rbtns) .tags > :is(.pty, .pips, .stg) { align-self: center; margin-top: 0; }
   ul.bills .rbtns { grid-row: 2; grid-column: 4; justify-self: end; margin: -10px -8px -10px 0; gap: 0; }
-  ul.bills .rbtns .star, ul.bills .rbtns .nlbtn { width: 40px; height: 40px; }
+  ul.bills .rbtns .star { width: 40px; height: 40px; }
+  ul.bills .rbtns .nlbtn { height: 40px; }
 }
 /* The list button (lists_pages/named.js) just left of the star. */
-.panel li:has(.nlbtn) a { padding-right: 78px; }
-.panel li .nlbtn { position: absolute; right: 40px; top: 50%; margin-top: -16px; width: 32px; height: 32px; border-radius: 6px; }
+.panel li:has(.nlbtn) a { padding-right: 150px; }
+.panel li .nlbtn { position: absolute; right: 40px; top: 50%; margin-top: -16px; height: 32px; border-radius: 6px; white-space: nowrap; }
 .tiles a.sel { outline: 3px solid var(--ink); outline-offset: 1px; }
 @media (hover: hover) { .panel .tap { display: none; } }
 @media (hover: none) { .panel .hov { display: none; } }
