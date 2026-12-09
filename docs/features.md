@@ -95,6 +95,32 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   the governor, the other lane's floor curves into it, its name captioned "changed it" / "rewrote it" / "small changes";
   in conference the middle step is "Conference committee, then both houses vote on its version". data_check FAILs on a
   Congress differ bill with no level and LOOKs at each state's levels.
+- **Bills rewritten onto another subject ("gut and amend", 2026-12-09, the owner approved after two mocks):** a bill the first
+  house passed whose text the second house replaced with something else keeps its stage (where it is in the process), and
+  the page says the first house's vote was on an earlier version. North Carolina's H565 of 2025 passed the House 110-1 as
+  "Check Yes, Save Lives" (organ donation on tax returns); the Senate Health Care Committee's substitute of Jun 3, 2026 made
+  it "Limit Use of AI Medicaid/Commercial Insurance", and the page showed the 110-1 as a vote on the AI bill. The record's
+  `rewrite` (Congress's vehicle bills' field, above) gets two more fields: [the house, the day, the earlier version in words,
+  the committee ("" on the floor), the earlier version's official name] (row column 31; tracker.html's `b.rewrite.by`,
+  `.about`, `.newVer` false). Found by states/rewrites.py's `differs()` (no content word in common, shortened words and
+  initials counting as the same) in North Carolina (each roll call's title against the title now, after the other house's
+  committee substitute), California (the version in force at the first house's passage against the other house's
+  amended versions; "Budget Act of" spot bills left out and counted) and Illinois (a later amendment of the other house
+  replacing everything after the enacting clause whose synopsis names none of the earlier version's Acts). The page: the
+  status "Passed the House; rewritten in the Senate" (billfacts.js) and "Rewritten Jun 3, 2026" under it (a watchlist card:
+  "Rewritten in the Senate · Jun 3, 2026"); under the road one line, "Rewritten in the Senate: the House vote was on an
+  earlier version, “Check Yes, Save Lives.”", and the fold "More about the rewrite" with "The Senate Health Care Committee
+  replaced this bill's text on Jun 3, 2026. The House had passed it in April 2025 as “Check Yes, Save Lives.” The House
+  hasn't voted on the new text." (the dotted words explain it, "Often called gut and amend"; `rewriteNote()`); the road's
+  lanes "earlier text"/"new text" and a "House vote on new text" step after the Senate's floor; the Next block's "If the
+  Senate passes the new text, it goes back to the House for a vote on it."; History's "Passed the House (earlier text) ·
+  110–1" and the step "The Senate Health Care Committee replaced its text"; a legislator's line "You voted for it when the
+  House passed it in April; the Senate has since replaced its text."; the news "The Senate replaced its text". Topics come
+  from the new text only (the committees from the rewrite on and the title: NC's keyword list keeps every edition's).
+  data_check FAILs on a `rewrite` below stage 2 or on a bill the first house hadn't passed, and on a law with no floor vote
+  on or after the rewrite; it LOOKs at changes of subject not marked (the converters' `subjectWas`). Illinois's title stays
+  the short description the files keep from the bill as filed (SB 1950, the End-of-Life Options Act, reads "Sanitary Food
+  Preparation"): see states/il/NOTES.md.
 - **National issues (built 2026-11-15):** the same subjects across states, seventy-one of them: data centers, PFAS, AI, children
   online, phones in schools, housing supply, minimum wage, right to repair, sports betting, prescription drug costs (the
   first ten, chosen in notes/issues-draft.md with the owner's answers), and abortion, firearms, school vouchers and

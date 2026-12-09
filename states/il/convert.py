@@ -21,6 +21,7 @@ import html as _html
 
 from . import profile as P
 from states.undated import settle
+from states import rewrites as RW
 
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
 HOUSE = {"H": "House", "S": "Senate"}
@@ -147,7 +148,8 @@ def synopsis(t):
             for i, (title, rest) in enumerate(parts) if (body := re.search(r"<SynopsisText>(.*?)</SynopsisText>", rest, re.S))
             and (i == 0 or re.fullmatch(r"(?:House|Senate) (?:Floor|Committee) Amendment No\. \d+", text(title)))]
     if not secs:
-        return {"synopsis": "", "filed": "", "what": "", "whatLabel": ""}
+        return {"synopsis": "", "filed": "", "what": "", "whatLabel": "", "secs": []}
+    raw_secs = list(secs)  # (rewrite_of(): each version as the Bureau summed it up, rewrites marked)
     # "Replaces everything ... Reinserts the provisions of the introduced bill with the following changes" isn't a rewrite.
     secs = [(h, x.replace(REWRITE, "", 1).strip() if x.startswith(REWRITE + " Reinserts") else x) for h, x in secs]
     base = max((i for i, (_, x) in enumerate(secs) if x.startswith(REWRITE)), default=0)
@@ -155,7 +157,71 @@ def synopsis(t):
     label = f"From the Legislative Reference Bureau's synopsis of {secs[base][0]}, which rewrote the bill." if base else \
         "From the Legislative Reference Bureau's synopsis."
     return {"synopsis": " ".join([secs[base][1].replace(REWRITE, "", 1).strip()] + [x for _, x in secs[base + 1:]]),
-            "filed": secs[0][1], "what": what, "whatLabel": label}
+            "filed": secs[0][1], "what": what, "whatLabel": label, "secs": raw_secs}
+
+
+# The Acts a synopsis says the bill amends or creates ("Amends the Nurse Practice Act", "Creates the Illinois Hemp Act").
+# (A part of a larger code keeps its code's name: "the Educator Licensure Article of the School Code".)
+ACTS = re.compile(r"(?:Amends|amends|Creates|creates|Further amends|Repeals|repeals) (?:the )?((?:[A-Z][A-Za-z0-9,'’\- ]*? )?"
+                  r"(?:Act|Code|Law|Article|Division)(?: of (?:the )?(?:[A-Z][A-Za-z,\- ]+?(?:Code|Act)\b|\d{4}|[A-Z][a-z]+(?: [A-Z][a-z]+)?))?)")
+
+
+def acts_of(t):
+    return list(dict.fromkeys(a.strip() for a in ACTS.findall(t or "")))
+
+
+def same_acts(xs, ys):
+    """Whether two lists of Acts share one: the same name, or one inside the other ("School Code" and "the Educator
+    Licensure Article of the School Code")."""
+    return any(x == y or x in y or y in x for x in xs for y in ys)
+
+
+def rewrite_of(b, steps, origin):
+    """Its text replaced by the other house with another subject after its own house passed it ("gut and amend",
+    states/rewrites.py; SB 1950 of 2025, a Sanitary Food Preparation Act bill when the Senate passed it 54-1, the End-of-Life
+    Options Act since House Floor Amendment No. 2): the version the first house passed (as filed, or its own last amendment
+    replacing everything after the enacting clause, adopted before), against a later amendment of the other house's that
+    replaces everything, when they name no Act in common and share few words, and the bill now names none of the earlier
+    Acts. Not one: an amendment that "Reinserts the provisions" (the same bill, changed), one that empties it into a shell
+    ("Makes a technical change": re-shelled), or a placeholder passed to be filled later. [that house, the day, the earlier
+    version, the committee the amendment was adopted in ("" on the floor), the first Act the earlier version named], and
+    [the day the first house passed it, the Acts it named then] when the bill names none of them now (test/data_check.py's
+    LOOK), else None."""
+    secs, other = b.get("secs") or [], ("S" if origin == "H" else "H")
+    passes = sorted(d for d, h, t, _ in steps if h == origin and t.startswith("PASSED") and d)
+    if not secs or not passes:
+        return None, None
+    adopted = {}
+    for d, h, t, a in steps:
+        m = re.match(r"((?:House|Senate) (?:Committee|Floor) Amendment No\. \d+) Adopted(?: in (.+?))?\s*(?:;|$)", a)
+        if m and m.group(1) not in adopted:
+            adopted[m.group(1)] = (d, re.sub(r" Committee$", "", (m.group(2) or "").strip()))
+    plain = lambda x: x.replace(REWRITE, "", 1).strip()
+    old = secs[0][1]
+    for t, x in secs[1:]:
+        # (Its own house's rewrite before it passed; not one that "Reinserts the provisions of the introduced bill".)
+        if t in adopted and adopted[t][0] <= passes[0] and t.startswith(HOUSE[origin]) and x.startswith(REWRITE) \
+                and not re.match(r"Reinserts|with the provisions of", plain(x)):
+            old = plain(x)
+    old_acts = acts_of(old)
+    if not old_acts or is_shell({"synopsis": old}):
+        return None, None
+    was = [passes[0], "; ".join(old_acts)] if not same_acts(old_acts, acts_of(b.get("synopsis"))) else None
+    for t, x in secs[1:]:
+        if not (t in adopted and adopted[t][0] > passes[0] and t.startswith(HOUSE[other]) and x.startswith(REWRITE)):
+            continue
+        new = plain(x)
+        if re.search(r"Reinserts|with the provisions of", new[:300]) or is_shell({"synopsis": new}):
+            continue
+        new_acts = acts_of(new)
+        a, b_ = RW.words(old[:600]), RW.words(new[:600])
+        if not new_acts or same_acts(old_acts, new_acts) or same_acts(old_acts, acts_of(b.get("synopsis"))) \
+                or (a and b_ and len(a & b_) / len(a | b_) >= 0.2):
+            continue
+        first = re.split(r"(?<=\.)\s+(?=[A-Z])", old)[0].rstrip(".")
+        first = first if len(first) <= 160 else first[:160].rsplit(" ", 1)[0] + "…"
+        return [other, adopted[t][0], f"a bill that {first[:1].lower()}{first[1:]}", adopted[t][1], old_acts[0]], was
+    return None, was
 
 
 def is_shell(b):
@@ -413,8 +479,16 @@ def load_session(session):
             # "CON AMEND-WORKERS' RIGHTS" -> "Constitutional amendment: Workers' Rights"
             title = "Constitutional amendment: " + (re.sub(r"^Con[\s-]*Amend(?:ment)?\.?\s*[-:]?\s*", "", title, flags=re.I) or title)
         synopsis = re.sub(r"^\s*(Amends|Creates)\b", r"\1", b["synopsis"])
+        rewrite, subject_was = (None, None) if amendment or stage < 2 else rewrite_of(b, steps, origin)
+        # Its topics from the new text only: the committees from the rewrite on (and the one that rewrote it), and the
+        # synopsis, not the short title, which the files keep from the bill as filed ("SANITARY FOOD PREPARATION" on SB
+        # 1950, the End-of-Life Options Act).
+        if rewrite:
+            comm_names = {c for d_, h_, t_, a_ in steps if t_.startswith("REFERRED TO") and not t_.endswith(("RULES", "ASSIGNMENTS"))
+                          and d_ >= rewrite[1] for c in [re.sub(r" Committee$", "", re.sub(r"^(?:Assigned|Re-assigned) to ", "", a_))]} \
+                | ({rewrite[3]} if rewrite[3] else set())
         topics = [k for k, (label, cset, _, _) in P.TOPICS.items()
-                  if comm_names & cset or (k in P.TOPIC_WORDS and P.TOPIC_WORDS[k].search(b["short"] + " " + synopsis[:300]))]
+                  if comm_names & cset or (k in P.TOPIC_WORDS and P.TOPIC_WORDS[k].search(("" if rewrite else b["short"] + " ") + synopsis[:300]))]
         if amendment:
             topics.insert(0, "const")
         own = [c for h, c in refs if h == origin]
@@ -478,7 +552,7 @@ def load_session(session):
             "commFate": fate, "mainTopic": main_topic, "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"\bBUDGET\b|APPROPRIATION", b["short"], re.I)), "shell": is_shell(b),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": passed_in, "differ": differ, "conf": in_conf,
+            "stage": stage, "passedIn": passed_in, "differ": differ, "conf": in_conf, "rewrite": rewrite, "subjectWas": subject_was,
             "chapter": int(pa) if pa and stage == 5 else None,
             "veto": None, "memo": "", "vetoMemo": veto_message(session, p, steps),
             "simText": synopsis,

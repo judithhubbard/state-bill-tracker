@@ -77,6 +77,13 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   - A file's encoding: read UTF-8 first ("bedï¿½a" in TX analyses read as Windows text). Grep built texts for "ï¿½" and "\ufffd".
   - Summaries of the bill as filed when an amendment rewrote it: IL laws summarized as shell bills ("Makes a technical
     change"). Read every amendment's summary the files carry; the check counts laws summarized as placeholders.
+  - A first house's vote shown as a vote on a text it never saw ("gut and amend"): NC's H565 of 2025 passed the House 110-1
+    as "Check Yes, Save Lives" and the Senate committee made it the AI-in-insurance bill; California's AB 604 (voter
+    registration, then the congressional maps) and Illinois's SB 1950 (Sanitary Food Preparation, then End-of-Life
+    Options). Compare the name at the first house's vote with the name now (states/rewrites.py) and mark `rewrite`; the
+    check FAILs on a `rewrite` below stage 2 or on a law with no floor vote on the new text, and LOOKs at changes of
+    subject the converter didn't mark (`subjectWas`). Topics read from every version's keywords or committees keep the old
+    subject's: read the new text's only.
   - Summaries that only repeat the title (TX "C.S.H.B. 2 amends current law relating to ...") say nothing: drop them, or
     use an earlier version's.
   - Look at every part of a bill panel at phone width (375px iframe): the similar-bills list once collapsed its number

@@ -110,6 +110,22 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   of 2025; the LOOK line "at stage 2 with both houses' passage"); two "unlike" pairs (HB 3940 / SB 326, HB 4875 / SB 3325 of
   2023: the law's synopsis grew with its amendments). The light history (2015-20) isn't paired: its files keep 600-character
   summaries and no filed synopsis.
+- **Bills rewritten onto another subject (2026-12-09; states/rewrites.py, convert.py's `rewrite_of()`, docs/features.md):**
+  the synopsis of the version the first house passed (as filed, or its own last everything-replacing amendment adopted
+  before the passage; not one that "Reinserts the provisions") against each later amendment of the other house that
+  "Replaces everything after the enacting clause": no Act in common (a part of a code counts as its code: "the Educator
+  Licensure Article of the School Code"), under a fifth of their words shared, and none of the earlier Acts in the synopsis
+  now. Not marked: an amendment that empties the bill into a shell ("Makes a technical change", 28 of the 104th), or a
+  placeholder passed to be filled ($2 appropriations, "-TECH" shells: none passed one house in the 104th). 110 in the 102nd,
+  64 in the 103rd, 64 in the 104th (47 laws), e.g. SB 1950 (Sanitary Food Preparation Act, Senate 54-1 -> End-of-Life
+  Options Act, House Floor Amendment No. 2, PA 104-0441), SB 3222 (Public Utilities Act streaming ad volume -> Illinois Hemp
+  Act), HB 3374 (coal resources law -> Bond Authorization Act), SB 2008 (Grocery Initiative Act -> Statewide Innovation
+  Development and Economy Act), SB 3496 (Nurse Practice Act -> Prescription Drug Affordability Board). The committee is
+  named for a committee amendment ("Adopted in Executive Committee"); a floor amendment's is "". Topics from the committees
+  from the rewrite on and the synopsis, not the short description. **The title stays the files' short description, which
+  is the bill's as filed** (SB 1950 reads "Sanitary Food Preparation", SB 3222 "Video Streaming Ad Volume"): the line under
+  the road says the vote was on an earlier version, but the row's title is the earlier subject's (notes/todo.md).
+
 - **The money step (2026-12-03, notes/todo.md item 19(a); states/il/money.py, tracker.html's moneyAhead() and
   fundStep()):** the rules (ilga.gov bars robots; read in FindLaw's copies): the governor's budget the third Wednesday in
   February (15 ILCS 20/50-5(a)); a bill passed after May 31 can't take effect before the next June 1 unless three-fifths of

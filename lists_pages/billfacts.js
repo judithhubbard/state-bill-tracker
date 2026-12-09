@@ -231,9 +231,12 @@ const BillFacts = (() => {
     // the views that show a bill without its page: newsWhat().)
     const HOUSE_WORDS = Object.values(S.houses || {}).map((h) => h.toLowerCase()).join("|");
     const EXEC_THE = (S.executive && S.executive.the) || "the governor";
-    // The second house's passage that replaced the bill's text (b.rewrite: {h, day}, Congress's "vehicle" bills): news
-    // above any other step but a decision, worded "The Senate replaced its text".
-    const rewriteStep = (b, d, t) => !!(b && b.rewrite && d === b.rewrite.day && /^PASSED\b/.test(t || ""));
+    // The second house's passage that replaced the bill's text (b.rewrite: {h, day}, Congress's "vehicle" bills), or a
+    // state's committee substitute or amendment that did ("gut and amend", states/rewrites.py: NC's "Com Substitute
+    // Adopted", California's "author's amendments", Illinois's "House Floor Amendment No. 2 Adopted"): news above any
+    // other step but a decision, worded "The Senate replaced its text".
+    const rewriteStep = (b, d, t) => !!(b && b.rewrite && d === b.rewrite.day && (b.rewrite.newVer === false
+      ? /substitut\w* adopted|amendment no\. \d+ adopted|author's amendments|\bamended\b/i.test(t || "") : /^PASSED\b/.test(t || "")));
     // (The line saying its contents went into another bill is news as big as a decision: foldLine().)
     // (On a law, a failed override vote ranks last among its day's lines: Vermont's H 72 of 2024, the Senate's 19-10
     // then 20-9 the same day, read "Override failed, 19–10"; Kansas's and Oklahoma's line-item override votes.)
@@ -558,6 +561,9 @@ const BillFacts = (() => {
       return `Rewritten by the ${hs[f.rewrite] || f.rewrite} · ${f.conf ? "in conference" : `${hs[other] || "the other house"} votes next`}`;
     }
     if (k === 2 && f.differ) return f.alive || f.carried ? "Passed both houses, in different versions" : "Passed both houses, never in the same version";
+    // The second house replaced its text before voting on it (a state's "gut and amend", states/rewrites.py): "Passed the
+    // House; rewritten in the Senate".
+    if (k === 2 && f.rewrite && f.passedIn && (f.alive || f.carried)) return `Passed the ${f.passedIn}; rewritten in the ${(S.houses || {})[f.rewrite] || f.rewrite}`;
     // ("Passed the Senate", "Passed the Senate only" once its session is over: 2026-12-06, the wording review.)
     if (k === 2) return f.passedIn ? `Passed the ${f.passedIn}${f.alive || f.carried ? "" : " only"}` : long(2);
     if (k === 3) {

@@ -20,6 +20,7 @@ from zoneinfo import ZoneInfo
 from . import profile as P
 from states.undated import settle
 from states import floorcal
+from states import rewrites as RW
 
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
 HOUSE = {"A": "Assembly", "S": "Senate"}
@@ -250,8 +251,11 @@ def load_session(session):
 
     # Each version's subject (the bill's short title) and authors; the latest version's are the bill's.
     subject, authors = {}, defaultdict(list)
+    versions = defaultdict(list)  # bill -> [(day, version number, action, subject)]: rewrite_of()
     for r in rows(session, "BILL_VERSION"):
         subject[r[0]] = r[6] or ""
+        if r[3] and (r[2] or "").isdigit():
+            versions[r[1]].append((r[3][:10], int(r[2]), r[4] or "", (r[6] or "").strip()))
     for r in rows(session, "BILL_VERSION_AUTHORS"):
         if r[6] != "N":
             authors[r[0]].append((r[1], (r[2] or "")[:1], r[3] or "", r[4] or ""))
@@ -373,6 +377,16 @@ def load_session(session):
         if amendment and not re.search(r"constitution", title, re.I):
             title = f"Constitutional amendment: {title}"
 
+        rewrite, subject_was = (None, None) if amendment or stage < 2 else rewrite_of(versions.get(bid, []), steps, origin, title, by_upper)
+        if rewrite:
+            # Its topics from the new text only: the committees from the rewrite on, and its subject now (AB 604, voter
+            # registration when the Assembly passed it, the congressional maps since). Not the committee it was amended in:
+            # author's amendments are made in whatever committee the earlier bill was in (AB 1470's student housing loans, in
+            # the Senate Education Committee, became a food-safety bill).
+            # (And the committees that voted on the new text: AB 604 went back to the same committee, "re-refer to committee".)
+            comm_names = {by_upper.get((h, t[len(k):]), t[len(k):].title()) for d, h, t, _, _ in steps if d and d >= rewrite[1]
+                          for k in ("REFERRED TO ", "REPORTED REFERRED TO ") if t.startswith(k)} \
+                | {comms[v_[1]][1] for v_ in summary[bid] if v_[1] in comms and (iso(v_[2]) or "") >= rewrite[1]}
         topics = [k for k, (label, cset, _, _) in P.TOPICS.items()
                   if comm_names & cset or (k in P.TOPIC_WORDS and P.TOPIC_WORDS[k].search(title))]
         if amendment:
@@ -467,7 +481,7 @@ def load_session(session):
             "commFate": fate, "mainTopic": main_topic, "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.match(r"Budget Act of", title)),
             "passedS": "S" in passed, "passedA": "A" in passed, "program": None,
-            "stage": stage, "passedIn": passed_in, "differ": differ, "conf": conf,
+            "stage": stage, "passedIn": passed_in, "differ": differ, "conf": conf, "rewrite": rewrite, "subjectWas": subject_was,
             "chapter": int(chap) if chap and str(chap).isdigit() and stage == 5 else None,
             "veto": None, "memo": "",
             "vetoMemo": {"year": int(vetoes[p][0][:4]), "signer": P.governor_on(vetoes[p][0]), "text": vetoes[p][1]} if p in vetoes else None,
@@ -494,6 +508,39 @@ def load_session(session):
     recs, index = twins(session, recs, index, bills)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
+
+
+def rewrite_of(vs, steps, origin, title, by_upper):
+    """Its text replaced by the other house with another subject after its own house passed it ("gut and amend",
+    states/rewrites.py; AB 604 of 2025, "Voter registration: residency confirmation." when the Assembly passed it 75-1, made
+    "Redistricting: congressional districts." by the Senate's amendments of Aug 18): the version in force when the first
+    house first passed it, against each later version the other house amended, and the subject now. A "Budget Act of ..."
+    placeholder filled in as a budget bill isn't one (the budget's spot bills: counted, not marked). [that house, the day,
+    the earlier version, the committee it was amended in ("" on the floor), the earlier subject], and [the day the first house
+    passed it, its subject then, "budget" for a Budget Act spot bill] when that's about something else than the subject now
+    (test/data_check.py's LOOK), else None."""
+    other = "S" if origin == "A" else "A"
+    passes = sorted(d for d, h, t, _, _ in steps if h == origin and t.startswith("PASSED") and d)
+    vs = sorted(vs, key=lambda v: (v[0], -v[1]))
+    before = [v for v in vs if passes and v[0] <= passes[0]]
+    if not before:
+        return None, None
+    old = before[-1][3].rstrip(".")
+    was = [passes[0], old] + (["budget"] if re.match(r"Budget Act of", old) else []) if RW.differs(old, title) else None
+    if re.match(r"Budget Act of", old):
+        return None, was
+    for day, _, action, subj in vs:
+        if day > passes[0] and action == f"Amended {HOUSE[other]}" and RW.differs(old, subj) and RW.differs(old, title):
+            # Where: the committee it was in, when the history's line that day is a committee's ("From committee chair, with
+            # author's amendments: Amend, and re-refer ..."); none when it was amended on the floor.
+            i = next((i for i, s_ in enumerate(steps) if s_[0] == day and s_[1] == other and re.search(r"amend", s_[3], re.I)), None)
+            by = ""
+            if i is not None and re.match(r"From committee", steps[i][3]):
+                ref = next((s_[2] for s_ in reversed(steps[:i]) if s_[1] == other and s_[2].startswith(("REFERRED TO ", "REPORTED REFERRED TO "))), "")
+                name = re.sub(r"^(?:REPORTED )?REFERRED TO ", "", ref)
+                by = by_upper.get((other, name), name.title()) if name else ""
+            return [other, day, f"“{old}”", by, old], was
+    return None, was
 
 
 # ---- Identical Assembly and Senate bills as one record (2026-12-02, as Michigan's: states/twins.py's same_words()). Members

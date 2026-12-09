@@ -156,6 +156,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   worktree-agent-a46771ca073aca745 (deleting was refused to the agents).
 
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
+0a. **Illinois titles of rewritten bills (found 2026-12-09, building the "gut and amend" marks):** the files' short
+   description stays the bill's as filed, so a rewritten bill's title is its earlier subject (SB 1950 of 2025, the
+   End-of-Life Options Act, reads "Sanitary Food Preparation"; SB 3222, the Illinois Hemp Act, "Video Streaming Ad
+   Volume"; 64 bills in the 104th). Choose a title from the rewriting amendment's synopsis (the Act it creates or amends),
+   or ask the owner how to word it. states/il/NOTES.md.
 0. **Bill filed again (idea, the owner said yes to listing it 2026-12-06):** when a watched or listed bill dies with its
    session, find its refiled version in the next (same title or sponsor, new number), show "Filed again as HR 123" with
    a one-click swap on watchlists and shared lists. Matches need checking (titles change; Congress's and states' alike).

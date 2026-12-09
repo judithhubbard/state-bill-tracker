@@ -653,7 +653,9 @@ def current_vers(r):
     second house replaced (r["rewrite"]: Congress's H.R. 2347, whose House co-sponsors backed a small tax bill, not the
     Senate's permitting package; the owner, 2026-12-01): then that house's versions only, when it has one."""
     rw = r.get("rewrite")
-    if rw:
+    # (Congress's: [house, day, words]. A state's "gut and amend" (states/rewrites.py, five fields) is one bill whose text was
+    # replaced, its sponsors the same.)
+    if rw and len(rw) <= 3:
         new = [v for v in r["vers"] if v["p"][:1] == rw[0]]
         if new:
             return new
@@ -2636,7 +2638,7 @@ def light_label_inputs(recs):
         dates = {k: ((kd[j] if j < len(kd) else "") or "").split(";")[-1] or None for j, k in enumerate(KEY_DATES)}
         out.append({"stage": r["stage"], "comm": "", "passedIn": r["passedIn"] or "", "topics": r["topics"] or [],
                     "ballot": bool(r.get("ballot")), "budget": bool(r.get("budget")), "title": r["title"], "summary": r["summary"] or "",
-                    "lapsed": False, "passedAgain": False, "differ": r.get("differ") or "", "conf": bool(r.get("conf")), "rewrite": {"h": r["rewrite"][0], "day": r["rewrite"][1], "was": r["rewrite"][2]} if r.get("rewrite") else None,
+                    "lapsed": False, "passedAgain": False, "differ": r.get("differ") or "", "conf": bool(r.get("conf")), "rewrite": {"h": r["rewrite"][0], "day": r["rewrite"][1], "was": r["rewrite"][2], "newVer": len(r["rewrite"]) <= 3} if r.get("rewrite") else None,
                     "nums": [v["p"] for v in r["vers"]] or list(r["nums"]),
                     "chapter": r["chapter"] or 0, "veto": r.get("veto") or 0, "last": r["last"] or "",
                     "vers": [{"p": v["p"], "committee": "", "statusDesc": v.get("statusDesc") or "", "sponsor": v.get("sponsor") or "",
@@ -2718,7 +2720,7 @@ def label_inputs(session, recs, hist_s):
         bills.append({"stage": r["stage"], "comm": r["comm"] or "", "passedIn": r["passedIn"] or "", "topics": r["topics"] or [],
                       "ballot": bool(r.get("ballot")), "budget": bool(r.get("budget")), "title": r["title"], "summary": r["summary"] or "",
                       "lapsed": bool(r.get("lapsed")), "passedAgain": bool(r.get("passedAgain")),
-                      "differ": r.get("differ") or "", "conf": bool(r.get("conf")), "rewrite": {"h": r["rewrite"][0], "day": r["rewrite"][1], "was": r["rewrite"][2]} if r.get("rewrite") else None,
+                      "differ": r.get("differ") or "", "conf": bool(r.get("conf")), "rewrite": {"h": r["rewrite"][0], "day": r["rewrite"][1], "was": r["rewrite"][2], "newVer": len(r["rewrite"]) <= 3} if r.get("rewrite") else None,
                       "nums": [v["p"] for v in r["vers"]], "chapter": r["chapter"] or 0, "veto": r["veto"] or 0, "last": r["last"] or "",
                       "vers": [{"p": v["p"], "committee": v["committee"] or "", "statusDesc": v["statusDesc"] or "", "sponsor": v["sponsor"] or "",
                                 "actions": [[a[0], a[1]] for a in v["actions"]]} for v in r["vers"]],
@@ -4021,8 +4023,9 @@ def compute(prev=None):
                          # The latest real step's day, when it isn't the last action's (the "Latest step" sort).
                          (steps[i] or "").replace("-", "") if (steps[i] or "") != (r["last"] or "") else 0,
                          # Its text replaced by the second house (Congress's "vehicle" bills: states/us/convert.py's
-                         # rewrite_of()): [that house, the day, the earlier version in a few words].
-                         [r["rewrite"][0], r["rewrite"][1].replace("-", ""), r["rewrite"][2]] if r.get("rewrite") else 0,
+                         # rewrite_of()): [that house, the day, the earlier version in a few words]; a state's "gut and
+                         # amend" (states/rewrites.py) adds the committee and the earlier version's official name.
+                         [r["rewrite"][0], r["rewrite"][1].replace("-", ""), *r["rewrite"][2:5]] if r.get("rewrite") else 0,
                          # The bill not (yet) a law its history says it went into (states/part_of.py's into()): [its
                          # number, the day] ("Folded into HB148"; a law's is column 29).
                          pin.get(i, 0),
