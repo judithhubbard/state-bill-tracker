@@ -233,6 +233,21 @@ jobs:
             fi
           done
           python3 states/light.py --counts "$ST" || true
+      # LegiScan's datasets taken (and any pause after a refusal) go into git, so no later run, on any machine or cache,
+      # asks for the same dataset again (states/legiscan_taken/run-<id>.json, legiscan.py's may_take(), which also pushes
+      # it after each download; this is the backstop. 2026-12-09: the suspensions of 2026-12-01 and 2026-12-03 came from
+      # runs here whose record of datasets taken had expired with a cache, or had never been kept).
+      - name: Commit the record of LegiScan datasets taken
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add states/legiscan_taken 2>/dev/null || true
+          if git diff --cached --quiet; then echo "no LegiScan dataset taken"; exit 0; fi
+          git commit -q -m "LegiScan: datasets taken by light history ($ST)" && \
+            for i in 1 2 3 4 5; do git pull -q --rebase --autostash && git push -q && break; sleep 10; done
+        env:
+          ST: ${{ inputs.state }}
       # Only after the restore ran: a run cancelled before it (a second run for the state started, then cancelled) saved an
       # empty folder as the state's newest copy, and the next run restored that instead of the real one (Wisconsin's and
       # New Hampshire's of 2026-12-03 01:36, which started again from nothing).

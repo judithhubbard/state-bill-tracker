@@ -1,0 +1,579 @@
+{
+ "about": "Every LegiScan dataset this key has downloaded (getDataset), so none is asked for twice: legiscan.py's may_take() reads every file in this folder; each light-history.yml run writes and commits its own. Entries without a hash were rebuilt from run logs (2026-12-09) and block any dataset of that session not newer than their date. paused_until: no getDataset before then (after LegiScan's refusal).",
+ "pause_reason": "LegiScan getDataset: status ERROR (Your access to datasets has been suspended because of excessive downloads of unchanged datasets, same session_id + dataset_hash. ... This suspension will automatically lift at 2026-12-11 20:03:42 UTC with a 1-hour grace period afterwards. ...)",
+ "paused_until": "2026-12-12T08:03:42Z",
+ "refusals": [
+  {
+   "at": "2026-11-28",
+   "message": "suspended until 2026-11-29 04:05 UTC (Maine's older years downloaded twice from the owner's computer)"
+  },
+  {
+   "at": "2026-12-01T21:28:00Z",
+   "message": "suspended until 2026-12-02 21:28 UTC (light-history.yml --partof dc, run 46747487734, took sessions 1155, 1434, 1657, 1822 again)"
+  },
+  {
+   "at": "2026-12-03T20:03:42Z",
+   "message": "suspended until 2026-12-11 20:03:42 UTC (light-history.yml --overrides tn and ok, runs 47191693530 and 47191704716, took 1113, 1109, 1171, 1260 again)"
+  }
+ ],
+ "sessions": {
+  "1096": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "3a106854d0c3d74fe17967536b08fbb6"
+   }
+  ],
+  "1105": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "0efe8e5f125a343439e717e78ce7e42e"
+   }
+  ],
+  "1106": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "925daa82af22ddcbca5b1686a558daae"
+   }
+  ],
+  "1107": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "fc25a854f1d3691916fdd95e2d00bd89"
+   }
+  ],
+  "1109": [
+   {
+    "by": "light-history.yml run 45452863666 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   },
+   {
+    "by": "light-history.yml run 47191704716 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-12-03T20:03:00Z"
+   }
+  ],
+  "1113": [
+   {
+    "by": "light-history.yml run 45452857985 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   },
+   {
+    "by": "light-history.yml run 47191693530 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-12-03T20:03:00Z"
+   }
+  ],
+  "1115": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "4f843fac5f5e72fd64310a1d75261598"
+   }
+  ],
+  "1118": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "333246fbe18618459ba4b2b40cb709b7"
+   }
+  ],
+  "1119": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "a3be6db8e321fc8a13674d2494b939fc"
+   }
+  ],
+  "1121": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "00949d9fa65b5107581c9eb0474d9462"
+   }
+  ],
+  "1125": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "61afd596e4b96a7c55b31715564ba756"
+   }
+  ],
+  "1129": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "a4034b26976f93dbee6c968e207da9b0"
+   }
+  ],
+  "1130": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "18b86c2ba9eede8d171a3047a097a0e8"
+   }
+  ],
+  "1132": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "9b146a7c1144ab48d291b0081f49a7a4"
+   }
+  ],
+  "1133": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "40545dfad153abee1c4ed27b4d0b246c"
+   }
+  ],
+  "1134": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "dc7df4466c853d3b001a18644e9ba1ab"
+   }
+  ],
+  "1135": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "0f89bf967cb8dfab47712d117a45daeb"
+   }
+  ],
+  "1139": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "bb8dd18fb668f491d857b1c978a6ee08"
+   }
+  ],
+  "1147": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "0edfbd3d10339c8cf072e950f8192bd8"
+   }
+  ],
+  "1148": [
+   {
+    "by": "light-history.yml run 45452842306 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   }
+  ],
+  "1149": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "1e25f2d213b7ed05380757de2a0faf6f"
+   }
+  ],
+  "1150": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "6a9633c2b7d6c575a210c484fd119565"
+   }
+  ],
+  "1151": [
+   {
+    "by": "light-history.yml run 45452868179 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   }
+  ],
+  "1152": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "ad79c723236ad6eba8ebfdb8ac844d42"
+   }
+  ],
+  "1155": [
+   {
+    "by": "light-history.yml run 45452872782 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   },
+   {
+    "by": "light-history.yml run 46747487734 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-12-01T21:19:00Z"
+   }
+  ],
+  "1168": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "6f937790ca345729d2b96dbd0b7b56d8"
+   }
+  ],
+  "1169": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "6459a5c03d80799db88fc81f57fcc7e2"
+   }
+  ],
+  "1171": [
+   {
+    "by": "light-history.yml run 45452863666 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   },
+   {
+    "by": "light-history.yml run 47191704716 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-12-03T20:03:00Z"
+   }
+  ],
+  "1180": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "7b12b1a2effde90d73d81bd62e2d36c6"
+   }
+  ],
+  "1187": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "48a324f85c12c45e250a3ac0ed4d1959"
+   }
+  ],
+  "1188": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "748c6048c5e630c61254b2823e3007b4"
+   }
+  ],
+  "1192": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "a2748097b6de3d981dd3ac61c0d9bf08"
+   }
+  ],
+  "1194": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "b04eb640e1076a3341d1efee1d9fa20e"
+   }
+  ],
+  "1195": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "453957cca5baed0b5af9385af1ea185e"
+   }
+  ],
+  "1197": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "691095a82133f30b57448ba519fe5a62"
+   }
+  ],
+  "1204": [
+   {
+    "by": "light-history.yml run 45452842306 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   }
+  ],
+  "1256": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "4689c907939a35e4dae0e34392f23cfc"
+   }
+  ],
+  "1258": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "88e0805a4e5ecdae319bb8a24f8137ae"
+   }
+  ],
+  "1260": [
+   {
+    "by": "light-history.yml run 45452863666 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   },
+   {
+    "by": "light-history.yml run 47191704716 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-12-03T20:03:00Z"
+   }
+  ],
+  "1264": [
+   {
+    "by": "light-history.yml run 45452868179 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   }
+  ],
+  "1398": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "6cd484c0bacfb826842e345f3150cc16"
+   }
+  ],
+  "1399": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "4366fcc12bc66f15259c8795e62f901e"
+   }
+  ],
+  "1425": [
+   {
+    "by": "light-history.yml run 45452842306 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   }
+  ],
+  "1428": [
+   {
+    "by": "light-history.yml run 45452857985 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   }
+  ],
+  "1429": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "491bf209235edaab852416f523740b34"
+   }
+  ],
+  "1431": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "08f7988c04d480b02c9f629c02ceee24"
+   }
+  ],
+  "1434": [
+   {
+    "by": "light-history.yml run 45452872782 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   },
+   {
+    "by": "light-history.yml run 46747487734 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-12-01T21:19:00Z"
+   }
+  ],
+  "1471": [
+   {
+    "by": "light-history.yml run 45452863666 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   }
+  ],
+  "1517": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "a2eed3d7223933c77a66ba7766f61530"
+   }
+  ],
+  "1519": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "5f387ac7831c71a18b93b9f9d8c662ed"
+   }
+  ],
+  "1521": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "de2998059fc4024f5bafc6b2567e780a"
+   }
+  ],
+  "1534": [
+   {
+    "by": "light-history.yml run 45452842306 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   }
+  ],
+  "1580": [
+   {
+    "by": "light-history.yml run 45452863666 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   }
+  ],
+  "1601": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "9959b35f9b3510c8c261c94f3d5c76b2"
+   }
+  ],
+  "1610": [
+   {
+    "by": "light-history.yml run 45452857985 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   }
+  ],
+  "1623": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "873c9c8ce5d5cc68ed5189e116295bea"
+   }
+  ],
+  "1635": [
+   {
+    "by": "light-history.yml run 46266161774 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-29T13:12:00Z"
+   }
+  ],
+  "1638": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "46893ff98378f7768d2b0e2512cabdda"
+   }
+  ],
+  "1649": [
+   {
+    "by": "light-history.yml run 45452842306 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   }
+  ],
+  "1652": [
+   {
+    "by": "light-history.yml run 45452868179 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   }
+  ],
+  "1657": [
+   {
+    "by": "light-history.yml run 45452872782 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   },
+   {
+    "by": "light-history.yml run 46747487734 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-12-01T21:19:00Z"
+   }
+  ],
+  "1712": [
+   {
+    "by": "light-history.yml run 45452863666 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   }
+  ],
+  "1717": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "58bf53e642a400d8203fb67d273befb6"
+   }
+  ],
+  "1733": [
+   {
+    "by": "light-history.yml run 45452842306 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   }
+  ],
+  "1753": [
+   {
+    "by": "light-history.yml run 45452863666 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   }
+  ],
+  "1777": [
+   {
+    "by": "light-history.yml run 45452857985 (from its log; hash not kept)",
+    "date": "2022-12-11",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   }
+  ],
+  "1794": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "23b2d3d502c54f1c49fc39a82e00cf83"
+   }
+  ],
+  "1806": [
+   {
+    "by": "light-history.yml run 46266161774 (from its log; hash not kept)",
+    "date": "2022-12-11",
+    "hash": null,
+    "taken": "2026-11-29T13:12:00Z"
+   }
+  ],
+  "1818": [
+   {
+    "by": "light-history.yml run 45452842306 (from its log; hash not kept)",
+    "date": "2021-12-31",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   }
+  ],
+  "1819": [
+   {
+    "by": "light-history.yml run 45452868179 (from its log; hash not kept)",
+    "date": "2022-12-25",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   }
+  ],
+  "1822": [
+   {
+    "by": "light-history.yml run 45452872782 (from its log; hash not kept)",
+    "date": "2023-01-04",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   },
+   {
+    "by": "light-history.yml run 46747487734 (from its log; hash not kept)",
+    "date": "2023-01-04",
+    "hash": null,
+    "taken": "2026-12-01T21:19:00Z"
+   }
+  ],
+  "1837": [
+   {
+    "by": "light-history.yml run 45452863666 (from its log; hash not kept)",
+    "date": "2022-12-11",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   }
+  ],
+  "1918": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "5b6109d573940e13924997957e37ab0e"
+   }
+  ],
+  "1947": [
+   {
+    "by": "the owner's computer, 2026-11-28 to 2026-11-30 (its taken.json)",
+    "hash": "8a159197a5deeac1efe4ed171f58d556"
+   }
+  ],
+  "1963": [
+   {
+    "by": "light-history.yml run 45452842306 (from its log; hash not kept)",
+    "date": "2022-10-23",
+    "hash": null,
+    "taken": "2026-11-24T17:50:00Z"
+   }
+  ]
+ }
+}
