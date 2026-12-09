@@ -49,7 +49,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 - **The Lists Worker's "opened N times" counts my own keyless reads:** read the owner's lists with their edit key
   (ai_multi.py does), and make the Worker skip reads with User-Agent statebilltracker-admin. Not done yet.
 - **The New York AI list** (/list/muaby8j34g) has no sides; nine of its ten bills are on the AI list with support.
-  Offered to copy those sides; waiting on her. Its tenth, S10685 (FOCUS Act), was added to the AI list with support.
+  The owner, 2026-12-09: don't copy the sides onto it. Its tenth, S10685 (FOCUS Act), was added to the AI list with support.
 - **Carried over, not yet done:** NY 2017 S700B at stage 2 despite a veto and a Senate override; IL HB3773's "What it
   does" shows the introduced version; AZ HB2175 missing from the AI issue; axe flags `#statFunnel`; card_parity
   ny:A7620; the visitors' Share menu has a "Preview" item; CA titles keep a trailing period ("California AI
