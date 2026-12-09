@@ -136,6 +136,22 @@ function cleanSections(raw, bills, group) {
   }
   return out;
 }
+// A save from a copy that had lost what the list holds (2026-12-09: the owner's "Earth and environment bills" came back
+// with no headings and its 4 unsided bills as support, from a browser that had just been given the list's key):
+// - sent without headings (a page from before them), or with none while the list's headings are still before its bills
+//   and the person didn't take the last one off (dropSections, the editor's): the list keeps those headings;
+// - every bill with no side (3 or more) turned to support at once, in a list that keeps sides: those keep no side.
+function guardSave(l, fields, body) {
+  const kept = Array.isArray(l.sections) && l.sections.length ? cleanSections(l.sections, fields.bills, !!l.code) : [];
+  if (kept.length && (!fields.sections || (!fields.sections.length && body?.dropSections !== true))) fields.sections = kept;
+  else if (!fields.sections && l.sections) fields.sections = kept;
+  if (l.sides && fields.sides && Array.isArray(l.bills)) {
+    const none = new Set(l.bills.filter((c) => !/^[-+]/.test(c)));
+    const turned = fields.bills.filter((c) => c.startsWith("+") && none.has(c.slice(1)));
+    const still = fields.bills.filter((c) => none.has(c));
+    if (turned.length >= 3 && !still.length) fields.bills = fields.bills.map((c) => (c.startsWith("+") && none.has(c.slice(1)) ? c.slice(1) : c));
+  }
+}
 function slugify(title) {
   return title.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "list";
 }
@@ -451,11 +467,11 @@ export default {
         if (l.code && !(await codeActive(env, l.code))) return fail(req, 403, "This group's invite code has been revoked.");
         if (req.method === "DELETE") { await leaveGroup(env, l).catch(() => {}); await env.LISTS.delete(`list:${slug}`); await env.LISTS.delete(`views:${slug}`); return reply(req, { deleted: slug }); }
         if (Date.now() - Date.parse(l.updated) < MIN_UPDATE_GAP) return fail(req, 429, "Saved a moment ago; try again shortly.");
-        const fields = cleanList(await req.json().catch(() => null), !!l.code);
+        const body = await req.json().catch(() => null);
+        const fields = cleanList(body, !!l.code);
         if (fields.error) return fail(req, 400, fields.error);
         if (fields.state !== l.state) return fail(req, 400, "A list stays in its state.");
-        // (Sent without headings, by a page from before them: the list keeps those still before one of its bills.)
-        if (!fields.sections && l.sections) fields.sections = cleanSections(l.sections, fields.bills, !!l.code);
+        guardSave(l, fields, body);
         Object.assign(l, fields, { updated: new Date().toISOString() });
         if (!l.sides) delete l.sides;
         await env.LISTS.put(`list:${slug}`, JSON.stringify(l));
