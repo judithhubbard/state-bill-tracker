@@ -868,6 +868,10 @@ const BillFacts = (() => {
     if (l.includes(a)) return true;
     const m = /^(?:sent|referred|re referred|rereferred|committed|recommitted) to (?:the )?(.+?)(?: committee| committees)?$/.exec(a);
     if (m && /committee/.test(l) && l.includes(m[1])) return true;
+    // ("Referred to the Committee on Science, Space, and Technology, and in…" under "In the Science, Space, and Technology
+    // Committee": Congress's words, the row's action cut short.)
+    const lc = /^in the (.+?) committee$/.exec(l), ac = m ? m[1].replace(/^committee on (?:the )?/, "") : "";
+    if (lc && ac && (ac === lc[1] || ac.startsWith(`${lc[1]} `))) return true;
     return /^(?:sent|delivered|presented) to (?:the )?(?:governor|president|mayor)\b/.test(a) && /\b(?:desk|governor|president|mayor)\b/.test(l);
   }
   return { make, words, nextStep, newsDay, isNew, ROUTINE, AUTHORS, WEIGHT, weightOf, vetoPaper, overrideFailed, overrideWords, hash, runProfile, commPlain, commThe, pips, pipTip, oneHouse, numText, oddsLine, stepNow, restates };

@@ -63,7 +63,7 @@ from states import places as PLACES
 from states import lead_first as LF  # (drop_repeats(): bill_texts())
 from states import referred as REFERRED  # (laws referred to the voters: compute())
 from states import allcaps as ALLCAPS  # (titles in capitals shown in sentence case: caps_fix())
-from states import light as LIGHTF  # (light files read with their names put right: load_light())
+from states import names as NAMES  # (light files read with their names put right: load_light())
 if STATE not in ("ny", "us", "dc") and PLACES.table(STATE)[0]:  # (New Jersey's own list, bare names, is for its towns.py)
     P.COUNTIES = PLACES.table(STATE)[0]
 
@@ -224,8 +224,8 @@ def load_light(skip=None):
         run = [x for x in have if first and x < first and x not in skip and light_plausible(have[x])]
     for s in sorted(run):
         path = have[s]
-        # (Read as states/light.py reads it: names written suffix first, Congress's "Jr. Donald S. Beyer", put right.)
-        d = LIGHTF.read(P.DATA, s) or {}
+        # (Names written suffix first, Congress's "Jr. Donald S. Beyer", put right: states/names.py, as states/light.py reads it.)
+        d = NAMES.fix_light(json.load(gzip.open(path, "rt", encoding="utf-8")))
         recs = []
         for r in d.get("bills") or []:
             if TEST_TITLE.fullmatch(r.get("title") or ""):

@@ -110,11 +110,12 @@
 /* The sponsors under the title (watchrows.js's wr-sp, 2026-12-09), as on the state's Bills list: small and grey; their
    names are links laid over the line from outside the row's button (wr-spov: the title unseen in the same width and font,
    then the line), the rest of the row still opening the bill. */
-.wrows .wr-sp { grid-column: 2; font-size: 12.5px; line-height: 1.45; color: var(--ink-2); overflow-wrap: anywhere; }
-.wrows .wr-spov { position: absolute; z-index: 1; top: 12px; left: 122px; right: 216px; display: grid; row-gap: 3px; font-size: 14.5px; line-height: 1.45; pointer-events: none; }
+.wrows .wr-head { grid-column: 2; display: grid; row-gap: 2px; min-width: 0; }
+.wrows .wr-head > .wr-tt, .wrows .wr-spov > * { grid-column: auto; }
+.wrows .wr-sp { font-size: 12.5px; line-height: 1.45; color: var(--ink-2); overflow-wrap: anywhere; }
+.wrows .wr-spov { position: absolute; z-index: 1; top: 12px; left: 122px; right: 216px; display: grid; row-gap: 2px; font-size: 14.5px; line-height: 1.45; pointer-events: none; }
 .wrows .wr-spov .wr-tt { font-weight: 600; overflow-wrap: anywhere; }
-.wrows .wr-spov .wr-sp { grid-column: auto; }
-.wrows .wr-spov a { pointer-events: auto; color: inherit; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 2px; }
+.wrows .wr-spov a { pointer-events: auto; color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); text-underline-offset: 2px; }
 .wrows .wr-spov a:hover { color: var(--navy); text-decoration-color: currentColor; }
 .wrows .wr-vh, .wr-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* A shared list's own headings (its sections, states, steps: opt.groups): the names as written, not capitals. */
@@ -240,7 +241,7 @@
   .wrows .wr-emb { margin-left: 20px; padding-left: 14px; }
   .wrows .wr-stlink { max-width: 76px; }
   .wrows .wr-nlinks { width: 76px; }
-  .wrows .wr-spov { left: 98px; right: 12px; row-gap: 4px; }
+  .wrows .wr-spov { left: 98px; right: 12px; }
   /* (On a phone the bar is two lines: the number and "Close ▴", then the title; the status is in the row above.) */
   .wrows .wr-pin-in { left: -17px; flex-wrap: wrap; gap: 0 10px; padding: 7px 10px; }
   .wrows .wr-pin-in .wr-pn { flex: 1; }
@@ -304,7 +305,6 @@
 /* A shared list's rows (watchrows.js's wr-roomy, with opt.rowOdds; 2026-12-08, the owner): a little more room between the
    lines, and the last action's day and the deadline each on its own line, neither bold. */
 .wrows.wr-roomy .wr-btn { row-gap: 6px; }
-.wrows.wr-roomy .wr-spov { row-gap: 6px; }
 .wrows.wr-roomy .wr-where .stw > * { display: block; }
 .wrows.wr-roomy .wr-where .stw > * + *::before { content: none; }
 .wrows.wr-roomy .wr-dl { font-weight: 400; color: var(--ink-2); }

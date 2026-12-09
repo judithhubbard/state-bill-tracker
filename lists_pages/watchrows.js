@@ -192,7 +192,8 @@ const WatchRows = (() => {
     // The sponsors under the title, as the state's Bills list names them, "Anna Kelles (D) / Brian Kavanagh (D)" (x.sp:
     // [[name, party letter, their page here or ""]]; 2026-12-09, the owner: the same line in every row), each name a link to
     // their page: laid over its place from outside the button, as the number is (wr-spov: the title unseen, then the line).
-    // (No "· D+R" after it: the party badge beside the status says it.)
+    // (No "· D+R" after it: the party badge beside the status says it. The title and the line are one grid item, wr-head,
+    // so the row's other columns can't space them apart and the laid-over copy stays line for line.)
     const spOf = (link) => (x.sp || []).filter((s) => s && s[0]).map(([n, p, pg]) => `${link && pg ? `<a href="${h(pg)}">${h(n)}</a>` : h(n)}${p ? `\u00a0(${h(p)})` : ""}`).join(" / ");
     const spLine = spOf(false), spLinked = (x.sp || []).some((s) => s && s[2]);
     const spov = spLinked ? `<span class="wr-spov"><span class="wr-tt wr-ghost" aria-hidden="true">${h(x.title)}</span><span class="wr-sp">${spOf(true)}</span></span>` : "";
@@ -281,7 +282,7 @@ const WatchRows = (() => {
     const pinName = `${opt.byState || opt.oneState || x.st === "us" ? "" : `${name(x.st)} `}${numText(x.st, x.full || x.num)}`;
     const pin = `<div class="wr-pin" aria-hidden="true"><div class="wr-pin-in" data-pin="${h(id)}" title="Close this bill"><span class="wr-pn">${h(pinName)}</span><span class="wr-pt">${h(x.title)}</span><span class="wr-ps">${h(x.label)}</span><span class="wr-pc">Close ▴</span></div></div>`;
     return `<li class="wr-row${yr ? " wr-yr" : ""}${two ? " wr-two" : ""}${off}${fresh ? " wr-fresh" : ""}" data-key="${h(x.key)}"><button type="button" class="wr-btn rowbtn" data-open="${h(id)}" aria-controls="emb-${h(id)}" aria-expanded="${card != null}">`
-      + `<span class="wr-num">${st}${shown}${yr}${fresh ? '<span class="wr-newmark">New</span>' : ""}</span><span class="wr-tt">${h(x.title)}</span>${spLine ? `<span class="wr-sp${spLinked ? " wr-ghost" : ""}"${spLinked ? ' aria-hidden="true"' : ""}>${spLine}</span>` : ""}${note ? `<span class="wr-note">${h(note)}</span>` : ""}${news}${did}${where}</button>`
+      + `<span class="wr-num">${st}${shown}${yr}${fresh ? '<span class="wr-newmark">New</span>' : ""}</span>${spLine ? `<span class="wr-head"><span class="wr-tt">${h(x.title)}</span><span class="wr-sp${spLinked ? " wr-ghost" : ""}"${spLinked ? ' aria-hidden="true"' : ""}>${spLine}</span></span>` : `<span class="wr-tt">${h(x.title)}</span>`}${note ? `<span class="wr-note">${h(note)}</span>` : ""}${news}${did}${where}</button>`
       + `${numLinks || stLink}${spov}${btns}${whyLine}${back}<div class="wr-emb" id="emb-${h(id)}"${card != null ? "" : " hidden"}>${pin}${card || ""}</div></li>`;
   }
   // A group's heading: its name and note (when the group is one state's, that state's note on it), and anything the page
