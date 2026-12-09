@@ -8,6 +8,18 @@ in docs/hosting.md's launch checklist.
 
 Each item says what's left, who it waits on, and when to look again. Detail lives in the notes each names.
 
+### The owner's lists: review as new bills are filed (the owner, 2026-12-09)
+- Lists: the AI list (/by/judith-hubbard/ai, slug ai-bills-that-i-m-watching, key in ~/.judith_ai_list), the Earth
+  list (/by/judith-hubbard/earth, slug i3mzzr4vd2, key in ~/.judith_list) and the New York AI list (/list/muaby8j34g,
+  "New York AI bills", 10 bills; no key on this computer: ask her for it).
+- When: early January 2027 as sessions open, then every few weeks while legislatures sit (Jan–Jun), and whenever a
+  listed bill is signed, vetoed or dies.
+- What: propose new bills one at a time with votes and named backers and opponents (memory sides-need-evidence); never
+  set a side without her yes. Swap in refiled versions of the 13 Congress bills on the AI list when the 119th Congress
+  ends on Jan 3, 2027. Update notes when a bill's story changes, without current-status phrases. Check the New York bills
+  on Hochul's desk (S6954, A6578, S8451, S9934, A9581; A9349 and A11560 not yet delivered).
+- The AI list's side review was finished 2026-12-09 (90 bills, 11 sections).
+
 ### Calendar files and hearing video (2026-12-03, live; notes/hearing-video-survey.md)
 - **Alaska's "Video ↗" links work** (the owner, 2026-12-07: SB124's 2026-03-27 Senate L&C meeting page plays its
   2h48m video; blocked on her VPN, which akleg.gov's challenge refuses, fine without it). Found with it: hearings didn't
