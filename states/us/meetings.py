@@ -94,6 +94,7 @@ def bills_of(m):
 
 def compact(m):
     return {"date": m.get("date") or "", "type": m.get("type") or "", "status": m.get("meetingStatus") or "",
+            "chamber": m.get("chamber") or "",
             "committees": [c.get("name") or "" for c in m.get("committees") or []],
             "title": (m.get("title") or "")[:300], "bills": bills_of(m), "updateDate": m.get("updateDate") or "",
             "videos": [v["url"] for v in m.get("videos") or [] if isinstance(v, dict) and re.match(r"https://\S+$", v.get("url") or "")]}

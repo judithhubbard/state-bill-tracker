@@ -1808,8 +1808,14 @@ def agendas(session):
         if not m.get("bills") or not m.get("date") or re.search(r"cancel|postpon", m.get("status", ""), re.I):
             continue
         when = datetime.fromisoformat(m["date"].replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York"))
-        entry = [" and ".join(meeting_name(c) for c in m["committees"]) or "Committee", when.strftime("%Y-%m-%dT%H:%M:%S"),
-                 meeting_kind(m.get("type", ""))]
+        # (A meeting whose committee Congress.gov sends without a name, 7 House markups of 2026-05-14, is named by its house
+        # when the record has it ("House committee meeting" would read oddly: "House Committee"), else left out: an entry
+        # named " Committee" failed data_check, 2026-12-09.)
+        names = [meeting_name(c) for c in m.get("committees") or [] if text(c).strip()]
+        name = " and ".join(names) or (f"{m['chamber'].title()} Committee" if (m.get("chamber") or "").lower() in ("house", "senate") else "")
+        if not name:
+            continue
+        entry = [name, when.strftime("%Y-%m-%dT%H:%M:%S"), meeting_kind(m.get("type", ""))]
         # (Its video, where Congress.gov lists one before the meeting: the House's YouTube stream. "Livestream" on the page.)
         if m.get("videos") and when.date() >= datetime.now(ZoneInfo("America/New_York")).date():
             entry.append({"live": m["videos"][0]})
@@ -1833,7 +1839,7 @@ def videos(session):
         if not m.get("videos") or not m.get("bills") or not m.get("date") or re.search(r"cancel|postpon", m.get("status", ""), re.I):
             continue
         day = datetime.fromisoformat(m["date"].replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York")).date().isoformat()
-        name = " and ".join(meeting_name(c) for c in m["committees"])
+        name = " and ".join(meeting_name(c) for c in m["committees"] if text(c).strip())
         if day >= today or not re.match(r"(House|Senate|Joint) ", name):
             continue
         for b in m["bills"]:
