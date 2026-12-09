@@ -456,6 +456,13 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   2027-01-03 and its bills die. Look up which bills on her list (earth-and-environment-bills-i-m-watching) were filed
   again in the 120th (HR1849, HR2211, HR4482, HR4791, HR6184, HR2881, S1958, and S320/S4822 if the House doesn't act) and
   swap in the new numbers with her OK. By hand: the site doesn't link a bill to its refiled version.
+- **Search engines were blocked by Cloudflare (found 2026-12-09):** AI Crawl Control's "Training: Block" (Cloudflare
+  Bot Management rule "Block AI training crawlers") blocked real Googlebot (AS15169) and BingBot: 632 refused crawls in
+  a week, Google knew 5 pages and had indexed 1 (403 on /, /pa/, /us/). The owner set Training to Disallow and blocked
+  only the AI-training crawlers one by one (Googlebot, BingBot, Applebot, AI search/assistant fetchers and archives
+  allowed); live test of / passed and indexing requested 2026-12-09. Check about 2026-12-12: Security events show no
+  Block for 66.249.x / 157.55.x / 207.46.x, Search Console's 403 validation passes, Pages' known count climbs.
+  Optional: "Enable Bot Preference Sync" (adds the Disallow to robots.txt).
 - **About 2026-12-05: Google Search Console** (the owner set it up; traffic strategy 2026-12-03): the sitemap
   (https://statebilltracker.org/sitemap.xml, 175 child sitemaps) showed "Couldn't fetch" since Nov 28; resubmitted
   2026-12-03 and Google's live test says "URL is available to Google". Ask the owner whether Sitemaps now shows

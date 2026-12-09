@@ -36,6 +36,13 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   albanybilltracker.org is also at Porkbun: on launch day its nameservers were changed by mistake and put back within
   minutes; check which domain a registrar page is for before changing it. Checklist items done: 2, 3, 4, 6 (site check);
   still to do: 1 (run more often in January), 8 (uptime alerts); 7 done 2026-11-22 (the owner changed Stripe's website field).
+- **Cloudflare's AI bot settings (2026-12-09):** AI Crawl Control's category "Training: Block" also blocked Googlebot
+  and BingBot (Cloudflare counts them as training crawlers too; the event shows Managed rules > "Cloudflare Bot Management
+  rules for all plans" > "Block AI training crawlers"), so Google couldn't index the site. Keep Training at "Disallow"
+  and block AI-training crawlers one by one in AI Crawl Control > Security (Meta-ExternalAgent, FacebookBot, GPTBot,
+  ClaudeBot, CCBot, Bytespider, TikTok Spider, Amazonbot, Google-CloudVertexBot, PetalBot and a few others); never block
+  Googlebot, BingBot or Applebot. When Search Console reports 403s, check Security > Analytics > Events filtered by
+  user agent "Googlebot" first.
 - **Launch checklist for statebilltracker.org** (do these together when the owner says to launch):
   1. `.github/workflows/publish.yml` and `download.yml`: run more often while legislatures meet (e.g. hourly on weekdays),
      minding Cloudflare Pages' monthly deployment limit (500 on the free plan; skip deploys when nothing changed, or pay).
