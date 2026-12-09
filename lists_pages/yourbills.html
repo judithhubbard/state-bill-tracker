@@ -33,6 +33,13 @@
    over the "Write to ..." lines); on a phone the sort goes under the count. drawGbar() moves #gbar into the tab's .ytop. */
 .ytop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 18px; margin: 0 0 14px; }
 .ytop > .sub { margin: 0; }
+/* A list's tab: its top as on the list's own page (listview.js, common.css's .intro, .lfacts, .lacts): its name (in the
+   button above it on a phone, not again), what it's about, its line, its actions; Sort by on its own line above the bills. */
+.ltitle { font: 800 30px/1.1 var(--display); font-stretch: 85%; letter-spacing: 0; text-transform: none; color: var(--ink); margin: 0 0 8px; overflow-wrap: anywhere; }
+@media (max-width: 899.98px) { .ltitle { display: none; } }
+.ltop .lactbox { margin-bottom: 18px; }
+.ytop > .bystate.lsort { margin-left: 0; flex: 1 1 100%; }
+.ytop:empty { display: none; }
 .ytop > .bystate { margin-left: auto; }
 .ytop > .bystate .wr-bar-top { margin: 0; }
 @media (max-width: 640px) { .ytop > .bystate { margin-left: 0; flex: 1 1 100%; } }
@@ -172,6 +179,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 /*embed.js*/
 /*watchrules.js*/
 /*onelist.js*/
+/*listview.js*/
 /*named.js*/
 /*issuefollow.js*/
 </script>
@@ -214,9 +222,11 @@ function tabOrder() {
   if (JSON.stringify(slugs) !== JSON.stringify(NamedLists.order())) NamedLists.setOrder(slugs);
   return ["starred", ...(Object.keys(IssueFollow.read()).length ? ["issues"] : []), ...slugs.map((s) => (own.has(s) ? `list:${s}` : `follow:${s}`))];
 }
-// A list tab's panel: its summary line, its introduction, its bills (each state's card, drawn by the state's page:
-// embed.js) and, for a list made here, the key for another device.
-const LIST_PANEL = '<div class="ytop"><p class="sub lmeta">Loading…</p></div><div class="lintro"></div><div class="lnews"></div><div class="sbills"></div><div class="lfoot"></div>';
+// A list tab's panel, as the list's own page (2026-12-08, the owner): its name, introduction, line ("A list by ... · 61
+// bills · updated Dec 8") and actions (listview.js), its news, Sort by, its bills (each state's card, drawn by the state's
+// page: embed.js) and, for a list made here, the key for another device.
+const LIST_PANEL = '<div class="ltop"><h2 class="ltitle"></h2><div class="intro"></div><p class="sub lmeta lfacts">Loading…</p>'
+  + '<div class="lactbox"><div class="lacts"></div><p class="lmsg2" aria-live="polite"></p></div></div><div class="lnews"></div><div class="ytop"></div><div class="sbills"></div><div class="lfoot"></div>';
 // Makes a tab and an empty panel for each list, and drops those no longer kept.
 function syncTabs() {
   dropOwnFollows();
@@ -452,21 +462,33 @@ const NO_BILLS = '<p class="muted">No bills on it yet.</p>';
 // made here) shows Remove on each row; a bill removed stays, greyed, with Undo, until the page is loaded again.
 let GROUP = WatchRows.groupBy(), BY_STATE = GROUP === "state", EDIT = false;
 const canEdit = (id) => id === "starred" || id.startsWith("list:");
-// (State only where the tab in view has bills of more than one state.)
+// (State only where the tab in view has bills of more than one state.) A list's tab (2026-12-08, the owner: as on the list's
+// own page): the list's Sort by, kept per list (Sections · State · How far along · Coming up), "Collapse all" where its
+// groups fold, and Edit on a list made here (listview.js).
 function drawGbar() {
-  const t = TABS.get(CUR), xs = CUR === "starred" ? ITEMS : t?.items || [];
+  const t = TABS.get(CUR), xs = CUR === "starred" ? ITEMS : t?.items || [], l = listOf(CUR);
   const many = new Set(xs.map((x) => x.st)).size > 1;
   // (On the tab's count line, at the right: in the tab's .ytop; the Issues tab has none, and no sort.)
   const g = $("gbar"), row = panelOf(CUR)?.querySelector(".ytop");
   if (row) { if (g.parentNode !== row) row.append(g); } else if (g.parentNode !== $("panels").parentNode) $("panels").before(g);
-  g.innerHTML = CUR === "issues" || !xs.length ? "" : WatchRows.groupBar(secOn(CUR) ? "sections" : GROUP, { states: many, edit: canEdit(CUR), editing: EDIT, sections: !!secList(CUR) });
+  g.classList.toggle("lsort", !!l);
+  const edit = `<button type="button" class="wr-edit" data-wedit aria-pressed="${EDIT}">${EDIT ? "Done" : "Edit"}</button>`;
+  g.innerHTML = CUR === "issues" || !xs.length ? "" : l ? ListView.sortBarHtml(l, xs.length, canEdit(CUR) ? edit : "") : WatchRows.groupBar(GROUP, { states: many, edit: canEdit(CUR), editing: EDIT });
+  if (l) ListView.drawFoldAll(rowsBox(CUR), g);
 }
+// The list behind a list's tab (a list made here, or followed), else null.
+const listOf = (id) => (id?.startsWith("list:") ? readNamed()[id.slice(5)] || null : id?.startsWith("follow:") ? FOLLOWSIDES[id.slice(7)] || null : null);
+// Sort by, a group's fold and "Collapse all" on a list's tab (listview.js).
+const viewCtx = (id) => ({ l: listOf(id), box: rowsBox(id), bar: $("gbar"), count: "your-bills/list",
+  redraw: () => { const t = TABS.get(id); if (t?.items && panelOf(id)) { OneList.draw(rowsBox(id), t.items, t.opt); listNews(id); } drawGbar(); drawStrip(); } });
+$("panels").addEventListener("click", (e) => {
+  const id = e.target.closest("[data-tab]")?.dataset.tab;
+  if (listOf(id) && e.target.closest("button[data-fold]")) ListView.click(e, viewCtx(id));
+});
 $("gbar").addEventListener("click", (e) => {
+  if (listOf(CUR) && ListView.click(e, viewCtx(CUR))) return;
   const g = e.target.closest("[data-groupby]");
   if (g) {
-    // ("Sections", a list with its author's sections: kept per list; any other choice is every tab's, as before.)
-    if (g.dataset.groupby === "sections") { secOff(CUR, false); countUse("your-bills/group by sections"); redrawAll(); drawGbar(); drawStrip(); $("gbar").querySelector('[data-groupby="sections"]')?.focus(); return; }
-    if (secList(CUR)) secOff(CUR, true);
     GROUP = g.dataset.groupby; BY_STATE = GROUP === "state";
     WatchRows.setGroupBy(GROUP);
     countUse(`your-bills/group by ${GROUP}`);
@@ -623,24 +645,10 @@ $("cal").addEventListener("click", (e) => {
   });
   if (events.length) CalFile.download("your-bills-meetings.ics", events);
 });
-// ---- A list's sections (2026-12-08, the owner): a list its author divided into sections is drawn by them ("Sections", first
-// in Group by; the reader's other choice is kept per list, abt:yb:secoff), and the selected list's sections are listed under
-// its name in the column, each a link to its section, the one at the top of the window marked as you scroll. Narrower than
-// 900px, where the column is a menu: "Jump to a section" above the list. ----
-const SECOFF_KEY = "abt:yb:secoff";
-const SECOFF = new Set((() => { try { return JSON.parse(localStorage.getItem(SECOFF_KEY) || "[]"); } catch (e) { return []; } })());
-function secOff(id, off) {
-  if (off) SECOFF.add(id); else SECOFF.delete(id);
-  try { localStorage.setItem(SECOFF_KEY, JSON.stringify([...SECOFF].slice(-200))); } catch (e) {}
-}
-// The list behind a tab, when it has sections.
-function secList(id) {
-  const l = id?.startsWith("list:") ? readNamed()[id.slice(5)] : id?.startsWith("follow:") ? FOLLOWSIDES[id.slice(7)] : null;
-  return l && Array.isArray(l.sections) && l.sections.some((x) => x && x.title) ? l : null;
-}
-const secOn = (id) => !!secList(id) && !SECOFF.has(id);
-// The groups for a list tab's rows (OneList.draw()'s groupsOf), or null for the usual ones.
-const secGroups = (id, rows) => (secOn(id) ? sectionGroups(secList(id), rows) : null);
+// ---- A list's groups in the column (2026-12-08, the owner): the selected list's groups as Sort by shows them (its
+// sections, states, how far along, coming up; Starred's deadline, state or side) are listed under its name in the column,
+// each a link to its group, the one at the top of the window marked as you scroll. Narrower than 900px, where the column is
+// a menu: "Jump to a …" above the list. ----
 // (2026-12-08, the owner: the column follows Group by. Under the selected tab's name, its groups as they're shown, by
 // sections, deadline, state or side, each with its count and a link to it: common.js's SecNav, shared with the list page,
 // which reads them from the bills as drawn. Before a list's bills are in, its sections' names alone.)
@@ -648,11 +656,11 @@ const rowsBox = (id) => (id === "starred" ? $("bills") : panelOf(id)?.querySelec
 function secNames(id) {
   const xs = SecNav.groups(rowsBox(id));
   if (xs.length || TABS.get(id)?.items || id === "starred") return xs;
-  const l = secOn(id) ? secList(id) : null;
-  return l ? l.sections.filter((x) => x && x.title).map((x) => ({ title: String(x.title), n: null })) : [];
+  const l = listOf(id);
+  return l && ListView.sortWay(l) === "sections" ? l.sections.filter((x) => x && x.title).map((x) => ({ title: String(x.title), n: null })) : [];
 }
 // What the groups are, for "Jump to a …": sections, states or groups.
-const navWhat = (id) => (secOn(id) ? "section" : groupFor(id === "starred" ? ITEMS : TABS.get(id)?.items || []) === "state" ? "state" : "group");
+const navWhat = (id) => (listOf(id) ? ListView.what(ListView.sortWay(listOf(id))) : groupFor(id === "starred" ? ITEMS : TABS.get(id)?.items || []) === "state" ? "state" : "group");
 let NAV = [], NAV_SIG = "";
 function secLinks(id) {
   NAV = secNames(id); NAV_SIG = SecNav.sig(NAV);
@@ -683,6 +691,8 @@ function jumpTo(i) {
   const h = NAV[i]?.head;
   if (!h || !h.isConnected) return;
   openPick(false);
+  // (A folded group on a list's tab opens.)
+  if (listOf(CUR)) ListView.unfold(listOf(CUR), h, rowsBox(CUR), $("gbar"));
   SecNav.go(h);
   countUse(`your-bills/jumped to a ${navWhat(CUR)}`);
   secSpy();
@@ -700,6 +710,7 @@ addEventListener("scroll", () => { if (!SPY) SPY = requestAnimationFrame(secSpy)
 function redrawAll() {
   if (ITEMS.length) drawStarred(ITEMS);
   for (const [id, t] of TABS) if (t.items && panelOf(id)) { OneList.draw(panelOf(id).querySelector(".sbills"), t.items, t.opt); listNews(id); }
+  if (listOf(CUR)) ListView.drawFoldAll(rowsBox(CUR), $("gbar"));
 }
 // A star (a bill, or where it's back in a later session), in any tab. A bill unstarred in the Starred tab stays in view
 // until the page is reloaded, to star it again.
@@ -916,8 +927,8 @@ $("share").addEventListener("input", (e) => {
 });
 $("share").addEventListener("click", (e) => { const a = e.target.closest("a[data-share]"); if (a) countUse(`your-bills/share by ${a.dataset.share}`); });
 
-// ---- A list's tab (lists made here and lists followed): its summary line, its bills as one list (onelist.js) ----
-const billsText = (n) => `${n} bill${n === 1 ? "" : "s"}`;
+// ---- A list's tab (lists made here and lists followed): its top and Sort by as on the list's own page (listview.js), its
+// bills as one list (onelist.js) ----
 
 // ---- Lists made with the list editor (/lists/edit/), each with its own link ----
 // Its sides and bills are changed in the editor (Edit).
@@ -933,10 +944,12 @@ async function drawList(l) {
     return loaded(id, [], []);
   }
   const bills = listBills({ ...l, state: "all", bills: l.bills || [] });
-  const meta = () => [l.group ? `<span class="grp">${esc(l.group)}</span>` : "", `<span>${billsText(bills.length)}</span>`,
-    l.updated ? `<span>changed ${fmtDay(l.updated.slice(0, 10))}</span>` : "", `<a href="/lists/edit/#${esc(l.slug)}">Rename or add bills</a>`, sharePop(l.slug, title)].filter(Boolean).join("");
-  const box = p.querySelector(".lmeta");
-  if (!box.querySelector('[aria-expanded="true"]')) box.innerHTML = meta();
+  // (Its top as on its own page: name, introduction, line; then "Rename or add bills" and Share.)
+  p.querySelector(".ltitle").textContent = title;
+  p.querySelector(".intro").innerHTML = ListView.introHtml(l.slug, l.group ? l.intro : "", false);
+  p.querySelector(".lmeta").innerHTML = ListView.factsHtml(l, bills.length);
+  const box = p.querySelector(".lacts");
+  if (!box.querySelector('[aria-expanded="true"]')) box.innerHTML = `<a class="btn" href="/lists/edit/#${esc(l.slug)}">Rename or add bills</a>${sharePop(l.slug, title)}`;
   p.querySelector(".lfoot").innerHTML = `<details class="quietbox"><summary>Use this list on another device</summary><p class="muted">Paste this key into Your bills on the other device. Anyone with it can change the list.</p>`
     + `<div class="row"><input type="text" readonly value="${esc(`${l.slug} ${l.editKey}`)}" aria-label="The list's key"><button type="button" class="btn" data-copykey="${esc(l.slug)}">Copy</button></div></details>`;
   const sb = p.querySelector(".sbills"), t = TABS.get(id);
@@ -947,9 +960,10 @@ async function drawList(l) {
   for (const k of [...off.keys()]) if (l.bills.some((y) => y.replace(/^[-+]/, "") === k)) off.delete(k);
   LREM.set(l.slug, off); LPREV.set(l.slug, [...l.bills]);
   const all = [...bills, ...[...off.values()].map((r) => parseCross(r.c)).filter(Boolean).map((b) => ({ ...b, stance: sideOf(l, b.sign) }))];
-  const g = () => groupFor(t?.items || all), isOff = (x) => off.has(x.key);
-  const opt = { tab: `l${domId(l.slug)}`, sideWho: "list", get byState() { return g() === "state"; }, get groupBy() { return g(); }, stance: showStance(l), noteOf: (x) => noteOf(l, x),
-    isNew: (x) => !isOff(x) && WatchRows.news.isNew(x), noStar: true, ownList: l.slug, isOff, groupsOf: (rows) => secGroups(id, rows), rowOdds: true, listName: l.title || "",
+  const isOff = (x) => off.has(x.key);
+  // (Its groups and folds as the list's own page draws them: listview.js, read when the rows are drawn.)
+  const opt = { tab: `l${domId(l.slug)}`, sideWho: "list", view: (rows) => ListView.rowOpt(readNamed()[l.slug] || l, rows), stance: showStance(l), noteOf: (x) => noteOf(l, x),
+    isNew: (x) => !isOff(x) && WatchRows.news.isNew(x), noStar: true, ownList: l.slug, isOff, rowOdds: true, listName: l.title || "",
     after: (x) => rmBit(isOff(x), rowName(x), `data-lrm="${esc(l.slug)}|${esc(x.key)}"`, `data-lundo="${esc(l.slug)}|${esc(x.key)}"`),
     onOpen: (oid, x) => seenIn(id, x) };
   const kept = OneList.cached(all);
@@ -959,7 +973,7 @@ async function drawList(l) {
   OneList.draw(sb, rows, opt);
   listNews(id);
   loaded(id, rows.map((x) => ({ key: x.key, last: x.last })), rows.filter(opt.isNew).map((x) => x.key));
-  if (id === CUR) { drawGbar(); if (secList(id)) drawStrip(); }
+  if (id === CUR) { drawGbar(); drawStrip(); }
 }
 const LREM = new Map(), LPREV = new Map();   // slug -> bills taken off this visit {key: {c (as kept), i (its place)}}; its bills as last drawn
 // Remove (Edit) and Undo on a row of a list made here.
@@ -1052,6 +1066,7 @@ async function drawFollow(slug) {
   let l;
   try { l = await api(`/lists/${encodeURIComponent(slug)}`); }
   catch (e) {
+    p.querySelector(".ltitle").textContent = readFollows()[slug]?.title || "A shared list";
     p.querySelector(".lmeta").innerHTML = `<span>${e.status === 404 ? "This list isn&rsquo;t online any more." : "Couldn&rsquo;t load it just now."}</span><button type="button" class="linkish" data-unfollow="${esc(slug)}">Unfollow</button>`;
     return;
   }
@@ -1061,16 +1076,17 @@ async function drawFollow(slug) {
   const t = TABS.get(id);
   if (t) { t.label = l.title || "A shared list"; t.maker = l.group || ""; t.count = bills.length; drawStrip(); }
   FOLLOWSIDES[slug] = l;
+  p.querySelector(".ltitle").textContent = l.title || "A shared list";
+  p.querySelector(".intro").innerHTML = ListView.introHtml(slug, l.intro, false);
   followMeta(slug);
-  p.querySelector(".lintro").innerHTML = l.intro ? `<details class="quietbox intro"><summary>About this list</summary>${paras(l.intro)}</details>` : "";
   const sb = p.querySelector(".sbills");
   if (!bills.length) { if (t) t.items = null; sb.innerHTML = NO_BILLS; return; }
   // (A bill added to the list since it was last viewed is new on it; any bill's news is the bill's own, WatchRows.news.)
   const known = new Set(was.known || []);
   const added = (x) => { const rec = readSeen()[id]; return rec ? !(x.key in rec) : !known.has(x.key); };
-  const g = () => groupFor(t?.items || []);
-  const opt = { tab: `f${domId(slug)}`, sideWho: "list", get byState() { return g() === "state"; }, get groupBy() { return g(); }, stance: showStance(l), noteOf: (x) => noteOf(l, x),
-    isNew: (x) => added(x) || WatchRows.news.isNew(x), onOpen: (oid, x) => seenIn(id, x), groupsOf: (rows) => secGroups(id, rows), rowOdds: true, listName: l.title || "" };
+  // (Its groups and folds as the list's own page draws them: listview.js, read when the rows are drawn.)
+  const opt = { tab: `f${domId(slug)}`, sideWho: "list", view: (rows) => ListView.rowOpt(FOLLOWSIDES[slug] || l, rows), stance: showStance(l), noteOf: (x) => noteOf(l, x),
+    isNew: (x) => added(x) || WatchRows.news.isNew(x), onOpen: (oid, x) => seenIn(id, x), rowOdds: true, listName: l.title || "" };
   const kept = OneList.cached(bills);
   if (kept.length === bills.length && !t?.items) OneList.draw(sb, kept, opt);
   const rows = await OneList.items(bills);
@@ -1078,15 +1094,19 @@ async function drawFollow(slug) {
   FOLLOWED[slug] = rows; FOLLOWSIDES[slug] = l;
   followMeta(slug);
   OneList.draw(sb, rows, opt);
-  // (Its sections, with their counts, under its name in the column.)
-  if (id === CUR && secList(id)) { drawStrip(); drawGbar(); }
+  // (Its groups, with their counts, under its name in the column.)
+  if (id === CUR) drawStrip();
   listNews(id);
   loaded(id, rows.map((x) => ({ key: x.key, last: x.last })), rows.filter(opt.isNew).map((x) => x.key));
   if (id === CUR) drawGbar();
 }
-// A followed list's line under its name: who made it, how many bills, Unfollow, Share, Add all to my watchlist, and Add
-// all's Undo or taking its bills off again (common.js's BulkWatch; FMETA[slug]: {ask: the take-off waiting for its confirm,
-// just: the step was taken in this visit, msg: what was said after an Undo}).
+// More or Less on a list's introduction (listview.js).
+$("panels").addEventListener("click", (e) => ListView.introClick(e, (slug) => (FOLLOWSIDES[slug] || readNamed()[slug])?.intro || ""));
+// A followed list's line and actions, as on its own page (2026-12-08, the owner): "A list by Judith Hubbard · 61 bills ·
+// updated Dec 8"; then "Following ✓" (a real button: pressed, the list is unfollowed and leaves Your bills), Add all to
+// my watchlist (or "All on your watchlist", with Take them off) and Share; under them what Add all's Undo or taking its
+// bills off says (common.js's BulkWatch; FMETA[slug]: {ask: the take-off waiting for its confirm, just: the step was taken
+// in this visit, msg: what was said after an Undo}).
 const FMETA = {};
 function followMeta(slug) {
   const l = FOLLOWSIDES[slug], p = panelOf(`follow:${slug}`);
@@ -1095,13 +1115,16 @@ function followMeta(slug) {
   const missing = bills.filter((x) => !(`${x.session}:${x.num}` in readWatch(x.st))).length;
   const bulk = BulkWatch.line(l, bills, s.ask || null, !!s.just, "Starred");
   const off = !missing && !bulk && BulkWatch.offerOff(bills) ? `<button type="button" class="linkish" data-bulk="ask" data-slug="${esc(slug)}">Take them off</button>` : "";
-  p.querySelector(".lmeta").innerHTML = [l.group ? `<span class="grp">${esc(l.group)}</span>` : "", `<span>${billsText(bills.length)}</span>`,
-    l.updated ? `<span>updated ${fmtDay(l.updated.slice(0, 10))}</span>` : "", `<button type="button" class="linkish" data-unfollow="${esc(slug)}">Unfollow</button>`,
-    // (A list followed can be passed on too: the same Share menu as one's own, 2026-12-05, the owner.)
-    sharePop(slug, l.title || "A shared list"),
-    !bills.length ? "" : missing ? `<button type="button" class="linkish" data-addall="${esc(slug)}">Add all to my watchlist</button>`
-      : off || s.ask ? "<span>All on your watchlist</span>" : '<button type="button" class="linkish" disabled>All on your watchlist</button>',
-    off, `<span class="lmsg muted" data-msg="${esc(slug)}">${bulk.replace(/data-bulk="/g, `data-slug="${esc(slug)}" data-bulk="`) || s.msg || ""}</span>`].filter(Boolean).join("");
+  p.querySelector(".lmeta").innerHTML = ListView.factsHtml(l, bills.length);
+  const acts = p.querySelector(".lacts");
+  // (Not while its Share menu is open.)
+  if (!acts.querySelector('[aria-expanded="true"]')) {
+    acts.innerHTML = `<button type="button" class="btn" data-unfollow="${esc(slug)}" aria-pressed="true" title="Unfollow">Following ✓</button>`
+      + (!bills.length ? "" : missing ? `<button type="button" class="linkish" data-addall="${esc(slug)}">Add all to my watchlist</button>` : `<span class="lall">All on your watchlist${off}</span>`)
+      // (A list followed can be passed on too: the same Share menu as one's own, 2026-12-05, the owner.)
+      + sharePop(slug, l.title || "A shared list", l.by);
+  }
+  p.querySelector(".lmsg2").innerHTML = bulk.replace(/data-bulk="/g, `data-slug="${esc(slug)}" data-bulk="`) || s.msg || "";
 }
 // After a list's bills went on or off the watchlist at once: its tab's stars, and Starred. (Bills taken off at once leave
 // Starred at once, not greyed in place to undo one by one: the line's Undo puts them back.)
@@ -1292,7 +1315,7 @@ $("panels").addEventListener("click", (e) => {
     if (how === "cancel") s.ask = null;
     if (how === "off") { BulkWatch.takeOff(l, s.ask ? s.ask.go : []); s.ask = null; s.just = true; countUse("your-bills/took all off"); }
     followMeta(slug);
-    const box = panelOf(`follow:${slug}`)?.querySelector(".lmeta");
+    const box = panelOf(`follow:${slug}`)?.querySelector(".ltop");
     box?.querySelector(how === "ask" ? '[data-bulk="off"], [data-bulk="cancel"]' : "[data-bulk], [data-addall], [data-unfollow]")?.focus();
     if (how === "undo" || how === "off") bulkDrawn(slug);
     return;

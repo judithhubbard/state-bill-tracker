@@ -1369,7 +1369,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   (one's own or followed) whose author divided it into sections is drawn by them on Your bills too: "Sections" first in
   Group by (watchrows.js's `groupBar(…, {sections})`), the same groups and order as /list/'s Sections (common.js's
   `sectionGroups()`, with `stepOf()`, `progress()` and `parted()` moved there from list.html; onelist.js's
-  `opt.groupsOf(rows)`); another choice is kept per list (`abt:yb:secoff`, the lists read by another way). Under the
+  `opt.groupsOf(rows)`); another choice is kept per list (`abt:yb:secoff`, the lists read by another way; since the same
+  day a list's tab uses the list's own Sort by, below, and both are gone). Under the
   selected list's name in the column, its sections with their counts, smaller and indented, each going to its section
   (`jumpTo()`: the section's top at the top of the window, its sticky heading not covering its first bill); the one at the
   top of the window is marked as you scroll (`secSpy()`). Narrower than 900px, where the column is a menu: a "Jump to a
@@ -1398,6 +1399,21 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   of the page, above the footer. The "Follow this list" prompt above the bills is gone from this page. Sort by and
   Collapse all share one line above the bills (on a phone, Collapse all at the right of "Sort by:"), with "Write to
   your legislators…" under them.
+- **A list on Your bills looks and works as its own page (2026-12-08, the owner: "the standalone one is better organized
+  and has more controls"):** a list's tab (one's own or followed) has the /list/ page's top, Sort by and groups, drawn by
+  one shared module, lists_pages/listview.js (`ListView`; build_site.sh puts it in both pages): the list's name (hidden
+  narrower than 900px, where the button above names it), its introduction, "A list by … · 61 bills · updated Dec 8"
+  (`factsHtml()`), then a row of actions: on a followed list "Following ✓" (pressed, it unfollows and leaves Your bills),
+  Add all to my watchlist and Share ▾, their messages on their own line (`.lmsg2`); on a list made here "Rename or add
+  bills" and Share ▾. Sort by is the list's (Sections · State · How far along · Coming up, `abt:listsort`, the same
+  choice on both pages), with the groups folding and "Collapse all" (`abt:listfold`), and Edit (Remove on each row) on a
+  list made here; the rows name their state in full (`fullState`). What stays Your bills' own: the column of lists with
+  each list's groups under its name, the news box ("61 with news since you last looked", Mark all as seen), New on rows,
+  "Write to your legislators", the key for another device. Starred keeps its Sort by (Deadline · State · Your side ·
+  Latest action). The introduction (both pages): shown whole when it's one paragraph of 280 characters or less; a longer
+  one shows the start of its first paragraph and "More", then "Less" (`introHtml()`; the owner, 2026-12-08: a collapsed
+  "About this list" took nearly as much room as a one-sentence introduction). onelist.js's `opt.view(rows)` gives the
+  rows' groups and folds when they're drawn (it replaced `opt.groupsOf`).
 - **The list's name over a stuck heading, on a phone (2026-12-08, the owner chose this of two mocks):** narrower than 900px,
   where no column names the list, a section heading stuck at the top of the window (`wr-stuck`) has a small grey line
   above its name, "AI bills that I'm watching ›" (watchrows.js's `opt.listName`, `.wr-secof`), on /list/ and Your bills'
