@@ -110,6 +110,30 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   of 2025; the LOOK line "at stage 2 with both houses' passage"); two "unlike" pairs (HB 3940 / SB 326, HB 4875 / SB 3325 of
   2023: the law's synopsis grew with its amendments). The light history (2015-20) isn't paired: its files keep 600-character
   summaries and no filed synopsis.
+- **Bills rewritten onto another subject (2026-12-09; states/rewrites.py, convert.py's `rewrite_of()`, docs/features.md):**
+  the synopsis of the version the first house passed (as filed, or its own last everything-replacing amendment adopted
+  before the passage; not one that "Reinserts the provisions") against each later amendment of the other house that
+  "Replaces everything after the enacting clause": no Act in common (a part of a code counts as its code: "the Educator
+  Licensure Article of the School Code"), under a fifth of their words shared, and none of the earlier Acts in the synopsis
+  now. Not marked: an amendment that empties the bill into a shell ("Makes a technical change", 28 of the 104th), or a
+  placeholder passed to be filled ($2 appropriations, "-TECH" shells: none passed one house in the 104th). 110 in the 102nd,
+  64 in the 103rd, 64 in the 104th (47 laws), e.g. SB 1950 (Sanitary Food Preparation Act, Senate 54-1 -> End-of-Life
+  Options Act, House Floor Amendment No. 2, PA 104-0441), SB 3222 (Public Utilities Act streaming ad volume -> Illinois Hemp
+  Act), HB 3374 (coal resources law -> Bond Authorization Act), SB 2008 (Grocery Initiative Act -> Statewide Innovation
+  Development and Economy Act), SB 3496 (Nurse Practice Act -> Prescription Drug Affordability Board). The committee is
+  named for a committee amendment ("Adopted in Executive Committee"); a floor amendment's is "". Topics from the committees
+  from the rewrite on and the synopsis, not the short description. **Title (2026-12-09, the owner):** the files' short
+  description is the bill's as filed and never changes (SB 1950 read "Sanitary Food Preparation"), so a rewritten bill's
+  title is its new subject from the synopsis now (`new_title()`: the Act its lead sentence creates or says it may be
+  referred to as, else the Act it amends when it amends one or two: "End-of-Life Options for Terminally Ill Patients Act",
+  SB 3222 "Illinois Hemp Act"). A bill about several things (three Acts or more amended, no lead Act; or a "-VARIOUS" or
+  "OMNIBUS" short title) keeps its short title: HB 2755 of 2025, "Revenue-Various", had read "American Hostage Tax
+  Liability Postponement Act", the fourth Act its synopsis named. 47 of the 104th's 64 rewritten bills take a new title
+  (39 of 64 in the 103rd, 80 of 110 in the 102nd); one Act amended can be a broad code ("Property Tax Code", "Illinois
+  Insurance Code"), accurate but general;
+  the short title is the rewrite's sixth field, searched, and said in "More about the rewrite" ("Its official short title
+  is still “Sanitary Food Preparation.”").
+
 - **The money step (2026-12-03, notes/todo.md item 19(a); states/il/money.py, tracker.html's moneyAhead() and
   fundStep()):** the rules (ilga.gov bars robots; read in FindLaw's copies): the governor's budget the third Wednesday in
   February (15 ILCS 20/50-5(a)); a bill passed after May 31 can't take effect before the next June 1 unless three-fifths of

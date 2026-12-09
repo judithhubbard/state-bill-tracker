@@ -119,6 +119,20 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   name a day: 90% that day (2025-26). How a filled calendar lists its bills (the "HB 96" spelling at a line's start) and
   when the next day's is posted are unverified: check in January 2027 (the run log's "Senate calendar: <day>: N bills").
 
+- **Bills rewritten onto another subject (2026-12-09; states/rewrites.py, docs/features.md):** each roll call's file keeps
+  the bill's title at the vote (`billTitle`, cut at 75 characters); the first house's last passing second or third reading
+  before the other house's first committee substitute ("Reptd Fav Com Substitute", "Com Substitute Adopted"), against the
+  title now, with no content word in common (initials and shortened words count: "GSC", "Emerg. Comm."), is a rewrite, by
+  the committee the bill was in. 52 in 2023-24 and 72 in 2025-26 (36 and 43 laws), e.g. H565 ("Check Yes, Save Lives" ->
+  "Limit Use of AI Medicaid/Commercial Insurance", Senate Health Care, 2026-06-03), H125 ("Adopt Official State Star" ->
+  "Continuing Budget Operations", SL 2025-89), S55 ("Student Use of Wireless Communication Devices" -> "Expedited Removal of
+  Unauthorized Persons", House Rules, SL 2025-88), H34, S378. Marked though the subject is about the same (read over,
+  2026-12-09): H402 (the REINS Act -> "Limit Rules With Substantial Financial Costs"), S229 ("Authorize NIL Agency
+  Contracts" -> "College Sports Updates"), H67 and H434 (widened). Their topics come from the committees from the rewrite on
+  and the title, none when those name none (S55; the budget bills): the keyword list keeps every edition's. Votes of one day
+  are in the order of their times (the page lists the newest first: S55's House passage and the Senate's concurrence of Jul
+  29, 2025 read the wrong way round).
+
 ## Amendments shown as going to the voters (2026-12-02 audit)
 
 - H 259 of 2023, the 2023 Appropriations Act (SL 2023-134), showed as a constitutional amendment going to the voters: its

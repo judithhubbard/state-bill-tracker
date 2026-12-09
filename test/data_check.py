@@ -671,19 +671,48 @@ def check(state):
             say(state, "FAIL", f"{s}: {len(bad)} bills marked as passed in different versions that aren't at stage 2 with both "
                                f"houses' passage, e.g. {bad[:4]}")
         # Bills whose text the second house replaced (2026-11-29, Congress's "vehicle" bills, HR 2347 of the 119th: a tax bill
-        # the Senate passed as its permitting-reform package): "rewrite" is [the house, the day, the earlier version]. Only
-        # on a bill both houses passed: stage 2 marked "differ", or later.
+        # the Senate passed as its permitting-reform package; 2026-12-09, a state's "gut and amend", states/rewrites.py: NC's
+        # H565 of 2025, organ donation when the House passed it, AI in insurance since the Senate Health Care Committee's
+        # substitute). "rewrite" is [the house, the day, the earlier version] (a state's adds the committee and the earlier
+        # version's official name). Congress's only on a bill both houses passed (stage 2 marked "differ", or later); a state's
+        # from stage 2, on a bill the first house passed. Never below stage 2: nothing was voted on before.
         rw = [r for r in recs if r.get("rewrite")]
-        bad = [r["nums"][0] for r in rw if not ((r["stage"] == 2 and r.get("differ")) or r["stage"] >= 3)
-               or not (r["passedS"] and r["passedA"]) or len(r["rewrite"]) != 3 or not r["rewrite"][1]]
+        first_passed = lambda r: r["passedA"] if r["rewrite"][0] == "S" else r["passedS"]
+        bad = [r["nums"][0] for r in rw if r["stage"] < 2 or not first_passed(r) or len(r["rewrite"]) not in (3, 5, 6) or not r["rewrite"][1]
+               or (len(r["rewrite"]) == 3 and not ((r["stage"] == 2 and r.get("differ")) or r["stage"] >= 3))]
         if bad:
-            say(state, "FAIL", f"{s}: {len(bad)} bills marked as rewritten by the second house that aren't passed by both "
-                               f"houses (stage 2 in different versions, or later), e.g. {bad[:4]}")
+            say(state, "FAIL", f"{s}: {len(bad)} bills marked as rewritten by the second house that the first house hadn't "
+                               f"passed (or below stage 2, or not in [house, day, words, committee, name(, short title)]), e.g. {bad[:4]}")
+        # A law made from a rewritten bill has a floor vote on the new text: a passage or roll call on or after the rewrite
+        # (the second house's passage, the first house's agreeing to it). Without one, the rewrite's day or the stage is wrong.
+        def voted_after(r):
+            day = r["rewrite"][1]
+            kd = list(r.get("keyDates") or [])
+            passes = [d for j in (1, 2) for d in ((kd[j] if j < len(kd) else "") or "").split(";") if d]
+            return any(d >= day for d in passes) or any(v[1] == "F" and str(v[3] or "")[:10] >= day for v in r.get("votes") or [])
+        unvoted = [r["nums"][0] for r in rw if r["stage"] == 5 and not voted_after(r)]
+        if unvoted:
+            say(state, "FAIL", f"{s}: {len(unvoted)} laws marked as rewritten with no floor vote on the new text (no passage or "
+                               f"roll call on or after the rewrite), e.g. {unvoted[:4]}")
         if rw:
             say(state, "LOOK", f"{s}: {len(rw)} bills whose text the second house replaced ("
                                + ", ".join(f"{r['nums'][0]} by the {'Senate' if r['rewrite'][0] == 'S' else 'House'} {r['rewrite'][1]}"
                                            for r in rw[:8]) + ("..." if len(rw) > 8 else "") + "); "
-                               + f"{sum(1 for r in rw if not r['rewrite'][2])} with no words for the earlier version")
+                               + f"{sum(1 for r in rw if not r['rewrite'][2])} with no words for the earlier version; "
+                               + f"{sum(1 for r in rw if r['stage'] == 2 and not r.get('differ'))} still before the second house's floor vote")
+        # A change of subject since the first house's vote that isn't marked as a rewrite (North Carolina, California,
+        # Illinois: the converter's "subjectWas", [the day the first house passed it, its name then], when that name shares
+        # nothing with the name now): a rename (NC's "NIL" bill, "College Sports Updates"), the same subject widened, a
+        # budget spot bill ("budget": California's, counted, not marked), or a rewrite the converter's rule misses.
+        missed = [r for r in recs if r.get("subjectWas") and not r.get("rewrite")]
+        spots = [r for r in missed if "budget" in r["subjectWas"][2:]]
+        missed = [r for r in missed if r not in spots]
+        if missed or spots:
+            say(state, "LOOK", f"{s}: {len(missed)} bills whose name at the first house's vote shares nothing with their name now, "
+                               f"not marked as rewritten: "
+                               + "; ".join(f"{r['nums'][0]} “{r['subjectWas'][1][:50]}” -> “{r['title'][:50]}”" for r in missed[:6])
+                               + ("..." if len(missed) > 6 else "")
+                               + (f"; and {len(spots)} budget spot bills filled in as budget bills (not marked)" if spots else ""))
         # How different the two houses' versions are (2026-12-05, the owner): Congress compares the two texts
         # (states/us/differ.py, read by fetch.py), so every bill passed in different versions has a level; a state has
         # one from its texts or the amendment's label where it can (states/differ_level.py, applied by build_data.py).

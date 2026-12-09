@@ -1246,6 +1246,11 @@ ul.impact { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 7
 .road .rp.mid.two { height: auto; min-height: 28px; padding: 4px 8px; white-space: normal; line-height: 1.15; text-align: center; }
 .road.rw.agree { grid-template-columns: auto 116px 14px 80px 26px 112px 14px 94px; }
 .next .rwnote { margin: 4px 0 10px; line-height: 1.45; }
+/* A rewritten bill's line under the road, the rest folded (rewriteNote()): the look of .chapam's memo fold. */
+.rwfold p { margin: 0; }
+.rwfold .memo { margin-top: 2px; font-size: 14px; }
+.rwfold .memo summary { cursor: pointer; color: var(--navy); }
+.rwfold .memo p { margin: 6px 0 0; }
 /* Passed both houses in different versions, the waiting house's turn (roadPic()'s asym, 2026-12-05): its lane is taller,
    for its two-line step, and the other lane's curve meets that step. */
 .road.asym { grid-template-rows: 38px 28px; grid-template-columns: auto 116px 14px 80px 26px 140px 14px 94px; }
@@ -2498,7 +2503,7 @@ function parseQuery(q) {
 const queryMatches = ({ groups, not }, hay) => !not.some((t) => hay.includes(t)) && (!groups.length || groups.some((g) => g.every((t) => hay.includes(t))));
 // What the search box looks in, made once per bill (again once the details part brings the summaries).
 // "partial veto" finds the laws the governor vetoed part of.
-const hayOf = (b) => (b._hay ??= [b.title, b.summary, b.law, ...b.sponsors, ...b.nums, ...b.nums.map((n) => n.replace(/(\d)[A-Z]$/, "$1")), partlyVetoed(b) ? "partial veto part vetoed" : ""].join(" ").toLowerCase());
+const hayOf = (b) => (b._hay ??= [b.title, b.rewrite?.official || "", b.summary, b.law, ...b.sponsors, ...b.nums, ...b.nums.map((n) => n.replace(/(\d)[A-Z]$/, "$1")), partlyVetoed(b) ? "partial veto part vetoed" : ""].join(" ").toLowerCase());
 let PARSED_Q = ["", null];
 const parsedQuery = (q) => (PARSED_Q[0] === q && PARSED_Q[1] ? PARSED_Q[1] : (PARSED_Q = [q, parseQuery(q)])[1]);
 function matches(b, skip) {
@@ -2836,6 +2841,9 @@ function statusParts(b) {
   } else if (b.stage === 2 && b.differ && !f.ended) {
     const first = b.differ === "S" ? LOW : "S";
     small = `${HOUSE[first]} ${fmtDate(first === "S" ? D.passS : D.passA)} · ${differWords(b)} ${fmtDate(b.differ === "S" ? D.passS : D.passA)}`;
+  } else if (b.stage === 2 && b.passedIn && !f.ended && b.rewrite && !b.differ) {
+    // (Passed by the first house, its text replaced by the second since: the day of the rewrite.)
+    small = `Rewritten ${fmtDate(b.rewrite.day)}`;
   } else if (b.stage === 2 && b.passedIn && !f.ended) {
     small = fmtDate(b.passedIn === "Senate" ? D.passS : D.passA);
   } else if (b.stage === 3 && f.voted) {
@@ -4783,6 +4791,8 @@ function planFor(b, stance = "support") {
     // Back in the first house to agree to the second house's amendments (New Jersey's "2RSC").
     const agree = twin && /to agree to the/.test(twin.statusDesc || "");
     what = headOf(agree ? `the ${HOUSE[other]} votes on the ${b.passedIn}'s changes.` : `the ${HOUSE[other]} has to pass it.${twin ? "" : ` It has no ${HOUSE[other]} version.`}`);
+    // (Its text replaced in the other house before its floor vote there: the first house votes on the new text after.)
+    if (b.rewrite && b.rewrite.h === other && !ended && !stopped) what += `<p class="when">If the ${HOUSE[other]} passes the new text, it goes back to the ${b.passedIn} for a vote on it.</p>`;
     // On the other house's floor calendar: its members (your own legislators) decide.
     // ... or, when it's back for agreement to the other house's changes, the first house's (a concurrence vote).
     const first = other === "S" ? LOW : "S";
@@ -4996,13 +5006,20 @@ const rewriteWhen = (b) => {
   const m = new Date(`${d}T12:00`).toLocaleDateString("en-US", { month: "long" });
   return d.slice(0, 4) === r.day.slice(0, 4) ? m : `${m} ${d.slice(0, 4)}`;
 };
-// The line under the road: "The Senate replaced most of this bill's text on Nov 19, 2026. The House had passed it in April
-// as the Survivor Justice Tax Prevention Act, which excludes ..."
+// The line under the road (2026-12-09, the owner: one short line, the rest folded): "Rewritten in the Senate: the House vote
+// was on an earlier version, “Check Yes, Save Lives.”", and in the fold "The Senate Health Care Committee replaced this
+// bill's text on Jun 3, 2026. The House had passed it in April 2025 as “Check Yes, Save Lives.” The House hasn't voted on
+// the new text." Once the first house has voted again (or the second house passed it), its first vote.
 function rewriteNote(b) {
   const r = b.rewrite;
   if (!r) return "";
-  const first = r.h === "S" ? LOW : "S", when = rewriteWhen(b);
-  return `<p class="rwnote"><b>The ${esc(HOUSE[r.h])} replaced most of this bill's text</b> on ${fmtDate(r.day)}.${r.was ? ` The ${esc(HOUSE[first])} had passed it${when ? ` in ${esc(when)}` : ""} as ${esc(r.was)}.` : ""}</p>`;
+  const first = r.h === "S" ? LOW : "S", when = rewriteWhen(b), pre = b.stage === 2 && !b.differ;
+  const about = r.about ? `, “${esc(r.about.replace(/[.\s]+$/, ""))}.”` : ".";
+  const lead = `<b>Rewritten in the ${esc(HOUSE[r.h])}:</b> the ${esc(HOUSE[first])}${pre ? "" : "'s first"} vote was on an earlier version${about}`;
+  const who = r.by ? `The ${esc(HOUSE[r.h])} ${esc(commWord(r.by))}` : `The ${esc(HOUSE[r.h])}`;
+  const did = TERM(r.newVer ? "replaced most of this bill's text" : "replaced this bill's text", "Its text was taken out and new text on another subject put in. The bill keeps its number and its place in the process, so it doesn't start over. Often called “gut and amend.”");
+  const more = `<b>${who} ${did}</b> on ${fmtDate(r.day)}.${r.was ? ` The ${esc(HOUSE[first])} had passed it${when ? ` in ${esc(when)}` : ""} as ${esc(r.was.replace(/[.\s]+$/, "").replace(/”$/, ".”"))}${/”$/.test(r.was.trim()) ? "" : "."}` : ""}${pre ? ` The ${esc(HOUSE[first])} hasn't voted on the new text.` : ""}${r.official ? ` Its official short title is still “${esc(r.official.replace(/[.\s]+$/, ""))}.”` : ""}`;
+  return `<div class="rwnote rwfold"><p>${lead}</p><details class="memo"><summary>More about the rewrite</summary><p>${more}</p></details></div>`;
 }
 // A joined pair (twins, same-as, companions) whose copies each passed only their own house (the owner, 2026-12-05:
 // counted as passed one house). b.stalledPair: each copy's own facts, the lead's first (build_data.py's stalledPairs,
@@ -5224,7 +5241,10 @@ function roadOf(b, dead = false) {
   // The step between the floors and the governor where the houses agree on one version: drawn only while it's the step
   // (a bill both houses passed alike goes straight on, as before).
   // (Its text replaced by the second house: once the houses agreed, the step stays, done: "✓ House vote on new text".)
-  const agree = now?.step === "agree" || now?.step === "final" ? (dead ? "stop" : "now") : b.rewrite && lanes.length === 2 && b.stage >= 3 ? "done" : "";
+  const agree = now?.step === "agree" || now?.step === "final" ? (dead ? "stop" : "now") : b.rewrite && lanes.length === 2 && b.stage >= 3 ? "done"
+    // (Replaced before the second house's floor vote, a state's "gut and amend": the first house's vote on the new text is
+    // ahead, after the second house's floor.)
+    : b.rewrite && lanes.length === 2 && b.stage === 2 && !b.differ && !dead ? "ahead" : "";
   return { lanes, now, gov, final, agree };
 }
 function roadPic(b, dead = false) {
@@ -5308,6 +5328,7 @@ function roadPic(b, dead = false) {
       if (rw && !R.now?.conf) {
         label = h !== rw.h ? `${HOUSE[h]} vote on new text` : `${HOUSE[h]} vote on the ${HOUSE[changer]}'s changes`;
         tip = R.agree === "done" ? `The houses agreed on the ${HOUSE[rw.h]}'s new text`
+          : R.agree === "ahead" ? `If the ${HOUSE[rw.h]} passes the new text, the ${HOUSE[h]} votes on it`
           : h !== rw.h ? `The ${HOUSE[rw.h]} replaced its text ${fmtDate(rw.day)}; the ${HOUSE[h]} votes on the new text next`
           : `The ${HOUSE[changer]} changed the ${HOUSE[h]}'s new text; the ${HOUSE[h]} has to agree to the changes`;
       }
@@ -5442,7 +5463,7 @@ function votesSentence(b, ps) {
   const first = b.differ ? (b.differ === "S" ? LOW : "S") : null;
   const it = x.kind === "F" && first ? `the ${HOUSE[h]}'s version` : "it";
   const where = x.kind === "C" ? ` in the ${commWord(commPlain(x.v.committee || "committee"))}` : first ? "" : ` when the ${UNI ? BODY : HOUSE[h]} passed it`;
-  return `You voted ${x.how === "yes" ? "for" : "against"} ${it}${where} in ${month}${x.kind === "F" && first === h ? `; the ${HOUSE[b.differ]} has since ${b.rewrite && b.rewrite.h === b.differ ? "replaced its text" : "changed it"}` : ""}.`;
+  return `You voted ${x.how === "yes" ? "for" : "against"} ${it}${where} in ${month}${x.kind === "F" && first === h ? `; the ${HOUSE[b.differ]} has since ${b.rewrite && b.rewrite.h === b.differ ? "replaced its text" : "changed it"}` : x.kind === "F" && b.rewrite && b.rewrite.h !== h && x.v.date <= b.rewrite.day ? `; the ${HOUSE[b.rewrite.h]} has since replaced its text` : ""}.`;
 }
 // What the visitor's own legislators would be ("Your representative and senators"), for the row that asks where they live
 // when the page doesn't know yet (2026-11-29, the owner: HR 2347 showed only the Speaker, and nothing said why).
@@ -7673,7 +7694,7 @@ function historyBlock(b) {
   const after = (d) => !!D.vetoed && d >= D.vetoed;
   const items = [
     [D.intro, introLine(b), null, 0],
-    [D.floor, floorStepLine(b), "floor"],
+    [D.floor, floorStepLine(b), "floor", 1],
     ...passLines(b, D.passSAll, "S"),
     ...passLines(b, D.passAAll, LOW),
     // (Where it went is the state's: STATE.resetLine(), read from the record. New York's Assembly bills go back to the floor
@@ -7687,7 +7708,12 @@ function historyBlock(b) {
     // Without it the fold said "1 step, last Aug 21, 2026" for a bill whose twin moved on Sep 2. 2026-12-05.)
     ...(b.vers.length > 1 ? b.vers.filter((v) => v !== introVer(b)) : []).map((v) => [(v.actions || []).map((a) => a[0]).filter(Boolean).sort()[0], HOUSE[v.p[0]] && !UNI ? `Introduced in the ${HOUSE[v.p[0]]} as ${v.p}` : `${v.p} introduced`, null, 0])
       .filter(([d]) => d && D.intro && d > D.intro),
+    // (A state's rewrite, its own step: "The Senate Health Care Committee replaced its text". Congress's is the second
+    // house's passage, which says it.)
+    [b.rewrite && !b.rewrite.newVer ? b.rewrite.day : "", b.rewrite ? `The ${HOUSE[b.rewrite.h]}${b.rewrite.by ? ` ${commWord(b.rewrite.by)}` : ""} replaced its text` : "", null, 1],
   ].filter(([d]) => d).map(([d, l, house, rank = 2], i) => ({ d, html: esc(l), house, rank, seq: 1000 + i }));
+  // (The first house's passages before its text was replaced were on the earlier text: "Passed the House (earlier text)".)
+  if (b.rewrite) for (const x of items) if ((x.house === "S" || x.house === LOW) && x.house !== b.rewrite.h && x.d <= b.rewrite.day) x.html = x.html.replace(/^(Passed the [A-Z][a-z]+)/, '$1 <span class="muted">(earlier text)</span>');
   b.votes.forEach((v, seq) => {
     if (v.kind === "R") { items.push({ d: v.date || "", html: reportLine(v, people), seq, rank: 1 }); return; }
     // (An empty seat the roll call lists, code "vacant": Georgia's "VACANT, 68TH".)
@@ -7992,12 +8018,13 @@ function whatItDoes(b, head = true) {
 // then its co-sponsors. The page's legislator and your own legislators are in bold.
 // A bill whose text the second house replaced (b.rewrite): the new text's versions stand behind it now (build_data.py's
 // current_vers(), which counts the parties the same way); each version's line says which text it is (2026-12-01).
-const nowVers = (b) => { const n = b.rewrite ? b.vers.filter((v) => v.p[0] === b.rewrite.h) : []; return n.length ? n : b.vers; };
+// (A state's rewrite keeps its versions and sponsors: rewrite.newVer is Congress's.)
+const nowVers = (b) => { const n = b.rewrite?.newVer ? b.vers.filter((v) => v.p[0] === b.rewrite.h) : []; return n.length ? n : b.vers; };
 function sponsorsBlock(b) {
   const page = PRESET?.who && LEG_BY_ID[PRESET.who];
-  const which = (v) => !b.rewrite ? "" : v.p[0] === b.rewrite.h ? ` <span class="muted">(the ${esc(HOUSE[b.rewrite.h])}'s new text)</span>`
+  const which = (v) => !b.rewrite?.newVer ? "" : v.p[0] === b.rewrite.h ? ` <span class="muted">(the ${esc(HOUSE[b.rewrite.h])}'s new text)</span>`
     : ` <span class="muted">(the ${esc(HOUSE[v.p[0] === "S" ? "S" : LOW])}'s original text)</span>`;
-  const vers = b.rewrite ? [...nowVers(b), ...b.vers.filter((v) => !nowVers(b).includes(v))] : b.vers;
+  const vers = b.rewrite?.newVer ? [...nowVers(b), ...b.vers.filter((v) => !nowVers(b).includes(v))] : b.vers;
   const rows = vers.map((v) => {
     const mine = new Set([...myReps().filter((r) => r.house === v.p[0]).map((r) => r.last), ...(page && page.house === v.p[0] ? [lastName(page.name)] : [])]);
     // Each name opens the legislator's page on this site (legLink(): plain text when there's no page).
@@ -8072,6 +8099,7 @@ function verBlock(v, b) {
 function whenLine(b) {
   const D = b.dates;
   if (b.stage === 2 && b.differ && b.rewrite) return esc(`Rewritten by the ${HOUSE[b.rewrite.h]} · ${fmtDate(b.rewrite.day)}`);
+  if (b.stage === 2 && b.rewrite) return esc(`Rewritten in the ${HOUSE[b.rewrite.h]} · ${fmtDate(b.rewrite.day)}`);
   if (b.stage === 2 && b.differ) return esc(`Passed both houses, in different versions · ${fmtDate([D.passS, D.passA].sort().pop())}`);
   if (b.stage === 2 && b.passedIn) return esc(`Passed the ${b.passedIn} ${fmtDate(b.passedIn === "Senate" ? D.passS : D.passA)}`);
   if (b.stage === 5 && D.signed) return esc(`${overriddenLaw(b) ? "Became law over the veto" : unsignedLaw(b) ? "Became law without signature" : signedLaw(b) ? "Signed" : "Became law"} ${fmtDate(D.signed)}`);
@@ -8227,7 +8255,7 @@ function partyTag(b, counts = true) {
   const k = b.pclass || "";
   if (!k && !counts) return "";
   const label = [d && `${d} Democrat${d === 1 ? "" : "s"}`, r && `${r} Republican${r === 1 ? "" : "s"}`].filter(Boolean).join(", ");
-  return `<span class="ptyline" title="${b.rewrite ? `Sponsors and co-sponsors of the ${esc(HOUSE[b.rewrite.h])}'s new text` : "Sponsors and co-sponsors, both versions"}">${k ? `<span class="pty ${k}">${k === "B" ? "D+R" : k}</span>` : ""}${counts ? `${k ? " " : ""}Sponsors: ${label}` : ""}</span>`;
+  return `<span class="ptyline" title="${b.rewrite?.newVer ? `Sponsors and co-sponsors of the ${esc(HOUSE[b.rewrite.h])}'s new text` : "Sponsors and co-sponsors, both versions"}">${k ? `<span class="pty ${k}">${k === "B" ? "D+R" : k}</span>` : ""}${counts ? `${k ? " " : ""}Sponsors: ${label}` : ""}</span>`;
 }
 // The line under a bill's title: each version's sponsor with their party letter where it's known, then the sponsors' party
 // as the lists' badge says it (b.pclass: "D", "R" or "D+R") where the letters don't already say it: "David Tikoian (D) /
@@ -11736,9 +11764,12 @@ function decode(raw) {
       // Passed both houses in different versions: the house whose changes the other must agree to (passedIn names it),
       // and whether a conference committee has been asked for (build_data.py's flags, the record's differ and conf).
       differ: flags & 8192 ? (passedIn === HOUSE.S ? "S" : LOW) : "", conf: !!(flags & 16384),
-      // Its text replaced by the second house (Congress's "vehicle" bills, states/us/convert.py's rewrite_of()): {h, the
-      // house; day; was, the earlier version in a few words}.
-      rewrite: Array.isArray(rewrite) ? { h: rewrite[0], day: day(rewrite[1]), was: rewrite[2] || "" } : null,
+      // Its text replaced by the second house (Congress's "vehicle" bills, states/us/convert.py's rewrite_of(); a state's
+      // "gut and amend", states/rewrites.py): {h, the house; day; was, the earlier version in a few words; by, the
+      // committee that did it ("" on the floor or not known); about, the earlier version's official name; official, its
+      // official short title when the title shown is the new subject's (Illinois's never changes); newVer, the new
+      // text a version of its own (Congress: the Senate's engrossed amendment), not the same bill's text replaced}.
+      rewrite: Array.isArray(rewrite) ? { h: rewrite[0], day: day(rewrite[1]), was: rewrite[2] || "", by: rewrite[3] || "", about: rewrite[4] || "", official: rewrite[5] || "", newVer: rewrite.length <= 3 } : null,
       // Passed both houses in different versions, how different (build_data.py's differ_how(), 2026-12-05): {lv: "small",
       // "substantial" or "rewrote"; add, drop: the parts the other house added and dropped (Congress, from the two
       // texts); more: [added, dropped] left unnamed; lines: the amendments' own lines (a state whose texts are read)}.

@@ -17,6 +17,7 @@ from states.nc import profile as P
 from states.undated import settle
 from states import letters as L
 from states import places as PL
+from states import rewrites as RW
 
 HOUSE = {"S": "Senate", "H": "House"}
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
@@ -273,6 +274,8 @@ def load_session(session):
         # Roll calls on passage (second and third readings), concurrence, conference reports and veto overrides; not
         # amendments ("A1 McNeely Second Reading") or motions.
         votes = []
+        passes = []  # the first house's passing roll calls: (day, the bill's title at the vote)
+        minutes = []  # each vote's time of day, in minutes
         for v in b.get("voteTable") or []:
             subj = text(v.get("subject"))
             if re.match(r"A\d|M\d+ (?!Concur)", subj) or not re.search(r"(Second|Third) Reading|Concur|Override|RPT Adoption|Adopt", subj) or "Not Concur" in subj:
@@ -292,7 +295,48 @@ def load_session(session):
                       # (A vote group with no one in it reads "None" on the page.)
                       for x in full.get("members") or [] if x.get("vote") != "Ayes" and text(x.get("name")) not in ("None", "")]
             votes.append([h, "F", None, d, int(v.get("aye") or 0), int(v.get("no") or 0), names_])
-        votes.sort(key=lambda v: v[3])
+            m = re.search(r"(\d+):(\d+)\s*([ap])\.?m", v.get("time") or "", re.I)
+            minutes.append((int(m.group(1)) % 12 + (12 if m.group(3).lower() == "p" else 0)) * 60 + int(m.group(2)) if m else 0)
+            if h == origin and re.search(r"(?:Second|Third) Reading", subj) and text(full.get("outcome")).upper().startswith("PASS") \
+                    and text(full.get("billTitle")):
+                passes.append((d, text(full["billTitle"])))
+        # (By day, then the time of day: the bill page lists the newest first, so a day's House passage and the Senate's
+        # concurrence that afternoon read in the wrong order: S55 of 2025, Jul 29.)
+        clock = {id(v_): t_ for v_, t_ in zip(votes, minutes)}
+        votes.sort(key=lambda v: (v[3], clock.get(id(v), 0)))
+        # Its text replaced by the other house with another subject after the first house passed it ("gut and amend",
+        # states/rewrites.py; 2026-12-09, the owner: H565 of 2025, "Check Yes, Save Lives" when the House passed it, the AI
+        # bill since the Senate Health Care Committee's substitute). Each roll call keeps the bill's title as it was voted
+        # on: the first house's last passage before the other house's first committee substitute, against the title now.
+        rewrite = None
+        subs = [i for i, s_ in enumerate(steps) if s_[1] == other and re.match(r"(?:Reptd Fav )?Com Substitute(?: Adopted)?\b", s_[3])
+                and passes and s_[0] >= min(d_ for d_, _ in passes)]
+        if subs and not amendment and stage >= 2:
+            i = subs[0]
+            before = [x for x in passes if x[0] <= steps[i][0]]
+            if before and RW.differs(max(before)[1], title):
+                # (The roll calls cut a long title at 75 characters, without its closing period.)
+                raw_t = max(before)[1]
+                was_t = raw_t.rstrip(".") + ("" if raw_t.endswith(".") else "…")
+                by = next((s_[2][len("REFERRED TO "):] for s_ in reversed(steps[:i]) if s_[1] == other and s_[2].startswith("REFERRED TO")), "")
+                rewrite = [other, steps[i][0], f"“{was_t}”", proper(by) if by else "", was_t]
+        # The name it had when the first house last passed it, when that's about something else than its title now
+        # (test/data_check.py's LOOK for a change of subject not marked as a rewrite).
+        subject_was = None
+        if passes and stage >= 2 and not amendment and RW.differs(max(passes)[1], title):
+            subject_was = [max(passes)[0], max(passes)[1].rstrip(".")]
+        if rewrite:
+            # Its topics from the new text only: the committees it went to from the rewrite on (and the one that rewrote
+            # it), and its title now. The keywords aren't read: the Legislature's list keeps every edition's (H565's still
+            # has ORGAN DONATIONS, TAXATION and MOTOR VEHICLES beside ARTIFICIAL INTELLIGENCE).
+            new_refs = [c for d_, h_, t_, _ in steps if t_.startswith("REFERRED TO") and d_ >= rewrite[1] for c in [proper(t_[len("REFERRED TO "):])]]
+            new_refs.append(rewrite[3])
+            # (None at all when they name none: S55 of 2025, a phone-use bill made an immigration bill in the House Rules
+            # Committee, kept Education from the old text's committees and keywords.)
+            topics = list(dict.fromkeys((["local"] if local else []) +
+                                        [v for k, v in P.COMMITTEE_TOPICS.items() if any(k.lower() in c.lower() for c in new_refs)] +
+                                        [k for k in P.TOPIC_WORDS if P.TOPIC_WORDS[k].search(title)]))
+            words = title
         action_dates = [s[0] for s in steps if s[0]]
         rec = {
             "nums": [p], "base": [p], "prev": earlier(session, b),
@@ -302,7 +346,7 @@ def load_session(session):
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"\bappropriations? act\b|\bbudget\b", title, re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
             "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
-            "differ": differ, "conf": in_conf,
+            "differ": differ, "conf": in_conf, "rewrite": rewrite, "subjectWas": subject_was,
             "chapter": int(law.group(1).split("-")[1]) if law and stage == 5 else None,
             "veto": None, "memo": "", "vetoMemo": None,
             "simText": words,

@@ -195,6 +195,20 @@ and the next run looks again.
   the details in its own diff pieces. A session before the current one isn't read or worked out again once its records
   are complete (run()'s `final`, the records' `complete`).
 
+- **Bills rewritten onto another subject (2026-12-09; states/rewrites.py, convert.py's `rewrite_of()`, docs/features.md):**
+  the version in force when the first house first passed the bill (BILL_VERSION's subject and date) against each later
+  version the other house amended ("Amended Senate"), and the subject now: no content word in common is a rewrite, in the
+  committee whose chair's "author's amendments" made it ("" when amended on the floor). "Budget Act of 20xx." spot bills
+  filled in as trailer bills aren't marked (136 in 2021-22, 111 in 2023-24, 136 in 2025-26, counted by data_check). 129 in
+  2021-22, 134 in 2023-24, 148 in 2025-26 (103 laws), e.g. AB 604 ("Voter registration: residency confirmation." passed 75-1
+  -> "Redistricting: congressional districts.", Senate amendments of 2025-08-18, Chapter 96), SB 627 (housing permits ->
+  "Law enforcement: masks."), AB 1527 (beer -> tribal gaming compact), AB 686 (cannabis appointees -> deceptive election
+  media), SB 630 (film tax credit -> state parks property). Marked though about the same subject: AB 1199 (hospital
+  employee identification -> medical staff credentialing), SB 744 (community college credit -> accrediting agencies). Topics
+  from the committees it went to or that voted from the rewrite on and the subject now (not the committee it was amended
+  in unless that committee then voted on the new text: author's amendments are made wherever the earlier bill sat; AB
+  1470's student housing loans became a food-safety bill in the Senate Education Committee).
+
 ## Amendments shown as going to the voters (2026-12-02 audit)
 
 - SCA 2 of 2021 (Article 34 repeal) was withdrawn by SCR 157 of 2024, ACA 13 of 2023 taken off the November 2026 ballot by
