@@ -182,7 +182,16 @@ const WatchRows = (() => {
         + (opt.remove ? `<button type="button" class="btn quiet small" data-remove="${h(`${x.st}|${x.session}|${x.num}`)}">Remove</button>` : "") + "</div></li>";
     }
     const two = x.other ? `<small class="wr-other">${h(numText(x.st, x.other))}</small>` : "";
-    const shown = `<span class="wr-n1">${h(numText(x.st, x.full || x.num))}</span>${two}`, note = opt.noteOf?.(x);
+    // (2026-12-09, the owner: the number links the bill's own page on this site, /us/bill/HR8031 (x.billHref, else
+    // opt.billHref(x)), as the state's name above it links that state's How. The same way: the button keeps the number's
+    // place unseen (its words for screen readers in wr-vh), and the links are laid over the number column from outside
+    // the button (wr-nlinks: the state's link, or its badge's place, then the number), line for line. Same tab: it's a
+    // page to go to, where the state's How is a side trip; the row itself still opens the bill in place.)
+    const numTxt = numText(x.st, x.full || x.num), billHref = x.found ? x.billHref || opt.billHref?.(x) || "" : "";
+    const shown = billHref ? `<span class="wr-n1 wr-ghost" aria-hidden="true">${h(numTxt)}</span><span class="wr-vh">${h(numTxt)} </span>${two}`
+      : `<span class="wr-n1">${h(numTxt)}</span>${two}`, note = opt.noteOf?.(x);
+    const numLinks = !billHref ? "" : `<span class="wr-nlinks">${stLink ? stPlain : st ? st.replace('class="wr-st"', 'class="wr-st wr-ghost" aria-hidden="true"') : ""}`
+      + `<a class="wr-n1 wr-nlink" href="${h(billHref)}" title="${h(`${numTxt} on its own page`)}">${h(numTxt)}<span class="wr-vh"> on its own page</span></a></span>`;
     // The side, when one is chosen (stars start with none, so a missing tag means none chosen, not "support").
     // (An older list's support with no sign shows only where the list uses sides, opt.stance.) In words, small and quiet
     // under the star and list button (sideWords()); the side is chosen in the opened card.
@@ -262,7 +271,7 @@ const WatchRows = (() => {
     const pin = `<div class="wr-pin" aria-hidden="true"><div class="wr-pin-in" data-pin="${h(id)}" title="Close this bill"><span class="wr-pn">${h(pinName)}</span><span class="wr-pt">${h(x.title)}</span><span class="wr-ps">${h(x.label)}</span><span class="wr-pc">Close ▴</span></div></div>`;
     return `<li class="wr-row${yr ? " wr-yr" : ""}${two ? " wr-two" : ""}${off}${fresh ? " wr-fresh" : ""}" data-key="${h(x.key)}"><button type="button" class="wr-btn rowbtn" data-open="${h(id)}" aria-controls="emb-${h(id)}" aria-expanded="${card != null}">`
       + `<span class="wr-num">${st}${shown}${yr}${fresh ? '<span class="wr-newmark">New</span>' : ""}</span><span class="wr-tt">${h(x.title)}</span>${note ? `<span class="wr-note">${h(note)}</span>` : ""}${news}${did}${where}</button>`
-      + `${stLink}${btns}${whyLine}${back}<div class="wr-emb" id="emb-${h(id)}"${card != null ? "" : " hidden"}>${pin}${card || ""}</div></li>`;
+      + `${numLinks || stLink}${btns}${whyLine}${back}<div class="wr-emb" id="emb-${h(id)}"${card != null ? "" : " hidden"}>${pin}${card || ""}</div></li>`;
   }
   // A group's heading: its name and note (when the group is one state's, that state's note on it), and anything the page
   // adds under it (opt.groupExtra(g, xs): the state's "Copy one email about all 3").

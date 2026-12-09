@@ -218,7 +218,10 @@ html.onebill #active { margin-top: 4px; }
 .pinhead:hover .pc { text-decoration: underline; }
 @media (max-width: 600px) { .pinhead .ps { display: none; } }
 /* An opened bill's own links, at its top right in every view (topLinks()). */
-.toplinks { margin: 0 0 6px; text-align: right; font-size: 13px; }
+.toplinks { margin: 0 0 6px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-size: 13px; }
+.toplinks .tl-r { margin-left: auto; text-align: right; }
+.toplinks .tl-spon { color: var(--ink-2); }
+.toplinks .tl-spon a { white-space: normal; }
 .toplinks a { color: var(--navy); white-space: nowrap; }
 .toplinks .sep { margin: 0 6px; color: var(--ink-2); }
 .toplinks .ownpage { display: inline-block; }
@@ -453,6 +456,8 @@ table.oc th { vertical-align: bottom; }
 .lineage li.this::before { border-color: var(--ink); }
 .lineage .yr { font-family: var(--body); font-variant-numeric: tabular-nums; font-size: 12.5px; color: var(--ink-2); }
 .lineage .bn { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+.lineage .offl { font-size: 11px; text-decoration: none; color: var(--ink-2); margin-left: 2px; }
+.lineage .offl:hover { color: var(--navy); }
 .lineage .oc5 { color: var(--signed); font-weight: 600; }
 .lineage.similar li { grid-template-columns: minmax(0, 130px) minmax(0, 1fr) minmax(0, 150px); }
 .lineage.similar .sim-t { min-width: 0; }
@@ -2148,7 +2153,7 @@ function chapterAmendment(b) {
   const nums = amendedBills(b);
   if (!nums) return "";
   const orig = BILLS.find((x) => x.nums.some((n) => nums.includes(baseNum(n))));
-  return `<div class="chapam"><b>Chapter amendment.</b> ${CHAPTER_AMENDMENT} It changes ${orig ? `<button type="button" class="linkish" data-bill="${esc(baseNum(orig.nums[0]))}">${esc(nums.join(" / "))}</button>` : esc(nums.join(" / "))}.${orig?.memo ? memoText(orig.memo, "What the governor asked for") : ""}</div>`;
+  return `<div class="chapam"><b>Chapter amendment.</b> ${CHAPTER_AMENDMENT} It changes ${orig ? billBtn(orig, nums.join(" / ")) : esc(nums.join(" / "))}.${orig?.memo ? memoText(orig.memo, "What the governor asked for") : ""}</div>`;
 }
 // When the governor signs a bill on the condition that it be changed, she files a memo saying why and what.
 const CHANGES_AGREED = "The governor signed it on the condition that the Legislature pass changes in a later bill (a chapter amendment).";
@@ -2228,7 +2233,7 @@ function vetoTop(b) {
 function signingMemo(b) {
   if (!b.memo) return "";
   if (!changesAgreed(b)) return `<div class="chapam">${memoText(b.memo, "What the governor wrote when signing")}</div>`;
-  const next = followUps(b).map((x) => `The follow-up bill is <button type="button" class="linkish" data-bill="${esc(baseNum(x.nums[0]))}">${esc(x.nums.join(" / "))}</button>: ${followUpStatus(x)}.`).join(" ")
+  const next = followUps(b).map((x) => `The follow-up bill is ${billBtn(x)}: ${followUpStatus(x)}.`).join(" ")
     || (DATA.current ? "The follow-up bill isn't in yet; they usually come early the next year." : "");
   return `<div class="chapam"><b>${changesMade(b) ? "Signed, then changed." : "Signed with changes to come."}</b> ${CHANGES_AGREED} ${next}${memoText(b.memo, "What the governor asked for")}</div>`;
 }
@@ -8118,8 +8123,10 @@ function likelierOf(a, b) {
     return { win: a.dates.intro > b.dates.intro ? a : b, why: "it's the sponsor's newer version" };
   return null;
 }
-// A link that opens another bill on this page.
-const billBtn = (o) => `<button type="button" class="linkish" data-bill="${esc(baseNum(o.nums[0]))}">${esc(o.nums.join(" / "))}</button>`;
+// A link that opens another bill on this page: a real link to the bill's own page (billLink(): /ny/bill/S1234), so it can
+// be opened in a new tab or copied, which a plain click doesn't follow: the [data-bill] listener opens it here (2026-12-09,
+// the owner wanted to jump between bills; mock).
+const billBtn = (o, text = o.nums.join(" / ")) => `<a href="${esc(billLink(o))}" data-bill="${esc(baseNum(o.nums[0]))}">${esc(text)}</a>`;
 // A near-identical bill that became law: the same proposal passed under another number.
 // (Or the larger bill its contents became law in: b.partOf.)
 const partLaw = (b) => (b.partOf ? BILLS.find((o) => o.stage === 5 && o.nums.includes(b.partOf[0])) || null : null);
@@ -8151,7 +8158,7 @@ function similarBlock(b) {
   const near = b.similar.filter((x) => x.s >= 70).sort((x, y) => byReach(BILLS[x.j], BILLS[y.j]));
   return `<div class="lineage similar"><h4>Similar bills this session</h4><ol>${[...near, ...b.similar.filter((x) => x.s < 70)].map(({ j, s }) => {
     const o = BILLS[j];
-    return `<li class="s${o.stage}"><span class="bn"><button type="button" class="linkish" data-bill="${esc(baseNum(o.nums[0]))}">${esc(o.nums.join(" / "))}</button></span>
+    return `<li class="s${o.stage}"><span class="bn">${billBtn(o)}</span>
       <span class="sim-t">${esc(o.title)}${s >= 70 ? ` <span class="twin">Nearly the same</span>` : ""}</span>
       <span class="oc"><span class="stg s${o.stage}${statusParts(o)[2]}">${esc(statusLabel(o))}</span></span></li>`;
   }).join("")}</ol></div>`;
@@ -8181,7 +8188,11 @@ function lineage(b) {
   return `<div class="lineage"><h4>This bill in other sessions</h4><ol>${all.map((e) => {
     const [s, nums, st, ch, vt, , isSelf] = e;
     const first = nums.split(" / ")[0];
-    const numHtml = isSelf ? esc(nums) : `<a href="${STATE.billUrl(first, s)}" target="_blank" rel="noopener">${esc(nums)}</a>`;
+    // (2026-12-09, mock: the bill on this site where its session is here, sessionPage(), and the legislature's page as a
+    // small ↗ beside it; else the legislature's page as before.)
+    const off = isSelf ? "" : STATE.billUrl(first, s) || "", here = isSelf ? "" : sessionPage(s);
+    const offA = off ? `<a class="offl" href="${esc(off)}" target="_blank" rel="noopener" title="${esc(`${first} on ${BODY}’s site`)}" aria-label="${esc(`${first} on ${BODY}’s site`)}">↗</a>` : "";
+    const numHtml = isSelf ? esc(nums) : here ? `<a href="${esc(`${here}#${baseNum(first)}`)}">${esc(nums)}</a> ${offA}` : off ? `<a href="${esc(off)}" target="_blank" rel="noopener">${esc(nums)}</a>` : esc(nums);
     return `<li class="s${st}${isSelf ? " this" : ""}"><span class="yr">${span(s)}</span><span class="bn">${numHtml}</span><span class="oc oc${st}">${esc(isSelf && st < 5 ? statusLabel(b) : outcomeLabel(st, s, ch, vt))}${isSelf ? " (this page)" : ""}</span></li>`;
   }).join("")}</ol></div>`;
 }
@@ -9308,6 +9319,8 @@ function renderWatchView() {
       isNew: (r) => isWatched(r.b) && hasNews(r.b),
       newText: (r) => { const [d, t] = newActions(r.b)[0]; return `${newsWhat(t, d, r.b)} · ${fmtDate(d)}`; },
       oddsOf: (r) => (r.b.stage >= 5 || BF.foldOf(r.b) || (r.b.stage <= 2 && endedOf(r.b)) ? "" :stepOdds(r.b, roadOf(r.b, false).now)), wroteOf: (r) => fuLine(r.b) || taWrote(r.b),
+      // (The number links the bill's own page, /ny/bill/S1234: watchrows.js, 2026-12-09.)
+      billHref: (r) => billLink(r.b),
       buttons: (r) => listButton(r.b), groupBy: gb, isOff: (r) => !isWatched(r.b), rm: (r) => removeLink(r.b), after: (r) => removedBit(r.b),
       card: (r) => (W_OPEN.has(billKey(r.b)) && r.w ? watchCard(r.w, true) : null),
       onRow: (id, r) => rowMap.set(id, r),
@@ -9961,12 +9974,33 @@ const mainHint = (b) => { const p = mainParts(b); return p && p.main.length ? cl
 const simHint = (b) => { const k = b.similar.filter((x) => x.s >= 70).length; return b.similar.length ? `${b.similar.length}${k ? `, ${k} nearly the same` : ""}` : ""; };
 // An opened bill's own links, at its top right in every view (2026-12-05, the owner: one place and one wording): the bill on
 // the legislature's site, and on the public site the bill's own page here (hidden on that page itself: html.solo).
+// (On its left, the lead sponsor, a link to their page here: the row's "Anna Kelles (D)" can't be a link, the row being a
+// button, so the opened bill names them first; 2026-12-09, the owner, mock. "Who sponsors it" below still lists everyone.)
 function topLinks(b) {
   const off = officialLinks(b, b.vers[0]).main || STATE.billUrl?.(b.nums[0]) || "";
   // (The "·" ends the first link's line, outside "Open on its own page", so at phone width, where the two wrap, it stays at
   // the end of the first line instead of starting the second; the owner, 2026-12-07.)
   const own = ROOT ? `${off ? '<span class="sep ownsep" aria-hidden="true">·</span>' : ""}<span class="ownpage"><a href="${esc(billLink(b))}">Open on its own page</a></span>` : "";
-  return off || own ? `<p class="toplinks">${off ? `<a href="${esc(off)}" target="_blank" rel="noopener" data-out="bill-page">The bill on ${esc(BODY)}&rsquo;s site ↗</a>` : ""}${own}</p>` : "";
+  const spon = sponsorTop(b);
+  return off || own || spon ? `<p class="toplinks">${spon}<span class="tl-r">${off ? `<a href="${esc(off)}" target="_blank" rel="noopener" data-out="bill-page">The bill on ${esc(BODY)}&rsquo;s site ↗</a>` : ""}${own}</span></p>` : "";
+}
+// "Sponsor: Anna Kelles (D) and 29 others", each lead sponsor (a joined record's two: "Sponsors: David Tikoian (D),
+// Gregory Costantino (D) and 14 others") a link to their page here where there is one (legLink()), with the party letter
+// as the row gives it (sponsorsLine()); the count as "Who sponsors it" says it (sponsHint()).
+function sponsorTop(b) {
+  const seen = new Set(), leads = [];
+  for (const v of nowVers(b)) {
+    if (!v.sponsor || seen.has(v.sponsor)) continue;
+    seen.add(v.sponsor);
+    const p = NOPARTY ? "" : (b.spParty || "")[b.vers.indexOf(v)] || "";
+    leads.push(`${legLink(v.p[0], v.sponsor)}${/^[A-Z]$/.test(p) ? `&nbsp;(${p})` : ""}`);
+  }
+  if (!leads.length) return "";
+  const two = leads.slice(0, 2), vs = nowVers(b), total = b.partyCount?.[2];
+  const names = new Set(vs.flatMap((v) => [v.sponsor, ...v.cosponsors].filter(Boolean).map((n) => `${v.p[0]}|${n}`)));
+  const listed = total > 0 ? total : Math.max(names.size, ...vs.map((v) => (v.cosp || 0) + (v.sponsor ? 1 : 0)));
+  const rest = listed - two.length;
+  return `<span class="tl-spon">${two.length > 1 ? "Sponsors" : "Sponsor"}: ${rest > 0 ? `${two.join(", ")} and ${num(rest)} other${rest === 1 ? "" : "s"}` : andList(two)}</span>`;
 }
 function fillDetail(el) {
   const d = el.querySelector(".detail");
@@ -10556,6 +10590,7 @@ function wire() {
       return;
     }
     const a = e.target.closest("[data-bill]"); if (!a) return;
+    if (a.matches("a[href]") && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button)) return;
     e.preventDefault();
     if (!openNum(a.dataset.bill)) return;
     try { history.pushState(null, "", `#${a.dataset.bill}`); } catch (err) {}
