@@ -249,9 +249,28 @@ def senate_letters():
     return _MEMBERS["letters"]
 
 
+# A name's suffix ("Jr.", "Sr.", "II", "III", "IV"), after a comma or not.
+SUFFIX = r"(?:Jr|Sr)\.?|II|III|IV|V"
+
+
+def plain_name(n):
+    """A member's name as the site writes it: "Donald S. Beyer Jr." (the official "Donald S. Beyer, Jr.": no comma before
+    the suffix), and Congress.gov's "Beyer, Donald S., Jr." turned round to the same. Before 2026-12-09 the comma made
+    "Jr. Donald S. Beyer"."""
+    n = re.sub(r"\s+", " ", str(n or "")).strip()
+    suf = ""
+    m = re.search(rf",?\s+({SUFFIX})$", n)
+    if m and "," in n[:m.start()] or m and m.group(0).startswith(","):
+        suf, n = m.group(1), n[:m.start()].strip()
+    if "," in n:
+        last, first = n.split(",", 1)
+        n = f"{first.strip()} {last.strip()}"
+    return f"{n} {suf}" if suf else n
+
+
 def full_name(m):
     n = m["name"]
-    return n.get("official_full") or " ".join(x for x in (n.get("first"), n.get("middle") if False else None, n.get("last"), n.get("suffix")) if x)
+    return plain_name(n.get("official_full") or " ".join(x for x in (n.get("first"), n.get("middle") if False else None, n.get("last"), n.get("suffix")) if x))
 
 
 PARTY = {"Democrat": "Democratic", "Republican": "Republican", "Independent": "Independent",
@@ -1383,10 +1402,7 @@ def record(congress, p, b):
     sponsor, district, sp_id = "—", 0, None
     if sp is not None:
         sp_id = sp.findtext("bioguideId")
-        sponsor = (ms.get(sp_id) or {}).get("name") or re.sub(r"^(?:Rep\.|Sen\.|Del\.|Resident Commissioner) ", "", re.sub(r"\s*\[.*\]$", "", text(sp.findtext("fullName"))))
-        if "," in sponsor:
-            last, first = sponsor.split(",", 1)
-            sponsor = f"{first.strip()} {last.strip()}"
+        sponsor = plain_name((ms.get(sp_id) or {}).get("name") or re.sub(r"^(?:Rep\.|Sen\.|Del\.|Resident Commissioner) ", "", re.sub(r"\s*\[.*\]$", "", text(sp.findtext("fullName")))))
         seat = seat_of(congress, sp_id, origin)
         district = int(re.sub(r"\D", "", seat.split(":")[1])) if seat else 0
         party = (sp.findtext("party") or "")[:1]
@@ -1399,10 +1415,7 @@ def record(congress, p, b):
         cid = c.findtext("bioguideId")
         n = (ms.get(cid) or {}).get("name")
         if not n:
-            n = re.sub(r"^(?:Rep\.|Sen\.|Del\.|Resident Commissioner) ", "", re.sub(r"\s*\[.*\]$", "", text(c.findtext("fullName"))))
-            if "," in n:
-                last, first = n.split(",", 1)
-                n = f"{first.strip()} {last.strip()}"
+            n = plain_name(re.sub(r"^(?:Rep\.|Sen\.|Del\.|Resident Commissioner) ", "", re.sub(r"\s*\[.*\]$", "", text(c.findtext("fullName")))))
         party = (c.findtext("party") or "")[:1]
         if party in ("D", "R"):
             _PARTIES.setdefault(congress, {})[(origin, n)] = party

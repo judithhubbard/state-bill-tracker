@@ -218,13 +218,35 @@ def write(state, session, recs, parties, source, data, P=None):
     return body
 
 
+# A name written suffix first, "Jr. Donald S. Beyer": Congress's light files of 2015-2020 were made before convert.py's
+# plain_name() (2026-12-09), from the official "Donald S. Beyer, Jr." turned round as "Last, First". Read as "Donald S.
+# Beyer Jr.", the name its full sessions now give (the 114th-116th Congresses' files can't be made again here).
+_SUFFIX_FIRST = None
+
+
+def suffix_last(n):
+    global _SUFFIX_FIRST
+    import re
+    _SUFFIX_FIRST = _SUFFIX_FIRST or re.compile(r"^((?:Jr|Sr)\.?|II|III|IV) (.+)$")
+    m = _SUFFIX_FIRST.match(n) if isinstance(n, str) else None
+    return f"{m.group(2)} {m.group(1)}" if m else n
+
+
 def read(data, session):
     """A light file's contents, or None."""
     try:
         with gzip.open(path_of(data, session), "rt", encoding="utf-8") as f:
-            return json.load(f)
+            body = json.load(f)
     except (OSError, ValueError):
         return None
+    for r in body.get("bills") or []:
+        for v in r.get("vers") or []:
+            if v.get("sponsor"):
+                v["sponsor"] = suffix_last(v["sponsor"])
+    for row in body.get("parties") or []:
+        if isinstance(row, list) and len(row) > 1:
+            row[1] = suffix_last(row[1])
+    return body
 
 
 def sessions_on_disk(data):
