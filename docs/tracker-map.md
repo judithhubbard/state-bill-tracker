@@ -127,7 +127,8 @@ ARCHITECTURE.md (repo root) is the map of the whole site: the pipeline from down
   teal with ✓, a law's green, now gold, ahead outlined) and `nextSteps()`'s block (bold "Next: ...", grey context and the
   step's odds from `insights.steps` (`stepOdds()`: per committee, split by whether the bill passed the other house first),
   then one "Ask ..." line and email per person who decides), and folds the rest (`pfold()`: What it does, History, Who
-  sponsors it, other sessions, Similar bills, Every action). The action area since 2026-11-25 (the owner's "layout B",
+  sponsors it, other sessions, Similar bills, Every action), then the "Issues:" and "Topics:" lines (`topicLine()`, after
+  the folds and just above "+ Log an action", the same place for every bill and in every view; 2026-12-09). The action area since 2026-11-25 (the owner's "layout B",
   chosen over a two-pane design): after the "Next:" block, one "Your side" line (`sideLine()`), then one row per person to
   write to (`taList()` from `taGroups()`: label and the ask, and a "Draft ›" button that opens the drafted message under the
   row in one click and becomes "Hide draft" in the same spot; the contacts, email or form and phone, are the draft's "To:"
