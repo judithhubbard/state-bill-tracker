@@ -1605,8 +1605,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   embed.js's footer "Open on this site's … page" is gone). **"+ Log an action"** is in the panel's footer too, and on
   someone else's list the visitor's own "Your actions", log and legislators show (the log handlers are the document's).
   A shared "I oppose" link keeps `?side=` when the address is rewritten (`soloAddress()`). The front page's star tips say
-  "Add to your watchlist" / "On your watchlist" like every other star. **Issues and Topics on the bill:** at the foot of
-  "What it does" (`topicLine()` in `whatBox()`), "Issues: Earthquakes · Data privacy" (each to /issues/<id>/#<st>; public
+  "Add to your watchlist" / "On your watchlist" like every other star. **Issues and Topics on the bill:** at the bottom of
+  every opened bill, after the folds (History, Who sponsors it, Similar bills) and just above "+ Log an action · Copy link
+  to share", the same place whether or not the bill has a "What it does" (`topicLine()` in `fillDetail()`; until
+  2026-12-09 at the foot of "What it does", the owner moved them after a mock), "Issues: Earthquakes · Data privacy" (each to /issues/<id>/#<st>; public
   site only; "(one part)" for an issue it's on through one section; in an issue page's frame that issue first, "(this
   page)", not a link; a large bill whose main parts name their issues lists only "Other issues") and "Topics: Labor ·
   Housing" (each to the state's Bills list with that topic, `#v&topics=labor`, handled in place on the state's page). The

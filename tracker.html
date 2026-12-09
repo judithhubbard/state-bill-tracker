@@ -1369,13 +1369,12 @@ textarea.ta-fld { resize: vertical; min-height: 4.6em; }
 .vb-pocket { margin: 2px 0 4px; }
 .vetobox .vb-quote { margin: 0; padding: 1px 0 1px 12px; border-left: 3px solid var(--refer); }
 .vetobox .vb-quote p { margin: 0 0 8px; }
-/* "Issues: ... Topics: ..." at the foot of "What it does" (topicLine()). */
-.whatbox .wb-tags { margin-top: 10px; font-size: 14px; color: var(--ink-2); }
-.whatbox .wb-tags p { margin: 0 0 3px; }
-.whatbox .wb-tags b { color: var(--ink); font-weight: 600; }
-.whatbox .wb-tags a { color: var(--navy); }
-.whatbox .wb-tags .sep { margin: 0 3px; }
-.whatbox.wb-only .wb-tags { margin-top: 0; }
+/* "Issues: ... Topics: ..." at the bottom of an opened bill, after the folds (topicLine()). */
+.wb-tags { max-width: 78ch; margin: 14px 0 6px; font-size: 14px; color: var(--ink-2); }
+.wb-tags p { margin: 0 0 3px; }
+.wb-tags b { color: var(--ink); font-weight: 600; }
+.wb-tags a { color: var(--navy); }
+.wb-tags .sep { margin: 0 3px; }
 /* The fiscal note (fiscalNote()): its headline, then who wrote it and the link, quieter. */
 .fnbox .fn-c { margin: 0 0 2px; }
 .fnbox .fn-v { color: var(--ink-2); font-size: 14px; }
@@ -8254,7 +8253,7 @@ function panelTags(b, inCard = false) {
   const tags = (b.shell ? `<span class="tag narrow">${TERM(STATE.shellTag || "Shell bill", SHELL_TIP)}</span>` : "") + (STATE.rowTags?.(b) || "")
     + (NARROW_TAG[b.narrow] ? `<span class="tag narrow">${NARROW_TAG[b.narrow]}</span>` : "") + chapTag(b)
     + noes.map((L) => `<span class="tag vno">${esc(shortName(L.name))} voted no</span>`).join("")
-    + historyTags(b);  // (The topics are at the foot of "What it does": topicLine().)
+    + historyTags(b);  // (The topics are at the bottom of the panel: topicLine().)
   const party = NOPARTY || inCard ? "" : partyTag(b);
   if (!tags && !party && !facts.length) return "";
   return `<div class="ptags">${party}${facts.length ? `<span class="pfacts">${facts.join(" · ")}</span>` : ""}${tags ? `<span class="tags">${tags}</span>` : ""}</div>`;
@@ -9647,18 +9646,18 @@ function drawAll() {
 // heading) inside.
 // "What it does", open (2026-11-25, the owner: a folded line cut mid-sentence wasted two lines on a fragment): the first
 // few lines of the summary, with "Read more" when there's more.
-// (foot: the "Issues:" and "Topics:" lines, topicLine(); alone when there's no "What it does".)
-function whatBox(body, foot = "") {
-  if (!body || !body.trim()) return foot ? `<section class="whatbox wb-only">${foot}</section>` : "";
+function whatBox(body) {
+  if (!body || !body.trim()) return "";
   // (The summary's own "Read the rest" fold is opened up: "Read more" here shows all of it in one click.)
   // (Not a summary in parts: its list shows a line a part, the rest folded, digestHtml().)
   const inner = body.replace(/<h4>[^<]*<\/h4>/, "").replace(/<details class="memo"><summary>Read the rest<\/summary>([\s\S]*?)<\/details>/, "$1"),
     long = !inner.includes('class="dg-list"') && inner.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").length > 330;
   return `<section class="whatbox"><h4 class="wb-h">What it does</h4><div class="wb-body${long ? " clamp" : ""}">${inner}</div>`
-    + (long ? `<button type="button" class="linkish wb-more" aria-expanded="false">Read more</button>` : "") + foot + `</section>`;
+    + (long ? `<button type="button" class="linkish wb-more" aria-expanded="false">Read more</button>` : "") + `</section>`;
 }
-// "Issues: Earthquakes · Data privacy" and "Topics: Labor · Housing" at the foot of "What it does", in every view that opens
-// a bill (2026-12-05, the owner: a bill's topics could be picked in the filters but not seen on the bill). Issues: the
+// "Issues: Earthquakes · Data privacy" and "Topics: Labor · Housing" at the bottom of an opened bill, after the folds and
+// just above "+ Log an action", in every view that opens a bill (2026-12-05, the owner: a bill's topics could be picked in
+// the filters but not seen on the bill; moved from the foot of "What it does" to one place for every bill, 2026-12-09). Issues: the
 // national issues it's on (its shard's ids, build_data.py's issue_ids(); public site only), each linked to the issue's page
 // at this state; inside an issue's page, that issue first and not a link. A large bill whose main parts already name their
 // issues lists only the others. Topics: the 14 shared ones, each linked to this state's Bills list with that topic.
@@ -9919,8 +9918,8 @@ function fillDetail(el) {
   // here: the summary, the party and the near-identical bills; a folded card ("More about this bill") has them above.
   const inCard = el.classList.contains("morebill"), folded = inCard && !el.classList.contains("inplace");
   MISSING.clear();
-  // The order: what you can do; what it does; its history (steps and votes); who sponsors it; the rest; the official
-  // "Copy link to share this bill" and the official links last.
+  // The order: what you can do; what it does; its history (steps and votes); who sponsors it; the rest; its issues and
+  // topics (topicLine()); "+ Log an action", "Copy link to share this bill" and the official links last.
   // (A summary that's only the title again says nothing new: left out. Congress's records give the title there when the
   // official title is older than the summary shown: states/us/convert.py.)
   const sum = b.summary && b.summary !== b.title && !folded ? `<p>${esc(b.summary)}</p>` : "";
@@ -9936,7 +9935,7 @@ function fillDetail(el) {
   const foot = inCard ? "" : logBlock({ b, ...keyAction(b, panelStance(b) || "support") }, myReps().length || !taGroups(b, panelStance(b)).some((g) => g.kind === "where") ? repsLine() : "", !ns.includes('class="billacts"'), false);
   const html = `${inCard || EMBED ? "" : followNudge(b)}${own}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${refiledLine(b)}${ns}
     ${STATE.resetNote?.(b) ? `<p class="reset">${esc(STATE.resetNote(b))}</p>` : ""}
-    ${whatBox(what, topicLine(b))}${fiscalNote(b)}
+    ${whatBox(what)}${fiscalNote(b)}
     ${fin ? pfold(b.stage === 5 ? "Bills that became law inside it" : "Bills now part of it", fin.hint, fin.html) : ""}
     ${pfold("History", histHint(hist), hearingTerm(hist + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`))}
     ${vdiffFold(b)}
@@ -9947,6 +9946,7 @@ function fillDetail(el) {
     ${folded ? "" : twinLine(b)}
     ${pfold("This bill in other sessions", [...new Set(b.hist.map((e) => e[0]))].sort().map(span).join(", "), lineage(b))}
     ${pfold("Similar bills", simHint(b), sim)}
+    ${topicLine(b)}
     ${foot}
     ${officialMore(b)}`;
   // (Who decides can depend on every bill's history: meetings().)
@@ -10495,7 +10495,7 @@ function wire() {
   };
   // Browsers fire popstate for Back, Forward and any change to the #part of the address.
   window.addEventListener("popstate", syncFromUrl);
-  // A topic picked at the foot of an opened bill's "What it does" (topicLine()): on the state's own page, the Bills list with
+  // A topic picked at the bottom of an opened bill (topicLine()): on the state's own page, the Bills list with
   // that topic and no other filters, as its view link would open it; from a frame or a bill's own page, the link loads it.
   document.addEventListener("click", (e) => {
     const a = e.target.closest?.("a[data-topiclink]");
