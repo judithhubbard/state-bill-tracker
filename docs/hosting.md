@@ -123,6 +123,11 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   the Worker secret ADMIN_TOKEN): `lists`, `list-hide`/`list-show SLUG`, `list-delete SLUG`, codes as before. Every
   state's `listsApi`, New York's included, points at state-lists. `lists-short SLUG SHORT` and `by-backfill [--dry]`
   (2026-12-08) set a group list's short address and put lists made before it on their group's page (docs/features.md).
+  **Suggestions to a list's author (2026-12-09, docs/features.md):** `POST /lists/<slug>/suggest` (anyone: `message`,
+  `state` required; `bill`, `name`, `email`; the hidden `website` field; 5 a day per list from one hashed address, 40 a day
+  per list) stores into `suggest:<slug>` (newest 200); `GET /lists/<slug>/suggestions`, `PUT /lists/<slug>/suggestions
+  {"read": [ids]}` or `{"all": true}` and `DELETE /lists/<slug>/suggestions/<id>` need the list's `X-Edit-Key`.
+  Additions only: older pages and every earlier request work as before.
 - **The Pages Function's routes** (tools/bill_worker.py writes `_routes.json`; everything else is plain files and costs no
   Function request): `/*/bill/*` (bill pages), `/issues/*.xml` but not `/issues/*/feed.xml` (an issue's feed for one
   state), `/list/*` (a shared list's page with its preview; a group list with a short name is forwarded, 302, to its

@@ -1458,6 +1458,23 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   where no column names the list, a section heading stuck at the top of the window (`wr-stuck`) has a small grey line
   above its name, "AI bills that I'm watching ›" (watchrows.js's `opt.listName`, `.wr-secof`), on /list/ and Your bills'
   list tabs. An inline version ("AI bills · Jobs, housing, lend…") was turned down.
+- **Suggestions to a list's author (2026-12-09, the owner approved it):** every shared list's page (/list/<slug>,
+  /by/<group>/<short>; any list, a group's or not) has a quiet "Suggest a bill or a change ›" under its actions, which
+  opens a short form in place: "Your suggestion" (required, up to 1,000 characters), State (required, a select of
+  Congress, the states and DC, the list's own state chosen on a list of one state's bills: the author weighs where a
+  suggestion comes from), "Bill number (optional)", "Your name (optional)" and "Email, if you'd like a reply" with "Only
+  the list's author sees it." (the owner's wording; entering an email is the consent to a reply, no checkbox). Sent, it
+  says "Sent to the list's author." Nothing is shown publicly. **The author** sees them where the list's key is: on Your
+  bills, "3 new suggestions" under the list's name in the column (opens the list's tab with them shown) and under the
+  list's actions in its tab; on the list's own page in a browser holding its key (lists made in the editor or Your bills,
+  or shared from a state's Watchlist tab). Each: the date, state, bill, name, email (a mailto link) and the message, with
+  Mark read and Delete; "Mark all read" when more than one is new. Code: lists_pages/suggest.js and suggest.css (put in
+  list.html and yourbills.html by build_site.sh). **Storage and spam checks** (the lists Worker; routes in
+  docs/hosting.md): `suggest:<slug>` holds the newest 200; a hidden field only robots fill in (answered as sent, kept
+  nowhere), at most one link in the message and none in the name, 5 a day to one list from one address (counted under
+  a hashed address in `rate:sg:...`, expiring after two days; no address is kept with a suggestion), 40 a day to one list
+  in all (KV's 1,000 writes a day: each suggestion is two). Deleting a list deletes its suggestions. The admin backup
+  (`/admin/export`) includes them. test/lists_suggest_check.mjs (in check.sh) checks all this.
 - **Shared lists' own addresses and previews (2026-12-05, the owner):** a list's link is /list/<slug> (common.js's
   `listPath()`/`listLink()`, tracker.html's `listUrl()`, the lists Worker's feed and admin links), not /list/#<slug>,
   which previews can't read. The same Function (`_routes.json` includes /list/*; bill_worker.js's `listPage()`) reads the

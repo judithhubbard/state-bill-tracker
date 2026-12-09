@@ -301,6 +301,8 @@ opened (`later()`, `STALE`, `showView()`).
 - `lists_pages/onelist.js` (`OneList`): /your-bills/'s list across states; runs each state's `profile.<hash>.js`.
 - `lists_pages/listview.js` (`ListView`): a shared list's top, Sort by, folding groups and their order, the same on
   /list/ and a list's tab on /your-bills/.
+- `lists_pages/suggest.js` (`Suggest`) and `suggest.css`: a list's "Suggest a bill or a change" form on /list/, and the
+  author's suggestions on /list/ and /your-bills/ (the lists Worker's `/lists/<slug>/suggest` and `/suggestions`).
 - `lists_pages/embed.js` (`Frames`, `Opener`, `listCodes`, `listGroups`): state pages in frames at `#embed=...`. The issue pages carry its `Opener` part with `issueopen.js`.
 - `lists_pages/named.js` (`NamedLists`): the list button beside each star; on state pages, the front page, the editor.
 - `lists_pages/sankey.js` (`drawSankey`): the odds chart, for the Statistics tab and /compare/.

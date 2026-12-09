@@ -85,6 +85,10 @@ body.on-issues .bystate { display: none; }
 .yl-dot[hidden] { display: block; visibility: hidden; }
 /* (The handle sits in the row's left margin, so the names and counts line up with or without one.) */
 .yl { position: relative; }
+/* "3 new suggestions" under a list made here (suggest.js). */
+.yl-sgl { display: block; margin: -2px 0 4px 10px; padding: 1px 8px 3px 0; border: 0; background: none; font: 600 13px/1.3 var(--body); color: var(--new-ink); text-align: left; cursor: pointer; }
+.yl-sgl:hover { text-decoration: underline; }
+.yl-sgl .sg-dot { width: 7px; height: 7px; margin-right: 6px; }
 .yl-hd { position: absolute; left: 0; top: 0; bottom: 0; width: 12px; display: flex; align-items: center; justify-content: center; color: var(--ink-2); font-size: 12px; letter-spacing: -2px; opacity: 0; cursor: grab; touch-action: none; }
 .yl:hover .yl-hd, .yl:focus-visible .yl-hd { opacity: .5; }
 @media (hover: none) { .yl-hd { opacity: .5; } }
@@ -184,6 +188,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 /*listview.js*/
 /*named.js*/
 /*issuefollow.js*/
+/*suggest.js*/
 </script>
 <script>
 const DEFAULT_TITLE = "Bills I'm following";
@@ -271,7 +276,7 @@ let REDRAW = false;  // (a change while a list is being dragged: drawn when it's
 function drawStrip() {
   if (DRAG?.on) { REDRAW = true; return; }
   const ids = [...TABS.keys()], had = document.activeElement?.closest?.('[role="tab"]')?.dataset.tab;
-  $("tablist").innerHTML = ids.map((id, i) => (i && isList(id) && !isList(ids[i - 1]) ? '<div class="yl-hr" role="none"></div>' : "") + tabHtml(id) + (id === CUR ? secLinks(id) : "")).join("");
+  $("tablist").innerHTML = ids.map((id, i) => (i && isList(id) && !isList(ids[i - 1]) ? '<div class="yl-hr" role="none"></div>' : "") + tabHtml(id) + sgLine(id) + (id === CUR ? secLinks(id) : "")).join("");
   drawSecSel();
   for (const p of $("panels").children) p.hidden = p.dataset.tab !== CUR;
   document.body.classList.toggle("on-issues", CUR === "issues");
@@ -340,6 +345,22 @@ function markSeen(id) {
 }
 // Shown later: a tab opened in the background counts as seen when it's looked at.
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") markSeen(CUR); });
+// ---- Suggestions sent to a list made here (suggest.js, 2026-12-09): "3 new suggestions" under its name in the column, which
+// opens them in its tab (each list's tab asks the lists Worker for them once a visit). ----
+const sgLine = (id) => { const t = id.startsWith("list:") && Suggest.line(slugOf(id)); return t ? `<button type="button" class="yl-sgl" data-sgtab="${esc(slugOf(id))}"><span class="sg-dot" aria-hidden="true"></span>${t}</button>` : ""; };
+Suggest.listen(() => drawStrip());
+$("tablist").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-sgtab]");
+  if (!b) return;
+  e.stopPropagation();
+  const slug = b.dataset.sgtab;
+  select(`list:${slug}`, { user: true });
+  if (!WIDE.matches) openPick(false);
+  const box = Suggest.show(slug);
+  box?.scrollIntoView({ behavior: "smooth", block: "center" });
+  box?.querySelector("[data-sgtoggle]")?.focus({ preventScroll: true });
+  countUse("your-bills/suggestions from the column");
+}, true);
 let SWALLOW = false;  // (the click that ends a drag doesn't open the list)
 $("tablist").addEventListener("click", (e) => {
   const b = e.target.closest('[role="tab"]');
@@ -986,6 +1007,8 @@ async function drawList(l) {
   p.querySelector(".lmeta").innerHTML = ListView.factsHtml(l, bills.length);
   const box = p.querySelector(".lacts");
   if (!box.querySelector('[aria-expanded="true"]')) box.innerHTML = `<a class="btn" href="/lists/edit/#${esc(l.slug)}">Rename or add bills</a>${sharePop(l.slug, title)}`;
+  // (Suggestions sent to the list's author, under its actions: suggest.js.)
+  Suggest.inbox(Suggest.boxIn(p.querySelector(".ltop")), { ...l, state: "all" }, l.editKey, "your-bills/list");
   p.querySelector(".lfoot").innerHTML = `<details class="quietbox"><summary>Use this list on another device</summary><p class="muted">Paste this key into Your bills on the other device. Anyone with it can change the list.</p>`
     + `<div class="row"><input type="text" readonly value="${esc(`${l.slug} ${l.editKey}`)}" aria-label="The list's key"><button type="button" class="btn" data-copykey="${esc(l.slug)}">Copy</button></div></details>`;
   const sb = p.querySelector(".sbills"), t = TABS.get(id);

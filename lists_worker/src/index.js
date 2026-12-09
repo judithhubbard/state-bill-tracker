@@ -23,6 +23,11 @@
 //                             addresses forward to its current one. A name another of the group's lists still holds is taken.
 //           code:<code> may also hold slug (the group's slug, from its name: slugify(group), unless the owner gave one).
 //           rate:<ip>:<day> -> lists created from one address that day (expires after two days)
+//           suggest:<slug> -> { items: [{ id, at, message, bill, state, name, email, read }], day, n } (2026-12-09): private
+//                             suggestions to the list's author, newest first, at most MAX_SUGGESTIONS; day, n: how many came
+//                             that day (at most MAX_SUGGEST_DAY a list). Read, marked read and deleted only with the list's edit key.
+//           rate:sg:<slug>:<ip>:<day> -> suggestions sent to one list from one address that day (the address hashed;
+//                             expires after two days). No address is kept with a suggestion, hashed or not.
 //
 // GET /lists/<slug>/feed is the list's RSS feed (src/feed.js), read from the site's own status files.
 
@@ -49,6 +54,14 @@ const MAX_NOTE = 1000;
 const MAX_SECTIONS = 50;     // headings on one list
 const MAX_CREATES = 10;      // new lists a day from one address
 const MIN_UPDATE_GAP = 10e3; // milliseconds between saves of one list (the site saves a minute after the last change)
+// Suggestions to a list's author (2026-12-09): the form's limits, a few a day from one address and a cap a day for each list
+// (KV's free plan allows 1,000 writes a day; each suggestion is two).
+const MAX_SUGGESTIONS = 200, MAX_SUGGEST_DAY = 40, MAX_SUGGEST_IP = 5;
+const MAX_MESSAGE = 1000, MAX_NAME = 80, MAX_EMAIL = 120, MAX_BILL = 20;
+const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+const LINKS = (s) => (String(s).match(/https?:\/\/|www\.|\[url|<a\s/gi) || []).length;
+// Where a suggested bill comes from: the site's states, DC and Congress.
+const SUGGEST_STATES = new Set([...STATES, "dc"]);
 
 const enc = new TextEncoder();
 async function sha256(s) {
@@ -152,6 +165,24 @@ function guardSave(l, fields, body) {
     if (turned.length >= 3 && !still.length) fields.bills = fields.bills.map((c) => (c.startsWith("+") && none.has(c.slice(1)) ? c.slice(1) : c));
   }
 }
+// A suggestion's fields, checked: {fields} or {error}. Plain text only (the site escapes it when showing it).
+function cleanSuggestion(body) {
+  const line = (v, n) => String(v ?? "").replace(/[\u0000-\u001f\u007f\s]+/g, " ").trim().slice(0, n);
+  const message = String(body?.message ?? "").replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, "").trim();
+  if (!message) return { error: "Write your suggestion." };
+  if (message.length > MAX_MESSAGE) return { error: `Keep it under ${MAX_MESSAGE.toLocaleString("en-US")} characters.` };
+  const state = String(body?.state || "").toLowerCase();
+  if (!SUGGEST_STATES.has(state)) return { error: "Choose a state." };
+  const bill = line(body?.bill, MAX_BILL), name = line(body?.name, MAX_NAME), email = line(body?.email, MAX_EMAIL);
+  if (bill && !/^[A-Za-z0-9 .-]+$/.test(bill)) return { error: "A bill number has letters and numbers only, like HB 1234." };
+  if (email && !EMAIL_RE.test(email)) return { error: "That email doesn't look right." };
+  // (One link is fine, a bill's page say; more reads as spam. None in the name.)
+  if (LINKS(message) > 1 || LINKS(name)) return { error: "Please include at most one link." };
+  return { fields: { message, state, bill, name, email } };
+}
+const suggestionsOf = async (env, slug) => (await getJSON(env, `suggest:${slug}`)) || { items: [], day: "", n: 0 };
+const inboxView = (s) => ({ items: s.items, unread: s.items.filter((x) => !x.read).length });
+
 function slugify(title) {
   return title.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "list";
 }
@@ -351,6 +382,7 @@ export default {
           await leaveGroup(env, await getJSON(env, `list:${parts[2]}`)).catch(() => {});
           await env.LISTS.delete(`list:${parts[2]}`);
           await env.LISTS.delete(`views:${parts[2]}`);
+          await env.LISTS.delete(`suggest:${parts[2]}`);
           return reply(req, { deleted: parts[2] });
         }
         return fail(req, 404, "Unknown admin request.");
@@ -417,6 +449,52 @@ export default {
         return reply(req, l.code ? { ...publicView(l), gslug: await groupSlug(env, l) } : publicView(l));
       }
 
+      // ---- Suggestions to a list's author (2026-12-09): anyone may send one (POST /lists/<slug>/suggest); only the list's
+      // editors read them (GET /lists/<slug>/suggestions), mark them read (PUT .../suggestions {"read": [ids]} or
+      // {"all": true}) and delete one (DELETE .../suggestions/<id>). Never shown to anyone else. ----
+      if (slug && parts[2] === "suggest" && !parts[3] && req.method === "POST") {
+        const l = SLUG_RE.test(slug) && (await getJSON(env, `list:${slug}`));
+        if (!(await visible(env, l))) return fail(req, 404, "This list isn't available.");
+        const body = await req.json().catch(() => null);
+        // (The hidden field only a robot fills in: answered as if sent, kept nowhere.)
+        if (String(body?.website ?? "").trim()) return reply(req, { sent: true });
+        const c = cleanSuggestion(body);
+        if (c.error) return fail(req, 400, c.error);
+        const ip = await sha256(`sg:${req.headers.get("CF-Connecting-IP") || "unknown"}`), day = new Date().toISOString().slice(0, 10);
+        const rk = `rate:sg:${slug}:${ip}:${day}`, n = Number((await env.LISTS.get(rk)) || 0);
+        if (n >= MAX_SUGGEST_IP) return fail(req, 429, "That's enough suggestions for one day. Try again tomorrow.");
+        const s = await suggestionsOf(env, slug);
+        if (s.day !== day) { s.day = day; s.n = 0; }
+        if (s.n >= MAX_SUGGEST_DAY) return fail(req, 429, "This list has had many suggestions today. Try again tomorrow.");
+        s.n += 1;
+        s.items = [{ id: randomToken(10), at: new Date().toISOString(), ...c.fields, read: false }, ...s.items].slice(0, MAX_SUGGESTIONS);
+        await env.LISTS.put(`suggest:${slug}`, JSON.stringify(s));
+        await env.LISTS.put(rk, String(n + 1), { expirationTtl: 2 * 86400 });
+        return reply(req, { sent: true }, 201);
+      }
+      if (slug && parts[2] === "suggestions" && ["GET", "PUT", "DELETE"].includes(req.method)) {
+        const l = SLUG_RE.test(slug) && (await getJSON(env, `list:${slug}`));
+        if (!l) return fail(req, 404, "No such list.");
+        if (!same(await sha256(req.headers.get("X-Edit-Key") || ""), l.editHash)) return fail(req, 403, "That edit key doesn't match this list.");
+        const s = await suggestionsOf(env, slug);
+        if (req.method === "GET" && !parts[3]) return reply(req, inboxView(s));
+        if (req.method === "PUT" && !parts[3]) {
+          const body = await req.json().catch(() => ({}));
+          const ids = new Set(Array.isArray(body?.read) ? body.read.map(String) : []);
+          let changed = false;
+          for (const x of s.items) if (!x.read && (body?.all === true || ids.has(x.id))) { x.read = true; changed = true; }
+          if (changed) await env.LISTS.put(`suggest:${slug}`, JSON.stringify(s));
+          return reply(req, inboxView(s));
+        }
+        if (req.method === "DELETE" && parts[3] && !parts[4]) {
+          const before = s.items.length;
+          s.items = s.items.filter((x) => x.id !== parts[3]);
+          if (s.items.length !== before) await env.LISTS.put(`suggest:${slug}`, JSON.stringify(s));
+          return reply(req, inboxView(s));
+        }
+        return fail(req, 405, "Not allowed.");
+      }
+
       // ---- A group list's short name: its editors (PUT /lists/<slug>/short {"short": "earth"}; "" clears it). ----
       if (slug && parts[2] === "short" && !parts[3] && req.method === "PUT") {
         const l = SLUG_RE.test(slug) && (await getJSON(env, `list:${slug}`));
@@ -465,7 +543,7 @@ export default {
         if (!l) return fail(req, 404, "No such list.");
         if (!same(await sha256(req.headers.get("X-Edit-Key") || ""), l.editHash)) return fail(req, 403, "That edit key doesn't match this list.");
         if (l.code && !(await codeActive(env, l.code))) return fail(req, 403, "This group's invite code has been revoked.");
-        if (req.method === "DELETE") { await leaveGroup(env, l).catch(() => {}); await env.LISTS.delete(`list:${slug}`); await env.LISTS.delete(`views:${slug}`); return reply(req, { deleted: slug }); }
+        if (req.method === "DELETE") { await leaveGroup(env, l).catch(() => {}); await env.LISTS.delete(`list:${slug}`); await env.LISTS.delete(`views:${slug}`); await env.LISTS.delete(`suggest:${slug}`); return reply(req, { deleted: slug }); }
         if (Date.now() - Date.parse(l.updated) < MIN_UPDATE_GAP) return fail(req, 429, "Saved a moment ago; try again shortly.");
         const body = await req.json().catch(() => null);
         const fields = cleanList(body, !!l.code);

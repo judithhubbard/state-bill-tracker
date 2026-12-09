@@ -234,6 +234,9 @@ css, js, named, embed, rules, one = (open(f"lists_pages/{f}").read() for f in ("
 # The watchlist's rows (watchrows.js, rows.css: the same as each state's Watchlist tab) go with the shared script and styles,
 # after the status words and "New" (billfacts.js) and the starred bills and status reader (status.js), shared with the front page.
 css += "\n" + open("lists_pages/rows.css").read()
+# Suggestions to a list's author (suggest.js, suggest.css: the form on a list's page, the author's suggestions on both pages).
+css += "\n" + open("lists_pages/suggest.css").read()
+suggest = open("lists_pages/suggest.js").read()
 js = open("lists_pages/billfacts.js").read() + "\n" + open("lists_pages/status.js").read() + "\n" + js + "\n" + open("lists_pages/watchrows.js").read()
 api = os.environ.get("LISTS_API", "https://state-lists.lists-worker.workers.dev")
 searchable = " ".join(sorted(f[:-5] for f in os.listdir(os.path.join(sys.argv[1], "search")) if len(f) == 7 and f.endswith(".json"))) if os.path.isdir(os.path.join(sys.argv[1], "search")) else ""
@@ -244,6 +247,7 @@ for src, path, title, desc in (("yourbills.html", "your-bills", "Your bills · S
     meta = site_meta.tags(title, desc, site_meta.root() + path + "/", canonical=False) + site_meta.analytics()
     page = (page.replace("<!--meta-->\n", meta, 1).replace("/*common.css*/", css, 1).replace("/*common.js*/", js, 1).replace("/*named.js*/", named, 1)
             .replace("/*embed.js*/", embed, 1).replace("/*watchrules.js*/", rules, 1).replace("/*onelist.js*/", one, 1).replace("/*listview.js*/", open("lists_pages/listview.js").read(), 1).replace("/*issuefollow.js*/", open("lists_pages/issuefollow.js").read(), 1).replace("LISTS_API_URL", api).replace("SUPPORT_URL", site_meta.SUPPORT).replace("SEARCH_STATES", searchable))
+    page = page.replace("/*suggest.js*/", suggest, 1)
     os.makedirs(os.path.join(sys.argv[1], path), exist_ok=True)
     open(os.path.join(sys.argv[1], path, "index.html"), "w").write(page)
 PY

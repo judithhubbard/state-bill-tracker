@@ -57,6 +57,7 @@
     <div class="lacts" id="acts"></div>
     <p class="lmsg2" id="msg" aria-live="polite" hidden></p>
   </div>
+  <div class="sg" id="suggest" hidden></div>
   <div class="ylay">
     <nav class="ycol" id="ycol" aria-label="Sections" hidden></nav>
     <div class="ymain">
@@ -76,6 +77,7 @@
 /*onelist.js*/
 /*listview.js*/
 /*named.js*/
+/*suggest.js*/
 </script>
 <script>
 const today = () => new Date().toISOString().slice(0, 10);
@@ -101,7 +103,7 @@ function gone(text) {
   document.title = "Shared list · State Bill Tracker";
   $("title").textContent = "List not found";
   $("by").textContent = text;
-  $("intro").innerHTML = ""; $("bills").innerHTML = ""; $("stLink").innerHTML = ""; $("acts").innerHTML = ""; $("msg").hidden = true; $("maker").innerHTML = "";
+  $("intro").innerHTML = ""; $("suggest").hidden = true; $("bills").innerHTML = ""; $("stLink").innerHTML = ""; $("acts").innerHTML = ""; $("msg").hidden = true; $("maker").innerHTML = "";
   $("ycol").hidden = true; $("secSel").hidden = true; document.body.classList.remove("secs");
 }
 // The list's bills in the same rows as Your bills (onelist.js, watchrows.js): the same groups and order, each row opening
@@ -136,6 +138,9 @@ async function load() {
   ROWS = bills;
   drawButtons();
   $("intro").innerHTML = ListView.introHtml(LIST.slug, LIST.intro, false);
+  // (Suggestions to the list's author, suggest.js: the author's own, in a browser holding the list's key; else the form's link.)
+  const sgKey = Suggest.keyOf(LIST);
+  if (sgKey) Suggest.inbox($("suggest"), LIST, sgKey); else Suggest.drawLink($("suggest"), LIST);
   if (!bills.length) { $("bills").innerHTML = '<p class="muted">No bills on this list yet.</p>'; return; }
   const kept = OneList.cached(bills);
   if (kept.length === bills.length) drawRows(kept);
