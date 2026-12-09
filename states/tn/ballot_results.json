@@ -1,0 +1,23 @@
+{
+ "2025:SJR1": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 66.74,
+  "source": "https://www.multistate.us/elections/ballot-measures/tennessee/2026-amendment-2-243",
+  "note": "Amendment 2, no state property tax: for 1,334,764, against 665,146. Final unofficial results from the Secretary of State, as reported by Multistate; not yet certified when entered (2026-12-09). The owner chose to enter them before certification. Each also cleared Tennessee's rule that yes votes exceed half the votes cast for governor."
+ },
+ "2025:SJR9": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 76.05,
+  "source": "https://www.multistate.us/elections/ballot-measures/tennessee/2026-amendment-3-242",
+  "note": "Amendment 3, crime victims' rights: for 1,527,117, against 480,820. Final unofficial results from the Secretary of State, as reported by Multistate; not yet certified when entered (2026-12-09). The owner chose to enter them before certification. Each also cleared Tennessee's rule that yes votes exceed half the votes cast for governor."
+ },
+ "2025:SJR25": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 67.14,
+  "source": "https://www.multistate.us/elections/ballot-measures/tennessee/2026-amendment-1-244",
+  "note": "Amendment 1, no bail for certain offenses: for 1,331,554, against 651,751. Final unofficial results from the Secretary of State, as reported by Multistate; not yet certified when entered (2026-12-09). The owner chose to enter them before certification. Each also cleared Tennessee's rule that yes votes exceed half the votes cast for governor."
+ }
+}

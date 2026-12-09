@@ -19,10 +19,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   2026-12-12 08:03 UTC, the older summaries again by hand, one state at a time, reading each run's log first:
   `gh workflow run light-history.yml -f state=fl -f what=true -f sessions="2018 2019 2020 2021 2022"`, then wv (same
   years), then va ("2017") (11 datasets, under the 24-a-week cap; once-legiscan-what.yml is deleted).
-- **Ballot results still to enter:** Tennessee's three amendments ("2025:SJR1", "2025:SJR9", "2025:SJR25"): no
-  certification found by 2026-12-09, and sos.tn.gov, elections.tn.gov and tnelectionresults.com all answer 403 to
-  programs. Needs the owner: read https://sos.tn.gov/elections/results by hand (certified yes/no and the votes for
-  governor; states/tn/NOTES.md). Virginia's Question 1 (HJ 1) carries "the result challenged in court" while the Tazewell
+- **Ballot results still to enter:** Tennessee's three amendments entered 2026-12-09 from the final unofficial counts
+  (the owner: "the uncertified results look pretty confident"; states/tn/ballot_results.json, 67-76% yes); the official
+  sites answer 403 to programs, so swap in certified figures only if the owner reads them. Virginia's Question 1 (HJ 1) carries "the result challenged in court" while the Tazewell
   suit over its ballot wording goes on: drop it when the case ends (states/va/NOTES.md).
   California's SB 417 and SB 42 (Propositions 1 and 4) and SCA 1: after the Statement of Vote, due Dec 11; look again
   Dec 15.
