@@ -1263,6 +1263,21 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   the "identical to" line from the Senate pages it already reads). data_check's check_twins()
   LOOKs at each converter's counts (`TW.STATS`) and FAILs on a pair all of one house or a number in two records. Each
   state's NOTES.md has its counts.
+- **Moving between things by their names (2026-12-09, the owner: "I want that kind of ability to jump around"; mock):**
+  a name is a link to this site's own page for it; a row still opens its bill in place.
+  - **A bill number** links to the bill's own page (`/<st>/bill/<NUM>`). In a list row (watchrows.js: /list/, Your bills,
+    the Watchlist tab) and on the issue pages (`num_button()`), the link is drawn over the number from outside the row's
+    button, as the state's name is; the button keeps the number unseen for screen readers. Same tab (cmd-click for a
+    new one). Not on the state's own Bills tab, where the opened bill has "Open on its own page".
+  - **A person's name** links to their page here wherever it isn't inside a row's button (`legLink()`, `legA()`: sponsor
+    lists, the "who to ask" rows, your own legislators in vote lines). A row's sponsor can't be a link, so the opened bill's
+    top line names the lead sponsor(s) as links: "Sponsor: Anna Kelles (D) and 29 others" (`sponsorTop()`).
+  - **Other bills in an opened bill** (nearly the same, similar, follow-up, chapter amendment, bills an action names:
+    `billBtn()`, `billLinks()`) are real links to their pages that open in place on a plain click.
+  - **A committee** in a version's line links this session's bills in it, the Bills list's Committee filter
+    (`commLink()`, only where `DATA.commList` has it).
+  - **The legislature's site** only as a small ↗ (the opened bill's top line, "This bill in other sessions"), never the
+    main click.
 - **Bill links with their own previews (2026-11-24, approved by the owner):** "Copy link to share this bill" (`billLink()`)
   copies /<st>/bill/<NUM> (another session: /<st>/bill/<session>/<NUM>). Link previews ignore what follows "#", so a Pages
   Function (advanced mode: tools/bill_worker.py writes lists_pages/bill_worker.js to _site/_worker.js; `_routes.json` sends
