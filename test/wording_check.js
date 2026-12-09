@@ -452,4 +452,23 @@ say(future, bills.length, 0, "records with a step or vote dated after today (His
   say(housekeeping, bills.length, 0, "vetoed bills whose latest action is housekeeping after the veto, not an override vote (add its wording to billfacts.js's VETO_PAPER or AFTER_VETO)");
   say(unworded, bills.length, 0, "vetoed bills whose failed override doesn't read \"Override failed\" (billfacts.js's OVERRIDE_FAILED)");
 }
+// 13. The Senate's cloture votes and motions to proceed in the Senate's own words (2026-12-08, the owner: a Congress row
+// read "Cloture on the motion to proceed to the measure not invoked in Senate by..." and she couldn't tell what it
+// meant). A row's latest step (realStep(), worded as the row words it) and the status rows' news (latestNews()) must not
+// show the record's "cloture ... invoked", "cloture motion", "motion to proceed" or "Record Vote Number": the profile words
+// them ("Senate vote to take it up failed, 52–47 (60 needed)"; states/us/profile.js's actionWords()). Found by its words,
+// so any state whose senate records cloture that way is caught too (Nebraska's own "Cloture failed ..." is plain words).
+{
+  const RAW = /\bcloture\b.*\binvoked\b|\bcloture motion\b|\bmotion to proceed\b|Record Vote (?:Number|No\.)/i;
+  const raw = [];
+  for (const b of bills) {
+    let d = "", t = null, row = "", news = "";
+    try { [d, t] = BF.realStep(b); } catch (e) { continue; }
+    try { if (t) row = BF.withCopy(b, d, t, BF.plainAction(t, d, b.vers.flatMap((x) => x.actions), true)); } catch (e) {}
+    try { news = BF.latestNews(b); } catch (e) {}
+    const bad = [row, news].find((w) => RAW.test(w || ""));
+    if (bad) raw.push(`${b.n[0]} ("${bad.slice(0, 70)}", ${d})`);
+  }
+  say(raw, bills.length, 0, "rows whose latest step shows the Senate's own cloture or motion-to-proceed wording (word it in the profile's actionWords())");
+}
 console.log(JSON.stringify({ fails, looks }));

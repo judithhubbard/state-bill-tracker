@@ -82,7 +82,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   "Passed as part of HR2670" (`endedNote()`), and the host gets a line; nothing else in the data says a bill went into
   another. Floor votes are the roll calls on the bill's own question (`own_vote()`: passage, suspension, agreeing to the
   other house's amendment, conference reports, overrides, the Senate's cloture votes and motions to proceed; not motions to
-  recommit or table, amendments, "(SA 1623)" alternatives, budget waivers or cloture on suspending a Senate rule), member
+  recommit or table, amendments, "(SA 1623)" alternatives, budget waivers or cloture on suspending a Senate rule; the
+  history keeps the record's words, which profile.js's actionWords() says plainly: "Senate vote to take it up failed,
+  53–47 (60 needed)", docs/data-traps.md, 2026-12-08), member
   by member from the downloaded roll calls (House by bioguide id, Senate by LIS id, both tied to seats through the
   member data), else the tally in the wording. A Senate tie the Vice President broke (H.R. 1 of the 119th, 51-50) is the
   senators' 50-50 with "(the Vice President broke a tie)": the data check fails on tallies above a house's seats. Seats:

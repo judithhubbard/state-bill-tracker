@@ -973,3 +973,20 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
 - **Congress's amendment texts lag the vote (2026-12-08).** HR 4931 of the 119th passed the Senate with an amendment on
   2026-12-07; GovInfo hadn't posted the engrossed amendment the next day, so it had no level of difference. data_check
   LOOKs (not FAILs) at such a bill for 30 days after its last passage.
+- **Congress's Senate cloture lines shown raw (2026-12-08, the owner).** A row on her watchlist read "Cloture on the
+  motion to proceed to the measure not invoked in Senate by... · Sep 30, 2026" (HR 7008 of the 119th, the Stop Insider
+  Trading Act, 53-47; HR 9340 that day, 57-43): Congress's own words, cut to a row's line, and she couldn't tell what
+  they meant. 52 rows of 2021-26 showed such lines (cloture votes, rejected motions to proceed by voice vote, a tabled
+  motion to proceed, "Motion to proceed ... withdrawn", "Motion to proceed to consideration of the motion to
+  reconsider ..."). states/us/profile.js's actionWords() now words every variant found in the 117th-119th Congresses'
+  records: a cloture vote on the motion to proceed is "Senate voted to take it up, 61–38" or "Senate vote to take it up
+  failed, 52–47 (60 needed)" ("failed again" for a second to eighth try or "Upon reconsideration"); on the bill itself
+  "Senate voted to end debate" / "Senate vote to end debate failed"; on the House's amendment, a conference report or an
+  amendment "... on the House's changes", "... on the compromise version", "... on amendment SA 1234". "(60 needed)" only
+  where three-fifths is the rule (not on suspending a Senate rule, nor where the yeas reached 60) and the line fits 80
+  characters. A motion to proceed: "Senate voted to take it up, 51–49" / "Senate agreed to take it up" (voice vote,
+  consent) / "Senate vote to take it up failed, 36–51" / "Senate voted not to take it up" (voice vote, or tabled). The
+  paperwork around them (cloture motions filed, withdrawn or moot, motions to hold a vote again, motions that fell when
+  debate ended) is in the profile's routine, never a row's latest step, and reads plainly in "Every action".
+  test/wording_check.js (check 13) FAILs on a row's latest step or news that shows "cloture ... invoked", "cloture
+  motion", "motion to proceed" or "Record Vote Number".
