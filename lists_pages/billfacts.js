@@ -252,7 +252,7 @@ const BillFacts = (() => {
       [/^Recommendations filed with the Speaker\.?$/i, "Committee report filed"],
       [/^Committee report sent to Calendars\.?$/i, "Sent to the Calendars Committee"],
       [/^Subcommittee on (.+?) Discharged\.?$/i, "Taken out of the $1 Subcommittee"],
-      [/^Referred to the Committee on ([^,]+?),? and in addition to .*$/i, "Sent to the $1 Committee (and others)"],
+      [/^Referred to the Committee on (?:the )?([^,]+?),? and in addition to .*$/i, "Sent to the $1 Committee (and others)"],
       // Hearings that took place (HEARD, 2026-12-07), shown as a bill's latest step and in History: Congress's Senate lines
       // ("Committee on Energy and Natural Resources Subcommittee on National Parks. Hearings held. Hearings printed: ...").
       // (California's and Maryland's are worded by their profiles' actionWords().)
