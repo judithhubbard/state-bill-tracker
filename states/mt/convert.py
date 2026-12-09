@@ -791,7 +791,14 @@ def record(session, k, b):
                 out.append((d, "G", "The legislators' poll failed to override the line-item vetoes", "override"))
                 continue
             overridden = overridden or ok
-            out.append((d, "G", "The legislators overrode the veto (two-thirds of each house, by mail poll)" if ok
+            # (The poll's House and Senate totals, from its PDF: fetch.py's veto_polls(). 2026-12-08, the owner: a
+            # failed poll reads "Override failed: House 44–44, Senate 16–23".)
+            poll = per_bill(session, "polls", k)
+            tl = (f"House {poll['house'][0]}-{poll['house'][1]}, Senate {poll['senate'][0]}-{poll['senate'][1]}"
+                  if isinstance(poll, dict) and poll.get("house") and poll.get("senate") else "")
+            out.append((d, "G", (f"The legislators overrode the veto by mail poll ({tl})" if tl else
+                                 "The legislators overrode the veto (two-thirds of each house, by mail poll)") if ok
+                        else f"The veto stood: the legislators' poll fell short of two-thirds ({tl})" if tl
                         else "The veto stood: the legislators' poll fell short of two-thirds of each house", "override"))
             continue
         if st == "sos":

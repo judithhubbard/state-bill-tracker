@@ -27,7 +27,11 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   and "Recalled from enrollment" (HB 4248 of 2026). The decoder looks along each bill's history (`_at()`). Governor:
   "Approved by Governor", "Becomes law without Governor's signature", "Vetoed", "Pocket veto" (a veto: 15 days after sine
   die without a signature), "Veto overridden" in each house (two-thirds; three-fourths for bills with an emergency clause:
-  legislatures.json `note`), "Line item vetoed" (the rest is law). No chapter numbers, summaries or committee members in
+  legislatures.json `note`), "Line item vetoed" (the rest is law). A veto overridden in one house only stands (24 in
+  2023-26, e.g. SB 123 of 2023, 45-0 in the Senate; the row reads "Override failed", docs/data-traps.md); checked
+  2026-12-08 against the journals: the House's at former.okhouse.gov/Journals/HJ2025/2025%20HLeg%20Day65.pdf (no
+  robots.txt), the Senate's at accessible.oksenate.gov/sites/default/files/<month>/sj20250529.pdf (allowed); in each
+  the second house received it and never voted before sine die. No chapter numbers, summaries or committee members in
   the data; "What it does" isn't shown. Committee roll calls are dated the day before (or a weekend before) the history's
   report line, so `comm_vote_days = 4` (a shared option, default 0). 2023-24's Senate committee votes don't say
   "Committee" ("Senate: Judiciary: DO PASS"). Shell bills ("Schools; Education Reform Act of 2026; effective date."; about

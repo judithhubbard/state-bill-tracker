@@ -449,6 +449,35 @@ say(future, bills.length, 0, "records with a step or vote dated after today (His
       if (!/^(?:[^:]{2,20}: )?Override failed\b/.test(row) &&!/stricken from file/i.test(dayLines(b, d).join(" "))) unworded.push(`${b.n[0]} ("${t.slice(0, 40)}" -> "${row.slice(0, 40)}")`);
     }
   }
+  // (c) A try at an override that ended without one reads "Override failed" too (2026-12-08, the owner): a motion to
+  // override tabled the same day (New Jersey's A4296 of 2024), or, in a session that's over, one house's override the
+  // other never voted on (Mississippi's HB 1648 of 2026, "The House overrode the veto"). Found by their own words.
+  // (d) Montana's mail poll with its tally (fetch.py's veto_polls()) names both houses' votes. (e) A law's row or news
+  // never reads "Override failed".
+  const stopped = [], polls = [], lawFailed = [];
+  for (const b of bills) {
+    // (e) Never "Override failed" on a law.
+    if (b.stage === 5) {
+      let row = "", news = "";
+      try { const [d, t] = BF.realStep(b); row = t ? BF.withCopy(b, d, t, BF.plainAction(t, d, b.vers.flatMap((x) => x.actions), true)) : ""; } catch (e) {}
+      try { news = BF.latestNews(b); } catch (e) {}
+      if (/Override failed/.test(`${row} ${news}`)) lawFailed.push(`${b.n[0]} ("${row || news}")`);
+      continue;
+    }
+    const v = b.stage === 6 && b.dates.vetoed;
+    if (!v) continue;
+    const all = b.vers.flatMap((x) => x.actions);
+    let d = "", t = null, row = "";
+    try { [d, t] = BF.realStep(b); row = t ? BF.withCopy(b, d, t, BF.plainAction(t, d, all, true)) : ""; } catch (e) { continue; }
+    if (!t || d < v) continue;
+    const tabled = /motion\W+(?:\w+\W+){0,2}override/i.test(t) && all.some(([x, u]) => x === d && /\btabled?\b/i.test(u || ""));
+    const oneHouse = !input.current && /overr?ode|overridden|notwithstanding/i.test(t) && !/fail|sustain|\bnot\b|\bno\b/i.test(t);
+    if ((tabled || oneHouse) && !/^(?:[^:]{2,20}: )?Override failed\b/.test(row)) stopped.push(`${b.n[0]} ("${t.slice(0, 50)}" -> "${row.slice(0, 40)}")`);
+    if (/\bpoll\b.*\bHouse \d+-\d+, Senate \d+-\d+/.test(t) && !/House \d+–\d+, Senate \d+–\d+/.test(row)) polls.push(`${b.n[0]} ("${row}")`);
+  }
+  say(stopped, bills.length, 0, "vetoed bills whose override try ended without one (a tabled motion, one house's override) and don't read \"Override failed\" (billfacts.js's overrideStopped())");
+  say(lawFailed, bills.length, 0, "laws whose latest action reads \"Override failed\" (billfacts.js's withCopy() must refuse it on a law)");
+  say(polls, bills.length, 0, "vetoed bills whose override poll's tally isn't shown (billfacts.js's overrideWords())");
   say(housekeeping, bills.length, 0, "vetoed bills whose latest action is housekeeping after the veto, not an override vote (add its wording to billfacts.js's VETO_PAPER or AFTER_VETO)");
   say(unworded, bills.length, 0, "vetoed bills whose failed override doesn't read \"Override failed\" (billfacts.js's OVERRIDE_FAILED)");
 }

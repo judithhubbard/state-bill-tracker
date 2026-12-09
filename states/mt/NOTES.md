@@ -62,6 +62,17 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   vetoed bills show it, HB 2 (2025) and HB 5 (2023) as line-item vetoes; laws passed over a veto keep it unshown. Quality
   (HB 182 and HB 2 of 2025, HB 33 of 2023, checked against the page image): typed letters, near word-perfect ("officialsk—"
   for "officials—" in HB 33).
+- **Veto polls (2026-12-08, the owner: a failed poll is an override that failed, with its tally):** the bill's record
+  says only that the mail poll decided ("Veto Override Failed in Legislature", result VETO_NOT_OVERRIDDEN, no vote); the
+  tally is in the Secretary of State's poll, a one-page PDF with a text layer among the same documents (DocumentType
+  "PollingResult"; 2023's file names "HB0033VetoPoll.pdf"), each member's FOR or AGAINST and "HOUSE TOTALS 44 44 SENATE
+  TOTALS 16 23". `veto_polls()` in fetch.py reads it once for each bill whose history shows a poll decided, into
+  <year>/polls/<HB182>.json ({url, house: [for, against], senate: [...]}), two requests at the 10-second delay, at most
+  10 minutes a run (a bill listed with no poll, an override voted in session, is asked again a week later). convert.py
+  writes "The veto stood: the legislators' poll fell short of two-thirds (House 44-44, Senate 16-23)" (and "The
+  legislators overrode the veto by mail poll (House ..., Senate ...)"); without the file, the old lines. The row and
+  History read "Override failed: House 44–44, Senate 16–23" (billfacts.js's `overrideWords()`). The old line "fell short
+  of two-thirds of each house" was loose: HB 33 of 2023 had 34-12 in the Senate (two-thirds) and 55-30 in the House.
 - **What it does (2026-11-22): the bill's full title.** No plain summary exists: the Bill Explorer has the short title,
   and fiscal notes ("Description of Proposed Legislation") are scans, on about half the bills (769 of 1,641 flagged in
   2025), and describe cost. The full title the Legislative Services Division's drafters put at the top of every bill
