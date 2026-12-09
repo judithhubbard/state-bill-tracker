@@ -41,6 +41,15 @@ DELEGATION_NAMES = set()
 # elected in November 2026 and organizes in January 2027, with the Senate (its terms run to 2028): update these then.
 LEADERS = {"S": ("Ty Masterson", "President of the Senate", "him"),
            "H": ("Daniel Hawkins", "Speaker of the House", "him")}
+# Leaders already chosen for the next legislature, each in place from the day they take the post (governors.py's
+# apply_leaders()); pronouns only where their own official biography gives them, else "them". House Republicans chose
+# Blake Carpenter (Derby) as their Speaker nominee on 2026-12-07, 37-29 over Troy Waymaster, to succeed Daniel Hawkins
+# (elected insurance commissioner) (Kansas Hospital Association, https://www.kha-net.org/communications/capitolcommentsarticles/kansas-house-caucuses-select-leadership-for-2027-session_179627.aspx;
+# KSNT, 2026-12-07); the House elects its Speaker when the Legislature convenes on January 11, 2027. Masterson stays
+# (the Senate wasn't up in 2026). Checked 2026-12-09.
+LEADERS_NEXT = {
+    "H": ("Blake Carpenter", "Speaker of the House", "them", "2027-01-11"),
+}
 
 
 def delegation(session):

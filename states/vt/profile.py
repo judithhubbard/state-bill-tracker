@@ -44,8 +44,12 @@ LEADERS = {"S": ("Philip Baruth", "President pro tempore of the Senate", "him"),
            "H": ("Jill Krowinski", "Speaker of the House", "her")}
 # Leaders already chosen for the next legislature, each in place from the day they take the post (governors.py's
 # apply_leaders()); pronouns only where their own official biography gives them, else "them". Checked 2026-11-19.
+# House Democrats nominated Lori Houghton (Essex Junction, the majority leader) for Speaker on 2026-12-05, 81-19 over
+# Kate McCann (Vermont Public, 2026-12-05, https://vermontpublic.org/local-news/2026-12-05/lori-houghton-of-essex-junction-poised-to-lead-vermont-house-of-representatives);
+# the House elects its Speaker when the General Assembly convenes on January 6, 2027. Checked 2026-12-09.
 LEADERS_NEXT = {
     "S": ("Andrew Perchlik", "President pro tempore of the Senate", "them", "2027-01-06"),
+    "H": ("Lori Houghton", "Speaker of the House", "them", "2027-01-06"),
 }
 
 

@@ -69,7 +69,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   session, 10 days (Sundays excepted) after adjournment; no pocket veto; override two-thirds of the members present (each
   year's last floor day is in `STATE.dated`: add each year's). The governor's phone and contact page are from
   gov.idaho.gov/contact/ (checked by program 2026-11-08, not by the owner). Leaders from the member list (Speaker Mike
-  Moyle, President Pro Tempore Kelly Anthon); the 69th Legislature organizes in December 2026.
+  Moyle, President Pro Tempore Kelly Anthon); the 69th Legislature's organizational session re-elected both on 2026-12-03 (Idaho Capital Sun / East
+  Idaho News, 2026-12-04), so no `LEADERS_NEXT`.
 - **Committee agendas (2026-11-22):** `agendas()` in states/id/fetch.py (every full run, after the members) reads the
   House and Senate Committee Agendas pages (/sessioninfo/agenda/hagenda/ and sagenda/; robots.txt allows them: it bars
   only the committee calendar's action~ views) for links to the agenda PDFs, named by day, committee and time

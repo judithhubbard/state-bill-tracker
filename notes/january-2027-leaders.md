@@ -5,8 +5,9 @@ renominating Gudger, the same person). **Checked again 2026-12-02:** US Senate D
 38-12) and NC Senate Republicans chose Todd Johnson (Dec 2): both entered; NH elected Simpson and Perkins Kwoka (Dec 2)
 and Maine re-elected Fecteau and Daughtry (Dec 2), as entered (NH's `POSITIONS` on members' cards updated: Osborne
 "Republican Leader"; the new majority leaders and Senate Republican leader not reported yet); all 36 governors' races checked against GOVERNORS and
-legislatures.json (21 new governors entered with their days, 15 re-elected, no change). Still undecided: VT Speaker
-(Dec 5), KS Speaker (Dec 7), ID caucuses, NE (Jan 6), TX (Jan 12), IL (January caucus, Jan 13); the dates to look are
+legislatures.json (21 new governors entered with their days, 15 re-elected, no change). **Checked again 2026-12-09:** Vermont House Democrats nominated Houghton (Dec 5, 81-19) and Kansas House
+Republicans Blake Carpenter (Dec 7, 37-29): both entered; Idaho re-elected Moyle and Anthon (Dec 3): nothing to enter.
+Still undecided: NE (Jan 6), TX (Jan 12), IL (January caucus, Jan 13); the dates to look are
 in notes/sessions-2027.md's "January 2027 checks". Where the site stands: each state's leaders are `LEADERS` in states/<st>/profile.py; the next ones
 are `LEADERS_NEXT` (`{house: (name, title, pronoun, "YYYY-MM-DD")}`), which `governors.apply_leaders()` puts in place
 from their day at build time. Governors are `GOVERNORS` in profile.py (the governor-elect listed with the day they take
@@ -42,8 +43,8 @@ constitution (commit 1e2c3c9; notes/governor-contacts-2026-11-17.md).
 | 2027-01-03 | US House: Jeffries; US Senate: Schumer (Majority Leader); legislatures.json "us" note becomes "Democrats hold both houses" |
 | 2027-01-04 | Governors: CA Becerra, MN Klobuchar, NV Ford, WI Crowley, WY Barlow. OH Senate: Reineke. WI: Hesselbein, Neubauer. MT House: Zolnikov |
 | 2027-01-05 | Governors: FL Donalds, RI Foulkes. PA Senate: Costa |
-| 2027-01-06 | ME governor: Pingree. CT Senate: Duff. MO: Bean, Riley. VT Senate: Perchlik |
-| 2027-01-11 | Governors: GA Bottoms, KS Holscher, OH Acton, OK Mazzei. AZ: Sundareshan, De Los Santos. AR Senate: Bryant. GA: McLaurin, Hugley. CO House: Bacon. OR House: Bowman (added 2026-11-22) |
+| 2027-01-06 | ME governor: Pingree. CT Senate: Duff. MO: Bean, Riley. VT: Perchlik, Houghton |
+| 2027-01-11 | Governors: GA Bottoms, KS Holscher, OH Acton, OK Mazzei. AZ: Sundareshan, De Los Santos. AR Senate: Bryant. GA: McLaurin, Hugley. CO House: Bacon. OR House: Bowman (added 2026-11-22). KS House: Carpenter (added 2026-12-09) |
 | 2027-01-12 | CO governor: Weiser; IA governor: Sand (as reported). DE Senate: Townsend. MN House: Stephenson (MN's coalition ends). SD: Reed, Stevens. TN Senate: Johnson. WY: Nethercott, Larsen |
 | 2027-01-13 | SC governor: Wilson. MI: Camilleri, Puri. NC House: Reives; NC Senate: Todd Johnson |
 | 2027-01-16 | TN governor: Blackburn |
@@ -57,10 +58,7 @@ constitution (commit 1e2c3c9; notes/governor-contacts-2026-11-17.md).
 |---|---|---|---|---|
 | IL | Speaker | Emanuel "Chris" Welch | Welch isn't seeking another term (Nov 5). Seven Democrats have put their names in (Buckner, Davis, Delgado, Evans, Gordon-Booth, Hoffman, Williams); the caucus picks a nominee in January, 60 votes needed ([WiseVoter, 2026-11-25](https://wisevoter.com/world/us/il/2026/11/25/seven-democrats-seek-illinois-house-speaker)); the vote is Jan 13 ([WTTW](https://news.wttw.com/2026/11/05/welch-step-aside-illinois-house-speaker-after-26-illinois-democrats-called-new-top)) | When House Democrats pick a nominee, else Jan 13: add the winner from 2027-01-13 |
 | TX | Speaker | Dustin Burrows | Democrats won the House. Senfronia Thompson says she has 90 pledges (76 needed); Eddie Morales Jr. is also running ([Texas Scorecard](https://texasscorecard.com/state/senfronia-thompson-launches-speaker-bid-as-democrats-seize-texas-house/); [CBS Austin](https://cbsaustin.com/news/local/texas-democrats-vie-for-house-speaker-as-thompson-morales-launch-bids); [TPR](https://www.tpr.org/government-politics/2026-11-07/senfronia-thompson-says-she-has-the-votes-to-become-the-first-woman-and-first-black-texas-house-speaker)). No caucus vote; the House elects on Jan 12 | Jan 12: add the winner from 2027-01-12 (pledges aren't a vote) |
-| KS | Speaker | Daniel Hawkins | Hawkins was elected insurance commissioner. House Republicans elect leaders Dec 7 ([Lawrence Times](https://lawrencekstimes.com/2026/11/17/kns-gop-majority-less-power/)); no candidates reported by 2026-11-30. The session opens Jan 11 | Dec 7: add the caucus's nominee from 2027-01-11 |
-| VT | Speaker | Jill Krowinski | Krowinski didn't run again. Lori Houghton has the votes lined up ([Vermont Public](https://www.vermontpublic.org/local-news/2026-08-24/votes-lined-up-next-house-speaker)). The caucus votes Dec 5 ([VTDigger](https://vtdigger.org/2026/11/16/vermont-senate-democrats-nominate-andrew-perchlik-to-be-chambers-next-leader/)) | Dec 5: add Houghton from 2027-01-06 |
 | NE | Speaker | John Arch | Arch is term-limited. Teresa Ibach and Kathleen Kauth have said they're running; more may enter ([WOWT](https://www.wowt.com/2026/11/16/ibach-kauth-detail-runs-2027-28-speaker-nebraska-legislature/)). The senators elect a Speaker on Jan 6 (no caucuses: the Legislature is nonpartisan) | Jan 6: add the winner from 2027-01-06 |
-| ID | Speaker, President Pro Tem | Moyle, Anthon | Caucuses meet at the organizational session in early December; nothing reported by 2026-11-30; no change expected | Early December: add a `LEADERS_NEXT` entry only if someone else is chosen |
 | AL | President Pro Tem | Garlan Gudger | Senate Republicans renominated Gudger on Nov 6 ([Alabama Reflector](https://www.alreporter.com/2026/11/06/gudger-nominated-for-full-term-as-pro-tem-by-senate-republican-caucus)); House Republicans renominated Ledbetter (Nov 5, [Alabama Reflector](https://www.alreporter.com/2026/11/05/alabama-house-gop-reelects-legislative-leadership)). Both are the people the site names, so nothing to enter. The organizational session is Jan 12 | Jan 12: correct only if the floor vote goes otherwise |
 
 ## By state
@@ -96,13 +94,13 @@ Roles are the ones the site tracks (`LEADERS`). "Same" means the same person con
 | HI | President / Speaker | Kouchi / Nakamura | same | | State Capital Lobbyist | current |
 | IA | Governor | Kim Reynolds | Rob Sand (D) | 2027-01-12 | [WGEM](https://www.wgem.com/2026/11/04/democrat-rob-sand-wins-iowa-governor/). The term begins the Tuesday after the second Monday in January (Iowa Constitution, Art. IV, sec. 15): Jan 12. Inaugural events are Jan 15-17 ([KCCI](https://www.kcci.com/article/lanon-baccam-rob-sand-inauguration-team/74416675)); the oath's day isn't announced | confirmed; see Later checks |
 | IA | Majority Leader / Speaker | Klimesh / Grassley | same | | [Bleeding Heartland](https://www.bleedingheartland.com/2026/11/07/iowa-house-senate-republicans-stick-with-current-leaders/) | confirmed by caucus |
-| ID | Pro Tem / Speaker | Anthon / Moyle | same expected | | State Capital Lobbyist | pending (December caucus) |
+| ID | Pro Tem / Speaker | Anthon / Moyle | same | 2026-12-03 | [Idaho Capital Sun via East Idaho News, 2026-12-04](https://www.eastidahonews.com/2026/12/house-speaker-moyle-senate-pro-tem-anthon-reelected-as-idaho-legislatures-top-leaders/) | confirmed (re-elected at the organizational session, Dec 3) |
 | IL | Senate President | Don Harmon | same | 2027-01-13 | State Capital Lobbyist | expected |
 | IL | Speaker | Emanuel "Chris" Welch | ? | 2027-01-13 | WTTW | pending |
 | IN | President Pro Tem / Speaker | Bray / Huston | Chris Garten / Ben Smaltz | 2026-11-17 | NCSL | confirmed (showing now) |
 | KS | Governor | Laura Kelly | Cindy Holscher (D) | 2027-01-11 | election results | confirmed |
 | KS | President of the Senate | Ty Masterson | same (Senate not up in 2026; he lost the governor's race) | | Lawrence Times | current |
-| KS | Speaker | Daniel Hawkins | ? | 2027-01-11 | Lawrence Times | pending (caucus Dec 7) |
+| KS | Speaker | Daniel Hawkins | Blake Carpenter (R-Derby) | 2027-01-11 | [Kansas Hospital Association](https://www.kha-net.org/communications/capitolcommentsarticles/kansas-house-caucuses-select-leadership-for-2027-session_179627.aspx); KSNT, 2026-12-07 | nominee (House Republicans, 37-29 over Troy Waymaster, Dec 7) |
 | KY | President / Speaker | Stivers / Osborne | same | | State Capital Lobbyist | expected |
 | LA | President / Speaker | Henry / DeVillier | same (no 2026 election) | | | current |
 | MA | President / Speaker | Spilka / Mariano | same | | State Capital Lobbyist | expected |
@@ -163,7 +161,7 @@ Roles are the ones the site tracks (`LEADERS`). "Same" means the same person con
 | VA | Majority Leader / Speaker | Surovell / Scott | same (no 2026 election) | | | current |
 | VT | Governor | Phil Scott | same (re-elected) | | election results | confirmed |
 | VT | President Pro Tem | Philip Baruth | Andrew Perchlik | 2027-01-06 | [VTDigger](https://vtdigger.org/2026/11/16/vermont-senate-democrats-nominate-andrew-perchlik-to-be-chambers-next-leader/) | nominee |
-| VT | Speaker | Jill Krowinski | Lori Houghton (expected) | 2027-01-06 | Vermont Public | pending (caucus Dec 5) |
+| VT | Speaker | Jill Krowinski | Lori Houghton | 2027-01-06 | [Vermont Public, 2026-12-05](https://vermontpublic.org/local-news/2026-12-05/lori-houghton-of-essex-junction-poised-to-lead-vermont-house-of-representatives) | nominee (House Democrats, 81-19 over Kate McCann, Dec 5) |
 | WA | Majority Leader / Speaker | Pedersen / Jinkins | same | 2027-01-11 | [Washington State Standard](https://washingtonstatestandard.com/2026/11/16/democrats-re-elect-jinkins-as-house-speaker-in-wa-legislature/) | confirmed by caucus |
 | WI | Governor | Tony Evers | David Crowley (D) | 2027-01-04 | election results | confirmed |
 | WI | Majority Leader | Devin LeMahieu | Dianne Hesselbein (D) | 2027-01-04 | NCSL | nominee |
@@ -190,9 +188,9 @@ Roles are the ones the site tracks (`LEADERS`). "Same" means the same person con
 - Congress, 2027-01-03: once the House elects its Speaker and the Senate Democrats' leader takes the post, add
   `120: {"S": ..., "H": ...}` to `OFFICERS` in states/us/profile.py (a record only; `LEADERS_NEXT` already switches the
   page), and update the comment above `LEADERS` there.
-- Dec 5: Vermont House Democrats. Dec 7: Kansas House Republicans. December: Idaho caucuses. January: Illinois House
-  Democrats, Texas House (Jan 12), Nebraska (Jan 6). (Done 2026-12-02: the US Senate Democrats, NC Senate Republicans.)
-- Each nominee's date assumes the chamber elects them on its first day. If a floor vote goes another way (Jeffries and
+- January: Illinois House Democrats, Texas House (Jan 12), Nebraska (Jan 6). (Done 2026-12-02: the US Senate Democrats,
+  NC Senate Republicans; 2026-12-09: Vermont and Kansas House Speakers' nominees, Idaho's leaders re-elected.)
+- Each nominee's date assumes the chamber elects them on its first day. If a floor vote goes another way (Houghton on Jan 6, Carpenter on Jan 11, Jeffries and
   Schumer on Jan 3, the AK coalitions on Jan 19, Todd Johnson on Jan 13), correct `LEADERS_NEXT` that day.
 - Governors' contact links that name the outgoing governor (checked 2026-11-30):
   - FL: states/fl/profile.js's `govReach` is now a getter that switches by itself on 2027-01-05 from

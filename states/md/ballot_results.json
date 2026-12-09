@@ -1,0 +1,23 @@
+{
+ "2026:HB604": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 76.28,
+  "source": "https://msa.maryland.gov/msa/mdmanual/42electg/html/2026/2026const.html",
+  "note": "Question 1, Arbitration Reform for State Employees Act of 2026 (Chapter 155, with SB 28): for 1,608,115, against 500,180 (the Maryland Manual's results from the State Board of Elections; the Board of State Canvassers certified the election in early December 2026; the certification's reported Question 3 figures are these)"
+ },
+ "2026:SB933": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 68.5,
+  "source": "https://msa.maryland.gov/msa/mdmanual/42electg/html/2026/2026const.html",
+  "note": "Question 2, temporary appointments to the Commission on Judicial Disabilities (Chapter 878): for 1,449,651, against 666,612 (the Maryland Manual's results from the State Board of Elections; certified in early December 2026)"
+ },
+ "2026:HB2100": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 62.13,
+  "source": "https://msa.maryland.gov/msa/mdmanual/42electg/html/2026/2026const.html",
+  "note": "Question 3, election districts for the General Assembly and Congress (Chapter 881, from the August 2026 special session): for 1,352,309, against 824,320 (the Maryland Manual's results from the State Board of Elections; certified in early December 2026)"
+ }
+}

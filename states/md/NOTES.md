@@ -176,7 +176,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   `source_checks()` FAILs on an amendment with a chapter shown otherwise. No result entered yet: on 2026-12-03 the
   Board's results pages still read "Unofficial" (Question 1: 1,608,115 for, 500,180 against). The State Board of
   Canvassers certifies within 35 days of the election (about December 8, 2026; 2022's was December 7): enter the
-  three then (states/md/ballot_results.json, keys "2026:HB604", "2026:SB933", "2026:HB2100"). The 2024 ballot's
+  three then (states/md/ballot_results.json, keys "2026:HB604", "2026:SB933", "2026:HB2100"). **Entered 2026-12-09:**
+  all three approved (Q1 76.28%, Q2 68.50%, Q3 62.13% yes), from the Maryland Manual's results page
+  (msa.maryland.gov/msa/mdmanual/42electg/html/2026/2026const.html, the State Archives' copy of the Board's figures,
+  dated December 7), certified in early December (news reports of the Board's release give December 3 and December 5;
+  their Question 3 figures match). elections.maryland.gov is behind a Cloudflare challenge, so the Board's own certified
+  page wasn't read. The 2024 ballot's
   Question 1 (reproductive freedom) came from the 2023 session, which the site doesn't show.
 **Hearing video (2026-12-03; notes/hearing-video-survey.md):** the hearing schedule's "Stream Recording" link per meeting (agendas entries' "live"; past meetings' into videos_<year>.json) and the room.
 
