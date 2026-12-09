@@ -416,6 +416,10 @@ const WatchRows = (() => {
     if (!b || !num.offsetParent) return;
     const pad = parseFloat(getComputedStyle(num).paddingBottom) || 0;
     b.style.top = `${Math.round(num.getBoundingClientRect().bottom - pad - li.getBoundingClientRect().top + 2)}px`;
+    // (The room kept under the number is at least the buttons' height: the list button in words takes a line of its own
+    // under the star, 2026-12-09.)
+    const need = Math.ceil(b.offsetHeight) + 6;
+    if (need > pad) num.style.paddingBottom = `${need}px`;
   }
   const RO = typeof ResizeObserver === "function" ? new ResizeObserver((es) => { for (const e of es) placeBtns(e.target); }) : null;
   // Above the list, one line: "3 with news since you last looked · Mark all as seen" (the news itself is in the rows,

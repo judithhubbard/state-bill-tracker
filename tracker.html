@@ -288,8 +288,10 @@ input[type="search"], select { width: 100%; min-width: 0; font: inherit; font-si
    taken, one coloured word (.rowside); the side is chosen in the opened bill's "Your side" (2026-12-05, the owner). */
 .billrow > .rowstar { position: absolute; left: 4px; top: calc(12px + 19.55px + 2px); display: grid; justify-items: start; }
 .billrow > .rowstar.two { top: calc(12px + 2 * 19.55px + 2px); }
-.rowicons { display: flex; align-items: center; gap: 6px; }
-.rowicons .watchbtn, .rowicons .nlbtn { width: 26px; height: 26px; margin: 0; padding: 0; display: inline-grid; place-items: center; border-radius: 5px; }
+.rowicons { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; max-width: 96px; }
+.rowicons .watchbtn { width: 26px; height: 26px; margin: 0; padding: 0; display: inline-grid; place-items: center; border-radius: 5px; }
+/* (The list button in words, "+ List" / "On 2 lists" (named.js, 2026-12-09): its own line under the star.) */
+.rowicons .nlbtn { flex-basis: 100%; min-height: 22px; margin: 0; padding: 0 2px; }
 .starspace .rowicons > span { display: inline-block; }
 .rowside { font: 600 11.5px/1.4 var(--body); margin: 1px 0 0 2px; }
 .rowside.support { color: var(--signed-ink); }
@@ -299,7 +301,8 @@ input[type="search"], select { width: 100%; min-width: 0; font: inherit; font-si
   .billrow > .rowstar { left: 0; top: calc(12px + 19.55px - 4px); }
   .billrow > .rowstar.two { top: calc(12px + 2 * 19.55px - 4px); }
   .rowicons { gap: 2px; }
-  .rowicons .watchbtn, .rowicons .nlbtn { width: 40px; height: 40px; }
+  .rowicons .watchbtn { width: 40px; height: 40px; }
+  .rowicons .nlbtn { min-height: 32px; margin-top: -6px; padding-left: 8px; }
   .rowside { margin: -4px 0 0 8px; }
   .wrows .wr-btns .watchbtn { width: 40px; height: 40px; }
 }
@@ -8665,7 +8668,7 @@ const SIDES = [["support", "Support"], ["oppose", "Oppose"]];
 // (attr: the buttons' data attribute and value; on, the side pressed.)
 const sideButtons = (b, on, attr) => `<span class="sides" role="group" aria-label="Your side on ${esc(b.nums[0])}">${SIDES.map(([k, w]) => `<button type="button" class="sidebtn ${k}" ${attr} data-side="${k}" aria-pressed="${on === k}">${w}</button>`).join("")}</span>`;
 function starSpace(b) {
-  return `<span class="rowicons"><span class="watchbtn">★</span>${listButton(b) ? '<span class="nlbtn"></span>' : ""}</span>${sideWord(b)}`;
+  return `<span class="rowicons"><span class="watchbtn">★</span>${listButton(b) ? '<span class="nlbtn">+ List</span>' : ""}</span>${sideWord(b)}`;
 }
 // The side taken on a watched bill, as one coloured word under its star ("Support", "Oppose"), nothing when none is
 // chosen; it's chosen in the opened bill (sideLine(), the card's "Your side").

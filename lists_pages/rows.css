@@ -149,7 +149,9 @@
 .wrows .wr-btns { position: absolute; left: 6px; top: 34px; display: grid; justify-items: start; }
 /* The star and the list button side by side, always in the same place; the side taken, in words ("You support",
    "List opposes"), small under them (2026-12-06: no coloured strip or key). */
-.wrows .wr-icons { display: flex; align-items: center; gap: 4px; }
+.wrows .wr-icons { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; max-width: 96px; }
+/* (The list button in words, "+ List" / "On 2 lists" (named.js, 2026-12-09): its own line under the star.) */
+.wrows .wr-icons > .nlbtn { flex-basis: 100%; justify-content: flex-start; }
 .wrows .wr-btns .wr-stance { border: 0; padding: 0; margin: -2px 0 0 4px; border-radius: 0; font: 600 11.5px/1.35 var(--body); max-width: 88px; }
 .wrows .wr-btns .wr-stance.support { color: var(--signed-ink, var(--st-5-ink)); }
 .wrows .wr-btns .wr-stance.oppose { color: var(--veto-ink); }
@@ -158,14 +160,16 @@
 .wrows .wr-row.wr-yr > .wr-btns, .wrows .wr-row.wr-two > .wr-btns { top: 52px; }
 .wrows .wr-row.wr-yr.wr-two > .wr-btns { top: 69px; }
 /* The star and the list button (named.js) side by side under the number, the same size; 40px to tap on a phone. */
-.wrows .wr-btns .nlbtn { width: 34px; height: 34px; border-radius: 6px; }
+.wrows .wr-btns .nlbtn { min-height: 24px; margin-top: -2px; }
 @media (max-width: 640px) {
   .wrows .wr-num { padding-bottom: 44px; }
   .wrows .wr-row:has(.wr-btns .wr-stance) .wr-num { padding-bottom: 58px; }
   .wrows .wr-row:has(.wr-btns .wr-stance.wr-long) .wr-num { padding-bottom: 74px; }
   .wrows .wr-btns { left: 2px; }
   .wrows .wr-icons { gap: 0; }
-  .wrows .wr-icons > button, .wrows .wr-icons > .nlbtn { width: 40px; height: 40px; display: inline-grid; place-items: center; padding: 0; }
+  .wrows .wr-icons { max-width: 76px; }
+  .wrows .wr-icons > button:not(.nlbtn) { width: 40px; height: 40px; display: inline-grid; place-items: center; padding: 0; }
+  .wrows .wr-icons > .nlbtn { min-height: 32px; margin-top: -6px; padding-left: 10px; }
   .wrows .wr-btns .wr-stance { margin: -4px 0 0 10px; }
 }
 /* One message to your own legislators about the bills you took a side on (watchrows.js's writeHtml(), 2026-12-06): one

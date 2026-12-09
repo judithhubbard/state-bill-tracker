@@ -218,8 +218,9 @@ window.NamedLists = (() => {
   }
 
   // ---- The button and its menu ----
-  const ICON = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><rect class="nlbg" x="2" y="2.5" width="16" height="15" rx="3"/>'
-    + '<path class="nlln" d="M6 7h8M6 10h8M6 13h5"/></svg>';
+  // (2026-12-09, the owner: the bare list icon said what it did only in a tip, which phones never show. Words instead,
+  // small and quiet like the side words: "+ List" on none of the visitor's lists, "On 1 list", "On 2 lists".)
+  const words = (n) => (n ? `On ${n} list${n === 1 ? "" : "s"}` : "+ List");
   // The button's tip and spoken name: "Add to a list", "On one of your lists", "On 2 of your lists".
   const tip = (n) => (n ? `On ${n === 1 ? "one" : n} of your lists` : "Add to a list");
   function label(c, name, n) { return `${tip(n)}: ${name}`; }
@@ -228,7 +229,7 @@ window.NamedLists = (() => {
     if (!ready() || !CROSS.test(c)) return "";
     const n = onLists(c).length;
     return `<button type="button" class="nlbtn${n ? " on" : ""}" data-nl="${esc(c)}" data-nlname="${esc(name)}" aria-haspopup="true" aria-expanded="false"`
-      + ` aria-label="${esc(label(c, name, n))}" title="${tip(n)}">${ICON}</button>`;
+      + ` aria-label="${esc(label(c, name, n))}" title="${tip(n)}">${words(n)}</button>`;
   }
   // Every button for a bill (or every bill) shown again with what the lists hold now.
   function refresh(c) {
@@ -237,6 +238,7 @@ window.NamedLists = (() => {
       b.classList.toggle("on", n > 0);
       b.setAttribute("aria-label", label(b.dataset.nl, b.dataset.nlname, n));
       b.title = tip(n);
+      b.textContent = words(n);
     }
   }
   let MENU = null, FROM = null;
@@ -332,14 +334,12 @@ window.NamedLists = (() => {
     else if (e.key === "Home" || e.key === "End") { e.preventDefault(); all[e.key === "Home" ? 0 : all.length - 1]?.focus(); }
     else if (e.key === "Tab") close(false);
   }
-  const STYLE = `.nlbtn { appearance: none; border: 0; background: none; padding: 2px; margin: 0; width: 26px; height: 26px; border-radius: 5px;
-  color: var(--ink-2); cursor: pointer; display: inline-grid; place-items: center; line-height: 1; vertical-align: middle; }
-.nlbtn svg .nlbg { fill: none; stroke: currentColor; stroke-width: 1.6; }
-.nlbtn svg .nlln { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+  // (Words, not an icon: small grey text, "+ List", a quiet underline on pointing; navy once the bill is on a list. The
+  // pages place it under the star, its own line: rows.css, tracker.html's .rowicons.)
+  const STYLE = `.nlbtn { appearance: none; border: 0; background: none; padding: 2px 4px; margin: 0; border-radius: 5px; white-space: nowrap;
+  color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; font: 600 12px/1.2 var(--body); vertical-align: middle; }
 .nlbtn.on { color: var(--navy); }
-/* (On a list: a teal outline with a light teal fill, quieter than the gold star.) */
-.nlbtn.on svg .nlbg { fill: color-mix(in srgb, currentColor 22%, transparent); }
-.nlbtn:hover { color: var(--navy); background: var(--paper); }
+.nlbtn:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 2px; }
 .nlbtn:focus-visible { outline: 3px solid var(--hover, var(--focus, #3a6fd8)); outline-offset: 0; }
 .nlmenu { position: fixed; z-index: 50; min-width: 200px; max-width: min(320px, calc(100vw - 16px)); max-height: min(360px, calc(100vh - 16px)); overflow-y: auto;
   background: var(--sheet); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 6px 24px rgba(20, 33, 61, .18); padding: 4px 0; font: 14px/1.35 var(--body); }
