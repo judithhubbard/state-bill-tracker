@@ -61,6 +61,10 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   Senate bills' notes.
 
 ### In progress (2026-12-09)
+- **Opened bill layout (the owner, 2026-12-09), being built on top of the row-links branch
+  (worktree-agent-a365e4dfa1321de42 -> worktree-agent-a4b7eff241b9855d9):** all ask rows (chair, sponsor, your
+  legislators, more people) inside one fold "Who to ask (N) ›", closed by default; "What it does" moved up under the
+  road/next step at normal size; right-edge links not cut off. Screenshots to the owner, then merge both branches together.
 - **Links from everything named (the owner, 2026-12-09):** bill numbers on rows link to the bill's page (outside the
   row button, e.g. "Congress ↗ · HR 8031 ↗"), names link to legislator pages, an opened bill's top line names the lead
   sponsor as a link; a site-wide audit and mock under way (no commit yet).
