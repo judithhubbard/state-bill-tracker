@@ -154,12 +154,22 @@ html.embed body { padding: 0; background: var(--sheet); }
 .ta2-more { list-style: none; border-top: 1px solid var(--rule); padding: 10px 0; }
 .ta2-more .linkish { font-size: 14.5px; font-weight: 600; text-decoration: none; }
 .ta2-more .linkish:hover { text-decoration: underline; }
-/* "Who to ask (N)": every row to ask or thank, one fold, closed (taList(); 2026-12-09, the owner). The rows' own rules
-   meet the fold's: no doubled line at its top or bottom. */
-details.pfold.ta2-fold { margin-top: 6px; border-bottom: 0; }
-details.ta2-fold .ta2-who:first-of-type { margin-top: 0; }
-details.ta2-fold .ta2-who:first-of-type > .ta2-row:first-child { border-top: 0; padding-top: 4px; }
-details.ta2-fold .ta2-who:last-child > :last-child { border-bottom: 0; }
+/* "Contact lawmakers about this bill ›": every row to ask or thank in one box, the panel's main action, closed
+   (taList(); 2026-12-09, the owner). The rows' own rules meet the box's: no doubled line at its top or bottom. */
+details.ta2-box { margin: 8px 0 4px; max-width: 78ch; border: 1.5px solid var(--navy); border-radius: 8px; background: var(--sheet); }
+details.ta2-box > summary { cursor: pointer; list-style: none; display: grid; gap: 2px; padding: 12px 14px; border-radius: 7px; }
+details.ta2-box > summary::-webkit-details-marker { display: none; }
+details.ta2-box > summary:hover { background: var(--chip); }
+details.ta2-box[open] > summary { border-bottom: 1px solid var(--rule); border-radius: 7px 7px 0 0; }
+.ta2-bh { font-size: 16px; font-weight: 700; color: var(--navy); }
+.ta2-bc { display: inline-block; transition: transform .15s; }
+details.ta2-box[open] .ta2-bc { transform: rotate(90deg); }
+.ta2-bs { font-size: 14px; color: var(--ink-2); }
+.ta2-bb { padding: 0 14px 4px; }
+details.ta2-box .ta2-who:first-of-type { margin-top: 0; }
+details.ta2-box .ta2-who:first-of-type > .ta2-row:first-child { border-top: 0; }
+details.ta2-box .ta2-who:last-child > :last-child { border-bottom: 0; }
+@media (prefers-reduced-motion: reduce) { .ta2-bc { transition: none; } }
 /* A bill's own actions under whom to write to (billActs()), each email's "Show message". */
 details.billacts { margin: 12px 0 4px; max-width: 78ch; }
 details.billacts > summary { cursor: pointer; font-weight: 600; font-size: 14.5px; color: var(--navy); }
@@ -1658,8 +1668,6 @@ details.morefilters #moreCount { margin-left: 6px; color: var(--gold); text-tran
 :root .wcan > :is(h2, h3, h4, h5, h6) { margin: 0; font: 600 12px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .wcard .wside { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-2); }
 .wcard .wside .sides { margin: 0; padding: 0; }
-.wcard .wside .wcardrm { margin-left: auto; font-size: 13.5px; color: var(--ink-2); }
-.wcard .wside .wcardrm:hover { color: var(--veto-ink); }
 .wcard .wside .wlists { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
 #wlList > .wrows { margin-top: 14px; }
 /* The header (2026-11-26, the owner's choice of a compact header): the session menu beside the title; the party line with
@@ -2858,7 +2866,7 @@ function statusParts(b) {
   const f = BF.factsOf(b), t = BillFacts.words(STATE, f);
   // (Not words that only say what the label says: "Sent there Mar 20, 2026" under "In the Health Committee", "Passed Mar 18,
   // 2026" under "Passed the Senate", BillFacts.restates() and restateVerb(); 2026-12-09, the owner: "Since" was unclear.)
-  const verb = latest && b.stage <= 4 && BillFacts.restates(what, t) ? BillFacts.restateVerb(what) : "";
+  const verb = latest && b.stage <= 4 && BillFacts.restates(what, t) ? BillFacts.restateVerb(what, t) : "";
   let small = verb ? `${verb} ${fmtDate(lastDay)}` : `${what} · ${fmtDate(lastDay)}`;
   const passedOn = () => fmtDate([D.passS, D.passA].sort().pop());
   if (b.stage === 0 && !DATA.upcoming) {
@@ -6294,15 +6302,45 @@ function taList(b, stance) {
   const askHtml = shown.map((g, i) => head(g, i, shown) + row(g)).join("") + (folds.length
     ? `<li class="ta2-more"><button type="button" class="linkish" data-ta-more="${b.idx}" data-ta-folds="${esc(folds.map((g) => g.k).join("|"))}" aria-expanded="${more}">${more ? "Fewer people" : `More people to ask${nMore ? ` (${num(nMore)})` : ""} ›`}</button></li>${more ? folds.map(row).join("") : ""}`
     : "");
-  // Every row to ask or thank in one fold, "Who to ask (N)", closed (2026-12-09, the owner: "I thought we were putting the
-  // asks behind an openable section"); N counts the people. Open while one of its drafts, "I did this" or "Noted" is, or
-  // the place lookup in its row, or since it was opened (st.fold; closing it puts a draft away). The follow-up stays out.
+  // Every row to ask or thank in one box, the panel's main action: "Contact lawmakers about this bill ›" ("Thank lawmakers ›"
+  // with only thank-yous) and a line naming who is in it, closed (2026-12-09, the owner: "I thought we were putting the
+  // asks behind an openable section"; then a quiet "Who to ask (48)" fold wasn't prominent enough and the count meant
+  // nothing). Open while one of its drafts, "I did this" or "Noted" is, or the place lookup in its row, or since it was
+  // opened (st.fold; closing it puts a draft away). The follow-up stays out.
   const inFold = [...asks, ...thx];
-  const nAll = new Set(inFold.flatMap((g) => (g.gov ? ["gov"] : (g.people || []).map((p) => `${p.house}:${lastName(p.name)}`)))).size;
   const used = inFold.some((g) => st.m === g.k || st.did === g.k || st.noted?.k === g.k) || WHERE_AT === b.idx;
-  const fold = (html) => `<details class="pfold ta2-fold" data-ta-fold="${b.idx}"${st.fold || used ? " open" : ""}><summary><span class="pfn">${thx.length && !asks.length ? "Who to thank" : "Who to ask"}</span>${nAll ? `<span class="pfh"> (${num(nAll)})</span>` : ""}</summary>${html}</details>`;
+  const thankOnly = thx.length && !asks.length;
+  const sub = taWhoLine([...shown, ...folds, ...thx]);
+  const fold = (html) => `<details class="ta2-box" data-ta-fold="${b.idx}"${st.fold || used ? " open" : ""}><summary><span class="ta2-bh">${thankOnly ? "Thank lawmakers" : "Contact lawmakers about this bill"} <span class="ta2-bc" aria-hidden="true">›</span></span>${sub ? `<span class="ta2-bs">${esc(sub)}</span>` : ""}</summary><div class="ta2-bb">${html}</div></details>`;
   const rows = `${asks.length ? `<ul class="ta2-who">${askHtml}</ul>` : ""}${thx.length ? `<ul class="ta2-who ta2-thx">${thx.map((g) => row(g).replace('class="ta2-row', 'class="ta2-row thx')).join("")}</ul>` : ""}`;
   return `<div class="ta ta2" data-ta="${b.idx}" data-tastance="${stance === "oppose" ? "oppose" : stance ? "support" : ""}">${fu.length ? `<ul class="ta2-who ta2-fu">${fu.map(row).join("")}</ul>` : ""}${rows ? fold(rows) : ""}</div>`;
+}
+// Who is in the "Contact lawmakers" box: "Your representative and senators, the sponsor and the committee chair", the
+// kinds of its rows, your own first, then the sponsor, the chair, the executive, members and leaders; three at most, "and
+// others" after them when there are more (taList()).
+function taWhoLine(groups) {
+  const kinds = [];
+  let more = false;
+  for (const g of groups) {
+    if (g.kind === "note" || g.kind === "testify") continue;
+    const head = String(g.label || "").replace(/^Thank /, "").split(",")[0].trim();
+    const k = g.gov ? EXEC.the
+      : g.kind === "where" || /^your\b/i.test(head) ? head.charAt(0).toLowerCase() + head.slice(1)
+      : /\bchairs?\b/i.test(head) ? "the committee chair"
+      : /\bmembers\b/i.test(head) ? "committee members"
+      : /\bsponsors?\b/i.test(head) ? (/sponsors\b/i.test(head) ? "the sponsors" : "the sponsor")
+      : /\b(?:leaders?|speaker|president pro tem)/i.test(head) ? "leaders"
+      : /conferees/i.test(head) ? "the conferees" : "";
+    if (!k) { more = true; continue; }
+    if (!kinds.includes(k)) kinds.push(k);
+  }
+  if (!kinds.length) return "";
+  const rank = (k) => (/^your\b/.test(k) ? 0 : /sponsor/.test(k) ? 1 : /chair/.test(k) ? 2 : k === EXEC.the ? 3 : /members/.test(k) ? 4 : 5);
+  kinds.sort((x, y) => rank(x) - rank(y));
+  const shown = kinds.slice(0, 3);
+  more = more || kinds.length > 3;
+  const line = more ? `${shown.join(", ")} and others` : andList(shown);
+  return line.charAt(0).toUpperCase() + line.slice(1);
 }
 // The panel redrawn in place wherever it shows (the bill's panel, its watchlist card).
 function taRedraw(b) {
@@ -9493,17 +9531,12 @@ function watchCard(x, bodyOnly) {
     const open = bodyOnly || W_OPEN.has(billKey(b)), logged = SHARED ? 0 : logOf(b).length;
     const dl = x.key ? deadlineOf(b) : {};
     const due = WR.dueText(b, dl, fmtDate);
-    // Opened below its row, the card has no heading: the side you take goes at its top.
-    const e = !SHARED && watchEntry(b);
     // (The bill's lists are beside its star on the row above, not here: 2026-12-05 mock.)
-    // "Remove from your watchlist" (on Your bills: "Remove from Starred", or for a bill of a list made here, "Remove from
-    // this list"), at the end of the card's top line (2026-12-05, the owner).
-    const rmWords = EMBED?.ownList ? "Remove from this list" : !e ? "" : EMBED ? "Remove from Starred" : "Remove from your watchlist";
-    const rmBtn = bodyOnly && rmWords ? `<button type="button" class="linkish wcardrm" data-cardrm="${b.idx}">${rmWords}</button>` : "";
+    // (No "Remove from your watchlist" in the card since 2026-12-09, the owner: every row that opens one, the Watchlist
+    // tab's and Your bills', has its own "Remove" under the number.)
     // Your side: the bill panel's own buttons (sideLine()), starred or not, so a draft never assumes support (2026-12-05).
     // On someone else's list its side is suggested until the visitor picks their own.
     const ownSide = panelStance(b), seed = SHARED && !EMBED?.noSide && !b.nums.some((n) => SHARED_META?.none?.has(baseNum(n))) ? sharedStance(b) : null, side = ownSide || seed;
-    const top = bodyOnly && rmBtn ? `<p class="wside">${rmBtn}</p>` : "";
     const odds = "";  // (the row and the next step carry the step's odds; the old whole-path line said a different number)
     const why = `${!x.key && x.plan?.reason ? `<p class="why">${esc(x.plan.reason)}</p>` : ""}${!x.key ? reintroAsk(b, x.stance) : ""}`;
     const note = !SHARED && myPublished()?.group ? `<details class="noteedit"${pubText().notes[baseNum(b.nums[0])] ? " open" : ""}><summary>Add a note</summary><textarea data-pubnote="${esc(baseNum(b.nums[0]))}" rows="2" maxlength="1000" placeholder="Why this bill matters or what to say about it">${esc(pubText().notes[baseNum(b.nums[0])] || "")}</textarea></details>` : "";
@@ -9524,7 +9557,7 @@ function watchCard(x, bodyOnly) {
       const sl = tl || thx ? sideLine(b, side, !ownSide && seed ? "from the list; pick one to keep it" : false) : "";
       // (The "Next:" block above says the step, its odds and why it waits: the card's own reason line would repeat it.)
       const whyNow = "";
-      const can = `${top}${sl}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}${odds}${whyNow}${tl || action}${note}${log}`;
+      const can = `${sl}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}${odds}${whyNow}${tl || action}${note}${log}`;
       // The bill's steps first, as in its own panel (roadPic(): 2026-11-24, the owner missed it on watchlist cards).
       return `<article class="wcard open${ONE_CARD() ? "" : " inplace"}" data-idx="${b.idx}"><div class="wbody">
         ${topLinks(b)}<div class="wcwhat" data-wcwhat="${b.idx}"></div>${ns}
@@ -9546,7 +9579,6 @@ function watchCard(x, bodyOnly) {
         ${logged ? `<p class="wlogged">${num(logged)} action${logged === 1 ? "" : "s"} logged</p>` : ""}
       </div>`}
       <div class="wbody">
-      ${top}
       <p class="wwhen">${whenLine(b)}</p>
       ${twinLine(b)}
       ${partyTag(b) ? `<div class="tags">${partyTag(b)}</div>` : ""}
@@ -9569,14 +9601,6 @@ function embedListEdit(b, remove) {
   if (remove) SHARED.delete(k); else SHARED.set(k, SHARED.get(k) === "oppose" ? "support" : "oppose");
   EMBED.code = `${DATA.session}.list${[...SHARED].map(([n, st]) => `.${st === "oppose" ? "-" : ""}${n}`).join("")}`;
   renderWatchView();
-}
-// A bill of a list made in this browser, opened on Your bills ({ownList}): off the list (Your bills shows it greyed, to
-// undo).
-function embedRemoveOwn(b) {
-  if (!window.NamedLists) return;
-  const c = NamedLists.code(STATE.code, DATA.session, b.nums[0]);
-  // (Your bills hears of it from the change to abt:lists: its storage event.)
-  if (NamedLists.edit(EMBED.ownList, c, null)) countUse("your-bills/removed from a list in a card");
 }
 // Inside a list page's frame showing one bill: only its card's body.
 const ONE_CARD = () => !!EMBED && !EMBED.list && !EMBED.mine;
@@ -10471,13 +10495,14 @@ function wire() {
     const b = BILLS[+d.dataset.idx];
     if (b) vdiffFill(d, b);
   }, true);
-  // "Who to ask (N)" (taList()): opened stays open through redraws; closed by hand, its open draft is put away.
+  // "Contact lawmakers about this bill" (taList()): opened stays open through redraws; closed by hand, its open draft is
+  // put away.
   document.addEventListener("toggle", (e) => {
     const d = e.target;
     if (!d.matches?.("details[data-ta-fold]")) return;
     const b = BILLS[+d.dataset.taFold], k = b && billKey(b), st = (k && TA_STATE.get(k)) || {};
     if (!b || !!st.fold === d.open) return;
-    if (d.open) { TA_STATE.set(k, { ...st, fold: true }); countOnce("act/who to ask opened"); return; }
+    if (d.open) { TA_STATE.set(k, { ...st, fold: true }); countOnce("act/contact box opened"); return; }
     TA_STATE.set(k, { ...st, fold: false, m: st.m === "fu" ? st.m : null, did: null, noted: null });
     if (WHERE_AT === b.idx) homeWhere();
     if (st.m || st.did || st.noted) taRedraw(b);
@@ -10823,15 +10848,6 @@ function wire() {
       renderWatchView();
       // (The focus stays on the row: its Undo, or its Remove again.)
       $("wlList").querySelector(`[data-wrundo="${b.idx}"], [data-wrm="${b.idx}"]`)?.focus();
-      return;
-    }
-    const crm = e.target.closest("[data-cardrm]");
-    if (crm) {
-      e.stopPropagation();
-      const b = BILLS[+crm.dataset.cardrm];
-      if (EMBED?.ownList) { embedRemoveOwn(b); return; }
-      if (isWatched(b)) { toggleWatch(b); W_GONE.add(b.idx); }
-      renderWatchView();
       return;
     }
     // A bill in "New since you last looked": its row opens, and the page goes to it.

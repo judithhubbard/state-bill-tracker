@@ -876,8 +876,10 @@ const BillFacts = (() => {
   }
   // The short verb a row puts before the day in place of an action that restates its label (2026-12-09, the owner: "Since
   // Mar 20, 2026" was unclear): a referral "Sent there", a house's vote "Passed", a committee's report "Approved", sent to
-  // the governor "Sent". "" otherwise: the row keeps the action's own words.
-  function restateVerb(action) {
+  // the governor "Sent". "" otherwise: the row keeps the action's own words. None under a finished status (a law, a veto,
+  // a measure the voters decided, a bill that failed or died): label, the row's status words.
+  function restateVerb(action, label) {
+    if (/\b(?:law|vetoed|veto|voters|failed|died|dead|defeated|withdrawn|rejected)\b/i.test(String(label || ""))) return "";
     const a = String(action || "").toLowerCase().replace(/\(and others\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
     if (/^(?:sent|delivered|presented) to (?:the )?(?:governor|president|mayor)\b/.test(a)) return "Sent";
     if (/^(?:sent|referred|re referred|rereferred|committed|recommitted) to\b/.test(a)) return "Sent there";

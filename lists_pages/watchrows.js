@@ -248,7 +248,7 @@ const WatchRows = (() => {
     // Commerce Committee": then a short verb and the day, "Sent there Mar 20, 2026", "Passed Mar 18, 2026"; where there's
     // no short verb for it, the action's own words; 2026-12-09, the owner, BillFacts.restates() and restateVerb().)
     const said = plain(x.action) && (plain(x.label).includes(plain(x.action)) || BillFacts.restates(x.action, x.label));
-    const verb = said && x.stage <= 4 && !x.via ? BillFacts.restateVerb(x.action) : "";
+    const verb = said && x.stage <= 4 && !x.via ? BillFacts.restateVerb(x.action, x.label) : "";
     const told = said && (!!verb || !(x.stage <= 4) || !!x.via);
     const since = verb ? `${verb}\u00a0` : "";
     // (opt.allActs, a shared list's rows on both pages: the words on a new action too; 2026-12-09, the owner.)

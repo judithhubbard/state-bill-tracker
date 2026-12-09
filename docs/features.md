@@ -1076,22 +1076,26 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   In committee, the "Your Assembly member and state senator" row (whereRow()) says the lookup also shows "whether they
   sit on these committees" ("this committee" for one); once they're known and neither sits on it, one line says so
   ("Neither sits on these committees; you can still ask them to support it.").
-- **An opened bill's order, and "Who to ask (N)" (2026-12-09, the owner):** "What it does" comes first, right under the
-  top link ("The bill on ... ↗"), at the body's size (15px, not the panel's 14px), about three lines with "Read more" and
-  its source sentence small at the end (`whatBox()`, `.wb-body.clamp`); a bill with none starts with its road. Then the
-  road and the "Next:" block, then "Your side", then every row to ask or thank in one fold, "Who to ask (N) ›" (N: the
-  people in it; "Who to thank" when there are only thank-yous), closed by default, styled as the panel's other folds
-  (`details.pfold.ta2-fold`, taList()). It is open while one of its drafts, an "I did this" or a "Noted" is, or the place
-  lookup in its row, and stays open once opened (TA_STATE's `fold`); closing it by hand puts the draft away. Inside, the
-  lead rows and "More people to ask (N) ›" work as before; the follow-up row stays above it, "Your actions" and the quiet
-  "+ Log an action · Copy link to share" row below it, then History, Who sponsors it, Similar bills, Issues and Topics. On
-  a watchlist card opened below its row (Watchlist tab, Your bills, /list/, issue pages), fillDetail() puts "What it does"
+- **An opened bill's order, and "Contact lawmakers about this bill ›" (2026-12-09, the owner):** "What it does" comes
+  first, right under the top link ("The bill on ... ↗"), at the body's size (15px, not the panel's 14px), about three
+  lines with "Read more" and its source sentence small at the end (`whatBox()`, `.wb-body.clamp`); a bill with none
+  starts with its road. Then the road and the "Next:" block, then "Your side", then every row to ask or thank in one box,
+  the panel's main action: a full-width box with a teal border, "Contact lawmakers about this bill ›" in bold 16px and a
+  grey line naming who is in it from its rows, the first three kinds in their order ("Your representative and senators,
+  the sponsor and the committee chair", "... and others" when there are more: `taWhoLine()`); "Thank lawmakers ›" with only
+  thank-yous. No count (the owner: a quiet "Who to ask (48)" fold first, then "(48)" meant nothing to her). Closed by
+  default (`details.ta2-box`, taList()); open while one of its drafts, an "I did this" or a "Noted" is, or the place lookup
+  in its row, and once opened (TA_STATE's `fold`); closing it by hand puts the draft away. Inside, the lead rows and
+  "More people to ask (N) ›" work as before; the follow-up row stays above it, "Your actions" and the quiet "+ Log an
+  action · Copy link to share" row below it, then History, Who sponsors it, Similar bills, Issues and Topics. On a
+  watchlist card opened below its row (Watchlist tab, Your bills, /list/, issue pages), fillDetail() puts "What it does"
   in the card's own slot above its road (`.wcwhat`), not in "More about this bill".
 - **A row's latest action that only repeats its status (2026-12-09, the owner):** when the row's latest action says what
   its status label says (billfacts.js's `restates()`: "Referred to the Energy and Commerce Committee" under "In the Energy
   and Commerce Committee"), the row gives a short verb and the day (`restateVerb()`): a referral "Sent there Mar 20, 2026",
   a house's vote "Passed Mar 18, 2026", a committee's report "Approved Mar 3, 2026", sent to the governor "Sent Dec 8,
-  2026" (its deadline after it as before); any other such action keeps its own words. "Since Mar 20, 2026" was unclear.
+  2026" (its deadline after it as before); any other such action keeps its own words, and so does one under a finished
+  status (a law, a veto, the voters' decision, a bill that failed or died). "Since Mar 20, 2026" was unclear.
   The Bills tab (`statusParts()`) and every watchlist row (watchrows.js) alike. A bill one house passed, whose line was the
   day alone ("Feb 3, 2026"), now says "Passed Feb 3, 2026"; Congress's "Referred to the House Committee on Ways and Means"
   counts as restating "In the Ways and Means Committee".
@@ -1602,9 +1606,9 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   **No star on the person's own rows** (Starred, the state's Watchlist tab, lists made here; `noStar`):
   a quiet "Remove" is always under each row's number (since 2026-12-09, the owner: "Why should I have to click Edit to
   edit my own watchlist?"; it was behind an "Edit" beside "Group by"); a removed bill stays greyed with
-  "Removed · Undo" until the page is loaded again (Undo puts a list's bill back in its place: `NamedLists.insert()`); an
-  opened bill's card has "Remove from your watchlist" (on Your bills "Remove from Starred", or for a bill of a list made
-  here "Remove from this list": embed.js passes `ownList`). Stars stay on the Bills tab, search results, other people's
+  "Removed · Undo" until the page is loaded again (Undo puts a list's bill back in its place: `NamedLists.insert()`). The
+  opened bill's card no longer has its own "Remove from your watchlist" (2026-12-09, the owner: it doubled the row's
+  "Remove", and every row that opens such a card has one). Stars stay on the Bills tab, search results, other people's
   lists and issue lists. **"Group by: Deadline · State · Your side"** replaces "Group by state" (abt:groupby, shared with
   the state's Watchlist tab, which offers Deadline and Your side); Your side is Support, Oppose, No side yet, each in
   the deadline order. A list's "Edit" link to the editor is now "Rename or add bills".
