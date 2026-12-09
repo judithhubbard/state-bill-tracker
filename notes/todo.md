@@ -25,7 +25,8 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   Senate bills' notes. Still to take to her from that review: MO HB41 (weather-modification ban, now no side), cutting
   HR5577 and HR2211 (moot), her own HR471 sentence (S.1462 as reported doesn't keep review or court challenges), and the
   sourced note corrections listed in the scratchpad's earth_evidence.md (reasons for HR4776, HR4018, FL SB56, NJ A5246,
-  MI HB5103; facts for HR1849, HR8845, HR2385, HR664, NY S9072, NY S2129, NJ A320, NY A11560, NY A7594, VA SB852).
+  MI HB5103; facts for HR1849, HR2385, HR664, NY S9072, NJ A320, NY A11560, NY A7594, VA SB852). Done 2026-12-09:
+  S2129, HR8845, and on the AI list S2750 (reason line), S1792, HR9340 (no titles or statuses that go stale).
 
 ### Added 2026-12-09 (list review, list pages, rewritten bills)
 - **Gut-and-amend (rewritten) bills: built, not yet merged.** Branch `rewrite-gut-and-amend` (22668a71, then a rebase
