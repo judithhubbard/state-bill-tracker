@@ -221,6 +221,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 
 - HJ 4 of 2026 (redistricting) went to the April 21, 2026 special election, and the Supreme Court of Virginia voided the
   result on May 8, 2026 (McDougle v. Scott): ballot_results.json's "removed" entry with its own words.
+- **Voters' results, November 2026 (entered 2026-12-09):** Question 1, reproductive freedom (HJ 1 / SJ 1, one record):
+  62.87% yes; Question 2, marriage (SJ 3 / HJ 3, one record): 57.88%; Question 3, the right to vote (HJ 2 and SJ 2, two
+  records, the same entry on each): 56.94%. From the Department of Elections' official results
+  (enr.elections.virginia.gov, `isOfficialResults`, published December 7, the day the State Board of Elections certified;
+  its API, /results/public/api/elections/Virginia/2026-November-General/data, has no robots.txt; historical.elections.virginia.gov
+  bars ClaudeBot, so it wasn't read). Question 1 carries "the result challenged in court": a suit over its ballot wording
+  in Tazewell Circuit Court goes on (December 4: no injunction against certification, no dismissal); drop it when the
+  case ends.
 - **Committee votes that kept the bill (2026-12-06).** "Continued to next session in Education and Health (15-Y 0-N)" and
   "Passed by indefinitely in Finance and Appropriations (10-Y 5-N)" are votes for the motion, not the bill: they read
   "Approved by the ... Committee" (506 bills in 2025-26). They carry vote[7] "H" and their words (`held_vote()`):

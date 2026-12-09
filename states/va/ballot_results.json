@@ -12,5 +12,34 @@
   "words": "Voided by the Supreme Court of Virginia (May 2026) after the April 21, 2026 special election",
   "source": "https://www.elections.virginia.gov/results/",
   "note": "Redistricting amendment: on the April 21, 2026 special election ballot (unofficial: yes 1,575,367, no 1,486,451); McDougle v. Scott, Record No. 260127: on May 8, 2026 the Supreme Court of Virginia (4-3) held the results void, as no general election came between the General Assembly's two votes. The Department of Elections: the court 'voided the April 21, 2026 Redistricting Referendum Special Election'; its results 'will remain unofficial' (opinion: https://statecourtreport.org/sites/default/files/2026-05/supreme_court_of_virginia-opinion.pdf)"
+ },
+ "2026:HJ1": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 62.87,
+  "challenge": "the result challenged in court",
+  "source": "https://enr.elections.virginia.gov/results/public/Virginia/elections/2026-November-General",
+  "note": "Question 1 (with SJ 1), the right to reproductive freedom: yes 2,260,197, no 1,335,082 (the Department of Elections' official results, certified by the State Board of Elections on December 7, 2026). A suit over the ballot wording (Founding Freedoms Law Center, Tazewell Circuit Court) goes on: on December 4, 2026 Judge Jack Hurley refused to block certification and refused to dismiss the case (Virginia Mercury, https://virginiamercury.com/2026/12/04/judge-lets-virginias-reproductive-rights-amendment-move-forward-to-certification/); drop the challenge once it ends"
+ },
+ "2026:SJ3": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 57.88,
+  "source": "https://enr.elections.virginia.gov/results/public/Virginia/elections/2026-November-General",
+  "note": "Question 2 (with HJ 3), marriage between two adults, repealing the same-sex marriage ban: yes 2,100,170, no 1,528,111 (the Department of Elections' official results, certified by the State Board of Elections on December 7, 2026)"
+ },
+ "2026:HJ2": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 56.94,
+  "source": "https://enr.elections.virginia.gov/results/public/Virginia/elections/2026-November-General",
+  "note": "Question 3 (the same amendment as SJ 2, a separate record), the right to vote and voters' qualifications: yes 2,061,817, no 1,559,115 (the Department of Elections' official results, certified by the State Board of Elections on December 7, 2026)"
+ },
+ "2026:SJ2": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 56.94,
+  "source": "https://enr.elections.virginia.gov/results/public/Virginia/elections/2026-November-General",
+  "note": "Question 3 (the same amendment as HJ 2, a separate record), the right to vote and voters' qualifications: yes 2,061,817, no 1,559,115 (the Department of Elections' official results, certified by the State Board of Elections on December 7, 2026)"
  }
 }

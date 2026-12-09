@@ -127,9 +127,9 @@ leaders' detail is in notes/january-2027-leaders.md. Everything else is entered 
 
 | Look on | What | Where it goes |
 |---|---|---|
-| Dec 4 | Idaho's caucus leadership votes (organizational session, early December): enter only if not Moyle / Anthon | states/id/profile.py `LEADERS_NEXT` |
-| Dec 5 | Vermont House Democrats' Speaker nominee (Lori Houghton expected) | states/vt/profile.py `LEADERS_NEXT`, from 2027-01-06 |
-| Dec 7 | Kansas House Republicans' Speaker nominee (no candidates reported by 2026-12-02) | states/ks/profile.py `LEADERS_NEXT`, from 2027-01-11 |
+| Dec 4 | Idaho's caucus leadership votes: done 2026-12-09 (Moyle and Anthon re-elected Dec 3, nothing to enter) | states/id/profile.py `LEADERS_NEXT` |
+| Dec 5 | Vermont House Democrats' Speaker nominee: done 2026-12-09 (Lori Houghton, 81-19) | states/vt/profile.py `LEADERS_NEXT`, from 2027-01-06 |
+| Dec 7 | Kansas House Republicans' Speaker nominee: done 2026-12-09 (Blake Carpenter, 37-29) | states/ks/profile.py `LEADERS_NEXT`, from 2027-01-11 |
 | Dec 7 | Alaska: Kreiss-Tomkins sworn in (entered); the governor's contact page titled "Email the Dunleavy Administration" | states/ak weighin/profile links |
 | Dec 15 | New York's 2027 session calendar (nyassembly.gov/leg/calendar; 404 on 2026-12-02); again Jan 6 | data/session_calendar.json `end["2027"]` |
 | Dec 15, then Jan 20 | Hawaii's 2027 session calendar (lrb.hawaii.gov/par, "Session Calendar") | states/hi/profile.js `dated` |

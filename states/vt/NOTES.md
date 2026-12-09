@@ -39,7 +39,8 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   such). Governor 5 days, Sundays excepted; a pocket veto only if the General Assembly adjourns within three days of
   delivery; override two-thirds of members present. Each year's opening and last day are in `STATE.opened`/`dated` (add
   each year's). Leaders: Speaker Jill Krowinski, President pro tempore Philip Baruth (the new General Assembly chooses in
-  January 2027). If the governor elected in November 2026 isn't Phil Scott, add them to `GOVERNORS` and legislatures.json.
+  January 2027). Next (`LEADERS_NEXT`, from 2027-01-06): Andrew Perchlik (Senate Democrats, Nov 2026) and Lori Houghton
+  (House Democrats' nominee, 81-19 on 2026-12-05; Vermont Public); the floor votes are on January 6. If the governor elected in November 2026 isn't Phil Scott, add them to `GOVERNORS` and legislatures.json.
   The governor's phone and contact page haven't been checked by the owner.
 - **Committee agendas (2026-11-22):** from each bill's LegiScan `calendar` (its hearings: date, time, room, description), read with the bill (no queries of their own): `agendas()` calls legiscan_convert.agendas() (states/LEGISCAN.md). Today's and later meetings only. LegiScan's calendar has no cancellations; an entry dropped from a notice goes when the bill is next read, which within the daily getBill allowance can be hours after the change. Vermont's committees take bills up many times (testimony, walk-throughs); each is a meeting. Tested against 2026's saved calendars (203 bills, all matched).
 - **"What it does" (2026-11-22):** the Office of Legislative Counsel's own words, read by `states/vt/texts.py` (run in the

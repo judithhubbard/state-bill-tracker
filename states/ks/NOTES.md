@@ -58,7 +58,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   short title (six words or more) and first sponsor, never laws. Contacts: members' pages (Topeka office room and phone, home
   phone, email; Amyx and Woodard share the minority leaders' line), committees with chairs, vice chairs and meeting times;
   a past biennium's have emails only. Leaders: Speaker Daniel Hawkins, President Ty Masterson (`LEADERS`; the House elected
-  in November 2026 organizes in January 2027). Governor Laura Kelly (D, since January 14, 2019), term-limited: a new governor
+  in November 2026 organizes in January 2027). Next Speaker (`LEADERS_NEXT`, from 2027-01-11): Blake Carpenter (R-Derby),
+  House Republicans' nominee, 37-29 over Troy Waymaster on 2026-12-07 (Kansas Hospital Association; KSNT). Governor Laura Kelly (D, since January 14, 2019), term-limited: a new governor
   takes office January 11, 2027: add them to `GOVERNORS` and legislatures.json. 10 calendar days, else law without signature
   (no pocket veto); line items on appropriations; override two-thirds of the members (27, 84). governor.ks.gov answers
   automated requests with 403: the phone (785) 296-3232 and address are from general knowledge, unchecked. Places

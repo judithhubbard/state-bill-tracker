@@ -128,7 +128,10 @@ yet. Record any answer's terms here and in notes/data-requests.md before changin
   reading (CloudFront 403). Tennessee's amendments need a majority of the votes cast for governor, so the certified
   figures (the State Election Commission's certification and the Governor's count of the amendment votes, due in
   December 2026) are needed, not only yes against no; enter them under the 2025 records ("2025:SJR1", "2025:SJR9",
-  "2025:SJR25") from an official copy read by hand or another official source. 2025's SJR 551 (judicial election day),
+  "2025:SJR25") from an official copy read by hand or another official source. Looked again 2026-12-09: still none
+  entered. sos.tn.gov, elections.tn.gov and tnelectionresults.com all answer 403 to programs; no news of the 2026 state
+  certification found (in 2024 the Secretary of State, Governor and Attorney General certified on December 2). The owner
+  can read https://sos.tn.gov/elections/results by hand (the certified totals and the votes for governor). 2025's SJR 551 (judicial election day),
   SJR 618 and SJR 624 are first passages (or first passages again): the voters decide in 2030 at the earliest. The
   2022 ballot's four amendments came from sessions the site doesn't show.
 
