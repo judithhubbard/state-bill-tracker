@@ -251,6 +251,8 @@ const BillFacts = (() => {
       [/^Read 3rd time\.?$/i, "Final reading on the floor"],
       [/^Recommendations filed with the Speaker\.?$/i, "Committee report filed"],
       [/^Committee report sent to Calendars\.?$/i, "Sent to the Calendars Committee"],
+      // (Arkansas's line when a bill becomes law, signed or not: "Notification that HB1876 is now Act 927".)
+      [/^Notification that \S+ is now Act (\d+)\.?$/i, "Became law as Act $1"],
       [/^Subcommittee on (.+?) Discharged\.?$/i, "Taken out of the $1 Subcommittee"],
       [/^Referred to the Committee on (?:the )?([^,]+?),? and in addition to .*$/i, "Sent to the $1 Committee (and others)"],
       // Hearings that took place (HEARD, 2026-12-07), shown as a bill's latest step and in History: Congress's Senate lines
