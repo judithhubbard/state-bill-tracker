@@ -51,9 +51,8 @@ const VIEWS = (arg("views") || "panel,solo,watch,yours,list,issue").split(",");
 // ---- Deliberate differences: [view, key, why]. A difference between a view and the panel on a key listed here for that
 // view (or "*" for every view but the panel) is expected; anything else FAILs. Keep each line's reason. ----
 const DELIBERATE = [
-  ["solo", "ownpage", "the bill's own page doesn't link to itself (html.solo hides .ownpage)"],
   ["*", "pinbar", "the pinned number · title · status bar is the panel's own on the Bills list and solo; on the Watchlist tab, Your bills and lists the row draws it (watchrows.js's .wr-pin, outside the card's frame); issue pages have none"],
-  ["*", "row.sponsors", "only the Bills list's rows name the sponsors; the others lead with the status and the latest action"],
+  ["*", "row.sponsors", "the Bills list's rows add the sponsors' party (\"· D+R\") after the names; the other rows have it as the badge beside the status"],
   ["*", "row.status", "each list's row words its status line its own way (the row isn't the opened bill)"],
   ["watch", "row.star", "the Watchlist tab's rows have no star (every bill there is starred): Edit → Remove, and the card's Remove"],
   ["yours", "row.star", "Your bills' Starred rows have no star either (yourbills.html's noStar): Edit → Remove, and the card's Remove"],
@@ -106,7 +105,6 @@ function inventory(rootSel) {
     wrote: txt(q(".ta-wrote")),
     legislature: !!q('.toplinks a[data-out="bill-page"]'),
     "legislature.href": q('.toplinks a[data-out="bill-page"]')?.getAttribute("href") || "",
-    ownpage: vis(q(".toplinks .ownpage")),
     log: !!q("[data-logopen]"),
     actions: txt(q(".billacts > summary")),
     copylink: txt(q(".copylinks")),

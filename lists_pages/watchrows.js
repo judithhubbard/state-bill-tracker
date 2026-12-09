@@ -189,6 +189,13 @@ const WatchRows = (() => {
     // the button (wr-nlinks: the state's link, or its badge's place, then the number), line for line. Same tab: it's a
     // page to go to, where the state's How is a side trip; the row itself still opens the bill in place.)
     const numTxt = numText(x.st, x.full || x.num), billHref = x.found ? x.billHref || opt.billHref?.(x) || "" : "";
+    // The sponsors under the title, as the state's Bills list names them, "Anna Kelles (D) / Brian Kavanagh (D)" (x.sp:
+    // [[name, party letter, their page here or ""]]; 2026-12-09, the owner: the same line in every row), each name a link to
+    // their page: laid over its place from outside the button, as the number is (wr-spov: the title unseen, then the line).
+    // (No "· D+R" after it: the party badge beside the status says it.)
+    const spOf = (link) => (x.sp || []).filter((s) => s && s[0]).map(([n, p, pg]) => `${link && pg ? `<a href="${h(pg)}">${h(n)}</a>` : h(n)}${p ? `\u00a0(${h(p)})` : ""}`).join(" / ");
+    const spLine = spOf(false), spLinked = (x.sp || []).some((s) => s && s[2]);
+    const spov = spLinked ? `<span class="wr-spov"><span class="wr-tt wr-ghost" aria-hidden="true">${h(x.title)}</span><span class="wr-sp">${spOf(true)}</span></span>` : "";
     const shown = billHref ? `<span class="wr-n1 wr-ghost" aria-hidden="true">${h(numTxt)}</span><span class="wr-vh">${h(numTxt)} </span>${two}`
       : `<span class="wr-n1">${h(numTxt)}</span>${two}`, note = opt.noteOf?.(x);
     const numLinks = !billHref ? "" : `<span class="wr-nlinks">${stLink ? stPlain : st ? st.replace('class="wr-st"', 'class="wr-st wr-ghost" aria-hidden="true"') : ""}`
@@ -236,10 +243,13 @@ const WatchRows = (() => {
     // Committee · Oct 22, 2026"); a "New:" line already says it when the action is new.
     // (Not when it says what the status label beside it says: "Passed both houses · Passed both houses · Jun 4, 2026".)
     const plain = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-    const told = plain(x.action) && plain(x.label).includes(plain(x.action));
+    // (Nor words that only say what the label says, "Sent to the Energy and Commerce Committee" under "In the Energy and
+    // Commerce Committee": then "Since Mar 20, 2026", a bill still on its way; 2026-12-09, the owner, BillFacts.restates().)
+    const told = plain(x.action) && (plain(x.label).includes(plain(x.action)) || BillFacts.restates(x.action, x.label));
+    const since = told && x.stage <= 4 && !x.via ? "Since\u00a0" : "";
     // (opt.allActs, a shared list's rows on both pages: the words on a new action too; 2026-12-09, the owner.)
     const act = x.via ? `${h(x.via.num)}: ${h(x.via.label)} · ` : x.action && !told && (!fresh || opt.allActs) ? `${h(x.action)} · ` : "";
-    const when = [x.found && lastDay && !sameDay ? `<span>${act}${fullDay(lastDay).replace(/ /g, "\u00a0")}</span>` : "",
+    const when = [x.found && lastDay && !sameDay ? `<span>${act}${since}${fullDay(lastDay).replace(/ /g, "\u00a0")}</span>` : "",
       due ? `<span class="wr-dl">${h(due).replace(/\b([A-Z][a-z]{2}) (\d)/g, "$1 $2")}</span>` : x.out && (opt.byState || opt.groupBy === "side" || opt.groupBy === "latest") && !/ · floor votes over$/.test(x.label || "") ? '<span class="wr-dl">Out of time this session</span>' : ""].filter(Boolean).join("");
     // The sponsors' party before the status words, "D", "R" or "D+R" (x.party: build_data.py's sponsor_class(), as on the
     // issue pages; none for committee bills; 2026-12-06), its meaning on the dotted word itself (partyTag()).
@@ -271,8 +281,8 @@ const WatchRows = (() => {
     const pinName = `${opt.byState || opt.oneState || x.st === "us" ? "" : `${name(x.st)} `}${numText(x.st, x.full || x.num)}`;
     const pin = `<div class="wr-pin" aria-hidden="true"><div class="wr-pin-in" data-pin="${h(id)}" title="Close this bill"><span class="wr-pn">${h(pinName)}</span><span class="wr-pt">${h(x.title)}</span><span class="wr-ps">${h(x.label)}</span><span class="wr-pc">Close ▴</span></div></div>`;
     return `<li class="wr-row${yr ? " wr-yr" : ""}${two ? " wr-two" : ""}${off}${fresh ? " wr-fresh" : ""}" data-key="${h(x.key)}"><button type="button" class="wr-btn rowbtn" data-open="${h(id)}" aria-controls="emb-${h(id)}" aria-expanded="${card != null}">`
-      + `<span class="wr-num">${st}${shown}${yr}${fresh ? '<span class="wr-newmark">New</span>' : ""}</span><span class="wr-tt">${h(x.title)}</span>${note ? `<span class="wr-note">${h(note)}</span>` : ""}${news}${did}${where}</button>`
-      + `${numLinks || stLink}${btns}${whyLine}${back}<div class="wr-emb" id="emb-${h(id)}"${card != null ? "" : " hidden"}>${pin}${card || ""}</div></li>`;
+      + `<span class="wr-num">${st}${shown}${yr}${fresh ? '<span class="wr-newmark">New</span>' : ""}</span><span class="wr-tt">${h(x.title)}</span>${spLine ? `<span class="wr-sp${spLinked ? " wr-ghost" : ""}"${spLinked ? ' aria-hidden="true"' : ""}>${spLine}</span>` : ""}${note ? `<span class="wr-note">${h(note)}</span>` : ""}${news}${did}${where}</button>`
+      + `${numLinks || stLink}${spov}${btns}${whyLine}${back}<div class="wr-emb" id="emb-${h(id)}"${card != null ? "" : " hidden"}>${pin}${card || ""}</div></li>`;
   }
   // A group's heading: its name and note (when the group is one state's, that state's note on it), and anything the page
   // adds under it (opt.groupExtra(g, xs): the state's "Copy one email about all 3").

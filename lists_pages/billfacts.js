@@ -857,6 +857,19 @@ const BillFacts = (() => {
     }
     return b.stage === 3 || b.stage === 4 ? { step: "gov" } : null;
   }
-  return { make, words, nextStep, newsDay, isNew, ROUTINE, AUTHORS, WEIGHT, weightOf, vetoPaper, overrideFailed, overrideWords, hash, runProfile, commPlain, commThe, pips, pipTip, oneHouse, numText, oddsLine, stepNow };
+  // Whether a row's latest action only says again what its status label says (2026-12-09, the owner: "Sent to the Energy
+  // and Commerce Committee (and others)" under "In the Energy and Commerce Committee"; "Passed the Senate" under "Passed
+  // the Senate"; "Sent to the governor" under "On the governor's desk"): the row then gives the day alone, "Since Mar 20,
+  // 2026" (watchrows.js, tracker.html's statusParts()).
+  function restates(action, label) {
+    const p = (s) => String(s || "").toLowerCase().replace(/\(and others\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+    const a = p(action), l = p(label);
+    if (!a || !l) return false;
+    if (l.includes(a)) return true;
+    const m = /^(?:sent|referred|re referred|rereferred|committed|recommitted) to (?:the )?(.+?)(?: committee| committees)?$/.exec(a);
+    if (m && /committee/.test(l) && l.includes(m[1])) return true;
+    return /^(?:sent|delivered|presented) to (?:the )?(?:governor|president|mayor)\b/.test(a) && /\b(?:desk|governor|president|mayor)\b/.test(l);
+  }
+  return { make, words, nextStep, newsDay, isNew, ROUTINE, AUTHORS, WEIGHT, weightOf, vetoPaper, overrideFailed, overrideWords, hash, runProfile, commPlain, commThe, pips, pipTip, oneHouse, numText, oddsLine, stepNow, restates };
 })();
 if (typeof module !== "undefined") module.exports = BillFacts;

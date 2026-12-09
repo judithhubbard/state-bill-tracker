@@ -218,14 +218,9 @@ html.onebill #active { margin-top: 4px; }
 .pinhead:hover .pc { text-decoration: underline; }
 @media (max-width: 600px) { .pinhead .ps { display: none; } }
 /* An opened bill's own links, at its top right in every view (topLinks()). */
-.toplinks { margin: 0 0 6px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-size: 13px; }
-.toplinks .tl-r { margin-left: auto; text-align: right; }
-.toplinks .tl-spon { color: var(--ink-2); }
-.toplinks .tl-spon a { white-space: normal; }
+.toplinks { margin: 0 0 6px; text-align: right; font-size: 13px; }
 .toplinks a { color: var(--navy); white-space: nowrap; }
 .toplinks .sep { margin: 0 6px; color: var(--ink-2); }
-.toplinks .ownpage { display: inline-block; }
-html.solo .toplinks .ownpage, html.solo .toplinks .ownsep { display: none; }
 .pinhead .ps .lbl, pinhead .ps .tag { font-size: 12.5px; }
 
 /* A shared bill on its own (soloOn()): the site's home link (a newcomer learns what site this is), the state's name, the bill,
@@ -286,6 +281,19 @@ input[type="search"], select { width: 100%; min-width: 0; font: inherit; font-si
 .starspace { display: grid; gap: 1px; visibility: hidden; }
 /* The star and the list button (named.js) side by side, always in the same place (.rowicons), and under them the side
    taken, one coloured word (.rowside); the side is chosen in the opened bill's "Your side" (2026-12-05, the owner). */
+/* The sponsors' names as links over the row's line (sponsorsOver(), 2026-12-09): the title and role unseen, the same
+   column as the summary's .main (its left and right: the number and status columns, their gaps and the padding). */
+.billrow > .spov { position: absolute; top: 12px; left: 134px; right: 208px; display: grid; gap: 4px; pointer-events: none; overflow-wrap: anywhere; }
+.billrow > .spov .title, .billrow > .spov .role-tag, .billrow > .spov .tag { visibility: hidden; }
+.billrow > .spov .spline { visibility: visible; }
+.billrow > .spov a { pointer-events: auto; color: inherit; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 2px; }
+.billrow > .spov a:hover { color: var(--navy); text-decoration-color: currentColor; }
+.spghost { visibility: hidden; }
+.vhid { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.billrow > .numov { position: absolute; top: 12px; left: 4px; width: 116px; font: 700 13px/1.35 var(--mono); overflow-wrap: anywhere; pointer-events: none; }
+.billrow > .numov a { pointer-events: auto; color: var(--navy); text-decoration: none; }
+.billrow > .numov a:hover { text-decoration: underline; text-underline-offset: 2px; }
+html.solo #list .billrow > .spov .title { font: 700 22px/1.25 var(--display); }
 .billrow > .rowstar { position: absolute; left: 4px; top: calc(12px + 19.55px + 2px); display: grid; justify-items: start; }
 .billrow > .rowstar.two { top: calc(12px + 2 * 19.55px + 2px); }
 .rowicons { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; max-width: 96px; }
@@ -473,6 +481,8 @@ table.oc th { vertical-align: bottom; }
 }
 @media (max-width: 640px) {
   .bill > summary { grid-template-columns: 86px minmax(0, 1fr); }
+  .billrow > .spov { left: 104px; right: 4px; }
+  .billrow > .numov { width: 86px; }
   .bill > summary .status { grid-column: 2; }
   .bill > summary .status .pips { max-width: 170px; }
   /* (A phone's open bill uses the width: a small indent, and the Draft button only as wide as its word. 2026-11-28.) */
@@ -2833,7 +2843,9 @@ function statusParts(b) {
   const [lastDay, latest, all] = latestStep(b);
   const what = latest ? rowStep(b, latest, lastDay, all) : "Last action";
   const f = BF.factsOf(b), t = BillFacts.words(STATE, f);
-  let small = `${what} · ${fmtDate(lastDay)}`;
+  // (Not words that only say what the label says: "Since Mar 20, 2026" under "In the Health Committee", BillFacts.restates();
+  // 2026-12-09, the owner.)
+  let small = latest && b.stage <= 4 && BillFacts.restates(what, t) ? `Since ${fmtDate(lastDay)}` : `${what} · ${fmtDate(lastDay)}`;
   const passedOn = () => fmtDate([D.passS, D.passA].sort().pop());
   if (b.stage === 0 && !DATA.upcoming) {
     const passed = D.passS ? HOUSE.S : D.passA ? HOUSE[LOW] : null;
@@ -7463,9 +7475,14 @@ function renderOutcomes() {
 const legA = (L, text) => (L && ROOT && L.slug ? `<a href="${esc(ROOT + L.slug)}/">${esc(text)}</a>` : esc(text));
 // A legislator's name as a link to their own page (GitHub Pages only), as bills spell it.
 function legLink(house, name) {
+  const href = legHref(house, name);
+  return href ? `<a href="${esc(href)}">${esc(name)}</a>` : esc(name);
+}
+// Their page's address, or "" (the public site only).
+function legHref(house, name) {
   const same = LEGS.filter((x) => x.house === house && lastName(x.name) === lastName(name));
   const L = LEGS.find((x) => x.house === house && x.apiName === name) || (same.length === 1 ? same[0] : null);
-  return L && ROOT && L.slug ? `<a href="${esc(ROOT + L.slug)}/">${esc(name)}</a>` : esc(name);
+  return L && ROOT && L.slug ? `${ROOT}${L.slug}/` : "";
 }
 
 // A legislator's own numbers, next to the typical (median) member of their party in their house.
@@ -8312,15 +8329,22 @@ function partyTag(b, counts = true) {
 // as the lists' badge says it (b.pclass: "D", "R" or "D+R") where the letters don't already say it: "David Tikoian (D) /
 // Gregory Costantino (D) · D+R" (2026-12-07, the owner). Plain and in the line's own muted color; a committee, or a member
 // whose party isn't known, has no letter (build_data.py's sponsor_letters()).
-function sponsorsLine(b) {
-  const shown = b.vers.map((v, i) => [v.sponsor, NOPARTY ? "" : (b.spParty || "")[i] || ""]).filter(([n]) => n)
-    .map(([n, p]) => [n, /^[A-Z]$/.test(p) ? p : ""]);
+function sponsorsLine(b, linked = false) {
+  const shown = b.vers.map((v, i) => [v.sponsor, NOPARTY ? "" : (b.spParty || "")[i] || "", v.p[0]]).filter(([n]) => n)
+    .map(([n, p, h]) => [n, /^[A-Z]$/.test(p) ? p : "", h]);
   if (!shown.length) return "";
-  const names = shown.map(([n, p]) => `${esc(n)}${p ? `&nbsp;<span${PARTY_WORD[p] ? ` title="${PARTY_WORD[p]}"` : ""}>(${p})</span>` : ""}`).join(" / ");
+  const names = shown.map(([n, p, h]) => `${linked ? legLink(h, n) : esc(n)}${p ? `&nbsp;<span${PARTY_WORD[p] ? ` title="${PARTY_WORD[p]}"` : ""}>(${p})</span>` : ""}`).join(" / ");
   const k = NOPARTY ? "" : b.pclass || "", want = k === "B" ? "DR" : k;
   const have = ["D", "R"].filter((p) => shown.some((x) => x[1] === p)).join("");
   const tag = want && want !== have ? ` · <span title="${esc(k === "B" ? "Sponsors' party: sponsors from both parties" : `Sponsors' party: every main sponsor is a ${PARTY_WORD[k]}`)}">${k === "B" ? "D+R" : k}</span>` : "";
   return `<span class="spline">${names}${tag}</span>`;
+}
+// (2026-12-09, the owner: the sponsors' names on a row are links to their pages, as in every list's rows. A link can't sit
+// in the row's <summary>: the line there is kept unseen, and this copy, the title and the page's role unseen above it, is
+// laid over it from outside, the same width and font; "" where no name has a page.)
+function sponsorsOver(b) {
+  if (!b.vers.some((v) => v.sponsor && legHref(v.p[0], v.sponsor))) return "";
+  return `<div class="spov"><div class="title">${esc(b.title)}${newsTags(b)}</div><div class="meta">${pageRole(b)}${sponsorsLine(b, true)}</div></div>`;
 }
 const NARROW_TAG = { person: "For one person", org: "For one group", naming: "Road or place naming", place: STATE.placeTag || "For one city or county" };
 const chapTag = (b) => amendedBills(b) ? `<span class="tag chap">${TERM("Chapter amendment", CHAPTER_AMENDMENT)}</span>`
@@ -8341,7 +8365,10 @@ function panelTags(b, inCard = false) {
 // One bill as an expandable row; used on the Bills tab and the Weigh in tab. A row says only what it is, where it is and
 // who sponsors it, with at most one quiet tag; the rest is in the panel that opens.
 function billRow(b) {
-      const [first, second] = b.nums;
+      // (The number links the bill's own page, /ny/bill/S1234, laid over it from outside the summary as the sponsors are
+      // (2026-12-09, the owner: the same in every row); not on that page itself.)
+      const [first, second] = b.nums, over = sponsorsOver(b);
+      const numOver = document.documentElement.classList.contains("solo") ? "" : `<div class="numov"><a href="${esc(billLink(b))}" title="${esc(`${first} on its own page`)}">${esc(first)}</a></div>`;
       const meet = isWatched(b) ? null : rowMeet(b);
       const one = meet?.kind === "floor" ? `<span class="tag agenda${floorSure(meet) ? "" : " meets"}"${floorSure(meet) ? "" : ` title="${esc(floorLikely(meet) ? FLOOR_LIKELY_TIP : FLOOR_LISTED_TIP)}"`}>${esc(floorWords(meet))}</span>`
         : meet?.kind === "meets" ?`<span class="tag agenda meets" title="${esc(MEETS_TIP)}">${esc(meet.committee)} meets ${fmtMeet(meet.when)}</span>`
@@ -8350,16 +8377,16 @@ function billRow(b) {
         : STATE.rowTags?.(b) || (NARROW_TAG[b.narrow] ? `<span class="tag narrow">${NARROW_TAG[b.narrow]}</span>` : "") || chapTag(b);
       return `<div class="billrow"><details class="bill" data-idx="${b.idx}">
         <summary>
-          <div class="nums"><span>${esc(first)}</span>${second ? `<span class="other">${esc(second)}</span>` : ""}<span class="starspace" aria-hidden="true">${starSpace(b)}</span></div>
+          <div class="nums"><span${numOver ? ' class="spghost" aria-hidden="true"' : ""}>${esc(first)}</span>${numOver ? `<span class="vhid">${esc(first)}</span>` : ""}${second ? `<span class="other">${esc(second)}</span>` : ""}<span class="starspace" aria-hidden="true">${starSpace(b)}</span></div>
           <div class="main">
             <div class="title">${esc(b.title)}${newsTags(b)}</div>
-            <div class="meta">${pageRole(b)}${sponsorsLine(b)}</div>
+            <div class="meta">${pageRole(b)}${over ? sponsorsLine(b).replace('<span class="spline">', '<span class="spline spghost" aria-hidden="true">') : sponsorsLine(b)}</div>
             ${one ? `<div class="tags">${one}</div>` : ""}
           </div>
           <div class="status bstat">${track(b)}${statusText(b)}</div>
         </summary>
         <div class="detail"></div>
-      </details><div class="rowstar${second ? " two" : ""}">${rowStar(b)}</div></div>`.replace(/ role="button" tabindex="0" aria-label="What this means"/g, ' aria-hidden="true"')
+      </details><div class="rowstar${second ? " two" : ""}">${rowStar(b)}</div>${over}${numOver}</div>`.replace(/ role="button" tabindex="0" aria-label="What this means"/g, ' aria-hidden="true"')
         // (A term's tip inside the row's summary isn't a control of its own: the summary is (axe's nested-interactive,
         // OK's "Shell bill" tag, 2026-11-29); it still shows on pointing.)
         .replace(/<span class="term" role="button" tabindex="0" /g, '<span class="term" ');
@@ -8617,6 +8644,8 @@ function watchRow(b, x) {
   const n = baseNum(b.nums[0]), to = followOf(b), pb = to || b;
   return { key: `${STATE.code}:${DATA.session}:${n}`, st: STATE.code, session: DATA.session, num: n, full: b.nums[0], other: b.nums[1] || "", found: true, b, w: x,
     title: b.title, stage: b.stage, last: b.last || "", stance: watchStance(b) || "", party: b.pclass || "", rules: WROW_RULES, lapsed: !!lapsedAmend(b),
+    // (The sponsors under the title, as sponsorsLine() names them, each with their page: watchrows.js's wr-sp, 2026-12-09.)
+    sp: b.vers.map((v, i) => [v.sponsor, NOPARTY ? "" : /^[A-Z]$/.test((b.spParty || "")[i] || "") ? b.spParty[i] : "", v.sponsor ? legHref(v.p[0], v.sponsor) : ""]).filter((x) => x[0]),
     // (Passed in different versions, how different: "Senate rewrote it", as the Bills list's line says it; differWords().)
     label: statusLabel(b), action: b.stage === 2 && b.differ && b.dh?.lv && !BF.factsOf(b).ended ? differWords(b) : (() => { const [d, t, all] = latestStep(b); return t ? rowStep(b, t, d, all) : ""; })(),
     // (The day of the step it names, as the Bills list shows it: watchrows.js's stepDay.)
@@ -10008,35 +10037,13 @@ function sponsHint(b) {
 // A large bill's fold says what's in it: "Its main parts: school vouchers, firearms, …" (in place of its formal title).
 const mainHint = (b) => { const p = mainParts(b); return p && p.main.length ? clipText(`Its main parts: ${p.main.map((x) => x[2]).join(", ")}`, 90) : ""; };
 const simHint = (b) => { const k = b.similar.filter((x) => x.s >= 70).length; return b.similar.length ? `${b.similar.length}${k ? `, ${k} nearly the same` : ""}` : ""; };
-// An opened bill's own links, at its top right in every view (2026-12-05, the owner: one place and one wording): the bill on
-// the legislature's site, and on the public site the bill's own page here (hidden on that page itself: html.solo).
-// (On its left, the lead sponsor, a link to their page here: the row's "Anna Kelles (D)" can't be a link, the row being a
-// button, so the opened bill names them first; 2026-12-09, the owner, mock. "Who sponsors it" below still lists everyone.)
+// An opened bill's own link, at its top right in every view (2026-12-05, the owner: one place and one wording): the bill on
+// the legislature's site, "The bill on the Legislature's site ↗" (the profile's billSite where it names the site:
+// Congress's "The bill on Congress.gov ↗"). (2026-12-09, the owner: no "Open on its own page" beside it, unclear and
+// unlike it; the bill's number in every row links its page here.)
 function topLinks(b) {
   const off = officialLinks(b, b.vers[0]).main || STATE.billUrl?.(b.nums[0]) || "";
-  // (The "·" ends the first link's line, outside "Open on its own page", so at phone width, where the two wrap, it stays at
-  // the end of the first line instead of starting the second; the owner, 2026-12-07.)
-  const own = ROOT ? `${off ? '<span class="sep ownsep" aria-hidden="true">·</span>' : ""}<span class="ownpage"><a href="${esc(billLink(b))}">Open on its own page</a></span>` : "";
-  const spon = sponsorTop(b);
-  return off || own || spon ? `<p class="toplinks">${spon}<span class="tl-r">${off ? `<a href="${esc(off)}" target="_blank" rel="noopener" data-out="bill-page">The bill on ${esc(BODY)}&rsquo;s site ↗</a>` : ""}${own}</span></p>` : "";
-}
-// "Sponsor: Anna Kelles (D) and 29 others", each lead sponsor (a joined record's two: "Sponsors: David Tikoian (D),
-// Gregory Costantino (D) and 14 others") a link to their page here where there is one (legLink()), with the party letter
-// as the row gives it (sponsorsLine()); the count as "Who sponsors it" says it (sponsHint()).
-function sponsorTop(b) {
-  const seen = new Set(), leads = [];
-  for (const v of nowVers(b)) {
-    if (!v.sponsor || seen.has(v.sponsor)) continue;
-    seen.add(v.sponsor);
-    const p = NOPARTY ? "" : (b.spParty || "")[b.vers.indexOf(v)] || "";
-    leads.push(`${legLink(v.p[0], v.sponsor)}${/^[A-Z]$/.test(p) ? `&nbsp;(${p})` : ""}`);
-  }
-  if (!leads.length) return "";
-  const two = leads.slice(0, 2), vs = nowVers(b), total = b.partyCount?.[2];
-  const names = new Set(vs.flatMap((v) => [v.sponsor, ...v.cosponsors].filter(Boolean).map((n) => `${v.p[0]}|${n}`)));
-  const listed = total > 0 ? total : Math.max(names.size, ...vs.map((v) => (v.cosp || 0) + (v.sponsor ? 1 : 0)));
-  const rest = listed - two.length;
-  return `<span class="tl-spon">${two.length > 1 ? "Sponsors" : "Sponsor"}: ${rest > 0 ? `${two.join(", ")} and ${num(rest)} other${rest === 1 ? "" : "s"}` : andList(two)}</span>`;
+  return off ? `<p class="toplinks"><a href="${esc(off)}" target="_blank" rel="noopener" data-out="bill-page">The bill on ${esc(STATE.billSite || `${BODY}’s site`)} ↗</a></p>` : "";
 }
 function fillDetail(el) {
   const d = el.querySelector(".detail");
