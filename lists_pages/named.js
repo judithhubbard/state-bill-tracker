@@ -219,8 +219,9 @@ window.NamedLists = (() => {
 
   // ---- The button and its menu ----
   // (2026-12-09, the owner: the bare list icon said what it did only in a tip, which phones never show. Words instead,
-  // small and quiet like the side words: "+ List" on none of the visitor's lists, "On 1 list", "On 2 lists".)
-  const words = (n) => (n ? `On ${n} list${n === 1 ? "" : "s"}` : "+ List");
+  // small and quiet like the side words, and "my", since a shared list's row says "This list supports" under it: "+ My
+  // list" on none of the visitor's lists, "On my list", "On 2 of my lists".)
+  const words = (n) => (n > 1 ? `On ${n} of my lists` : n ? "On my list" : "+ My list");
   // The button's tip and spoken name: "Add to a list", "On one of your lists", "On 2 of your lists".
   const tip = (n) => (n ? `On ${n === 1 ? "one" : n} of your lists` : "Add to a list");
   function label(c, name, n) { return `${tip(n)}: ${name}`; }
@@ -334,9 +335,9 @@ window.NamedLists = (() => {
     else if (e.key === "Home" || e.key === "End") { e.preventDefault(); all[e.key === "Home" ? 0 : all.length - 1]?.focus(); }
     else if (e.key === "Tab") close(false);
   }
-  // (Words, not an icon: small grey text, "+ List", a quiet underline on pointing; navy once the bill is on a list. The
+  // (Words, not an icon: small grey text, "+ My list", a quiet underline on pointing; navy once the bill is on a list. The
   // pages place it under the star, its own line: rows.css, tracker.html's .rowicons.)
-  const STYLE = `.nlbtn { appearance: none; border: 0; background: none; padding: 2px 4px; margin: 0; border-radius: 5px; white-space: nowrap;
+  const STYLE = `.nlbtn { appearance: none; border: 0; background: none; padding: 2px 4px; margin: 0; border-radius: 5px; text-align: left;
   color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; font: 600 12px/1.2 var(--body); vertical-align: middle; }
 .nlbtn.on { color: var(--navy); }
 .nlbtn:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 2px; }

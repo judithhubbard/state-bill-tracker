@@ -290,7 +290,7 @@ input[type="search"], select { width: 100%; min-width: 0; font: inherit; font-si
 .billrow > .rowstar.two { top: calc(12px + 2 * 19.55px + 2px); }
 .rowicons { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; max-width: 96px; }
 .rowicons .watchbtn { width: 26px; height: 26px; margin: 0; padding: 0; display: inline-grid; place-items: center; border-radius: 5px; }
-/* (The list button in words, "+ List" / "On 2 lists" (named.js, 2026-12-09): its own line under the star.) */
+/* (The list button in words, "+ My list" / "On 2 of my lists" (named.js, 2026-12-09): its own line under the star.) */
 .rowicons .nlbtn { flex-basis: 100%; min-height: 22px; margin: 0; padding: 0 2px; }
 .starspace .rowicons > span { display: inline-block; }
 .rowside { font: 600 11.5px/1.4 var(--body); margin: 1px 0 0 2px; }
@@ -8701,7 +8701,7 @@ const SIDES = [["support", "Support"], ["oppose", "Oppose"]];
 // (attr: the buttons' data attribute and value; on, the side pressed.)
 const sideButtons = (b, on, attr) => `<span class="sides" role="group" aria-label="Your side on ${esc(b.nums[0])}">${SIDES.map(([k, w]) => `<button type="button" class="sidebtn ${k}" ${attr} data-side="${k}" aria-pressed="${on === k}">${w}</button>`).join("")}</span>`;
 function starSpace(b) {
-  return `<span class="rowicons"><span class="watchbtn">★</span>${listButton(b) ? '<span class="nlbtn">+ List</span>' : ""}</span>${sideWord(b)}`;
+  return `<span class="rowicons"><span class="watchbtn">★</span>${listButton(b) ? '<span class="nlbtn">+ My list</span>' : ""}</span>${sideWord(b)}`;
 }
 // The side taken on a watched bill, as one coloured word under its star ("Support", "Oppose"), nothing when none is
 // chosen; it's chosen in the opened bill (sideLine(), the card's "Your side").
@@ -9350,7 +9350,7 @@ function renderWatchView() {
     $("wlList").innerHTML = !list.length ? "" : `${wr ? `<div class="wr-wslot"><div class="wr-writes">${wr}</div></div>` : ""}${WatchRows.groupBar(gb, { states: false, count: `${num(nOn)} bill${nOn === 1 ? "" : "s"}` })}${newsBox(rows.filter((r) => isWatched(r.b)))}<div class="wrows" id="wlRows"></div>${acts ? acts.html : actionRecord(here)}`;
     if (!list.length) { $("wlList")._rows = rowMap; return; }
     if (acts) { for (const [id, r] of acts.map) rowMap.set(id, r); $("wlList")._acts = acts.rows; }
-    // (A shared list shown here: its sides are the list's, "List supports"; else the reader's own, "You support".)
+    // (A shared list shown here: its sides are the list's, "This list supports"; else the reader's own, "You support".)
     WatchRows.draw($("wlRows"), rows, { tab: "w", oneState: true, stName: stateName, sideWho: SHARED ? "list" : "you",
       isNew: (r) => isWatched(r.b) && hasNews(r.b),
       newText: (r) => { const [d, t] = newActions(r.b)[0]; return `${newsWhat(t, d, r.b)} · ${fmtDate(d)}`; },

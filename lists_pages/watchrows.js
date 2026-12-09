@@ -87,12 +87,13 @@ const WatchRows = (() => {
   const idOf = (opt, x) => `${opt.tab}-${x.key.replace(/[^\w]/g, "_")}`;
   // The side in words under the number (2026-12-06, the owner: the coloured strip down a row's edge and its key were
   // unclear; both are gone): the reader's own, "You support", "You oppose", "You supported · now law", "You opposed · now
-  // law"; a list's (opt.sideWho "list": a shared list, a list on Your bills), "List supports", "List opposes", "List
-  // supported · now law". Nothing when there's no side.
+  // law"; a list's (opt.sideWho "list": a shared list, a list on Your bills), "This list supports", "This list opposes",
+  // "This list supported · now law" ("List supports" before 2026-12-09: the owner read it with the "+ My list" button
+  // above it, which is about the visitor's own lists). Nothing when there's no side.
   function sideWords(x, who) {
     if (x.stance !== "support" && x.stance !== "oppose") return "";
     const sup = x.stance === "support", law = x.found && x.stage === 5;
-    if (who === "list") return law ? `List ${sup ? "supported" : "opposed"} · now law` : `List ${sup ? "supports" : "opposes"}`;
+    if (who === "list") return law ? `This list ${sup ? "supported" : "opposed"} · now law` : `This list ${sup ? "supports" : "opposes"}`;
     return law ? `You ${sup ? "supported" : "opposed"} · now law` : `You ${sup ? "support" : "oppose"}`;
   }
   // Grouped by the side taken: Support, Oppose, No side yet, each in the list's usual order (what's due first).

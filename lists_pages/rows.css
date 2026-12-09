@@ -150,9 +150,9 @@
 /* The star and the list button side by side, always in the same place; the side taken, in words ("You support",
    "List opposes"), small under them (2026-12-06: no coloured strip or key). */
 .wrows .wr-icons { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; max-width: 96px; }
-/* (The list button in words, "+ List" / "On 2 lists" (named.js, 2026-12-09): its own line under the star.) */
+/* (The list button in words, "+ My list" / "On 2 of my lists" (named.js, 2026-12-09): its own line under the star.) */
 .wrows .wr-icons > .nlbtn { flex-basis: 100%; justify-content: flex-start; }
-.wrows .wr-btns .wr-stance { border: 0; padding: 0; margin: -2px 0 0 4px; border-radius: 0; font: 600 11.5px/1.35 var(--body); max-width: 88px; }
+.wrows .wr-btns .wr-stance { border: 0; padding: 0; margin: 5px 0 0 4px; border-radius: 0; font: 600 11.5px/1.35 var(--body); max-width: 88px; }
 .wrows .wr-btns .wr-stance.support { color: var(--signed-ink, var(--st-5-ink)); }
 .wrows .wr-btns .wr-stance.oppose { color: var(--veto-ink); }
 .wrows .wr-row:has(.wr-btns .wr-stance) .wr-num { padding-bottom: 48px; }
@@ -170,7 +170,7 @@
   .wrows .wr-icons { max-width: 76px; }
   .wrows .wr-icons > button:not(.nlbtn) { width: 40px; height: 40px; display: inline-grid; place-items: center; padding: 0; }
   .wrows .wr-icons > .nlbtn { min-height: 32px; margin-top: -6px; padding-left: 6px; }
-  .wrows .wr-btns .wr-stance { margin: -4px 0 0 10px; }
+  .wrows .wr-btns .wr-stance { margin: 2px 0 0 6px; }
 }
 /* One message to your own legislators about the bills you took a side on (watchrows.js's writeHtml(), 2026-12-06): one
    quiet line at the top of a list, opening the draft below it. */

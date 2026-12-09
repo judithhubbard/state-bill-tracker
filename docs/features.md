@@ -1555,7 +1555,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   clears it everywhere. Looking at a list's tab no longer clears its news (only a followed list's "added since" mark,
   abt:tabseen, which was moved into abt:billseen once: abt:billseen:moved). The side is in words under the number (2026-12-06,
   the owner: the coloured strip down a row's edge and its key were unclear, both gone): "You support", "You oppose", "You
-  supported · now law" for the reader's own; "List supports", "List opposes" for a list's (watchrows.js's `sideWords()`,
+  supported · now law" for the reader's own; "This list supports", "This list opposes" for a list's (2026-12-09; "List supports" before; watchrows.js's `sideWords()`,
   `opt.sideWho`); nothing without a side. **One message to your own legislators** (same day, in place of "2 of these need
   Sen. Thune. Copy one message about all 2" above each group, which named leaders and chairs who aren't the reader's and
   mixed sides): one quiet line at the top of a list (the Watchlist tab, Your bills, /list/), per state where the reader
