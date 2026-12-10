@@ -7,8 +7,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (data/fl/<year>/openstates/) down as the first copy; `python3 states/fl/contacts.py` (in states.json's run after fetch.py)
   builds the contacts; `states/fl/towns.py` was run once. A page a year (`YEARS = 1`): 60 days from the first Tuesday after
   the first Monday in March (odd years) or the second Tuesday after the first Monday in January (even years); `STATE.dated`
-  and `P.SESSION_ENDS` hold each year's last day (2025's ran to June 16 for the budget: add each year's). Special and
-  organization sessions are left out; next year's prefiled bills are the upcoming page. HB, SB, and HJR/SJR (constitutional
+  and `P.SESSION_ENDS` hold each year's last day (2025's ran to June 16 for the budget: add each year's). Special
+  sessions: at the end of this file; organization sessions are left out; next year's prefiled bills are the upcoming page. HB, SB, and HJR/SJR (constitutional
   amendments: three-fifths of each house's members, then the voters, never the governor: "Signed by Officers and filed with
   Secretary of State", tagged "const", stage 3); bills "Withdrawn prior to introduction" or "Filed in error" are left out.
   `states/fl/convert.py` reads a bill's official page when there is one, else its Open States record: both carry the same
@@ -31,7 +31,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   January 2025) changed no bill's outcome. Laws and vetoes match the last actions on the Senate's bill lists bill for bill
   (`python3 -m states.fl.convert`): 2024 299 laws (line items HB 5001), 14 vetoes, amendments HJR 7017 and SJR 1114; 2025
   251 laws (line items HB 7031, SB 2500), 11 vetoes (the press counted nine by July 2 "with a few remaining"), HJR 1215 and
-  HJR 5019; 2026 228 laws, 8 vetoes (the 2026 budget passed in a special session, left out). No override made a law.
+  HJR 5019; 2026 228 laws, 8 vetoes (the 2026 budget passed in a special session). No override made a law.
   Votes: floor passages member by member from the vote PDFs (votes/, "Y Abbott-5": the district is the seat), else Open
   States' roll call (surnames, "Alvarez, D."; mangled UTF-8 "LÃ³pez" put back by `unmangle()`) matched by house, day and
   tally (exactly, or within 2 with no more noes than the tally: a local-bills calendar's one roll call and amendments'
@@ -165,3 +165,18 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **HB 6017 of 2025 by hand (2026-12-07):** the governor's press release of May 29, 2025 prints the whole letter; copied
   from LobbyTools' copy of the release (static-s3.lobbytools.com; robots allows /docs/), shown with its credit line. No
   full copy of the other 26 House bills' letters was found on an allowed site (notes/vetoes-by-hand.md).
+
+## Special sessions (2026-12-10, the owner; docs/features.md, "Special sessions")
+
+- flsenate.gov's session menu (read once a day, one request, into data/fl/specials.json) names them by letters that run on
+  through a two-year term: 2023B, 2023C; 2024 none; 2025A, 2025B, 2025C; 2026D, 2026E, 2026F ("2026O" is an organization
+  session). The year's first is k = 1 whatever its letter. fetch.py's `specials()` reads each like a regular session into
+  data/fl/<2026D>/ (its bills are "SB 4F" at /Session/Bill/2026F/4F), at the same pace, until 90 days after the last step
+  on its list ("finished" in the folder). Nothing in it marks Florida incomplete.
+- convert.py's `specials()` and `load_session()` (states/special.py): shown as "HBXA1", each with its own page's link;
+  companions aren't joined, no links to earlier years, no veto letters. `govDeadline()` gives no date for one.
+  `STATE.specialLetters` (profile.js) turns a number alone into an address: add each year's letters.
+- Counts (2026-12-10), laws and vetoes the same as each session's list: 2023B 13 bills, 7 laws; 2023C 16, 4; 2025A 22, none;
+  2025B 2, 1 veto (SB 2); 2025C 4, 2; 2026D 6, 1 (the congressional map); 2026E 22, 10 laws (the budget, HB 5001, with items
+  vetoed) and 1 veto (HB 5403); 2026F 5, 1 law and an amendment to the voters (HJR 1; its result isn't in
+  ballot_results.json yet). 276 requests for all eight.

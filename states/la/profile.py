@@ -18,7 +18,7 @@ SITE_URL = os.environ.get("SITE_URL", PUBLIC_URL)
 # March, 60 legislative days in 85 calendar days), in odd years a fiscal session (from the second Monday of April, 45
 # legislative days in 60 calendar days), where each member may introduce only five bills that aren't about money (taxes,
 # appropriations, fees, tax exemptions and the like). Bills die when the session ends. A page a year; special
-# (extraordinary) sessions are left out.
+# (extraordinary) sessions' bills are on their year's page, labeled.
 YEARS = 1
 LOWER = "H"
 LOWER_NAME = "House"

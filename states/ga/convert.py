@@ -1,6 +1,7 @@
 """Georgia's bills (downloaded by states/ga/fetch.py from the General Assembly's web services) in the shape build_data.py
 reads. House and Senate bills of each two-year regular session, and the House and Senate resolutions proposing amendments
-to the state Constitution (LegislationType "CA"); other resolutions and special sessions are left out. An amendment needs
+to the state Constitution (LegislationType "CA"); other resolutions are left out, and special sessions' bills are shown
+with their General Assembly's (specials()). An amendment needs
 two-thirds of each house and then goes to the voters at the next even-year general election (Constitution, Art. X,
 Sec. I, Para. II); the governor can't veto it, though passed ones are still "sent to the Governor" and get Act numbers.
 
@@ -16,6 +17,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from states import letters as L
+from states import special as SP
 from states import twins as TW
 from states.ga import profile as P
 from states.undated import settle
@@ -29,7 +31,14 @@ _KEYS = {}  # session -> record numbers
 
 
 def folder(session):
-    return os.path.join(P.DATA, str(session))
+    return os.path.join(P.DATA, SP.code_of(session, str(session)))
+
+
+def specials(session):
+    """The General Assembly's special sessions downloaded (data/ga/2026EX), in order."""
+    codes = sorted(os.path.basename(f) for y in (session, session + 1) for f in glob.glob(os.path.join(P.DATA, f"{y}EX*"))
+                   if glob.glob(os.path.join(f, "bills", "*.json")))
+    return [SP.Special(session, k, c) for k, c in enumerate(codes, 1)]
 
 
 def sessions():
@@ -74,6 +83,8 @@ def staff_summaries(session):
     as the House passed it). A summary that only repeats the title says nothing: none of the reports' do (they open "HB
     320 restricts ..."), but one under 40 characters is left out all the same."""
     got = {}
+    if SP.is_special(session):
+        return got  # (the reports read are the regular sessions')
     try:
         got = dict(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f"summaries_{session}.json"))))
     except (OSError, ValueError):
@@ -182,17 +193,32 @@ def veto_messages(year):
     return _VETOES[year]
 
 
+_SPECIAL_TEXTS = {}  # special session -> {bill: its "What it does"}
+
+
 def load_session(session):
+    """A General Assembly's bills, its special sessions' with them (states/special.py)."""
+    more = specials(session)
+    out = SP.together(_load_session, session, more, _PARTIES)
+    if more:
+        path = os.path.join(P.DATA, f"texts_{session}.json")
+        texts = json.load(open(path))
+        texts.update({SP.number(n, sp.k): t for sp in more for n, t in _SPECIAL_TEXTS[sp].items()})
+        json.dump(texts, open(path, "w"), ensure_ascii=False)
+    return out
+
+
+def _load_session(session):
     """Read one session's bills and return (records, bill number -> record index, fetched time, delegation)."""
     path = os.path.join(P.DATA, f"contacts_{session}.json")
     people = json.load(open(path))["people"] if os.path.exists(path) else {}
     seat_of = {str(p["id"]): sid for sid, p in people.items() if p.get("id")}
-    members = {str(m.get("Id")): m for m in load(session, "members.json", [])}
+    members = {str(m.get("Id")): m for m in load(int(session), "members.json", [])}
     parties = _PARTIES.setdefault(session, {})
     # Surnames two members of a house share (member(): their names keep the district).
     same_last = collections.Counter(("S" if ((m.get("listing") or {}).get("District") or {}).get("Type") == "Senate" else "H",
                                      text(((m.get("listing") or {}).get("Name") or {}).get("Last")).upper().title())
-                                    for m in load(session, "members.json", []))
+                                    for m in load(int(session), "members.json", []))
 
     def person(a):
         """An author ({"MemberDescription": "Au, Michelle 50th", "MemberId": "4983"}) -> "Michelle Au"."""
@@ -228,7 +254,7 @@ def load_session(session):
     # Leads quoted from the texts of bills the Daily Report never summarized (states/ga/billtext.py, 2026-12-03).
     from states.ga import billtext
     from states import billtext_lead as BL
-    leads = billtext.entries(session)
+    leads = {} if SP.is_special(session) else billtext.entries(session)
     for f in sorted(files, key=lambda f: (os.path.basename(f)[0], int(re.sub(r"\D", "", os.path.basename(f)) or 0))):
         b = json.load(open(f))
         if not kept(b):
@@ -351,7 +377,7 @@ def load_session(session):
                       for i, m in enumerate(others, 1)]
             votes.append([h, "F", None, d, int(v.get("Yeas") or 0), int(v.get("Nays") or 0), names_])
         vday = dates(lambda h, t: t == "VETOED")
-        vtext = veto_messages(int(vday[:4])).get(p) if stage == 6 and vday else None
+        vtext = veto_messages(int(vday[:4])).get(p) if stage == 6 and vday and not SP.is_special(session) else None
         # Passed both houses in different versions (2026-11-29, the shared "differ"): the last passage was "By Substitute"
         # or "As Amended" (or a house agreed to the other's changes "As Amended") and the other hasn't agreed, receded, or
         # adopted a conference report with it: "differ" is the house that changed it last; "conf", a conference since.
@@ -362,7 +388,7 @@ def load_session(session):
             in_conf = bool(differ) and in_conf
         action_dates = [s[0] for s in steps if s[0]]
         rec = {
-            "nums": [p], "base": [p], "prev": earlier(session, b),
+            "nums": [p], "base": [p], "prev": set() if SP.is_special(session) else earlier(session, b),
             "title": title, "summary": summary, "act": "", "lawCode": "", "law": None, "laws": [],
             "comms": comm_list, "topics": topics, "places": [], "narrow": "place" if local else P.narrow_kind(title),  # local legislation: one city or county
             # (A local bill's official title, "A BILL to be entitled an Act to ... of Carroll County ...": states/places.py
@@ -404,11 +430,16 @@ def load_session(session):
             rec["fiscal"] = fiscal
         index[p] = len(recs)
         recs.append(rec)
+        if SP.is_special(session):
+            continue
         longs[p] = b.get("Summary") or ""
         if comms.get("House"):
             _HOUSE_COMMS.setdefault(session, set()).add(comms["House"])
         if place == "committee" and stage in (0, 2) and where_h == "H" and committee:
             _IN_COMM.setdefault(session, {})[p] = committee
+    if SP.is_special(session):
+        _SPECIAL_TEXTS[session] = texts
+        return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
     _IN_COMM.setdefault(session, {})
     _HOUSE_COMMS.setdefault(session, set())
     _KEYS[session] = set(index)

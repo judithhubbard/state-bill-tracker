@@ -139,3 +139,17 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 **Hearing video (2026-12-03; notes/hearing-video-survey.md):** fetch.py keeps each history row's video links (a fifth cell): a committee's hearing ("APP 4/13 Video", on the referral row) and the day's floor session (only for a roll call on the bill, one-part videos). Bills read before 2026-12-03 have none until read again.
 
 **The law's date (2026-12-06).** "Sent to the Governor by the Secretary of the Senate on 6/5/2025." is printed in a later Journal (June 8, SB 82 of 2025): since 2026-12-06 the line takes the day it names (states/named_day.py): 87, 49 and 17 Senate bills of 2024-26.
+
+## Special sessions (2026-12-10, the owner; docs/features.md, "Special sessions")
+
+- legis.la.gov's session menu (BillSearch.aspx, read once a day into data/la/specials.json) names them "241ES" (2024's
+  first extraordinary session): 2023 one (231ES), 2024 three (241ES-243ES), 2025 one (251ES), 2026 none. "23VS" (a veto
+  session) isn't one. fetch.py's `specials()` reads each like a regular session into data/la/<241ES>/ (a page's dates are
+  all in the session's own year), after the regular sessions, until 60 days after its last step ("finished" in the folder).
+  Nothing in it marks Louisiana incomplete.
+- convert.py's `specials()` and `load_session()` (states/special.py): shown as "HBXA1", each with its own page's link;
+  digests under that number in texts_<year>.json; no links to earlier years. `govDeadline()` gives no date for one.
+  `python3 -m states.la.convert` checks them too ("241ES").
+- Counts (2026-12-10), Act numbers with none missing and the same laws as the bill statuses, no vetoes: 231ES 2 bills, 2
+  laws; 241ES 29, 3; 242ES 38, 22; 243ES 34, 15 laws and 4 amendments to the voters (Acts 1-4: HB 7, SB 1, SB 2, SB 5,
+  voted on March 29, 2025: their results aren't in ballot_results.json yet); 251ES 7, 2.

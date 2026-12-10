@@ -4,6 +4,8 @@ build_data.py reads these as P.<name>, with the same names as states/ny/profile.
 """
 import os, re
 
+from states import special as SP
+
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "tx"))
 SITE_DIR = "tx"
 
@@ -31,8 +33,8 @@ def session_of(year):
 
 
 def code_of(session):
-    """2025 -> "89R"."""
-    return f"{(session - 1847) // 2}R"
+    """2025 -> "89R"; a special session's own ("891": the 89th Legislature's first), states/special.py."""
+    return SP.code_of(session, f"{(session - 1847) // 2}R")
 
 
 def session_label(session):

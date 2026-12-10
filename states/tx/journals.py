@@ -24,9 +24,15 @@ CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
 LABELS = {"Yeas": "Y", "Nays": "N", "Present, not voting": "P"}
 
 
+def special_code(code, letter):
+    """The journals' own code for a special session: "892" is "89C2" in the House Journal's file names, "89S2" in the
+    Senate's (the folder is /892/ in both)."""
+    return f"{code[:2]}{letter}{code[2]}" if code[2].isdigit() else code
+
+
 def fetch(code, day, path):
     r = subprocess.run(["curl", "-sS", "-w", "%{http_code}", "-o", path + ".tmp", "--max-time", "120",
-                        URL.format(code=code.lower(), CODE=code, day=day)], capture_output=True, text=True)
+                        URL.format(code=code.lower(), CODE=special_code(code, "C"), day=day)], capture_output=True, text=True)
     if r.stdout.strip() == "200":
         os.replace(path + ".tmp", path)
         return True
@@ -51,7 +57,9 @@ def votes(text):
     return out
 
 
-def main(session):
+def main(session, recent=None):
+    """(`recent`: whether the last days can still change; by default, whether the session is the current one.)"""
+    live = session >= CURRENT if recent is None else recent
     code = P.code_of(session)
     folder = os.path.join(P.DATA, code, "journals")
     os.makedirs(folder, exist_ok=True)
@@ -60,7 +68,7 @@ def main(session):
     while misses < 6:
         path = os.path.join(folder, f"DAY{day:02d}.HTM")
         # A day already here is kept, except the current session's latest days, which can still be corrected.
-        recent = session >= CURRENT and not os.path.exists(os.path.join(folder, f"DAY{day + 3:02d}.HTM"))
+        recent = live and not os.path.exists(os.path.join(folder, f"DAY{day + 3:02d}.HTM"))
         if os.path.exists(path) and not recent:
             misses = 0
         elif fetch(code, day, path):
@@ -151,8 +159,9 @@ def local_calendar(text):
     return out
 
 
-def senate(session, dates):
+def senate(session, dates, recent=None):
     """Senate floor votes for the days given (from the bill histories' Senate record votes)."""
+    live = session >= CURRENT if recent is None else recent
     code = P.code_of(session)
     folder = os.path.join(P.DATA, code, "journals", "senate")
     os.makedirs(folder, exist_ok=True)
@@ -162,13 +171,13 @@ def senate(session, dates):
         for extra in ("", "1", "2", "3"):
             md = d[5:]
             path = os.path.join(folder, f"{md}{'-' + extra if extra else ''}.HTM")
-            recent = session >= CURRENT and d >= max(dates)
+            recent = live and d >= max(dates)
             if not os.path.exists(path) or recent:
                 miss = path + ".none"
                 if extra and os.path.exists(miss) and not recent:
                     break  # looked for before: there's no such file
                 r = subprocess.run(["curl", "-sS", "-w", "%{http_code}", "-o", path + ".tmp", "--max-time", "120",
-                                    SURL.format(code=code.lower(), CODE=code, md=md) .replace("-F.HTM", f"-F{extra}.HTM")],
+                                    SURL.format(code=code.lower(), CODE=special_code(code, "S"), md=md) .replace("-F.HTM", f"-F{extra}.HTM")],
                                    capture_output=True, text=True)
                 time.sleep(0.3)
                 if r.stdout.strip() == "200":

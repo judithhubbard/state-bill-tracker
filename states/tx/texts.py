@@ -18,7 +18,8 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from states.tx import profile as P
-from states.tx.convert import folder, num
+from states.tx.convert import folder, num, specials
+from states import special as SP
 
 LABEL = {"H": "the House committee's", "S": "the Senate committee's", "E": "the engrossed bill's", "F": "the enrolled bill's"}
 
@@ -102,6 +103,29 @@ def main(session, minutes=None):
             json.dump(cache, open(path, "w"), ensure_ascii=False)
     json.dump(cache, open(path, "w"), ensure_ascii=False)
     left = len(todo) - done
+    out = collect(session, urls, cache)
+    analyses = sum(1 for e in out.values() if e["label"].endswith("bill analysis."))
+    if not SP.is_special(session):
+        # Its special sessions' bills, under the numbers they are shown by ("HBXA1"): their analyses are read by their
+        # own runs (fetch.py), which write no file of this name.
+        for sp in specials(session):
+            for p, e in collect(sp).items():
+                out[SP.number(p, sp.k)] = e
+        json.dump(out, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
+    print(f"texts {P.code_of(session)}: {analyses} bill analyses ({done} downloaded now"
+          + (f", {left} left for later runs" if left else "") + f"), {len(out) - analyses} others")
+    return left
+
+
+def collect(session, urls=None, cache=None):
+    """Bill -> {"statement", "label"}, from the analyses and bill texts read so far."""
+    if urls is None:
+        urls = analysis_urls(session)
+    if cache is None:
+        try:
+            cache = json.load(open(os.path.join(P.DATA, P.code_of(session), "analyses.json")))
+        except (OSError, ValueError):
+            cache = {}
     out = {}
     for p, us in urls.items():
         url = next((u for u in us if cache.get(u)), None)
@@ -109,14 +133,11 @@ def main(session, minutes=None):
         if text:
             v = re.search(r"([HSEF])\.htm$", url, re.I)
             out[p] = {"statement": text, "label": f"From {LABEL.get(v.group(1).upper() if v else '', 'the')} bill analysis."}
-    analyses = len(out)
     # Bills with no analysis: a lead quoted from the bill's text as introduced (billtext.py), when it's been read.
     from states.tx import billtext
     for b, e in billtext.entries(session).items():
         out.setdefault(b, e)
-    json.dump(out, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
-    print(f"texts_{session}.json: {analyses} bill analyses ({done} downloaded now"
-          + (f", {left} left for later runs" if left else "") + f"), {len(out) - analyses} leads from bill texts")
+    return out
 
 
 def analysed(session):

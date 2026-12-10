@@ -32,11 +32,12 @@ const STATE = {
   amendmentVote: "two-thirds of each house's members",
 
   billUrl(p, session = DATA.session) {
-    return `https://capitol.texas.gov/BillLookup/History.aspx?LegSess=${(session - 1847) / 2}R&Bill=${p}`;
+    const leg = (session - 1847) / 2, sp = /^([HS](?:B|JR))X([A-I])(\d+)$/.exec(p);  // "HBXA1": the first special session's HB 1
+    return `https://capitol.texas.gov/BillLookup/History.aspx?LegSess=${leg}${sp ? sp[2].charCodeAt(0) - 64 : "R"}&Bill=${sp ? sp[1] + sp[3] : p}`;
   },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(v.p)} on Texas Legislature Online: text, analyses and history`)).join("<br>");
+    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))} on Texas Legislature Online: text, analyses and history`)).join("<br>");
   },
   // Under "What it does", when it's from a bill analysis: the bill's Text tab on TLO (each version's text, bill analyses,
   // fiscal notes). Pattern from search results, 2026-11-29 (robots.txt bars /BillLookup/ to programs; people follow it).
@@ -56,7 +57,7 @@ const STATE = {
       F: "Final version" }[v] || v;
     const where = { H: "in the House committee", S: "in the Senate committee", E: `on the ${first} floor`, F: `in the ${second}` }[v] || "";
     return { hint: `Largely rewritten ${fmtDate(d)}`, big: `Largely rewritten ${where}, ${fmtDate(d)}`,
-      full: `Every version of ${n} on Texas Legislature Online`, step };
+      full: `Every version of ${SN(n)} on Texas Legislature Online`, step };
   },
 
   // The regular session meets for 140 days from the second Tuesday of January in odd years.
@@ -71,12 +72,13 @@ const STATE = {
   sessionEnds: (session) => STATE.day(session, 140),
   floorVotesEnd: false,
   // A House bill has to pass the House on second reading by the 122nd day (May 15, 2025).
-  originDeadline: (b) => (b.vers[0].p.startsWith("H") ? STATE.day(DATA.session, 122) : null),
+  originDeadline: (b) => (/^H(B|JR)\d/.test(b.vers[0].p) ? STATE.day(DATA.session, 122) : null),
   originWord: "the House's deadline",
   // The governor has 10 days, not counting Sundays, during the session; for bills that arrive in its last 10 days,
   // until 20 days after it adjourns (Texas Constitution, Art. IV, sec. 14). A veto after adjournment can't be overridden.
-  govDeadline(iso, session) {
-    if (!iso) return null;
+  govDeadline(iso, session, special) {
+    // (A special session's bill: that session's last day isn't known here, and most bills arrive in its last 10 days.)
+    if (!iso || special) return null;
     const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
     const [y, m, d] = iso.split("-").map(Number), t = new Date(y, m - 1, d);
     for (let n = 0; n < 10;) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0) n++; }
@@ -138,7 +140,7 @@ const STATE = {
     const filing = (() => { const n = new Date(next - 1, 10, 1); n.setDate(1 + ((2 - n.getDay() + 7) % 7) + 6);
       return `${next - 1}-11-${String(n.getDate()).padStart(2, "0")}`; })();
     if (t <= due) return `The regular session ended ${fmtDate(end)}. The governor has until ${fmtDate(due)} to act on the bills it passed.`;
-    return `The ${y} regular session ended ${fmtDate(end)}. The next one opens ${fmtDate(STATE.opens(next))}, and bills for it can be filed from ${fmtDate(filing)}. Now is the time to ask your legislators to file a bill. (Special sessions the governor calls aren't shown here.)`;
+    return `The ${y} regular session ended ${fmtDate(end)}. The next one opens ${fmtDate(STATE.opens(next))}, and bills for it can be filed from ${fmtDate(filing)}. Now is the time to ask your legislators to file a bill.`;
   },
   upcomingNotice: (raw, cur) => `The ${raw.session} session opens ${fmtDate(STATE.opens(raw.session))}. Bills appear here as they're filed; committees start hearing them after the session opens. Bills you star now stay on your watchlist.${cur?.url ? ` <a href="${esc(cur.url)}">Back to the ${span(LATEST)} session</a>` : ""}`,
 

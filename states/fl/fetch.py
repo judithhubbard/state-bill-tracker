@@ -25,8 +25,8 @@ robots.txt (checked 2026-11-13):
 
 Florida's Legislature meets once a year for 60 days: from the first Tuesday after the first Monday in March in odd
 years, and in January in even years. Bills for a session are filed from the summer before (SB 2 of 2025 was filed
-8/2/2024); the next session's appear here from about November. Special sessions (2025A, 2025B, 2025C, 2026D ...) and
-organization sessions (2026O) are left out. For each regular session in the shared window (states/window.py: this year and the four before, not
+8/2/2024); the next session's appear here from about November. Special sessions (2025A, 2025B, 2025C, 2026D ...) are
+read too since 2026-12-10, into data/fl/<2026D>/ (specials()); organization sessions (2026O) are left out. For each regular session in the shared window (states/window.py: this year and the four before, not
 before 2023) (and the next
 one once it lists bills), into data/fl/<year>/:
 - list.json: {"read": day, "bills": {"HB1205": {"n": 1205, "label": "CS/HB 1205", "title", "by", "last": "5/5/2025
@@ -105,6 +105,7 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+from states import special as SP
 from states import window as W
 
 SENATE = "https://www.flsenate.gov"
@@ -350,9 +351,10 @@ def house_term_id(term):
 
 def parse_list(page, year):
     out = {}
-    for m in re.finditer(rf'<th scope="row"><a href="/Session/Bill/{year}/(\d+)">(.*?)</a></th>\s*<td>(.*?)</td>\s*'
+    year = SP.code_of(year, year)  # ("2026D": a special session's)
+    for m in re.finditer(rf'<th scope="row"><a href="/Session/Bill/{year}/(\d+)[A-Z]?">(.*?)</a></th>\s*<td>(.*?)</td>\s*'
                          r'<td>(.*?)</td>\s*<td>(.*?)</td>', page, re.S):
-        label = flat(m.group(2))
+        label = re.sub(r"(\d)[A-Z]$", r"\1", flat(m.group(2)))  # ("SB 2F": session 2026F's SB 2)
         base = re.sub(r"^(?:[A-Z]+/)+", "", label)  # "CS/CS/HB 1205" -> "HB 1205"
         kind = base.split(" ")[0]
         out[label] = {"n": int(m.group(1)), "label": label, "kind": kind, "title": flat(m.group(3)),
@@ -364,6 +366,8 @@ def lists_due(year, state):
     last = state.get("list_read") or ""
     if not last:
         return True
+    if SP.is_special(year):  # (a finished one isn't read at all: specials())
+        return last < TODAY.isoformat()
     if in_session(year):
         return True
     if live(year):
@@ -374,6 +378,7 @@ def lists_due(year, state):
 def lists(year, folder, state):
     """Both houses' bill lists when due; the last copy otherwise, or when any page fails."""
     path = os.path.join(folder, "list.json")
+    code = SP.code_of(year, year)
     last = load(path)
     if last and not lists_due(year, state):
         return last
@@ -383,7 +388,7 @@ def lists(year, folder, state):
         while True:
             if out_of_time():
                 return last
-            page = request(SENATE, f"/Session/Bills/{year}?chamber={house}&PageNumber={n}", f"{year} {house} list {n}",
+            page = request(SENATE, f"/Session/Bills/{code}?chamber={house}&PageNumber={n}", f"{code} {house} list {n}",
                            "id=\"billListDiv\"")
             if not isinstance(page, str):
                 if last:
@@ -423,7 +428,7 @@ def bill_extras(page):
     votes = between(page, 'id="tabBodyVoteHistory"', 'id="tabBodyCitations"')
     floor_at = votes.find('id="Votes"')
     for m in re.finditer(r"<tr>(.*?)</tr>", votes, re.S):
-        link = re.search(r'href="(/Session/Bill/\d+/\d+/Vote/[^"]+)"', m.group(1))
+        link = re.search(r'href="(/Session/Bill/\d+[A-Z]?/\d+[A-Z]?/Vote/[^"]+)"', m.group(1))
         if not link:
             continue
         kind = "floor" if 0 <= floor_at < m.start() else "committee"
@@ -435,7 +440,7 @@ def bill_extras(page):
     found = []
     for m in re.finditer(r"<tr>(.*?)</tr>", between(page, 'id="tabBodyAnalyses"', 'id="tabBodyVoteHistory"'), re.S):
         cells = [flat(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", m.group(1), re.S)]
-        link = re.search(r'href="(/Session/Bill/\d+/\d+/Analyses/[^"]+)"', m.group(1))
+        link = re.search(r'href="(/Session/Bill/\d+[A-Z]?/\d+[A-Z]?/Analyses/[^"]+)"', m.group(1))
         if len(cells) >= 4 and link:
             try:
                 posted = datetime.strptime(cells[3], "%m/%d/%Y %I:%M %p").isoformat()
@@ -477,7 +482,7 @@ def bills(year, folder, state, listing, backfill=False):
         if todo:
             print(f"{year}: {len(todo)} bills still from Open States only; reading them", flush=True)
         urgent, rest = todo, []
-    elif live(year):
+    elif live(year) or SP.is_special(year):
         stale = ago(WEEKLY)
     else:
         stale = date(year, 9, 1).isoformat()  # a last read after the session's business is over
@@ -491,7 +496,7 @@ def bills(year, folder, state, listing, backfill=False):
     for k in todo:
         if out_of_time():
             break
-        page = request(SENATE, f"/Session/Bill/{year}/{wanted[k]['n']}", f"{year} {k}", 'id="tabBodyBillHistory"')
+        page = request(SENATE, f"/Session/Bill/{SP.code_of(year, year)}/{wanted[k]['n']}{SP.code_of(year, '')[4:]}", f"{SP.code_of(year, year)} {k}", 'id="tabBodyBillHistory"')
         if isinstance(page, str) and "does not exist in the selected session" in page:
             page = GONE
         if page is GONE or page is None:
@@ -584,6 +589,64 @@ def analyses(year, folder, state, listing):
         if got % 25 == 0:
             save(state, os.path.join(folder, "state.json"))
     print(f"{year} analyses: {got} of {len(todo)} read", flush=True)
+
+
+# ---- special sessions ----
+
+def special_codes():
+    """The window's special sessions, from the session menu of the Senate's bill lists (2027, "2026O", "2026F", ...; O is
+    an organization session): {"2026": ["2026D", "2026E", "2026F"]}. Read once a day; the last copy otherwise. The
+    letters run on from one year to the next within a two-year term, so 2026's first is D."""
+    path = os.path.join(DATA, "specials.json")
+    have = load(path, {}) or {}
+    if have.get("read") != TODAY.isoformat():
+        page = request(SENATE, f"/Session/Bills/{YEAR}?chamber=senate&PageNumber=1", "the list of sessions", "<option value=")
+        codes = sorted(set(re.findall(r'<option value="(\d{4}[A-NP-Z])"', page))) if isinstance(page, str) else []
+        if codes:
+            have = {"read": TODAY.isoformat(), "codes": codes}
+            save(have, path)
+    out = {}
+    for c in have.get("codes") or []:
+        if int(c[:4]) >= W.first_year():
+            out.setdefault(c[:4], []).append(c)
+    return out
+
+
+def specials():
+    """The special sessions' lists, bill pages, floor votes, analyses and committee votes (2026-12-10; states/special.py),
+    newest first. One whose last step is 90 days old with everything read (or 400 days old) is finished
+    (data/fl/<2026D>/finished) and not read again. Nothing here marks the state incomplete."""
+    for year, codes in sorted(special_codes().items(), reverse=True):
+        for k, c in sorted(enumerate(codes, 1), reverse=True):
+            sp = SP.Special(int(year), k, c)
+            folder = os.path.join(DATA, c)
+            done = os.path.join(folder, "finished")
+            if os.path.exists(done) or out_of_time():
+                continue
+            os.makedirs(folder, exist_ok=True)
+            state_path = os.path.join(folder, "state.json")
+            state = load(state_path, {})
+            try:
+                listing = lists(sp, folder, state)
+                if not listing:
+                    continue
+                bills(sp, folder, state, listing)
+                votes(sp, folder, state, listing, "floor")
+                analyses(sp, folder, state, listing)
+                votes(sp, folder, state, listing, "committee")
+            finally:
+                save(state, state_path)
+            if out_of_time() or not HAVE_PDFTOTEXT:
+                continue
+            last = max((list_day(b["last"]) for b in listing["bills"].values()), default="")
+            read, gone = state.get("pdfs_read", {}), state.get("pdfs_gone", {})
+            unread = sum(1 for b in listing["bills"] if b not in state.get("read", {}) and b not in state.get("absent", {}))
+            unread += sum(1 for b, ps in state.get("pdfs", {}).items() for _, p, _ in ps
+                          if p not in read.get(b, []) and p not in gone.get(b, []))
+            unread += sum(1 for b, a in state.get("analysis", {}).items() if state.get("analysis_read", {}).get(b) != a["path"])
+            if last and (last < ago(400) or (last < ago(90) and not unread)):
+                with open(done, "w") as f:
+                    f.write(last + "\n")
 
 
 # ---- members ----
@@ -851,6 +914,13 @@ def main():
             found[year] = (folder, state, listing)
             bills(year, folder, state, listing)
             save(state, state_path)
+        if not ONLY and not out_of_time():
+            try:  # special sessions: never hold the run back
+                specials()
+            except Refused:
+                raise
+            except Exception as e:  # noqa: BLE001
+                print(f"special sessions: failed ({type(e).__name__}: {e})", flush=True)
         for year, (folder, state, listing) in found.items():  # the bills read only from Open States so far
             if not out_of_time():
                 bills(year, folder, state, listing, backfill=True)

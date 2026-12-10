@@ -36,11 +36,12 @@ const STATE = {
 
   // The Legislature's page for each bill (history, texts, digests, votes).
   billUrl(p, session = DATA.session) {
-    return `https://legis.la.gov/legis/BillInfo.aspx?s=${String(session).slice(2)}RS&b=${p}&sbi=y`;
+    const sp = /^([HS]B)X([A-I])(\d+)$/.exec(p), yy = String(session).slice(2);  // "HBXA1": the first special session's HB 1
+    return `https://legis.la.gov/legis/BillInfo.aspx?s=${yy}${sp ? `${sp[2].charCodeAt(0) - 64}ES` : "RS"}&b=${sp ? sp[1] + sp[3] : p}&sbi=y`;
   },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(v.p.replace(/^([A-Z]+)/, "$1 "))}: the Legislature's page (each version's text, digests, amendments, votes)`)).join("<br>");
+    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p).replace(/^([A-Z]+)(?=\d)/, "$1 "))}: the Legislature's page (each version's text, digests, amendments, votes)`)).join("<br>");
   },
 
   // A regular session a year (Constitution, Art. III, sec. 2): in even years a general session from noon on the second
@@ -61,8 +62,9 @@ const STATE = {
   vetoSession: (year) => STATE.plusDays(STATE.sessionEnds(year), 40),
   // The governor has 10 days after a bill is delivered if the Legislature is still in session on the tenth day, else 20
   // days after delivery; a bill not acted on becomes law without a signature (Art. III, sec. 18).
-  govDeadline(iso) {
-    if (!iso) return null;
+  govDeadline(iso, session, special) {
+    // (A special session's bill: 10 or 20 days, by that session's own last day, which isn't known here.)
+    if (!iso || special) return null;
     const ten = STATE.plusDays(iso, 10);
     return ten <= STATE.sessionEnds(Number(iso.slice(0, 4))) ? ten : STATE.plusDays(iso, 20);
   },

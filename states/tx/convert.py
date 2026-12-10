@@ -12,7 +12,8 @@ its companion in the other house is a separate bill. In the House, a bill a comm
 Committee, which decides which bills reach the floor: it's shown as in that committee until it's placed on a calendar.
 Only regular-session House and Senate bills are shown, and joint resolutions (HJR/SJR) proposing constitutional
 amendments: those need two-thirds of each house's members, never go to the governor ("Filed with the Secretary of
-State" instead) and go to the voters (topic "const"). Other resolutions and special sessions' bills are left out.
+State" instead) and go to the voters (topic "const"). Other resolutions are left out. Special sessions' bills ("891") are
+shown with their regular session's, numbered "HBXA1" (specials(), states/special.py).
 
 Votes: committee votes are the histories' totals, with the House committees' members from the House Research
 Organization's floor reports (states/tx/hro.py); floor votes by member from the journals (states/tx/journals.py).
@@ -27,6 +28,7 @@ from . import profile as P
 from states.undated import settle
 from states import twins as TW
 from states import letters as L
+from states import special as SP
 
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
 HOUSE = {"H": "House", "S": "Senate"}
@@ -43,6 +45,18 @@ def sessions():
         if glob.glob(os.path.join(d, "*.xml")):
             out.append(2 * int(code[:-1]) + 1847)
     return sorted(out)
+
+
+SPECIALS_FROM = 2023  # (special sessions are shown from the sites' shared window on: 2021's three are not)
+
+
+def specials(session):
+    """The special sessions downloaded for a regular session, in order: data/tx/881 ... 884 for 2023 (fetch.py)."""
+    if SP.is_special(session) or session < SPECIALS_FROM:
+        return []
+    leg = (session - 1847) // 2
+    return [SP.Special(session, k, f"{leg}{k}") for k in range(1, 10)
+            if glob.glob(os.path.join(P.DATA, f"{leg}{k}", "billhistory", "*.xml"))]
 
 
 def num(name):
@@ -246,7 +260,7 @@ def floor_members(session, house="H"):
     """The journal's name for a member ("Bell, C.", "Wu", "Speaker"; the Senate's "A. Hinojosa") -> seat id, for the
     current session."""
     path = os.path.join(P.DATA, f"contacts_{session}.json")
-    if session != CURRENT or not os.path.exists(path):
+    if int(session) != CURRENT or not os.path.exists(path):  # (int: a special session is not its year, states/special.py)
         return {}
     people = [(sid, p) for sid, p in json.load(open(path))["people"].items() if sid[0] == house]
     out = {}
@@ -412,6 +426,11 @@ def same_comm(a, b):
 
 
 def load_session(session):
+    """A session's records, with its special sessions' (states/special.py)."""
+    return SP.together(_load_session, session, specials(session), _PARTIES)
+
+
+def _load_session(session):
     """Read one session's bills and return (records, bill number -> record index, fetched time, delegation)."""
     data = bills(session)
     seat_of, party_of, full = seats()
@@ -456,6 +475,8 @@ def load_session(session):
         acts = sorted(b["actions"], key=lambda a: a[0])
         steps = [(d, h, decode(h, n, desc), desc, n) for d, h, n, desc, _ in acts]
         stage = stage_of(p, acts)
+        if SP.is_special(session) and stage == 4 and chaps.get(p):
+            stage = 5  # a history that stops at the governor's desk (883's two), with a chapter of the session laws
         texts = [t for _, _, t, _, _ in steps]
         passed = {h for _, h, t, _, _ in steps if t.startswith("PASSED")}
         if (origin, 805) in {(h, n) for _, h, n, _, _ in acts} or (origin, 806) in {(h, n) for _, h, n, _, _ in acts}:
@@ -599,7 +620,7 @@ def load_session(session):
                 "statusDesc": desc, "committee": committee if place == "committee" and stage in (0, 2) else None,
                 "actions": [[d, t] for d, _, t, _, _ in steps]}
         rec = {
-            "nums": [p], "base": [p], "prev": earlier(session, p),
+            "nums": [p], "base": [p], "prev": set() if SP.is_special(session) else earlier(session, p),
             "title": title, "summary": "", "act": "", "lawCode": "", "law": None, "laws": [],
             "comms": comm_list, "topics": topics, "places": [], "narrow": P.narrow_kind(title),
             "commFate": fate, "mainTopic": main_topic, "local": "local" in topics,
@@ -628,7 +649,12 @@ def load_session(session):
         }
         index[p] = len(recs)
         recs.append(rec)
-    recs, index = twins(session, data, recs, index)
+    if SP.is_special(session):
+        for r in recs:  # billUrl() gives the regular session's page
+            for v in r["vers"]:
+                v["link"] = f"https://capitol.texas.gov/BillLookup/History.aspx?LegSess={session.code}&Bill={v['p']}"
+    else:
+        recs, index = twins(session, data, recs, index)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 
