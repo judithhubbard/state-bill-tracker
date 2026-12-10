@@ -1293,6 +1293,8 @@ ul.impact { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 7
 .road .rp.mid { grid-row: 1 / 3; align-self: center; }
 .road .rl { height: 1.5px; background: var(--refer); }
 .road .rl.on { background: var(--navy); }
+.road .rl.rendl { width: calc(100% - 6px); }
+.road .rend { font: 500 12px/1.15 var(--body); color: var(--ink-2); white-space: nowrap; }
 /* (The handoff arrow between the houses, behind the pills, in the connectors' colour; the lanes 22px apart only where
    it's drawn: the owner, 2026-12-07.) */
 .road.arrow { row-gap: 22px; }
@@ -1448,6 +1450,7 @@ textarea.ta-fld { resize: vertical; min-height: 4.6em; }
 .whatbox .wb-body p { margin: 0 0 8px; }
 .whatbox .wb-body.clamp { max-height: 5.4em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
 .whatbox .wb-more { font-size: 14px; }
+.sister { margin: 10px 0 0; font-size: 15px; }
 /* The bill's own veto message (or the pocket-veto line) right under its road: vetoTop(). */
 .next .vetobox { margin: 4px 0 6px; }
 .vetobox .vb-lead { margin: 0 0 6px; font-weight: 600; }
@@ -3726,7 +3729,7 @@ function contactBook(b, canMove = true, oppose = false) {
   // Sponsors and co-sponsors already back the bill; there's nothing to ask them to do for it.
   const backs = (name, house) => b.vers.some((v) => v.p[0] === house && (who(v.sponsor, house) === who(name, house) || v.cosponsors.some((n) => who(n, house) === who(name, house))));
   return {
-    sponsor(v, ask) { add(v.sponsor, v.p[0], `sponsor of ${v.p}`, ask); },
+    sponsor(v, ask) { add(v.sponsor, v.p[0], `sponsor of ${SN(v.p)}`, ask); },
     // Anyone else, with their role (viaPlan(): the people who decide another bill's step).
     person(name, house, role, ask, star) { add(name, house, role, ask, star); },
     chair(house, cname, ask, star) {
@@ -5342,7 +5345,7 @@ function roadOf(b, dead = false) {
   }
   // A bill that can't move any more stops where it was.
   if (dead && now && now.step !== "gov") for (const l of lanes) for (const k of ["comm", "floor"]) if (l[k] === "now") l[k] = "stop";
-  const final = isAmendment(b) || toVoters(b) ? "Voters" : STATE.noGovernor?.(b) ? "Takes effect" : EXEC.title;  // (noGovernor: Mississippi's redistricting resolutions)
+  const final = isAmendment(b) || toVoters(b) ? "Voters" : STATE.noGovernor?.(b) ? "In effect" : EXEC.title;  // (noGovernor: Mississippi's redistricting resolutions)
   const gov = b.stage === 5 ? "done" : b.stage === 6 ? "veto" : now?.step === "gov" ? (dead ? "stop" : "now") : "";
   // The step between the floors and the governor where the houses agree on one version: drawn only while it's the step
   // (a bill both houses passed alike goes straight on, as before).
@@ -5355,6 +5358,8 @@ function roadOf(b, dead = false) {
 }
 function roadPic(b, dead = false) {
   const R = roadOf(b, dead), D = b.dates;
+  // (Where the second house's vote ends it, the house it starts in is on top: the picture reads down to the last step.)
+  if (STATE.noGovernor?.(b) && R.lanes.length === 2 && R.lanes[0].h !== b.vers[0]?.p[0]) R.lanes.reverse();
   const short = (h) => { const n = HOUSE[h] || ""; return n.length > 10 ? n.split(" ")[0] : n; };
   const pill = (state, label, tip, area, cls = "") => `<span class="rp ${state || "ahead"}${cls}" style="grid-area:${area}"${tip ? ` title="${esc(tip)}"` : ""}>${state === "done" ? "✓ " : state === "stop" ? "✕ " : ""}${esc(label)}${state === "skip" ? " skipped" : ""}</span>`;
   const out = [];
@@ -5408,7 +5413,12 @@ function roadPic(b, dead = false) {
     const head = up ? `${to - 4.5},34 ${to + 4.5},34 ${to},28` : `${to - 4.5},44 ${to + 4.5},44 ${to},50`;
     out.unshift(`<svg class="rarrow" style="grid-area:1/2/3/5" viewBox="0 0 210 78" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/><polygon points="${head}"/></svg>`);
   }
-  if (asym) {
+  // (No governor, Mississippi's district maps: the second house's floor vote is the last step, and adopting it puts it in
+  // effect, so nothing is drawn after it but those words; 2026-12-10, the owner: "Takes effect" read as another step.)
+  if (STATE.noGovernor?.(b) && rows === 2 && !R.agree) {
+    const i = fromL ? 1 - fromI : 1, words = b.stage === 5 ? "✓ In effect" : dead ? "" : "Takes effect<br>if it passes";
+    if (words) out.push(`<span class="rl${b.stage === 5 ? " on" : ""} rendl" style="grid-area:${i + 1}/5"></span><span class="rend" style="grid-area:${i + 1}/6">${words}</span>`);
+  } else if (asym) {
     const wi = R.lanes.findIndex((l) => l.h === R.now.h), row = wi + 1, changer = R.now.h === "S" ? LOW : "S";
     const yW = wi === 0 ? 19 : 55, yO = wi === 0 ? 60 : 14;
     out.push(`<svg class="rj" style="grid-area:1/5/3/6" viewBox="0 0 26 74" preserveAspectRatio="none" aria-hidden="true"><path class="on" d="M0 ${yW}L26 ${yW}"/><path class="on" d="M0 ${yO}C13 ${yO} 13 ${yW} 26 ${yW}"/></svg>`);
@@ -9955,6 +9965,12 @@ function drawAll() {
 // heading) inside.
 // "What it does", open (2026-11-25, the owner: a folded line cut mid-sentence wasted two lines on a fragment): the first
 // few lines of the summary, with "Read more" when there's more.
+// A measure's other half, where a state has one (STATE.sister: {num, label}; Mississippi's House and Senate district maps,
+// two measures): "The Senate's map: JR 201 · Awaiting a floor vote" (2026-12-10, the owner).
+function sisterLine(b) {
+  const s = STATE.sister?.(b), o = s && BILLS.find((x) => x.nums.includes(s.num));
+  return o ? `<p class="sister"><b>${esc(s.label)}</b> ${billBtn(o, BillFacts.specialOf(STATE.code, o.nums[0])?.n || SN(o.nums[0]))} · ${esc(statusLabel(o))}</p>` : "";
+}
 function whatBox(body) {
   if (!body || !body.trim()) return "";
   // (The summary's own "Read the rest" fold is opened up: "Read more" here shows all of it in one click.)
@@ -10211,7 +10227,8 @@ const simHint = (b) => {
 function billFooter(b) {
   const off = officialLinks(b, b.vers[0]).main || STATE.billUrl?.(b.nums[0]) || "";
   const more = officialMore(b).replace(/^<p class="blinks">|<\/p>$/g, "");
-  const links = off || more ? `<p class="blinks">${off ? `<span><a href="${esc(off)}" target="_blank" rel="noopener" data-out="bill-page">Official page ↗</a></span>` : ""}${more}</p>` : "";
+  const extra = (STATE.extraLinks?.(b) || []).map(([url, text]) => `<span><a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-page">${esc(text)} ↗</a></span>`).join("");
+  const links = off || more || extra ? `<p class="blinks">${off ? `<span><a href="${esc(off)}" target="_blank" rel="noopener" data-out="bill-page">Official page ↗</a></span>` : ""}${more}${extra}</p>` : "";
   const tags = topicLine(b);
   return tags || links ? `<div class="bfoot2">${tags}${links}</div>` : "";
 }
@@ -10267,7 +10284,7 @@ function fillDetail(el) {
   }
   // ("Nearly the same as S4113, S4216" is Similar bills' first line and its summary, not a box of its own.)
   const tw = folded ? "" : twinLine(b), near = /^<p class="wtwin">Nearly the same as/.test(tw);
-  const html = `${inCard || EMBED ? "" : followNudge(b)}${slot ? "" : wb}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${refiledLine(b)}${nsF}
+  const html = `${inCard || EMBED ? "" : followNudge(b)}${slot ? "" : wb}${sisterLine(b)}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${refiledLine(b)}${nsF}
     ${fiscalNote(b)}
     ${fin ? pfold(b.stage === 5 ? "Bills that became law inside it" : "Bills now part of it", fin.hint, fin.html) : ""}
     ${pfold("History", histHint(hist), hearingTerm(hist + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`))}

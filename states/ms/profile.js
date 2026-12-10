@@ -65,6 +65,14 @@ const STATE = {
   // after it was presented (Constitution, sec. 72). A bill the governor doesn't act on becomes law.
   // (A joint resolution redrawing a house's districts, sec. 254: in effect once both houses adopt it.)
   noGovernor: (b) => /^[HS]JR/.test(b.nums[0]),
+  // (The House's map is JR 1 on, the Senate's JR 201 on: the same session's other one.)
+  sister(b) {
+    const m = /^([HS])JR(X[A-I])(\d+)$/.exec(b.nums[0]);
+    return m ? { num: m[1] === "H" ? `SJR${m[2]}${+m[3] + 200}` : `HJR${m[2]}${+m[3] - 200}`, label: `The ${m[1] === "H" ? "Senate" : "House"}'s map:` } : null;
+  },
+  // (The joint committee's hearings before the third special session of 2026. Its site bars programs: a link only.)
+  extraLinks: (b) => (DATA.session === 2026 && /^[HS]JRXC/.test(b.nums[0])
+    ? [["https://maris.mississippi.edu/MISC/Redistricting/Redistricting%20Hearing%20Schedule%202026.pdf", "Public hearings, Aug–Oct 2026"]] : []),
   lawLine: (b) => (STATE.noGovernor(b) ? "Adopted by both houses" : ""),
   lawText: (b) => (/^[HS]JR/.test(b.nums?.[0] || "") ? "Adopted by both houses" : ""),
   govDeadline(iso, session, special) {

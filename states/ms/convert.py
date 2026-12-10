@@ -938,16 +938,16 @@ def bill_link(key, session):
 # What a joint resolution redrawing a house's districts does, from its own text (its title says only "reapportion"): the
 # criteria it adopts, all of them and in its order, neither side's words (the site is nonpartisan). Read by hand.
 # (Short enough to show whole, under whatBox()'s 330 letters: the party rules aren't left behind "Read more".)
-REDRAWN = {("20263E", "JR0001"): ("House", "Senate's map: JR 201"), ("20263E", "JR0201"): ("Senate", "House's map: JR 1")}
+REDRAWN = {("20263E", "JR0001"): "House", ("20263E", "JR0201"): "Senate"}
 
 
 def redraw_summary(code, key, long_s):
     if (code, key) not in REDRAWN:
         return f"{long_s} No governor's signature needed."
-    house, other = REDRAWN[(code, key)]
+    house = REDRAWN[(code, key)]
     return (f"Redraws Mississippi's {house} districts for 2027 on. Its stated rules: equal population; no racial data; compact, "
-            "along county lines; if practical, keep Republican districts at about 55% Republican or more and add others; "
-            f"don't pit Republican incumbents against each other. The {other}. No governor's signature needed.")
+            "along county lines; where practicable, keep Republican districts at about 55% Republican or more and add others; "
+            f"don't pit Republican incumbents against each other. No governor's signature needed.")
 
 
 _TITLES = {}

@@ -1957,9 +1957,9 @@ convert.py is the model. A special session's records need their own `link`s, and
 write `SN(v.p)`.
 
 **Bills that skip the governor (2026-12-10, the owner).** A profile's `noGovernor(b)` (Mississippi's joint resolutions
-redrawing a house's districts, Constitution sec. 254) makes the road end at "Takes effect" instead of the governor, and
+redrawing a house's districts, Constitution sec. 254) makes the road end at the second house's floor vote ("Takes effect if it passes" beside it, no step: the vote itself puts it in effect), and
 BillFacts.noGov() draws four progress blocks, not five (issues_site.py's pips() the same); adopted by both houses, they
 say "Adopted by both houses", never "Became law". The House's and Senate's maps are separate measures, not one bill: each
-names the other in "What it does", and `simOwn` on a record keeps them from being called "nearly the same" (or one
+links the other with its status (`sister`, sisterLine()), and `simOwn` on a record keeps them from being called "nearly the same" (or one
 "became law as" the other). What the map does is told from the resolution's own stated rules (convert.py's `REDRAWN`,
 read by hand), never as "gerrymandering" in the site's own voice.
