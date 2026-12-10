@@ -21,7 +21,7 @@ SITE_URL = os.environ.get("SITE_URL", PUBLIC_URL)
 # Two-year Legislatures (the 109th is 2025-26): a 90-legislative-day session in the odd year (January to early June) and
 # a 60-day session in the even year (January to mid-April), each from the first Wednesday after the first Monday of
 # January. Bills carry over from the first session to the second, and every bill not passed is indefinitely postponed
-# when the second session adjourns. A page per Legislature; special sessions (the 108th's of 2024) are left out.
+# when the second session adjourns. A page per Legislature; special sessions' bills (the 108th's of 2024) are on it, marked.
 YEARS = 2
 # One house: the "lower house" letter the shared code asks for is the only house's. (TITLES keeps an "S" entry because
 # build_data.py looks it up; no seat or bill uses it.)

@@ -10,7 +10,7 @@ the 109th is 2025-26 (90 legislative days from January 2025, 60 from January 202
 first session carry over into the second; numbering runs on (the 109th's LB 1-715 in 2025, LB 716-1262 in 2026).
 Bills are "LB"s; an appropriation bill that pays for one is "LB 304A" (the "A bill", passed and signed separately);
 resolutions are "LR"s, and a proposed constitutional amendment is an LR with "CA" ("LR 19CA": it goes to the voters,
-not the governor). Special sessions (108th First Special Session, 2024) are separate and left out. For the newest two
+not the governor). Special sessions (the 108th's First, July-August 2024) number from LB 1 again: specials(). For the newest two
 Legislatures, into data/ne/<first year>/ (2025 is the 109th):
 - list.json: {"legislature": 109, "bills": {"LB1": 58014, "LB304A": 65965, "LR19CA": 59458}, (each bill's DocumentID,
   which addresses its page), "nomatch": {key: day} (numbers the search finds nothing for), "worksheets": what the
@@ -74,7 +74,7 @@ day's changed bills and their new votes.
   turns them into data/ne/texts_<year>.json after each year's pass. A first copy of both Legislatures is about 2,700
   PDFs (about 1,070 committee statements, 1,600 statements of intent), 2½-3 hours at the crawl delay, over a few runs.
 
-Not downloaded: bill texts, amendments, fiscal notes, cosponsors (in the bill texts), transcripts, special sessions,
+Not downloaded: bill texts, amendments, fiscal notes, cosponsors (in the bill texts), transcripts,
 resolutions other than constitutional amendments.
 
 data/ne/incomplete says "running" during the first copy, then lists what was never downloaded (a Legislature's list,
@@ -383,6 +383,86 @@ def referrals(year, listing):
 
 # ---- finding each bill's DocumentID ----
 
+SPECIAL_DONE = 45  # days after its last action that a special session isn't read again
+
+
+def specials(yrs):
+    """The special sessions' LBs, into data/ne/2023-s1/ (list.json, state.json, bills/, votes/, docs/ as a Legislature's
+    folder). A search for LB 1 finds one page for the regular session and one for each special session (documents "_S1"):
+    that's the probe, one request a Legislature a week, until the Legislature's term ends. When there is one, its numbers
+    are searched from LB 1 until three in a row have no special session's page. Nothing here holds Nebraska back."""
+    path = os.path.join(DATA, "specials.json")
+    probes = load(path, {}) or {}
+    for year in yrs:
+        me = probes.setdefault(str(year), {})
+        over = date(year + 2, 1, 5).isoformat()  # the Legislature's term: nothing new after it
+        known = sorted(int(n[6:]) for n in os.listdir(DATA) if re.fullmatch(rf"{year}-s\d", n))
+        st = {k: load(os.path.join(DATA, f"{year}-s{k}", "state.json"), {}) or {} for k in known}
+        open_ = [k for k in known if not st[k].get("finished")]
+        if not me.get("todo") and not open_ and (me.get("probed", "") >= over or not stale(me.get("probed"), WEEKLY)):
+            continue
+        reg = (load(os.path.join(DATA, str(year), "list.json")) or {}).get("bills") or {}
+        listing = {"legislature": number_of(year)}
+        n, misses = (me.get("todo") or 1), 0
+        while misses < 3 and not out_of_time():
+            got = search(year, listing, f"LB{n}")
+            if got is False:
+                break
+            hits = 0
+            for doc in got if isinstance(got, list) else []:
+                if doc == reg.get(f"LB{n}"):
+                    continue
+                page = bill_page(year, f"LB{n}", doc)
+                m = re.search(r"(?:_S|Journal/s)(\d)", trim(page)) if page else None
+                if not m:
+                    continue
+                k, hits = int(m.group(1)), hits + 1
+                folder = os.path.join(DATA, f"{year}-s{k}")
+                os.makedirs(os.path.join(folder, "bills"), exist_ok=True)
+                lst = load(os.path.join(folder, "list.json")) or {"legislature": number_of(year), "bills": {}}
+                state = load(os.path.join(folder, "state.json")) or {}
+                for x in ("read", "sigs", "votes", "status"):
+                    state.setdefault(x, {})
+                lst["bills"][f"LB{n}"] = doc
+                store_bill(folder, state, f"LB{n}", page)
+                save(lst, os.path.join(folder, "list.json"))
+                save(state, os.path.join(folder, "state.json"))
+            misses = 0 if hits else misses + 1
+            if n == 1 and not hits:
+                misses = 3  # no special session
+            n += 1
+            me["todo"] = n
+        if misses >= 3:  # (else the next run goes on from here)
+            me["todo"] = 0
+            me["probed"] = TODAY.isoformat()
+        save(probes, path)
+        for name in sorted(x for x in os.listdir(DATA) if re.fullmatch(rf"{year}-s\d", x)):
+            folder = os.path.join(DATA, name)
+            lst, state = load(os.path.join(folder, "list.json")), load(os.path.join(folder, "state.json"))
+            if not lst or not state or state.get("finished"):
+                continue
+            for key in sorted(lst["bills"], key=sort_key):  # its pages once a day until it's over
+                if not out_of_time() and stale(state["read"].get(key), 1):
+                    page = bill_page(year, key, lst["bills"][key])
+                    if page:
+                        store_bill(folder, state, key, page)
+            save(state, os.path.join(folder, "state.json"))
+            all_votes = votes(year, folder, state)
+            statements(year, folder, "_S" + name[-1])
+            last = ""
+            for key in lst["bills"]:
+                try:
+                    page = open(os.path.join(folder, "bills", f"{key}.html"), encoding="utf-8").read()
+                except OSError:
+                    continue
+                for d in re.findall(r'<td class="py-1">([A-Z][a-z]{2} \d\d, \d{4})</td>', page):
+                    last = max(last, datetime.strptime(d, "%b %d, %Y").date().isoformat())
+            if all_votes and not me.get("todo") and not out_of_time() and last and stale(last, SPECIAL_DONE):
+                state["finished"] = True
+                save(state, os.path.join(folder, "state.json"))
+            print(f"{year} special session {name[-1]}: {len(lst['bills'])} bills, the last action {last}", flush=True)
+
+
 def special(page):
     """A special session's bill page (its documents end "_S1", its journal is s1journal)."""
     return bool(re.search(r"_S\d\.pdf|Journal/s\d+journal", page))
@@ -653,7 +733,7 @@ def votes(year, folder, state):
 
 # ---- "What it does": committee statements and statements of intent (PDFs, saved as text) ----
 
-DOC = re.compile(r"FloorDocs/\d+/PDF/(CS|SI)/(L[BR]\d+(?:CA)?)\.pdf")
+DOC = re.compile(r"FloorDocs/\d+/PDF/(CS|SI)/(L[BR]\d+(?:CA)?)(?:_S\d)?\.pdf")
 
 
 def placed_on(page):
@@ -676,7 +756,7 @@ def texts_module():
     return mod
 
 
-def statements(year, folder):
+def statements(year, folder, suffix=""):
     """Each bill's committee statement (CS) once its page links one, read again when the committee advances the bill
     anew (a later "Placed on General File" than the copy); its statement of intent (SI) only while it has no committee
     statement (or one that gives no summary), once. Saved as text, docs/CS-LB7.txt; docs.json says when each was read
@@ -722,7 +802,7 @@ def statements(year, folder):
     for kind, key in [("CS", k) for k in cs_todo] + [("SI", k) for k in si_todo]:
         if out_of_time():
             break
-        body = request(f"/FloorDocs/{leg}/PDF/{kind}/{key}.pdf", f"{year} {kind} {key}", binary=True)
+        body = request(f"/FloorDocs/{leg}/PDF/{kind}/{key}{suffix}.pdf", f"{year} {kind} {key}{suffix}", binary=True)
         if body is None and out_of_time():
             break
         entry = index.setdefault(key, {})
@@ -997,6 +1077,13 @@ def main():
             folder = os.path.join(DATA, str(year))
             if os.path.isdir(os.path.join(folder, "bills")):
                 statements(year, folder)
+        if not ONLY and not out_of_time():
+            try:
+                specials(yrs)
+            except Refused:
+                raise
+            except Exception as e:  # noqa: BLE001 (never holds Nebraska back)
+                print(f"special sessions: failed ({type(e).__name__}: {e})", flush=True)
     except Refused as e:
         print(f"Stopped: the server refused a request ({e})", flush=True)
         refused = True
