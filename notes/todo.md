@@ -181,18 +181,8 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
    the live shards after the 23:51 UTC publish (58 cells: fiscal notes, video, "What changed", AZ/OK/GA summaries, 2027
    pages, money steps, veto letters, NV emails, CA seated, MD/VA ballots). Next update: January, when Arizona's,
    Louisiana's, Maryland's, Minnesota's and Wyoming's video cells ("January") and Illinois's "What changed" fill in.
-9. **File count:** 18,268 files in the publish of 2026-12-09 (Cloudflare's limit 20,000). Watch it as sessions add bills
-   in January.
-   **Counted 2026-12-09 (publish 48429594252, 18,248 files), from the live site:** legislator pages (with former members
-   and shared-surname pages) about 8,240 (45%); session data 3,460 (177 session pages: list, parts, 1,052 shards, 1,152
-   text pieces, 210 diff/law pieces); status pieces 1,000 and bill-page pieces 1,700; members' photos 720; issue pages
-   about 630 (80 issues; firearms, voting and assault split by state); large bills' section files 390 (NV, US, MO, NJ);
-   per-state small files (status_/issues_ JSON, watchlist, governor, icons, profile) about 770; sitemaps, search, cards,
-   root about 330. Biggest states: US 816, NH 505, NY 409, TX 375, CA 326, NJ 319, PA 317. **Growth to May 2027:** new
-   2027 sessions' shards, texts and pieces, less the 2025-26 pages folding to past ones, about +700 to +1,500 (central
-   +1,150); new members' pages and former members' pages in January about +800; photos about +100. So about 19,700 to
-   20,600 by May (central about 20,300): build_site.sh's 19,500 stop (publishes stop, the site stays up but goes stale)
-   is likely hit in February or March 2027 as bills are filed.
+9. **File count: solved 2026-12-09** (legislators' pages come from the Function; docs/hosting.md): 9,784 files in the
+   publish of 2026-12-10, against build_site.sh's 19,500 stop. About +1,200 more expected by May 2027.
    **Done 2026-12-09 (the lasting fix, not yet merged or published):** legislators' pages are served by the Pages
    Function from one file a state, <st>/data/people.json (person_pages.py, bill_worker.js's personPage(); docs/hosting.md
    "Legislators' pages from the Function"): the same addresses and bytes, sitemap unchanged. About -8,190 files (8,240
