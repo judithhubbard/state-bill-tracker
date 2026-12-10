@@ -2,6 +2,7 @@
 Senate bills of each year's regular session, and the concurrent resolutions (HCR24-1002, SCR24-003; since 2026-12-02),
 which propose amendments to the Colorado Constitution: tagged "const", adopted by two-thirds of each house (both
 presiding officers sign it, status "Adopted"), then to the voters, never the governor. Other resolutions are left out.
+Special sessions' bills ("HB25B-1001") are shown with their year's (specials()).
 
 History lines name their house and are regular: "Introduced In House - Assigned to Business Affairs & Labor + Finance"
 (the first committee; the rest are listed in order), "House Committee on Finance Refer Amended to Appropriations" (it
@@ -21,6 +22,7 @@ from zoneinfo import ZoneInfo
 
 from fetch_contacts import name_key
 from states.co import profile as P
+from states import special as SP
 from states.undated import settle
 from states.lead_first import lead_first, repeats
 
@@ -32,7 +34,27 @@ _PARTIES = {}
 
 
 def folder(session):
-    return os.path.join(P.DATA, str(session))
+    return os.path.join(P.DATA, SP.code_of(session, str(session)))
+
+
+def specials(session):
+    """The year's special sessions downloaded (fetch.py's special_sessions()): data/co/2025B/, the first one's."""
+    codes = sorted(os.path.basename(f) for f in glob.glob(os.path.join(P.DATA, f"{int(session)}[B-J]"))
+                   if glob.glob(os.path.join(f, "bills", "*.json")))
+    return [SP.Special(session, ord(c[4]) - ord("A"), c) for c in codes]
+
+
+_TEXTS = {}  # session (a special session too) -> its bills' "What it does"
+
+
+def load_session(session):
+    """A year's bills, its special sessions' with them (states/special.py), and their "What it does" in one file."""
+    out = SP.together(_load_session, session, specials(session), _PARTIES)
+    texts = dict(_TEXTS[session])
+    for sp in specials(session):
+        texts.update({SP.number(p, sp.k): x for p, x in _TEXTS[sp].items()})
+    json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
+    return out
 
 
 def sessions():
@@ -104,7 +126,7 @@ def what_it_does(b):
     return "\n".join(lead_first(out[:8]))
 
 
-def load_session(session):
+def _load_session(session):
     """Read one year's bills and return (records, bill number -> record index, fetched time, delegation)."""
     path = os.path.join(P.DATA, f"contacts_{session}.json")
     if not os.path.exists(path):
@@ -118,7 +140,7 @@ def load_session(session):
     # house (Lisa Frizell, a representative in 2024) matches no one in the vote's house and is shown by name.
     by_floor, by_full = {}, {}
     try:
-        roster = json.load(open(os.path.join(folder(session), "members.json")))["members"]
+        roster = json.load(open(os.path.join(folder(int(session)), "members.json")))["members"]
     except (OSError, ValueError):
         roster = []
     for m in roster:
@@ -139,7 +161,7 @@ def load_session(session):
     texts, recs, index = {}, [], {}
     for f in sorted(files, key=lambda f: (os.path.basename(f)[0], int(re.sub(r"\D", "", os.path.basename(f).split("-")[-1]) or 0))):
         b = json.load(open(f))
-        m = re.match(r"([HS](?:B|CR))\d\d-(\d+)$", b.get("number") or "")
+        m = re.match(r"([HS](?:B|CR))\d\d[B-J]?-(\d+)$", b.get("number") or "")
         # House bills are numbered from 1001: a shorter "HB25-104" is a stray page the site answers for a link cut short.
         if not m or m.group(1)[0] == "H" and int(m.group(2)) < 1000:
             continue
@@ -358,13 +380,15 @@ def load_session(session):
         }
         index[p] = len(recs)
         recs.append(rec)
+    _TEXTS[session] = texts
+    if SP.is_special(session):
+        return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
     veto_messages(session, recs)
     # A letter no journal prints (SB25-005, vetoed after the 2025 session), copied by hand into
     # states/co/vetoes_by_hand.json (states/letters.py's by_hand(); notes/vetoes-by-hand.md).
     from states import letters as _letters
     _letters.by_hand(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vetoes_by_hand.json"), session, recs,
                      P.governor_on)
-    json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 
