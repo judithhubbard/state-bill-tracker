@@ -161,7 +161,8 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   a session's (/ny/2023) reach the Function and are passed on to the files (about 0.1 ms; each counts as a Function
   request in the 100,000 a day, so watch cf_usage.py's count in January). Kept as Pages did: /ny/kelles and
   /ny/kelles/index (308 to /ny/kelles/), /ny/kelles// (the page), an unknown name (the 404 page, status 404), headers
-  (text/html, `public, max-age=0, must-revalidate`, an ETag from people.json's and the slug's, 304s). One difference:
+  (text/html, `public, max-age=0, must-revalidate`, an ETag from people.json's and the slug's, 304s). (Pages adds
+  its load-time counter only to files, so the Function adds it to these: `withBeacon()`.) One difference:
   /ny/kelles/index.html was a 308 to /ny/kelles/ and is now a 404 (it isn't routed; nothing links to it). If the
   Function is ever down or over the day's limit, members' pages fail with it, as bill pages do.
   **CPU (measured 2026-12-09, arm64 Chrome's V8, the handler on files in memory, every page five times):** New

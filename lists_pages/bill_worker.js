@@ -487,6 +487,13 @@ function pageOf(data, slug) {
   for (let k = 0; k < pat.length; k++) out += vals[pat.charCodeAt(k) - 48] + t[k + 1];
   return out;
 }
+// Cloudflare's load-time counter (Web Analytics): Pages puts it in the pages it serves from files, not in one put together
+// here, so these lost it (2026-12-10). The token is the one in every page's source, not a secret.
+const BEACON = `<!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d1a4606c77ea4b88955b84122d033660"}'></script><!-- Cloudflare Pages Analytics -->`;
+function withBeacon(html, host) {
+  const at = /^(www\.)?statebilltracker\.org$/.test(host) ? html.lastIndexOf("</body>") : -1;
+  return at < 0 ? html : html.slice(0, at) + BEACON + html.slice(at);
+}
 async function personPage(request, env, url, st, slug, tail) {
   const file = await people(env, url.origin, st);
   const html = file ? pageOf(file.data, slug) : null;
@@ -500,7 +507,7 @@ async function personPage(request, env, url, st, slug, tail) {
     headers.etag = `"${fnv(`${file.tag} ${slug}`).toString(36)}"`;
     if ((request.headers.get("if-none-match") || "").split(/\s*,\s*/).includes(headers.etag)) return new Response(null, { status: 304, headers });
   }
-  return new Response(request.method === "HEAD" ? null : html, { headers });
+  return new Response(request.method === "HEAD" ? null : withBeacon(html, url.hostname), { headers });
 }
 
 export default {
