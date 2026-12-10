@@ -490,16 +490,16 @@ def check(state):
         tests = [r["nums"][0] for r in recs if TEST_TITLE.fullmatch(r.get("title") or "")]
         if tests:
             say(state, "FAIL", f"{s}: {len(tests)} test entries shown as bills, e.g. {tests[:4]}")
-        # Titles ending in a period (California's subjects, "California AI Transparency Act.", 2026-12-09): a FAIL when
-        # most of a session's do (the converter adds or keeps one); a LOOK for a few (some states write a title as a
-        # sentence: Alabama's "State holidays; to add Juneteenth as a state holiday."). An abbreviation's period isn't
+        # Titles ending in a period (California's subjects, "California AI Transparency Act.", 2026-12-09): a LOOK, since
+        # build_data.py's compute() drops it for every state (New Jersey, Pennsylvania, Texas and Virginia write one on
+        # nearly every title; some states write a title as a sentence: Alabama's "State holidays; to add Juneteenth as a state holiday."). An abbreviation's period isn't
         # one ("U.S.", "Inc."), nor a title written as Congress's
         # official titles are, "To amend the Public Health Service Act ...", for bills with no short title.
         dots = [r["title"] for r in recs if (r.get("title") or "").endswith(".") and not TITLE_ABBR.search(r["title"])
                 and not TITLE_SENTENCE.match(r["title"])]
         if dots:
-            say(state, "FAIL" if len(dots) > 0.5 * len(recs) else "LOOK",
-                f"{s}: {len(dots)} of {len(recs)} titles end in a period, e.g. {dots[:3]}")
+            say(state, "LOOK",
+                f"{s}: {len(dots)} of {len(recs)} titles end in a period in the source, e.g. {dots[:3]}")
     check_twins(state, loaded)
     check_stalled_pairs(state, loaded)
     check_stalled_panels(state, loaded)

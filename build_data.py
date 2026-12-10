@@ -3667,6 +3667,9 @@ def load_session_kept(s, code_key):
     return out
 
 
+TITLE_ABBR = re.compile(r"\.\.$|\b(?:Inc|Co|Corp|Ltd|Jr|Sr|St|No|Nos|etc|al|Dist|Mt|Ft|Dr|Assn|Dept|[ap]\.m|[A-Z])\.$")
+
+
 def compute(prev=None):
     """Everything a build works out from the state's data (not from the page's code): per session a core dict that
     finish() (in main()) turns into the files. On the public site it's kept between builds (data_bundle()). prev: the
@@ -3683,6 +3686,10 @@ def compute(prev=None):
         for r in recs:
             if not (r.get("title") or "").strip():
                 r["title"] = "(No title in the Legislature's records yet)"  # OH SB 342 of 2023: introduced, never titled
+            # (Titles end without a period in every state: New Jersey, Pennsylvania, Texas and Virginia write one,
+            # 2026-12-09. An abbreviation's stays, "Inc.", "U.S.".)
+            elif r["title"].endswith(".") and not TITLE_ABBR.search(r["title"]):
+                r["title"] = r["title"][:-1].rstrip()
         for r in recs:
             r["comm"] = one_committee(r)
         if P.COUNTIES and STATE != "ny":

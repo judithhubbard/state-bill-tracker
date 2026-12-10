@@ -1032,8 +1032,9 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   drops an undone passage's day from the key dates (every LegiScan state). data_check FAILs on a bill at one house or less
   with both houses' passage flags and a passage reconsidered and failed in its history.
 - **Titles ending in a period (California, 2026-12-09).** The subject California's database gives each bill ends in one
-  ("California AI Transparency Act."), every one of them. states/ca/convert.py drops it (not an abbreviation's).
-  data_check FAILs when most of a session's titles end in a period, and LOOKs at a few (Alabama writes some titles as
+  ("California AI Transparency Act."), every one of them. states/ca/convert.py drops it (not an abbreviation's),
+  and since New Jersey, Pennsylvania (2023-24), Texas and Virginia write one too, build_data.py's compute() drops it for
+  every state. data_check LOOKs at them (Alabama writes some titles as
   sentences: "State holidays; to add Juneteenth as a state holiday."; an abbreviation's, and Congress's "To amend ...",
   aside).
 - **A line-item veto's poll without its tally (Montana, 2026-12-09).** HB 5 of 2023's status "Line-item Veto Override
