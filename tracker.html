@@ -1,6 +1,7 @@
 <title>Albany Bill Tracker</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231d3b78'/><path d='M32 10 52 23H12z' fill='%23fff'/><rect x='14' y='25' width='36' height='4' fill='%23fff'/><rect x='17' y='31' width='6' height='16' fill='%23fff'/><rect x='29' y='31' width='6' height='16' fill='%23fff'/><rect x='41' y='31' width='6' height='16' fill='%23fff'/><rect x='11' y='49' width='42' height='5' fill='%23e3b04b'/></svg>">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1213,9 +1214,10 @@ svg tspan.term { text-decoration: underline dotted; }
 .side label.hidebox.nohome { display: none; }
 .side label.hidebox .hc { color: var(--ink-2); font-size: 12px; }
 .yourreps { font-size: 13px; color: var(--ink-2); margin: 8px 0; }
-.yourreps select { max-width: 100%; }
 .yourreps label { display: inline; font: inherit; color: inherit; margin: 0; }
-.yourreps select { display: inline-block; width: auto; max-width: 100%; font: inherit; margin: 0 0 0 2px; padding: 2px 4px; }
+/* (not 100%: a percentage doesn't count when the box is sized, and Michigan's long township names pushed a phone's page
+   sideways) */
+.yourreps select { display: inline-block; width: auto; max-width: min(72vw, 400px); font: inherit; margin: 0 0 0 2px; padding: 2px 4px; }
 .wcard .do:not(.reintro) { border-left: 0; background: var(--gold-soft); border-radius: 8px; padding: 10px 12px; gap: 5px; }
 .wcard .do .askbig { font-size: 16px; font-weight: 700; color: var(--ink); }
 .wcard .do .decider { display: grid; gap: 5px; }

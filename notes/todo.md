@@ -55,7 +55,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   Senate bills' notes.
 
 ### In progress (2026-12-10)
-- **On agents' branches now:** "What changed in this version" for North Carolina, Michigan and Ohio.
+- "What changed in this version" for North Carolina, Michigan and Ohio: built, filling in over about 8 runs each.
+- **Home page in Google** (the owner, 2026-12-10): new icon, site name, title and description; after Google reads the page
+  again (Search Console, "Request indexing"), look about Dec 15.
 - Downloading: New Hampshire's and Wisconsin's older "What it does" (item 1); Arizona's 2025-26 measures sent to voters
   (item 18c); Connecticut's committee vote sheets (2-3 days) and Florida's House's (about half a day); Connecticut's
   photos (185 of 187, from the caucuses' sites: states short of photos may have such sites too). Tonight after 00:00 UTC: Open States' last special sessions (item 9a).

@@ -203,7 +203,7 @@ open(os.path.join(out, "index.html"), "w").write(page)
 print("front page:", ", ".join(n.strip() for n, _ in sorted(items)))
 PY
 # The pages ask for their icons at the top of the site.
-cp static/favicon.ico static/favicon-32.png static/apple-touch-icon.png "$OUT/"
+cp static/favicon.ico static/favicon-32.png static/favicon-192.png static/apple-touch-icon.png "$OUT/"
 # The link preview image every page names (og:image; made by tools/og_image.sh), and the page for addresses that aren't
 # there (Cloudflare Pages serves 404.html with status 404, instead of the front page).
 cp tools/og-image.png "$OUT/og-image.png"
