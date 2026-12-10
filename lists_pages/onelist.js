@@ -102,7 +102,7 @@ const OneList = (() => {
     const bill = { stage, due: null, agenda: meets.map(([when, committee, kind, note]) => ({ when, committee, kind: kind || "", note: note || "" })), topics: kind === "const" ? ["const"] : [],
       vers: [{ p: full, actions: [], statusDesc: "", committee: comm || "" }], nums: [full], budget: has("b"), ballot: has("v") };
     try {
-      if (stage === 4 && R.F.current) bill.due = S.govDeadline(deliv || null, +session);
+      if (stage === 4 && R.F.current) bill.due = S.govDeadline(deliv || null, +session, !!BillFacts.specialOf(R.S.code, full));
       const act = R.F.current && !R.F.upcoming && WR.canAct(bill, WR.live(WR.standing(bill), has("e")), has("r"), has("d"));
       const next = () => BillFacts.nextStep(S, { stage, amend: has("a"), second: has("2"), ballot: has("v") && !has("a") });
       Object.assign(x, WatchRows.place(bill, { S, WR, current: R.F.current, upcoming: R.F.upcoming, act, exec: S.executive?.title || "Governor", session: +session, next }));
