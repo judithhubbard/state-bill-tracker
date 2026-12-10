@@ -248,3 +248,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   its scheduled day: convert.py drops steps dated after today, keeping the committee. 2027's first listed bill, HB 2000
   (and SB 2000), "ITO Testing for 2027 Legislative Session Bill 1", is the IT office's test record: left out (TEST_BILL),
   and fetch.py doesn't count it as a prefiled bill.
+
+- **Special sessions (2026-12-10; docs/features.md, "Special sessions"):** shown with their year's. fetch.py's `specials()`
+  reads each one's own bill list (/2026S1/misc/billsmasterlist/legislation.json; a blank file for a session with no bills;
+  404 for none) into data/md/legislation_2026S1.json, and `governor("2026S1", ...)` its passed bills' pages. Since 2023: one
+  of December 16, 2025 (vetoes and a new Speaker; no bills), and one of August 3-4, 2026: HB 2100-2102 and SB 2100-2102,
+  four records (HB 2100, Chapter 881, sent to the voters; HB 2101, Chapter 882, a law). The regular list once held them
+  (it doesn't now; load() would leave them out of it). Their roll calls are numbered on with the year's under the year's
+  address (House 1730-1756), so roll_calls()'s files already have them; the walk goes on for a month after a special session.
+  states/md/ballot_results.json's key is the number on the page ("2026:HBXA2100"). Committee votes aren't read.
