@@ -163,11 +163,11 @@ def in_photo(seat, p, session, folder):
 
 PATTERNS = {
     "in": in_photo,
-    # Mississippi's by the member's own page (2026-12-03): /members/house/burch.xml names its picture, IMG_NAME burch.jpg,
+    # Mississippi's by the member's own file, the contacts' "id" (2026-12-03): /members/house/burch.xml names its picture, IMG_NAME burch.jpg,
     # in the same folder (about 1.1 MB: made into small copies).
     "ms": lambda seat, p, session, folder: (
-        re.sub(r"\.xml$", ".jpg", p["url"]) if re.fullmatch(r"https://billstatus\.ls\.state\.ms\.us/members/(?:house|senate)/"
-                                                             r"[\w()-]+\.xml", str(p.get("url") or "")) else None),
+        f"https://billstatus.ls.state.ms.us/members/{'senate' if seat[0] == 'S' else 'house'}/{p['id']}.jpg"
+        if re.fullmatch(r"[\w()-]+", str(p.get("id") or "")) else None),
     # New Mexico's by the member's sponsor code (2026-12-03; the contacts' "id", "STHOR"): the Legislature's own photo
     # (/Images/Legislators/Senate/STHOR.jpg, about 40 KB), as its member pages show.
     "nm": lambda seat, p, session, folder: (

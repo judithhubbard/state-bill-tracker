@@ -23,7 +23,7 @@ def official(session, num, ctx):
     lines = [[h["date"], h["action"] or ""] for h in b.get("history") or [] if h.get("date")]
     if not lines:
         return None
-    text = " ".join(t for _, t in lines)
+    text = " | ".join(t for _, t in lines)  # (apart: "Sent to the Governor" then "Signed by the President" isn't "Governor Signed")
     stage = None
     if any((x.get("chapter") or "").strip() for x in b.get("sessionLaws") or []) or \
             re.search(r"Governor Signed|Became Law|Veto Overridden", text, re.I):
