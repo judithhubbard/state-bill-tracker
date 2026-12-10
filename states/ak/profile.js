@@ -32,10 +32,10 @@ const STATE = {
   ballotEvenYears: true,
 
   // The Legislature's bill page: /basis/Bill/Detail/34?Root=HB%2057 (joint resolutions "HJR 12").
-  billUrl: (p, session = DATA.session) => `https://www.akleg.gov/basis/Bill/Detail/${STATE.legislature(session)}?Root=${encodeURIComponent(`${p[0]}${p[1] === "J" ? "JR" : "B"} ${+p.slice(2)}`)}`,
+  billUrl: (p, session = DATA.session) => `https://www.akleg.gov/basis/Bill/Detail/${STATE.legislature(session)}?Root=${encodeURIComponent(`${p[0]}${p[1] === "J" ? "JR" : "B"} ${+p.slice(2).replace(/X[A-I]/, "")}`)}`,  // (a special session's "HBXA1001" is the Legislature's HB 1001)
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(v.p)}: status, text, fiscal notes, sponsor statement and votes`)).join("<br>");
+    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))}: status, text, fiscal notes, sponsor statement and votes`)).join("<br>");
   },
 
   // Each year's regular session opens the third Tuesday of January and may last 121 days (Alaska Constitution, Art. II,

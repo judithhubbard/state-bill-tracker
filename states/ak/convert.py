@@ -1,5 +1,5 @@
 """Alaska's bills (downloaded by states/ak/fetch.py from the Legislature's BASIS public service) in the shape build_data.py
-reads. House and Senate bills of each two-year Legislature (special sessions' too, numbered from 1001), plus the joint
+reads. House and Senate bills of each two-year Legislature (special sessions' too, numbered from 1001: SPECIAL), plus the joint
 resolutions that propose amendments to the Alaska Constitution; other resolutions are left out.
 
 Each action has a journal date, the house (or, for committee hearings, the committee: "HL&C") and a code with capitals
@@ -24,6 +24,7 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from states.ak import profile as P
+from states import special as SP
 from states.undated import settle
 
 HOUSE = {"S": "Senate", "H": "House"}
@@ -61,9 +62,20 @@ def number(b):
     return f"{m.group(1)}{'J' if m.group(2) == 'JR' else 'B'}{int(m.group(3))}" if m else None
 
 
+# Special sessions' bills are in the Legislature's own list, numbered by session: HB 1001 is the 34th Legislature's first
+# special session's, HB 3002 its third's. (Regular bills take numbers under 1000: 857 bills and resolutions in 2025-26.)
+SPECIAL = re.compile(r"([HS][BJ])(([1-9])\d{3})$")
+
+
+def shown(p):
+    """"HB3002" -> "HBXC3002" (states/special.py's number(): "HB 3002 (3rd special)"); other numbers, and None, as they are."""
+    m = SPECIAL.match(p or "")
+    return SP.number(p, int(m.group(3))) if m else p
+
+
 def official(p):
-    """"HJ12" -> "HJR 12", as the Legislature writes it."""
-    return f"{p[0]}{'JR' if p[1] == 'J' else 'B'} {int(p[2:])}"
+    """"HJ12" -> "HJR 12", as the Legislature writes it ("HBXC3002" -> "HB 3002")."""
+    return f"{p[0]}{'JR' if p[1] == 'J' else 'B'} {int(re.sub(r'X[A-I]', '', p)[2:])}"
 
 
 def tally(t):
@@ -300,6 +312,19 @@ def floor_question(title):
 
 
 def load_session(session):
+    """A Legislature's bills, its special sessions' marked and numbered as theirs (2026-12-10, the owner; states/special.py):
+    they're shown with the rest, labeled, and left out of the statistics."""
+    recs, _, fetched, delegation = _load_session(session)
+    for r in recs:
+        m = SPECIAL.match(r["nums"][0])
+        if m:
+            for v in r["vers"]:
+                v["link"] = f"https://www.akleg.gov/basis/Bill/Detail/{P.legislature_of(session)}?Root={official(v['p']).replace(' ', '%20')}"
+            SP.mark([r], int(m.group(3)))
+    return recs, {n: i for i, r in enumerate(recs) for n in r["nums"]}, fetched, delegation
+
+
+def _load_session(session):
     """Read one Legislature's bills and return (records, bill number -> record index, fetched time, delegation)."""
     names = committees(session)
     by_member, seats, renamed = members(session)
@@ -726,6 +751,8 @@ def twins(session, recs, index, meta):
     texts = {p: (None if m["budget"] else (leads.get(p) or {}).get("full")) for p, m in meta.items()}
 
     def check(h, s):
+        if bool(SPECIAL.match(h)) != bool(SPECIAL.match(s)):
+            return False
         a, b = meta[h], meta[s]
         if a["both"] and b["both"] and (a["changed"] or b["changed"]):
             return False
@@ -771,7 +798,7 @@ def _titles(session):
         for f in glob.glob(os.path.join(folder(session), "bills", "*.json")):
             b = json.load(open(f))
             p = number(b)
-            if not p or (p[1] == "J" and not is_amendment(b)) or chapter_of(text(b.get("StatusText"))):
+            if not p or SPECIAL.match(p) or (p[1] == "J" and not is_amendment(b)) or chapter_of(text(b.get("StatusText"))):
                 continue  # a law isn't tried again (yearly bills like the budget share titles)
             prime = next((person(s["SponsoringMember"]) for s in b.get("Sponsors") or [] if s.get("isPrime") and s.get("SponsoringMember")), "")
             out.setdefault(text(b.get("ShortTitle")).lower(), []).append((p, prime))
@@ -806,7 +833,7 @@ def agendas(session):
     out = {}
     for f in glob.glob(os.path.join(folder(session), "bills", "*.json")):
         b = json.load(open(f))
-        p = number(b)
+        p = shown(number(b))
         if not p:
             continue
         for m in b.get("Meetings") or []:
@@ -840,7 +867,7 @@ def videos(session):
     out = {}
     for f in glob.glob(os.path.join(folder(session), "bills", "*.json")):
         b = json.load(open(f))
-        p = number(b)
+        p = shown(number(b))
         if not p:
             continue
         for m in b.get("AllMeetings") or []:
@@ -872,7 +899,7 @@ def floor_lines(session):
     out = {}
     for f in glob.glob(os.path.join(folder(session), "bills", "*.json")):
         b = json.load(open(f))
-        p = number(b)
+        p = shown(number(b))
         if not p or (p[1] == "J" and not is_amendment(b)):
             continue
         rows = []
