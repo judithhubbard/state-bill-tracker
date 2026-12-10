@@ -375,8 +375,8 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
 - **Committee votes, second pass (2026-12-02 late; notes/committee-votes-survey.md "Second pass"):** built Congress's
   House side (names from House reports printed as text: 52 of 748 votes in the 118th, 47 of 797 in the 119th) and
   Minnesota's House (minutes). Not possible now: Georgia (no tallies published), Minnesota's Senate (tallies only).
-  Third pass 2026-12-10: Connecticut built (check in a few days that the first copy finished: "tally sheets read" in the
-  download log); Arizona 2023 done. Left: Indiana (ask IGA for the vote sheets). DC: built 2026-12-02
+  Third pass 2026-12-10: Connecticut and Florida's House built (check in a few days that the first copies finished:
+  "tally sheets read" and "House committee votes" in the download logs); Arizona 2023 done. Left: Indiana (ask IGA for the vote sheets). DC: built 2026-12-02
   (Can be done now, item 5).
 - **Ways to pay for the site, possibly including ads** (owner: to-do, 2026-11-28; 2026-12-01: group invite codes (named
   address, introduction, notes per bill, view counts) stay for now, but the direction is paid accounts for people who want
