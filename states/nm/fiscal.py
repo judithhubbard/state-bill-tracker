@@ -35,7 +35,15 @@ def headline(t):
 
 
 def notes(session):
-    base = f"https://www.nmlegis.gov/Sessions/{str(session)[2:]}%20Regular/firs/"
+    """The session's, and its special sessions' bills' under their own numbers ("HBXA1")."""
+    out = _notes(session)
+    for sp in C.specials(session):
+        out.update({C.SP.number(p, sp.k): x for p, x in _notes(sp).items()})
+    return out
+
+
+def _notes(session):
+    base = f"https://www.nmlegis.gov/Sessions/{C.site_folder(session)}/firs/"
     out = {}
     for p, files in C.fir_files(session).items():
         best, when, name = "", "", ""

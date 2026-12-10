@@ -7,7 +7,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   states.json's run after fetch.py: check_site.py wants contacts_<year>.json fresh) builds the contacts; `states/nm/towns.py`
   was run once. A page a year (`YEARS = 1`): a session from the third Tuesday of January, 60 days in odd years and 30 in even
   years (only the budget, the governor's call and vetoed bills), `session_kind()` "long"/"short"; `opens()`/`sessionEnds()`
-  in profile.js compute both (no `dated`). Special sessions, memorials and joint resolutions other than constitutional
+  in profile.js compute both (no `dated`). Memorials and joint resolutions other than constitutional
   amendments are left out. The converter reads no database: the Access file (LegInfo<yy>.zip) isn't needed (it was read
   once, by hand, with the pure-Python `access-parser` in a scratch environment, to check totals; it fails on LegInfo25), so
   nothing beyond Python's standard library is needed on GitHub. `states/nm/convert.py` reads each bill page's spelled-out
@@ -140,3 +140,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 
 fetch.py's comment_address() reads a Senate committee's own agenda for its written-comment address ("please email SJC.Zoom@nmlegis.gov") into the agenda entry's `{"email"}`; the House's agendas name an address only for amendments and handouts, so House hearings get no row. Tested on 2026's SJC, SFC, SHPAC, SCONC and SEC agendas.
 - **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** the general obligation bond acts, each several bond questions: HB 308 of 2024 (Questions 1-4, all approved) and HB 248 of 2026 (Questions 1-3, all approved), from the Secretary of State's official results; the entry's words give the range and its yes the lowest.
+- **Special sessions (2026-12-10):** fetch.py's `special_sessions()` reads those in the bill list page's session menu
+  ("2025 2nd Special": `year=25s2`, /Sessions/25%20Special2/) into data/nm/2025S2/, until 45 days after the last step. Since
+  2023: July 2024 (17 bills, HB 1 a law), October 2025 (11, five laws), November 2025 (2, HB 1 a law), as the
+  Legislature's own list gives them. The agendas and floor calendars dated after the regular session go to the year's
+  latest special session's bills (one session's HB 1 isn't the other's).

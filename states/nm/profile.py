@@ -16,7 +16,7 @@ SITE_URL = os.environ.get("SITE_URL", PUBLIC_URL)
 
 # A regular session a year from the third Tuesday of January (Constitution, Art. IV, sec. 5): 60 days in odd years, 30
 # in even years, when only the budget, bills the governor puts on the call and vetoed bills of the year before may be
-# taken up. Bills die when the session ends. A page a year; special sessions are left out.
+# taken up. Bills die when the session ends. A page a year; special sessions' bills are shown with their year's.
 YEARS = 1
 LOWER = "H"
 LOWER_NAME = "House"
