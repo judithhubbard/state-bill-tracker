@@ -1,6 +1,6 @@
 {
- "_about": "Party makeup of each legislative chamber before and after the November 3, 2026 elections, for the front page's \"From January\" map (front_page.py) and each state's 2027 page (next_session.py). A chamber's counts are the legislature meeting in 2027, senators not up in 2026 included (D includes Minnesota's DFL and North Dakota's Democratic-NPL; I independents, P Vermont Progressives, G Greens, F Utah's Forward; 'vacant' empty seats, 'uncalled' seats not decided); 'before' is the legislature before the election, a vacant seat counted for the party that last held it (except where 'vacant' says otherwise); 'notUp' a chamber with no 2026 election. Both were read December 10, 2026 from the state tables in Wikipedia's \"2026 United States state legislative elections\" (last edited December 8; its totals add up to every chamber's seats), except where 'fix' says why, the Kansas, New Mexico and South Carolina Senates (not up), Congress and DC ('sources'). 'governor' is the one serving in 2027 [name, party, how], 'governorBefore' the one on election day, 'coalition' the chambers a bipartisan coalition runs. The notes starting \"November 14\" are from the file's first version and may be out of date. Nebraska's one house is nonpartisan. LA, MS, NJ and VA elected no legislators in 2026: their pages use the member list instead.",
- "as_of": "2026-12-08",
+ "_about": "Party makeup of each legislative chamber before and after the November 3, 2026 elections, for the front page's \"From January\" map (front_page.py) and each state's 2027 page (next_session.py). A chamber's counts are the legislature meeting in 2027, senators not up in 2026 included (D includes Minnesota's DFL and North Dakota's Democratic-NPL; I independents, P Vermont Progressives, G Greens, F Utah's Forward; 'vacant' empty seats, 'uncalled' seats not decided); 'before' is the legislature before the election, a vacant seat counted for the party that last held it (except where 'vacant' says otherwise); 'notUp' a chamber with no 2026 election. Both were read December 10, 2026 from the state tables in Wikipedia's \"2026 United States state legislative elections\" (last edited December 8; its totals add up to every chamber's seats), except where 'fix' says why (and 'sourceAlso', [name, url], names it beside Wikipedia on the 2027 page; 'sourceUrl' replaces the Wikipedia page linked there), the Kansas, New Mexico and South Carolina Senates (not up), Congress and DC ('sources'). 'governor' is the one serving in 2027 [name, party, how], 'governorBefore' the one on election day, 'coalition' the chambers a bipartisan coalition runs. Every chamber's numbers were compared December 10 with MultiState's results pages (multistate.us/elections/results/<state>-2026), and those with a question with news reports ('Checked' notes). The notes starting \"November 14\" are from the file's first version and may be out of date. Nebraska's one house is nonpartisan. LA, MS, NJ and VA elected no legislators in 2026: their pages use the member list instead.",
+ "as_of": "2026-12-10",
  "states": {
   "ak": {
    "chambers": {
@@ -12,7 +12,7 @@
       "R": 11,
       "D": 9
      },
-     "note": "November 14: Holdovers (10 seats not up): 5 D, 5 R (pre-election 9 D, 11 R; seats up were 6 R, 4 D). Called: A Stedman R, E Giessel R, Q R; G, I, K D. C is R either way (all three candidates Republican; Stutes leads). Uncalled until ranked-choice tabulation Nov 18 (certification Nov 25): M (Tilton R 32.9, Berry R 32.6, Chesbro D 28.7), O (Rauscher R 42.9, Sheldon R 30.6, Bauer D 26.1), S (Edgmon I 37.6, Deacon R 26.3, Guy D 24.3; formerly Hoffman D). By leaders: D 8, R 11, I 1."
+     "note": "Checked 2026-12-10: 8 D, 11 R, 1 I (Wikipedia, MultiState); certified November 23."
     },
     "H": {
      "D": 17,
@@ -23,7 +23,7 @@
       "D": 14,
       "I": 5
      },
-     "note": "November 14: Called seats per MultiState's race table (I = nonpartisan/undeclared). Uncalled (ADN Nov 10 leaders): 6 Vance R, 11 Coulombe R, 23 Allard R, 24 McCarty R vs Wall R, 25 D. Johnson R, 27 (not reported), 28 Wright R vs Moore R, 29 Nelson R, 30 McCabe R vs Massie R, 33 Prax R, 34 Cottle I, 37 Trefon D, 38 Jimmie D vs McCormick D, 39 (not reported). Rough lean: about 16 D, 16-17 R, 6 I. Ranked-choice tabulation Nov 18."
+     "note": "Checked 2026-12-10: 17 D, 16 R, 7 I (Wikipedia, MultiState); certified November 23, and recounts of HD-6, 29 and 30 changed no seat. A coalition of 25, a Republican minority of 15."
     }
    },
    "governor": [
@@ -39,9 +39,11 @@
    "sources": [
     "https://adn.com/politics/alaska-legislature/2026/11/05/bipartisan-coalitions-in-alaska-senate-house-name-leadership-for-incoming-legislature/",
     "https://www.adn.com/politics/alaska-legislature/2026/11/10/several-races-for-alaska-legislature-are-too-close-to-call-in-early-results/",
-    "https://alaskapublic.org/news/politics/2026-11-05/what-to-expect-when-youre-expecting-a-new-alaska-legislature-a-reporter-explains"
+    "https://alaskapublic.org/news/politics/2026-11-05/what-to-expect-when-youre-expecting-a-new-alaska-legislature-a-reporter-explains",
+    "https://www.multistate.us/elections/results/alaska-2026",
+    "https://alaskabeacon.com/2026/12/03/alaska-house-of-representatives-coalition-majority-stays-at-25-members-after-recounts/"
    ],
-   "note": "Coalitions keep control of both chambers; House coalition grows; Democrats flipped at least two Republican House seats. Party counts not final until Nov 18 ranked-choice tabulation. Bipartisan coalitions announced Nov 5 for the 35th Legislature. Senate: Cathy Giessel (R) to be President; coalition at 11 (bare majority) per Alaska Public Media, after three Republicans (Bjorkman, Stedman, Merrick) were in talks to leave the 14-member group for the all-Republican minority; could grow to 16-17 with a deal. House: Calvin Schrage (I) to be Speaker; majority of Democrats and independents at 22-23 depending on pending races, possibly 24-25 with moderate Republicans (outgoing coalition was 21).",
+   "note": "Coalitions keep control of both chambers; House coalition grows; Democrats flipped at least two Republican House seats.  Bipartisan coalitions announced Nov 5 for the 35th Legislature. Senate: Cathy Giessel (R) to be President; coalition at 11 (bare majority) per Alaska Public Media, after three Republicans (Bjorkman, Stedman, Merrick) were in talks to leave the 14-member group for the all-Republican minority; could grow to 16-17 with a deal. House: Calvin Schrage (I) to be Speaker; majority of Democrats and independents at 22-23 depending on pending races, possibly 24-25 with moderate Republicans (outgoing coalition was 21).",
    "governorBefore": [
     "Mike Dunleavy",
     "R"
@@ -50,15 +52,14 @@
   "al": {
    "chambers": {
     "S": {
-     "R": 23,
-     "D": 11,
+     "R": 24,
+     "D": 10,
      "I": 1,
      "before": {
       "R": 27,
       "D": 8
      },
-     "fix": "the Secretary of State's certified results, November 23 (states/al/elected_2026.json)",
-     "note": "November 14: All 35 up. Was 27 R, 8 D. Democrats gained SD-2 and SD-7. SD-10 uncalled: Jesse Battles (I) leads Sen. Andrew Jones (R) by fewer than 100 votes, likely automatic recount (Wikipedia's table counts it as I: 24-10-1)."
+     "note": "Checked 2026-12-10: 24-10-1 from the Secretary of State's certified precinct results (November 23) and SD-10's recount, which Jesse Battles (I) won. (For a few days this said 23-11: SD-16's J.T. Waggoner, R, was counted as two people; he beat Spencer Stone, D, 29,218 to 25,172.)"
     },
     "H": {
      "R": 74,
@@ -78,6 +79,7 @@
    "coalition": [],
    "confidence": "called",
    "sources": [
+    "https://www.sos.alabama.gov/sites/default/files/election-data/2026-11/2026GeneralElectionPrecinctResults.zip",
     "https://www.multistate.us/elections/results/alabama-2026",
     "https://en.wikipedia.org/wiki/2026_United_States_state_legislative_elections"
    ],
@@ -361,6 +363,10 @@
    "governorBefore": [
     "Ron DeSantis",
     "R"
+   ],
+   "sourceAlso": [
+    "the Florida Senate",
+    "https://www.flsenate.gov/Senators"
    ]
   },
   "ga": {
@@ -381,7 +387,7 @@
       "R": 99,
       "D": 81
      },
-     "note": "November 14: All 180 up. Was 99 R, 81 D. Democrats have 91 called seats, exactly the majority. Uncalled: HD-103 (Chris Luchey D leads Rep. Soo Hong R by about 27-35 votes, recount possible), HD-154 (Gerald Greene R leads Harry James D by about 261 after 388 uncounted Seminole County votes were found on a memory card; probe under way), HD-151 (Dec 1 runoff, Mike Cheokas R vs Wolfe D). By leaders and the runoff seat counted R, 92-88 (Wikipedia); Georgia Recorder (Nov 9) reported 91-89."
+     "note": "Checked 2026-12-10: 92-88 (HD-151's December 1 runoff went to Mike Cheokas, R). Two Democratic wins, HD-103 and HD-161, are being contested."
     }
    },
    "governor": [
@@ -394,7 +400,8 @@
    "sources": [
     "https://www.multistate.us/elections/results/georgia-2026",
     "https://cobbcountycourier.com/?p=114865",
-    "https://en.wikipedia.org/wiki/2026_United_States_state_legislative_elections"
+    "https://en.wikipedia.org/wiki/2026_United_States_state_legislative_elections",
+    "https://cobbcountycourier.com/2026/12/republican-lawmaker-prevails-in-runoff-expanding-gop-bulwark-against-house-dem-majority/"
    ],
    "note": "Democrats flip the House (first time since 2004), on a one- or two-seat margin; Republicans keep the Senate 29-27.",
    "governorBefore": [
@@ -413,7 +420,7 @@
       "R": 3
      },
      "fix": "Sen. Brenton Awa left the Republican Party November 6 (Wikipedia counts him Republican)",
-     "note": "November 14: 13 of 25 up; election left it 22-3, then Sen. Brenton Awa (former minority leader) left the Republican Party Nov 6 to become an independent; Samantha DeCorte is the new minority leader."
+     "note": "Checked 2026-12-10: 22-3 elected; Sen. Brenton Awa left the Republican Party on November 6, after the election, and is an independent."
     },
     "H": {
      "D": 44,
@@ -445,6 +452,10 @@
    "governorBefore": [
     "Josh Green",
     "D"
+   ],
+   "sourceAlso": [
+    "Hawaiʻi Public Radio",
+    "https://www.hawaiipublicradio.org/government-politics/2026-11-09/decorte-leads-state-senate-minority-after-awa-leaves-republican-party"
    ]
   },
   "ia": {
@@ -536,7 +547,7 @@
       "D": 40,
       "R": 19
      },
-     "note": "November 14: Wikipedia's 2026 Illinois Senate election page: 45-14 (was 40-19); the page is flagged as not yet updated district by district. Capitol News Illinois (Nov 4): D 44 with 3 races uncalled, could reach 46-13; by Nov 6 Republican Dave Syverson (SD 35) had pulled slightly ahead. Totals include the 20 holdover senators. Unofficial."
+     "note": "Checked 2026-12-10: 45-14 (NPR Illinois, November 10; Wikipedia, MultiState)."
     },
     "H": {
      "D": 84,
@@ -545,7 +556,7 @@
       "D": 78,
       "R": 40
      },
-     "note": "November 14: No final count found. Capitol News Illinois, Nov 4: D 80 (up from 78) with 7 House races uncalled, could reach 85-33. By Nov 6 Republican Jeff Keicher (HD 70) had pulled ahead. Speaker Welch's caucus claimed at least 4 pickups. R 31 = 118 - 80 - 7."
+     "note": "Checked 2026-12-10: 84-34 (NPR Illinois, November 10; Wikipedia, MultiState)."
     }
    },
    "governor": [
@@ -557,7 +568,8 @@
    "confidence": "called",
    "sources": [
     "https://en.wikipedia.org/wiki/2026_Illinois_Senate_election",
-    "https://capitolnewsillinois.com/news/democrats-sweep-statewide-races-expand-already-historic-supermajorities"
+    "https://capitolnewsillinois.com/news/democrats-sweep-statewide-races-expand-already-historic-supermajorities",
+    "https://www.nprillinois.org/government-politics/2026-11-10/illinois-republicans-assess-damage-from-nationwide-blue-tsunami"
    ],
    "note": "Democrats keep and expand their three-fifths supermajorities in both houses (36 Senate, 71 House needed).",
    "governorBefore": [
@@ -805,7 +817,7 @@
       "R": 14,
       "I": 1
      },
-     "note": "November 14: Was 20 D, 14 R, 1 independent. Wikipedia's infobox says D 24 ('a supermajority, their first since 1985'), but its district table shows 23 D, 11 R and District 18 (held by independent Rick Bennett) uncalled. Two-thirds is 24 of 35."
+     "note": "Checked 2026-12-10: 24-11 (the Senate President's office says 24; Wikipedia and MultiState agree). SD-18, the close one, went to Elizabeth Bosworth (D) in a recount."
     },
     "H": {
      "D": 87,
@@ -1084,7 +1096,7 @@
       "R": 83,
       "D": 11
      },
-     "note": "November 14: MultiState: 80-12 with HD-41 (Fargo, two seats) still counting; Democrats Tiongson and Heidenreich led for both, Heidenreich by about 33 votes (possible recount). If both hold, 80-14. Democrats won HD-43's two seats, HD-25 (Mitskog over Skroch) and the HD-42 special; Republicans took one HD-11 seat. Before: 83 R, 10-11 D (one vacancy)."
+     "note": "Checked 2026-12-10: 80-14, as the Legislative Assembly's own list of its 70th members has it."
     }
    },
    "governor": [
@@ -1161,7 +1173,7 @@
       "D": 179,
       "I": 1
      },
-     "note": "November 14: House Clerk Paul Smith's estimate (an earlier one was 291 D); 16 recounts requested as of Nov. 10, which could shift a few seats. Above 2/3 (267), a veto-proof majority for the first time. Was R 220-179 (before vacancies)."
+     "note": "Checked 2026-12-10: 293-106-1, the General Court's House Record No. 1 of 2027 (after the recounts); Wikipedia and MultiState agree."
     }
    },
    "governor": [
@@ -1174,7 +1186,8 @@
    "sources": [
     "https://en.wikipedia.org/wiki/2026_New_Hampshire_House_of_Representatives_election",
     "https://en.wikipedia.org/wiki/2026_New_Hampshire_Senate_election",
-    "https://www.nhpr.org/nh-news/2026-11-04/democrats-sweep-nh-newhampshire-state-house-executive-council-majorities-legislature-election"
+    "https://www.nhpr.org/nh-news/2026-11-04/democrats-sweep-nh-newhampshire-state-house-executive-council-majorities-legislature-election",
+    "https://gc.nh.gov/house/calendars_journals/calendars/2027/HC%201.pdf"
    ],
    "note": "Both chambers flip from Republican to Democratic; House Democrats gain a 2/3 supermajority.",
    "governorBefore": [
@@ -1260,7 +1273,7 @@
       "D": 13,
       "R": 8
      },
-     "note": "November 14: 11 of 21 up; includes holdovers. Unchanged; one short of 2/3 (14)."
+     "note": "Checked 2026-12-10: 13-8 by the election. Nicole Cannizzaro (D, SD-6) was elected Attorney General; the Clark County Commission fills her seat with a Democrat before February 1 (news3lv.com), so the member list shows 12-8 meanwhile."
     },
     "A": {
      "D": 32,
@@ -1281,7 +1294,8 @@
    "confidence": "called",
    "sources": [
     "https://www.multistate.us/elections/results/nevada-2026",
-    "https://thenevadaindependent.com/article/a-blue-bloodbath-10-big-takeaways-from-nevadas-2026-midterms/"
+    "https://thenevadaindependent.com/article/a-blue-bloodbath-10-big-takeaways-from-nevadas-2026-midterms/",
+    "https://news3lv.com/politics/nevada-senate-leader-recommends-current-lawmaker-vacant-seat-edgar-flores-shea-backus-nicole-cannizzaro-legislature-las-vegas-clark-county"
    ],
    "note": "Assembly Democrats gain a two-thirds supermajority; Senate stays one short.",
    "governorBefore": [
@@ -1346,7 +1360,7 @@
       "R": 65,
       "D": 34
      },
-     "note": "November 14: MultiState: HD-29, HD-37, HD-44, HD-75 uncalled (Spectrum News on Nov. 4: 52 R, 42 D, five uncalled). Democrats flipped 8 seats. Was R 65-34. Republicans can reach at most 57, below 3/5 (60)."
+     "note": "Checked 2026-12-10: 53-46 (Wikipedia, MultiState). HD-44 went to the Democrat, Fournier, by 312 after Lucas County found 2,567 uncounted ballots; a recount began December 3."
     }
    },
    "governor": [
@@ -1358,7 +1372,8 @@
    "confidence": "called",
    "sources": [
     "https://www.multistate.us/elections/results/ohio-2026",
-    "https://spectrumnews1.com/oh/columbus/news/2026/11/04/ohio-house-democrats-gain-seats--shift-balance-of-power"
+    "https://spectrumnews1.com/oh/columbus/news/2026/11/04/ohio-house-democrats-gain-seats--shift-balance-of-power",
+    "https://www.multistate.us/elections/state/ohio"
    ],
    "note": "House Republicans lose their 3/5 veto-override supermajority (with Democrat Amy Acton elected governor); Senate supermajority kept.",
    "governorBefore": [
@@ -1616,7 +1631,7 @@
       "R": 75,
       "D": 24
      },
-     "note": "November 14: Six seats went R to D (before 75-24). Wikipedia's infobox lists 29 D and one write-in winner (a 'write-in gain'); the summary page gives 69-30. The write-in's identity and caucus weren't found. Republicans keep two-thirds (66 of 99); a veto override needs only a majority in Tennessee."
+     "note": "Checked 2026-12-10: 69-30; six Republican incumbents lost to Democrats (Wikipedia, MultiState)."
     }
    },
    "governor": [
@@ -1628,7 +1643,8 @@
    "confidence": "called",
    "sources": [
     "https://en.wikipedia.org/wiki/2026_Tennessee_House_of_Representatives_election",
-    "https://www.legal500.com/intelligence/united-states/government-public-sector/tennessee-2026-midterm-election-results-blackburn-wins-governor%E2%80%99s-race-amid-congressional-and-legislative-upsets"
+    "https://www.legal500.com/intelligence/united-states/government-public-sector/tennessee-2026-midterm-election-results-blackburn-wins-governor%E2%80%99s-race-amid-congressional-and-legislative-upsets",
+    "https://www.multistate.us/elections/results/tennessee-2026"
    ],
    "governorBefore": [
     "Bill Lee",
@@ -1647,13 +1663,15 @@
      "note": "November 14: 16 of 31 up (with holdovers); before 20-11. The Texas Tribune (Nov 4): 'the line in the Texas Senate appeared to hold firm at 19 Republicans and 12 Democrats.'"
     },
     "H": {
-     "D": 83,
+     "D": 82,
      "R": 67,
      "before": {
       "R": 88,
       "D": 62
      },
-     "note": "November 14: Checked 2026-11-14 against opened sources (states/elected_2026_check.json): 79 D, 63 R, 8 uncalled (Wikipedia); Democrats hold the majority either way (76 needed). The Texas Tribune's 83-67 counted leads. A real Democratic majority, not a tie: first since 2003 (76 needed). 83-67 is the Texas Tribune's count if leads held (Nov 4: 11 AP-called flips, 3 concessions, at least 7 more uncalled Democratic leads); later reports say 83-84 D. Wikipedia's infobox read 79 D, 63 R with 8 seats not entered. Rep. Senfronia Thompson (D) is the presumptive Speaker, with 90 claimed pledges."
+     "note": "Checked 2026-12-10: 83-67 on election night's count; 82-67 with District 93 undecided (Texas Tribune, December 4). District 61 (Richardson, R, ahead by 7) was still being recounted on December 8 (KERA).",
+     "uncalled": 1,
+     "fix": "District 93 is undecided: on December 4 the Secretary of State ruled the Democrat who won it, Ericka Lomick, ineligible (Wikipedia counts it Democratic)"
     }
    },
    "governor": [
@@ -1665,12 +1683,17 @@
    "confidence": "called",
    "sources": [
     "https://www.texastribune.org/2026/11/03/texas-house-legislature-outcomes-control-republicans-democrats-2026/",
-    "https://en.wikipedia.org/wiki/2026_Texas_House_of_Representatives_election"
+    "https://en.wikipedia.org/wiki/2026_Texas_House_of_Representatives_election",
+    "https://www.texastribune.org/2026/12/04/texas-house-district-93-ericka-lomick-felony-ineligible-secretary-of-state"
    ],
-   "note": "House flips R to D (about 83-67); Senate stays R",
+   "note": "House flips R to D (82-67, one seat undecided); Senate stays R",
    "governorBefore": [
     "Greg Abbott",
     "R"
+   ],
+   "sourceAlso": [
+    "the Texas Tribune",
+    "https://www.texastribune.org/2026/12/04/texas-house-district-93-ericka-lomick-felony-ineligible-secretary-of-state"
    ]
   },
   "ut": {
@@ -1770,7 +1793,7 @@
       "I": 4,
       "P": 3
      },
-     "note": "November 14: Seven Days (preliminary): 102 D, 7 Progressives, 3 independents, 38 R. Wikipedia gives 102-38-6-4. Close races: Hardwick (R led by 8 votes, likely recount) and southern Franklin County (D led by 2). D+P = 109, above two-thirds (100)."
+     "note": "Checked 2026-12-10: Wikipedia has 102 D, 7 P, 3 I; MultiState counts the Progressives as Democrats (109-38-3). Before: the Legislature's own list has 3 Progressives (Cina, Logan, Tomlinson), which fits 4 independents (Headrick left the Progressives)."
     }
    },
    "governor": [
@@ -1802,7 +1825,7 @@
       "D": 30,
       "R": 19
      },
-     "note": "November 14: 24 of 49 up (with holdovers); Democrats flipped one seat (before 30-19). Two-thirds (33) wasn't within reach."
+     "note": "Checked 2026-12-10: 30-19 before and after; no seat changed party (Wikipedia, MultiState). The earlier 31-18 was wrong."
     },
     "H": {
      "D": 69,
@@ -1811,7 +1834,7 @@
       "D": 59,
       "R": 39
      },
-     "note": "November 14: KUOW (Nov 9): Democrats 'on track to hold at least 66' of 98, a two-thirds majority, the first since 1949 (before 59-39)."
+     "note": "Checked 2026-12-10: 69-29, ten seats gained (Wikipedia, MultiState; certified December 3). The earlier 66-32 was election week's count."
     }
    },
    "governor": [
@@ -1823,7 +1846,8 @@
    "confidence": "called",
    "sources": [
     "https://www.kuow.org/elections/2026-11-09/washington-dems-nab-supermajority-in-state-house",
-    "https://en.wikipedia.org/wiki/2026_United_States_state_legislative_elections"
+    "https://en.wikipedia.org/wiki/2026_United_States_state_legislative_elections",
+    "https://www.multistate.us/elections/results/washington-2026"
    ],
    "note": "House Democrats gain a two-thirds supermajority",
    "governorBefore": [
@@ -1972,7 +1996,8 @@
    "sources": [
     "https://en.wikipedia.org/wiki/2026_Council_of_the_District_of_Columbia_election"
    ],
-   "note": ""
+   "note": "",
+   "sourceUrl": "https://en.wikipedia.org/wiki/2026_Council_of_the_District_of_Columbia_election"
   },
   "us": {
    "chambers": {
@@ -1997,7 +2022,7 @@
       "I": 1,
       "vacant": 2
      },
-     "note": "Uncalled: Louisiana's 5th and 6th districts, which go to a December runoff."
+     "note": "Checked 2026-12-10: 260 after Minnesota's 1st District recount (AP, December 3). Undecided: Louisiana's 5th and 6th districts, runoffs December 12."
     }
    },
    "governor": [
@@ -2013,9 +2038,11 @@
    "confidence": "called",
    "sources": [
     "https://en.wikipedia.org/wiki/2026_United_States_House_of_Representatives_elections",
-    "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+    "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections",
+    "https://www.inquirer.com/politics/jake-johnson-democrat-us-house-seat-minnesota-recount-finstad-majority-20261204.html"
    ],
-   "note": ""
+   "note": "",
+   "sourceUrl": "https://en.wikipedia.org/wiki/2026_United_States_House_of_Representatives_elections"
   }
  }
 }

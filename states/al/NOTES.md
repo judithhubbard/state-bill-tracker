@@ -277,9 +277,10 @@ not turned on, and no LegiScan query has been made for Alabama (LegiScan runs on
   (sos.alabama.gov election-data/2026-11/2026GeneralElectionPrecinctResults.zip, certified November 23; robots.txt bars
   only admin and search paths): each Senate and House contest's votes summed over the counties, with Senate District 10's
   official recount (Cherokee and Etowah, November 25) replacing those counties' figures: Jesse Battles (independent) by 67
-  votes over Andrew Jones. Result: Senate 23 R, 11 D, 1 I; House 74 R, 31 D. (states/elected_2026.json, from news
-  reports, had the Senate 24 R, 10 D and SD-10 uncalled: the certified results also give District 16, J. T. Waggoner's
-  seat, to Spencer Stone, a Democrat.) contacts.py's `sitting()` writes contacts_2027.json from it (build_data.py's
+  votes over Andrew Jones. Result: Senate 24 R, 10 D, 1 I; House 74 R, 31 D. (Until
+  2026-12-10 this gave District 16 to Spencer Stone, D: J.T. Waggoner, R, who won 29,218 to 25,172, is spelled two ways
+  in Jefferson's and Shelby's files and was counted as two people. elected.py now adds up by the name's letters and stops
+  if a party has two candidates in a contest.) contacts.py's `sitting()` writes contacts_2027.json from it (build_data.py's
   seated() makes it the members in office): returning members keep their contacts from contacts_2026 (117 of 140), the 23
   new members a name, district and party (ballot names: "Tim R. Wadsworth"). For the 2027 session's own contacts,
   `stale()` keeps using the results while the API's members are the last term's. The GitHub job now runs contacts.py

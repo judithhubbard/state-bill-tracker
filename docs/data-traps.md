@@ -1060,3 +1060,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   from using artificial intelligence to deny claims; the law (the Senate's version) requires a medical director's own
   review "not rely[ing] solely on recommendations from any other source", and the Summary of Legislation and the title
   don't name AI, so the AI issue's rules missed it. Put on the issue in issues.py's OVERRIDES with the reason.
+- **One candidate counted as two (Alabama, 2026-12-10).** The Secretary of State's precinct files spell a name differently
+  by county ('J.T. "Jabo" Waggoner', 'J. T. "Jabo" Waggoner'), so summing votes by name split Waggoner's and showed his
+  opponent as Senate District 16's senator (23-11-1 instead of 24-10-1). Check: states/al/elected.py adds up by the
+  name's letters and stops when a party has two candidates in one contest. The other states' elected.py files read one
+  winner a seat, so can't do this. When a tally of our own disagrees with news reports on a seat, look the seat up.

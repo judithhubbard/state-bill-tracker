@@ -1977,6 +1977,7 @@ downloaded the ordinary page of prefiled bills takes the same address, with the 
 (`power_line()`, "In 2027: Senate D 20–10 (was R 17–13)"). The data's `emptyNext` gives the page's script the button
 (renderSessions()); the session stays out of `DATA.sessions`, so nothing else counts it. New Jersey has none (its 2026–27
 session covers 2027); Louisiana, Mississippi and Virginia elected no legislators in 2026, so theirs say so and show the
-current members. The seats are states/elected_2026.json's, before and after (its `_about` says where from), which the
+current members. The seats are states/elected_2026.json's, before and after (its `_about` says where from; the page links Wikipedia, plus
+a seat's own source where `sourceAlso` names one), which the
 front page's "From January" map reads too; correct a number there. Vacant and undecided seats are shown as such;
 Nebraska's house is nonpartisan, Alaska's are coalitions.

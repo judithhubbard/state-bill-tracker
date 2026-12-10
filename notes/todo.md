@@ -121,7 +121,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   of the survey's maybe list.
 
 ### Legislators elected in November: what's left (checked live 2026-12-09; the table is in notes/sessions-2027.md)
-Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75-26), AL (23-11-1 / 74-31), CA (32-8 /
+Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75-26), AL (24-10-1 / 74-31), CA (32-8 /
 68-12), TN (27-6 / 69-30), ME House (87-61-3). Left, each switching by itself when its source lists the new members:
 - Members without an email or form on the live site (looked at again 2026-12-09): West Virginia 43 (the rosters, read
   daily, still 2025-26's; no 2027 directory; the address pattern isn't published, so none guessed: states/wv/NOTES.md),
@@ -132,6 +132,8 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
   2027; roster_pages() reads the new page addresses; new members get their page's contact form; their phones are on
   those pages too, not yet read: point members() there), Pennsylvania 29 to 4 (the members lists' "Contact Member"
   pages; the 4 senators-elect have none). New York has none missing.
+- states/elected_2026.json to update when decided: Texas House District 93 (the winner ruled ineligible December 4) and
+  District 61's recount, Louisiana's U.S. House runoffs (Dec 12), Georgia House 103 and 161 (contested).
 - Maine: Senate District 29 is the one seat still empty on the live site (21 and 30 are now placed).
 - Hawaii: Brenton Awa (S:23) still shows as Republican (he left the party Nov 6; no official list read gives party).
 - Tennessee's Senate leader: McNally left on Nov 3 (LEADERS still names him; Jack Johnson from Jan 12, LEADERS_NEXT).
@@ -496,7 +498,7 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
 - 2026-12-09: bills rewritten onto another subject ("gut and amend") marked in NC, CA and IL, with IL titles from the new Act and the same-day history order (merge 8e255779); live with the 19:25 UTC publish.
 - 2026-12-09: private suggestions to a list's author (merge 2bfa9612; the Worker deployed) and watchlist bulk actions: every bulk add asks first, no Edit mode, Undo for unfollow, a deleted log entry and Clear all sides (merge 16dc72f2); both live 2026-12-09.
 - 2026-12-09: Issue/Topics at the bottom of every opened bill (99d4a941); the list pages (6b8dbc99, 7201877c: Only bills still moving, Add the N still moving, State headings link, Sections first, 7-day dismissable Undo ...); "it's up to them" (3d18e5b9); visitors' browser-extension errors not counted (bbfda7a4).
-- 2026-12-09 (checked live): legislators elected in November sit with the right party lines: WV 30-4 / 79-21, NH 15-9 / 293-106-1, OK 40-8 / 75-26, AL 23-11-1 / 74-31, CA 32-8 / 68-12 (A:72 Kluwe, A:32 Couch, 504c0820), TN 27-6 / 69-30, ME House 87-61-3; Oregon's and Massachusetts's Ways and Means chairs named per house. What's left is under "Legislators elected in November".
+- 2026-12-09 (checked live): legislators elected in November sit with the right party lines: WV 30-4 / 79-21, NH 15-9 / 293-106-1, OK 40-8 / 75-26, AL 24-10-1 / 74-31 (said 23-11-1 until 2026-12-10), CA 32-8 / 68-12 (A:72 Kluwe, A:32 Couch, 504c0820), TN 27-6 / 69-30, ME House 87-61-3; Oregon's and Massachusetts's Ways and Means chairs named per house. What's left is under "Legislators elected in November".
 - 2026-12-09 (checked in the run logs): second-round fiscal notes read (Delaware, Maryland 2023-26, Michigan's re-read, Utah 1,006 of 1,006); Alaska's analyses (182 + 210 bills); Georgia's bill-text leads read; California's "What changed" complete (3,428 of 3,428), Texas, Washington and New Jersey's nearly (2,928 / 1,319 / 1,248 bills read); D.C.'s LIMS reading changed bills ("period 26 ... 44 details read").
 - 2026-12-09 (checked): Alaska's governor link works for the new governor ("Email the Kreiss-Tomkins Administration").
 - 2026-12-08: "Filed again": a dead bill's refiled version in the next session, naming the new sponsor, with "Watch the new one" and "Switch to the new bill" (merge a7c2a2d5, efe91e96).

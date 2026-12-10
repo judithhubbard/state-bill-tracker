@@ -24,9 +24,15 @@ RECOUNT = {("STATE SENATOR, DISTRICT 10", "CHEROKEE"): {"Andrew Jones": 4573, "J
 NOT_CANDIDATES = {"Under Votes", "Over Votes", "Write-In"}
 
 
+def key(name):
+    """A candidate's name for adding up the counties, which don't all spell it alike: Jefferson's 'J.T. "Jabo" Waggoner'
+    is Shelby's 'J. T. "Jabo" Waggoner' (counted as two people, he lost Senate District 16, which he won)."""
+    return re.sub(r"[^a-z]", "", name.lower())
+
+
 def main(folder):
     import xlrd
-    votes, party = collections.defaultdict(lambda: collections.defaultdict(float)), {}
+    votes, party, full = collections.defaultdict(lambda: collections.defaultdict(float)), {}, {}
     for f in sorted(glob.glob(os.path.join(folder, "*.xls"))):
         county = re.search(r"-([A-Z ._]+)\.xls$", f).group(1)
         sheet = xlrd.open_workbook(f).sheet_by_index(0)
@@ -40,9 +46,14 @@ def main(folder):
             here[contest][name] = sum(v for v in row[3:] if isinstance(v, float))
         for contest, counts in here.items():
             for name, n in RECOUNT.get((contest, county), counts).items():
-                votes[contest][name] += n
+                full.setdefault(key(name), name)
+                votes[contest][full[key(name)]] += n
     seats = {}
     for contest, counts in votes.items():
+        parties = [party[(contest, n)] for n in counts]
+        twice = [p for p in ("REP", "DEM") if parties.count(p) > 1]
+        if twice:
+            raise SystemExit(f"{contest}: two {twice[0]} candidates, {list(counts)}: one person spelled two ways?")
         ranked = sorted(counts.items(), key=lambda x: -x[1])
         name, n = ranked[0]
         sid = ("S" if "SENATOR" in contest else "H") + ":" + contest.split()[-1]

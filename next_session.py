@@ -15,6 +15,7 @@ YEAR = 2027
 NEXT_ELECTION = {"la": "in fall 2027", "ms": "in November 2027", "nj": "in November 2027", "va": "in November 2027"}
 # New York's profile has no `opens` (the first Wednesday after the first Monday of January: Legislative Law sec. 1).
 OPENS = {"ny": "2027-01-06"}
+WIKIPEDIA = "https://en.wikipedia.org/wiki/2026_United_States_state_legislative_elections"
 PARTIES = ("D", "R", "I", "P", "G", "F", "O")
 PLURAL = {"D": "Democrats", "R": "Republicans", "I": "Independents", "P": "Progressives", "G": "Greens", "F": "Forward Party"}
 ONE = {"D": "Democrat", "R": "Republican"}
@@ -156,7 +157,10 @@ def page_main(state, P, session, current, opens, today):
     head = (f'<thead><tr><td></td><th scope="col">Before the election</th><th scope="col">{years}</th>'
             f'<th scope="col" class="nx-c">Change</th></tr></thead>\n    ' if before else "")
     lead = f"The {label} session {'opens' if opens > today else 'opened'} {day_text(opens)}." if opens else ""
-    note = f"Election results as of {day_text(as_of)}."
+    # (From Wikipedia's tables, and where a seat's number is someone else's, theirs too: elected_2026.json.)
+    links = [["Wikipedia", e.get("sourceUrl", WIKIPEDIA)]] + ([e["sourceAlso"]] if e.get("sourceAlso") else [])
+    note = ("Election results from " + " and ".join(f'<a href="{html.escape(u)}">{html.escape(n)}</a>' for n, u in links)
+            + f", checked {day_text(as_of)}.")
     if not before:
         note = ""
         lead += (f" {P.STATE_NAME} didn’t elect legislators in 2026, so the balance of power stays the same. The next "
