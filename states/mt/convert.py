@@ -607,11 +607,15 @@ def record(session, k, b):
                 tl = (v[4], v[5])
             amended = "AS_AMENDED" in (res or "")
             word = "pass" if h == origin else "concur"
+            # (2023's SB 2: "Committee Executive Action--Bill Passed as Amended", 4 yes and 7 no, tabled a minute later.)
+            if ok and tl and tl[0] < tl[1]:
+                ok = False
             if tl and archive(session):
                 votes.append([h, "C", c, d, tl[0], tl[1], []])
             if ok:
                 exec_ok = True
-                if first_fate is None and h == origin and c == first_ref:
+                # (A first motion that failed and then one that carried, the same day: HB 50 and HB 76 of 2025.)
+                if first_fate in (None, "defeated") and h == origin and c == first_ref:
                     first_fate = "passed"
                 out.append((d, h, "REPORTED", "reported"))
                 out.append((d, h, f"The {c} Committee voted to recommend it {'pass' if word == 'pass' else 'be concurred in'}"

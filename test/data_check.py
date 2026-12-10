@@ -1077,7 +1077,12 @@ def check(state):
             # A bill past its committee whose report was against it is no contradiction where every report goes to the
             # floor: ND's HB 1139 of 2025, "recommended it not pass, 8-5", then passed the House 49-38; NH's "Majority
             # Committee Report: Inexpedient to Legislate ... (Vote 13-12)", which the House then overturned (HB 546 of 2024).
-            if r["commFate"] == "passed" and any(re.search(r"not pass|unfavorabl|inexpedient to legislate", a, re.I) for v in r["vers"] for _, a in v["actions"]):
+            if r["commFate"] == "passed" and any(re.search(r"not pass|unfavorabl|inexpedient to legislate|negative recommendation", a, re.I) for v in r["vers"] for _, a in v["actions"]):
+                continue
+            # Voted down, then voted out a later day (Missouri's SB 848 of 2026).
+            if cv and r["commFate"] == "passed" and any(
+                    str(d)[:10] > max(str(v[3])[:10] for v in cv) and re.match(r"REPORTED|Reported", a)
+                    for x in r["vers"] if x["p"][:1] == h for d, a in x["actions"]):
                 continue
             if cv and (all(carried(v) for v in cv) if r["commFate"] == "defeated" else all(not carried(v) and v[5] > v[4] for v in cv)):
                 upside.append(r["nums"][0])
@@ -1095,8 +1100,13 @@ def check(state):
         # Votes on a day the bill's history has no line for: a roll call matched to the wrong bill or day (KS's override
         # votes filed under HB 2315; a PDF's date read wrongly). Each floor vote should fall on a day of the bill's history.
         fl_all = [(r, v) for r in recs for v in r["votes"] if v[1] == "F" and v[3]]
-        nohist = sorted({r["nums"][0] for r, v in fl_all
-                         if str(v[3])[:10] not in {str(d)[:10] for x in r["vers"] for d, _ in x["actions"] if d}})
+        # (Within a day: Montana's HB 372 of 2025, voted April 17, entered April 18. A conference report's vote is sometimes
+        # only in the roll-call file: Wyoming's "H Adopted HB0014JC002: 42-19", with no line in the bill's actions.)
+        def near(r, v):
+            at = date.fromisoformat(str(v[3])[:10])
+            ds = {str(d)[:10] for x in r["vers"] for d, _ in x["actions"] if d}
+            return any((at + timedelta(days=i)).isoformat() in ds for i in (-1, 0, 1))
+        nohist = sorted({r["nums"][0] for r, v in fl_all if not re.search(r"conference", v[2] or "", re.I) and not near(r, v)})
         if nohist:
             # (A FAIL over 5%: a day read wrongly for a whole kind of vote. Under it, on 2026-11-22: AK 2023's seven House
             # votes of 2024-05-16 after histories that end earlier, NY 2021's 57 Assembly votes, a few in CA, CO, MT, NH,
@@ -1129,7 +1139,9 @@ def check(state):
         big_c = []
         for k, ns in sizes.items():
             usual = max(set(ns), key=ns.count)
-            big_c += [f"{k[0]} {k[1]}: {n} (usually {usual})" for n in ns if n > usual + 1]
+            # (A committee that grew, or one whose members changed mid-session, is nearly all of these, read 2026-12-10: only a
+            # count well over the usual one, seen at most twice, is left.)
+            big_c += [f"{k[0]} {k[1]}: {n} (usually {usual})" for n in ns if n > usual + max(3, usual // 3) and ns.count(n) < 3 and len(ns) > 5]
         if big_c:
             say(state, "LOOK", f"{s}: {len(big_c)} committee votes count more members than their committee usually has, e.g. {big_c[:3]}")
         # A committee's vote on a motion against the bill read as a vote for it: ND's committees vote on "Do Not Pass"
@@ -1307,9 +1319,8 @@ def check(state):
         low = getattr(P, "LOWER", "A")
         lost = [r["nums"][0] for r in recs for h, flag in (("S", "passedS"), (low, "passedA"))
                 if r[flag] and any(v[0] == h and v[1] == "F" for v in r["votes"])
-                and all(v[4] < v[5] for v in r["votes"] if v[0] == h and v[1] == "F")]
-        # (Only a LOOK: where the bill's own question is a motion against it, NH's "Inexpedient to Legislate" and ME's "Ought
-        # Not to Pass" reports, more noes than ayes means the bill survived.)
+                and all(v[4] < v[5] for v in r["votes"] if v[0] == h and v[1] == "F") and not lost_why(r, h, recs)]
+        # (Read in every state on 2026-12-10: lost_why() knows the kinds that aren't errors.)
         if lost:
             say(state, "LOOK", f"{s}: {len(lost)} bills shown as passing a house where every floor vote had more noes than ayes, e.g. {lost[:4]}")
         # A passage read from a line naming the other house: MI's Senate journal notes "PASSED BY HOUSE WITH IMMEDIATE
@@ -2417,6 +2428,47 @@ def check_light(state):
         if laws and "chapter" in b["has"] and bare:
             say(state, "FAIL" if len(bare) > 0.02 * len(laws) else "LOOK",
                 f"light {s}: {len(bare)} of {len(laws)} laws with neither a chapter nor a signing date, e.g. {bare[:4]}")
+
+
+def lost_why(r, h, recs):
+    """Why a house that passed a bill can have only lost floor votes on record, or "" (2026-12-10, every case read; Arizona's
+    reconsiderations read as passages, Oklahoma's missing votes and New Hampshire's SB 46 of 2023 were the errors): the
+    vote was on a veto, on the other house's changes or a conference report, on cutting off debate, or on a motion
+    against the bill; or it lost and the bill passed another day without a roll call, in a state where that happens (not
+    where nearly every passage has its roll call)."""
+    k = 1 if h == "S" else 2
+    days = {d for d in (r["keyDates"][k] or "").split(";") if d}
+    veto = r["keyDates"][6] or ""
+    lines = [(str(d)[:10], a) for x in r["vers"] for d, a in x["actions"]]
+    why = re.compile(r"reconsider|concur|conference (?:committee )?report|indefinite(?:ly)? postpone|inexpedient|not to pass|"
+                     r"accept the (?:majority|minority)|\breport [ab]\b|veto|overrid|recede|insist|recommit|substitute", re.I)
+    for v in r["votes"]:
+        if v[0] != h or v[1] != "F":
+            continue
+        d = str(v[3])[:10]
+        if (veto and d >= veto) or re.search(r"cloture|override|veto|concur|conference", v[2] or "", re.I) \
+                or any(x == d and why.search(a) for x, a in lines) or (days and d not in days and not recorded(recs, h, k)):
+            continue
+        return ""
+    return "explained"
+
+
+_RECORDED = {}
+
+
+def recorded(recs, h, k):
+    """Whether nearly every passage in this house has its roll call that day."""
+    key = (id(recs), h)
+    if key not in _RECORDED:
+        n = got = 0
+        for r in recs:
+            fl = {str(v[3])[:10] for v in r["votes"] if v[0] == h and v[1] == "F"}
+            for d in (r["keyDates"][k] or "").split(";"):
+                if d:
+                    n += 1
+                    got += d in fl
+        _RECORDED[key] = n >= 50 and got >= 0.9 * n
+    return _RECORDED[key]
 
 
 def main():

@@ -386,8 +386,13 @@ def _load_session(session):
                 # that failed the day the committee reported the bill, 11-10). The Senate's motions are blank.
                 if not re.search(r"amend(?!ed\b)|table|strike|postpone|appeal|germ|reconsider|bring up", r.get("motion") or "", re.I) \
                         or re.search(r"report|re-?refer", r.get("motion") or "", re.I):
+                    # (A vote to send the bill to another committee that lost isn't the committee voting it down: HB 1684 of
+                    # 2023, 11-14 with the sponsor's party voting no, then reported.)
+                    if yes <= no and re.match(r"\s*re-?refer", r.get("motion") or "", re.I):
+                        continue
                     votes.append([r["house"], "C", cname(r.get("committee") or ""), d, yes, no, [[member(m), code.get(m[2], "A")] for m in ms if m[2] != "Yea"]])
-                if r.get("description") and not says_title(r["description"], title):
+                if r.get("description") and not says_title(r["description"], title) \
+                        and not re.search(r"\bwas (?:re-?)?reported from the\b", r["description"][:120]):  # (HB 1684 of 2023)
                     texts[p] = {"statement": r["description"], "label": "From the committee's description of the bill."}
         if p in cal and not says_title(cal[p][1], title):
             texts[p] = {"statement": cal[p][1], "label": "From the House Calendar's description of the bill."}

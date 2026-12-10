@@ -398,6 +398,24 @@ class Vermont(L.Rules):
     def floor_vote(self, desc):
         return vote_key(L.text(desc)) in VOTE_LINES
 
+    def keeps_vote(self, step, steps, tally):
+        """Not a roll call on a motion about the bill (2026-12-10): H. 847 of 2023-24's only House roll call, 39-94, was on
+        "moved to commit the bill to the Committee on Human Services", and H. 612's 56-85 on "moved to concur in the Senate
+        proposal of amendment with a further amendment". The journal's "Roll Call Results" line has the tally, and the
+        motion is one of the few lines before it."""
+        if tally[0] > tally[1]:
+            return True  # (a vote carried is nearly always "Shall the bill be read a third time?", after amendments agreed to)
+        day = [s["text"] for s in steps if s["date"] == step["date"] and s["ver"] == step["ver"]]
+        for i, line in enumerate(day):
+            if not re.search(rf"\bYeas = {tally[0]}, Nays = {tally[1]}\b", line):
+                continue
+            for x in reversed(day[max(0, i - 4):i]):
+                if re.search(r"Roll Call Results|[Rr]ead (?:a )?(?:third|3rd|second|2nd) time", x):
+                    break
+                if re.search(r"\bmoved\b", x):
+                    return not re.search(r"moved to (?:re)?commit|moved to amend|moved to postpone|further (?:proposal of )?amendment|moved to table", x)
+        return True
+
     def title(self, b):
         # A Proposal's title is its subject ("Declaration of Rights; right to collectively bargain").
         return ("Constitutional amendment: " if b.get("bill_type") == "PR" else "") + short_title(b)

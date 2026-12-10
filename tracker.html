@@ -7859,7 +7859,7 @@ function floorVoteWhat(b, v) {
   const day = b.vers.flatMap((x) => x.actions || []).filter(([d, t]) => d === v.date && !(other && new RegExp(`^${other}\\b`, "i").test(t || ""))).map(([, t]) => t || "");
   const has = (re) => day.some((t) => re.test(t));
   if (other && has(/\bconcur/i) && !has(/\bnon-?concur|\brefuse\w* to concur|\bnot concur/i)) return `${H} ${ok ? "accepted" : "rejected"} the ${other}'s changes`;
-  if (has(/\boverrid(?:e|den)\b|notwithstanding the objections/i)) return ok ? `${H} overrode the veto` : `${H} vote to override the veto failed`;
+  if (has(/\boverrid(?:e|den)\b|notwithstanding the objections|\bveto (?:of the Governor )?(?:was )?sustained/i)) return ok ? `${H} overrode the veto` : `${H} vote to override the veto failed`;
   return `${H} vote`;
 }
 // The History's first line names the house and number when the bill has more than one version (2026-12-06): "Introduced

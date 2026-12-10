@@ -173,6 +173,8 @@ def veto_reasons(year):
 
 class Oklahoma(L.Rules):
     data_dir = P.DATA
+    tally_votes = True
+    committee_max = 40  # House Appropriations and Budget, the largest, is under 40; the Senate has 48 members
     timezone = P.TIMEZONE
     lower = "H"
     gates = set()   # Floor votes are scheduled by each house's majority floor leader, not a committee.

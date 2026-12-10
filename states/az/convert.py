@@ -471,8 +471,22 @@ def load_session(session):
         # Committee of the Whole's earlier voice vote as a passage (HB 2044 of 2024: "FAILED" 18-40, then "PASSED" with no
         # tally); about a hundred failed bills a year showed as passed that house.
         failed_days = {(d, h) for d, h, t, a in steps if t == "FAILED"}
-        steps = [(d, h, "Committee of the Whole: passed" if t.startswith("PASSED") and (d, h) in failed_days else t, a)
-                 for d, h, t, a in steps]
+        # Open States' "PASSED" with no roll call is never a passage (2026-12-10): it's the Committee of the Whole's voice
+        # vote, a motion to reconsider a third reading that failed (HB 2713 of 2024: failed 17-43 on March 4, "PASSED" on
+        # March 18, the Legislature's "Held awaiting Third Reading on Reconsideration"), or the other house asking for the
+        # bill back. In 2023-24 every law's passages have their roll call that day, and each of the 47 bills with such a
+        # line and no roll call has a final disposition saying it didn't pass that house. And a vote that failed and then
+        # passed the same day, reconsidered, did pass (HB 2378 of 2023, 28-31 and then 49-11).
+        carried = {((v.get("start_date") or "")[:10], ORG.get((v.get("organization") or {}).get("classification")))
+                   for v in b.get("votes") or [] if v.get("result") == "pass" and any(c["value"] for c in v.get("counts") or [])}
+
+        def passage(i, d, h, t):
+            if not t.startswith("PASSED") or b.get("_azleg") or (d, h) in carried or (session < 2023 and (d, h) not in failed_days):
+                return t
+            if (d, h) in failed_days or not any(s[1] == h and s[2] in ("FAILED", "PASSED SENATE", "PASSED HOUSE") for s in steps[:i]):
+                return "Committee of the Whole: passed"
+            return "A motion passed"
+        steps = [(d, h, passage(i, d, h, t), a) for i, (d, h, t, a) in enumerate(steps)]
         passed, last, result = set(), {}, {}
         for i, (d, h, t, a) in enumerate(steps):
             if t.startswith("PASSED"):
@@ -489,6 +503,11 @@ def load_session(session):
                 result.pop(h, None)
             elif h in HOUSE and re.match(r"(?:House|Senate) reconsidered the final vote$", t):
                 result[h] = "RECONSIDERED"
+        # A first house's passage the Legislature's own disposition says doesn't stand (2026-12-10): SB 1262 of 2024, "Held
+        # awaiting Third Reading on Reconsideration"; HB 2096 of 2024, "Failed in House on Third Reading", 29-28.
+        if passed == {origin} and re.match(rf"(?:Failed in {HOUSE[origin]} on Third Reading|Held awaiting Third Reading on Reconsideration)", text(finals.get(p))):
+            steps = [(d, h, "A motion passed" if h == origin and x.startswith("PASSED") else x, a) for d, h, x, a in steps]
+            passed, last, result = set(), {}, {}
         # Each house's last floor vote has to be a passage: a first house that fails the final vote on the other's
         # amendments (HB 2022 of 2024, 29-28 short of the 31 it needs) hasn't agreed, whatever it passed before.
         agreed = len(passed) == 2 and all(result.get(h, "").startswith("PASSED") for h in HOUSE)
@@ -604,7 +623,9 @@ def load_session(session):
                 continue  # the Committee of the Whole's unrecorded "do pass"
             day = (v.get("start_date") or "")[:10]
             names_ = [[voter(h, x, day), "N" if x.get("option") == "no" else "A"] for x in v.get("votes") or [] if x.get("option") != "yes"]
-            votes.append([h, "F", None, (v.get("start_date") or "")[:10], counts.get("yes", 0), counts.get("no", 0), names_])
+            votes.append([h, "F", None, (v.get("start_date") or "")[:10], counts.get("yes", 0), counts.get("no", 0), names_]
+                         # (Short of the 31 or 16 a bill needs, or of two-thirds: HB 2096 of 2024, 29-28.)
+                         + (["F"] if v.get("result") == "fail" and counts.get("yes", 0) > counts.get("no", 0) else []))
         # Committee roll calls (apps.azleg.gov's records, 2026-12-02: azleg_source.py's _committee_votes()): each committee's
         # vote on the bill, with its result; members named when the roll call was read (a tally alone until then).
         for h, cname, day, yes, no, result, marks in b.get("_cvotes") or []:

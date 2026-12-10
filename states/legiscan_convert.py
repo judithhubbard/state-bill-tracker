@@ -194,6 +194,13 @@ class Rules:
     # entered the next day, or after a weekend: "CR filed"). 0: the same day only.
     comm_vote_days = 0
 
+    # True: a floor vote with no roll call of its own is kept by the tally its history line gives, with no names
+    # (Oklahoma's "Measure passed: Ayes: 35 Nays: 6", about 200 of 6,100 in 2023-26).
+    tally_votes = False
+    # The most members a committee of the state can have: a "committee" vote counting more is a floor's or another bill's
+    # (Oklahoma's four of 2023-02-07, "Committee On Judiciary: DO PASS", 47-0). None: not checked.
+    committee_max = None
+
     def __init__(self):
         self.parties_ = {}   # session -> {(house, name): "D"/"R"}
         self.checks = {}     # session -> LegiScan's status against the stages here
@@ -236,6 +243,11 @@ class Rules:
     def floor_vote(self, desc):
         """Whether a floor roll call can be a vote on the bill itself (not on an amendment or a motion)."""
         return not re.search(r"amend", desc or "", re.I)
+
+    def keeps_vote(self, step, steps, tally):
+        """Whether the floor roll call tied to this step is a vote on the bill (Maine leaves out a vote between two
+        committee reports that were both for it)."""
+        return True
 
     def group(self, bills_by_number):
         """Lists of bill numbers shown as one record. Default: each alone."""
@@ -454,7 +466,7 @@ def work_out(steps, origin, kind, differs=None):
 
 
 def tally_of(t):
-    m = re.search(r"Ayes,?\s*\(?(\d+)\)?,?\s*Nay\w*\s*\(?(\d+)", t or "", re.I)
+    m = re.search(r"Ayes[,:]?\s*\(?(\d+)\)?,?\s*Nay\w*:?\s*\(?(\d+)", t or "", re.I)
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
@@ -482,6 +494,7 @@ class Session:
         of a bill other than the record's lead (its companion) says whose it is (vote[9], states/twins.py's of_bill())."""
         R = self.R
         floor_steps = [s for s in steps if s["house"] in HOUSE and s["kind"] in ("pass", "fail", "concur", "ccr", "override") + tuple(R.vote_kinds)]
+        floor_steps_all = steps
         comm_days = {(s["house"], s["date"]) for s in steps if s["house"] in HOUSE and s["kind"] in
                      ("report", "subreport", "commfail", "refer", "held", None)}
         calls, seen, src = [], set(), {}
@@ -503,6 +516,8 @@ class Session:
             if comm:
                 if not any((h, day) in comm_days for day in later_days(d, R.comm_vote_days)):
                     continue  # no committee step that day: not this bill's vote
+                if R.committee_max and int(r.get("yea") or 0) + int(r.get("nay") or 0) > R.committee_max:
+                    continue
                 kind = "C"
             else:
                 if not R.floor_vote(desc):
@@ -525,7 +540,7 @@ class Session:
                                 and c.get("date") == d and (c.get("roll_call_id") or 0) > (r.get("roll_call_id") or 0)
                                 and not R.committee_vote(text(c.get("desc"))) and R.floor_vote(text(c.get("desc"))))
                     hit = mine[0] if mine and later < len(mine) else None
-                if not hit:
+                if not hit or not R.keeps_vote(hit, floor_steps_all, tl):
                     continue  # a vote on an amendment or a motion, or another bill's
                 used.add(id(hit))
                 kind = "F"
@@ -544,12 +559,28 @@ class Session:
             did = committee_did(desc) if kind == "C" else []
             if did:
                 vote += did
-            elif won is not None and re.search(r"reconsider", desc, re.I):
+            # (Maine's "Reconsideration - Veto" is the override vote, not a vote to reconsider: HLD 2135 of 2023-24.)
+            elif won is not None and re.search(r"reconsider", desc, re.I) and not re.search(r"\bveto\b", desc, re.I):
                 vote.append("RP" if won else "RF")
             elif won is not None and won != (vote[4] > vote[5]):
                 vote.append("P" if won else "F")
             own = src.get(r.get("roll_call_id")) or ""
             out.append(TW.of_bill(vote, own) if lead and own and own != lead else vote)
+        # A vote on the bill that LegiScan has no roll call of, or whose roll call is another question's (Oklahoma's HB 3076 of
+        # 2024, passed 59-19: LegiScan's "THIRD READING" is the emergency clause's 35-43): the history line's own tally,
+        # with no names (tracker.html's voteOf() then names no one). Without it a bill voted down, reconsidered and passed
+        # (HB 2141 of 2023) showed only the vote it lost. 2026-12-10.
+        if R.tally_votes:
+            for s in floor_steps:
+                if s["tally"] and s["kind"] not in R.vote_kinds and id(s) not in used and sum(s["tally"]):
+                    y, n = s["tally"]
+                    if any(v[0] == s["house"] and v[1] == "F" and v[3] == s["date"] and (v[4], v[5]) == (y, n) for v in out):
+                        continue
+                    vote = [s["house"], "F", None, s["date"], y, n, []]
+                    if (s["kind"] == "fail") == (y > n):
+                        vote.append("F" if s["kind"] == "fail" else "P")
+                    out.append(TW.of_bill(vote, s["ver"]) if lead and s["ver"] != lead else vote)
+            out.sort(key=lambda v: v[3] or "")
         return out
 
 
@@ -650,7 +681,9 @@ def load_session(R, session):
                       if s["kind"] == "refer" and h == origin), None)
         if first:
             after = steps[first[2] + 1:]
-            left = any(s["kind"] in ("report", "pass") for s in after) or stage >= 2
+            # (On a record of companions, a report by the other house's committee isn't this committee's: Tennessee's
+            # SB 239 / HB 308 of 2025, reported by a Senate committee and voted down in the House's, 7-13.)
+            left = any(s["kind"] == "pass" or (s["kind"] == "report" and (len(group) == 1 or s["house"] == origin)) for s in after) or stage >= 2
             fate = ("passed" if left else "defeated" if any(s["kind"] == "commfail" for s in after)
                     else "held" if any(s["kind"] == "held" for s in after) else "none")
         else:
