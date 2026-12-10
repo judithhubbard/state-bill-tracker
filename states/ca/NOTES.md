@@ -291,3 +291,7 @@ and the next run looks again.
   2026, approved on May 14 after its May 4 suspense vote). It carries vote[7] "H" and "Placed on the suspense file" (with
   a short explanation). "Do pass" and "Do pass as amended" are approvals; reconsideration votes (BILL_MOTION's
   "reconsider") are "RP"/"RF"; a failed motion with more ayes than noes "F" (a majority of the committee's members).
+- **Extraordinary sessions (2026-12-10; docs/features.md):** their rows are in the same tables (the bill id's ninth digit,
+  202320241SBX...: "0" regular, "1", "2"); convert.py's `specials()` shows them as "SBXA2", out of the statistics (`numbered()`),
+  with their hearings, Daily File and vetoes under their own numbers. 2023-24: 6 bills in the first (1 law), 9 in the second
+  (1); 2025-26: 20 in the first (4). texts.py reads their digests.

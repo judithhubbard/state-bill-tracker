@@ -47,7 +47,9 @@ const STATE = {
   ballotEvenYears: true,
 
   billUrl(p, session = DATA.session) {
-    return `https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=${session}${session + 1}0${p}`;
+    // ("ABXB1", the second extraordinary session's AB 1: 202320242AB1.)
+    const x = /^([A-Z]{2,})X([A-I])(\d+)$/.exec(p);
+    return `https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=${session}${session + 1}${x ? x[2].charCodeAt(0) - 64 + x[1] + x[3] : `0${p}`}`;
   },
   // "What changed since it was introduced" (states/ca/version_diffs.py): the latest version's text, and what a version
   // is called (they have no letters: "A98" is the Assembly's amendment, version 98).
@@ -61,7 +63,7 @@ const STATE = {
   },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(v.p)} on the Legislature's site: text, analyses and votes`)).join("<br>");
+    return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(SN(v.p))} on the Legislature's site: text, analyses and votes`)).join("<br>");
   },
   // Under "What it does": the bill's "Bill Analysis" tab, every committee and floor analysis (a bill heard in committee has
   // them; one never heard has none). Checked 2026-11-29 from search results (leginfo's own pages sit behind a challenge).
@@ -108,11 +110,12 @@ const STATE = {
       (w === 1 && ((m === 1 && n === 3) || (m === 2 && n === 3) || (m === 5 && last) || (m === 9 && n === 1))) ||
       (w === 4 && m === 11 && n === 4);
   },
-  govDeadline(iso, session) {
+  govDeadline(iso, session, special) {
     if (!iso) return null;
     const y = +iso.slice(0, 4);
     let twelve = STATE.plus(iso, 12);
     while (STATE.holiday(twelve)) twelve = STATE.plus(twelve, 1);
+    if (special) return twelve;
     if (y === session) { const last = STATE.lastDay(y); return twelve <= last ? twelve : STATE.plus(last, 30); }
     return twelve < `${y}-09-01` ? twelve : `${y}-09-30`;
   },

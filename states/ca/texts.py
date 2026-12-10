@@ -14,7 +14,7 @@ import html, json, os, re, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from states.ca import profile as P
-from states.ca.convert import KINDS, folder, is_amendment, rows, sessions
+from states.ca.convert import KINDS, folder, is_amendment, numbered, rows, sessions
 
 LABEL = {"Introduced": "as introduced", "Amended Assembly": "as amended in the Assembly",
          "Amended Senate": "as amended in the Senate", "Enrolled": "as passed", "Chaptered": "as enacted",
@@ -42,9 +42,9 @@ def load(session):
 
 
 def latest(session):
-    """Each regular-session bill's and constitutional amendment's latest version: version id -> (bill, its .lob file in
+    """Each bill's (extraordinary sessions' too) and constitutional amendment's latest version: version id -> (bill, its .lob file in
     the zip, action)."""
-    want = {r[10]: f"{r[3]}{r[4]}" for r in rows(session, "BILL") if r[2] == "0" and r[3] in KINDS and r[10]}
+    want = {r[10]: numbered(r[0]) for r in rows(session, "BILL") if r[3] in KINDS and r[10]}
     out = {}
     for r in rows(session, "BILL_VERSION"):
         if r[0] in want and r[14]:
