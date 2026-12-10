@@ -479,6 +479,11 @@ def load_session(session):
             v = tally(a)
             if not v or h not in HOUSE or re.match(r"Item", a) or not re.search(r"engrossed|Enacted|concurred|accepted|passed over veto|adopted", a, re.I):
                 continue
+            # A vote on one of the bill's floor amendments ("Amendment #26 (Lewis) adopted -see Roll Call #51 (Yeas 33 to
+            # Nays 5)", "Consolidated amendment A adopted - 158 YEAS") isn't one on the bill; it read "Senate vote, 33-5",
+            # and a legislator's "voted yes" on the bill (2026-12-10). A rewrite of the whole bill adopted stays out too.
+            if re.search(r"\bamendments?\b.*\badopted\b", a, re.I) and not re.search(r"engrossed|Enacted|concurred|accepted|passed over veto", a, re.I):
+                continue
             rc = re.search(r"Roll Call #(\d+)", a)
             names = []
             if h == "S" and rc and rc.group(1) in rollcalls:
