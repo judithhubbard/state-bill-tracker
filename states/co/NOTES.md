@@ -54,7 +54,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   photo but whose Commons files say who they are ("Colorado State Senator Marc Catlin 2025 (cropped).jpg"; Janice
   Marchman, John Carson): 70 of 100 before, 73 after. The other 27 have Wikidata items with no photo and no plainly
   titled file on Commons ("Representative Jarvis Caldwell (cropped).jpg" names no state, nor does its description: left
-  out). The rest need the Legislature's permission for /rails/active_storage/ (for the owner to ask).
+  out). **2026-12-10:** all 100, none from that folder: photos.py reads the House Republicans', House
+  Democrats' and Senate Democrats' own sites (robots.txt allows; the Senate Republicans' asks 20 seconds and wasn't needed).
 - **Committee votes (2026-11-23):** "Lay Over" motions decide nothing and aren't kept; a "Postpone Indefinitely" vote is
   against the bill, so its tally and names are turned round (it read "Approved by").
 - **"What it does" leads with the bill (2026-11-23):** about a sixth of the Legislative Council Staff summaries open with

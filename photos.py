@@ -35,10 +35,20 @@ current members have a photo either way.
   membership pages as rosters whose seats may have changed hands ([url, name]: used only for the member of that name);
   Delaware's caucus pages (fetch.py's caucus.json) as a roster read from the state's own download (`LOCAL_ROSTERS`).
   Connecticut's from its four caucuses' sites (2026-12-10; the Legislature's own, /legpics/, are barred by its robots.txt).
+  The same day, for the states with the most members missing: the caucuses' sites in Colorado, Tennessee, Maine (the
+  Senate), Michigan (the House) and Indiana (the Senate), and the chambers' own lists in Missouri (the Senate), Nevada,
+  New Hampshire (the Senate, by district but named) and West Virginia (rosters, for January); patterns for Alaska, Georgia, North
+  Carolina, Massachusetts and Wisconsin. In the `FILL` states a roster or pattern photo only fills a gap: an official
+  one from Open States that still answers stays.
+- The member's own official page (2026-12-10, `PAGES`, `member_pages()`), for members still without one: Colorado's House
+  Democrats, Kansas, Kentucky, North Dakota, New Hampshire's House, Oregon, Rhode Island, Texas and Vermont. One page a
+  member, at the Crawl-delay, 100 seconds a run, kept in photos_pages.json a month ("none" two weeks); taken only when
+  the page names the member.
 Every request respects the host's robots.txt (`allowed()`, 2026-11-22): a photo under a path it disallows is never asked
 for, checked or copied (Colorado's /rails/active_storage/, South Carolina's /images/, Tennessee's capitol.tn.gov for all
 but named search engines, the Missouri House's and the Indiana House Republicans' photo folders); it stays linked only if
-an answer from before showed a light photo, else it's left out. Requests to a host keep its Crawl-delay (gc.nh.gov's 11 seconds, flsenate.gov's 10); a host with a delay of 5 seconds or more is asked again
+an answer from before showed a light photo, else it's left out. A roster's or member's page is read only when the
+host's robots.txt can be (2026-12-10). An address that didn't answer ("net") is asked again the next day. Requests to a host keep its Crawl-delay (gc.nh.gov's 11 seconds, flsenate.gov's 10); a host with a delay of 5 seconds or more is asked again
 monthly instead of weekly.
 
 - Wikidata and Wikimedia Commons (2026-11-22), the last resort for members still without a photo (`add_wikidata()`):
@@ -64,7 +74,8 @@ from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEEK = 7 * 86400
-UA = {"User-Agent": "statebilltracker.org (legislators' photos; a weekly download)"}
+DAY = 86400
+UA = {"User-Agent": "statebilltracker.org (a free, nonpartisan bill tracker)"}
 # Photo hosts kept besides the official-looking ones (official()): who they are.
 KNOWN = {
     "upload.wikimedia.org": "Wikimedia Commons",
@@ -91,8 +102,8 @@ _NH = {}
 
 
 def nh_photo(seat, p, session, folder):
-    if seat[0] == "S":
-        return f"https://gc.nh.gov/senate/images/senators/{digits(seat[2:])}.jpg"
+    if seat[0] == "S":  # (nh_senate()'s: by district, with the name.)
+        return None
     if folder not in _NH:
         _NH[folder] = nh_pictures(folder)
     n = _NH[folder].get(str(p.get("id") or ""))
@@ -162,7 +173,34 @@ def in_photo(seat, p, session, folder):
     return "https://api.iga.in.gov" + link if link and link.startswith("/") else None
 
 
+def member_code(rx, url):
+    """A pattern (2026-12-10) from the member's own code in their official page's address (`rx`'s groups), whoever holds
+    the seat: "https://www.ncleg.gov/Members/Biography/S/1002" -> ".../Members/MemberImage/S/1002/Low"."""
+    def fn(seat, p, session, folder):
+        m = re.search(rx, p.get("url") or "")
+        return url.format(*m.groups()) if m else None
+    return fn
+
+
+def ga_photo(seat, p, session, folder):
+    """Georgia's portraits, named for the member and their number (2026-12-10): legis.ga.gov/members/house/5085, Jaclyn
+    Ford -> /api/images/default-source/portraits/ford-jaclyn-5085.jpg. (A wrong name answers 200 with a small web page:
+    `head()`.)"""
+    m, words = re.search(r"legis\.ga\.gov/members/(?:house|senate)/(\d+)", p.get("url") or ""), norm(p.get("name"))
+    return (f"https://www.legis.ga.gov/api/images/default-source/portraits/{words[-1]}-{words[0]}-{m.group(1)}.jpg"
+            if m and len(words) > 1 else None)
+
+
 PATTERNS = {
+    "ga": ga_photo,
+    # Alaska's, North Carolina's and Massachusetts's: the addresses their member pages show.
+    "ak": member_code(r"akleg\.gov/.*code=([A-Z]{3})$", "https://akleg.gov/images/legislators/450x600/{}.jpg"),
+    "nc": member_code(r"ncleg\.gov/Members/Biography/([HS]/\d+)$", "https://www.ncleg.gov/Members/MemberImage/{}/Low"),
+    "ma": member_code(r"malegislature\.gov/Legislators/Profile/(\w+)$", "https://malegislature.gov/Legislators/Profile/170/{}.jpg"),
+    # Wisconsin's by the member's number for the biennium (the contacts' "id"), as the members' list shows it.
+    "wi": lambda seat, p, session, folder: (
+        f"https://docs.legis.wisconsin.gov/{session - (session + 1) % 2}/legislators/{'senate' if seat[0] == 'S' else 'assembly'}/{p['id']}.jpg"
+        if str(p.get("id") or "").isdigit() else None),
     "in": in_photo,
     # Mississippi's by the member's own file, the contacts' "id" (2026-12-03): /members/house/burch.xml names its picture, IMG_NAME burch.jpg,
     # in the same folder (about 1.1 MB: made into small copies).
@@ -288,7 +326,7 @@ def _named(folder, house, pairs):
     for url, name in pairs:
         hits = seats.get((norm(name) or [""])[-1]) or []
         hits = hits if len(hits) < 2 else [h for h in hits if norm(h[1])[0] == norm(name)[0]]
-        if len(hits) == 1 and norm(name)[0][:1] == norm(hits[0][1])[0][:1]:
+        if len(hits) == 1 and (norm(name)[0][:1] == norm(hits[0][1])[0][:1] or same_person({"name": hits[0][1]}, [name])):
             # (A name same_person() can't read, "MD Rahman" with MD taken for a degree: the address alone.)
             out[hits[0][0]] = [url, hits[0][1]] if len(norm(name)) > 1 else url
     return out
@@ -345,11 +383,215 @@ def ct_senate_gop(get_, folder=None):
         r'class="?senator-card[^>]*url\(([^)]+)\).*?href="https://ctsenaterepublicans\.com/senators/([\w-]+)/"', page, re.S)])
 
 
+
+# The parties' caucus sites and the chambers' own lists (2026-12-10), for the states with the most members missing; each
+# host's robots.txt allows them. Every photo stands with the member's name (and district, where the list gives it).
+def _wix(src):
+    """A Wix image in a small size: ".../media/49f53f_14e1~mv2.jpg/v1/fill/..." -> 300 pixels wide at most."""
+    m = re.match(r"https://static\.wixstatic\.com/media/([^/]+)/", src or "")
+    return f"https://static.wixstatic.com/media/{m.group(1)}/v1/fit/w_300,h_400,q_85/photo.jpg" if m else None
+
+
+def _squarespace(page):
+    """A Squarespace page's people lists: [(title, description, photo, 300 pixels wide)]."""
+    import html
+    out = []
+    for m in re.finditer(r'data-current-context="([^"]+)"', page):
+        try:
+            items = json.loads(html.unescape(m.group(1))).get("userItems") or []
+        except ValueError:
+            continue
+        for it in items:
+            url = (it.get("image") or {}).get("assetUrl")
+            if it.get("title") and url:
+                out.append((html_text(it["title"]), html_text(re.sub(r"<[^>]+>", " ", it.get("description") or "")), url + "?format=300w"))
+    return out
+
+
+def co_house_gop(get_, folder=None):
+    """www.coloradohouserepublicans.com/representatives: "Carlos Barron", "(HD-48)"."""
+    page = get_("https://www.coloradohouserepublicans.com/representatives").decode("utf-8", "replace")
+    return {f"H:{int(d.group(1))}": [u, t] for t, about, u in _squarespace(page) if (d := re.search(r"HD-?\s*(\d+)", about))}
+
+
+def co_senate_dems(get_, folder=None):
+    """www.senatedems.co's first page: "Lisa Cutter", "Assistant Majority Leader, SD20"."""
+    page = get_("https://www.senatedems.co/").decode("utf-8", "replace")
+    return {f"S:{int(d.group(1))}": [u, t] for t, about, u in _squarespace(page) if (d := re.search(r"\bSD\s*(\d+)", about))}
+
+
+def co_house_dems(get_, folder=None):
+    """www.cohousedems.com/team: a card per member, the photo's alt their name (the first 20 or so; the rest only on
+    their own pages, `PAGES`)."""
+    page = get_("https://www.cohousedems.com/team").decode("utf-8", "replace")
+    pairs = []
+    for tag in re.findall(r"<img[^>]+>", page):
+        src, alt = re.search(r'\bsrc="([^"]+)"', tag), re.search(r'\balt="([^"]*)"', tag)
+        if src and alt and "/fill/w_1" in src.group(1) and _wix(src.group(1)):
+            pairs.append((_wix(src.group(1)), html_text(alt.group(1))))
+    return _named(folder, "H", pairs)
+
+
+def tn_house_gop(get_, folder=None):
+    """tnhousegop.org/members/ (two pages): data-member-name="Representative Kenny Cody" data-member-district="11"."""
+    out = {}
+    for n in range(1, 4):
+        try:
+            page = get_("https://tnhousegop.org/members/" + (f"page/{n}/" if n > 1 else "")).decode("utf-8", "replace")
+        except urllib.error.HTTPError:
+            break
+        for name, d, src in re.findall(r'data-member-name="[^"]*?(?:Representative|Represenative|Speaker|Leader) ([^"]+)" data-member-district="(\d+)"'
+                                       r'(?:(?!data-member-name).)*?<img src="(https://tnhousegop\.org/wp-content/uploads/[^"]+)"', page, re.S):
+            out[f"H:{int(d)}"] = [src, html_text(name)]
+        if f"/members/page/{n + 1}/" not in page:
+            break
+    return _ours(folder, out)
+
+
+def tn_house_dems(get_, folder=None):
+    """tnhousedems.com/our-members/: photo, name, "District 60", in that order."""
+    page = get_("https://tnhousedems.com/our-members/").decode("utf-8", "replace")
+    out, photo, name = {}, None, None
+    for src, head, d in re.findall(r'<img[^>]*?\ssrc="(https://tnhousedems\.com/wp-content/uploads/[^"]+)"'
+                                   r'|elementor-heading-title[^>]*>([^<]+)<|District (\d+)\s*<', page):
+        if src:
+            photo, name = src, None
+        elif head:
+            # (A second heading with no photo of its own: another list's, not a member's.)
+            name, photo = (html_text(head), photo) if not name else (None, None)
+        elif d and name and photo:
+            out[f"H:{int(d)}"] = [photo, name]
+            photo = name = None
+    return _ours(folder, out)
+
+
+def tn_senate_gop(get_, folder=None):
+    """www.tnsenategop.com/gallery: "Senator Bobby Harshbarger"."""
+    page = get_("https://www.tnsenategop.com/gallery").decode("utf-8", "replace")
+    return _named(folder, "S", [(u, re.sub(r"^.*\bSenator ", "", t)) for t, _, u in _squarespace(page) if "Senator " in t])
+
+
+def me_senate_dems(get_, folder=None):
+    page = get_("https://www.mainesenate.org/senators/").decode("utf-8", "replace")
+    return _named(folder, "S", [(u, html_text(a)) for u, a in re.findall(
+        r'<img src="(https://www\.mainesenate\.org/wp-content/uploads/[^"]+)"[^>]*? alt="([^"]+)"', page)])
+
+
+def me_senate_gop(get_, folder=None):
+    """mesenategop.com/your-senators/: a figure per senator, captioned "Liz Caruso<br>District 5"."""
+    page = get_("https://mesenategop.com/your-senators/").decode("utf-8", "replace")
+    out = {}
+    for fig in re.findall(r"<figure class=\"wp-block-image.*?</figure>", page, re.S):
+        src = re.search(r'\ssrc="(https://mesenategop\.com/wp-content/uploads/[^"?]+)', fig)
+        cap = re.search(r"<figcaption[^>]*>(.*?)<br\s*/?>\s*District (\d+)", fig, re.S)
+        if src and cap:
+            out[f"S:{int(cap.group(2))}"] = [src.group(1) + "?w=300", html_text(re.sub(r"<[^>]+>", " ", cap.group(1)))]
+    return _ours(folder, out)
+
+
+def mi_house_dems(get_, folder=None):
+    """housedems.com/members/: the photo's alt the member's name."""
+    page = get_("https://housedems.com/members/").decode("utf-8", "replace")
+    pairs = []
+    for tag in re.findall(r"<img[^>]+>", page):
+        src, alt = re.search(r'\b(?:data-orig-src|src)="(https://housedems\.com/wp-content/uploads/[^"]+)"', tag), re.search(r'\balt="([^"]+)"', tag)
+        if src and alt and len(html_text(alt.group(1)).split()) > 1 and "logo" not in alt.group(1).lower():
+            pairs.append((src.group(1), html_text(alt.group(1))))
+    return _named(folder, "H", pairs)
+
+
+def mi_house_gop(get_, folder=None):
+    """gophouse.org/members: the page's own data, each member with district and portrait in several sizes."""
+    page = get_("https://gophouse.org/members").decode("utf-8", "replace")
+    data = json.loads(re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', page, re.S).group(1))
+    out = {}
+
+    def walk(x):
+        if isinstance(x, dict):
+            f = x.get("repProfileFields")
+            pic = (f or {}).get("profileImage") or {}
+            url = pic.get('sourceUrl({"size":"MEDIUM_LARGE"})') or pic.get("sourceUrl")
+            if f and url and str(f.get("district") or "").isdigit() and x.get("lastName"):
+                out[f"H:{int(f['district'])}"] = [url, f"{x.get('firstName')} {x['lastName']}"]
+            for v in x.values():
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+    walk(data)
+    return _ours(folder, out)
+
+
+def mo_senate(get_, folder=None):
+    """www.senate.mo.gov/senators/: "Senator Doug Beck", "District 1", with the Senate's portrait."""
+    page = get_("https://www.senate.mo.gov/senators/").decode("utf-8", "replace")
+    return {f"S:{int(d)}": [src, html_text(name)] for src, name, d in re.findall(
+        r'<img src="(https://www\.senate\.mo\.gov/WebPhotos/SenatorPortraits/[^"]+)"[^>]*alt="Senator ([^"]+)">'
+        r'(?:(?!<img).)*?District (\d+)', page, re.S) if "vacan" not in src.lower()}
+
+
+def nv_legislators(get_, folder=None):
+    """Nevada's member lists, /App/Legislator/A/<house>/Current: "Butler, Julie", "No. 40" (a member with no photo yet has
+    the folder's address alone)."""
+    out = {}
+    for h, house in (("A", "Assembly"), ("S", "Senate")):
+        page = get_(f"https://www.leg.state.nv.us/App/Legislator/A/{house}/Current").decode("utf-8", "replace")
+        for src, name, d in re.findall(r'<img src="(https://www\.leg\.state\.nv\.us/Session/[^"]+\.(?:jpe?g|png))"[^>]* alt="([^"]+)"'
+                                       r'(?:(?!<img).)*?data-order="No\. (\d+)"', page, re.S):
+            last, _, first = html_text(name).partition(", ")
+            out[f"{h}:{int(d)}"] = [src, f"{re.sub(r'[. ]+$', '', first)} {last}".strip()]
+    return _ours(folder, out)
+
+
+def nh_senate(get_, folder=None):
+    """New Hampshire's Senate roster (2026-12-10): "District 04 - Senator David Watters" over /senate/images/senators/04.jpg,
+    the photo of the district's last senator until the new one takes the seat: kept only for the senator named."""
+    page = get_("https://gc.nh.gov/senate/members/senate_roster.aspx").decode("utf-8", "replace")
+    return {f"S:{int(d)}": ["https://gc.nh.gov" + src, html_text(name)] for d, name, src in re.findall(
+        r'card-header">District&nbsp;(\d+)&nbsp;-&nbsp;Senator&nbsp;([^<]+)</h5>(?:(?!card-header).)*?'
+        r"src='(/senate/images/senators/\d+\.jpg)'", page, re.S)}
+
+
+def in_senate_gop(get_, folder=None):
+    """www.indianasenaterepublicans.com/senators: the photo's alt the senator's name (until the state's API has the
+    official portrait, `in_photo()`)."""
+    page = get_("https://www.indianasenaterepublicans.com/senators").decode("utf-8", "replace")
+    return _named(folder, "S", [(u, html_text(a)) for a, u in re.findall(
+        r'<img alt="([^"]+)" src="(https://cdn\.zephyrcms\.com/[^"]+/scale_crop/200x300/[^"]+)"', page)])
+
+
+def in_senate_dems(get_, folder=None):
+    """indianasenatedemocrats.org/senators/: alt="State Senator Natasha Baker", in several sizes."""
+    page = get_("https://indianasenatedemocrats.org/senators/").decode("utf-8", "replace")
+    return _named(folder, "S", [(u, html_text(a)) for a, u in re.findall(
+        r'<img[^>]*? alt="State Senator ([^"]+)"[^>]*? data-srcset="[^"]*?(https://indianasenatedemocrats\.org/wp-content/uploads/[^" ]+) 400w', page)])
+
+
+def wv_legislators(get_, folder=None):
+    """West Virginia's rosters (the sitting members; the new ones from January): photo, name, party, "062" (the House's
+    districts; senators share theirs, so by name)."""
+    page = get_("https://www.wvlegislature.gov/house/roster.cfm").decode("utf-8", "replace")
+    out = {}
+    row = (r'<img src="(?:\.\./)*(images/members/[^"]+\.jpe?g)"[^>]*></span></a>\s*<a href="lawmaker\.cfm[^>]*>([^<]+)</a>')
+    for src, name, d in re.findall(row + r'(?:(?!<img).)*?<td class="tdborder">(\d{3})</td>', page, re.S):
+        out[f"H:{int(d)}"] = ["https://www.wvlegislature.gov/" + urllib.parse.quote(src), html_text(name)]
+    page = get_("https://www.wvlegislature.gov/Senate1/roster.cfm").decode("utf-8", "replace")
+    out.update(_named(folder, "S", [("https://www.wvlegislature.gov/" + urllib.parse.quote(src), html_text(name))
+                                    for src, name in re.findall(row, page, re.S)]))
+    return out
+
+
 # The legislature's own roster pages, one request each, read weekly into photos_roster.json (seat -> url, or
 # [url, name] for a list whose seats may have changed hands: used only for the member of that name): for the newest
 # contacts, preferred to Open States' when the photo answers.
-ROSTERS = {"ok": [ok_house], "fl": [fl_senate], "hi": [hi_legislators], "id": [id_membership], "me": [me_house],
-           "ct": [ct_house_dems, ct_house_gop, ct_senate_dems, ct_senate_gop]}
+ROSTERS = {"ok": [ok_house], "fl": [fl_senate], "hi": [hi_legislators], "id": [id_membership],
+           "me": [me_house, me_senate_dems, me_senate_gop],
+           "ct": [ct_house_dems, ct_house_gop, ct_senate_dems, ct_senate_gop],
+           "co": [co_house_gop, co_house_dems, co_senate_dems], "tn": [tn_house_gop, tn_house_dems, tn_senate_gop],
+           "mi": [mi_house_dems, mi_house_gop], "mo": [mo_senate], "nv": [nv_legislators], "nh": [nh_senate],
+           "wv": [wv_legislators], "in": [in_senate_gop, in_senate_dems]}
+# The states whose pattern or roster only fills gaps: a member's official photo from Open States that still answers stays.
+FILL = {"ak", "co", "ga", "ma", "mi", "mo", "nc", "nv", "tn", "wi", "wv"}
 # Rosters from files the state's own download keeps (no request here): read every run.
 LOCAL_ROSTERS = {"de": [de_caucuses]}
 
@@ -371,7 +613,7 @@ def rosters(folder, st, force=False):
     for fn in ROSTERS[st]:
         try:
             def get_(u):
-                if not allowed(u):
+                if robots(u) is None or not allowed(u):  # (robots.txt that can't be read isn't taken as leave)
                     raise RuntimeError("robots.txt disallows it")
                 pace(u, 1)
                 return get(u)
@@ -384,6 +626,96 @@ def rosters(folder, st, force=False):
             json.dump({"t": int(time.time()), "seats": seats}, f, indent=0, sort_keys=True)
         os.replace(path + ".tmp", path)
     return {**seats, **local}
+
+
+# Members still without a photo: their own official page (2026-12-10), where that shows one the state's lists don't.
+# The page (the contacts' "url", unless a function gives another) and what its photo's address looks like. Asked one
+# member at a time, at the host's Crawl-delay, PAGE_SECONDS a run (the rest wait for the next), the answers kept in
+# photos_pages.json: a found photo's a month, "none" two weeks (a page that failed, two days).
+def co_page(seat, p):
+    if seat[0] != "H" or not str(p.get("party") or "").startswith("Dem"):
+        return None
+    words = norm(p.get("name"))
+    return "https://www.cohousedems.com/team/" + "-".join(words) if len(words) > 1 else None
+
+
+PAGES = {
+    "ks": (None, r"/static/li_pics/"),
+    "ky": (None, r"/Legislators%20Thumbnail%20Images/"),
+    "nd": (None, r"/public/person/photo/"),
+    "nh": (lambda seat, p: p.get("url") if seat[0] == "H" else None, r"/house/images/memberpics/"),
+    "or": (None, r"/PublishingImages/member_photo\.jpg"),
+    "ri": (None, r"/LegislationPictures/|/(?:senators|representatives)/pictures/"),
+    "tx": (None, r"/members/d\d+/img/"),
+    "vt": (None, r"/Documents/Legislators/"),
+    "co": (co_page, r"static\.wixstatic\.com/media/"),
+}
+PAGE_SECONDS = 100
+# Pictures that aren't of the member.
+PLACEHOLDER = re.compile(r"(?i)no_?-?photo|placeholder|generic|silhouette|/profile\.png|vacan|coming_?-?soon|nopic|unavailable|default\.(?:jpg|png)")
+
+
+def page_photo(page, url, p, rx):
+    """The photo on a member's own page: the first image whose address fits `rx`, when the page is the member's (their
+    surname in its title, a heading, or the photo's alt or file name; with several fitting, the one whose alt names
+    them)."""
+    last = (norm(p.get("name")) or [""])[-1]
+    heads = " ".join(re.findall(r"(?is)<(?:title|h[1-4])\b[^>]*>(.*?)</(?:title|h[1-4])>", page))
+    heads = norm(html_text(re.sub(r"<[^>]+>", " ", heads)).replace("(", " ").replace(")", " "))
+    hits = []
+    for tag in re.findall(r"<img\b[^>]*>", page):
+        src, alt = re.search(r'(?<![.\w-])src\s*=\s*["\']([^"\']+)["\']', tag), re.search(r'\balt\s*=\s*"([^"]*)"', tag)
+        if not src:
+            continue
+        full = urllib.parse.urljoin(url, urllib.parse.quote(html_text(src.group(1)), safe=":/%?=&~,;+@!$()*'"))
+        if re.search(rx, full) and not PLACEHOLDER.search(full):
+            hits.append((full, html_text(alt.group(1)) if alt else ""))
+    named = [h for h in hits if last and last in norm(h[1])]
+    if "wixstatic" in rx:  # (a caucus page's other pictures: only the one whose alt is the member's name)
+        return next((_wix(h[0]) for h in named if same_person(p, [h[1]])), None)
+    hit = (named or (hits if len(hits) == 1 else []))[:1]
+    if not hit or not last:
+        return None
+    file_ = norm(urllib.parse.unquote(hit[0][0]).rsplit("/", 1)[-1].replace("_", " ").replace(".", " ").replace(",", " "))
+    return hit[0][0] if named or last in heads or last in file_ else None
+
+
+def member_pages(folder, st, missing, seconds=PAGE_SECONDS):
+    """{seat: [photo, name]} for `missing` ([(seat, person)]) from their own pages (`PAGES`)."""
+    if st not in PAGES or not missing:
+        return {}
+    page_of, rx = PAGES[st]
+    path = os.path.join(folder, "photos_pages.json")
+    try:
+        seen = json.load(open(path))
+    except (OSError, ValueError):
+        seen = {}
+    until, out, changed, failed = time.time() + seconds, {}, False, 0
+    for seat, p in sorted(missing):
+        url = page_of(seat, p) if page_of else p.get("url")
+        if not url:
+            continue
+        old = seen.get(url)
+        if not old or time.time() - old[0] > {"": 2 * WEEK, "failed": 2 * DAY}.get(old[1], MONTH):
+            # (Three failures in a row: the host isn't answering; the rest wait.)
+            if time.time() + crawl_delay(url) < until and failed < 3 and robots(url) is not None and allowed(url):
+                pace(url, 1)
+                try:
+                    old = [int(time.time()), page_photo(get(url, 30).decode("utf-8", "replace"), url, p, rx) or ""]
+                    failed = 0
+                except urllib.error.HTTPError as e:
+                    old = [int(time.time()), "" if e.code in (404, 410) else "failed"]
+                    failed += e.code not in (404, 410)
+                except Exception:
+                    old, failed = [int(time.time()), "failed"], failed + 1
+                seen[url], changed = old, True
+        if old and old[1].startswith("http"):
+            out[seat] = [old[1], p.get("name")]
+    if changed:
+        with open(path + ".tmp", "w") as f:
+            json.dump(seen, f, indent=0, sort_keys=True)
+        os.replace(path + ".tmp", path)
+    return out
 
 
 OFFICIAL = re.compile(r"(?:\.gov|\.us)$|leg|senate|house|assembly|capitol|statehouse|gencourt|dems\b|democrats|gop|republicans")
@@ -572,7 +904,8 @@ def head(url):
     size = int(total.group(1) if total else r.headers.get("Content-Length") or 0)
     r.close()
     # (Georgia's photos say application/octet-stream; browsers show them.)
-    if r.status not in (200, 206) or not (kind.startswith("image/") or "octet-stream" in kind) or size > BIG:
+    # (Its missing ones answer 200 with a web page of about 2 KB, under the same type.)
+    if r.status not in (200, 206) or ("octet-stream" in kind and 0 < size < 5000) or not (kind.startswith("image/") or "octet-stream" in kind) or size > BIG:
         return "bad", size
     return ("big" if size > HEAVY else "ok"), size
 
@@ -589,6 +922,7 @@ class Checks:
         self.until = time.time() + budget
         self.changed = False
         self.asked = set()
+        self.silent = Counter()
 
     def __call__(self, url):
         self.asked.add(url)
@@ -601,12 +935,17 @@ class Checks:
             # since they can't be checked or copied small.
             return "ok" if old and old[0] == "ok" else "bad"
         # (Answers saved before sizes were, [verdict, time], are asked again: 5 MB originals were "bad" then.)
-        if old and len(old) > 2 and time.time() - old[1] < (4 * WEEK if crawl_delay(url) >= 5 else WEEK):
+        # (No answer ("net") may be a bad day: asked again the next, but a host silent three times running isn't asked more.)
+        host = url.split("/")[2]
+        if old and len(old) > 2 and time.time() - old[1] < (DAY if old[0] == "net" else 4 * WEEK if crawl_delay(url) >= 5 else WEEK):
             return old[0]
+        if self.silent[host] >= 3:
+            return "net"
         if time.time() > self.until:
             return old[0] if old and len(old) > 2 else None
         pace(url)
         v, size = head(url)
+        self.silent[host] = self.silent[host] + 1 if v == "net" else 0
         self.seen[url] = [v, int(time.time()), size]
         self.changed = True
         return v
@@ -747,6 +1086,10 @@ NICK = {"bill": "william", "billy": "william", "will": "william", "mike": "micha
         "jeff": "jeffrey", "greg": "gregory", "ken": "kenneth", "ron": "ronald", "larry": "lawrence", "jerry": "gerald",
         "nate": "nathan", "debbie": "deborah", "deb": "deborah", "debra": "deborah"}
 
+# A new member with the last one's surname and seat (a husband or wife): not the person Open States still lists.
+NOT_SAME = {("Brenden Kelley", "Ann Kelley"), ("Jane L. Sauter", "Mark Sauter"), ("Joe Cohenour", "Jill Cohenour")}
+
+
 def match(seat, p, people, used, strict=False):
     """The Open States record for a contacts member: same house, then the surname, then the district or first name.
     strict: the state's seats and Open States' districts are the same numbers (`numbered()`), so a different district
@@ -757,7 +1100,8 @@ def match(seat, p, people, used, strict=False):
         return None
     last, first = mine[-1], mine[0]
     dist = digits(seat[2:])
-    cands = [i for i, r in enumerate(people) if i not in used and r["chamber"] == chamber]
+    cands = [i for i, r in enumerate(people) if i not in used and r["chamber"] == chamber
+             and (p.get("name"), r["name"]) not in NOT_SAME]
 
     def surname(r):
         theirs = norm(r["family"]) or norm(r["name"])[-1:]
@@ -835,8 +1179,15 @@ def build(folder, st, src, check=lambda url: None, roster=None, fallback=None):
             listed = (roster or {}).get(seat) if newest else None
             if isinstance(listed, list):  # ([url, name]: only for the member of that name)
                 listed = listed[0] if listed[1] and same_person(p, [listed[1]]) else None
+            # (Where the API's portrait isn't there yet, the caucus's photo until it is.)
+            if own and listed and own.startswith(API_PHOTOS) and not url:
+                url = listed
             own = own or listed
-            if own and check(own) in ("ok", "big"):
+            if own and st in FILL and url and not ballotpedia(url) and check(url) in ("ok", "big"):
+                own = None
+            # (New Hampshire's own files name the picture, so a server that doesn't answer GitHub is taken at its word; a
+            # page whose photo doesn't load shows initials.)
+            if own and check(own) in (("ok", "big", "net") if st == "nh" else ("ok", "big")):
                 if own.startswith(API_PHOTOS) and url and check(url) != "bad":
                     fallback[f"{seat[0]}|{p['key']}"] = url
                 url = own
@@ -853,10 +1204,18 @@ def refresh(folder, force=False):
     src = source(folder, st, force)
     if not src:
         return
-    # (Hosts with a crawl delay get more time: New Hampshire's 400 photos at 11 seconds take a few runs.)
-    check = Checks(folder, budget=600 if st in ("nh", "fl") else 150)
+    # (Hosts with a crawl delay get more time: New Hampshire's 200 photos at 11 seconds take several runs. Under the
+    # step's 8 minutes: a run stopped there would save nothing.)
+    check = Checks(folder, budget=200 if st in ("nh", "fl") else 150)
     fallback = {}
-    images = build(folder, st, src, check, rosters(folder, st, force), fallback)
+    roster = rosters(folder, st, force)
+    images = build(folder, st, src, check, roster, fallback)
+    if st in PAGES:
+        people = json.load(open(contacts_files(folder)[-1])).get("people", {})
+        more = member_pages(folder, st, [(seat, p) for seat, p in people.items()
+                                         if not p.get("image") and f"{seat[0]}|{p.get('key')}" not in images])
+        if more:
+            images = build(folder, st, src, check, {**roster, **more}, fallback)
     check.save()
     # Heavy photos: their small copies, else left out (not made yet: the next run makes more; over MAX_SMALL; Ballotpedia's).
     small, heavy = Small(folder), sorted({u for u in images.values() if check(u) == "big"})

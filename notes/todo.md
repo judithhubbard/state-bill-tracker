@@ -55,8 +55,6 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   Senate bills' notes.
 
 ### In progress (2026-12-10)
-- **On agents' branches now:** legislators' missing photos from caucus
-  sites (item 18f).
 - "What changed in this version" for North Carolina, Michigan and Ohio: built, filling in over about 8 runs each.
 - **Home page in Google** (the owner, 2026-12-10): new icon, site name, title and description; after Google reads the page
   again (Search Console, "Request indexing"), look about Dec 15.
@@ -211,10 +209,13 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
     laws sent to the voters** (built 2026-12-10): after the next download, check that Propositions 316-320 show with their
     results. (d) "What it does": Arizona 33% (bill texts: 3,210 left on 2026-12-09, about 11 a run once
     the staff summaries are read); Alabama 88% and Alaska about 91% are as far as their sources go; Mississippi measured
-    and not wired. (f) **Photos still short:** Colorado's are under a robots.txt-barred path (ask the Legislature); South
-    Carolina's /images/ and Tennessee's capitol.tn.gov are barred; Vermont's member pages (crawl-delay 30, ~46 pages: a
-    slow roster); New Hampshire's gc.nh.gov doesn't answer from GitHub; North Dakota's, Nevada's and Hawaii's new members
-    have no photo posted yet (January); Maine's 14 new senators. (g) **Committee agendas, Georgia's Senate** (only in a
+    and not wired. (f) **Photos still short** (2026-12-10, after the caucus sites and member pages went
+    into photos.py): New Hampshire's gc.nh.gov didn't answer from GitHub (its members' photos are linked anyway, about
+    85 real ones of the 369 missing (the rest have none there); the 200 new House members have none until the General Court posts them); the rest are mostly
+    members elected in November, with nothing official until January: West Virginia 43, Missouri's House 61, Montana 32,
+    Alabama 22, South Carolina 18 of its 35 (its /images/ is barred), Oklahoma's Senate 8 (oksenate.gov's firewall turns
+    programs away), Georgia 2, Hawaii 7, Nevada 4, Indiana's House Republicans 5. In January, count again.
+    (g) **Committee agendas, Georgia's Senate** (only in a
     gated API: asked 2026-12-03, notes/data-requests.md). (h) **Became law inside a bigger bill** is "Not recorded" in
     most states (Missouri and Kansas now have it; Massachusetts's folded bills are one record with the new draft: the
     chart could say so); next would be text comparisons as California's.

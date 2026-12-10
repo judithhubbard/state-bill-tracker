@@ -217,7 +217,8 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
 - **Photos (2026-12-03):** the House's member list (legislature.maine.gov/house/MemberProfiles, one page, already the
   133rd's) shows each member's photo with the name as its alt and the district: photos.py's `me_house()`, used only for
   the member of that name. 80 of 184 before, 165 after; the rest are mostly senators (14: the Senate's district pages
-  still show the 132nd's senators) and a few House members with no photo yet.
+  still show the 132nd's senators) and a few House members with no photo yet. **2026-12-10:** the senators from the two
+  caucuses' sites (www.mainesenate.org, mesenategop.com): 179 of 185; Chad Perkins's address there answers 404.
 
 - **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** the 2024 bond questions LD 416 (Question 2), LD 912 (3), LD 1156 (4) and LD 86 (Question 5, the former flag, rejected: law without signature with a referendum clause) are marked, from the Secretary of State's final tabulation as kept by the Law Library; the 132nd Legislature sent no bond (the agriculture bond failed the House's two-thirds on 2026-03-31).
 

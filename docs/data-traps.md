@@ -1097,3 +1097,6 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   so a bill showed an older description, or a proposed amendment's ("See amendment language"). About 70 bills showed an
   amendment's. Now the latest vote to report the bill (`latest_description()`); data_check lists summaries that start
   "This amendment".
+- **A husband or wife in the same seat (photos, 2026-12-10).** Brenden Kelley was elected to Ann Kelley's Missouri seat, and
+  the photo match (surname and district) would have shown hers; Jane Sauter and Mark Sauter (Idaho), Joe and Jill Cohenour
+  (Montana) the same. photos.py's `NOT_SAME` names them: look for others after each election.
