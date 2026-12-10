@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 from states.oh import profile as P
 from states.undated import settle
 from states import floorcal
+from states import special as SP
 
 HOUSE = {"S": "Senate", "H": "House"}
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
@@ -25,7 +26,16 @@ TODAY = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
 
 
 def folder(session):
-    return os.path.join(P.DATA, str(session))
+    return os.path.join(P.DATA, f"{session}-s{session.k}" if SP.is_special(session) else str(session))
+
+
+def specials(session):
+    """The General Assembly's special sessions downloaded (fetch.py's specials(): "2023-s1")."""
+    out = []
+    for f in sorted(glob.glob(os.path.join(P.DATA, f"{session}-s[1-9]"))):
+        if glob.glob(os.path.join(f, "bills", "*.json")):
+            out.append(SP.Special(session, int(f[-1]), f"{P.assembly_of(session)}-s{f[-1]}"))
+    return out
 
 
 def sessions():
@@ -184,6 +194,11 @@ def agreed(raw, origin):
 
 
 def load_session(session):
+    """A General Assembly's bills, its special sessions' with them (states/special.py)."""
+    return SP.together(_load_session, session, specials(session), _PARTIES)
+
+
+def _load_session(session):
     """Read one session's bills and return (records, bill number -> record index, fetched time, delegation)."""
     live = session >= CURRENT
     files = sorted(glob.glob(os.path.join(folder(session), "bills", "*.json")))
@@ -192,7 +207,7 @@ def load_session(session):
     except (OSError, ValueError):
         listing = {}
     try:
-        legs = {m["lpid"]: m for m in json.load(open(os.path.join(folder(session), "legislators.json")))}
+        legs = {m["lpid"]: m for m in json.load(open(os.path.join(folder(int(session)), "legislators.json")))}
     except (OSError, ValueError):
         legs = {}
     seat_of = seats(session)
@@ -293,6 +308,9 @@ def load_session(session):
         comm_names = {c for _, c in refs}
         comm_list = sorted({f"{h} · {c}" for h, c in refs if c not in gate})
         title = text(top.get("short_title") or item.get("short_title"))
+        if not title and SP.is_special(session):  # (2024's SB 279 and SB 280 have none)
+            m = re.search(r"(?:^T| t)o (?!amend|enact)(.+?)\.?$", text(top.get("long_title")))
+            title = m.group(1)[:1].upper() + m.group(1)[1:] if m else ""
         if amendment:
             # "CA: Require 60% vote ..." -> "Constitutional amendment: Require 60% vote ..."
             rest = re.sub(r"^CA\s*:\s*", "", title)
@@ -348,8 +366,10 @@ def load_session(session):
                "cosp": len(co), "statusDesc": desc,
                "committee": committee if place == "committee" and stage in (0, 2) else None,
                "actions": [[dd, t] for dd, _, t, _ in steps]}
+        if SP.is_special(session):
+            ver["link"] = f"https://www.legislature.ohio.gov/legislation/{session.code}/{p.lower()}"
         rec = {
-            "nums": [p], "base": [p], "prev": earlier(session, p),
+            "nums": [p], "base": [p], "prev": set() if SP.is_special(session) else earlier(session, p),
             "title": title, "summary": "", "act": "", "lawCode": "", "law": None, "laws": [],
             "comms": comm_list, "topics": topics, "places": [], "narrow": P.narrow_kind(title),
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
@@ -386,8 +406,9 @@ def load_session(session):
                    or bool(re.match(r"\s*to make\b[^.;]*appropriation", text(intro.get("long_title")), re.I))
                    or bool(re.match(r"\s*(?:make|provide|appropriate)s?\b[^.;]*\b(?:appropriations?|funds)\b", title, re.I)),
                    "both": stage >= 3}
-    veto_messages(session, recs)
-    recs, index = twins(session, recs, index, meta)
+    if not SP.is_special(session):
+        veto_messages(session, recs)
+        recs, index = twins(session, recs, index, meta)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 

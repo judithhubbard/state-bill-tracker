@@ -7,12 +7,17 @@ bill_texts() reads. Usage: python3 states/oh/texts.py
 import glob, json, os, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+from states import special as SP
 from states.oh import analyses as A, convert as C, profile as P
 
 
 def main():
     for session in C.sessions():
         write(session)
+
+
+def from_title(v, kind):
+    return {"statement": C.purpose(v["long_title"]), "label": f"From the {kind}'s title ({v.get('version', '').lower()})."}
 
 
 def write(session):
@@ -32,9 +37,13 @@ def write(session):
             out[key] = {"statement": "\n".join(paras), "label": A.label(a, a.get("doc"), kind)}
             n += 1
         elif vers and vers[-1].get("long_title"):
-            v = vers[-1]
-            out[key] = {"statement": C.purpose(v["long_title"]),
-                        "label": f"From the {kind}'s title ({v.get('version', '').lower()})."}
+            out[key] = from_title(vers[-1], kind)
+    for sp in C.specials(session):  # (its special sessions' bills: their titles)
+        for f in glob.glob(os.path.join(C.folder(sp), "bills", "*.json")):
+            vers = json.load(open(f)).get("versions") or []
+            if vers and vers[-1].get("long_title"):
+                key = os.path.basename(f)[:-5]
+                out[SP.number(key, sp.k)] = from_title(vers[-1], "resolution" if key[1:3] == "JR" else "bill")
     json.dump(out, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     print(f"texts_{session}.json: {n} analyses, {len(out) - n} titles")
 

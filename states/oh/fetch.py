@@ -208,6 +208,44 @@ def session(session):
         save(os.path.join(folder, "committee_members.json"), members)
 
 
+def specials():
+    """The special sessions the API lists ("general_assembly_135_special_1", May 2024; its bills numbered from HB 1 again),
+    each into data/oh/2023-s1/ (legislation.json, bills/, special.json). One request a run; a session is read until 60 days
+    after its last step, then not again. Nothing here holds Ohio back."""
+    for s in get(f"{API}/") or []:
+        m = re.fullmatch(r"general_assembly_(\d+)_special_(\d)", s.get("id") or "")
+        if not m or 2 * int(m[1]) + 1753 < FIRST:
+            continue
+        session, k = 2 * int(m[1]) + 1753, int(m[2])
+        folder = os.path.join(P.DATA, f"{session}-s{k}")
+        mark = os.path.join(folder, "special.json")
+        if os.path.exists(mark) and json.load(open(mark)).get("done"):
+            continue
+        base = f"{API}/{s['id']}/legislation"
+        bills = {i["number"].upper(): i for i in get(f"{base}/") or [] if wanted(i)}
+        # (Not a regular session's bill the special session took up: HB 271 of the 135th, passed by the Senate in May 2024.)
+        try:
+            regular = {i["number"].upper() for i in json.load(open(os.path.join(P.DATA, str(session), "legislation.json")))
+                       if int(re.sub(r"[^0-9]", "", i["number"])) > 50}
+        except (OSError, ValueError):
+            regular = set()
+        bills = {b: i for b, i in bills.items() if b not in regular}
+        if not bills:
+            continue
+        os.makedirs(os.path.join(folder, "bills"), exist_ok=True)
+        save(os.path.join(folder, "legislation.json"), list(bills.values()))
+        last, missed = "", 0
+        for b in bills:
+            versions, actions = get(f"{base}/{b.lower()}/"), get(f"{base}/{b.lower()}/actions/")
+            if not isinstance(versions, list) or not isinstance(actions, list):
+                missed += 1  # the last copy stays
+                continue
+            save(os.path.join(folder, "bills", f"{b}.json"), {"versions": versions, "actions": actions})
+            last = max([last] + [(a.get("occurred") or "")[:10] for a in actions])
+        save(mark, {"id": s["id"], "k": k, "done": not missed and "" < last < (TODAY - timedelta(days=60)).isoformat()})
+        print(f"{session}: special session {k}: {len(bills)} bills ({missed} not read), the last step {last}", flush=True)
+
+
 def agendas(session):
     """Bills on committee agendas from yesterday to three weeks ahead: bill -> [["House Finance", "2026-01-20T09:30"], ...].
     Each meeting's agenda summary lists its bills ("H. R. No. 14, H. B. No. 148")."""
@@ -374,6 +412,10 @@ def main():
     os.makedirs(P.DATA, exist_ok=True)
     for s in range(FIRST, CURRENT + 1, 2):
         session(s)
+    try:
+        specials()
+    except Exception as e:  # never fails the run
+        print(f"special sessions: not read ({type(e).__name__}: {e})")
     agendas(CURRENT)
     floor_calendars(CURRENT)
     people()
