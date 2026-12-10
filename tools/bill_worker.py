@@ -47,8 +47,8 @@ def main(out):
         # by their .html names, icons, the watchlist and the governor's page. A rule ending in "/" or "/*" also takes the
         # address without it, and "*" spans slashes (wrangler's isRoutingRuleMatch(), as Pages does), so no rule can pick
         # out one-segment addresses; the state's own page, /<st>/, and a session's, /<st>/2023, reach the Function and are
-        # passed on to the files. 52 + 3 includes and 9 excludes: Pages allows 100 rules.)
-        include = [f"/{st}/*" for st in NAMES] + ["/issues/*.xml", "/list/*", "/by/*"]
+        # passed on to the files. 52 + 4 includes and 9 excludes: Pages allows 100 rules.)
+        include = [f"/{st}/*" for st in NAMES] + ["/issues/*.xml", "/list/*", "/by/*", "/sitemap-lists.xml"]
         exclude = ["/issues/*/feed.xml", "/*/data/*", "/*/20*.html", "/*.ico", "/*.png", "/*/watchlist/*", "/*/governor/*",
                    "/us/president/*", "/dc/mayor/*"]
         assert len(include) + len(exclude) <= 100

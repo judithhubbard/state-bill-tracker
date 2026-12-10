@@ -283,6 +283,9 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
   passes, Pages' known count climbs; also the sitemap's status (https://statebilltracker.org/sitemap.xml, 176 child
   sitemaps; "Couldn't fetch" since Nov 28, resubmitted 2026-12-03). Optional: "Enable Bot Preference Sync" (adds the
   Disallow to robots.txt). Needs the owner (her Cloudflare and Search Console logins).
+- **About 2026-12-15: Search Console again.** The owner resubmitted the sitemap 2026-12-10 ("Couldn't fetch" since Nov 28); 403
+  validation had started (4 pages), Google crawled 7 pages on Dec 9. If it still can't fetch, look for another cause. Also
+  that /by/judith-hubbard/ai is indexed (public lists since 2026-12-10).
 - **About 2026-12-10:** Maine contacts (contacts_accept=me or the auto-accept).
 - **About 2026-12-13:** Utah's data request (no answer recorded; the owner chose no follow-up through the form).
 - **2026-12-15:** New York's scheduled last day into data/session_calendar.json (the Assembly calendar; again Jan 6); US

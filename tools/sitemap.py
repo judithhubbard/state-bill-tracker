@@ -4,7 +4,7 @@ Usage: python3 tools/sitemap.py OUT_DIR [BASE_URL]
 
 Lists every page a search engine should find: the front page, About, Compare states, the issue pages, each state's
 session pages, its legislators' pages and its governor's page. Left out: pages that are one visitor's own (watchlists,
-Your bills, shared lists, the list editor, the New York welcome page) and any page marked noindex. And every bill's own
+Your bills, shared lists but groups' public ones (sitemap-lists.xml, bill_worker.js), the list editor, the New York welcome page) and any page marked noindex. And every bill's own
 page (2026-11-28: /<st>/bill/<number>, written by the bill-page Function, lists_pages/bill_worker.js), one sitemap per
 state and session (sitemap-bills-<st>-<session>.xml) from the state's status files: a session the state's main page
 shows at /<st>/bill/<number>, the others at /<st>/bill/<session>/<number>, each bill once (its record's first number).
@@ -94,7 +94,7 @@ for name, part in maps:
     write(os.path.join(OUT, name), part)
 with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as fh:
     fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
-    for name, _ in maps:
+    for name in [n for n, _ in maps] + ["sitemap-lists.xml"]:  # (the last: groups' public lists, from the Function)
         fh.write(f"<sitemap><loc>{BASE}{name}</loc></sitemap>\n")
     fh.write("</sitemapindex>\n")
 print(f"sitemap: {len(urls)} pages, {sum(len(p) for n, p in maps if n.startswith('sitemap-bills-'))} bills in "

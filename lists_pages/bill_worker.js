@@ -402,11 +402,16 @@ async function listPage(env, url, slug, by = null) {
   const page = await env.ASSETS.fetch(new Request(`${url.origin}/list/`));
   if (!page.ok) return page;
   const headers = { "content-type": "text/html; charset=utf-8", "cache-control": l.error ? "no-store" : LIST_CACHE };
-  if (l.missing || l.error) return new Response(page.body, { status: l.missing ? 404 : 200, headers });
+  // (The lists Worker unreachable: 503 at a group list's address, so a search engine keeps the page it has.)
+  if (l.missing || l.error) return new Response(page.body, { status: l.missing ? 404 : by ? 503 : 200, headers });
   const t = listTags(l, l.slug || slug);
   const set = (v) => ({ element(e) { e.setAttribute("content", v); } });
   let rw = new HTMLRewriter()
-    .on("head", { element(e) { e.append(`<meta name="list-slug" content="${esc(l.slug || slug)}">${l.by ? `<link rel="canonical" href="${esc(t.url)}">` : ""}`, { html: true }); } })
+    .on("head", { element(e) { e.append(`<meta name="list-slug" content="${esc(l.slug || slug)}">${l.by || l.gslug ? `<link rel="canonical" href="${esc(t.url)}">` : ""}`, { html: true }); } })
+    // (A group's list is on its public "Lists by" page: search engines may list it, the owner, 2026-12-10. Any other
+    // list, shared by its link alone, keeps list.html's noindex.)
+    .on('meta[name="robots"]', { element(e) { if (l.gslug) e.remove(); } })
+    .on("h1#title", { element(e) { if (l.gslug) e.setInnerContent(t.title); } })
     .on("title", { element(e) { e.setInnerContent(`${t.title} · State Bill Tracker`); } })
     .on('meta[name="description"]', set(t.desc))
     .on('meta[property="og:title"]', set(t.title))
@@ -446,6 +451,21 @@ ${rows}
 </html>
 `;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": LIST_CACHE } });
+}
+// /sitemap-lists.xml (2026-12-10): the groups' pages and their lists, for search engines (tools/sitemap.py names it in
+// sitemap.xml). From the lists Worker's /by, kept an hour.
+async function listsSitemap() {
+  const cache = caches.default, key = new Request(`${ROOT}sitemap-lists.xml`);
+  const hit = await cache.match(key).catch(() => null);
+  if (hit) return hit;
+  let d = null;
+  try { const r = await fetch(`${LISTS}/by`, { headers: { "X-Link-Preview": "1" } }); if (r.ok) d = await r.json(); } catch (e) { /* below */ }
+  if (!Array.isArray(d?.pages)) return new Response("Try again later.\n", { status: 503, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
+    d.pages.map((p) => `<url><loc>${esc(`${ROOT}${p}`)}</loc></url>\n`).join("")}</urlset>\n`;
+  const out = new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
+  await cache.put(key, out.clone()).catch(() => {});
+  return out;
 }
 const GROUP_STYLE = `
 .lists { list-style: none; margin: 6px 0 0; padding: 0; }
@@ -517,6 +537,7 @@ export default {
     const url = new URL(request.url);
     const fm = FEED.exec(url.pathname);
     if (fm) return NAMES[fm[2]] ? stateFeed(env, url, fm[1], fm[2]) : env.ASSETS.fetch(request);
+    if (url.pathname === "/sitemap-lists.xml" && LISTS) return listsSitemap();
     const lm = LIST.exec(url.pathname);
     if (lm && LISTS) return listPage(env, url, lm[1]);
     const bl = BY_LIST.exec(url.pathname);

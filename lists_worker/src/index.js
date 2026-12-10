@@ -406,6 +406,25 @@ export default {
         await env.LISTS.get("health");
         return reply(req, { ok: true });
       }
+      // ---- Every group's page and visible lists, as site addresses, for the sitemap (2026-12-10): a group with none to
+      // show is left out. ----
+      if (parts[0] === "by" && !parts[1] && req.method === "GET") {
+        const pages = [];
+        for (let cursor; ;) {
+          const page = await env.LISTS.list({ prefix: "by:", cursor });
+          for (const k of page.keys) {
+            const g = k.name.slice(3), ix = await getJSON(env, k.name), own = [];
+            for (const s of ix?.lists || []) {
+              const l = await getJSON(env, `list:${s}`);
+              if (await visible(env, l)) own.push(l.short && l.gslug === g ? `by/${g}/${l.short}` : `list/${l.slug}`);
+            }
+            if (own.length) pages.push(`by/${g}`, ...own);
+          }
+          if (page.list_complete) break;
+          cursor = page.cursor;
+        }
+        return reply(req, { pages });
+      }
       // ---- A group's lists, /by/<gslug> (its page: the site's Function): the visible ones, newest change first. ----
       if (parts[0] === "by" && parts[1] && !parts[2] && req.method === "GET") {
         const g = parts[1];

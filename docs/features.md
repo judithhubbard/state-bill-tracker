@@ -1587,6 +1587,9 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
     by)`, `sharePop()`) use the short address in the editor and on the list page; Your bills' and the state pages'
     share boxes still give /list/<slug>, which forwards. Feeds stay at /lists/<slug>/feed; a feed's channel link and the
     admin page's View use the short address.
+- **Search engines and lists (2026-12-10, the owner):** a group's lists and its "Lists by" page may be indexed (the Function
+  drops list.html's noindex when the lists Worker's answer has `gslug`) and are in /sitemap-lists.xml (the Function, from
+  the Worker's `GET /by`). A list made without a code, shared by its link alone, stays noindex.
 - **The star and the list button on every bill row (2026-12-05, the owner, after a mock):** every row (a state's Bills
   and Watchlist, Your bills, shared lists, issue pages' lists and map panel, the front page) has the star (the
   watchlist) and beside it, for everyone, the list button (lists_pages/named.js), side by side in the same place whatever
