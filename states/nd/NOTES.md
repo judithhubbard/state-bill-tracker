@@ -8,7 +8,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   year (early January, 80 legislative days, to about May: `STATE.dated` holds each session's last floor day, add each new
   one); `python3 states/nd/contacts.py` (every assembly; add it to states.json's run) builds the contacts. Special sessions
   (October 2023; January and September 2026) are in the assembly's own files, numbered after the regular session's (HB 1621
-  on), so they're shown with the rest, as Alaska's. `states/nd/convert.py` reads the categorized actions: "Introduced, first
+  on), their place in `session_id` ("202502"); since 2026-12-10 they're numbered "HBXA1621" and left out of the statistics
+  (`special()`, docs/features.md): 16 measures (15 bills shown, 14 laws) in 2023; 11 bills (9 laws) and 5 (2) in 2026. `states/nd/convert.py` reads the categorized actions: "Introduced, first
   reading, referred X Committee"; "Rereferred to Appropriations"; "Request return from committee" (the house takes it back:
   to the floor, another committee, or to withdraw it); committee reports "Reported back (amended), do pass / do not pass /
   without recommendation ... 13 0 1" (a tally: yes, no, absent; no names). Every report goes to the floor, "do not pass" too:
