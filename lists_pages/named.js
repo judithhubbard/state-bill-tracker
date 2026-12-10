@@ -222,9 +222,10 @@ window.NamedLists = (() => {
   // small and quiet like the side words, and "my", since a shared list's row says "This list supports" under it: "+ My
   // list" on none of the visitor's lists, "On my list", "On 2 of my lists".)
   const words = (n) => (n > 1 ? `On ${n} of my lists` : n ? "On my list" : "+ My list");
-  // The button's tip and spoken name: "Add to a list", "On one of your lists", "On 2 of your lists".
+  // The button's tip: "Add to a list", "On one of your lists", "On 2 of your lists". Its spoken name starts with its words
+  // ("+ My list: NJ A 1234"), so a voice command that says what it shows finds it (axe's label-content-name-mismatch).
   const tip = (n) => (n ? `On ${n === 1 ? "one" : n} of your lists` : "Add to a list");
-  function label(c, name, n) { return `${tip(n)}: ${name}`; }
+  function label(c, name, n) { return `${words(n)}: ${name}`; }
   // name: the bill as people read it ("NJ A 1234"), for the button's spoken name.
   function button(c, name) {
     if (!ready() || !CROSS.test(c)) return "";

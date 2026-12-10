@@ -1031,6 +1031,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   Senate" with both houses' flags. states/me/convert.py reads all three; states/legiscan_convert.py's `work_out()` also
   drops an undone passage's day from the key dates (every LegiScan state). data_check FAILs on a bill at one house or less
   with both houses' passage flags and a passage reconsidered and failed in its history.
+- **A new session's first bills switch the members back to the last Legislature's (Maine, 2026-12-09).** When LegiScan
+  opened the 133rd's session in December, states/me/contacts.py took 2027 for the newest session and built its members
+  from Open States, which still listed the 132nd: 70 wrong members on the site, 104 without a phone. Until January the
+  Legislature's own lists alone say who sits (main()). The contacts audit caught it ("members lost contact details",
+  "members changed seats"): read those lines as a wrong list first. check_site.py now checks the file of the members in
+  office, not the last session's.
 - **Titles ending in a period (California, 2026-12-09).** The subject California's database gives each bill ends in one
   ("California AI Transparency Act."), every one of them. states/ca/convert.py drops it (not an abbreviation's),
   and since New Jersey, Pennsylvania (2023-24), Texas and Virginia write one too, build_data.py's compute() drops it for

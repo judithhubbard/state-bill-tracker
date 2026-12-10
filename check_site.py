@@ -336,6 +336,12 @@ NEW_SESSION_GRACE = TODAY.month == 1 or (TODAY.month == 2 and TODAY.day <= 15)
 
 
 def contacts(state, session, at_least):
+    # A Legislature elected in November that has taken office (California's and Maine's in December): its own file holds
+    # the members in office, and the last session's isn't refreshed any more.
+    import balance
+    for y in range(int(session) + 1, TODAY.year + 2):
+        if os.path.exists(os.path.join(DATA, state, f"contacts_{y}.json")) and balance.in_office_from(state, y) <= TODAY:
+            session = y
     path = os.path.join(DATA, state, f"contacts_{session}.json")
     new = NEW_SESSION_GRACE and int(session) == TODAY.year
     if not os.path.exists(path):

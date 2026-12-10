@@ -279,6 +279,13 @@ def main(session):
     if nxt > session and nxt not in L.folders(P.DATA) and balance.in_office_from("me", nxt) <= today:
         if sitting(nxt) is None:
             print(f"{nxt}: the sitting members' lists couldn't be read; kept the last copy")
+    if session > P.session_of(today.year):
+        # December, and LegiScan already lists next year's session (the 133rd's on 2026-12-09): the Legislature's own
+        # lists still say who sits. Open States and LegiScan's people name the outgoing members until January (build()
+        # wrote 70 of the 132nd's into contacts_2027.json that day), so the last copy is kept rather than theirs.
+        if balance.in_office_from("me", session) <= today and sitting(session) is None:
+            print(f"{session}: the sitting members' lists couldn't be read; kept the last copy")
+        return
     if session == P.session_of(today.year) and balance.in_office_from("me", session) > date(today.year - 1, 11, 1) \
             and sitting(session) is not None:
         # The Legislature that took office last December: its own lists say who sits until Open States catches up
