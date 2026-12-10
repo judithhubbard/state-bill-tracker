@@ -8,8 +8,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   `python3 states/nv/contacts.py` (every session; add it to states.json's run after fetch.py) builds the contacts. The
   Legislature meets in regular session only in odd years, 120 days from the first Monday of February (`opens()`,
   `adjourns()` = day 120 in profile.js; the 83rd was 2025, the 84th opens February 1, 2027): a page per session labelled
-  "2025–26" (`YEARS = 2`), the next session's prefiled bills (from late October) as the upcoming page. Special sessions
-  are left out. The lower house is the Assembly (`LOWER = "A"`, seats "A:30", "Asm."; 42 Assembly and 21 Senate
+  "2025–26" (`YEARS = 2`), the next session's prefiled bills (from late October) as the upcoming page. Special sessions'
+  bills are shown with them (below). The lower house is the Assembly (`LOWER = "A"`, seats "A:30", "Asm."; 42 Assembly and 21 Senate
   districts, drawn separately). `states/nv/convert.py` reads each bill's Overview page: the one-line summary is the title
   (without its "(BDR 52-503)"), the official "AN ACT relating to ..." title the summary, and the history, several steps to
   a line, matched by one tokenizer (`TOKENS`; `python3 -m states.nv.convert` prints any text it didn't read, and the laws
@@ -176,3 +176,9 @@ with "No" (12 amended and reprinted, 2 enrolled without a reprint, 6 as introduc
 State: No." robots.txt (both hosts) bars only /AppCF/FiscalNote/29th2015Special and /79th2017, not these pages.
 - **Votes that failed with more yeas than nays (2026-12-06).** A bill needing two-thirds ("Failed in the Senate, 12-9", AB
   386 of 2023) read as carried; states/vote_result.py marks it "F" from the record's line.
+- **Special sessions (2026-12-10):** fetch.py's `special_sessions()` finds them in NELIS's session menu (one request a
+  run) and reads each one's bills and votes, as a regular session's, into data/nv/2025S1/; an even year's go on the odd
+  year's page. Read daily until 45 days after the last step, vetoed bills weekly until the next session's August 1. Since
+  2023: the 34th (AB 1, law) and 35th (SB 1, law) in June 2023 and the 36th in November 2025 (13 laws of 16 bills, no
+  vetoes, and SJR 1, an amendment that must pass again in 2027): the laws are NELIS's "became law" lists, bill for bill.
+  Committee votes (minutes) aren't read for them.

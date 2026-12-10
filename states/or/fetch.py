@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Download Oregon's legislative data from the Legislature's OData API (https://api.oregonlegislature.gov/odata/
 odataservice.svc/; see the state-survey-2026-10-31 memory): for each regular session, the tables the site uses, into
-data/or/<session key>/<table>.json. One request at a time; the API pages long tables (odata.nextLink).
+data/or/<session key>/<table>.json, and the special sessions' ("2025S1": special_sessions()). One request at a time; the API pages long tables (odata.nextLink).
 Usage: python3 states/or/fetch.py [first_year]   (default: four years back)
 """
 import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
@@ -40,6 +40,34 @@ def table(name, session):
         if url and not url.startswith("http"):
             url = f"{API}/{url}"
     return rows
+
+
+def special_sessions(years):
+    """The special sessions' tables (2026-12-10, the owner), in data/or/<2025S1>/ as a regular session's: the API's own
+    list of sessions (one request a run) names them. Read every run until five months after it began, then left alone; a
+    failure keeps the last copy and never stops the run."""
+    page = get(f"{API}/LegislativeSessions?" + urllib.parse.urlencode({"$format": "json"}))
+    for row in (page or {}).get("value") or []:
+        key, begin = row.get("SessionKey") or "", (row.get("BeginDate") or "")[:10]
+        if not re.fullmatch(r"\d{4}S[1-9]", key) or int(key[:4]) not in years or not begin:
+            continue
+        folder = os.path.join(DATA, key)
+        over = date.fromordinal(date.fromisoformat(begin).toordinal() + 150)
+        have = lambda t: os.path.join(folder, f"{t}.json")
+        if all(os.path.exists(have(t)) and date.fromtimestamp(os.path.getmtime(have(t))) > over for t in TABLES):
+            continue
+        for name in TABLES:
+            rows = table(name, key)
+            if rows is None:
+                print(f"{key} {name}: failed")
+            elif name == "Measures" and not rows:
+                break  # (called, but nothing introduced yet)
+            else:
+                os.makedirs(folder, exist_ok=True)
+                with open(have(name) + ".tmp", "w") as f:
+                    json.dump(rows, f)
+                os.replace(have(name) + ".tmp", have(name))
+                print(f"{key} (special session) {name}: {len(rows)} rows", flush=True)
 
 
 def main():
@@ -166,6 +194,11 @@ def texts():
             d = C.digest(m.get("MeasureSummary"))
             if C.wanted(m) and d:
                 out[f"{m['MeasurePrefix']}{m['MeasureNumber']}"] = {"statement": d, "label": "From the bill's digest."}
+        for sp in C.specials(y):
+            for m in C.table(sp, "Measures"):
+                d = C.digest(m.get("MeasureSummary"))
+                if C.wanted(m) and d:
+                    out[C.SP.number(f"{m['MeasurePrefix']}{m['MeasureNumber']}", sp.k)] = {"statement": d, "label": "From the bill's digest."}
         json.dump(out, open(os.path.join(DATA, f"texts_{y}.json"), "w"), ensure_ascii=False)
         print(f"texts_{y}.json: {len(out)} digests")
 
@@ -173,6 +206,10 @@ def texts():
 if __name__ == "__main__":
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
     main()
+    try:
+        special_sessions(range(FIRST, date.today().year + 1))
+    except Exception as e:  # never holds Oregon back
+        print(f"special sessions: failed ({type(e).__name__})", flush=True)
     texts()
     try:
         veto_letters()

@@ -34,12 +34,13 @@ const STATE = {
   // The General Assembly's bill page: "HB25-1001", "SB25-001" (Senate numbers have three digits: "SB25-1" is a 404),
   // "HCR24-1002", "SCR24-003".
   billUrl(p, session = DATA.session) {
-    const [, kind, n] = p.match(/^([A-Z]+)(\d+)$/) || [, p.slice(0, 2), p.slice(2)];
-    return `https://leg.colorado.gov/bills/${kind}${String(session).slice(2)}-${kind[0] === "S" ? n.padStart(3, "0") : n}`;
+    // (A special session's bill, "HBXA1001", is HB25B-1001.)
+    const [, kind, x, n] = p.match(/^([A-Z]+?)(?:X([A-I]))?(\d+)$/) || [, p.slice(0, 2), "", p.slice(2)];
+    return `https://leg.colorado.gov/bills/${kind}${String(session).slice(2)}${x ? "BCDEFGHIJ"["ABCDEFGHI".indexOf(x)] : ""}-${kind[0] === "S" ? n.padStart(3, "0") : n}`;
   },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(v.p)}: status, text, votes, fiscal notes and summary`)).join("<br>");
+    return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(SN(v.p))}: status, text, votes, fiscal notes and summary`)).join("<br>");
   },
 
   // The regular session opens no later than the second Wednesday of January and lasts at most 120 days (Colorado
@@ -58,11 +59,12 @@ const STATE = {
   },
   sessionEnds: (year) => STATE.dated[year] || STATE.plusDays(STATE.opens(year), 119),
   // The governor has 10 days (not counting Sundays) during the session, and 30 days after it adjourns (Art. IV, sec. 11).
-  govDeadline(iso) {
+  govDeadline(iso, session, special) {
     if (!iso) return null;
     const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
     const plus = (from, n, sundays) => { const [a, b, c] = from.split("-").map(Number), t = new Date(a, b - 1, c);
       while (n > 0) { t.setDate(t.getDate() + 1); if (sundays || t.getDay() !== 0) n--; } return ymd(t); };
+    if (special) return plus(iso, 30, true);  // (a special session's bill comes as it adjourns)
     const end = STATE.sessionEnds(+iso.slice(0, 4)), ten = plus(iso, 10, false);
     // The thirty days run from the adjournment, whenever the bill arrived (a delivery after them is a special session's).
     const after = plus(end, 30, true);

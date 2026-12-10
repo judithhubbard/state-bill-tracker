@@ -10,7 +10,7 @@ New Mexico's Legislature meets every year from the third Tuesday of January: 60 
 (budget, and only what the governor puts on the call, plus vetoed bills); the governor has 3 days during the session
 and 20 days after it, and a bill not signed by then is pocket vetoed. Line-item vetoes are allowed on appropriations.
 Constitutional amendments are joint resolutions (HJR, SJR): they pass both houses and go to the voters, not the
-governor. Special sessions are left out. For each regular session in the shared window (states/window.py: this year and the four before, not
+governor. Special sessions go in folders of their own (data/nm/2025S1/: special_sessions()). For each regular session in the shared window (states/window.py: this year and the four before, not
 before 2023) (and next
 year's once the site lists it, for bills prefiled in December), into data/nm/<year>/:
 - list.json: {"session": 69 (the site's session id), "stamp" ("4/29/2026 12:27:26 PM": the site's "Last legislative
@@ -95,6 +95,7 @@ from datetime import date, datetime, timedelta
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from listing_dates import same  # noqa: E402
+from states import special as SP
 from states import window as W
 from states import letters as L  # noqa: E402
 
@@ -244,12 +245,21 @@ def stale(day, days=WEEKLY):
 
 
 def live(year):
-    """A session still changing: from prefiling until July 1 of its year (the governor's 20 days, pocket vetoes)."""
+    """A session still changing: from prefiling until July 1 of its year (the governor's 20 days, pocket vetoes); a
+    special session, whenever special_sessions() reads it."""
+    if SP.is_special(year):
+        return True
     return year > TODAY.year or (year == TODAY.year and TODAY < date(year, 7, 1))
 
 
 def folder_of(year):
-    return f"/Sessions/{year % 100:02d}%20Regular/"
+    kind = "Regular" if not SP.is_special(year) else "Special" + (str(year.k) if year.k > 1 else "")
+    return f"/Sessions/{year % 100:02d}%20{kind}/"
+
+
+def tag(year):
+    """The session as the site's addresses write it: "25", "25s" (the first special session), "25s2"."""
+    return f"{year % 100:02d}" + (("s" + (str(year.k) if year.k > 1 else "")) if SP.is_special(year) else "")
 
 
 def pdf_text(body, layout=True):
@@ -330,7 +340,7 @@ def parse_list(page):
     """The legislation list's rows: {"HB5": {...}} (every type)."""
     out = {}
     for row in re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.S):
-        link = re.search(r'linkBillID_\d+" href="Legislation\?chamber=(\w)&amp;legType=(\w+)&amp;legNo=(\d+)&amp;year=(\d+)"',
+        link = re.search(r'linkBillID_\d+" href="Legislation\?chamber=(\w)&amp;legType=(\w+)&amp;legNo=(\d+)&amp;year=(\w+)"',
                          row)
         if not link:
             continue
@@ -351,7 +361,7 @@ def read_list(year, folder, found, state):
     old = load(path)
     if old and not live(year) and not stale(state.get("list_read")):
         return old
-    sid = found[f"{year} Regular"]
+    sid = found[SP.code_of(year, f"{year} Regular")]
     page = request(f"/Legislation/Legislation_List?Session={sid}", f"{year} list", must="Last legislative database update",
                    timeout=300)
     if not isinstance(page, str):
@@ -394,7 +404,7 @@ def bill_pages(year, folder, state, listing):
             break
         b = bills[k]
         page = request(f"/Legislation/Legislation?chamber={b['chamber']}&legType={b['type']}&legNo={b['number']}"
-                       f"&year={year % 100:02d}", f"{year} {k}", must="formViewLegislationTitle")
+                       f"&year={tag(year)}", f"{year} {k}", must="formViewLegislationTitle")
         if page is GONE:
             absent[k] = row_sig(b)
             continue
@@ -898,6 +908,42 @@ def agendas():
     print(f"agendas: {len(out)} bills on {len(best)} hearings ({len(wanted)} PDFs)", flush=True)
 
 
+def special_sessions(found):
+    """The special sessions' lists, bills and files (2026-12-10, the owner), into data/nm/<2025S1>/ as a regular session's
+    (the year's members file serves both). The list page's menu names them ("2025 1st Special", "2025 2nd Special"); each
+    is read every run until 45 days after its bills' last dated step, then never again ("done" in its state.json). Nothing
+    missing here marks New Mexico incomplete."""
+    for name, _ in sorted(found.items(), key=lambda x: -x[1]):
+        m = re.fullmatch(r"(\d{4}) (?:(\d)\w\w )?Special", name)
+        if not m or int(m.group(1)) not in W.years() or out_of_time():
+            continue
+        sp = SP.Special(int(m.group(1)), int(m.group(2) or 1), name)
+        folder = os.path.join(DATA, f"{int(sp)}S{sp.k}")
+        state = load(os.path.join(folder, "state.json"), {})
+        if state.get("done"):
+            continue
+        print(f"{name} Session:", flush=True)
+        os.makedirs(folder, exist_ok=True)
+        rows = read_list(sp, folder, found, state)
+        if rows:
+            bill_pages(sp, folder, state, rows)
+            extras(sp, folder, state)
+            days, whole = [], True
+            for k in wanted(rows):
+                try:
+                    page = open(os.path.join(folder, "bills", f"{k}.html"), encoding="utf-8").read()
+                except OSError:
+                    whole = whole and k in (state.get("absent") or {})
+                    continue
+                days += [f"{y}-{mo}-{d}" for mo, d, y in re.findall(r"Calendar Day: (\d\d)/(\d\d)/(\d{4})", page)]
+            left = any(n not in os.listdir(os.path.join(folder, kind)) for kind, sub, *_ in EXTRAS
+                       for n in (f"{x}.txt" for x in (state.get("listings") or {}).get(f"{kind}:{sub}", {}))
+                       if os.path.isdir(os.path.join(folder, kind)))
+            if days and whole and not left and max(days) < (TODAY - timedelta(days=45)).isoformat():
+                state["done"] = True
+        save(state, os.path.join(folder, "state.json"))
+
+
 def main():
     os.makedirs(DATA, exist_ok=True)
     # Before the first copy, a run cut off without its summary leaves this, so a partial copy isn't published.
@@ -940,6 +986,13 @@ def main():
             state = load(os.path.join(folder, "state.json"), {})
             extras(year, folder, state)
             save(state, os.path.join(folder, "state.json"))
+        if not ONLY:
+            try:
+                special_sessions(found)
+            except Refused:
+                raise
+            except Exception as e:  # never holds New Mexico back
+                print(f"special sessions: failed ({type(e).__name__}: {e})", flush=True)
     except Refused as e:
         print(f"Stopped: the server refused a request ({e})", flush=True)
         refused = True

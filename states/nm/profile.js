@@ -36,21 +36,24 @@ const STATE = {
   govReach: `<a href="https://www.governor.state.nm.us/contact-the-governor/" target="_blank" rel="noopener" data-contact="online|governor">Contact the governor</a> · Santa Fe <a class="phone" href="tel:+15054762200" data-contact="call|governor">(505) 476-2200</a>`,
 
   // The Legislature's page for each bill: its texts, votes, committee reports and the fiscal impact report.
+  // (A special session's bill, "HBXB1", is its HB 1: year=25s2, the folder "25 Special2".)
   billUrl(p, session = DATA.session) {
-    const m = p.match(/^([HS])(B|JR)(\d+)$/);
-    return m ? `https://www.nmlegis.gov/Legislation/Legislation?chamber=${m[1]}&legType=${m[2]}&legNo=${m[3]}&year=${String(session).slice(2)}` : "https://www.nmlegis.gov/";
+    const m = p.match(/^([HS])(B|JR)(?:X([A-I]))?(\d+)$/), k = m?.[3] ? "_ABCDEFGHI".indexOf(m[3]) : 0;
+    return m ? `https://www.nmlegis.gov/Legislation/Legislation?chamber=${m[1]}&legType=${m[2]}&legNo=${m[4]}&year=${String(session).slice(2)}${k ? "s" : ""}${k > 1 ? k : ""}` : "https://www.nmlegis.gov/";
   },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    const base = `https://www.nmlegis.gov/Sessions/${String(DATA.session).slice(2)}%20Regular`, out = [];
+    const out = [];
     for (const v of b.vers) {
-      const m = v.p.match(/^([HS])(B|JR)(\d+)$/);
+      const m = v.p.match(/^([HS])(B|JR)(?:X([A-I]))?(\d+)$/);
       if (!m) continue;
-      const file = `${m[1]}${m[2]}${m[3].padStart(m[2] === "JR" ? 2 : 4, "0")}`, folder = m[2] === "JR" ? "resolutions" : "bills";
-      out.push(link(STATE.billUrl(v.p), `${esc(v.p)}: the Legislature's page (history, votes, committee reports)`));
-      out.push(link(`${base}/${folder}/${m[1] === "H" ? "house" : "senate"}/${file}.pdf`, `${esc(v.p)}: text as introduced (PDF)`));
-      if (b.stage >= 3 && m[2] === "B") out.push(link(`${base}/final/${file}.pdf`, `${esc(v.p)}: final version (PDF)`));
-      out.push(link(`${base}/firs/${file}.PDF`, `${esc(v.p)}: the Legislative Finance Committee's fiscal impact report (PDF)`));
+      const k = m[3] ? "_ABCDEFGHI".indexOf(m[3]) : 0;
+      const base = `https://www.nmlegis.gov/Sessions/${String(DATA.session).slice(2)}%20${k ? "Special" : "Regular"}${k > 1 ? k : ""}`;
+      const file = `${m[1]}${m[2]}${m[4].padStart(m[2] === "JR" ? 2 : 4, "0")}`, folder = m[2] === "JR" ? "resolutions" : "bills";
+      out.push(link(STATE.billUrl(v.p), `${esc(SN(v.p))}: the Legislature's page (history, votes, committee reports)`));
+      out.push(link(`${base}/${folder}/${m[1] === "H" ? "house" : "senate"}/${file}.pdf`, `${esc(SN(v.p))}: text as introduced (PDF)`));
+      if (b.stage >= 3 && m[2] === "B") out.push(link(`${base}/final/${file}.pdf`, `${esc(SN(v.p))}: final version (PDF)`));
+      out.push(link(`${base}/firs/${file}.PDF`, `${esc(SN(v.p))}: the Legislative Finance Committee's fiscal impact report (PDF)`));
     }
     return out.join("<br>");
   },
@@ -76,8 +79,9 @@ const STATE = {
   // becomes law without a signature. A bill presented in the session's last 3 days, or after it, has 20 days after
   // adjournment, and one not signed by then is vetoed (a pocket veto). The governor can veto items of an appropriation
   // bill (Constitution, Art. IV, sec. 22).
-  govDeadline(iso) {
+  govDeadline(iso, session, special) {
     if (!iso) return null;
+    if (special) return STATE.plusDays(iso, 20);  // (a special session lasts days: its bills come at its close)
     const end = STATE.sessionEnds(+iso.slice(0, 4));
     if (iso >= STATE.plusDays(end, -3)) return STATE.plusDays(end, 20);
     return STATE.plusWeekdays(iso, 3);

@@ -42,7 +42,7 @@ def bills(session):
             rec = json.load(open(os.path.join(d, f)))
         except (OSError, ValueError):
             continue
-        p, fn = C.number(rec), rec.get("FiscalNotes") or []
+        p, fn = C.shown(C.number(rec)), rec.get("FiscalNotes") or []
         if not p or not fn:
             continue
         out[p] = [n.get("Url") or "" for n in fn]

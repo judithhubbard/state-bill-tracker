@@ -161,3 +161,10 @@ the bill's actions (507 before); 2026 unchanged (2,205 of 2,208).
   vote recorded 0-0-n is a voice vote ("House/ refuse to concur with Senate amendment 0-0-75", HB 123 of 2026: "House
   floor: 0–0"): result "VP", "House floor: refused to agree to the Senate's changes · by voice vote". Concurrence and
   conference votes name themselves ("passed the conference committee's version · 27–0"): convert.py's `vote_did()`.
+- **Special sessions (2026-12-10):** the API has them as it has the general sessions ("2025S1": `special_sessions()` in
+  fetch.py, data/ut/2025S1/), and their bills are shown with the year's, labeled (docs/features.md). A two-year Legislature
+  numbers them together, and the bills after the number (HB 3001 is the third's), so 2024's are the third and fourth:
+  2023S1 (May; 3 bills, 3 laws), 2023S2 (June; 1, 1), 2024S3 (June; 5, 5), 2024S4 (August; 3 laws and SJR 401, an
+  amendment for the voters), 2025S1 (October; 17, 17), 2025S2 (December; 3, 3); none in 2026 (by December 10). The API's
+  newer layout with no action codes (2024S3) is read by its wording, as 2024's. No members' floor votes (tallies only: the
+  Journals aren't on the site, and the vote pages are barred), and no chapter numbers.

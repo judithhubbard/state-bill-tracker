@@ -2,7 +2,7 @@
 year: the Legislature meets once a year from the third Tuesday of January, 60 days in odd years and 30 in even years
 (the budget, bills on the governor's call and vetoed bills only), and bills die when the session ends. House and Senate
 bills (HB, SB), plus the joint resolutions that propose constitutional amendments (HJR, SJR whose short title ends in
-", CA"); other joint resolutions, memorials and special sessions are left out.
+", CA"); other joint resolutions and memorials are left out. Special sessions' bills are shown with their year's.
 
 Each bill's page (data/nm/<year>/bills/HB5.html) has the short title (in capitals), sponsors in order (by sponsor code),
 the current location ("Chaptered", "Vetoed", "Pocket Veto", "Died (API.)"), the actions in the Legislature's abbreviated
@@ -53,6 +53,7 @@ from zoneinfo import ZoneInfo
 from states.nm import profile as P
 from states.undated import settle
 from states import letters as L
+from states import special as SP
 from states import twins as TW
 
 HOUSE = {"S": "Senate", "H": "House"}
@@ -98,7 +99,39 @@ GATES = {"HXRC", "SXCC"}
 
 
 def folder(session):
-    return os.path.join(P.DATA, str(session))
+    return os.path.join(P.DATA, SP.code_of(session, str(session)))
+
+
+def specials(session):
+    """The year's special sessions downloaded (fetch.py's special_sessions()): data/nm/2025S1/."""
+    out = []
+    for k in range(1, 10):
+        sp = SP.Special(session, k, f"{int(session)}S{k}")
+        if os.path.isdir(os.path.join(folder(sp), "bills")):
+            out.append(sp)
+    return out
+
+
+def special_days(sp):
+    """A special session's first and last day: its bills' own calendar days."""
+    key = (sp, "days")
+    if key not in _CACHE:
+        pages = [parse(sp, k) for k in listing(sp).get("bills") or {}]
+        days = sorted(f"{d[6:]}-{d[:2]}-{d[3:5]}" for b in pages if b for _, d, act in b["actions"]
+                      if "Postponed Indefinitely" not in act and re.fullmatch(r"\d\d/\d\d/\d{4}", d))
+        _CACHE[key] = (days[0], days[-1]) if days else (f"{int(sp)}-12-31",) * 2
+    return _CACHE[key]
+
+
+def tag(session):
+    """The session as the site's addresses write it: "25", "25s" (the first special session), "25s2"."""
+    return f"{session % 100:02d}" + (("s" + (str(session.k) if session.k > 1 else "")) if SP.is_special(session) else "")
+
+
+def site_folder(session):
+    """The site's folder of a session's documents: "25%20Regular", "25%20Special", "25%20Special2"."""
+    kind = "Regular" if not SP.is_special(session) else "Special" + (str(session.k) if session.k > 1 else "")
+    return f"{session % 100:02d}%20{kind}"
 
 
 def sessions():
@@ -141,14 +174,19 @@ def norm(s):
 # ---- The calendar ----
 
 def opens(year):
-    """The third Tuesday of January."""
+    """The third Tuesday of January (a special session's own first day)."""
+    if SP.is_special(year):
+        return special_days(year)[0]
     d = date(year, 1, 1)
     d += timedelta(days=(1 - d.weekday()) % 7 + 14)
     return d.isoformat()
 
 
 def adjourns(year):
-    """60 days in odd years, 30 in even years, counted from the opening day (2025: January 21 to March 22)."""
+    """60 days in odd years, 30 in even years, counted from the opening day (2025: January 21 to March 22); a special
+    session's last day."""
+    if SP.is_special(year):
+        return special_days(year)[1]
     return (date.fromisoformat(opens(year)) + timedelta(days=60 if year % 2 else 30)).isoformat()
 
 
@@ -249,7 +287,7 @@ def roster(session):
     key = (session, "roster")
     if key not in _CACHE:
         out = []
-        path = os.path.join(folder(session), "members.txt")
+        path = os.path.join(folder(int(session)), "members.txt")
         if os.path.exists(path):
             for r in csv.reader(io.StringIO(read_text(path))):
                 if len(r) < 15 or not r[5].strip().isdigit():
@@ -310,7 +348,7 @@ def vote_seats(session, h):
         last = lambda m: norm(bare(m["last"]))
         out, count = {}, Counter(last(m) for m in mine)
         held = {m["district"] for m in mine if not m.get("former")}
-        latest = session == max(sessions())
+        latest = int(session) == max(sessions())
         for m in mine:
             sid = f"{h}:{m['district']}"
             # A member who has left is named, not given the seat, when someone else holds it now or (this year's page,
@@ -888,7 +926,7 @@ def veto_message(session, p):
                         paras.append(x)
                 s = L.cut(paras)
                 where = "house" if mm.group(1).upper().startswith("H") else "senate"
-                url = f"https://www.nmlegis.gov/Sessions/{session % 100:02d}%20Regular/ExecMessages/{where}/{f[:-4]}"
+                url = f"https://www.nmlegis.gov/Sessions/{site_folder(session)}/ExecMessages/{where}/{f[:-4]}"
                 return (day, s, url) if len(s) >= 100 else None
             body = re.split(r"(?m)^\s*(?:Honorable|President|Speaker|Dear)[^\n]*:\s*$", t, maxsplit=1)
             body = body[1] if len(body) > 1 else t
@@ -1365,7 +1403,9 @@ def record(session, b, parties):
         "votes": votes, "firstComms": [(origin, comm_name(first_ref), first_fate == "passed" or bool(passed))] if first_ref else [],
         "vers": [{"p": p, "sponsor": sponsor, "district": district or 0, "cosponsors": cos,
                   "primes": 1, "cosp": len(cos), "statusDesc": dsc, "committee": comm_now,
-                  "actions": [[s[0], s[2]] for s in steps]}],
+                  "actions": [[s[0], s[2]] for s in steps],
+                  **({"link": f"https://www.nmlegis.gov/Legislation/Legislation?chamber={p[0]}&legType={re.sub(r'[0-9]', '', p)[1:]}"
+                              f"&legNo={re.sub(r'[^0-9]', '', p)}&year={tag(session)}"} if SP.is_special(session) else {})}],
     }
     if stage == 5 and not rec["keyDates"][5]:
         rec["keyDates"][5] = rec["last"]
@@ -1401,7 +1441,23 @@ def floor_votes(session, p, vote_steps, steps=None):
     return out
 
 
+_TEXTS = {}  # session (a special session too) -> its bills' "What it does"
+
+
 def load_session(session):
+    """A year's bills, its special sessions' with them (states/special.py), and their "What it does" in one file."""
+    out = SP.together(_load_session, session, specials(session), _PARTIES)
+    whats = dict(_TEXTS[session])
+    for sp in specials(session):
+        whats.update({SP.number(p, sp.k): x for p, x in _TEXTS[sp].items()})
+    try:
+        json.dump(whats, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
+    except OSError:
+        pass
+    return out
+
+
+def _load_session(session):
     """Read one year's bills and return (records, bill number -> record index, fetched time, delegation)."""
     lst = listing(session)
     parties = _PARTIES.setdefault(session, {})
@@ -1422,14 +1478,12 @@ def load_session(session):
         recs.append(rec)
         if what:
             whats[k] = what
-    try:
-        json.dump(whats, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
-    except OSError:
-        pass
+    _TEXTS[session] = whats
     paths = [os.path.join(folder(session), n) for n in ("state.json", "list.json")]
     times = [os.path.getmtime(x) for x in paths if os.path.exists(x)]
     fetched = datetime.fromtimestamp(max(times), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M") if times else stamp
-    recs, index = twins(session, recs, index)
+    if not SP.is_special(session):
+        recs, index = twins(session, recs, index)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 
@@ -1522,6 +1576,11 @@ def agendas(session):
         keep = [m for m in meets if m[1][:10] >= today]
         if keep:
             out[bill] = sorted(keep, key=lambda m: m[1])
+    # Once the regular session is over, an agenda is the year's latest special session's, whose HB 1 isn't the regular
+    # session's (and nothing's, before that session's bills are here).
+    sps = specials(session)
+    if today > adjourns(session):
+        out = {SP.number(b, sps[-1].k): v for b, v in out.items()} if sps else {}
     # Floor calendars (fetch.py's floor_calendars(), floor.json {path: [house, day, bills]}): each house's third reading
     # (and concurrence) calendar: the Senate's a vote set for that day (two calendars of 2026: 9 of 12 that day, all by the
     # next), the House's "listed" (16 of 35 that day: its calendar carries bills for days). Measured: states/nm/NOTES.md.
@@ -1534,6 +1593,10 @@ def agendas(session):
     for house, day, bills in cals.values():
         if day >= since and house in ("House", "Senate"):
             for b in bills:
+                if day > adjourns(session):
+                    if not sps:
+                        continue
+                    b = SP.number(b, sps[-1].k)
                 floorcal.add(out, b, floorcal.entry(house, f"{day}T00:00:00", listed=house == "House"))
     return out
 

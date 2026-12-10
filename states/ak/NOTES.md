@@ -6,7 +6,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Legislature's BASIS public service (see its docstring) into data/ak/<first year>/, a two-year Legislature a page (the 34th
   is 2025-26; `YEARS = 2`); `states/ak/contacts.py` builds the contacts from its members and committees files (no web pages).
   Special sessions belong to the Legislature: their bills (HB 1001 on) are shown with the rest, and regular bills can pass
-  in them ("Chapter 1, FSSLA 2025"). `states/ak/convert.py` reads the action codes: 001 first reading with 091 the
+  in them ("Chapter 1, FSSLA 2025"). **Since 2026-12-10** the special bills are labeled and out of the statistics: HB 3002
+  is the third special session's (`SPECIAL` in convert.py), shown as "HBXC3002" (docs/features.md, "Special sessions"). 2023-24's
+  one special session (May 18, 2023) had no bills of its own; 2025-26's four (August 2025, and three from May 21 to August
+  25, 2026) have 12 bills in the first three (5 House and Senate pairs are the same bill; none passed a house), none in
+  the fourth. `states/ak/convert.py` reads the action codes: 001 first reading with 091 the
   committees in order; 002 "L&C RPT ..." a committee's report (approved), followed by 063 each member's recommendation (DP
   do pass, NR, AM amend, DNP), shown as one line; a report moves the bill to the next committee in its list (usually with no
   "REFERRED TO" line; the record's Referrals keep the final list) and after the last to the Rules Committee (stage 0, "Rules",

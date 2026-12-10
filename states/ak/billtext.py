@@ -212,6 +212,7 @@ def write_texts(first, cache=None):
     for bill, t in analysis.statements(first).items():
         if bill in cache and bill not in out:
             out[bill] = t
+    out = {C.shown(p): t for p, t in out.items()}  # (special sessions' bills under the page's numbers, "HBXA1001")
     json.dump(out, open(os.path.join(P.DATA, f"texts_{first}.json"), "w"), ensure_ascii=False)
     return out
 

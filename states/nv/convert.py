@@ -34,6 +34,7 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from states.nv import profile as P
+from states import special as SP
 from states.undated import settle
 
 HOUSE = {"S": "Senate", "A": "Assembly"}
@@ -51,7 +52,13 @@ KINDS = ("AB", "SB", "AJR", "SJR")
 
 
 def folder(session):
-    return os.path.join(P.DATA, str(session))
+    return os.path.join(P.DATA, SP.code_of(session, str(session)))
+
+
+def specials(session):
+    """The page's special sessions downloaded (fetch.py's special_sessions()): data/nv/2025S1/."""
+    return [sp for sp in (SP.Special(session, k, f"{int(session)}S{k}") for k in range(1, 10))
+            if os.path.exists(os.path.join(folder(sp), "list.json"))]
 
 
 def sessions():
@@ -67,7 +74,7 @@ def load(session, name):
     """A session's files: "list" (bills, laws, vetoed), "committees", "members"."""
     key = (session, name)
     if key not in _CACHE:
-        path = os.path.join(folder(session), "members", "members.json") if name == "members" else os.path.join(folder(session), f"{name}.json")
+        path = os.path.join(folder(int(session)), "members", "members.json") if name == "members" else os.path.join(folder(session), f"{name}.json")
         try:
             data = json.load(open(path, encoding="utf-8"))
         except (OSError, ValueError):
@@ -437,7 +444,21 @@ def tokens(t):
 UNREAD = {}
 
 
+_TEXTS = {}  # session (a special session too) -> its bills' "What it does"
+
+
 def load_session(session):
+    """A session's bills, its special sessions' with them (states/special.py), and their "What it does" in one file."""
+    out = SP.together(_load_session, session, specials(session), _PARTIES)
+    texts = dict(_TEXTS[session])
+    for sp in specials(session):
+        texts.update({SP.number(p, sp.k): x for p, x in _TEXTS[sp].items()})
+    with open(os.path.join(P.DATA, f"texts_{session}.json"), "w", encoding="utf-8") as f:
+        json.dump(texts, f, ensure_ascii=False)
+    return out
+
+
+def _load_session(session):
     """Read one session's bills and return (records, bill number -> record index, fetched time, delegation)."""
     lst = load(session, "list")
     parties = _PARTIES.setdefault(session, {})
@@ -464,9 +485,9 @@ def load_session(session):
         recs.append(rec)
         if what:
             texts[p] = {"statement": what, "label": "From the Legislative Counsel's Digest."}
-    with open(os.path.join(P.DATA, f"texts_{session}.json"), "w", encoding="utf-8") as f:
-        json.dump(texts, f, ensure_ascii=False)
-    veto_messages(session, recs)
+    _TEXTS[session] = texts
+    if not SP.is_special(session):  # (the letters' page is the regular session's)
+        veto_messages(session, recs)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     # (A vote the record says failed with more yeas than nays, short of what the question needs: states/vote_result.py.)
     from states import vote_result
@@ -488,7 +509,12 @@ def veto_messages(session, recs):
 
 
 def adjourned(session):
-    """The session's last day: sine die is the 120th day, counted from the first Monday of February."""
+    """The session's last day: sine die is the 120th day, counted from the first Monday of February (a special
+    session's: its bills' last step in either house)."""
+    if SP.is_special(session):
+        days = [d for p in (load(session, "list").get("bills") or {}) for d, t in (page(session, p) or {}).get("rows") or []
+                if d and re.search(r"Passed|third time|enrollment|concurred|adopted|[Rr]eferred|From committee", t)]
+        return max(days, default=f"{int(session)}-12-31")
     t = date(session, 2, 1)
     while t.weekday() != 0:
         t = t.replace(day=t.day + 1)
@@ -697,7 +723,10 @@ def record(session, p, row, lst):
         vd = day_slash(veto_day)
         steps.append((vd, "G", "VETOED", "vetoed"))
     # A constitutional amendment's second round, in the next session (its own record there: second_round()).
-    again_steps, again = second_round(session, p, origin) if amendment else ([], None)
+    # (A special session's comes back in the same list, "SJR1*": read unless the regular session had an amendment of that
+    # number, when the list can't tell them apart.)
+    clash = SP.is_special(session) and is_amendment(p, (load(int(session), "list").get("bills") or {}).get(p, {}).get("summary"))
+    again_steps, again = second_round(session, p, origin) if amendment and not clash else ([], None)
     steps.sort(key=lambda s: s[0])  # stable: the site's order within a day
     overridden = sum(1 for s in steps if s[3] == "override") >= 2
     # Vetoes NELIS's records miss (VETO_FIX). Any other bill delivered and neither signed nor vetoed once the governor's
@@ -1197,6 +1226,8 @@ def earlier(session, p, row, pg):
     the same member whose title and one-line summary share most of their words (checked by hand 2026-11-09: 23 links
     from 2025 to 2023, all the same proposal). Never appropriations, or bills that became law."""
     y = session - 2
+    if SP.is_special(session):
+        return set()
     if y not in sessions() or "JR" in p:
         return set()
     t = sim_text(pg.get("title") or row.get("title"))
@@ -1220,6 +1251,14 @@ def earlier(session, p, row, pg):
 # ---- hearings and parties -----------------------------------------------------------------------------------------------
 
 def agendas(session):
+    """The regular session's hearings and calendars, and its special sessions' hearings under their bills' numbers."""
+    out = _agendas(session)
+    for sp in specials(session):
+        out.update({SP.number(p, sp.k): x for p, x in _agendas(sp).items()})
+    return out
+
+
+def _agendas(session):
     """Bills on upcoming committee hearings: bill -> [["Assembly Commerce and Labor", "2027-02-10T13:30:00"], ...]."""
     today = date.today().isoformat()
     out = {}
@@ -1244,7 +1283,7 @@ def agendas(session):
     from states import floorcal
     since = floorcal.since(P.TIMEZONE)
     try:
-        cals = json.load(open(os.path.join(P.DATA, str(session), "floor.json")))
+        cals = json.load(open(os.path.join(folder(session), "floor.json")))
     except (OSError, ValueError):
         cals = {}
     for c in cals.values():
@@ -1263,6 +1302,14 @@ TOOK_UP = re.compile(r"(?:Heard|Do pass|Amend|Without recommendation|Rescind)\b"
 
 
 def videos(session):
+    """The regular session's recordings, and its special sessions' under their bills' numbers."""
+    out = _videos(session)
+    for sp in specials(session):
+        out.update({SP.number(p, sp.k): x for p, x in _videos(sp).items()})
+    return out
+
+
+def _videos(session):
     """Recordings of the bill's past committee meetings, from its NELIS page's hearings table (each row's "View" button,
     the Legislature's own Harmony page for that meeting): bill -> [["2025-04-09", "Senate Judiciary", "https://..."], ...].
     Only meetings that took the bill up (the row's recommendation: "Heard", "Do pass", "Amend, and do pass as amended",

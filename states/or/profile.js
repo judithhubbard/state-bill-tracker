@@ -31,10 +31,12 @@ const STATE = {
   govReach: `<a href="https://www.oregon.gov/gov/Pages/share-your-opinion.aspx" target="_blank" rel="noopener" data-contact="online|governor">Share your opinion with the governor</a> · Salem <a class="phone" href="tel:+15033784582" data-contact="call|governor">(503) 378-4582</a>`,
 
   // The Legislature's bill page (OLIS).
-  billUrl: (p, session = DATA.session) => `https://olis.oregonlegislature.gov/liz/${session}R1/Measures/Overview/${p}`,
+  // (A special session's bill, "HBXA3991", is its HB 3991: liz/2025S1.)
+  special: (p) => { const m = /^([A-Z]+)X([A-I])(\d+)$/.exec(p); return m ? [m[1] + m[3], `S${"_ABCDEFGHI".indexOf(m[2])}`] : [p, "R1"]; },
+  billUrl: (p, session = DATA.session) => `https://olis.oregonlegislature.gov/liz/${session}${STATE.special(p)[1]}/Measures/Overview/${STATE.special(p)[0]}`,
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(v.p)}: status, text, votes and analyses`)).join("<br>");
+    return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(SN(v.p))}: status, text, votes and analyses`)).join("<br>");
   },
 
   // A long session in odd years opens the second Monday of January and must end within 160 days (late June); a short
@@ -50,11 +52,12 @@ const STATE = {
   },
   // The governor has 5 days (not counting Saturdays and Sundays) during the session; a bill that arrives after it adjourns,
   // or too late, gets 30 business days after adjournment (Art. V, sec. 15b).
-  govDeadline(iso) {
+  govDeadline(iso, session, special) {
     if (!iso) return null;
     const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
     const plus = (from, n) => { const [a, b, c] = from.split("-").map(Number), t = new Date(a, b - 1, c);
       while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0 && t.getDay() !== 6) n--; } return ymd(t); };
+    if (special) return plus(iso, 30);  // (a special session's bill comes once it has adjourned)
     const end = STATE.sessionEnds(+iso.slice(0, 4)), five = plus(iso, 5);
     // The thirty days run from the adjournment, whenever the bill arrived (a delivery after them is a special session's).
     const after = plus(end, 30);
@@ -83,7 +86,7 @@ const STATE = {
     head: (day) => `Or send testimony for the ${day} hearing`,
     desc: "Send written testimony, until 48 hours after it starts.",
     button: "Send testimony",
-    url: (b, v, meet, code) => `https://olis.oregonlegislature.gov/liz/${DATA.session}R1/Testimony/${code}`,
+    url: (b, v, meet, code) => `https://olis.oregonlegislature.gov/liz/${DATA.session}${STATE.special(b.nums[0])[1]}/Testimony/${code}`,
     closes: (w) => new Date(new Date(w).getTime() + 48 * 3600e3).toISOString(),
     tip: "You don't have to speak. Written testimony takes a few minutes: type it in or upload a PDF. It's posted online with your name and city, so leave out anything private. It's taken until 48 hours after the hearing starts.",
   },

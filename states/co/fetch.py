@@ -27,6 +27,7 @@ For each regular session (2024, 2025, 2026; one a year, January to May):
   assignments) into members.json; the House and Senate committees of reference and the year-round committees
   (/committees?sess=2025a, then each committee's page: members with "Chair"/"Vice Chair", meeting days) into
   committees.json. A finished session's once; the current one's once a week.
+- The special sessions' bills and votes the same way, into data/co/2025B/ (special_sessions()).
 data/co/incomplete lists what was never downloaded (votes not yet read don't count; a failed refresh keeps the last
 copy); it is removed when nothing is missing.
 Usage: python3 states/co/fetch.py [year]   (default: the shared window, states/window.py: this year and the four
@@ -239,16 +240,16 @@ def tallies(fragment):
 # Concurrent resolutions (HCR24-1002, SCR24-003): each proposes an amendment to the Colorado Constitution ("Submitting to
 # the registered electors of the state of Colorado an amendment to the Colorado constitution concerning ..."). They're
 # listed with the other resolutions (joint and simple: memorials, rules, days of remembrance), which aren't kept.
-CONCURRENT = re.compile(r"[HS]CR\d\d-\d+$")
+CONCURRENT = re.compile(r"[HS]CR\d\d[A-Z]?-\d+$")
 
 
-def bill_list(year, measure="Bill", keep=None):
+def bill_list(year, measure="Bill", keep=None, kind="Regular"):
     """{"HB25-1001": {"short": ..., "title": ..., "subjects": [...], "sponsors": [...], "lastDate": ..., "lastAction":
     ...}} for every bill of the year's regular session (or every measure of another kind whose number `keep` matches),
     or None if a page can't be read."""
     out, page_no, pages = {}, 1, 1
     while page_no <= pages:
-        q = urllib.parse.urlencode([("sessions[]", f"{year} Regular Session"), ("measures[]", measure),
+        q = urllib.parse.urlencode([("sessions[]", f"{year} {kind} Session"), ("measures[]", measure),
                                     ("sort", "Bill # Ascending"), ("page", page_no)])
         page = get(f"/bills/bill-search?{q}")
         if not isinstance(page, str):
@@ -260,7 +261,7 @@ def bill_list(year, measure="Bill", keep=None):
             return None
         pages = math.ceil(int(total.group(1)) / 25)
         for block in page.split('<div class="bill-result">')[1:]:
-            num = re.search(r"sponsor-bill-or-resolution-tag[^>]*>\s*([A-Z]+\d\d-\d+)\s*<", block)
+            num = re.search(r"sponsor-bill-or-resolution-tag[^>]*>\s*([A-Z]+\d\d[A-Z]?-\d+)\s*<", block)
             if not num or keep and not keep.match(num.group(1)):
                 continue
             short = re.search(r'class="all-bills-data-heading"[^>]*>(.*?)</a>', block, re.S)
@@ -411,7 +412,7 @@ def parse_floor_vote(page, vid):
     house = re.search(r"Votes by (House|Senate) member", main)
     info = table_rows(main)
     first = info[0] if info else {}
-    bill = re.search(r"\b([A-Z]+\d\d-\d+)\b", text(main[:5000]))
+    bill = re.search(r"\b([A-Z]+\d\d[A-Z]?-\d+)\b", text(main[:5000]))
     return {"id": vid, "kind": "floor", "bill": bill.group(1) if bill else None,
             "house": house.group(1).lower() if house else None, "calendar": first.get("Calendar"),
             "motion": first.get("Motion"), "time": first.get("Voted on"), "counts": tallies(main),
@@ -426,7 +427,7 @@ def parse_committee_vote(page, vid):
     info = table_rows(main)
     first = info[0] if info else {}
     result = re.search(r'class="tag-final[^"]*">(.*?)</span>', main, re.S)
-    bill = re.search(r"\b([A-Z]+\d\d-\d+)\b", text(main[:3000]))
+    bill = re.search(r"\b([A-Z]+\d\d[A-Z]?-\d+)\b", text(main[:3000]))
     return {"id": vid, "kind": "committee", "bill": bill.group(1) if bill else None, "committee": heads[2] if len(heads) > 2 else None,
             "date": datetime.strptime(when.group(1), "%B %d, %Y").date().isoformat() if when else None, "motion": first.get("Motion"), "moved": first.get("Moved"),
             "seconded": first.get("Seconded"), "time": first.get("Time"),
@@ -795,6 +796,59 @@ def session(year):
     members_and_committees(year, folder)
 
 
+def special_sessions():
+    """The special ("extraordinary") sessions' bills (2026-12-10, the owner), into data/co/<2025B>/bills as a regular
+    session's: the bill search's "2025 Extraordinary Session", whose bills are numbered "HB25B-1001" (a year's second
+    would be "25C"). This year's list is asked for every run, and its bills read when the list shows a new last action;
+    an earlier year's once (from March of the next year, when the last governor's deadline is past).
+    data/co/specials.json keeps what's finished. A failure never marks Colorado incomplete."""
+    path = os.path.join(DATA, "specials.json")
+    done = load(path, {}).get("done") or []
+    for year in YEARS:
+        if year > TODAY.year or year in done or out_of_time():
+            continue
+        listing = bill_list(year, kind="Extraordinary")
+        if listing:
+            listing.update(bill_list(year, "Resolution", CONCURRENT, kind="Extraordinary") or {})
+        if listing is None:
+            continue
+        whole, got, folders = True, 0, {}
+        for num, entry in listing.items():
+            m = re.match(r"[A-Z]+\d\d([B-J])-\d+$", num)
+            if not m:
+                continue
+            folder = os.path.join(DATA, f"{year}{m.group(1)}")
+            for sub in ("bills", "votes"):
+                os.makedirs(os.path.join(folder, sub), exist_ok=True)
+            file = os.path.join(folder, "bills", f"{num}.json")
+            old = load(file)
+            if not old or (old.get("listDate"), old.get("listAction")) != (entry["lastDate"], entry["lastAction"]):
+                page = None if out_of_time() else get(f"/bills/{num}")
+                try:
+                    bill = parse_bill(page, num) if isinstance(page, str) else None
+                except Exception as e:  # noqa: BLE001
+                    print(f"{num}: couldn't read the page ({e})")
+                    bill = None
+                if bill and bill["history"]:
+                    bill["listDate"], bill["listAction"] = entry["lastDate"], entry["lastAction"]
+                    bill["fetched"] = datetime.now().isoformat(timespec="seconds")
+                    save(file, bill)
+                    old, got = bill, got + 1
+                else:
+                    whole = False
+            for v in (old or {}).get("votes", []):
+                folders.setdefault(folder, {}).setdefault(v, num)
+        for folder, linked in folders.items():
+            todo = sorted(v for v in linked if not os.path.exists(os.path.join(folder, "votes", f"{v}.json")))
+            PENDING_VOTES.append((os.path.basename(folder), folder, todo, linked))
+            whole = whole and not todo
+        if listing:
+            print(f"{year} special session: {len(listing)} bills listed, {got} read", flush=True)
+        if whole and TODAY >= date(year + 1, 3, 1):
+            done.append(year)
+    save(path, {"done": done})
+
+
 def read_votes():
     """Members' votes, after every year's bills (so a run spent on votes never skips a year's bill updates), until the
     time limit. Votes still to read don't hold the state off the site: its bills are whole, and members' votes fill in
@@ -871,6 +925,10 @@ def main():
             print(f"veto letters: failed ({type(e).__name__}: {e})", flush=True)
     for y in YEARS:
         session(y)
+    try:
+        special_sessions()
+    except Exception as e:  # never holds Colorado back
+        print(f"special sessions: failed ({type(e).__name__}: {e})", flush=True)
     read_votes()
     print(f"done in {(time.time() - started) / 60:.0f} minutes", flush=True)
     finish()

@@ -167,3 +167,6 @@ The bill panel links leg.colorado.gov/testimony (sites.coleg.gov/public-testimon
 
 - **SB25-005's letter by hand (2026-12-07):** convert.py applies states/co/vetoes_by_hand.json after the journals'
   letters; governor.colorado.gov didn't answer from here (2026-12-07), so its copy is listed in notes/vetoes-by-hand.md.
+- **Special sessions (2026-12-10):** fetch.py's `special_sessions()` asks the bill search for each year's "Extraordinary
+  Session" (this year's every run, an earlier year's until read) and reads the bills ("HB25B-1001") and votes into
+  data/co/2025B/. The governor's letters (vetoes.py) aren't read for them.

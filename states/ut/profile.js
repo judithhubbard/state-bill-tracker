@@ -31,10 +31,14 @@ const STATE = {
   govReach: `<a href="https://governor.utah.gov/contact/" target="_blank" rel="noopener" data-contact="online|governor">Contact the governor</a> · Salt Lake City <a class="phone" href="tel:+18015381000" data-contact="call|governor">(801) 538-1000</a>`,
 
   // The Legislature's bill page (numbers padded to four digits: HB0010).
-  billUrl: (p, session = DATA.session) => `https://le.utah.gov/~${session}/bills/static/${p.replace(/\d+$/, (n) => n.padStart(4, "0"))}.html`,
+  // (A special session's bill, "HBXC3001", is the year's third's HB 3001: ~2024S3/bills/static/HB3001.html.)
+  billUrl: (p, session = DATA.session) => {
+    const m = /^([A-Z]+)X([A-I])(\d+)$/.exec(p), [n, s] = m ? [m[1] + m[3], `${session}S${"_ABCDEFGHI".indexOf(m[2])}`] : [p, session];
+    return `https://le.utah.gov/~${s}/bills/static/${n.replace(/\d+$/, (d) => d.padStart(4, "0"))}.html`;
+  },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(v.p)}: status, text, votes and fiscal note`)).join("<br>");
+    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))}: status, text, votes and fiscal note`)).join("<br>");
   },
 
   // The general session opens the third Tuesday of January and lasts 45 days (Utah Constitution, Art. VI, sec. 16).
@@ -51,11 +55,12 @@ const STATE = {
   },
   sessionEnds: (year) => STATE.dated[year] || STATE.plusDays(STATE.opens(year), 45),
   // The governor has 10 days (not counting Sundays) during the session, and 20 days after it adjourns (Art. VII, sec. 8).
-  govDeadline(iso) {
+  govDeadline(iso, session, special) {
     if (!iso) return null;
     const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
     const plus = (from, n, sundays) => { const [a, b, c] = from.split("-").map(Number), t = new Date(a, b - 1, c);
       while (n > 0) { t.setDate(t.getDate() + 1); if (sundays || t.getDay() !== 0) n--; } return ymd(t); };
+    if (special) return plus(iso, 20, true);  // (a special session's bill comes once it has adjourned)
     const end = STATE.sessionEnds(+iso.slice(0, 4)), ten = plus(iso, 10, false);
     // The twenty days run from the adjournment, whenever the bill arrived (a delivery after them is a special session's).
     const after = plus(end, 20, true);

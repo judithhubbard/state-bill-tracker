@@ -28,6 +28,15 @@ def _table(session, name):
 
 
 def notes(session):
+    """The session's, and its special sessions' bills' under their own numbers ("HBXA3991")."""
+    C = importlib.import_module("states.or.convert")
+    out = _notes(session)
+    for sp in C.specials(session):
+        out.update({C.SP.number(k, sp.k): v for k, v in _notes(sp).items()})
+    return out
+
+
+def _notes(session):
     latest = {}
     for a in _table(session, "MeasureAnalysisDocuments"):
         if a.get("DocumentType") != "Fiscal Impact Statement" or a.get("IsMinority") or not a.get("DocumentUrl"):
