@@ -501,8 +501,8 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .panel li { position: relative; }
 .panel li a { padding-right: 44px; text-decoration: none; }
 /* The list button (named.js), just left of the star. */
-.panel li > .nlbtn, .found li > .nlbtn { position: absolute; right: 40px; top: 50%; margin-top: -13px; width: 28px; height: 28px; }
-.panel li:has(> .nlbtn) > a, .found li:has(> .nlbtn) > a { padding-right: 74px; }
+.panel li > .nlbtn, .found li > .nlbtn { position: absolute; right: 40px; top: 50%; margin-top: -13px; height: 26px; white-space: nowrap; }
+.panel li:has(> .nlbtn) > a, .found li:has(> .nlbtn) > a { padding-right: 150px; }
 /* Congress: one wide tile in the map's empty top row, colored and shaded like a state's, with "U.S." above its name and
    a faint inner ring so it doesn't read as a state. */
 .tiles a.fed, .tiles button.tile.fed, .tiles span.off.fed { aspect-ratio: auto; flex-direction: row; gap: 8px; }

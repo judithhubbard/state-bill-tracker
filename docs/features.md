@@ -1076,6 +1076,50 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   In committee, the "Your Assembly member and state senator" row (whereRow()) says the lookup also shows "whether they
   sit on these committees" ("this committee" for one); once they're known and neither sits on it, one line says so
   ("Neither sits on these committees; you can still ask them to support it.").
+- **An opened bill in three zones (2026-12-09, the owner's feedback, then the coordinator's design pass the same day):**
+  the same in every view that opens a bill (Bills tab, Watchlist, Your bills, /list/, issue pages, a bill's own link).
+  1. *What it is and where it stands.* "What it does" first, at the body's size (15px, not the panel's 14px), about three
+     lines with "Read more" and its source sentence small at the end (`whatBox()`, `.wb-body.clamp`); a bill with none
+     starts with its road. Then the road and one sentence on where it stands: in a committee, merged with the step's odds,
+     "In the House Energy and Commerce Committee since Mar 20, 2026. 10% of bills get out of this committee." (the row's
+     label, the road, "Introduced ... and sent to ..." and "Next: House Energy and Commerce Committee" had said it four
+     times). The gold "Next:" bar only for a concrete next step or deadline (a meeting or floor day with its date, the
+     executive's desk); otherwise its lines are plain (`.nxb.plain`). A state's reset note (New York's "that vote stopped
+     counting") takes the place of the "Passed the ..." sentence it repeats, else follows it.
+  2. *What you can do*, one tinted card (`.actcard`, in nextSteps(); a watchlist card's `.wcan.actcard`): "Your side"
+     (a list's suggestion pressed in outline with "This list supports it"; a shared link's with no words, the line above
+     says whose), the "Contact lawmakers about this bill ›" box, and the quiet "+ Log an action · Copy link to share" row
+     (fillDetail() puts it at `<!--actfoot-->`; choosing a side redraws the block and moves it along). The box: every row to
+     ask or thank, a teal border, the label in bold 16px and a grey line naming who is in it, your own first, then the
+     sponsor, the chair, the executive, members, leaders, three at most, "and others" after ("Your lawmakers, the sponsor,
+     the chair and others": `taWhoLine()`); "Thank lawmakers ›" with only thank-yous; no count (the owner: "(48)" meant
+     nothing). Closed by default (`details.ta2-box`); open while one of its drafts, an "I did this" or a "Noted" is, or the
+     place lookup in its row, and once opened (TA_STATE's `fold`); closing it by hand puts the draft away. Inside, the lead
+     rows and "More people to ask ›" (no count) work as before; the follow-up row stays above it. The rows are compact
+     (2026-12-09, the owner: open, the box took most of a phone's screen): the name line puts role and person together,
+     "Committee chair · Rep. Brett Guthrie", "Sponsor · Rep. Donald Beyer Jr." (`rowLabel()`; the committee named where
+     the rows have two chairs); the reason is one sentence, "Ask them to put it on the committee agenda.", a dropped lead-in
+     ("The chair decides when it comes up.") becoming the tip on the row's words (`rowWords()`, display only: the drafts
+     keep their own words); the sponsor's "Can press the chair to take it up."; "Your representative and senators" says "Add
+     your address to find them.", what the lookup shows in its tip. Over 600px to 375px the open box went from 390 to
+     343px tall on a desktop and from 607 to 403px on a phone. 9px above and below each row; under 480px the buttons sit on one line under
+     the words ("Draft ›" then "I did this"), on wider screens to the right, centred. A watchlist card has nothing else here: no "Remove from your watchlist" (the row's "Remove" is enough).
+  3. *More about it*: the folds, all alike (History, Who sponsors it, Similar bills and the rest). "Nearly the same as
+     S4113, S4216" is Similar bills' summary ("· 2 more") and its first line inside, not a grey box. Then one footer
+     (`billFooter()`): "Issue: ..." and "Topics: ..." each on a line (topicLine()), "Official page ↗ · Text ↗ · All actions ↗" on
+     the next; no link floating at the top right.
+  Spacing: 16px between a zone's items, 28px between zones (`.next.nx` gap 16px; the card and the footer add 12px to the
+  panel's 16px gap). On a watchlist card opened below its row, fillDetail() puts "What it does" in the card's own slot
+  above its road (`.wcwhat`), not in "More about this bill".
+- **A row's latest action that only repeats its status (2026-12-09, the owner):** when the row's latest action says what
+  its status label says (billfacts.js's `restates()`: "Referred to the Energy and Commerce Committee" under "In the Energy
+  and Commerce Committee"), the row gives a short verb and the day (`restateVerb()`): a referral "Sent there Mar 20, 2026",
+  a house's vote "Passed Mar 18, 2026", a committee's report "Approved Mar 3, 2026", sent to the governor "Sent Dec 8,
+  2026" (its deadline after it as before); any other such action keeps its own words, and so does one under a finished
+  status (a law, a veto, the voters' decision, a bill that failed or died). "Since Mar 20, 2026" was unclear.
+  The Bills tab (`statusParts()`) and every watchlist row (watchrows.js) alike. A bill one house passed, whose line was the
+  day alone ("Feb 3, 2026"), now says "Passed Feb 3, 2026"; Congress's "Referred to the House Committee on Ways and Means"
+  counts as restating "In the Ways and Means Committee".
 - **No ⓘ icons, again (2026-12-03; the owner's rule of 2026-11-28):** the money lines, fiscal notes' headlines, the
   members row ("who don't sponsor it"), testimony rows (the verb: "speak up") and the omnibus counts explain themselves
   with TERM() on their own words; TIP/TIPI/TIPR are gone, and `test/no_info_icons.py` (in check.sh) fails on a new icon.
@@ -1269,6 +1313,25 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   the "identical to" line from the Senate pages it already reads). data_check's check_twins()
   LOOKs at each converter's counts (`TW.STATS`) and FAILs on a pair all of one house or a number in two records. Each
   state's NOTES.md has its counts.
+- **Moving between things by their names (2026-12-09, the owner: "I want that kind of ability to jump around"; mock):**
+  a name is a link to this site's own page for it; a row still opens its bill in place.
+  - **A bill number** links to the bill's own page (`/<st>/bill/<NUM>`). In a list row (watchrows.js: /list/, Your bills,
+    the Watchlist tab) and on the issue pages (`num_button()`), the link is drawn over the number from outside the row's
+    button, as the state's name is; the button keeps the number unseen for screen readers. Same tab (cmd-click for a
+    new one). The state's own Bills tab too (its number laid over the row's summary); so the opened bill no longer has
+    "Open on its own page" (the owner: unclear, and unlike the ↗ link beside it): its one link is "The bill on the
+    Legislature's site ↗" ("on Congress.gov ↗": the profile's `billSite`).
+  - **A person's name** links to their page here (`legLink()`, `legHref()`, `legA()`: sponsor lists, the "who to ask"
+    rows, your own legislators in vote lines). Every row names its sponsors under the title as the Bills tab does, "Anna
+    Kelles (D) / Brian Kavanagh (D)", the names links laid over the line from outside the row's button (the Bills tab:
+    `sponsorsOver()`; the other lists: watchrows.js's `wr-spov`, from the status rows' sponsors, build_data.py's
+    `status_sponsors()`, a page for the current session's members only). Not yet on the issue pages.
+  - **Other bills in an opened bill** (nearly the same, similar, follow-up, chapter amendment, bills an action names:
+    `billBtn()`, `billLinks()`) are real links to their pages that open in place on a plain click.
+  - **A committee** in a version's line links this session's bills in it, the Bills list's Committee filter
+    (`commLink()`, only where `DATA.commList` has it).
+  - **The legislature's site** only as a small ↗ (the opened bill's top line, "This bill in other sessions"), never the
+    main click.
 - **Bill links with their own previews (2026-11-24, approved by the owner):** "Copy link to share this bill" (`billLink()`)
   copies /<st>/bill/<NUM> (another session: /<st>/bill/<session>/<NUM>). Link previews ignore what follows "#", so a Pages
   Function (advanced mode: tools/bill_worker.py writes lists_pages/bill_worker.js to _site/_worker.js; `_routes.json` sends
@@ -1547,7 +1610,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   clears it everywhere. Looking at a list's tab no longer clears its news (only a followed list's "added since" mark,
   abt:tabseen, which was moved into abt:billseen once: abt:billseen:moved). The side is in words under the number (2026-12-06,
   the owner: the coloured strip down a row's edge and its key were unclear, both gone): "You support", "You oppose", "You
-  supported · now law" for the reader's own; "List supports", "List opposes" for a list's (watchrows.js's `sideWords()`,
+  supported · now law" for the reader's own; "This list supports", "This list opposes" for a list's (2026-12-09; "List supports" before; watchrows.js's `sideWords()`,
   `opt.sideWho`); nothing without a side. **One message to your own legislators** (same day, in place of "2 of these need
   Sen. Thune. Copy one message about all 2" above each group, which named leaders and chairs who aren't the reader's and
   mixed sides): one quiet line at the top of a list (the Watchlist tab, Your bills, /list/), per state where the reader
@@ -1571,9 +1634,9 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   **No star on the person's own rows** (Starred, the state's Watchlist tab, lists made here; `noStar`):
   a quiet "Remove" is always under each row's number (since 2026-12-09, the owner: "Why should I have to click Edit to
   edit my own watchlist?"; it was behind an "Edit" beside "Group by"); a removed bill stays greyed with
-  "Removed · Undo" until the page is loaded again (Undo puts a list's bill back in its place: `NamedLists.insert()`); an
-  opened bill's card has "Remove from your watchlist" (on Your bills "Remove from Starred", or for a bill of a list made
-  here "Remove from this list": embed.js passes `ownList`). Stars stay on the Bills tab, search results, other people's
+  "Removed · Undo" until the page is loaded again (Undo puts a list's bill back in its place: `NamedLists.insert()`). The
+  opened bill's card no longer has its own "Remove from your watchlist" (2026-12-09, the owner: it doubled the row's
+  "Remove", and every row that opens such a card has one). Stars stay on the Bills tab, search results, other people's
   lists and issue lists. **"Group by: Deadline · State · Your side"** replaces "Group by state" (abt:groupby, shared with
   the state's Watchlist tab, which offers Deadline and Your side); Your side is Support, Oppose, No side yet, each in
   the deadline order. A list's "Edit" link to the editor is now "Rename or add bills".

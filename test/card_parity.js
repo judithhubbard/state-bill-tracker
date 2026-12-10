@@ -51,9 +51,8 @@ const VIEWS = (arg("views") || "panel,solo,watch,yours,list,issue").split(",");
 // ---- Deliberate differences: [view, key, why]. A difference between a view and the panel on a key listed here for that
 // view (or "*" for every view but the panel) is expected; anything else FAILs. Keep each line's reason. ----
 const DELIBERATE = [
-  ["solo", "ownpage", "the bill's own page doesn't link to itself (html.solo hides .ownpage)"],
   ["*", "pinbar", "the pinned number · title · status bar is the panel's own on the Bills list and solo; on the Watchlist tab, Your bills and lists the row draws it (watchrows.js's .wr-pin, outside the card's frame); issue pages have none"],
-  ["*", "row.sponsors", "only the Bills list's rows name the sponsors; the others lead with the status and the latest action"],
+  ["*", "row.sponsors", "the Bills list's rows add the sponsors' party (\"· D+R\") after the names; the other rows have it as the badge beside the status"],
   ["*", "row.status", "each list's row words its status line its own way (the row isn't the opened bill)"],
   ["watch", "row.star", "the Watchlist tab's rows have no star (every bill there is starred): Edit → Remove, and the card's Remove"],
   ["yours", "row.star", "Your bills' Starred rows have no star either (yourbills.html's noStar): Edit → Remove, and the card's Remove"],
@@ -88,8 +87,8 @@ function inventory(rootSel) {
   const hist = pfold("History"), spons = pfold("Who sponsors it");
   const foot = q(".billfoot");
   const tags = q(".wb-tags");
-  const issueLine = tags ? [...tags.querySelectorAll("p")].find((p) => /^(Other )?Issues?:/.test(txt(p))) : null;
-  const topicLine = tags ? [...tags.querySelectorAll("p")].find((p) => /^Topics?:/.test(txt(p))) : null;
+  const issueLine = tags ? [...tags.querySelectorAll("span.wbt")].find((p) => /^(Other )?Issues?:/.test(txt(p))) : null;
+  const topicLine = tags ? [...tags.querySelectorAll("span.wbt")].find((p) => /^Topics?:/.test(txt(p))) : null;
   const oddsRe = /\d+%|\bodds\b|\blikely\b|\bmost bills\b|\bfew bills\b/i;
   return {
     road: !!road,
@@ -105,9 +104,8 @@ function inventory(rootSel) {
     people: qa(".ta2-row").map((r) => norm(r.querySelector(".ta2-w, .w")?.textContent || r.textContent).slice(0, 120)).join(" | "),
     drafts: qa(".ta2-row [data-draft], .ta2-row .ta2-draft, .ta2-draft").length,
     wrote: txt(q(".ta-wrote")),
-    legislature: !!q('.toplinks a[data-out="bill-page"]'),
-    "legislature.href": q('.toplinks a[data-out="bill-page"]')?.getAttribute("href") || "",
-    ownpage: vis(q(".toplinks .ownpage")),
+    legislature: !!q('.bfoot2 a[data-out="bill-page"]'),
+    "legislature.href": q('.bfoot2 a[data-out="bill-page"]')?.getAttribute("href") || "",
     log: !!q("[data-logopen]"),
     actions: txt(q(".billacts > summary")),
     copylink: txt(q(".copylinks")),

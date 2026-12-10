@@ -128,7 +128,12 @@ def sitting(session):
                       "url": (m or {}).get("url") or ("https://legislature.idaho.gov/" +
                                                       ("senate/senate-membership/" if sid[0] == "S" else "house/house-membership/"))}
     people = seated.merge(seats, before)
-    for p in people.values():
+    for sid, p in people.items():
+        if not p.get("email") and (listed.get(sid) or {}).get("url"):
+            # Each member's own page (legislators/<code>/, from the roster) has a "Contact Representative Janis" form
+            # that sends to the member's Legislature address, which the page doesn't show: the contact for members with
+            # no email in the last contacts (the members elected in 2026).
+            p["form"] = listed[sid]["url"]
         p["dataName"] = C.surname(p["name"]) if p["dataName"] == p["name"] else p["dataName"]
     return seated.write(os.path.join(P.DATA, f"contacts_{session}.json"), session, people, P.TIMEZONE, {},
                         "the Secretary of State's official 2026 general election results")

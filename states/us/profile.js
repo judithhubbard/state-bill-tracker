@@ -5,6 +5,8 @@ const STATE = {
   name: "Congress",
   abbr: "US",
   bodyName: "Congress",
+  // (The opened bill's link to it: "The bill on Congress.gov ↗", tracker.html's topLinks().)
+  billSite: "Congress.gov",
   // Committee meetings (states/us/meetings.py) are given in Washington's time.
   meetZone: "ET",
   // The President signs or vetoes bills, not a governor. The White House's contact page and comments line are from

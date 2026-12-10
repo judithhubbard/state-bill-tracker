@@ -99,6 +99,24 @@
 .wrows .wr-stlink.wr-inl { position: static; max-width: none; }
 .wrows .wr-stlink:hover { color: var(--navy); text-decoration: underline; }
 .wrows .wr-stlink span[aria-hidden] { font-size: 11px; }
+/* The bill's number as a link to its own page (watchrows.js's wr-nlinks, 2026-12-09): laid over the number column from
+   outside the row's button, the state's link (or its badge's place) and the number in the same lines and font as the
+   button's unseen copy; only the links take clicks, the rest of the column still opens the row. */
+.wrows .wr-nlinks { position: absolute; z-index: 1; top: 12px; left: 12px; width: 96px; font: 700 13.5px/1.45 var(--mono, var(--body)); overflow-wrap: anywhere; pointer-events: none; }
+.wrows .wr-nlinks a { pointer-events: auto; }
+.wrows .wr-nlink { color: var(--navy); text-decoration: none; }
+.wrows .wr-nlink:hover { text-decoration: underline; text-underline-offset: 2px; }
+.wrows .wr-nlink:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 2px; }
+/* The sponsors under the title (watchrows.js's wr-sp, 2026-12-09), as on the state's Bills list: small and grey; their
+   names are links laid over the line from outside the row's button (wr-spov: the title unseen in the same width and font,
+   then the line), the rest of the row still opening the bill. */
+.wrows .wr-head { grid-column: 2; display: grid; row-gap: 2px; min-width: 0; }
+.wrows .wr-head > .wr-tt, .wrows .wr-spov > * { grid-column: auto; }
+.wrows .wr-sp { font-size: 12.5px; line-height: 1.45; color: var(--ink-2); overflow-wrap: anywhere; }
+.wrows .wr-spov { position: absolute; z-index: 1; top: 12px; left: 122px; right: 216px; display: grid; row-gap: 2px; font-size: 14.5px; line-height: 1.45; pointer-events: none; }
+.wrows .wr-spov .wr-tt { font-weight: 600; overflow-wrap: anywhere; }
+.wrows .wr-spov a { pointer-events: auto; color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); text-underline-offset: 2px; }
+.wrows .wr-spov a:hover { color: var(--navy); text-decoration-color: currentColor; }
 .wrows .wr-vh, .wr-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* A shared list's own headings (its sections, states, steps: opt.groups): the names as written, not capitals. */
 .wrows h2.wr-sec { margin: 30px 0 8px; font: 700 19px/1.3 var(--display); color: var(--ink); text-transform: none; letter-spacing: 0; }
@@ -141,8 +159,10 @@
 .wrows .wr-btns { position: absolute; left: 6px; top: 34px; display: grid; justify-items: start; }
 /* The star and the list button side by side, always in the same place; the side taken, in words ("You support",
    "List opposes"), small under them (2026-12-06: no coloured strip or key). */
-.wrows .wr-icons { display: flex; align-items: center; gap: 4px; }
-.wrows .wr-btns .wr-stance { border: 0; padding: 0; margin: -2px 0 0 4px; border-radius: 0; font: 600 11.5px/1.35 var(--body); max-width: 88px; }
+.wrows .wr-icons { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; max-width: 96px; }
+/* (The list button in words, "+ My list" / "On 2 of my lists" (named.js, 2026-12-09): its own line under the star.) */
+.wrows .wr-icons > .nlbtn { flex-basis: 100%; justify-content: flex-start; }
+.wrows .wr-btns .wr-stance { border: 0; padding: 0; margin: 5px 0 0 4px; border-radius: 0; font: 600 11.5px/1.35 var(--body); max-width: 88px; }
 .wrows .wr-btns .wr-stance.support { color: var(--signed-ink, var(--st-5-ink)); }
 .wrows .wr-btns .wr-stance.oppose { color: var(--veto-ink); }
 .wrows .wr-row:has(.wr-btns .wr-stance) .wr-num { padding-bottom: 48px; }
@@ -150,15 +170,17 @@
 .wrows .wr-row.wr-yr > .wr-btns, .wrows .wr-row.wr-two > .wr-btns { top: 52px; }
 .wrows .wr-row.wr-yr.wr-two > .wr-btns { top: 69px; }
 /* The star and the list button (named.js) side by side under the number, the same size; 40px to tap on a phone. */
-.wrows .wr-btns .nlbtn { width: 34px; height: 34px; border-radius: 6px; }
+.wrows .wr-btns .nlbtn { min-height: 24px; margin-top: -2px; font-size: 12.5px; }
 @media (max-width: 640px) {
   .wrows .wr-num { padding-bottom: 44px; }
   .wrows .wr-row:has(.wr-btns .wr-stance) .wr-num { padding-bottom: 58px; }
   .wrows .wr-row:has(.wr-btns .wr-stance.wr-long) .wr-num { padding-bottom: 74px; }
   .wrows .wr-btns { left: 2px; }
   .wrows .wr-icons { gap: 0; }
-  .wrows .wr-icons > button, .wrows .wr-icons > .nlbtn { width: 40px; height: 40px; display: inline-grid; place-items: center; padding: 0; }
-  .wrows .wr-btns .wr-stance { margin: -4px 0 0 10px; }
+  .wrows .wr-icons { max-width: 76px; }
+  .wrows .wr-icons > button:not(.nlbtn) { width: 40px; height: 40px; display: inline-grid; place-items: center; padding: 0; }
+  .wrows .wr-icons > .nlbtn { min-height: 32px; margin-top: -6px; padding-left: 6px; }
+  .wrows .wr-btns .wr-stance { margin: 2px 0 0 6px; }
 }
 /* One message to your own legislators about the bills you took a side on (watchrows.js's writeHtml(), 2026-12-06): one
    quiet line at the top of a list, opening the draft below it. */
@@ -218,6 +240,8 @@
   .wrows .wr-why { margin-left: 98px; display: block; }
   .wrows .wr-emb { margin-left: 20px; padding-left: 14px; }
   .wrows .wr-stlink { max-width: 76px; }
+  .wrows .wr-nlinks { width: 76px; }
+  .wrows .wr-spov { left: 98px; right: 12px; }
   /* (On a phone the bar is two lines: the number and "Close ▴", then the title; the status is in the row above.) */
   .wrows .wr-pin-in { left: -17px; flex-wrap: wrap; gap: 0 10px; padding: 7px 10px; }
   .wrows .wr-pin-in .wr-pn { flex: 1; }

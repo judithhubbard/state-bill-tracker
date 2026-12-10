@@ -148,7 +148,7 @@ async function load() {
   drawRows(ROWS);
   drawButtons();
 }
-// (A bill shows the list's side only where its author chose one: listBills() gives the others no side; "List supports",
+// (A bill shows the list's side only where its author chose one: listBills() gives the others no side; "This list supports",
 // sideWho. 2026-12-06, the owner.)
 const rowOpt = () => ({ listName: LIST.title || "", tab: "l", stance: true, rowOdds: true, sideWho: "list", noteOf: (x) => noteOf(LIST, x),
   onOpen: () => countUse("list/opened a bill"), ...ListView.rowOpt(LIST, ROWS_NOW) });

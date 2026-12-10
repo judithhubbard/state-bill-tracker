@@ -19,6 +19,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   A member Open States has no email for gets their own site as the contact form (Open States' links: senatorpittman.com,
   repwallen.com, repverobish.com on 2026-11-30). palegis.us's member pages answered 403 to a plain request. Rep. Tom
   Jones (98) has no phone in the member feed.
+  **Members elected in 2026 (2026-12-09):** Open States has no email yet for the 29 new members (24 representatives, 5
+  senators). palegis.us's members lists (/house/members, /senate/members) answer a plain request now (robots.txt
+  bars only /cfdocs/ and /legislation/bills/), and each card has a "Contact Member" button (an envelope titled
+  "Email") to the member's caucus contact page: www.pahouse.com/<district>/Contact/ (House Democrats),
+  media2.pahousegop.com/redirect.ashx?District=<n> (House Republicans; it forwards to rephumble.com/Contact), a few
+  senators' own sites. `contact_links()` reads the two lists (2 requests) and a member without an Open States email
+  gets that page as the form, before Open States' links: 29 with no email or form before, 4 after (the senators-elect
+  Pinsley, Thomas, Wrightson and Hartnett Albillar, whose cards have no button and whose pages show none; Tom Jones,
+  now Senate 36, has Open States' link to reptomjones.com, his House site). The senators' emails stay with Open States
+  (the Senate's anti-collection script, not worked around).
   The 2,572 municipalities by district (`towns.py`); townships that share a name carry their county. Full-time
   Legislature (`floorVotesEnd: false`); the session ends November 30 of the even year; governor 10 days (calendar days: Art. IV, sec. 15
   excepts no Sundays), or 30 days after the session ends for a bill still waiting then.

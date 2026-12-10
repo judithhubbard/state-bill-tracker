@@ -174,6 +174,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   longer apply) have a name, seat and party only. build_data.py's seated() makes that file today's members from
   December 1. Once the rosters list the new members, the file written from the results is removed (`RESULTS_SOURCE`)
   and every year's contacts are the roster's again, by themselves.
+  **The new members' emails, looked for 2026-12-09:** none official yet. The House and Senate rosters still list the
+  2025-26 members; the Legislature's directory (legisdocs/publications/info/DIRECTORY_2026.pdf) has no 2027 edition
+  (DIRECTORY_2027.pdf and MEMBERSHIP_2027.pdf answer 404); /Contact/capmail.cfm only forwards to the Senate roster;
+  home.wvlegislature.gov and house.wvlegislature.gov didn't answer (timeouts). The members' addresses look like
+  first.last@wvhouse.gov, but the Legislature doesn't publish that as a rule and uses nicknames (jb.akers@), so none are
+  guessed: the 43 new members have no email or form until the rosters switch (expected by the January 13 session).
 - **A mistyped year in a history (2026-12-03).** SB 746 of 2023's page has "S To Finance 03/01/03" between rows dated
   03/01/23, so its whole history sat in 2003 (the data check's "bills whose whole history comes before the session").
   `parse()` gives a row dated more than a year from its session the session's year (the governor's lines have their

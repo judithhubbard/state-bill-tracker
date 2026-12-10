@@ -484,6 +484,7 @@ def check(state):
             say(state, "FAIL", f"{s}: referred laws in ballot_results.json that never passed both houses: {short[:4]}")
     wording(state, loaded)
     check_caps(state, P, C, loaded)
+    check_name_suffix(state, loaded)
     # A clerk's test entry kept as a bill (Rhode Island's H 9999 of 2023-25 in LegiScan's copy, "JUST A TEST"; 2026-12-02):
     # states/legiscan_convert.py's test_bill() leaves them out.
     for s, recs in loaded.items():
@@ -2012,6 +2013,33 @@ def check_caps(state, P, C, loaded):
         ex = [f"{r['titleCaps'][:40]!r} -> {r['title'][:40]!r}" for r in recs if "titleCaps" in r][:2]
         if n or summ:
             say(state, "LOOK", f"{s}: {n} titles and {summ} summaries in capitals rewritten (sentence case, or the state's own Title Case)" + (f", e.g. {'; '.join(ex)}" if ex else ""))
+
+
+# A name that starts with its suffix: "Jr. Donald S. Beyer" (Congress's official "Donald S. Beyer, Jr." turned round as if
+# it were "Last, First"; 2026-12-09). The suffix goes last, without a comma: "Donald S. Beyer Jr." (states/us/convert.py's
+# plain_name()).
+SUFFIX_FIRST = re.compile(r"^(?:(?:Jr|Sr)\.?|II|III|IV)\s")
+
+
+def check_name_suffix(state, loaded):
+    """Sponsors and co-sponsors whose name starts with a suffix (Jr., Sr., II, III, IV), in the full sessions and the light
+    files as the build reads them (states/light.py's read()): FAIL."""
+    import states.light as LH
+    P = importlib.import_module(f"states.{state}.profile")
+    sessions = list(loaded.items())
+    for s in LH.sessions_on_disk(P.DATA):
+        b = LH.read(P.DATA, s)
+        if b and b.get("bills"):
+            sessions.append((f"light {s}", b["bills"]))
+    for s, recs in sessions:
+        bad = set()
+        for r in recs:
+            for v in r.get("vers") or []:
+                for nm in [v.get("sponsor"), *(v.get("cosponsors") or []), *[x.get("name") for x in (v.get("also") or []) + (v.get("floor") or []) if isinstance(x, dict)]]:
+                    if isinstance(nm, str) and SUFFIX_FIRST.match(nm):
+                        bad.add(nm)
+        if bad:
+            say(state, "FAIL", f"{s}: {len(bad)} names start with their suffix (write it last: \"Donald S. Beyer Jr.\"), e.g. {sorted(bad)[:4]}")
 
 
 def check_balance(state):

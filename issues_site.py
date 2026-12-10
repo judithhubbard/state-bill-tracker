@@ -222,6 +222,14 @@ ul.bills .rowbtn::after { content: ""; position: absolute; inset: 0; }
 ul.bills .rowbtn:focus-visible { outline: none; }
 ul.bills .rowbtn:focus-visible::after { outline: 3px solid var(--hover); outline-offset: -3px; }
 ul.bills li:has(> .rowbtn):hover .rowbtn { text-decoration: underline; }
+/* The number as a link to the bill's own page (num_button(), 2026-12-09): in the button's grid cell, over its unseen copy;
+   only the link takes clicks. */
+ul.bills li > .num, ul.bills li > .numl { grid-row: 1; grid-column: 1; }
+ul.bills .rowbtn .ng { visibility: hidden; }
+ul.bills li > .numl { justify-self: start; position: relative; z-index: 1; pointer-events: none; font-weight: 600; }
+ul.bills li > .numl a { pointer-events: auto; color: var(--navy); }
+ul.bills li > .numl a:hover { text-decoration: underline; }
+ul.bills li > .numl .rst { visibility: hidden; font: 600 12px/1.2 var(--body); letter-spacing: .03em; text-transform: uppercase; margin-right: 8px; }
 ul.bills li:has(> .rowbtn[aria-expanded="true"]) { border-bottom-color: transparent; }
 ul.bills li.emb { display: block; padding: 0 12px 10px; }
 ul.bills li.hidden + li.emb { display: none; }
@@ -362,7 +370,7 @@ ul.bills .tags > .stw { justify-self: end; text-align: right; white-space: nowra
 @media (max-width: 599.98px) {
   ul.bills li { grid-template-columns: 2.2em 40px minmax(0, 1fr) 6.6em; gap: 4px 8px; }
   ul.bills .tags { display: contents; }
-  ul.bills li > .num { grid-row: 1; grid-column: 1 / 4; }
+  ul.bills li > .num, ul.bills li > .numl { grid-row: 1; grid-column: 1 / 4; }
   ul.bills .tags > .stw { grid-row: 1; grid-column: 4; }
   ul.bills .tags > .pty { grid-row: 2; grid-column: 1; }
   ul.bills .tags > .pips { grid-row: 2; grid-column: 2; }
@@ -455,7 +463,7 @@ ul.bills li:has(> .rbtns) > .num { grid-row: 1; grid-column: 1; }
 ul.bills li:has(> .rbtns) > .tags { grid-row: 1; grid-column: 4; }
 ul.bills .rbtns { grid-row: 1; grid-column: 2; position: relative; z-index: 1; display: flex; align-items: center; gap: 4px; margin: -4px 0; align-self: start; }
 ul.bills .rbtns .star { position: static; margin: 0; width: 28px; height: 28px; font-size: 18px; }
-ul.bills .rbtns .nlbtn { width: 28px; height: 28px; border-radius: 6px; }
+ul.bills .rbtns .nlbtn { height: 28px; border-radius: 6px; white-space: nowrap; }
 @media (max-width: 599.98px) {
   ul.bills li:has(> .rbtns) { grid-template-columns: 2.2em 40px minmax(0, 1fr) 6.6em; }
   ul.bills li:has(> .rbtns) > .num { grid-column: 1 / 4; }
@@ -463,11 +471,12 @@ ul.bills .rbtns .nlbtn { width: 28px; height: 28px; border-radius: 6px; }
   ul.bills li:has(> .rbtns) .tags > .stg { grid-column: 3; }
   ul.bills li:has(> .rbtns) .tags > :is(.pty, .pips, .stg) { align-self: center; margin-top: 0; }
   ul.bills .rbtns { grid-row: 2; grid-column: 4; justify-self: end; margin: -10px -8px -10px 0; gap: 0; }
-  ul.bills .rbtns .star, ul.bills .rbtns .nlbtn { width: 40px; height: 40px; }
+  ul.bills .rbtns .star { width: 40px; height: 40px; }
+  ul.bills .rbtns .nlbtn { height: 40px; }
 }
 /* The list button (lists_pages/named.js) just left of the star. */
-.panel li:has(.nlbtn) a { padding-right: 78px; }
-.panel li .nlbtn { position: absolute; right: 40px; top: 50%; margin-top: -16px; width: 32px; height: 32px; border-radius: 6px; }
+.panel li:has(.nlbtn) a { padding-right: 150px; }
+.panel li .nlbtn { position: absolute; right: 40px; top: 50%; margin-top: -16px; height: 32px; border-radius: 6px; white-space: nowrap; }
 .tiles a.sel { outline: 3px solid var(--ink); outline-offset: 1px; }
 @media (hover: hover) { .panel .tap { display: none; } }
 @media (hover: none) { .panel .hov { display: none; } }
@@ -940,8 +949,18 @@ def num_button(st, f, b, href, text):
     shared lists), or for a bill from the older records (no page on this site) a short panel from the row with the
     legislature's link. data-h: the state's page for the bill, or the legislature's (else empty)."""
     rid = row_id(st, f, b)
+    # (2026-12-09, mock: the number links the bill's own page here, /ny/bill/S1234 (another session's
+    # /ny/bill/2023/S1234), as on the lists' rows (watchrows.js): the button keeps the number's place unseen (its name in
+    # aria-label), and the link (.numl) sits in the same grid cell over it; the rest of the row still opens the bill in
+    # place. Not for an older year's bill: no page here.)
+    if f.get("light"):
+        return (f'<button type="button" class="num rowbtn" data-open="{rid}" data-h="{e(href)}" aria-expanded="false" '
+                f'aria-controls="emb-{rid}">{e(text)}</button>')
+    num = re.sub(r"(?<=\d)[A-Z]$", "", b[2])
+    own = f"/{f['state']}/bill/{'' if f['page'] == './' else str(f['session']) + '/'}{num}"
     return (f'<button type="button" class="num rowbtn" data-open="{rid}" data-h="{e(href)}" aria-expanded="false" '
-            f'aria-controls="emb-{rid}">{e(text)}</button>')
+            f'aria-controls="emb-{rid}" aria-label="{e(text)}"><span class="ng">{e(text)}</span></button>'
+            f'<span class="numl"><a href="{e(own)}" title="{e(text)} on its own page">{e(text)}</a></span>')
 
 
 # The issue pages' first year (2026-11-29, the owner: back to 2015, from each state's light history).

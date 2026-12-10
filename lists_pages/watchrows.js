@@ -87,12 +87,13 @@ const WatchRows = (() => {
   const idOf = (opt, x) => `${opt.tab}-${x.key.replace(/[^\w]/g, "_")}`;
   // The side in words under the number (2026-12-06, the owner: the coloured strip down a row's edge and its key were
   // unclear; both are gone): the reader's own, "You support", "You oppose", "You supported · now law", "You opposed · now
-  // law"; a list's (opt.sideWho "list": a shared list, a list on Your bills), "List supports", "List opposes", "List
-  // supported · now law". Nothing when there's no side.
+  // law"; a list's (opt.sideWho "list": a shared list, a list on Your bills), "This list supports", "This list opposes",
+  // "This list supported · now law" ("List supports" before 2026-12-09: the owner read it with the "+ My list" button
+  // above it, which is about the visitor's own lists). Nothing when there's no side.
   function sideWords(x, who) {
     if (x.stance !== "support" && x.stance !== "oppose") return "";
     const sup = x.stance === "support", law = x.found && x.stage === 5;
-    if (who === "list") return law ? `List ${sup ? "supported" : "opposed"} · now law` : `List ${sup ? "supports" : "opposes"}`;
+    if (who === "list") return law ? `This list ${sup ? "supported" : "opposed"} · now law` : `This list ${sup ? "supports" : "opposes"}`;
     return law ? `You ${sup ? "supported" : "opposed"} · now law` : `You ${sup ? "support" : "oppose"}`;
   }
   // Grouped by the side taken: Support, Oppose, No side yet, each in the list's usual order (what's due first).
@@ -182,7 +183,24 @@ const WatchRows = (() => {
         + (opt.remove ? `<button type="button" class="btn quiet small" data-remove="${h(`${x.st}|${x.session}|${x.num}`)}">Remove</button>` : "") + "</div></li>";
     }
     const two = x.other ? `<small class="wr-other">${h(numText(x.st, x.other))}</small>` : "";
-    const shown = `<span class="wr-n1">${h(numText(x.st, x.full || x.num))}</span>${two}`, note = opt.noteOf?.(x);
+    // (2026-12-09, the owner: the number links the bill's own page on this site, /us/bill/HR8031 (x.billHref, else
+    // opt.billHref(x)), as the state's name above it links that state's How. The same way: the button keeps the number's
+    // place unseen (its words for screen readers in wr-vh), and the links are laid over the number column from outside
+    // the button (wr-nlinks: the state's link, or its badge's place, then the number), line for line. Same tab: it's a
+    // page to go to, where the state's How is a side trip; the row itself still opens the bill in place.)
+    const numTxt = numText(x.st, x.full || x.num), billHref = x.found ? x.billHref || opt.billHref?.(x) || "" : "";
+    // The sponsors under the title, as the state's Bills list names them, "Anna Kelles (D) / Brian Kavanagh (D)" (x.sp:
+    // [[name, party letter, their page here or ""]]; 2026-12-09, the owner: the same line in every row), each name a link to
+    // their page: laid over its place from outside the button, as the number is (wr-spov: the title unseen, then the line).
+    // (No "· D+R" after it: the party badge beside the status says it. The title and the line are one grid item, wr-head,
+    // so the row's other columns can't space them apart and the laid-over copy stays line for line.)
+    const spOf = (link) => (x.sp || []).filter((s) => s && s[0]).map(([n, p, pg]) => `${link && pg ? `<a href="${h(pg)}">${h(n)}</a>` : h(n)}${p ? `\u00a0(${h(p)})` : ""}`).join(" / ");
+    const spLine = spOf(false), spLinked = (x.sp || []).some((s) => s && s[2]);
+    const spov = spLinked ? `<span class="wr-spov"><span class="wr-tt wr-ghost" aria-hidden="true">${h(x.title)}</span><span class="wr-sp">${spOf(true)}</span></span>` : "";
+    const shown = billHref ? `<span class="wr-n1 wr-ghost" aria-hidden="true">${h(numTxt)}</span><span class="wr-vh">${h(numTxt)} </span>${two}`
+      : `<span class="wr-n1">${h(numTxt)}</span>${two}`, note = opt.noteOf?.(x);
+    const numLinks = !billHref ? "" : `<span class="wr-nlinks">${stLink ? stPlain : st ? st.replace('class="wr-st"', 'class="wr-st wr-ghost" aria-hidden="true"') : ""}`
+      + `<a class="wr-n1 wr-nlink" href="${h(billHref)}" title="${h(`${numTxt} on its own page`)}">${h(numTxt)}<span class="wr-vh"> on its own page</span></a></span>`;
     // The side, when one is chosen (stars start with none, so a missing tag means none chosen, not "support").
     // (An older list's support with no sign shows only where the list uses sides, opt.stance.) In words, small and quiet
     // under the star and list button (sideWords()); the side is chosen in the opened card.
@@ -226,10 +244,16 @@ const WatchRows = (() => {
     // Committee · Oct 22, 2026"); a "New:" line already says it when the action is new.
     // (Not when it says what the status label beside it says: "Passed both houses · Passed both houses · Jun 4, 2026".)
     const plain = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-    const told = plain(x.action) && plain(x.label).includes(plain(x.action));
+    // (Nor words that only say what the label says, "Sent to the Energy and Commerce Committee" under "In the Energy and
+    // Commerce Committee": then a short verb and the day, "Sent there Mar 20, 2026", "Passed Mar 18, 2026"; where there's
+    // no short verb for it, the action's own words; 2026-12-09, the owner, BillFacts.restates() and restateVerb().)
+    const said = plain(x.action) && (plain(x.label).includes(plain(x.action)) || BillFacts.restates(x.action, x.label));
+    const verb = said && x.stage <= 4 && !x.via ? BillFacts.restateVerb(x.action, x.label) : "";
+    const told = said && (!!verb || !(x.stage <= 4) || !!x.via);
+    const since = verb ? `${verb}\u00a0` : "";
     // (opt.allActs, a shared list's rows on both pages: the words on a new action too; 2026-12-09, the owner.)
     const act = x.via ? `${h(x.via.num)}: ${h(x.via.label)} · ` : x.action && !told && (!fresh || opt.allActs) ? `${h(x.action)} · ` : "";
-    const when = [x.found && lastDay && !sameDay ? `<span>${act}${fullDay(lastDay).replace(/ /g, "\u00a0")}</span>` : "",
+    const when = [x.found && lastDay && !sameDay ? `<span>${act}${since}${fullDay(lastDay).replace(/ /g, "\u00a0")}</span>` : "",
       due ? `<span class="wr-dl">${h(due).replace(/\b([A-Z][a-z]{2}) (\d)/g, "$1 $2")}</span>` : x.out && (opt.byState || opt.groupBy === "side" || opt.groupBy === "latest") && !/ · floor votes over$/.test(x.label || "") ? '<span class="wr-dl">Out of time this session</span>' : ""].filter(Boolean).join("");
     // The sponsors' party before the status words, "D", "R" or "D+R" (x.party: build_data.py's sponsor_class(), as on the
     // issue pages; none for committee bills; 2026-12-06), its meaning on the dotted word itself (partyTag()).
@@ -261,8 +285,8 @@ const WatchRows = (() => {
     const pinName = `${opt.byState || opt.oneState || x.st === "us" ? "" : `${name(x.st)} `}${numText(x.st, x.full || x.num)}`;
     const pin = `<div class="wr-pin" aria-hidden="true"><div class="wr-pin-in" data-pin="${h(id)}" title="Close this bill"><span class="wr-pn">${h(pinName)}</span><span class="wr-pt">${h(x.title)}</span><span class="wr-ps">${h(x.label)}</span><span class="wr-pc">Close ▴</span></div></div>`;
     return `<li class="wr-row${yr ? " wr-yr" : ""}${two ? " wr-two" : ""}${off}${fresh ? " wr-fresh" : ""}" data-key="${h(x.key)}"><button type="button" class="wr-btn rowbtn" data-open="${h(id)}" aria-controls="emb-${h(id)}" aria-expanded="${card != null}">`
-      + `<span class="wr-num">${st}${shown}${yr}${fresh ? '<span class="wr-newmark">New</span>' : ""}</span><span class="wr-tt">${h(x.title)}</span>${note ? `<span class="wr-note">${h(note)}</span>` : ""}${news}${did}${where}</button>`
-      + `${stLink}${btns}${whyLine}${back}<div class="wr-emb" id="emb-${h(id)}"${card != null ? "" : " hidden"}>${pin}${card || ""}</div></li>`;
+      + `<span class="wr-num">${st}${shown}${yr}${fresh ? '<span class="wr-newmark">New</span>' : ""}</span>${spLine ? `<span class="wr-head"><span class="wr-tt">${h(x.title)}</span><span class="wr-sp${spLinked ? " wr-ghost" : ""}"${spLinked ? ' aria-hidden="true"' : ""}>${spLine}</span></span>` : `<span class="wr-tt">${h(x.title)}</span>`}${note ? `<span class="wr-note">${h(note)}</span>` : ""}${news}${did}${where}</button>`
+      + `${numLinks || stLink}${spov}${btns}${whyLine}${back}<div class="wr-emb" id="emb-${h(id)}"${card != null ? "" : " hidden"}>${pin}${card || ""}</div></li>`;
   }
   // A group's heading: its name and note (when the group is one state's, that state's note on it), and anything the page
   // adds under it (opt.groupExtra(g, xs): the state's "Copy one email about all 3").
@@ -407,6 +431,10 @@ const WatchRows = (() => {
     if (!b || !num.offsetParent) return;
     const pad = parseFloat(getComputedStyle(num).paddingBottom) || 0;
     b.style.top = `${Math.round(num.getBoundingClientRect().bottom - pad - li.getBoundingClientRect().top + 2)}px`;
+    // (The room kept under the number is at least the buttons' height: the list button in words takes a line of its own
+    // under the star, 2026-12-09.)
+    const need = Math.ceil(b.offsetHeight) + 6;
+    if (need > pad) num.style.paddingBottom = `${need}px`;
   }
   const RO = typeof ResizeObserver === "function" ? new ResizeObserver((es) => { for (const e of es) placeBtns(e.target); }) : null;
   // Above the list, one line: "3 with news since you last looked · Mark all as seen" (the news itself is in the rows,
