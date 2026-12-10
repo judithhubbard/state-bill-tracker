@@ -36,7 +36,8 @@ def plain(h):
     return "\n".join(p for p in (re.sub(r"\s+", " ", x).strip() for x in t.split("\n")) if p)
 
 
-def main(session):
+def read(session):
+    """{"HB1": {"statement", "label"}} from the session's (or special session's) Summaries.csv."""
     best = {}
     for r in rows(session, "Summaries.csv"):
         kind = r["SUMMARY_TYPE"].strip()
@@ -47,8 +48,12 @@ def main(session):
             continue
         if bill not in best or ORDER.index(kind) >= ORDER.index(best[bill][0]):
             best[bill] = (kind, plain(r["SUMMARY_TEXT"]))
-    out = {b: {"statement": text, "label": f"From the Legislature's summary of the bill {LABEL[kind]}."}
-           for b, (kind, text) in best.items() if text}
+    return {b: {"statement": text, "label": f"From the Legislature's summary of the bill {LABEL[kind]}."}
+            for b, (kind, text) in best.items() if text}
+
+
+def main(session):
+    out = read(session)
     path = os.path.join(P.DATA, f"texts_{session}.json")
     json.dump(out, open(path, "w"), ensure_ascii=False)
     print(f"texts_{session}.json: {len(out)} summaries")

@@ -49,7 +49,7 @@ const STATE = {
   },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(v.p)} on the Legislature's site: text, summary and history`)).join("<br>");
+    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))} on the Legislature's site: text, summary and history`)).join("<br>");
   },
 
   // The session's dates follow from its opening day (the second Wednesday of January): it runs 60 days in even
@@ -75,12 +75,14 @@ const STATE = {
   // The governor has 7 days for a bill presented while the session has 7 or more days to run (the 7th can be the last
   // day); with "fewer than seven days remaining", or after it, 30 days after adjournment (Constitution of Virginia,
   // Art. V, sec. 6).
-  govDeadline(iso, session) {
+  // (special: a special session's bill; 7 days, as the regular session's end doesn't apply. HB 6001 of 2023, the budget,
+  // sent September 8: "Governor's Action Deadline ... September 15".)
+  govDeadline(iso, session, special) {
     if (!iso) return null;
     const ymd = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
     const [y, m, d] = iso.split("-").map(Number), [ey, em, ed] = STATE.sessionEnds(session).split("-").map(Number);
     const seven = ymd(new Date(y, m - 1, d + 7)), end = STATE.sessionEnds(session);
-    return seven <= end ? seven : ymd(new Date(ey, em - 1, ed + 30));
+    return special || seven <= end ? seven : ymd(new Date(ey, em - 1, ed + 30));
   },
   dueLabel: () => "Governor's decision due (7 days after it reached the governor, or 30 days after the session adjourned)",
 

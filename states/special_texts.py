@@ -34,7 +34,7 @@ def together(load, session, specials, parties=None, data=None):
         for v in r.get("votes") or []:
             if len(v) > 9 and v[9] and SP.PLAIN.match(v[9]) and SP.number(v[9], r["xs"]) in r["nums"]:
                 v[9] = SP.number(v[9], r["xs"])
-    add = {SP.number(n, sp.k): t for sp in specials for n, t in _TEXTS.pop(sp, {}).items()}
+    add = {SP.number(n, sp.k): t for sp in specials for n, t in _TEXTS.pop(sp, {}).items() if SP.number(n, sp.k) in out[1]}
     path = os.path.join(data or "", f"texts_{session}.json")
     if add and data:
         have = json.load(open(path)) if os.path.exists(path) else {}
