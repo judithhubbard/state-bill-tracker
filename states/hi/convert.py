@@ -376,7 +376,7 @@ def record(session, key, b, parties):
     refs, first_ref = [], None
     named = {}  # house -> [money committee, the day a referral named it behind another]
     reported = set()
-    held_first = False
+    held_first = voted_down = False
     finals = set()  # houses passing it on final reading of the current text
     agreed = False
     conf = False
@@ -559,6 +559,31 @@ def record(session, key, b, parties):
                 steps.append((d, hh, f"Deferred by the {cname} Committee", "held"))
             else:
                 steps.append((d, hh, t, "other"))
+            continue
+        if re.match(r"The recommendation was not adopted", t):
+            # The vote just recorded failed (2026-12-10): "The committee(s) on AEN recommend(s) that the measure be PASSED,
+            # WITH AMENDMENTS. The votes in AEN were as follows: 2 Aye(s) ..., 3 Noes ...", then this line. Read as
+            # "approved it, 2-3" until then, on 28 bills of 2023-26. (Of committees meeting jointly, those that voted for
+            # it keep their vote; the bill isn't reported.)
+            for i in range(len(steps) - 1, -1, -1):
+                s_ = steps[i]
+                m_ = re.match(r"The (.+) Committee approved it.*?(?:, (\d+)-(\d+))?$", s_[2])
+                if s_[0] != d or s_[1] != hh or s_[3] not in ("report", "held"):
+                    break
+                if not m_ or s_[3] != "report":
+                    continue
+                for c in [c for c in reported if c[0] == hh and c[1] in m_.group(1)]:
+                    reported.discard(c)
+                if m_.group(2) and int(m_.group(2)) > int(m_.group(3)):
+                    steps[i] = s_[:3] + ("other",)
+                    continue
+                steps[i] = (d, hh, f"The {m_.group(1)} Committee voted it down" + (f", {m_.group(2)}-{m_.group(3)}" if m_.group(2) else ""), "commfail")
+                if hh == origin and first_ref and first_ref in m_.group(1):
+                    voted_down = True
+                for v in votes:
+                    if v[0] == hh and v[1] == "C" and v[2] == m_.group(1) and v[3] == d and len(v) == 7:
+                        v.append("F")
+            steps.append((d, hh, t, "other"))
             continue
         mdef = re.match(r"The committee\(?s?\)? on\s+(\S+?)\s+deferred the measure\.?$", t)
         if mdef:
@@ -806,7 +831,7 @@ def record(session, key, b, parties):
         "nums": [key], "base": [key], "prev": set(),
         "title": title, "summary": summary, "act": "", "lawCode": "", "law": None, "laws": [],
         "comms": sorted({f"{h_} · {c}" for h_, c in refs}), "topics": topics, "places": [],
-        "narrow": P.narrow_kind(title), "commFate": "passed" if origin_reported or origin in passed else "held" if held_first else "none",
+        "narrow": P.narrow_kind(title), "commFate": "passed" if origin_reported or origin in passed else "defeated" if voted_down else "held" if held_first else "none",
         "mainTopic": topics[0] if topics else "", "local": "local" in topics, "senDeleg": False, "asmDeleg": False,
         "budget": is_budget(title_raw, desc) and not const,
         "passedS": "S" in passed, "passedA": "H" in passed, "program": None,

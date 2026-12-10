@@ -482,6 +482,28 @@ class Maine(L.Rules):
             return False
         return bool(re.search(r"ought to pass|\botp\b|otp-am|enact|final passage|passage|pass to be|^adoption|^acc(?:ept)? (?:maj|min)", d))
 
+    def keeps_vote(self, step, steps, tally):
+        """Not a vote that lost on accepting one committee report for the bill, when the house then accepted another
+        report for it the same day (2026-12-10): a choice between two versions, whose noes wanted the other (SD 19 of
+        2025-26, "ACCEPT REPORT A Ought to Pass as Amended FAILED", 70-75, then "REPORT B Ought to Pass as Amended was
+        ACCEPTED" without a roll call, and the House passed it). A report against the bill accepted instead is a real
+        defeat, and the vote stays."""
+        if tally[0] > tally[1] or step["kind"] != "rollcall":
+            return True
+        day = [s for s in steps if s["house"] == step["house"] and s["date"] == step["date"] and s["ver"] == step["ver"]]
+        i = next((j for j, s in enumerate(day) if s is step), None)
+        which = lambda t: (re.findall(r"\bReport ([A-D])\b|\b(Majority|Minority)\b", t, re.I) or [None])[-1]
+        name = lambda t: "".join(which(t) or ()).upper()
+        own = next((s for s in reversed(day[:i or 0]) if re.search(r"ACCEPT", s["text"], re.I)), None)
+        if i is None or not own or not re.search(r"Ought to Pass", own["text"], re.I) or re.search(r"Ought Not to Pass", own["text"], re.I):
+            return True
+        for s in day[i + 1:]:
+            t = s["text"]
+            if re.search(r"\bACCEPTED\b", t) and re.search(r"Report", t, re.I) and not re.search(r"pending|moved to|Withdraw", t, re.I):
+                return not (re.search(r"Ought to Pass", t, re.I) and not re.search(r"Ought Not to Pass", t, re.I)
+                            and name(t) != name(own["text"]))
+        return True
+
     def title(self, b):
         t = L.text(b.get("title"))
         if AMENDMENT.search(t):

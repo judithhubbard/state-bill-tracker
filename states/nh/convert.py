@@ -31,7 +31,7 @@ are sorted by day, and within a day by the order the steps have to happen in. Me
 """
 import functools, glob, json, os, re
 from collections import defaultdict
-from datetime import datetime
+from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from states.nh import profile as P
@@ -545,6 +545,16 @@ def load_session(session):
                 continue
             if carried and iso(when) > f"{session}-12-31":
                 continue
+            # (A roll call the docket says was on killing the bill, though the roll-call file calls it "Ought to Pass": SB 46
+            # of 2023, "Inexpedient to Legislate, RC 10Y-14N, MF", senators for the bill shown voting no. 2026-12-10.)
+            if any(s[0] == iso(when) and s[1] == h and re.match(rf"(?:Inexpedient to Legislate|Indefinitely Postpone)\b.*\bRC {yes}Y?-{no}N?\b", s[3])
+                   for s in steps):
+                continue
+            # (Another bill's roll call under this number: HB 287 of 2025, killed by the House in February, has a Senate vote in
+            # June. The docket has a line for that house within a few days of every other one. 2026-12-10.)
+            at = date.fromisoformat(iso(when))
+            if not any(s[0] and s[1] == h and abs((date.fromisoformat(s[0]) - at).days) <= 10 for s in steps):
+                continue
             ny = []
             for pid, v in rc_members.get(key, []):
                 code = VOTE_CODES.get(v)
@@ -553,7 +563,9 @@ def load_session(session):
                 sid = seats.get(pid) or (f"{h}?{who[pid]['name']}" if pid in who else f"{h}?Member {pid}")
                 if sid:
                     ny.append([sid, code])
-            votes.append((entry_time(when) or iso(when), [h, "F", None, iso(when), yes, no, ny]))
+            # (An override needs two-thirds: HB 142 of 2023's 194-159, "VETO SUSTAINED", read as carried. 2026-12-10.)
+            sustained = yes > no and any(s[0] == iso(when) and s[1] == h and s[4] == "sustain" for s in steps)
+            votes.append((entry_time(when) or iso(when), [h, "F", None, iso(when), yes, no, ny] + (["F"] if sustained else [])))
         votes += [(v[3], [v[0], v[1], proper(v[2]) if v[2] else None] + v[3:]) for v in cvotes]
         votes = [v for _, v in sorted(votes, key=lambda x: x[0])]
         action_dates = [s[0] for s in steps if s[0]]

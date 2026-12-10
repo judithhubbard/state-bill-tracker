@@ -474,7 +474,10 @@ def load_session(session):
         # (rolls_of(), after every bill is read: the members who served come from the session's sponsors).
         votes = [(d, h, a) for d, h, t, a in steps
                  if h in HOUSE and (t in PASSAGES or t in ("CONCURRED", "FAILED", "CONFERENCE ADOPTED"))
-                 and (tally(a) or ROLL_NO.search(a))]
+                 and (tally(a) or ROLL_NO.search(a))
+                 # (Not a passage line with another vote's count: SB 761 of 2023's "PASSED ROLL CALL # 222 YEAS 0 NAYS 38" is
+                 # June's vote on the House's substitute. 2026-12-10.)
+                 and not (t in PASSAGES and tally(a) and tally(a)[0] < tally(a)[1])]
         action_dates = [s[0] for s in steps if s[0]]
         # Passed both houses in different versions (2026-12-03, the shared "differ"): both houses passed it and it isn't
         # enrolled, so the second house changed it ("returned from Senate with substitute (S-1)") and the first hasn't

@@ -175,11 +175,12 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
     only by a law's list, a summary or PART_OF have no day, so no news (giving them the law's day as news is a page
     change: ask the owner); a summary saying a bill went into one that isn't a law isn't read. Congress and New York
     have no asks: their records don't say which bills went into the NDAA or the budget.
-16. **Small ones:** data_check LOOK lines not yet looked into, by kind: bills passing a house where every floor vote had
-    more noes (AZ, ME, NH, OK, VT, NC, US), first committee's votes against its report (HI, MO, MT, NJ, PA, TN, WY, NY),
-    committee votes over the usual size (25), floor votes on a day with no history line (18), vetoed bills with no veto
-    message (11), laws' summaries sharing no words with their title (PA 77 of 239 in 2023), MA's new-draft numbers with
-    floor votes (expected?). Reconcile the 87 LegiScan queries counted on the owner's computer (58 on 2026-11-30, 7 for
+16. **Small ones:** data_check's LOOK lines were read by kind and fixed or explained 2026-12-10 (docs/data-traps.md).
+    Left: 2026 vetoes with no message in the data (CO 12, CA 10, FL 8, AZ 5, DE 4, ME, MS and OR one each: not errors; add from
+    notes/vetoes-by-hand.md's sources as they appear); Oklahoma committee votes a little over their committee's size
+    (probably another committee's, under LegiScan's label; no second source);
+    NY S3591 of 2025, reported and defeated in the same committee on one day (shown as reported).
+    Reconcile the 87 LegiScan queries counted on the owner's computer (58 on 2026-11-30, 7 for
     Arizona 2017-22's topics and 22 for Minnesota's older years on 2026-12-01) with GitHub's count. Noted with the ballot
     results (2026-11-30), not yet looked at: "Delaware's explainer says 'the Legislature'; CT and HI's alternative routes
     drawn as one passage."

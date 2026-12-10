@@ -1069,3 +1069,28 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   opponent as Senate District 16's senator (23-11-1 instead of 24-10-1). Check: states/al/elected.py adds up by the
   name's letters and stops when a party has two candidates in one contest. The other states' elected.py files read one
   winner a seat, so can't do this. When a tally of our own disagrees with news reports on a seat, look the seat up.
+- **A source's lines change form mid-session (Kansas, 2026-12-10).** KLISS began ending a roll call's history line with its
+  tally ("Final Action - Passed as amended; Yea 90, Nay 29, Absent 6"), which the patterns, ending in `$`, didn't match:
+  139 bills that passed a house read as never out of committee, and 34 overridden vetoes as vetoed. The only sign was a
+  LOOK line. `load()` in states/ks/convert.py drops the tally; data_check's "never left committee have floor votes" is
+  now a FAIL over 2% of the bills voted on.
+- **A lost vote that isn't the bill's, or a passage that isn't one (2026-12-10).** Every "passed a house where every floor
+  vote had more noes" line was read. Errors: Open States' Arizona "PASSED" with no roll call that day (a motion to
+  reconsider, or the Committee of the Whole; 20 bills of 2023-24); Maine's vote on one Ought to Pass report when the house
+  then accepted another (`keeps_vote()`), and its "Reconsideration - Veto" votes, marked as reconsiderations; Vermont's
+  motions to commit or amend; NH's SB 46 of 2023, "Inexpedient to Legislate" labeled "Ought to Pass", and overrides
+  short of two-thirds (194-159, "VETO SUSTAINED"); Oklahoma's passages with no roll call in LegiScan (the history's tally
+  now makes the vote, without names). The rest are explained by data_check's `lost_why()`: vetoes, concurrences,
+  conference reports, cloture, reconsidered votes.
+- **A committee vote for a motion against the bill, or one that failed (2026-12-10).** Hawaii's "The votes were as follows: 2
+  Aye(s), 3 Noes", then "The recommendation was not adopted." (28 bills read "approved it, 2-3"); Wyoming's "Recommend Do
+  Not Pass 7-0" (read "Approved by"); Tennessee's companion records, where the Senate committee's report counted as the
+  House committee's (about 60); Montana's "Bill Passed as Amended" with 4 yes and 7 no; Oklahoma's "committee" votes of
+  40 to 48 senators (floor votes of another bill).
+- **A floor amendment's roll call shown as the bill's (Massachusetts, 2026-12-10).** "Amendment #26 (Lewis) adopted -see
+  Roll Call #51 (Yeas 33 to Nays 5)" read "Senate vote, 33-5" on 66 bills, the yearly budgets among them (found through
+  the new-draft numbers that "never left committee" yet had floor votes). Left out now; rejected ones always were.
+- **The list isn't in date order (Pennsylvania's committee votes, 2026-12-10).** The last roll call listed wasn't the latest,
+  so a bill showed an older description, or a proposed amendment's ("See amendment language"). About 70 bills showed an
+  amendment's. Now the latest vote to report the bill (`latest_description()`); data_check lists summaries that start
+  "This amendment".

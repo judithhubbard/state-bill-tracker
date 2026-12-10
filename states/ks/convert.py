@@ -99,6 +99,14 @@ def load(session, name, default=None):
             _CACHE[key] = json.load(open(os.path.join(folder(session), f"{name}.json"), encoding="utf-8"))
         except (OSError, ValueError):
             _CACHE[key] = default
+        # KLISS now ends a roll call's action with its tally ("Final Action - Passed as amended; Yea 90, Nay 29, Absent 6",
+        # 2025-26's, first seen 2026-12-10), which no pattern here expects: every bill that passed one house read as never
+        # out of committee. The roll calls give the tallies.
+        if name == "bill_status":
+            for b in (_CACHE[key] or {}).get("bills") or []:
+                for x in b.get("HISTORY") or []:
+                    if x.get("status"):
+                        x["status"] = re.sub(r";\s*Yea:? \d+,? Nay:? \d+\b.*$", "", x["status"])
     return _CACHE[key]
 
 

@@ -8,11 +8,12 @@ vote result "F" (vote[7]), the same test test/data_check.py makes."""
 import re
 
 FAIL = re.compile(r"\bfail(?:ed|s)?\b|\bdefeated\b|\blost\b", re.I)
-NOT_THE_QUESTION = re.compile(r"amendment|reconsider|motion", re.I)
+# (Oklahoma's "Measure passed and Emergency failed: Ayes: 79 Nays: 4; Ayes: 58 Nays: 27", "Emergency failed: ...": the bill passed.)
+NOT_THE_QUESTION = re.compile(r"amendment|reconsider|motion|emergency failed|special election failed", re.I)
 
 
 def says_failed(v, lines):
-    pat = re.compile(rf"\b{v[4]}\s*-\s*{v[5]}\b|Ayes,?\s*{v[4]}\W+(?:Nays|Noes),?\s*{v[5]}\b|Yeas,?\s*{v[4]}\W+Nays,?\s*{v[5]}\b", re.I)
+    pat = re.compile(rf"\b{v[4]}\s*-\s*{v[5]}\b|Ayes[,:]?\s*{v[4]}\W+(?:Nays|Noes)[,:]?\s*{v[5]}\b|Yeas[,:]?\s*{v[4]}\W+Nays[,:]?\s*{v[5]}\b", re.I)
     return any(pat.search(t) and FAIL.search(t) and not NOT_THE_QUESTION.search(t) for t in lines)
 
 

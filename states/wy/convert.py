@@ -110,6 +110,13 @@ def committee(a):
     return m.group(1).strip() if m else None
 
 
+def failed_count(a):
+    """Whether a committee line's own count says its motion lost ("H02 - Appropriations:Amend and Do Not Pass: 3-4-0-0-0",
+    HB 166 of 2024, which then went to the floor)."""
+    m = re.search(r":\s*(\d+)-(\d+)-\d+-\d+-\d+\s*$", a)
+    return bool(m) and int(m.group(1)) <= int(m.group(2))
+
+
 def decode(a, amendment):
     """One action line -> (house, shared wording)."""
     h = a[:1] if re.match(r"[HS] ", a) else ""
@@ -121,7 +128,7 @@ def decode(a, amendment):
         return m.group(1).upper(), f"REFERRED TO {m.group(2).strip().upper()}"
     if re.match(r"[hsj]\d{2} - [^:]+:recommend (?:amend and )?do pass", low):
         return a[:1].upper() if a[:1] in "HS" else h, "REPORTED"
-    if re.match(r"[hsj]\d{2} - [^:]+:(?:recommend do not pass|do pass failed)", low):
+    if re.match(r"[hsj]\d{2} - [^:]+:(?:recommend do not pass|do pass failed)", low) or (re.match(r"[hsj]\d{2} - [^:]+:amend and do not pass", low) and not failed_count(low)):
         return a[:1].upper() if a[:1] in "HS" else h, "Committee voted it down"
     if re.search(r"died in committee returned bill|no report prior to cow cutoff", low):
         return h or "G", "No committee report by the deadline"
@@ -420,6 +427,14 @@ def load_session(session):
             # two-thirds ("H Failed Introduction 41-21-0-0-0", HB 110 of 2026, read as "House vote to introduce it: 41-21");
             # a committee's "Do Pass Failed" (vote[7], tracker.html's decodeVotes()).
             failed, carried = re.search(r"\bFailed\b", act, re.I), re.search(r":Passed|\bAdopted\b|Recommend", act, re.I)
+            # A committee's "Recommend Do Not Pass 7-0-0-0-0" counts its yeas against the bill (2026-12-10: twelve bills of
+            # 2023-25 read "Approved by the House Appropriations Committee, 7-0"): turned round, as North Dakota's, so a
+            # yea is a vote for the bill and the result is "F". (A "Do Not Pass" that lost, 3-4, is turned round too,
+            # with no result of its own: the committee sent the bill on.)
+            if is_comm and re.search(r"Do Not Pass", act, re.I):
+                names_ = [[seat(h, x, is_comm, cname, both), "N"] for x in split_names(r.get("yesVotes"), is_comm)] + \
+                    [[seat(h, x, is_comm, cname, both), "A"] for x in nv]
+                y, n, failed, carried = n, y, y > n, None
             votes.append([h, "C" if is_comm else "F", proper(cname) if cname else None if is_comm else motion(act, h), (r.get("voteDate") or "")[:10],
                           y, n, names_] + (["F"] if failed else ["P"] if carried and y <= n else []))
         votes.sort(key=lambda v: v[3])
