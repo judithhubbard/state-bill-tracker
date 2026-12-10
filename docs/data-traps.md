@@ -1060,6 +1060,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   from using artificial intelligence to deny claims; the law (the Senate's version) requires a medical director's own
   review "not rely[ing] solely on recommendations from any other source", and the Summary of Legislation and the title
   don't name AI, so the AI issue's rules missed it. Put on the issue in issues.py's OVERRIDES with the reason.
+- **A site starts hiding its emails (North Dakota, 2026-12-10).** Its members' pages began giving programs "[email protected]"
+  for each address, and that text went out as the address. data_check's "contact emails" check failed on it; states/nd
+  now takes only a real address and keeps the ones read before (emails.json). Decoding hidden addresses needs the owner's
+  leave, as Nevada's had.
 - **One candidate counted as two (Alabama, 2026-12-10).** The Secretary of State's precinct files spell a name differently
   by county ('J.T. "Jabo" Waggoner', 'J. T. "Jabo" Waggoner'), so summing votes by name split Waggoner's and showed his
   opponent as Senate District 16's senator (23-11-1 instead of 24-10-1). Check: states/al/elected.py adds up by the

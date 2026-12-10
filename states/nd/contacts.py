@@ -63,6 +63,20 @@ def current_position(pos, today):
     return role
 
 
+KEPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "emails.json")
+
+
+def email_of(url, b):
+    """A member's published address. In December 2026 the biography pages began hiding addresses from programs
+    ("[email protected]"): those read before are kept in emails.json, by the page's name. None for a member with neither."""
+    e = C.text(b.get("email")) or ""
+    if re.fullmatch(r"[^\s@]+@[^\s@]+\.\w+", e):
+        return e
+    slug = re.search(r"/biography/([^/?#]+)", url or "")
+    with open(KEPT, encoding="utf-8") as f:
+        return json.load(f).get(slug.group(1)) if slug else None
+
+
 def build(session):
     today = datetime.now(ZoneInfo(P.TIMEZONE)).date()
     now = session >= P.session_of(today.year)  # positions are named for the current assembly only
@@ -88,14 +102,15 @@ def build(session):
                 phones.append([label, ph])
         people[sid] = {
             "name": name, "key": name_key(name), "id": m.get("id"), "party": PARTY.get(m.get("party"), m.get("party") or ""),
-            "email": C.text(b.get("email")) or None, "form": None,
+            "email": email_of(m.get("url"), b), "form": None,
             "phone": phones[0][1] if phones else None, "phones": phones,
             "url": m.get("url"), "image": b.get("photo") or None, "office": None,
             "position": None, "places": "", "dataName": name,
         }
         slug = (m.get("url") or "").rstrip("/").rsplit("/", 1)[-1]
-        if today > end and not b.get("email") and not phones and (reads.get(slug, {}).get("read") or "") > end.isoformat():
+        if today > end and "@" not in (b.get("email") or "") and "protected" not in (b.get("email") or "") and not phones and (reads.get(slug, {}).get("read") or "") > end.isoformat():
             people[sid]["left"] = end.isoformat()
+            people[sid]["email"] = None  # (an office address they no longer have)
     comms = {"S": {}, "H": {}}
     for c in C.load(session, "committees"):
         h = C.CHAMBER.get(c.get("chamber"))
@@ -172,7 +187,7 @@ def build_roster(session):
                 phones.append([label, ph])
         out[sid] = {
             "name": name, "key": name_key(name), "id": m.get("slug"), "party": PARTY.get(m.get("party"), m.get("party") or ""),
-            "email": C.text(b.get("email")) or None, "form": None,
+            "email": email_of(m.get("url"), b), "form": None,
             "phone": phones[0][1] if phones else None, "phones": phones,
             "url": m.get("url"), "image": b.get("photo") or m.get("photo") or None, "office": None,
             "position": None, "places": "", "dataName": name,

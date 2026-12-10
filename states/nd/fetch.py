@@ -400,7 +400,9 @@ def bio_page(page):
                                              r'\s*<div class="field__item">(.*?)</div>', page[box:end if end > 0 else None], re.S):
             value = text(value)
             if "email" in name:
-                out["email"] = value
+                # (Since December 2026 the site hides addresses from programs: "[email\u00a0protected]". Not decoded; contacts.py
+                # keeps the ones read before.)
+                out["email"] = value if re.fullmatch(r"[^\s@]+@[^\s@]+\.\w+", value) else None
             elif value:
                 out["phones"][text(label)] = value
     photo = re.search(r'src="(/sites/default/files/styles/biography_image/[^"]+)"', page)
