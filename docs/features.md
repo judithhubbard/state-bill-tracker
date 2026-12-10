@@ -647,6 +647,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   for several bills: states/mo/folded.py), 2024-26: 31, 97 and 28 bills; Kansas's supplemental note on a law naming the
   bills a committee put into it ("inserted the contents of SB 234 into HB 2313": states/ks/folded.py), only for laws that
   didn't go to conference, 2025-26: 12. Each state's NOTES.md has the rules and the hand checks. Not done elsewhere.
+  **The rest of both (2026-12-10):** Kansas's laws that went to conference, from the Research Department's conference
+  report briefs (states/ks/fetch.py's `briefs()`): 2025-26 12 -> 78 bills; Missouri's House laws, from the Senate's
+  summaries of them, and dead Senate bills whose own summary says a law has all of it (states/mo/fetch.py's
+  `house_bill_summaries()`): 2024-26 156 -> 274.
   **Older years (2026-12-01):** light records carry `partOf` too (states/light.py's mark_part_of() runs find() on the
   source's history lines while the file is written; `--partof` for files already written): NE 2015-21, VA 2015-22, MI
   2015-17 so far; CT and DC wait for a workflow run (states/LIGHT.md).

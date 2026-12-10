@@ -214,8 +214,21 @@ LR number ending in T) and the bill became law; the cited bill's description mus
 42; SB 68 7; SB 150 6; SB 4 6), 2026: 19 (SB 1421 6). With the combined bills: 31, 97 and 28 bills passed as part of a
 law. Read by hand, 11 of 11 right (SB 1411 -> SB 872, SB 857 -> SB 727, SB 746 -> SB 754 of 2024; HB 133 and HB 734 ->
 SB 348, HB 454 -> SB 68, HB 32 -> SB 150, HB 476 -> SB 4, SB 629 -> SB 271 of 2025; SB 1008 -> SB 1421, HB 2716 -> SB
-913, HB 2703 -> SB 953 of 2026), and HB 57 -> HB 974, HB 59 -> HB 145 (combined). Left out: House laws (the House's
-summaries don't name what they match; about a third of laws), and bills only part of which went in. No asks
+913, HB 2703 -> SB 953 of 2026), and HB 57 -> HB 974, HB 59 -> HB 145 (combined). Left out:
+bills only part of which went in. **House laws and more (2026-12-10):** the House's own summaries name nothing, but the
+Senate writes one of each truly agreed House bill too ("Senate Summaries on House Bills", /BillTracking/HouseBills/
+SenateSummariesonHouseBills?year=2026&session=R, robots.txt allows it; fetch.py's `house_bill_summaries()`, about 30-60 a
+year into senate/house_summaries/), read by the same rule. And a Senate bill that died whose own summary says the whole act
+"is identical to provisions in the truly agreed to and finally passed SS#2/SCS/HB 199 (2025)" is in that law
+(`whole_act()`). Stricter for both now: the version named must be the bill's current one (or a committee's substitute not
+yet taken up), never a bill called whole after two provisions or "a provision in" anywhere else in the summary, never one
+whose own summary is much longer than the provision's (HB 660 of 2025, a tax bill of a dozen parts, called identical to one
+provision of HB 199). Passed as part of a law: 2023 96, 2024 38, 2025 159, 2026 77 (before: 2024-26 31, 97, 28).
+Checked by the bills' texts (the share of the dead bill's six-word runs that are in the law's, 0.7 to 0.96 when right;
+the low ones read): a first sample of 18 found 3 not in the law (HB 660 and HB 615 of 2025, SB 1543 of 2026), which the stricter
+rules above now leave out; the other 15 were right, and all 10 of a fresh sample
+after that (8 not in the first or laws themselves).
+No asks
 (`omnibusAsks`): bills are added on the floor, in the other house's substitute and in conference, not by one committee
 (omnibus_comms() finds 5 or more from one committee only three times in 2024-26, a different committee each time); How's
 "Omnibus bills" says how it works (`omnibusHow`). These marks have no day (the summary is dated by nothing), so no news.

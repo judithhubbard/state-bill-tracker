@@ -633,6 +633,44 @@ def fiscal_notes(biennium):
         print(f"{year} fiscal notes: {got} of {len(todo)} read (bills with no supplemental note)", flush=True)
 
 
+def briefs(biennium):
+    """The Legislative Research Department's brief on the conference committee report each law was enacted with
+    (2026-12-10; folded.py reads which bills the conference put in it): its "Conference Committee Action" section, once,
+    into briefs/<bill>.json. bill_status.json lists them from 2025-26 on (conference_committee_reports' "brief")."""
+    import subprocess
+    from states.ks import folded
+    folder = os.path.join(DATA, str(first_year(biennium)))
+    todo, got = [], 0
+    for b in (load(os.path.join(folder, "bill_status.json")) or {}).get("bills") or []:
+        bill = (b.get("BILLNO") or "").upper()
+        m = re.search(r"apn=([^&]+)", (folded.law_report(b) or {}).get("brief") or "")
+        if not re.fullmatch(r"[HS]B\d+", bill) or not m:
+            continue
+        apn = urllib.parse.unquote(m.group(1))
+        if (load(os.path.join(folder, "briefs", f"{bill}.json")) or {}).get("apn") != apn:
+            todo.append((bill, apn))
+    if todo:
+        os.makedirs(os.path.join(folder, "briefs"), exist_ok=True)
+    for bill, apn in todo:
+        if out_of_time():
+            break
+        body = request(f"{SITE}/{biennium}/bills/download/?{urllib.parse.urlencode({'apn': apn})}", f"conference brief {bill}", kind="bytes")
+        if not body and CODE[0] == 404:  # listed but not there (the budget's, SB 125 of 2025): not asked again
+            save({"bill": bill, "apn": apn, "text": ""}, os.path.join(folder, "briefs", f"{bill}.json"))
+            continue
+        if not body or not body.startswith(b"%PDF"):
+            continue
+        try:
+            text = subprocess.run(["pdftotext", "-layout", "-", "-"], input=body, capture_output=True).stdout.decode("utf-8", "replace")
+        except OSError:
+            print("conference briefs: pdftotext isn't installed; skipped", flush=True)
+            return
+        save({"bill": bill, "apn": apn, "text": folded.action(text)}, os.path.join(folder, "briefs", f"{bill}.json"))
+        got += 1
+    if todo:
+        print(f"{first_year(biennium)} conference briefs: {got} of {len(todo)} read", flush=True)
+
+
 def member_details(biennium):
     """The active members' details, when missing or a week old. A detail that fails keeps its last copy."""
     os.makedirs(MEMBERS, exist_ok=True)
@@ -1001,6 +1039,7 @@ def main():
             if out_of_time():
                 break
             fiscal_notes(x)
+            briefs(x)
         if not ONLY and not out_of_time():
             try:
                 specials()
