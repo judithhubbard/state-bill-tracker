@@ -99,9 +99,8 @@ def headline(r):
         tip = TIP.format(y=r["y"])
         if r["s"] < 0:
             return F.line("cost", r["n"], "over two years"), tip
-        if r["s"] > 0:
-            return f"Adds about {F.dollars(r['n'])} to the state's budget over two years", tip
-        return "No net cost to the state's general revenue", tip
+        # (A gain, or none, in general revenue is left to the note: it can hide other funds' losses or a large cost after
+        # the two years. HB 1482 of 2025: +$3.1 million, then -$290 million a year by 2030; checked 2026-12-10.)
     return "", ""
 
 

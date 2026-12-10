@@ -154,11 +154,8 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
    Kentucky after its `what` runs. And the overrides for the LegiScan states' light years: `gh workflow run
    light-history.yml -f state=<st> -f overrides=true` for me, tn, ri, ok, vt, dc, then data_check's "not yet checked ...
    for overrides" LOOK lines; Kansas 2015-16 still has 217 laws against the official 219.
-2. **Texas's fiscal note headlines (held back):** the notes are in (89R: 3,468 of 3,774 with a headline, run log
-   2026-12-09). Read 20 against the notes: `gh workflow run copy-data.yml -f state=tx`, `gh run download <run id> -n
-   data-tx -D /tmp/data-tx`, `python3 states/tx/fiscal.py --check /tmp/data-tx/89R 20` (open each note's address in a
-   browser and compare). If all 20 are right, set `FISCAL_HEADLINES = True` in states/tx/profile.py (False now). Also
-   look at Utah's, NC's, MO's, LA's and VA's first headlines on a few live bills.
+2. **Fiscal headlines in other states:** Texas's were checked and turned on 2026-12-10. Look at Utah's, NC's, MO's, LA's and
+   VA's first headlines on a few live bills.
 3. **Second-round fiscal notes, the last checks** (notes/fiscal-notes-survey.md): the reading is done or nearly
    (2026-12-09 logs: Delaware 171 and 165 with a headline, Maryland 2023-26 read, Michigan's re-read with 0 left, South
    Carolina 621 and 645 bills with a statement, North Dakota 23 and 19 still to read, Washington 5,728 packages
