@@ -147,8 +147,9 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
    Louisiana's, Maryland's, Minnesota's and Wyoming's video cells ("January") and Illinois's "What changed" fill in.
 9a. **Special sessions 2015-22:** survey and sources in notes/special-sessions-2015-22.md. The special
    bills already in the old years (AK, CT, ND, MN) are marked and out of statistics (special.py's mark_light()). Seventeen
-   states' added 2026-12-10 (that note's "Done since"); left: California's and Texas's from GitHub (its "Ready"), the
-   owner's 10 Open States files, and the states not yet tried or whose own sites didn't answer.
+   states' added 2026-12-10 (that note's "Done since"); left: California's and Texas's from GitHub (its "Ready"), Virginia's, Kansas's and
+   Alabama's specials through the Open States API with the owner's key (2026-12-10: about 975 bills read, scratch os/;
+   the 250-a-day limit stopped it; left: VA 2021 II and 2022 I, and VA pages whose sort ties repeated bills), and the states not yet tried or whose own sites didn't answer.
 9. **File count: solved 2026-12-09**, 9,784 files against the 19,500 stop (docs/hosting.md).
 10. **The daily contacts audit** (tools/contacts_audit.py): work through its table on GitHub's copies (`gh workflow run
     copy-data.yml -f state=<st>`); left: PA (29). MO's 155 were fixed 2026-12-02 (checked 2026-12-10: 163 of 163
