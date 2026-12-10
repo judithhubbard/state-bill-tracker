@@ -15,18 +15,21 @@ sys.path.insert(0, ROOT)
 from states.tx import profile as P  # noqa: E402
 from states.tx.contacts import get, text  # noqa: E402
 
-PAGE = "https://lrl.texas.gov/legis/billSearch/BillDetails.cfm?legSession={leg}-0&billtypeDetail={kind}&billnumberDetail={n}"
+PAGE = "https://lrl.texas.gov/legis/billSearch/BillDetails.cfm?legSession={leg}&billtypeDetail={kind}&billnumberDetail={n}"
 LAW = re.compile(r"<actionNumber>E0(?:20|25|30)</actionNumber>")
-CHAPTER = re.compile(r"Session Law Chapter:\s*Acts \d{4}, \d+\w* R\.S\., ch\. (\d+)")
+SENT, VETOED = "<actionNumber>E015</actionNumber>", "<actionNumber>E035</actionNumber>"
+CHAPTER = re.compile(r"Session Law Chapter:\s*Acts \d{4}, \d+\w* (?:R\.S|\d\w+ C\.S)\., ch\. (\d+)")
 RETRY = 7 * 86400
 
 
 def laws(code):
-    """The session's laws, "HB2", from the bill histories."""
+    """The session's laws, "HB2", from the bill histories. A special session's bills sent to the governor and not vetoed
+    too: the Legislature stopped updating the third of 2023's histories a day after sending two (both became law)."""
+    law = lambda t: LAW.search(t) or (code[-1] != "R" and SENT in t and VETOED not in t)
     out = []
     for f in glob.glob(os.path.join(P.DATA, code, "billhistory", "*.xml")):
         name = os.path.basename(f)[:-4].replace(" ", "")
-        if re.fullmatch(r"[HS]B\d+", name) and LAW.search(open(f, errors="replace").read()):
+        if re.fullmatch(r"[HS]B\d+", name) and law(open(f, errors="replace").read()):
             out.append(name)
     return sorted(out, key=lambda n: (n[0], int(n[2:])))
 
@@ -46,7 +49,7 @@ def main(session, minutes=6):
         if time.time() > until:
             break
         try:
-            page = text(get(PAGE.format(leg=code[:-1], kind=n[:2], n=n[2:])))
+            page = text(get(PAGE.format(leg=f"{code[:2]}-{'0' if code[2] == 'R' else code[2]}", kind=n[:2], n=n[2:])))
         except Exception as e:
             print(f"chapters {code}: {n} unread ({e}); tried again next run", flush=True)
             break

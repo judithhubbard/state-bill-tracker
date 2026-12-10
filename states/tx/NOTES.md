@@ -6,7 +6,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   site (see the tx-data-sources memory; its Acceptable Use file asks data users to use it, not the TLO website), only
   files whose listing date changed, six folders at a time (about a second a file: the first full copy of three sessions
   takes hours). `complete()` re-downloads files cut off mid-transfer. Sessions are the Legislature's codes (`code_of()`:
-  2025 -> "89R"); special sessions aren't shown. `states/tx/convert.py` reads the action codes (H555 House passed, S576
+  2025 -> "89R"; special sessions: at the end of this file). `states/tx/convert.py` reads the action codes (H555 House passed, S576
   Senate passed, E015 sent to the governor, E020/E025/E030 signed/filed without signature/signed with line-item vetoes,
   E035 vetoed; H/S 0xx-1xx referrals, 25x/28x reports, H245/S275 "left pending"); a reported House bill is shown in the
   Calendars Committee until it's placed on a calendar. H825/S825 "Transmitted to the Governor" is NOT a sending (it's on
@@ -283,3 +283,19 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (hereby) certify that"; "Sec. 11.145. HEADING." inside the text becomes "§ 11.145. Heading." so a change is placed in
   its code section. Effective dates: "right away with a two-thirds vote in each house, else on September 1, 2025"; "if
   the voters approve the constitutional amendment it depends on".
+
+## Special sessions (2026-12-10, the owner; docs/features.md, "Special sessions")
+
+- The FTP site has a folder each, the Legislature's number then the special session's: 881-884 (the 88th's four, 2023) and
+  891-892 (the 89th's two, 2025), listed by one request a run. (2021's 871-873 are before the window.) fetch.py's
+  `specials()` reads each into data/tx/<891>/: histories, both journals (their files are "89C2DAY03FINAL.HTM" in the
+  House's and "89S2SJ08-27-F.HTM" in the Senate's, in /892/), the House Research Organization's reports, chapters,
+  analyses and bill texts; until 60 days after its last step ("finished" in the folder). Nothing in it marks Texas
+  incomplete. Minutes, fiscal notes, amendments' diffs, videos and veto proclamations aren't read for one.
+- `P.code_of()` takes a special session (states/special.py), so every helper finds its folder. convert.py's `specials()`
+  and `load_session()`: shown as "HBXA1"; not paired with companions, no links to earlier sessions. texts.py merges
+  their "What it does" into texts_<session>.json. `govDeadline()` gives no date for one.
+- The histories of 883 stop on November 3, 2023, with SB 4 and SB 7 sent to the governor; the Legislative Reference
+  Library has both as laws (88th 3rd C.S., ch. 2 and 1), so a bill sent and not vetoed with a chapter there is a law.
+- Counts (2026-12-10): 2023's 881 66 bills, no law; 882 94, 2 laws and an amendment to the voters (HJR 2); 883 287, 2; 884
+  161, 2. 2025's 891 408, no law; 892 408, 20 laws, 1 veto (SB 18).

@@ -5,8 +5,8 @@ Legislative Council asks data users to use instead of its website. Each bill has
 house_joint_resolutions and senate_joint_resolutions); there's no bulk file, so the folder listings'
 dates decide which files changed since the last run, and only those are downloaded (one connection per folder, six at a time).
 
-Sessions are the Legislature's codes: 89R is the regular session of 2025 (the 89th Legislature); special sessions
-(891, 892 ...) aren't downloaded. Files go to data/tx/<code>/billhistory/<file>.xml, with listing dates in dates.json.
+Sessions are the Legislature's codes: 89R is the regular session of 2025 (the 89th Legislature), 891 and 892 its special
+sessions (specials(), 2023 on). Files go to data/tx/<code>/billhistory/<file>.xml, with listing dates in dates.json.
 
 Usage: python3 states/tx/fetch.py [first_year]   (default 2021)
 """
@@ -17,7 +17,9 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from listing_dates import same
+from states import special as SP
 from states.tx import profile as P
+from states.tx import convert as C
 
 FTP = "ftp://ftp.legis.state.tx.us/bills"
 FIRST = int(sys.argv[1]) if len(sys.argv) > 1 else 2021
@@ -114,6 +116,47 @@ def main():
             session(code)
 
 
+def special_sessions():
+    """The special sessions the FTP site has folders for, 2023's on, newest first: [SP.Special(2025, 2, "892"), ...].
+    One folder listing a run."""
+    _, dirs = listing(FTP)
+    codes = sorted({d for d in dirs if re.fullmatch(r"\d\d[1-9]", d)}, reverse=True)
+    out = [SP.Special(2 * int(c[:2]) + 1847, int(c[2]), c) for c in codes]
+    return [s for s in out if int(s) >= max(FIRST, C.SPECIALS_FROM)]
+
+
+def last_step(sp):
+    """The last day anything happened in a special session, from the saved histories (signings included)."""
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d")  # (an effective date can be months ahead)
+    return max((a[0] for b in C.bills(sp).values() for a in b["actions"] if a[0] <= today), default="")
+
+
+def specials(minutes=10):
+    """Special sessions (2026-12-10; states/special.py): their histories, floor votes, floor reports, bill analyses and
+    bill texts, each into data/tx/<891>/. A session with no step for 60 days, everything read (or 200 days, all but what
+    can't be read), is finished (data/tx/<891>/finished) and not read again. Nothing here marks the state incomplete."""
+    from states.tx import journals, hro, chapters, texts, billtext
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).date()
+    for sp in special_sessions():
+        done = os.path.join(P.DATA, sp.code, "finished")
+        if os.path.exists(done) or not listing(f"{FTP}/{sp.code}/billhistory")[1]:
+            continue
+        session(sp.code)
+        last = last_step(sp)
+        if not last:
+            continue
+        idle = (today - datetime.strptime(last, "%Y-%m-%d").date()).days
+        journals.main(sp, recent=idle < 60)
+        journals.senate(sp, journals.senate_dates(sp), recent=idle < 60)
+        hro.main(sp, minutes=4)
+        chapters.main(sp, minutes=4)
+        t0 = time.time()
+        left = texts.main(sp, minutes=minutes)  # (the analyses first: billtext.py reads the bills with none)
+        left += billtext.main(sp, texts.analysed(sp), minutes)
+        if idle >= 60 and (not left or (idle >= 200 and time.time() - t0 < minutes * 60)):
+            open(done, "w").write(last + "\n")
+
+
 def legislators():
     """The current legislators and committees, once a day (about 250 pages)."""
     from states.tx import contacts
@@ -173,6 +216,10 @@ if __name__ == "__main__":
                 chapters.main(year, minutes=4)
             except Exception as e:  # never holds the run back
                 print(f"chapters {year}: failed ({type(e).__name__}: {e})")
+    try:  # special sessions, before the texts (which merge theirs); never holds the run back
+        specials()
+    except (Exception, SystemExit) as e:
+        print(f"special sessions: failed ({type(e).__name__}: {e})")
     from states.tx import vetoes  # the governor's scanned veto proclamations no journal prints (OCR)
     try:
         vetoes.main(minutes=8)
