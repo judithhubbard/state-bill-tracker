@@ -70,10 +70,34 @@ const plainTitle = (t) => {
     .replace(/^an? (?:joint |concurrent )?resolution\s+/i, "");
   return r.length >= 12 && r !== s ? r[0].toUpperCase() + r.slice(1) : s;
 };
-// The title cut to fit about 80 characters before " · State Bill Tracker" (a name only a little longer is kept whole).
-const fitTitle = (t, head) => { const room = Math.max(55, 80 - head.length); return t.length <= room + 12 ? t : cut(t, room); };
-// The first sentence of "What it does", for the description.
-const firstSentence = (w) => { const s = String(w || "").replace(/^[\s•\-–]+/, "").trim(); const m = /^.{30,}?[.;](?=\s+[A-Z(]|$)/.exec(s); return m ? m[0].replace(/;$/, ".") : s; };
+// The title cut to fit about 105 characters with the bill's number (a name only a little longer is kept whole). The
+// site's name isn't added (2026-12-10): Google shows it above, and previews have og:site_name.
+const fitTitle = (t, head) => { const room = Math.max(65, 100 - head.length); return t.length <= room + 12 ? t : cut(t, room); };
+// The first sentence of "What it does", for the description, and the next while there's room ("Amends the Gasoline
+// Storage Act." says little alone). A period after an initial or an abbreviation ("the La. ...", "Janet L. ...", "U.S.")
+// doesn't end one.
+const ABBR = /(?:^|[\s(])(?:[A-Z]|[A-Z]\.[A-Z]|La|No|Nos|St|Sec|Secs|Dr|Mr|Mrs|Ms|Jr|Sr|Inc|Co|Corp|vs?|Art|Ch|Dept|Gov|Sen|Rep|Stat|Rev|Pub|Res|et al|etc|i\.e|e\.g|Jan|Feb|Aug|Sept|Oct|Nov|Dec)\.$/;
+const firstSentence = (w, room = 170) => {
+  const s = plainWhat(w), ends = [];
+  for (const m of s.matchAll(/[.;](?=\s+[A-Z(“"]|\s*$)/g)) {
+    const at = m.index + 1;
+    if (at >= 30 && !(m[0] === "." && ABBR.test(s.slice(0, at)))) ends.push(at);
+  }
+  if (!ends.length) return s;
+  let k = 0;
+  while (k + 1 < ends.length && ends[k] < 100 && ends[k + 1] <= room) k++;
+  return s.slice(0, ends[k]).replace(/;$/, ".");
+};
+// Its opening words that say nothing (2026-12-10): "H.B. 33 includes the following notable provisions: —" (Texas),
+// "A BILL FOR AN ACT to amend the Indiana Code concerning education", "AN ACT to amend Tennessee Code Annotated, Title 39,
+// relative to road rage", "AN ACT relating to elections; ...".
+const plainWhat = (w) => {
+  let s = String(w || "").replace(/^[\s•\-–—]+/, "").trim();
+  s = s.replace(/^(?:(?:the |this )?(?:bill|act)|[HS]\.?\s?[BJ]\.?(?:\s?R\.?)?\s?\d+) (?:includes|contains|makes) the following [^:.]{0,60}:\s*[•\-–—\s]*/i, "");
+  s = s.replace(/^(?:an act|a bill for an act|a bill) to amend (?:the Indiana Code|Tennessee Code Annotated,[^;]{0,160}?,?) (?:concerning|relative to) /i, "Relating to ");
+  s = s.replace(/^(?:an act|a bill for an act|a bill),? (?=(?:relating|relative|concerning|providing|regarding|making|generally|establishing|creating)\b|to\b)/i, "");
+  return s ? s[0].toUpperCase() + s.slice(1) : s;
+};
 // The day of a bill's latest action as the page says it: its latest news (the status row's 13th column, a day when it
 // isn't the last action's: billfacts.js's newsDay(), not paperwork or a change of sponsors), else its last action's day
 // (2026-12-06: Congress's HR 1849 of 2025 said "last action Feb 4, 2026", the day a new first sponsor was named).
@@ -85,11 +109,12 @@ function naming(st, name, bill, det) {
   const lead = `${placeOf(st, name)} ${billName(st, full)}`;
   const head = `${lead} (${spanOf(st, bill)})`;
   const twin = other ? (st === "us" ? billName(st, other) : other) : "";
-  const pageTitle = `${head}: ${fitTitle(plainTitle(title), head)} · State Bill Tracker`;
+  const pageTitle = `${head}: ${fitTitle(plainTitle(title), head)}`;
   const where = String(label || news || "").replace(/\.$/, "");
   const what = det && det[1] ? firstSentence(String(det[1]).split("\n")[0]) : "";
   const desc = `${where || "In the legislature"}${last ? ` (last action ${fmtDay(last)})` : ""}.${twin ? ` Also ${twin}.` : ""} `
-    + (what ? cut(what, 170) : "See where it is, who decides next, and what to ask them.");
+    // (No summary: the whole title, which the page's title may have cut.)
+    + (what ? cut(what, 170) : `${title ? `${cut(String(title).trim().replace(/\.$/, ""), 130).replace(/([^…])$/, "$1.")} ` : ""}See where it is and who decides next.`);
   return { lead, head, twin, title, pageTitle, desc };
 }
 
@@ -573,7 +598,7 @@ export default {
       const [, , , , news, , , , , , , label] = bill.row;
       const n = naming(st, name, bill, det);
       const title = n.title, where = label || news || "";
-      // ("New York S9408 (2025–26): Prohibition on chatbot toys · State Bill Tracker"; "Became law (last action Nov 24,
+      // ("New York S9408 (2025–26): Prohibition on chatbot toys"; "Became law (last action Nov 24,
       // 2026). Also A11144B. Prohibits the manufacture ...": the form people search for, 2026-12-05.)
       let t = n.pageTitle;
       let d = n.desc;

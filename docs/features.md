@@ -1363,7 +1363,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Per request the Function reads the state's data/status.json, the bill's status piece (twice when the number is an alias)
   and its .p piece, all from the site's own files; each page is cached by Cloudflare under the state's status.json version,
   so it's never older than the latest publish. A twin's other number (VA's SB322) shows its record with the canonical
-  address of the first (HB965); an unknown number is a noindex 404 linking to the state. Every bill is in the sitemap:
+  address of the first (HB965); an unknown number is a noindex 404 linking to the state.
+  In Google (2026-12-10, the owner): the title is the state, number, years and the bill's title, without the site's name
+  (Google and previews show it above); the description is where it stands, then "What it does" without its empty opening
+  words (bill_worker.js's plainWhat(), firstSentence()), or the whole title where there's no summary. Every bill is in the sitemap:
   tools/sitemap.py writes sitemap-bills-<st>-<session>.xml (the state's main page's session at /<st>/bill/<NUM>, others
   at /<st>/bill/<session>/<NUM>), with sitemap.xml their index. Legislator and governor pages' h1 is the person's name
   (the site's name in their header is a div.h1).
