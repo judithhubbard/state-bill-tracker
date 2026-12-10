@@ -1963,3 +1963,17 @@ say "Adopted by both houses", never "Became law". The House's and Senate's maps 
 links the other with its status (`sister`, sisterLine()), and `simOwn` on a record keeps them from being called "nearly the same" (or one
 "became law as" the other). What the map does is told from the resolution's own stated rules (convert.py's `REDRAWN`,
 read by hand), never as "gerrymandering" in the site's own voice.
+
+**2027 pages: the balance of power before there are bills (2026-12-10, the owner: "people can see changes in the balance
+of power, even though no bills will be there yet").** A state with no 2027 bills yet gets a light page at /<st>/2027
+(one file, no bill app), reached from its year buttons and the phone's session menu, never the main page: each house's
+seats before the election and in 2027, the governor, the change in words, and one sentence on what it means.
+build_data.py's `next_page()` writes it under the state's own header; `next_session.py` has its contents, and
+`empty_session()` decides (the session covering 2027 is after the current one and has no bills). Once bills are
+downloaded the ordinary page of prefiled bills takes the same address, with the balance as its party line
+(`power_line()`, "In 2027: Senate D 20–10 (was R 17–13)"). The data's `emptyNext` gives the page's script the button
+(renderSessions()); the session stays out of `DATA.sessions`, so nothing else counts it. New Jersey has none (its 2026–27
+session covers 2027); Louisiana, Mississippi and Virginia elected no legislators in 2026, so theirs say so and show the
+current members. The seats are states/elected_2026.json's, before and after (its `_about` says where from), which the
+front page's "From January" map reads too; correct a number there. Vacant and undecided seats are shown as such;
+Nebraska's house is nonpartisan, Alaska's are coalitions.

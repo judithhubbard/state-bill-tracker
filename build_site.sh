@@ -144,8 +144,9 @@ for s in sorted(os.listdir(out)):
         if data:
             power[s] = data
         if s == "us":
-            # Congress isn't a state: listed first; no "From January" colors (the 2026 congressional results aren't in
-            # states/elected_2026.json).
+            # Congress isn't a state: listed first (its "From January" colors, from states/elected_2026.json).
+            if nxt := front_page.next_data(s, "House"):
+                after[s] = nxt
             items.append((" Congress", f'    <li><a href="us/"><b>Congress</b> (federal bills)</a></li>\n'))
             continue
         # After the 2026 election (states/elected_2026.json), for the map's "From January" view.

@@ -33,6 +33,7 @@ P = importlib.import_module(f"states.{STATE}.profile")
 # GOVERNORS can list a governor-elect, dated the day they take office: "the governor" is whoever holds office today
 # (governors.py), never the list's last entry.
 import governors
+import next_session  # the 2027 pages' balance of power
 import photos  # legislators' photos where the state's own files have none (data/<state>/photos.json)
 P.GOV_SINCE = governors.in_office(P)[1]
 governors.apply_leaders(P)  # chosen next leaders (LEADERS_NEXT), from their first day
@@ -996,6 +997,38 @@ li span {{ color: var(--muted); font-size: 14px; margin-left: 8px; }}
 <p><a href="../">All bills</a></p>
 </main></body></html>
 """
+
+
+def next_page(session, current, template):
+    """The page of the next session before it has any bills (/<st>/2027, 2026-12-10, the owner): the state's header and
+    session buttons over the balance of power after the election (next_session.py), with none of the bill app. The
+    session's ordinary page takes its place, at the same address, once it has bills: each build writes the folder afresh.
+    template: the main page's, with the session buttons written in."""
+    import subprocess
+    run = subprocess.run(["node", os.path.join(HERE, "lists_pages", "profilefacts.js"), os.path.join(os.path.dirname(P.__file__), "profile.js"), str(session)],
+                         capture_output=True, text=True)
+    if run.returncode:
+        raise SystemExit(f"lists_pages/profilefacts.js failed: {run.stderr[-2000:]}")
+    opens = json.loads(run.stdout)["opens"][str(session)] or next_session.OPENS.get(STATE)
+    label = P.session_label(session)
+    title = f"{P.SITE_NAME} {label}"
+    template = re.sub(r"<title>.*?</title>", lambda m: f"<title>{html_escape(title)}</title>", template, count=1)
+    template = re.sub(r'(id="sessionLabel">)[^<]*<', lambda m: f"{m[1]}{html_escape(P.LEGISLATURE)} · {html_escape(label)} session<", template, count=1)
+    page = github_page(template, page_meta(f"{state_words()}, {label} · State Bill Tracker",
+                                           f"The balance of power in the {P.LEGISLATURE} in {label}, and its bills once they're filed.", f"{session}.html"))
+    # Keep the head, the title block and the footer; the bill app's markup and scripts go.
+    page = re.sub(r'<link rel="preload" href="[^"]*" as="script">\n', "", page)
+    a, b = page.index('<div class="hdrrow">'), page.index("</main>") + len("</main>")
+    main = next_session.page_main(STATE, P, session, current, opens, today_here())
+    page = page[:a] + "</header>\n  " + main + page[b:]
+    c = page.index("<script", page.index("</footer>"))
+    page = page[:c] + ("<script>document.querySelector('.sessmenu')?.addEventListener('change', (e) => { if (e.target.value) location.href = e.target.value; });</script>\n"
+                       "</body>\n</html>\n")
+    page = page.replace('<html lang="en">', '<html lang="en" class="ready">', 1).replace('id="siteFoot" hidden', 'id="siteFoot"', 1)
+    page = page.replace("</head>", f"<style>\n{next_session.STYLE}\n</style>\n</head>", 1)
+    with open(os.path.join(GITHUB, f"{session}.html"), "w", encoding="utf-8") as f:
+        f.write(page)
+    print(f"{session}: no bills yet; its page shows the balance of power")
 
 
 def moved_page(slug):
@@ -4101,6 +4134,8 @@ def compute(prev=None):
             "commList": sorted(comm_count.items()),
             "delegation": names,
             "sessions": [{"session": s, "url": urls.get(str(s)), **({"upcoming": True} if s > current else {})} for s in SESSIONS],
+            # The 2027 session while it has no bills: its page shows the balance of power (next_page()).
+            **({"emptyNext": nxt_} if GITHUB and (nxt_ := next_session.empty_session(STATE, P, SESSIONS, current)) else {}),
             "outcomes": {str(s): summary[s] for s in summary},
             # Light sessions (no page): their outcomes are above; "lacks" names what their source didn't have.
             **({"lightSessions": [{"session": s, "lacks": LIGHT_LACKS.get(s, [])} for s in sorted(LIGHT_LACKS)]} if LIGHT_LACKS else {}),
@@ -4590,6 +4625,10 @@ def finish(session, core, current, urls):
                 power = re.sub(r'<span class="bp-vp" title="[^"]*">', f'<span class="bp-vp term" role="button" tabindex="0" data-tip="{why}" aria-description="{why}">', power)
             template = template.replace('<p class="power" id="power"></p>',
                                         f'<p class="power" id="power">{power}<span class="bp-why">{why}</span></p>', 1)
+    elif session > current and session == P.session_of(next_session.YEAR):
+        # A page of prefiled bills: the balance of power when its session opens (2026-12-10).
+        power = next_session.power_line(STATE, getattr(P, "LOWER_NAME", "Assembly"))
+        template = template.replace('<p class="power" id="power"></p>', f'<p class="power" id="power">{power}</p>', 1)
     # The frame shown while the data loads: the tabs this page will have, and how many bills are coming.
     template = frame_tabs(template, "past" if session < current else "upcoming" if session > current else "")
     template = template.replace('id="frameLoad">Loading bills…<', f'id="frameLoad">Loading {core["n"]:,} bills…<', 1)
@@ -4597,13 +4636,15 @@ def finish(session, core, current, urls):
     # as tall as it will be. (A legislator's page moves them into their card: not there.)
     latest = max(s for s in SESSIONS if s <= current)
 
-    def sessions_nav(base):
+    empty_next = next_session.empty_session(STATE, P, SESSIONS, current) if GITHUB else None
+
+    def sessions_nav(base, here=session):
         # (On a phone, one menu instead of the buttons: tracker.html's sessionMenu().)
         out, opts = [], []
         for s in SESSIONS:
             label = html_escape(f"{P.session_label(s)}{' (current)' if s == latest else ' (prefiled)' if s > latest else ''}")
             url = urls.get(str(s))
-            if s == session:
+            if s == here:
                 out.append(f'<span class="here" aria-current="page">{label}</span>')
                 opts.append(f'<option value="" selected>{label}</option>')
             elif not url:
@@ -4615,11 +4656,19 @@ def finish(session, core, current, urls):
             else:
                 out.append(f'<a href="{html_escape(base + url)}">{label}</a>')
                 opts.append(f'<option value="{html_escape(base + url)}">{label}</option>')
+        if empty_next and here == empty_next:
+            out.append(f'<span class="here" aria-current="page">{html_escape(P.session_label(empty_next))}</span>')
+            opts.append(f'<option value="" selected>{html_escape(P.session_label(empty_next))}</option>')
+        elif empty_next:
+            out.append(f'<a href="{base}{empty_next}.html">{html_escape(P.session_label(empty_next))}</a>')
+            opts.append(f'<option value="{base}{empty_next}.html">{html_escape(P.session_label(empty_next))}</option>')
         menu = f'<select class="sessmenu" aria-label="Session">{"".join(opts)}</select>' if len(opts) > 1 else ""
         return "".join(out) + menu
     nav_marker = '<nav class="sessions" id="sessions" aria-label="Legislative sessions"></nav>'
     with_nav = lambda page, base="": page.replace(nav_marker, nav_marker.replace("></nav>", f">{sessions_nav(base)}</nav>"), 1)
     person_template = template
+    if empty_next and session == current:
+        next_page(empty_next, current, template.replace(nav_marker, nav_marker.replace("></nav>", f">{sessions_nav('', empty_next)}</nav>"), 1))
     template = with_nav(template)
     marker = '<script type="application/json" id="bill-data"></script>'
     assert marker in template, "template is missing the data marker"

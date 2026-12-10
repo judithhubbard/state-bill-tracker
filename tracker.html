@@ -12311,7 +12311,7 @@ function renderSessions(raw) {
   const served = pageL ? new Set((raw.profiles?.[pageL.id]?.history || []).map((h) => h[0]).concat(raw.session))
     : PAST_WHO ? new Set(DATA.peopleNow?.[PAST_WHO.slug]?.served?.concat(LATEST) || PAST_WHO.served || []) : null;
   const opts = [];
-  const html = raw.sessions.filter(({ session }) => !served || served.has(session)).map(({ session, url }) => {
+  const btns = raw.sessions.filter(({ session }) => !served || served.has(session)).map(({ session, url }) => {
     const label = `${span(session)}${session === LATEST ? " (current)" : session > LATEST ? " (prefiled)" : ""}`;
     if (session === raw.session) { opts.push(`<option value="" selected>${label}</option>`); return `<span class="here" aria-current="page">${label}</span>`; }
     if (!url) { opts.push(`<option value="" disabled>${label}</option>`); return `<span class="off">${label}</span>`; }
@@ -12323,7 +12323,14 @@ function renderSessions(raw) {
     }
     opts.push(`<option value="${esc(href)}"${external ? " data-ext" : ""}>${label}</option>`);
     return `<a href="${esc(href)}"${external}>${label}</a>`;
-  }).join("") + sessionMenu(opts);
+  });
+  // The next session before it has bills: its page shows the new balance of power (build_data.py's next_page()).
+  if (raw.emptyNext && !served) {
+    const href = `${BASE}${raw.emptyNext}.html`, label = span(raw.emptyNext);
+    opts.push(`<option value="${esc(href)}">${label}</option>`);
+    btns.push(`<a href="${esc(href)}">${label}</a>`);
+  }
+  const html = btns.join("") + sessionMenu(opts);
   // With a legislator's card on the page, their sessions go in the card instead of the page header.
   if (person && $("personSessions")) { $("personSessions").innerHTML = html; $("sessions").innerHTML = ""; }
   else $("sessions").innerHTML = html;

@@ -82,5 +82,7 @@ def next_data(state, lower_name="House"):
     gov = (e.get("governor") or [None, None])[1]
     if gov:
         dots.append([gov, False])
-        words.append(f"Governor: {ADJ.get(gov, gov)}")
+        words.append(f"{facts.get('executive', 'Governor')}: {ADJ.get(gov, gov)}")
+        if "executive" in facts and state == "us":
+            words.insert(0, words.pop())  # (the President first, as in map_data())
     return {"dots": dots, "title": "; ".join(words), "close": e.get("confidence") != "called"}

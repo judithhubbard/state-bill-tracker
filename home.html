@@ -1249,15 +1249,15 @@ function drawMap(view) {
   document.getElementById("offKeyP").hidden = Object.keys(GRID).every((c) => built[c]);
 }
 // Congress (/us/): one wide tile in the map's empty top row, built only when its pages are, colored like a state from the
-// President, the Senate and the House. The November 2026 congressional results aren't in states/elected_2026.json, so
-// the "From January" view keeps today's colors and says so.
+// President, the Senate and the House. Where states/elected_2026.json has no congressional
+// results, the "From January" view keeps today's colors and says so.
 const FED = `grid-row:1;grid-column:5 / span 3`, FED_LABEL = `<span class="fl"><small>U.S.</small>Congress</span>`;
 function fedParty(view) {
   if (!built.US) return "";
-  const p = view === "past" ? past[year].us : power.us;
+  const p = view === "past" ? past[year].us : view === "after" ? after.us || power.us : power.us;
   if (!p) return `<a href="${pageOf("US")}" data-st="us" class="fed" style="${FED}" title="U.S. Congress" aria-label="U.S. Congress">${FED_LABEL}</a>`;
   const later = view === "after" && !after.us;
-  const lines = [later ? "U.S. Congress from January" : "U.S. Congress", ...p.title.split("; "),
+  const lines = [view === "after" ? "U.S. Congress from January" : "U.S. Congress", ...p.title.split("; "),
     ...(later ? ["", "The new Congress's election results", "aren't in this data yet; colors show today's."] : [])].join("\n");
   const label = later ? `U.S. Congress. ${p.title}. The new Congress's election results aren't in this data yet; these are today's` : `U.S. Congress. ${p.title}`;
   return `<a href="${pageOf("US")}" data-st="us" class="fed ${control(p.dots)}" style="${FED}" title="${esc(lines)}" aria-label="${esc(label)}">${FED_LABEL}</a>`;
