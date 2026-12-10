@@ -58,20 +58,22 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   Senate bills' notes.
 
 ### In progress (2026-12-09)
-- **Resume after the owner's restart (2026-12-10 ~01:00 UTC), in order:**
-  1. Read publish run 48444720959's "Check the published site" (the opened bill in three zones, the contact box, row
-     links); fix FAILs; tell the owner it's live.
-  2. Merge branch worktree-agent-a3b6e80f0badd7b19 (4d8c553e: legislators' pages served by the Function from
-     <st>/data/people.json; ~18,250 -> ~10,060 files). After its publish: spot-check member pages, 404s and redirects
-     live, and the Function's CPU and daily requests (cf_usage.py).
-  3. Branch worktree-agent-a3cb3d970b29007a6 (466e695d: NY S700B veto, Maine SD 771 reconsidered passage, IL HB3773
-     "What it does", AZ HB2175 on the AI issue, CA trailing periods, MT HB5 poll, MA chair ask, Share "Preview",
-     #statFunnel): finish `python3 test/data_check.py` on every state (stopped at Oregon) and read the LOOK lines, then
-     merge. After the next downloads: MT HB 5's tally and Illinois's texts.
-  4. Check download run 48425694642 committed the LegiScan states' data (its log: datasets paused until Dec 12, 40
-     bills read, master lists read: working).
-  5. The older-years/Texas fiscal agent (worktree-agent-af942abcd53f616ea; light-history run 48411854200): read its
-     run's result. After 2026-12-12 08:03 UTC: FL, then WV, then VA light-history what=true runs, one at a time.
+- **Resume after the owner's restart (updated 2026-12-10 ~02:20 UTC), in order:**
+  1. Done: the opened bill in three zones is live (run 48444720959 uploaded it). Its only site-check FAIL was the list
+     button's spoken name, fixed in 98a135c5.
+  2. Done: the small fixes (466e695d) and the period off every state's titles, pushed (98a135c5). After the next
+     downloads: MT HB 5's tally and Illinois's texts.
+  3. **Maine's live pages name the 132nd's members until a quick-lane download after 98a135c5 (next ~02:57 UTC) and the
+     publish after it:** check /me/ shows the 133rd's (Billy Bob Faulkingham and Amy Roeder are senators), and that the
+     contacts audit's Maine line is gone (don't accept it with contacts_accept=me).
+  4. Then merge worktree-agent-a3b6e80f0badd7b19 (4d8c553e: legislators' pages served by the Function; merges cleanly,
+     reviewed). After its publish: spot-check member pages, 404s and redirects live, and cf_usage.py.
+  5. Publish 48444720959's other data FAILs, not looked into: Texas names with the suffix first ("Jr. Muñoz": 2021,
+     2023, 2027); Michigan HB 5510, 5511 and 6033 dated 2026-12-15; Colorado HB 1255 of 2026 (ours stage 6, theirs 5).
+  6. Download run 48425694642: LegiScan states' job ran (datasets paused until Dec 12, 40 bills read); whether its data
+     was saved wasn't confirmed.
+  7. Older years (worktree-agent-af942abcd53f616ea; light-history run 48411854200, still running): read its result.
+     After 2026-12-12 08:03 UTC: FL, then WV, then VA light-history what=true runs, one at a time.
 - **Opened bill layout (the owner, 2026-12-09), being built on top of the row-links branch
   (worktree-agent-a365e4dfa1321de42 -> worktree-agent-a4b7eff241b9855d9):** all ask rows (chair, sponsor, your
   legislators, more people) inside one fold "Who to ask (N) ›", closed by default; "What it does" moved up under the
