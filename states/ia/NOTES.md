@@ -38,7 +38,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   "Sent to Secretary of State". Lines are in journal order: sorted by day, the source's order within a day. Chapters come from
   the page's "Acts Chapter 46" link (/iactc/91.1/CH0046.pdf: 91st General Assembly, first session) or Open States'
   documents (2023-24 only; the API records have none), so only about 56 of 2025-26's 370 laws have one until fetch.py reads
-  the rest. Special sessions' bills are numbered with the regular ones (July 2023: HF 732; October 2026: HF 2801); a law signed
+  the rest. Special sessions' bills are numbered with the regular ones (July 2023: HF 732; October 2026: HF 2801), told by
+  their first day and shown as "HFXA732", out of the statistics (convert.py's `specials()`, 2026-12-10); a law signed
   more than 45 days after its year's sine die (`P.SESSION_ENDS`, kept with profile.js's `STATE.dated`) is "N of YYYY,
   Extraordinary Session" (Open States links HF 732 to the regular session's chapter 1). Joint resolutions proposing
   amendments to the Constitution of the State of Iowa are tagged "const" (others, state symbols, rule nullifications and

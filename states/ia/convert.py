@@ -68,6 +68,7 @@ from zoneinfo import ZoneInfo
 
 from states.ia import profile as P
 from states.ia import vetoes as V
+from states import special as SP
 from states.undated import settle
 from states import twins as TW
 
@@ -1169,6 +1170,23 @@ def what_it_does(session, chain):
 
 # ---- A General Assembly ----
 
+def specials(recs):
+    """Special sessions' bills (2026-12-10, docs/features.md): numbered on from the regular session's, so told by their
+    first day, from 45 days after the year's sine die (P.SESSION_ENDS) through November (the next session's study bills
+    come in December). [(record, the special session's place in the General Assembly)]; one special session a year."""
+    found = []
+    for r in recs:
+        y = int(r["first"][:4])
+        if y in P.SESSION_ENDS and P.plus_days(P.SESSION_ENDS[y], 45) < r["first"] < f"{y}-12-01":
+            found.append((y, r))
+    years = sorted({y for y, _ in found})
+    return [(r, years.index(y) + 1) for y, r in found]
+
+
+def regular_number(n):
+    """"HFXA732" -> "HF732", the General Assembly's own number."""
+    return re.sub(r"^([A-Z]{2,})X[A-I](?=\d)", r"\1", n)
+
 def load_session(session, prefer="page"):
     """Read one General Assembly's bills: (records, bill number -> record index, fetched time, delegation)."""
     k = (session, "loaded", prefer)
@@ -1199,6 +1217,9 @@ def load_session(session, prefer="page"):
             if before or set(r["nums"]) & P.SECOND_PASSAGES.get(session, set()):
                 day = r["last"]
                 r["vers"][0]["actions"].append([day, "Second passage: the General Assembly before this one passed it too, so it goes to the voters at the next general election"])
+        for r, n in specials(recs):
+            if r["nums"][0] in whats:
+                whats[SP.number(r["nums"][0], n)] = whats.pop(r["nums"][0])
         try:
             with open(os.path.join(P.DATA, f"texts_{session}.json"), "w") as f:
                 json.dump(whats, f, ensure_ascii=False)
@@ -1212,6 +1233,10 @@ def load_session(session, prefer="page"):
     times = [os.path.getmtime(x) for x in paths if os.path.exists(x)]
     fetched = datetime.fromtimestamp(max(times), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M") if times else ""
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
+    for r, n in specials(recs):
+        for x in r["nums"]:
+            index[SP.number(x, n)] = index.pop(x)
+        SP.mark([r], n)
     _CACHE[k] = (recs, index, fetched, {"SENATE": [], "ASSEMBLY": []})
     return _CACHE[k]
 
@@ -1273,7 +1298,7 @@ def _keys(session):
                 if r:
                     recs.append(r)
         for r in recs:
-            if r["stage"] == 5 or r.get("budget"):
+            if r["stage"] == 5 or r.get("budget") or r.get("xs"):
                 continue
             t = _norm(r.get("_official") or r["simText"])
             if len(t.split()) < 6:
@@ -1351,7 +1376,7 @@ def agendas(session):
         cals = json.load(open(os.path.join(P.DATA, str(session), "floor.json")))
     except (OSError, ValueError):
         cals = {}
-    lead = {n: r["nums"][0] for r in recs for n in r["nums"]}
+    lead = {regular_number(n): r["nums"][0] for r in recs for n in r["nums"]}
     for c in cals.values():
         if (c.get("day") or "") < since or c.get("house") not in ("House", "Senate"):
             continue
