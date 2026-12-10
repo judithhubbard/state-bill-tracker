@@ -7,8 +7,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   no kept copy of the files (2024F, 2024S2), arkleg.state.ar.us's bill pages in the files' shape (see its docstring);
   `--votes` reads members' votes from the roll-call pages (votes/), each once. A page a year: the regular session
   in odd years ("2025R"), the fiscal session in even years ("2026F": 30 days of appropriations; another bill needs two-thirds
-  of each house to be introduced). Extraordinary sessions (2023S1, 2024S2, 2026S1: numbered from HB1001 again) are left
-  out, as Texas's are. `session_kind()` is "regular"/"fiscal" and `session_label()` "2025 regular", so statistics compare
+  of each house to be introduced). Extraordinary sessions (2023S1, 2024S2, 2026S1: numbered from HB1001 again) are shown
+  with their year's since 2026-12-10 (convert.py's `specials()`, states/special.py). `session_kind()` is "regular"/"fiscal" and `session_label()` "2025 regular", so statistics compare
   like with like (each page compares with past sessions of its own kind: build_data.py's `insight_of`). `states/ar/convert.py`
   reads the history as written (each house has its own stamp wording: "Read the first time, rules suspended, read the
   second time and referred to the Committee on X- HOUSE" vs "Read first time, ... referred to X - SENATE"): "Returned by

@@ -48,7 +48,7 @@ const STATE = {
   },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(v.p)}: status, text, amendments and votes`)).join("<br>");
+    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))}: status, text, amendments and votes`)).join("<br>");
   },
 
   // The regular session opens the second Monday of January in odd years and lasts 60 days unless two-thirds of each

@@ -1,6 +1,7 @@
 """Arkansas's bills (downloaded by states/ar/fetch.py from the Bureau of Legislative Research's files and, for sessions
 with no kept copy, arkleg.state.ar.us's bill pages) in the shape build_data.py reads. A page a year: the regular session
-in odd years ("2025R"), the fiscal session in even years ("2026F"); extraordinary sessions are left out. House and Senate
+in odd years ("2025R"), the fiscal session in even years ("2026F"); extraordinary sessions' bills are shown with
+their year's (specials()). House and Senate
 bills, plus the joint resolutions that propose constitutional amendments; other resolutions are left out.
 
 Each history line has a time, the house that acted, and the action as written, in each house's own stamp wording: "Read
@@ -24,6 +25,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from fetch_contacts import name_key
+from states import special as SP
 from states.ar import profile as P
 from states.undated import settle
 from states import floorcal
@@ -58,7 +60,7 @@ def rows(b, name):
 
 def page_bills(session):
     """Bills read from arkleg's pages for a session with no kept copy of the files (2024F)."""
-    return glob.glob(os.path.join(folder(session), P.session_id(session), "bills", "*.json"))
+    return glob.glob(os.path.join(folder(session), SP.code_of(session, P.session_id(session)), "bills", "*.json"))
 
 
 @functools.lru_cache(maxsize=None)
@@ -219,7 +221,7 @@ def members(b):
 
 def file_bills(session):
     """A session's bills from the files: measure -> {fields, sponsors, actions}, in the bill pages' shape."""
-    b, sid = biennium(session), P.session_id(session)
+    b, sid = biennium(session), SP.code_of(session, P.session_id(session))
     heads = ["Originating Chamber", "Bill Type", "Bill Number", "Bill Subtitle", "S1", "S2", "S3", "S4", "S5", "S6", "Bill ID",
              "Bill Sponsor", "Act Number", "Introduction Date", "Act Date", "Original Sponsor", "Measure Number", "Session ID"]
     bills = {}
@@ -252,7 +254,7 @@ def all_bills(session):
 
 
 def vote_file(session, house, rcs, measure):
-    path = os.path.join(folder(session), "votes", f"{P.session_id(session)}-{house}{rcs}-{measure}.json")
+    path = os.path.join(folder(session), "votes", f"{SP.code_of(session, P.session_id(session))}-{house}{rcs}-{measure}.json")
     try:
         return json.load(open(path))
     except (OSError, ValueError):
@@ -277,7 +279,22 @@ def fill_missing(groups, counts, house):
         groups[lacking[0]] += missing
 
 
+def specials(session):
+    """The year's special ("extraordinary") sessions with bills here: "2026S1" in the files, or read from arkleg's pages."""
+    out = []
+    for k in range(1, 10):
+        sp = SP.Special(session, k, f"{session}S{k}")
+        if all_bills(sp):
+            out.append(sp)
+    return out
+
+
 def load_session(session):
+    """A year's bills, its special sessions' with them (states/special.py)."""
+    return SP.together(_load_session, session, specials(session), _PARTIES)
+
+
+def _load_session(session):
     """Read one year's bills and return (records, bill number -> record index, fetched time, delegation)."""
     b = biennium(session)
     who = members(b)
@@ -433,7 +450,7 @@ def load_session(session):
         action_dates = [s[0] for s in steps if s[0]]
         act_date = text(x.get("Act Date"))[:10]
         rec = {
-            "nums": [p], "base": [p], "prev": earlier(session, x, p),
+            "nums": [p], "base": [p], "prev": set() if SP.is_special(session) else earlier(session, x, p),
             "title": title, "summary": "", "act": "", "lawCode": "", "law": None, "laws": [],
             "comms": comm_list, "topics": topics, "places": [], "narrow": P.narrow_kind(title),
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
@@ -469,6 +486,8 @@ def load_session(session):
         meta[p] = {"title": re.sub(r"[^a-z0-9]", "", subtitle.lower()), "budget": appropriation,
                    "changed": any(re.search(r"engrossed|as amended", s[3], re.I) for s in steps), "both": stage >= 3,
                    "last": max(action_dates, default="")}
+    if SP.is_special(session):
+        return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
     veto_messages(session, recs)
     recs, index = twins(session, recs, index, meta)
     from states.ar import summaries  # "What it does": the BLR's book, else a lead from the bill's text (billtext.py)
@@ -540,7 +559,7 @@ KEEP = re.compile(r"^(?:REFERRED TO |REPORTED$|PASSED (?:HOUSE|SENATE)$|DELIVERE
 
 def bill_link(p, session):
     kind = "B" if p[1] == "B" else "JR"
-    return f"https://arkleg.state.ar.us/Bills/Detail?id={p[0]}{kind}{p[2:]}&ddBienniumSession={biennium(session)}%2F{P.session_id(session)}"
+    return f"https://arkleg.state.ar.us/Bills/Detail?id={p[0]}{kind}{p[2:]}&ddBienniumSession={biennium(session)}%2F{SP.code_of(session, P.session_id(session))}"
 
 
 _TITLES = {}
@@ -612,7 +631,7 @@ def agendas(session):
         if len(r) < 19 or r[3][:10] < since or r[16] not in HOUSE or r[5] not in FLOOR_SECTIONS:
             continue
         lm = ids.get(r[18])
-        if not lm or lm[17] != P.session_id(session) or lm[1] not in ("B", "JR"):
+        if not lm or lm[17] != SP.code_of(session, P.session_id(session)) or lm[1] not in ("B", "JR"):
             continue
         bill = f"{lm[0]}{'J' if lm[1] == 'JR' else 'B'}{lm[2]}"
         floorcal.add(out, bill, floorcal.entry(HOUSE[r[16]], r[3][:10] + f"T{r[3][11:19] or '00:00:00'}", listed=True))
@@ -671,7 +690,7 @@ def videos(session):
     meeting and its video starts at the bill, so nothing is guessed; the House's daily "House Meeting" and the "Senate
     Floor Session" are the floor."""
     try:
-        got = json.load(open(os.path.join(folder(session), f"videos_{P.session_id(session)}.json")))
+        got = json.load(open(os.path.join(folder(session), f"videos_{SP.code_of(session, P.session_id(session))}.json")))
     except (OSError, ValueError):
         return {}
     today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()

@@ -1951,3 +1951,7 @@ vote and legislators' numbers, as it does placeholder bills. A special bill is "
 session" under Still in play (`stageKey()`, 7) and the note above the list says lawmakers were called back. A state may
 set `noGovernor(b)` (Mississippi's redistricting resolutions, in effect once both houses adopt them) and gets a third
 argument, `special`, in `govDeadline()`.
+For any other state, states/special.py does the converter's part: `Special` (a session that is the year but knows its
+code), `together()` (reads each special session with the state's own reading, renumbers and marks its records); Arkansas's
+convert.py is the model. A special session's records need their own `link`s, and a profile that writes `v.p` should
+write `SN(v.p)`.
