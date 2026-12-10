@@ -11,7 +11,8 @@ but its note calls the cost indeterminable). All $0 with the LFO's "There is no 
 governmental expenditures / revenues" sentences, and the code line above the page number saying "NO IMPACT" -> "No
 cost to the state"; one row, the same each year, agreeing with the code line's figure ("+$139,994 SG RV") -> "Raises the
 state's revenue by about $140,000 a year (agency fees)". `main()` (fetch.py, on GitHub, 2 s apart) reads each note once
-into data/la/<year>/fiscalnotes.json. Read by hand against 40 notes of 2025-26: 10 lines, all right.
+into data/la/<year>/fiscalnotes.json. No figure the note calls "up to" (HB 559 of 2026) or says fades out (HB 1085:
+"neutral after approximately four years"). The line names the note's version (its label). Read by hand against 40 notes of 2025-26: 10 lines, all right.
 """
 import glob, json, os, re, sys
 
@@ -72,6 +73,8 @@ def headline(txt):
         return ""
     v = vals[0]
     # (The code line names the same figure: "+$139,994 SG RV".)
+    if re.search(r"\bup to\s+(a maximum of\s+)?\$|neutral after", expl.group(1), re.I):
+        return ""
     c = re.search(r"([+-])\$([\d,]+) [A-Z]{2} (EX|RV)\b", code)
     if not c or int(c.group(2).replace(",", "")) != abs(v) or (c.group(1) == "-") != (v < 0) or c.group(3) != k:
         return ""
@@ -94,7 +97,7 @@ def _newest(session):
         n = next((x for x in d.get("docs") or [] if x.get("group") == "Notes" and x.get("doc")
                   and re.match(r"Fiscal Note\b", x.get("label") or "")), None)
         if n:
-            out[os.path.basename(f)[:-5]] = f"https://legis.la.gov/legis/ViewDocument.aspx?d={n['doc']}"
+            out[os.path.basename(f)[:-5]] = (f"https://legis.la.gov/legis/ViewDocument.aspx?d={n['doc']}", n.get("label") or "")
     return out
 
 
@@ -104,11 +107,24 @@ def cache_path(session):
 
 def notes(session):
     have = F.load(cache_path(session))
-    return {b: F.note(u, BY, have.get(u) or "") for b, u in _newest(session).items()}
+    # (The notes on local governments' money are the Legislative Auditor's.)
+    return {b: F.note(u, "Legislative Auditor" if re.search(r"\blocal\b", have.get(u) or "") else BY, have.get(u) or "",
+                      version=version(label) if have.get(u) else "")
+            for b, (u, label) in _newest(session).items()}
+
+
+def version(label):
+    """"Fiscal Note - HB838 Original" -> "as introduced"."""
+    m = re.search(r"Fiscal Note - \w+ (\S+)(.*)", label)
+    if not m:
+        return ""
+    v = {"Original": "as introduced", "Enrolled": "as passed by both houses"}.get(m.group(1), "as amended" if "ngrossed" in m.group(1) else "")
+    return v + (", with proposed amendments" if "Proposed" in m.group(2) else ", with amendments" if m.group(2).strip() else "")
 
 
 def main(session, minutes=5):
-    F.read_pdfs(list(_newest(session).values()), cache_path(session), headline, minutes, 2.0, f"fiscal notes {session}")
+    F.reread(cache_path(session), 2, lambda v: isinstance(v, str) and v not in ("", F.line("none")))
+    F.read_pdfs([u for u, _ in _newest(session).values()], cache_path(session), headline, minutes, 2.0, f"fiscal notes {session}")
 
 
 if __name__ == "__main__":

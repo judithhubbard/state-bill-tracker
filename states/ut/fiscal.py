@@ -15,9 +15,15 @@ data/ut/<year>/fiscalnotes.json. The lines:
   ongoing cost only         -> "Costs the state's general and education funds about $5 million a year"
   one-time only             -> "Costs the state's general and education funds about $10,000 once"
   both                      -> "... about $5 million a year, plus $10,000 once"
-  all $0, all funds too     -> "No cost to the state"
+  all $0, all funds too     -> "No cost to the state", when the note also says the bill "likely will not materially
+                               impact" state revenue and state expenditures
   a net gain                -> "Adds about $X a year to the state's general and education funds"
-  anything else (a cost only to other funds, signs that differ) gets the link alone.
+  anything else (a cost only to other funds, signs that differ, or "Net All Funds" the other way or more than twice as
+  large in any year: SB 3 of 2026, a budget bill that moves $164 million into these funds and spends $455 million in
+  all; HB 550, $75 million once here, $175 million in all funds the year after) gets the link alone.
+The note is the one on the bill as it stands (billVersionList's activeVersion), never a substitute that was filed and
+not adopted: SB 60 of 2026 read "Adds about $53 million a year", from a substitute the Senate rejected, when the law
+cuts income taxes (checked 2026-12-10; 88 of 2026's 1,006 bills had the wrong version's note).
 (The funds are named: other funds can differ, e.g. fees paid into a restricted account, SB 187 of 2025: $7,500 from the
 General Fund, $51 million from others.) Read against 190 notes of 2025 (a sample read 3 s apart, 2026-12-03): 189 read,
 every cell matching a second reader's; 22 headlines read by hand against the notes, all right.
@@ -57,7 +63,9 @@ def read(page):
         return {}
     a = re.search(r"Net All Funds \(rev-?\.?exp\.?\)\s*((?:\$\(?[\d,.]+\)?\s*){1,4})", t)
     alls = [_num(x) for x in re.findall(r"\$\(?[\d,.]+\)?", a.group(1))] if a else []
-    return {"on": on, "one": one, "all": alls}
+    # (All $0 and the note's words agree: HB 537 of 2026's table is $0, its words "may forgo ... $58 million".)
+    plain = all(f"will not materially impact state {x}" in t for x in ("revenue", "expenditures"))
+    return {"on": on, "one": one, "all": alls, "plain": plain}
 
 
 def headline(r):
@@ -65,9 +73,12 @@ def headline(r):
         return ""
     on, one, alls = r["on"], r["one"], r.get("all") or []
     if on == 0 and one == 0:
-        return F.line("none") if alls and all(x == 0 for x in alls) else ""
+        return F.line("none") if r.get("plain") and alls and all(x == 0 for x in alls) else ""
     # (Most of the money in other funds: SB 187 of 2025, $7,500 from these, $51 million from others. The link alone.)
-    if sum(abs(x) for x in alls) > 5 * (abs(on) + abs(one)) + 100000:
+    t = on + one
+    if alls and max(abs(x) for x in alls) < abs(t) / 2:
+        return ""  # (moved between funds: SB 65 of 2026, $887 million out of these into a new one)
+    if any(x * t < 0 or abs(x) > 2 * max(abs(t), abs(on), abs(one)) + 10000 for x in alls):
         return ""
     if on <= 0 and one <= 0:
         if on and one:
@@ -93,18 +104,26 @@ def load(session):
 
 
 def newest(session):
-    """Bill -> (the newest version's note address, its version number "0", "1" ...)."""
+    """Bill -> (the address of the note on the bill as it stands, its version number "0", "1" ..., or None when that
+    version has no note yet and the note is an earlier version's)."""
     out = {}
     for f in glob.glob(os.path.join(P.DATA, str(session), "bills", "*.json")):
         try:
             d = json.load(open(f))
         except (OSError, ValueError):
             continue
-        docs = [x for v in d.get("billVersionList") or [] for x in v.get("billDocs") or []
+        docs = [(int(v.get("subVersion") or 0), x) for v in d.get("billVersionList") or [] for x in v.get("billDocs") or []
                 if x.get("fileType") == "PubFN" and str(x.get("url", "")).endswith(".fn.html")]
-        if docs:
-            x = max(docs, key=lambda x: (x.get("fileDate") or "", int(x.get("subVersion") or 0)))
-            out[re.sub(r"^([A-Z]+)0*(\d+)$", r"\1\2", d.get("billNumber") or "")] = (x["url"], str(x.get("subVersion") or "0"))
+        # (A substitute filed but not adopted is in the list too, and its note can be the newest.)
+        now = next((int(v.get("subVersion") or 0) for v in d.get("billVersionList") or [] if v.get("activeVersion")), None)
+        bill = re.sub(r"^([A-Z]+)0*(\d+)$", r"\1\2", d.get("billNumber") or "")
+        mine = [p for p in docs if now is None or p[0] == now]
+        older = [p for p in docs if now is not None and p[0] < now]
+        if mine:
+            n, x = max(mine, key=lambda p: (p[1].get("fileDate") or "", p[0]))
+            out[bill] = (x["url"], str(n))
+        elif older:
+            out[bill] = (max(older, key=lambda p: p[0])[1]["url"], None)
     return out
 
 
@@ -112,7 +131,7 @@ def notes(session):
     have = load(session)
     out = {}
     for bill, (url, sub) in newest(session).items():
-        r = have.get(url.rsplit("/", 1)[-1]) or {}
+        r = (have.get(url.rsplit("/", 1)[-1]) or {}) if sub is not None else {}
         c = headline(r)
         n = F.note(url, BY, c, ("as introduced" if sub == "0" else f"substitute {sub}") if c else "", TIP if c else "")
         if r and r["on"] + r["one"] <= -20000:
@@ -124,7 +143,9 @@ def notes(session):
 def main(session, minutes=6):
     """Each bill's newest note not read yet, 2 s apart (a version's note is read once)."""
     have = load(session)
-    todo = [u for u, _ in newest(session).values() if u.rsplit("/", 1)[-1] not in have]
+    # (An all-$0 note read before its words were kept, 2026-12-10, is read again.)
+    fresh = lambda r: r is not None and (not r or r["on"] or r["one"] or "plain" in r)
+    todo = [u for u, _ in newest(session).values() if not fresh(have.get(u.rsplit("/", 1)[-1]))]
     stop, done = time.time() + minutes * 60, 0
     for url in todo:
         if time.time() > stop:

@@ -64,6 +64,21 @@ Not built:
   determined", 2 of 80 a figure); Idaho's "Statement of Purpose / Fiscal Note" (the sponsor's; already linked); Colorado
   (robots.txt bars /bill_files/*/download) and Minnesota House (/Fiscal2/): blocked.
 
+## Checked again (2026-12-10)
+
+Live headlines against the official notes, stratified by kind. What was wrong, all fixed (the state's fiscal.py or
+fis.py says how; the notes are read again on GitHub over the next runs, with the link alone until then in Utah and
+Virginia):
+- **Utah:** the note of a substitute that was filed but never adopted (88 of 2026's 1,006 bills; SB 60, a tax cut, read
+  as adding $53 million a year); money moved between funds (SB 65's "$887 million a year" nets to $45,000); budget bills;
+  "No cost" where the table is $0 but the words aren't (HB 537: "may forgo ... $58 million").
+- **North Carolina:** "($135.0)" read as a gain (H 48); a note's own wrong unit (H 1138: "$148 billion"); licensing
+  boards' fees called the state budget's; notes on an edition since replaced (headline dropped, the link says which).
+- **Virginia:** cents ("$89,778.65" read as $65); the $50,000 a bill must carry when its prison cost can't be worked
+  out, called its cost; "no impact if ..."; a cost that ends called "a year". The line now names the version.
+- **Louisiana:** two figures the note calls "up to" or temporary; local notes are the Legislative Auditor's. Version named.
+- **Missouri:** nothing wrong in the headlines; three bills of 2026 linked a Senate committee's note, not the final one.
+
 ## Rules every reader follows
 
 - The newest note only (a note is rewritten as the bill changes; the line names its version: "as introduced").

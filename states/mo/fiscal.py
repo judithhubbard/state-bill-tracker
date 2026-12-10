@@ -61,7 +61,10 @@ def _newest(session):
         except OSError:
             continue
         if links:
-            out[os.path.basename(f)[:-4]] = links[-1].replace("http://", "https://")
+            # (Listed by file name, so a Senate committee's "6162S.05C" follows the final "6162H.09T": the version
+            # number, which rises with each version, decides.)
+            ver = lambda u: int((re.search(r"\.(\d+)[A-Z]\.[A-Z]+\.pdf$", u) or [0, 0])[1])
+            out[os.path.basename(f)[:-4]] = max(enumerate(links), key=lambda x: (ver(x[1]), x[0]))[1].replace("http://", "https://")
     return out
 
 
@@ -71,7 +74,13 @@ def cache_path(session):
 
 def notes(session):
     have = F.load(cache_path(session))
-    return {b: F.note(u, BY, have.get(u) or "") for b, u in _newest(session).items()}
+    return {b: F.note(u, BY, have.get(u) or "", version=version(u) if have.get(u) else "") for b, u in _newest(session).items()}
+
+
+def version(url):
+    """"0220H.01I.ORG.pdf" -> "as introduced"; "5996H.04T" (truly agreed) -> "as passed by both houses"."""
+    m = re.search(r"\.\d+([A-Z])\.[A-Z]+\.pdf$", url)
+    return {"I": "as introduced", "C": "committee’s version", "T": "as passed by both houses"}.get(m.group(1), "") if m else ""
 
 
 def main(session, minutes=8):
