@@ -299,3 +299,6 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Library has both as laws (88th 3rd C.S., ch. 2 and 1), so a bill sent and not vetoed with a chapter there is a law.
 - Counts (2026-12-10): 2023's 881 66 bills, no law; 882 94, 2 laws and an amendment to the voters (HJR 2); 883 287, 2; 884
   161, 2. 2025's 891 408, no law; 892 408, 20 laws, 1 veto (SB 18).
+
+The Legislative Reference Library's pages (chapters.py): its robots.txt bars Claude/Anthropic's own bots by name, not our
+downloader's. The owner said on 2026-12-10 to keep the downloader reading them; don't read them by hand from Claude.
