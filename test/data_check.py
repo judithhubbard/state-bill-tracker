@@ -1134,7 +1134,7 @@ def check(state):
         sizes = {}
         for r in recs:
             for v in r["votes"]:
-                if v[1] == "C" and v[6]:
+                if v[1] == "C" and v[6] and "onference" not in (v[2] or ""):
                     sizes.setdefault((v[0], v[2]), []).append(v[4] + sum(1 for _, c in v[6] if c != "Y"))
         big_c = []
         for k, ns in sizes.items():
@@ -1311,7 +1311,9 @@ def check(state):
                  and any(v[1] == "F" and not re.search(r"introduc", v[2] or "", re.I) for v in r["votes"])
                  and not any(floor.match(t) for v in r["vers"] for _, t in v["actions"])]
         if stray:
-            say(state, "LOOK",
+            # (A FAIL over 2% of the bills with a floor vote: Kansas's 139 of 2025-26, when its history lines changed form.)
+            voted = sum(any(v[1] == "F" for v in r["votes"]) for r in recs)
+            say(state, "FAIL" if len(stray) > max(5, 0.02 * voted) else "LOOK",
                 f"{s}: {len(stray)} bills that never left committee have floor votes (filed under the wrong bill?), e.g. {stray[:4]}")
         # A lost vote read as a passage: NV's roll-call records say "Passed" for every final passage vote, lost ones too
         # (AB 500 of 2025: 25-17 short of two-thirds, then 20-22). A house shown as passing a bill whose every floor vote
@@ -1601,6 +1603,11 @@ def check(state):
         T = json.load(open(path))
         laws = [r["nums"][0] for r in recs if r["stage"] == 5]
         found = [n for n in laws if n in T]
+        # An amendment's description shown as the bill's (2026-12-10: Pennsylvania's "See amendment language", "This amendment
+        # replaces ...", from a committee's roll call on adopting an amendment; about seventy bills of 2023-26).
+        amd = [n for n, x in T.items() if re.match(r"(?:This|The|See) amendment\b|(?:Technical|Gut[- ]and[- ]replace) amendment\b", x.get("statement") or "", re.I)]
+        if amd:
+            say(state, "LOOK", f"{s}: {len(amd)} bills whose summary describes an amendment, e.g. {amd[:4]}")
         # Short ones only: real summaries often also mention "technical changes".
         shell = [n for n in found if len(T[n].get("statement") or "") < 300 and re.search(
             r"technical change in a section|nonsubstantive change|intent of the Legislature to enact legislation", T[n].get("statement") or "", re.I)]
@@ -1641,7 +1648,9 @@ def check(state):
         # supplemental note describes it before. Laws whose summary shares almost no words with their own title.
         words = lambda t: {w for w in re.findall(r"[a-z]{5,}", (t or "").lower())} - {"would", "provide", "providing", "concerning", "relating", "certain", "requiring", "amend", "amending", "state", "statute", "statutes"}
         byn = {r["nums"][0]: r for r in recs}
-        apart = [n for n in found if (tw := words(byn[n]["title"])) and len(tw) >= 4
+        # (Not Pennsylvania: its titles name the statute's sections ("Vehicles: in registration of vehicles, further providing
+        # for special plates ...") and its committees write in plain words. All 72 of 2023's read, 2026-12-10.)
+        apart = [] if state == "pa" else [n for n in found if (tw := words(byn[n]["title"])) and len(tw) >= 4
                  and len(tw & words((T[n].get("statement") or "")[:3000])) < 0.15 * len(tw)]
         if apart:
             say(state, "LOOK", f"{s}: {len(apart)} of {len(found)} laws' summaries share almost no words with their title "

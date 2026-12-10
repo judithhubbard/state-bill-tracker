@@ -65,6 +65,26 @@ def says_title(statement, title):
     return not w or w <= words(title)
 
 
+def latest_description(calls, title):
+    """What the last committee to report a bill said it does, or "" (2026-12-10). The roll calls aren't listed by date,
+    and whichever came last was used: HB 1300 of 2023, the Fiscal Code by December, showed June's "adds a representative
+    of the State Long-Term Care Ombudsman", and about seventy bills of 2023-26 a proposed
+    amendment's own description (HB 300 of 2023: "See amendment language"). Only votes to report the bill; not a quoted legal title ("An Act amending ..."), nor a slogan ("Cracking
+    Down on Porch Pirating") when an earlier committee said more."""
+    said = []
+    for r in calls:
+        motion, d = r.get("motion") or "", text(r.get("description"))
+        report = not motion or bool(re.match(r"\s*(?:Re-?)?report\b", motion, re.I))
+        if r["kind"] == "F" or not d or (not report and re.search(r"amend|strike|reconsider|appeal", motion, re.I)):
+            continue
+        if re.match(r"An Act\b", d) or says_title(d, title) or re.search(r"\bwas (?:re-?)?reported from the\b|^Re-?refer", d[:120], re.I):
+            continue
+        said.append((report, day(r.get("date")), d))
+    said.sort(key=lambda x: x[:2])  # (a motion to bring the bill up, table it or send it on, only when none reported it)
+    full = [d for *_, d in said if len(d.split()) >= 6 or re.search(r"\bcode\b|appropriation|omnibus|budget", d, re.I)]
+    return "" if not said else said[-1][-1] if said[-1][-1] in full or not full else full[-1]
+
+
 def number(b):
     return f"{b.findtext('body')}B{int(b.findtext('number'))}"
 
@@ -391,9 +411,9 @@ def _load_session(session):
                     if yes <= no and re.match(r"\s*re-?refer", r.get("motion") or "", re.I):
                         continue
                     votes.append([r["house"], "C", cname(r.get("committee") or ""), d, yes, no, [[member(m), code.get(m[2], "A")] for m in ms if m[2] != "Yea"]])
-                if r.get("description") and not says_title(r["description"], title) \
-                        and not re.search(r"\bwas (?:re-?)?reported from the\b", r["description"][:120]):  # (HB 1684 of 2023)
-                    texts[p] = {"statement": r["description"], "label": "From the committee's description of the bill."}
+        said = latest_description(rolls.get(p, []), title)
+        if said:
+            texts[p] = {"statement": said, "label": "From the committee's description of the bill."}
         if p in cal and not says_title(cal[p][1], title):
             texts[p] = {"statement": cal[p][1], "label": "From the House Calendar's description of the bill."}
         for d, h, t, a in steps:
