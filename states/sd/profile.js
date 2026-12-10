@@ -37,7 +37,7 @@ const STATE = {
   },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(v.p)}: status, text and votes`)).join("<br>");
+    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))}: status, text and votes`)).join("<br>");
   },
 
   // The session opens the second Tuesday of January and lasts 40 legislative days in odd years, 35 in even years; the
@@ -61,13 +61,14 @@ const STATE = {
   // The governor has 5 days, not counting Saturdays, Sundays or holidays, during the session; a bill presented within 5
   // days of the session's last regular day (when it recesses until veto day) gets 15 days after it (Art. IV, sec. 4, as
   // amended in 2002). Holidays in the session's months: Martin Luther King Jr. Day and the third Monday in February (SDCL 1-5-1).
-  govDeadline(iso) {
+  govDeadline(iso, session, special) {
     if (!iso) return null;
     const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
     const holiday = (t) => { const s = ymd(t), y = t.getFullYear();
       return s.endsWith("-01-01") || s === STATE.nth(y, 1, 1, 3) || s === STATE.nth(y, 2, 1, 3); };
     const plus = (from, n, every) => { const [a, b, c] = from.split("-").map(Number), t = new Date(a, b - 1, c);
       while (n > 0) { t.setDate(t.getDate() + 1); if (every || (t.getDay() % 6 && !holiday(t))) n--; } return ymd(t); };
+    if (special) return plus(iso, 15, true); // (a special session lasts a day or two, so its bills arrive at its end)
     const end = STATE.sessionEnds(+iso.slice(0, 4)), five = plus(iso, 5, false);
     // The fifteen days run from the adjournment, whenever the bill arrived (a delivery after them is a special session's).
     const after = plus(end, 15, true);

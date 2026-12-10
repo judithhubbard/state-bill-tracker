@@ -3,8 +3,8 @@
 own Vue pages read it; robots.txt disallows only /pdfviewer and a few logo files). An unknown path answers with the
 site's HTML page (status 200), not a 404, so any answer that isn't JSON counts as a failure.
 
-- Sessions: the session list (one regular session a year; special sessions, "2025s", are left out) into
-  data/sd/sessions.json ({year: session id}).
+- Sessions: the session list (one regular session a year) into data/sd/sessions.json ({year: session id}). Special
+  sessions ("2025s") are read the same way into folders of their own (specials(), 2026-12-10).
 - Each regular session's bill list (Bills/Session/<id>: every bill and resolution with its title, sponsor ids,
   keyword ids and committees) into data/sd/<year>/bills.json, and every bill's action log in one answer
   (Bills/BillStatus/<id>: dated actions with the acting and assigned committee, result and vote totals) into
@@ -53,6 +53,7 @@ LOGS = ("SignedByGovernor", "VetoedByGovernor", "Hoghouse")
 INCOMPLETE = set()
 WHOLE = [True]  # the last run left nothing missing (set in main): votes still to read then don't hold the site
 STATS = {"requests": 0}
+LISTED = []  # the API's session list, as session_ids() read it
 
 
 class Refused(Exception):
@@ -116,11 +117,42 @@ def load(path):
 def session_ids():
     """{2026: 71, ...}: the regular sessions."""
     out = {}
-    for s in get("Sessions") or []:
+    LISTED[:] = get("Sessions") or []
+    for s in LISTED:
         y = str(s.get("Year") or "")
         if y.isdigit() and not s.get("SpecialSession"):
             out[int(y)] = int(s["SessionId"])
     return out
+
+
+def specials(listed):
+    """Each special session's bills, votes, members and committees, into data/sd/2025s/ (named as the session list names
+    it, with special.json saying its place in the year); read once it's listed and for five months after it opens, then
+    never again. Nothing here may hold the state back or be reported missing."""
+    place = {}
+    for s in sorted((s for s in listed if s.get("SpecialSession")), key=lambda s: s.get("StartDate") or ""):
+        code = str(s.get("Year") or "")
+        if not re.fullmatch(r"\d{4}[a-z]", code) or int(code[:4]) < FIRST:
+            continue
+        year, start = int(code[:4]), (s.get("StartDate") or "")[:10]
+        k = place[year] = place.get(year, 0) + 1
+        mark = os.path.join(DATA, code, "special.json")
+        if (load(mark) or {}).get("done") or out_of_time() or not start or start > date.today().isoformat():
+            continue
+        before = set(INCOMPLETE)
+        try:
+            os.makedirs(os.path.join(DATA, code), exist_ok=True)
+            save(mark, {"year": year, "k": k, "start": start})
+            over = start < (date.today() - timedelta(days=150)).isoformat()
+            session(year, int(s["SessionId"]), code, not over)
+            if over and INCOMPLETE <= before and not out_of_time():
+                save(mark, {"year": year, "k": k, "start": start, "done": True})
+        except Refused:
+            raise
+        except Exception as e:  # noqa: BLE001
+            print(f"{code}: failed ({e.__class__.__name__}: {e})", flush=True)
+        finally:
+            INCOMPLETE.intersection_update(before)
 
 
 def key(b):
@@ -132,21 +164,22 @@ def fingerprint(entry, logs):
     return hashlib.sha1(json.dumps([entry, logs], sort_keys=True).encode()).hexdigest()
 
 
-def session_laws(year, sid):
+def session_laws(year, sid, name=None, live=False):
     """The session laws' list (SessionLaws/<sid>: each law's chapter and bill number), into sessionlaws.json: while the
     session is live or until first read (2026-11-28: laws had no chapter)."""
-    path = os.path.join(DATA, str(year), "sessionlaws.json")
-    if year < YEAR and os.path.exists(path):
+    path = os.path.join(DATA, name or str(year), "sessionlaws.json")
+    if year < YEAR and not live and os.path.exists(path):
         return
     laws = get(f"SessionLaws/{sid}")
     if laws:
         save(path, laws)
 
 
-def session(year, sid):
-    session_laws(year, sid)
-    folder = os.path.join(DATA, str(year))
-    live = year >= YEAR
+def session(year, sid, name=None, live=None):
+    """One session's bills; a special session's with its folder's name and whether it may still change (specials())."""
+    live = year >= YEAR if live is None else live
+    session_laws(year, sid, name, live)
+    folder = os.path.join(DATA, name or str(year))
     paths = {n: os.path.join(folder, n + ".json") for n in ("bills", "status", "seen", "members", "committees", "logs")}
     index = status = None
     if live or not (os.path.exists(paths["bills"]) and os.path.exists(paths["status"])):
@@ -493,6 +526,7 @@ def main():
                 summaries.run(get, READ)
             except Exception as e:  # noqa: BLE001
                 print(f"title summaries: failed ({e.__class__.__name__})", flush=True)
+        specials(LISTED)
         if YEAR + 1 in ids:  # prefiled bills for next year's session
             session(YEAR + 1, ids[YEAR + 1])
             # Its members (those elected in November), whose list carries the emails and phones this year's list lost

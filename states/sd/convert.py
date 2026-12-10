@@ -1,5 +1,5 @@
 """South Dakota's bills (downloaded by states/sd/fetch.py from the Legislature's JSON API) in the shape build_data.py
-reads. House and Senate bills of each year's regular session, plus the joint resolutions that propose constitutional
+reads. House and Senate bills of each year's session, its special sessions' with them (specials()), plus the joint resolutions that propose constitutional
 amendments; other resolutions and commemorations are left out.
 
 Each action has a numeric kind (ActionId), the committee that acted (ActionCommittee, with FullBody true for the whole
@@ -21,6 +21,7 @@ from states.sd import profile as P
 from states.sd.contacts import seats
 from states.undated import settle
 from states import floorcal
+from states import special as SP
 from stages import FEDERAL_CONSTITUTION
 
 HOUSE = {"S": "Senate", "H": "House"}
@@ -28,14 +29,18 @@ CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
 _PARTIES = {}
 PASS = (20, 21, 191)
 # A committee's motions against the bill (its action ids), in the page's words (tracker.html's voteDid(): {c} the committee).
-AGAINST = {26: "Tabled", 28: "Deferred to the 41st day|The session has 40 legislative days: this ends the bill.",
+AGAINST = {-1: "Deferred indefinitely", 26: "Tabled", 28: "Deferred to the 41st day|The session has 40 legislative days: this ends the bill.",
            29: "The {c} recommended it not pass", 30: "The {c} recommended it not pass"}
+# The 2025 special session's actions carry no ActionId, only their words (2026-12-10): the same actions' ids (-1, the
+# special session's own "Deferred Indefinitely", the 41st day's equal).
+BY_WORDS = {"Do Pass": 20, "Do Pass Amended": 21, "Signed by the President": 7, "Signed by the Speaker": 8,
+            "Delivered to the Governor": 10, "Signed by the Governor": 9, "Vetoed by the Governor": 14, "Deferred Indefinitely": -1}
 REFER = (67, 68, 131, 69, 70, 102)
 SKIP_COMMITTEE = (167, 168, 185)
 
 
 def folder(session):
-    return os.path.join(P.DATA, str(session))
+    return os.path.join(P.DATA, SP.code_of(session, str(int(session))))
 
 
 def sessions():
@@ -71,7 +76,7 @@ def decode(a):
         if r == "P":
             return h, "REPORTED", f"{text(ac.get('FullName'))}: {raw}"
         return h, f"{text(ac.get('FullName'))}: {raw} (failed)", f"{text(ac.get('FullName'))}: {raw} (failed)"
-    if k in (28, 26) and not whole and r == "P":
+    if k in (28, 26, -1) and not whole and r == "P":
         return h, "KILLED IN COMMITTEE", f"{text(ac.get('FullName'))}: {raw}"
     if k == 203:
         return h, "PLACED ON FLOOR", raw
@@ -157,7 +162,22 @@ def chapters(session):
             if x.get("BillType") and x.get("BillNumberOnly") and x.get("Chapter")}
 
 
+def specials(session):
+    """The year's special sessions downloaded (fetch.py's specials()): "2025s"."""
+    out = []
+    for f in glob.glob(os.path.join(P.DATA, f"{session}[a-z]", "special.json")):
+        d = os.path.dirname(f)
+        if glob.glob(os.path.join(d, "bills", "*.json")) and os.path.exists(os.path.join(d, "members.json")):
+            out.append(SP.Special(session, json.load(open(f))["k"], os.path.basename(d)))
+    return sorted(out, key=lambda s: s.k)
+
+
 def load_session(session):
+    """A year's bills, its special sessions' with them (states/special.py)."""
+    return SP.together(_load_session, session, specials(session), _PARTIES)
+
+
+def _load_session(session):
     """Read one year's bills and return (records, bill number -> record index, fetched time, delegation)."""
     path = os.path.join(P.DATA, f"contacts_{session}.json")
     if not os.path.exists(path):
@@ -200,6 +220,10 @@ def load_session(session):
         p = f"{kind}{int(d.get('BillNumber') or listing.get('BillNumberOnly'))}"
         origin = p[0]
         other = "S" if origin == "H" else "H"
+        for a in b.get("ActionLog") or []:
+            if a.get("ActionId") is None:
+                words = a.get("StatusText") or ""
+                a["ActionId"] = 67 if re.match(r"First read in .* referred to$", words) else BY_WORDS.get(words)
         acts = sorted(b.get("ActionLog") or [], key=lambda a: ((a.get("ActionDate") or "")[:10], a.get("StatusSort") or 0))
         steps = [((a.get("ActionDate") or "")[:10],) + decode(a) for a in acts]
         texts_ = [s[2] for s in steps]
@@ -362,7 +386,7 @@ def load_session(session):
             votes.append(vote)
         action_dates = [s[0] for s in steps if s[0]]
         rec = {
-            "nums": [p], "base": [p], "prev": earlier(session, d, p),
+            "nums": [p], "base": [p], "prev": set() if SP.is_special(session) else earlier(session, d, p),
             "title": title, "summary": long_title, "act": "", "lawCode": "", "law": None, "laws": [],
             "comms": comm_list, "topics": topics, "places": [], "narrow": P.narrow_kind(title),
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,

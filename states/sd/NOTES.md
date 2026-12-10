@@ -122,3 +122,7 @@ first GitHub run.
   (every state). Committee bills ("Judiciary Committee", the Chair at someone's request) still have no party; "The Chair of
   the House Committee on Appropriations" is now "House Appropriations Committee", not "House Committee on Appropriations
   Committee".
+- **Special sessions (2026-12-10; docs/features.md):** the API lists them beside the regular ones ("2025s", the only one
+  since 2023: September 23, 2025, the prison; SB 1 killed in committee, SB 2 signed). `specials()` in fetch.py reads each
+  into data/sd/2025s/ (nothing more than the session list once it's five months old); convert.py's `specials()` shows
+  them with the year's. Their action logs have words and no ActionId (`BY_WORDS`).
