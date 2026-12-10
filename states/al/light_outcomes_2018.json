@@ -1,10 +1,15 @@
 {
  "bills": {
+  "SB377": {
+   "day": "",
+   "stage": 6,
+   "why": "Died: the governor didn't sign it (a pocket veto). It isn't among the 579 acts of 2018."
+  },
   "SB392": {
    "day": "",
    "stage": 6,
    "why": "Died: the Legislature didn't act on the governor's amendment. The governor returned it on March 28, 2018 with an executive amendment (194077-2); the Senate adopted it (Roll Call 1236) and the House never voted before the session ended March 29. Baker Hill's Sunday sales were authorized the next year instead, by Act 2019-213 (the Legislative Services Agency's Barbour County local laws, which list no 2018 act for Baker Hill)."
   }
  },
- "source": "ALISON (alison.legislature.state.al.us): SB 392's history and the executive amendment (files/pdf/SearchableInstruments/2018RS/PrintFiles/194077-2.pdf); the Legislative Services Agency's local-law compilation for Barbour County (beta.alaleg.gov/files/pdf/lsa/Legal/Local_Laws/LL_BARBOUR.pdf); read 2026-12-01. SB 377 of 2018 (delivered March 28, no Act number) is not settled: see states/al/NOTES.md"
+ "source": "ALISON (alison.legislature.state.al.us): SB 392's history and the executive amendment (files/pdf/SearchableInstruments/2018RS/PrintFiles/194077-2.pdf); the Legislative Services Agency's local-law compilation for Barbour County (beta.alaleg.gov/files/pdf/lsa/Legal/Local_Laws/LL_BARBOUR.pdf); read 2026-12-01. SB 377 of 2018 (delivered March 28, no Act number) is not settled: see states/al/NOTES.md; SB 377: the Legislative Services Agency's Index to Acts of 2018 (alaleg.gov/files/pdf/lsa/Legal/publications/ActsIndex_2018.pdf), which lists Acts 2018-1 to 2018-579 and, under Colbert County, no SB 377; read 2026-12-10"
 }

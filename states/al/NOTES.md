@@ -118,16 +118,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   origin (HB 227) or the Senate (SB 392) adopted it and the other house never voted, so neither went back to the governor.
   Stage 6 with convert.py's wording for this case. Confirmations: the same appropriation passed as HB 123 (Act 2016-248);
   Baker Hill's Sunday sales came in Act 2019-213 (the Legislative Services Agency's local-law compilation for Barbour
-  County, beta.alaleg.gov/files/pdf/lsa/Legal/Local_Laws/LL_<COUNTY>.pdf, no robots.txt). Still at the desk: SB 377 of
-  2018 (Colbert County gas tax, delivered March 28) and SB 323 of 2022 (Colbert County seller use tax, delivered 11:59 p.m.
-  April 7). Tried: ALISON's enrolled texts (no governor's stamp), every instrument's Act number (2016: 1-421 all on other
-  instruments; 2018: 1-579, but HB 498 is "Enacted" with none, so a number past 579 may exist; 2022: only 2022-374 is on
-  no instrument, between SB 13 (373) and SB 233 (375), all Senate bills of April 6-7), the 67 county local-law
-  compilations (neither bill there, but they miss about 7% of local acts: 2022-185, -281, -403 ...), the Department of
-  Revenue's 2022 memos. The Secretary of State's act records (arc-sos.state.al.us/cgi/actdetail.mbr/detail?page=act&
-  year=2022&act=374, where ALISON's viewEnacted points) reset every connection from here (and from WebFetch): a person in a
-  browser could look up act 2022-374 and search 2018's acts for Colbert County. ALISON's HB 134 of 2022 is Act 2022-222,
-  but ALISON put that number on HR 134 (a resolution), the same kind of slip.
+  County, beta.alaleg.gov/files/pdf/lsa/Legal/Local_Laws/LL_<COUNTY>.pdf, no robots.txt). SB 377 of 2018
+  and SB 323 of 2022 (both Colbert County's), settled 2026-12-10 as pocket vetoes: the Legislative Services Agency's Index
+  to Acts of 2018 (files/pdf/lsa/Legal/publications/ActsIndex_2018.pdf; 2019's answers too, 2021-23's 404) lists every
+  act, 1-579, and no SB 377; the TimesDaily reported "Colbert internet tax bill dies on Ivey's desk" (headline only).
+  Act 2022-374 is on no instrument in ALISON, still unexplained.
 
 - **Bills about one place (2026-12-01, states/places.py):** local bills whose title names no place take the county the Legislature's subject names ("Henry County"; the record's `placeField`, `field_places()`): 10 more of 2024-26, all read (HB 428 of 2024, SB 347 of 2025's Class 1 mayor's salary, subject "Jefferson County"). A city the title names wins when it reaches into another county (Birmingham: Jefferson and Shelby). Left: 25, mostly "Class 2 municipalities" with "Counties & Municipalities" as the subject.
 

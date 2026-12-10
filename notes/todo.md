@@ -31,8 +31,6 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   about Dec 15): notes/data-requests.md records none of them. Needs the owner: which were sent (Alabama's was, per her
   2026-12-08 note). Utah: the owner chose no follow-up through the form; look again about 2026-12-13. Illinois answered
   2026-12-07 (abb643c5: FTP only; witness-slip ids stay from Open States).
-- **Alabama's two bills "on the governor's desk"** (SB 377 of 2018, SB 323 of 2022): needs the owner to look up Act 2022-374
-  and 2018's Colbert County gas tax act (states/al/NOTES.md). Until then both stay at the desk.
 
 ### The owner's lists: review as new bills are filed (the owner, 2026-12-09)
 - Lists: the AI list (/by/judith-hubbard/ai, slug ai-bills-that-i-m-watching, key in ~/.judith_ai_list), the Earth
