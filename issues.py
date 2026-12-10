@@ -1325,6 +1325,11 @@ OVERRIDES = {
     # Minnesota joined the National Popular Vote compact in its 2023 state government and elections omnibus (Laws 2023,
     # chapter 62, article 4, sections 123-125; Minn. Stat. 208.051-.052), but the summary the site shows is the Senate's of
     # SF 1426 before conference, which neither names it nor reaches article 4 (2026-11-26, the owner).
+    # Arizona's HB 2175 of 2025 (Laws 2025, a law from June 30, 2026) as introduced: "artificial intelligence may not be
+    # used to deny a claim or a prior authorization for medical necessity ..."; the Senate's version, the law, requires the
+    # insurer's medical director to review each such denial and "not rely solely on recommendations from any other source",
+    # without the words, so neither the Summary of Legislation nor the title names AI (2026-12-09, the owner's AI list).
+    "az:2025:HB2175": {"ai": "as introduced, barred insurers from using artificial intelligence to deny claims and prior authorizations; the law requires a medical director's own review of each denial"},
     "mn:2023:HF1830": {"popularvote": "Laws 2023, ch. 62, art. 4, secs. 123-125 enact the National Popular Vote compact (Minn. Stat. 208.051)",
                        "voting": "Laws 2023, ch. 62, art. 4: the elections policy article, with the National Popular Vote compact"},
 }

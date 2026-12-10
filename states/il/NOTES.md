@@ -14,7 +14,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (`split_sponsors()` splits them against that Assembly's members). Votes are tallies only (no roll calls in the
   repository). An amendatory veto is "passed both houses" until both houses accept it. "What it does" is the
   synopsis of the last amendment that rewrote the bill ("Replaces everything after the enacting clause"; more than half
-  the laws), else of the bill as filed, then each later adopted amendment's (`synopsis()` in convert.py; the file's
+  the laws), else of the bill as filed, then each later adopted amendment's; a later amendment that replaced the text
+  and put it back with changes ("Reinserts the provisions of the engrossed bill with the following changes") leads,
+  "As changed by ...", with the earlier versions after it (2026-12-09, HB 3773 of 2023) (`synopsis()` in convert.py; the file's
   synopsis block also holds fiscal notes and veto messages, left out). About 30% of bills are shells ("Makes a technical
   change", $2 appropriations; `is_shell()`), which the House Executive Committee approves in bulk: decided 2026-10-30,
   the statistics and legislators' numbers (profiles, history, networks) leave out shells never rewritten

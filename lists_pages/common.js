@@ -212,11 +212,12 @@ function thanksOnce() {
   return `Thanks for sharing! State Bill Tracker is free and run by one person. If you can, please <a href="${esc(SUPPORT)}" target="_blank" rel="noopener">chip in</a>.`;
 }
 // "Share ▾" in a list's summary line: a small menu with Copy link, Preview and the share icons (sharePop()); one open at a
-// time, closed by Escape or a click outside it.
-function sharePop(slug, title, by) {
+// time, closed by Escape or a click outside it. here: shown on the list's own page (list.html), where Preview would only
+// open the page the visitor is on (2026-12-09): left out.
+function sharePop(slug, title, by, here) {
   const url = listLink(slug, by);
   return `<span class="spop"><button type="button" class="linkish" data-sharepop aria-expanded="false" aria-haspopup="true">Share ▾</button>`
-    + `<span class="spopbox" hidden><span class="row"><button type="button" class="btn" data-copylink="${esc(slug)}"${by ? ` data-by="${esc(by)}"` : ""}>Copy link</button><a href="${esc(listPath(slug, by))}">Preview</a></span>`
+    + `<span class="spopbox" hidden><span class="row"><button type="button" class="btn" data-copylink="${esc(slug)}"${by ? ` data-by="${esc(by)}"` : ""}>Copy link</button>${here ? "" : `<a href="${esc(listPath(slug, by))}">Preview</a>`}</span>`
     + `${shareIcons(url, title)}</span></span>`;
 }
 // A shared list's feed (RSS: lists_worker/src/feed.js), for a group's newsletter or Slack (2026-11-25, the owner): one

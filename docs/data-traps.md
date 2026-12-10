@@ -1018,3 +1018,34 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   debate ended) is in the profile's routine, never a row's latest step, and reads plainly in "Every action".
   test/wording_check.js (check 13) FAILs on a row's latest step or news that shows "cloture ... invoked", "cloture
   motion", "motion to proceed" or "Record Vote Number".
+- **A veto the API's milestones forgot (New York, 2026-12-09).** S700B of 2017 (full-day kindergarten) was delivered on
+  2018-04-06 and vetoed on 04-18 (memo 263); on 06-05 the Senate alone repassed it over the veto. Its milestones and
+  status went back to "Passed Senate", and `bill_stage()` read them: shown at passed one house. states/ny/convert.py's
+  `governor_steps()` adds the governor's steps (and, with them, both houses' passages) from the bill's own history. The
+  only such bill in 2017-25. data_check FAILs (LOOK for 3 or fewer) on bills short of the governor's desk whose history
+  has a veto line, in every state.
+- **A passage reconsidered and failed, still counted (Maine, 2026-12-09).** SD 771 of 2025-26 was engrossed by the Senate
+  on 2025-05-14; on 05-20 "Subsequently, the motion to RECONSIDER PASSAGE TO BE ENGROSSED PREVAILS" and "PASSAGE TO BE
+  ENGROSSED FAILED", and on 05-28 "the Senate INSISTED to FAILING OF PASSAGE TO BE ENGROSSED". None of the three lines was
+  read (the reconsideration only as "RECONSIDERED ...", a failure only as "FAILED PASSAGE ..."), so it showed "Passed the
+  Senate" with both houses' flags. states/me/convert.py reads all three; states/legiscan_convert.py's `work_out()` also
+  drops an undone passage's day from the key dates (every LegiScan state). data_check FAILs on a bill at one house or less
+  with both houses' passage flags and a passage reconsidered and failed in its history.
+- **Titles ending in a period (California, 2026-12-09).** The subject California's database gives each bill ends in one
+  ("California AI Transparency Act."), every one of them. states/ca/convert.py drops it (not an abbreviation's).
+  data_check FAILs when most of a session's titles end in a period, and LOOKs at a few (Alabama writes some titles as
+  sentences: "State holidays; to add Juneteenth as a state holiday."; an abbreviation's, and Congress's "To amend ...",
+  aside).
+- **A line-item veto's poll without its tally (Montana, 2026-12-09).** HB 5 of 2023's status "Line-item Veto Override
+  Failed" wasn't among fetch.py's POLL_DONE words, so its poll (House 33-47, Senate 19-24) was never read and the line
+  said only that the poll failed. Added; convert.py writes the tally on the line-item line as on the others.
+- **"What it does" from the bill as filed when an amendment replaced it with changes (Illinois, 2026-12-09).** HB 3773 of
+  2023 (Public Act 103-0804) led with its synopsis as filed (predictive analytics in hiring and credit) and only then
+  "Then changed by Senate Floor Amendment No. 3: Reinserts the provisions of the engrossed bill with the following
+  changes ..." (the AI rules the law has, the credit part removed): the page shows the first paragraph and folds the rest.
+  states/il/convert.py's `synopsis()` now leads with the last such amendment ("As changed by ..."), then later ones, then
+  "Before that, as filed: ..." (359 bills of 2023-24 have one).
+- **An issue named only in the bill as introduced (Arizona, 2026-12-09).** HB 2175 of 2025 as introduced barred insurers
+  from using artificial intelligence to deny claims; the law (the Senate's version) requires a medical director's own
+  review "not rely[ing] solely on recommendations from any other source", and the Summary of Legislation and the title
+  don't name AI, so the AI issue's rules missed it. Put on the issue in issues.py's OVERRIDES with the reason.

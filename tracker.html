@@ -1810,7 +1810,7 @@ html.embed #notice { display: none !important; }
 
   <!-- Statistics -->
   <section class="statsview" id="view-stats" hidden>
-    <section class="act-sec" id="statFunnel" aria-labelledby="funnelHead"></section>
+    <div class="act-sec" id="statFunnel"></div><!-- (only "Loading…" while the statistics arrive: no heading, so not a labelled section; axe, 2026-12-09) -->
     <div class="statmore-body" id="statMore">
     <nav class="subtabs" id="statTabs" aria-label="Statistics sections">
       <button type="button" data-sec="statOdds">Odds</button>
@@ -4583,9 +4583,23 @@ function omniComm(v) {
   const it = now ? now.nums[0] : omni ? "the committee's omnibus bill" : "";
   return { h, line, when, now, ask: `include it in ${it || "a larger bill from the committee"}`, askNo: `out of ${it || "the committee's other bills"}` };
 }
+// Whether a bill's next posted committee meeting is this committee's, in house h (a joint committee's meeting, "Joint Public
+// Service", is the bill's "Public Service" committee: Massachusetts, Connecticut; a meeting named for a house is that
+// house's: Virginia's House and Senate both have a Privileges and Elections Committee). The meeting, or null.
+function agendaHere(b, h, cname) {
+  const meet = cname && nextAgenda(b), mh = meet && /^(Senate|House|Assembly)\s/i.exec(meet.committee);
+  const bare = (n) => commKey(n.replace(/^(?:Senate|House|Assembly|Joint)\s+/i, ""));
+  return meet && bare(meet.committee) === bare(cname) && (!mh || String(HOUSE[h]).toLowerCase().split(" ")[0] === mh[1].toLowerCase()) ? meet : null;
+}
+// The chair's ask for a bill on the committee's posted agenda.
+const agendaVoteAsk = (opp) => STATE.hearingVotesLater ? (opp ? "keep it from a committee vote after the hearing" : "bring it to a committee vote after the hearing") : opp ? "vote no" : "vote yes";
 // What to ask a committee's chair, with the omnibus bill where it applies: "put it on the committee agenda, or include it in
 // the committee's omnibus bill"; "keep it off the committee agenda and out of the committee's omnibus bill".
-function chairAsk(v, opp) {
+// On a posted agenda of that committee (b given), the chair is asked how to vote, not to put it on the agenda (2026-12-09:
+// Massachusetts's S3288, with a hearing on Dec 10, asked the chair to "put it on the committee agenda"). Where the committee
+// votes at a later meeting than the hearing (STATE.hearingVotesLater), the ask is for that vote.
+function chairAsk(v, opp, b) {
+  if (b && agendaHere(b, v.p[0], v.committee)) return agendaVoteAsk(opp);
   const a = agendaAsk(v.committee)[opp ? 1 : 0], o = omniComm(v);
   return !o ? a : opp ? `${a} and ${o.askNo}` : `${a}, or ${o.ask}`;
 }
@@ -4749,7 +4763,7 @@ function planFor(b, stance = "support") {
     what = headOf(nextText);
     // (Not once it can't move: a chair who sponsors it was labeled "The chair" on the sponsor's "reintroduce it" row, and your
     // legislator on the committee "A committee member"; NY S11/A44, 2026-12-05.)
-    if (live || continuedTo(b)) inComm.forEach((v) => book.chair(v.p[0], v.committee, L(chairAsk(v, opp)), live));
+    if (live || continuedTo(b)) inComm.forEach((v) => book.chair(v.p[0], v.committee, L(chairAsk(v, opp, b)), live));
     inComm.forEach(stuck);
     book.reps(BOTH, L(A("", "oppose it")));
   } else if (b.stage === 1) {
@@ -4764,7 +4778,7 @@ function planFor(b, stance = "support") {
     what = headOf(`a vote of the full ${houses.map((h) => HOUSE[h]).join(" and ")}.`);
     if (!(flH && floorSure(fl))) houses.forEach((h) => floorLeader(h));
     // Its version in the other house still has to get out of committee there.
-    if (live) inComm.filter((v) => !houses.includes(v.p[0])).forEach((v) => book.chair(v.p[0], v.committee, chairAsk(v, opp), !flH));
+    if (live) inComm.filter((v) => !houses.includes(v.p[0])).forEach((v) => book.chair(v.p[0], v.committee, chairAsk(v, opp, b), !flH));
     book.reps(houses.length ? houses : BOTH, L(A(...floorAsk(fl, flH))), !!flH);
   } else if (b.stage === 2 && b.differ) {
     // Both houses passed it, in different versions (2026-11-29, Congress's HR 2347: the Senate rewrote the House's bill).
@@ -4803,7 +4817,7 @@ function planFor(b, stance = "support") {
       book.reps([first], L(A(...floorAsk(fl, true))), true);
     } else if (onFloor) { if (!floorSure(fl)) floorLeader(other); }
     else if (twin && twin.committee) {
-      if (live || continuedTo(b)) book.chair(other, twin.committee, L(chairAsk(twin, opp)), live); stuck(twin);
+      if (live || continuedTo(b)) book.chair(other, twin.committee, L(chairAsk(twin, opp, b)), live); stuck(twin);
     }
     else floorLeader(other);
     if (!(onFloor && flC === first)) book.reps([other], L(A(...floorAsk(onFloor && fl, onFloor))), !!onFloor);
@@ -5611,13 +5625,11 @@ function taGroupsOf(b, stance) {
     const at = out.length, hp = twoComms ? `${HOUSE[st.h]} ` : "";
     const h = st.h, cname = st.v.committee, c = (DATA.contacts?.committees || {})[`${h}:${commKey(cname)}`];
     // (The meeting is this house's: Virginia's House and Senate both have a Privileges and Elections Committee.)
-    const meet = nextAgenda(b), mh = meet && /^(Senate|House|Assembly)\s/i.exec(meet.committee);
-    // (A joint committee's meeting, "Joint Public Service", is the bill's "Public Service" committee: Massachusetts,
-    // Connecticut; 2026-12-03: without this the hearing's testimony row didn't show.) A meeting named for a house is that
-    // house's even when the bill waits in only one committee: New Jersey's S4128/A5049, in the Assembly's Higher Education
-    // Committee, was offered the Senate committee's testimony address for its Senate meeting (2026-12-03).
-    const bare = (n) => commKey(n.replace(/^(?:Senate|House|Assembly|Joint)\s+/i, ""));
-    const here = !!(meet && bare(meet.committee) === bare(cname) && (!mh || String(HOUSE[h]).toLowerCase().split(" ")[0] === mh[1].toLowerCase()));
+    // (agendaHere(): a joint committee's meeting is the bill's committee, 2026-12-03: without this the hearing's testimony
+    // row didn't show. A meeting named for a house is that house's even when the bill waits in only one committee: New
+    // Jersey's S4128/A5049, in the Assembly's Higher Education Committee, was offered the Senate committee's testimony
+    // address for its Senate meeting, 2026-12-03.)
+    const meet = nextAgenda(b), here = !!agendaHere(b, h, cname);
     const cw = `the ${UNI ? "" : `${HOUSE[h]} `}${commWord(c?.name || cname)}`;
     // The committee named on its rows (2026-12-03, the owner): "Assembly Appropriations chair, Asm. Lisa Swain", "Senate
     // Military and Veterans' Affairs members who don't sponsor it" (short: no "Committee"; the house once).

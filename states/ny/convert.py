@@ -152,9 +152,27 @@ def norm_comm(name):
     return "Rules" if name.startswith("Rules") else name
 
 
+def governor_steps(b):
+    """The governor's steps read from the bill's own history, which the API's milestones can lose: S700B of 2017
+    (full-day kindergarten) was delivered on 2018-04-06 and vetoed on 2018-04-18 (memo 263), then the Senate alone
+    repassed it over the veto on 2018-06-05; its milestones and status went back to "Passed Senate", which showed it at
+    passed one house (2026-12-09). Both houses' passages, when this adds the governor's, come from the history too."""
+    t = [a["text"] for a in b["actions"]]
+    out = set()
+    if any(x.startswith("SIGNED CHAP") for x in t):
+        out.add("SIGNED_BY_GOV")
+    if any(x.startswith(("VETOED MEMO", "POCKET VETO")) for x in t):
+        out.add("VETOED")
+    if "DELIVERED TO GOVERNOR" in t:
+        out.add("DELIVERED_TO_GOV")
+    if out:
+        out |= {f"PASSED_{h}" for h in ("SENATE", "ASSEMBLY") if any(x in (f"PASSED {h}", f"REPASSED {h}") for x in t)}
+    return out
+
+
 def bill_stage(b):
     """How far this one version got, 0-6 (6 = vetoed)."""
-    ms = {m["type"] for m in b["milestones"]}
+    ms = {m["type"] for m in b["milestones"]} | governor_steps(b)
     if b["signed"] or "SIGNED_BY_GOV" in ms:
         return 5
     if b["vetoed"] or "VETOED" in ms:

@@ -64,7 +64,13 @@ NOT_STEP = re.compile(r"reconsider|pending|\btabled?\b|failed|\bmoved\b|whereby|
 ENGROSS = re.compile(r"\b(?:PASSED|PASSAGE) TO (?:BE )?ENGROSSED\b", re.I)
 ENACT = re.compile(r"^(?:Subsequently,?\s*)?PASSAGE TO BE ENACTED\b|\bPASSED TO (?:BE )?ENACTED\b|\bFINALLY PASSED\b|"
                    r"\b(?:INSISTED on|RECEDED and CONCURRED (?:to|with)) (?:PASSAGE TO BE ENACTED|FINAL PASSAGE)\b", re.I)
-FAIL_ENACT = re.compile(r"\bFAILED (?:PASSAGE TO BE ENACTED|FINAL PASSAGE|ENACTMENT|PASSAGE TO BE ENGROSSED)\b", re.I)
+# (Also the vote that failed after a passage was reconsidered, and a house holding to it: SD 771 of 2025-26, engrossed by
+# the Senate on 2025-05-14, then "Subsequently, the motion to RECONSIDER PASSAGE TO BE ENGROSSED PREVAILS", "PASSAGE TO BE
+# ENGROSSED FAILED" on 2025-05-20 and "the Senate INSISTED to FAILING OF PASSAGE TO BE ENGROSSED" on 05-28; shown as
+# passed by the Senate until 2026-12-09.)
+FAIL_ENACT = re.compile(r"\bFAILED (?:PASSAGE TO BE ENACTED|FINAL PASSAGE|ENACTMENT|PASSAGE TO BE ENGROSSED)\b|"
+                        r"^(?:Subsequently,?\s*)?(?:the )?(?:PASSAGE TO BE (?:ENGROSSED|ENACTED)|FINAL PASSAGE)\b[^.]*\bFAILED\b|"
+                        r"\bINSISTED (?:to|on) FAILING OF (?:PASSAGE TO BE (?:ENGROSSED|ENACTED)|FINAL PASSAGE)\b", re.I)
 VETO_RETURN = re.compile(r"having been returned by the Governor,? together with (?:its|his|her)?\s*objections", re.I)
 # Enacted on veto day (May 10, 2024) and held by the governor until the 131st Legislature ended: pocket vetoes, like the 32
 # others whose bill pages say so. Their bill pages name no governor's action; the Law Library's legislative histories say
@@ -213,10 +219,13 @@ def decode_bill(b, kind, facts=None):
         if FAIL_ENACT.search(t) and not re.search(r"RECONSIDER", t, re.I):
             if re.search(r"ENACT|FINAL", t, re.I):
                 enacted[h] = False
+            elif ENGROSS.search(t):
+                engrossed[h] = False
             steps.append((h, "fail", t, {}))
             continue
         if re.search(r"RECONSIDER\w* (?:its |their )?actions? whereby the (?:The )?(?:Bill|Resolve|RESOLUTION) was\s+PASSED TO BE (?:ENGROSSED|ENACTED)|"
-                     r"RECONSIDERED whereby the (?:Bill|Resolve|RESOLUTION) was\s+(?:FINALLY )?PASSED|RECONSIDERED\s+PASSAGE TO (?:BE )?(?:ENGROSSED|ENACTED)", t, re.I) \
+                     r"RECONSIDERED whereby the (?:Bill|Resolve|RESOLUTION) was\s+(?:FINALLY )?PASSED|RECONSIDERED\s+PASSAGE TO (?:BE )?(?:ENGROSSED|ENACTED)|"
+                     r"\bmotion to RECONSIDER (?:PASSAGE TO BE (?:ENGROSSED|ENACTED)|FINAL PASSAGE|whereby\b[^.]*\bPASSED)[^.]*\bPREVAIL", t, re.I) \
                 and not re.search(r"\bmoved\b", t):
             if re.search(r"ENACTED|FINALLY", t, re.I):
                 enacted[h] = False

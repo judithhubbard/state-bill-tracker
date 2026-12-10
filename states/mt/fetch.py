@@ -482,7 +482,8 @@ def veto_letters(s, minutes=10):
     print(f"{s['year']}: veto letters: {got} of {len(todo)} read now", flush=True)
 
 
-POLL_DONE = re.compile(r"Veto Overridden by Legislature|Veto Override Failed in Legislature|VETO_(?:NOT_)?OVERRIDDEN")
+# (Also a line-item veto's poll: HB 5 of 2023, "Line-item Veto Override Failed", its poll House 33-47, Senate 19-24; 2026-12-09.)
+POLL_DONE = re.compile(r"Veto Overridden by Legislature|Veto Override Failed in Legislature|Line-item Veto Override Failed|VETO_(?:NOT_)?OVERRIDDEN")
 POLL_TOTALS = {"house": re.compile(r"HOUSE TOTALS\s+(\d+)\s+(\d+)"), "senate": re.compile(r"SENATE TOTALS\s+(\d+)\s+(\d+)")}
 
 

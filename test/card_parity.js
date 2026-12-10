@@ -61,6 +61,7 @@ const DELIBERATE = [
   ["list", "side.seed", "someone else's list suggests its own side until the visitor picks one"],
   ["list", "side.pressed", "(only for a bill the visitor has no side on: the list's side, suggested)"],
   ["list", "people", "the list's suggested side words the rows' asks (\"Ask Sen. … to reintroduce it\"): the list's purpose (2026-12-05, decided)"],
+  ["list", "wrote", "someone else's list shows no follow-up row (fuOf() is null under SHARED: its asks are worded for the list's side), so the card keeps \"✓ You wrote to … · Dec 1\" where the panel's follow-up row (\"You wrote to … Dec 1; it was sent to the governor Dec 4.\") stands in for it (2026-12-09)"],
   ["issue", "issues.here", "on an issue's page that issue comes first, '(this page)', not a link"],
 ];
 function deliberate(view, key) {

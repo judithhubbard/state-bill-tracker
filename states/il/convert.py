@@ -154,6 +154,18 @@ def synopsis(t):
     secs = [(h, x.replace(REWRITE, "", 1).strip() if x.startswith(REWRITE + " Reinserts") else x) for h, x in secs]
     base = max((i for i, (_, x) in enumerate(secs) if x.startswith(REWRITE)), default=0)
     what = "\n".join([secs[base][1].replace(REWRITE, "", 1).strip()] + [f"Then changed by {h}: {x}" for h, x in secs[base + 1:]])
+    # A later amendment that replaced the text and put it back with changes ("Replaces everything after the enacting
+    # clause. Reinserts the provisions of the engrossed bill with the following changes."; 359 bills of 2023-24) leads, the
+    # earlier versions after it (the page shows the first paragraph, the rest folded): HB 3773 of 2023 (Public Act
+    # 103-0804) led with the bill as filed, on predictive analytics and credit scores, which the Senate's Amendment No. 3
+    # replaced with a ban on employers' discriminatory use of AI (2026-12-09).
+    k = max((i for i, (_, x) in enumerate(secs) if i > base and x.startswith("Reinserts")
+             and re.match(r"Reinserts[^.]*\bchange", x)), default=None)
+    if k:
+        what = "\n".join([f"As changed by {secs[k][0]}: {secs[k][1]}"] + [f"Then changed by {h}: {x}" for h, x in secs[k + 1:]]
+                         + [f"Before that, {'as filed' if not base else 'as ' + secs[base][0] + ' rewrote it'}: "
+                            f"{secs[base][1].replace(REWRITE, '', 1).strip()}"]
+                         + [f"Then changed by {h}: {x}" for h, x in secs[base + 1:k]])
     label = f"From the Legislative Reference Bureau's synopsis of {secs[base][0]}, which rewrote the bill." if base else \
         "From the Legislative Reference Bureau's synopsis."
     return {"synopsis": " ".join([secs[base][1].replace(REWRITE, "", 1).strip()] + [x for _, x in secs[base + 1:]]),

@@ -1107,6 +1107,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   is your own member on the committee (that row asks them), or is already in a money-step row. The sponsor is taken out
   of the committee members' rows, so they're never asked twice; the later "The sponsor, ... Sponsored it." rows (the
   plan's book, at other steps) skip anyone a row already names.
+- **The chair's ask once the bill is on a posted agenda (2026-12-09):** `chairAsk(v, opp, b)` asks the chair how to vote,
+  not to put it on the agenda, when the bill's next posted meeting is that committee's (`agendaHere()`, the same test the
+  committee rows use): "vote yes" / "vote no", or where the committee votes at a later meeting than the hearing
+  (`STATE.hearingVotesLater`) "bring it to a committee vote after the hearing" / "keep it from a committee vote after the
+  hearing". Massachusetts's S3288, with a hearing on Dec 10, had asked the chair (a row from the plan's book: the joint
+  committee's members aren't listed) to "put it on the committee agenda".
 - **Identical House and Senate bills as one record (Virginia 2026-11-26; Texas, Maryland, Florida, Alabama 2026-11-29;
   Iowa, Washington, Missouri, Hawaii, Kansas, South Carolina, Mississippi, Kentucky, Indiana, West Virginia 2026-11-30;
   Wisconsin, Illinois 2026-12-01; Massachusetts, Michigan, North Carolina, Arizona,
@@ -1432,7 +1438,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   isn't this year); then one row of actions: Follow as a real button ("Following ✓" once followed; pressed again, it
   unfollows) with "Add all to my watchlist" as a link beside it ("All on your watchlist", with "Take them off" when
   that applies), then Share ▾ (the owner, 2026-12-08: visitors pass lists on too), the same menu as the maker's (common.js's
-  `sharePop()`: Copy link, Preview, email and social links, for the list's /by/ address when it has one, else
+  `sharePop()`: Copy link, email and social links (Preview only where the menu is off the list's own page, 2026-12-09),
+  for the list's /by/ address when it has one, else
   /list/<slug>; nothing in it is the maker's alone, the key and "Use this list on another device" are on Your bills); on a
   list made in this browser, Edit and Share ▾ instead. What they say ("It's in Your bills.", Add
   all's Undo, the take-off's question) is on its own line under the row (`#msg`). "Made this list?" is at the bottom

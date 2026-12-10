@@ -120,6 +120,9 @@ def wording(state, loaded):
 
 
 # A clerk's test entry, not a bill (the same pattern as build_data.py's TEST_TITLE).
+TITLE_ABBR = re.compile(r"\b(?:Inc|Co|Corp|Ltd|Jr|Sr|St|No|Nos|etc|al|Dist|Mt|Ft|Dr|Assn|Dept|U\.S|D\.C|[A-Z])\.$")
+RECONSIDER_FAIL = re.compile(r"RECONSIDER[^|]*(?:PREVAIL|\bRECONSIDERED\b)[^|]*\|(?:[^|]*\|)*?[^|]*(?:PASSAGE TO BE (?:ENGROSSED|ENACTED)[^|.]*FAILED|FAILED (?:FINAL )?PASSAGE)", re.I)
+TITLE_SENTENCE =re.compile(r"(?:To|A bill|An act|Reserved for)\b", re.I)
 TEST_TITLE = re.compile(r"\s*(?:just a )?test(?:\s+(?:test|bill|[A-Z]{1,4} ?\d+|\d+))*\s*", re.I)
 
 
@@ -441,6 +444,21 @@ def check_governor_days(state, loaded):
             say(state, "FAIL", f"{s}: {len(vbad)} vetoes dated other than the day their record names, e.g. {vbad[:3]}")
         if ovr:
             say(state, "LOOK", f"{s}: {len(ovr)} laws over a veto not dated on the last override vote, e.g. {ovr[:3]}")
+        # A veto in the history of a record shown short of the governor (NY's S700B of 2017, 2026-12-09: vetoed, then
+        # repassed by the Senate alone; the API's milestones went back to "Passed Senate" and it showed at passed one house).
+        short = [r["nums"][0] for r in recs if r["stage"] in (0, 1, 2, 3) and "const" not in (r.get("topics") or [])
+                 and any(VETO_LINE.search(t) and not re.search(r"line.item|item veto|items? vetoed", t, re.I)
+                         for v in r["vers"] for _, t in v["actions"])]
+        # A passage reconsidered and then failed, still counted (Maine's SD 771 of 2025-26, 2026-12-09: engrossed by the
+        # Senate, reconsidered, "PASSAGE TO BE ENGROSSED FAILED"; shown as passed by both houses' flags at stage 2).
+        undone = [r["nums"][0] for r in recs if r["stage"] <= 2 and r.get("passedS") and r.get("passedA") and not r.get("differ")
+                  and not r.get("stalledPair") and any(RECONSIDER_FAIL.search(" | ".join(t for _, t in v["actions"])) for v in r["vers"])]
+        if undone:
+            say(state, "FAIL", f"{s}: {len(undone)} bills at one house or less with both houses' passage flags and a passage "
+                               f"reconsidered and failed in their history, e.g. {undone[:4]}")
+        if short:
+            say(state, "FAIL" if len(short) > 3 else "LOOK",
+                f"{s}: {len(short)} bills whose history has a veto, shown short of the governor's desk, e.g. {short[:4]}")
 
 
 def check(state):
@@ -472,6 +490,16 @@ def check(state):
         tests = [r["nums"][0] for r in recs if TEST_TITLE.fullmatch(r.get("title") or "")]
         if tests:
             say(state, "FAIL", f"{s}: {len(tests)} test entries shown as bills, e.g. {tests[:4]}")
+        # Titles ending in a period (California's subjects, "California AI Transparency Act.", 2026-12-09): a FAIL when
+        # most of a session's do (the converter adds or keeps one); a LOOK for a few (some states write a title as a
+        # sentence: Alabama's "State holidays; to add Juneteenth as a state holiday."). An abbreviation's period isn't
+        # one ("U.S.", "Inc."), nor a title written as Congress's
+        # official titles are, "To amend the Public Health Service Act ...", for bills with no short title.
+        dots = [r["title"] for r in recs if (r.get("title") or "").endswith(".") and not TITLE_ABBR.search(r["title"])
+                and not TITLE_SENTENCE.match(r["title"])]
+        if dots:
+            say(state, "FAIL" if len(dots) > 0.5 * len(recs) else "LOOK",
+                f"{s}: {len(dots)} of {len(recs)} titles end in a period, e.g. {dots[:3]}")
     check_twins(state, loaded)
     check_stalled_pairs(state, loaded)
     check_stalled_panels(state, loaded)

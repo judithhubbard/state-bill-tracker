@@ -79,19 +79,12 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 - Bill-view review step 3 (one shared renderer for every view): not approved by the owner yet; the parity test is built
   (826c41a2).
 
-### Small carried-over fixes (none done as of 2026-12-09)
-- NY 2017 S700B at stage 2 despite a veto and a Senate override; IL HB3773's "What it does" shows the introduced
-  version; AZ HB2175 missing from the AI issue; axe flags `#statFunnel`; card_parity ny:A7620; the visitors' Share
-  menu has a "Preview" item (lists_pages/common.js, edit.html, yourbills.html, tracker.html); CA titles keep a trailing
-  period ("California AI Transparency Act."); Montana's mail-poll tallies (merged 67d75ac1): check MT HB5 and the polls
-  live.
+### Small carried-over fixes
 - **The Lists Worker's "opened N times" counts my own keyless reads:** read the owner's lists with their edit key, and
   make the Worker skip reads with User-Agent statebilltracker-admin. Not done (nothing in lists_worker/src).
-- Congress: differ levels after a us download (data_check us: no "no level" FAILs); HR 1849's procedural latest-action
-  line.
-- Massachusetts's chair row (from the plan's book) asks the chair to "put it on the committee agenda" while the bill is
-  on one (S3288, hearing Dec 10).
-- Maine's SD 771 shows a Senate passage that was reconsidered and failed.
+- After the small fixes of 2026-12-09 are live: Montana's next download reads HB 5 of 2023's line-item poll (fetch.py's
+  POLL_DONE), then its line reads "(House 33-47, Senate 19-24)"; Illinois's next download rewrites texts_<year>.json
+  ("As changed by ..." first: HB 3773 of 2023).
 
 ### Calendar files and hearing video (2026-12-03, live; notes/hearing-video-survey.md)
 - Each reader's LOOK count ("hearing videos for ... bills": Congress, Louisiana, Maryland, the Minnesota Senate, New
@@ -460,6 +453,17 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
   notes/statute-links.md section 5 (the "also changed by N other bills" line was dropped by the owner 2026-12-03).
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
+
+- 2026-12-09: the small carried-over fixes (docs/data-traps.md's 2026-12-09 entries): NY S700B of 2017 vetoed (the
+  governor's steps from the history, not the milestones); Maine's SD 771 no longer passed by the Senate (a passage
+  reconsidered and failed, for every LegiScan state's key dates); IL "What it does" leads with a "Reinserts ... with
+  changes" amendment (HB 3773); AZ HB 2175 on the AI issue (OVERRIDES: AI only in the bill as introduced); CA titles
+  without the trailing period; MT line-item poll tallies (HB 5 of 2023); the chair asked to vote, not to schedule, once a
+  bill is on a posted agenda (MA S3288); Preview left out of Share ▾ on the list's own page; `#statFunnel` a plain box
+  (axe); card_parity ny:A7620's list "wrote" declared (no follow-ups on someone else's list). Congress's differ levels
+  (only HR 4931 on GitHub's 12-08 check, now a 30-day LOOK) and HR 1849's latest action (6d5433f8; live: Mar 5, 2025)
+  were already done. New data_check checks: a veto in the history short of the governor, a passage reconsidered and
+  failed still flagged, titles ending in a period.
 
 - 2026-12-09: December's Speakers entered as LEADERS_NEXT: Lori Houghton (VT, House Democrats' nominee Dec 5, 81-19; from Jan 6) and Blake Carpenter (KS, House Republicans' nominee Dec 7, 37-29; from Jan 11); Idaho re-elected Moyle and Anthon (Dec 3), nothing to enter. Certified ballot results: Maryland's Questions 1-3 (76%, 69%, 62% yes) and Virginia's Questions 1-3 (HJ 1 63% with a court challenge noted, SJ 3 58%, HJ 2 and SJ 2 57%) (fcae8e98). Tennessee's still open (blocked site).
 

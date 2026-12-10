@@ -372,6 +372,9 @@ def load_session(session):
         comm_list = sorted({f"{h} · {by_upper.get((h, c), c.title())}" for h, c in refs if h})
         latest = b[10]
         title = (subject.get(latest) or "").strip() or p
+        # (The subject ends in a period, "California AI Transparency Act.": titles here don't, as in every other state;
+        # an abbreviation's stays, "U.S.". 2026-12-09.)
+        title = re.sub(r"(?<!\b[A-Z])(?<!\bInc)(?<!\bCo)(?<!\bJr)(?<!\bSr)(?<!\bSt)(?<!\bNo)(?<!\betc)\.$", "", title)
         if withdrawal(p, title):
             continue
         if amendment and not re.search(r"constitution", title, re.I):

@@ -356,6 +356,7 @@ def work_out(steps, origin, kind, differs=None):
     place = {"S": ("desk", None), "H": ("desk", None)}
     now = origin
     last_vote = {}  # house -> kind of its last floor step (for a reconsideration)
+    last_pass = {}  # house -> its last passage step
     for s in steps:
         h, k = s["house"], s["kind"]
         if k == "refer" and h in HOUSE:
@@ -366,12 +367,17 @@ def work_out(steps, origin, kind, differs=None):
         elif k == "recall" and h in HOUSE:
             place[h] = ("desk", None)
         elif k == "pass" and h in HOUSE:
+            last_pass[h] = s
             passed[h] = s["date"]
             vpass[s["ver"]][h] = s["date"]
             vamended[s["ver"]], vconcur[s["ver"]] = bool(s["extra"].get("amended")), False
             place[h] = ("desk", None)
             now = "S" if h == "H" else "H"
         elif k == "reconsider" and h in HOUSE and last_vote.get(h) == "pass":
+            # (The passage undone is no passage day either: Maine's SD 771 of 2025-26, engrossed by the Senate on
+            # 2025-05-14, reconsidered and failed on 05-20, 2026-12-09.)
+            if last_pass.get(h):
+                last_pass[h]["undone"] = True
             passed.pop(h, None)
             for v in vpass.values():
                 v.pop(h, None)
@@ -713,8 +719,8 @@ def load_session(R, session):
                            [s["date"] for i, s in enumerate(steps) if s["kind"] == "report" and not any(
                                t["kind"] == "refer" and t["date"] == s["date"] and t["house"] == s["house"] and t["comm"] not in R.gates
                                for t in steps[i + 1:i + 3])]), default=""),
-                dates(lambda s: s["kind"] == "pass" and s["house"] == "S", "all"),
-                dates(lambda s: s["kind"] == "pass" and s["house"] == R.lower, "all"),
+                dates(lambda s: s["kind"] == "pass" and s["house"] == "S" and not s.get("undone"), "all"),
+                dates(lambda s: s["kind"] == "pass" and s["house"] == R.lower and not s.get("undone"), "all"),
                 "",
                 dates(lambda s: s["kind"] == "sent") if stage >= 4 and kind == "bill" else "",
                 # The governor's action, else the last override vote (Oklahoma's 51 laws over a veto in 2025-26 had
