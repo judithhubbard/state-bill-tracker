@@ -209,9 +209,9 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
     Assembly's floor calendars openly (better than the Rules-agenda estimate)?; (3) statutes: later, "bills that change
     this law" (links on the site since 2026-12-03, notes/statute-links.md); (4) speed of the Senate API vs. LRS, only if
     a public way to check exists; (5) bills before 2015: low value, not planned.
-15. **Omnibus bills, the rest** (docs/features.md "Acting on omnibus bills"): Kansas's laws that went to conference (26
-    more bills named in their notes) need the conference committee report briefs (the CCR PDFs answer a Cloudflare check
-    here: try from GitHub); Missouri's House laws (the House's summaries don't name what they match); a dead bill's text
+15. **Omnibus bills, the rest** (docs/features.md "Acting on omnibus bills"): Kansas's laws that went to conference and Missouri's
+    House laws done 2026-12-10 (after the next download run, look at /ks/ and /mo/; Kansas 2023-24's conferences have no
+    briefs to read); a dead bill's text
     inside a same-session law's text (Minnesota: needs the bills' texts, as California's); Minnesota's special-session
     summaries cite nothing; a summary of a version other than the law's year is skipped (SF 2511 of 2026); bills marked
     only by a law's list, a summary or PART_OF have no day, so no news (giving them the law's day as news is a page

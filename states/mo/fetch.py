@@ -59,6 +59,9 @@ The Senate's bill pages give no change dates: until a year's Senate side is fini
 a day during the session (January to May) and a week otherwise (at most REFRESH_MAX a run, oldest first), and at once
 when the House's SenateActList entry for the bill changes.
 
+The Senate's summaries of truly agreed House bills (house_bill_summaries(), 2026-12-10): senate/house_summaries/<HB>.html,
+each once (about 30 to 60 a year); its list is read daily from April to August, weekly otherwise, once for a past year.
+
 Order of work: what was never downloaded first (lists, members, bills, Senate bill pages), then changes, then the
 extras that fill in on later runs: journals (votes by member) and the House's summaries. Time: the House host's
 20-second pace sets it. A first copy of three years is two zips plus, for the current year until its zip appears, about
@@ -778,6 +781,44 @@ def committee_votes(year, sen):
     log(f"{year} Senate committee votes: {got} of {len(todo)} read")
 
 
+TAFP_CARD = re.compile(r"Senate Summary - Truly Agreed to and Finally Passed", re.I)
+
+
+def house_bill_summaries(year, sen):
+    """The Senate's summary of each truly agreed House bill (2026-12-10; folded.py reads the bills each provision matches):
+    the year's list of "Senate Summaries on House Bills" marks them "(Truly Agreed)"; each is read once, into
+    senate/house_summaries/<HB>.html (only the truly agreed version's text), and asked again until it's written."""
+    if SP.is_special(year) or out_of_time():
+        return
+    last = sen.get("house_summaries") or ""
+    if not exists_once(year) or (last and (not live(year) or last >= (TODAY - timedelta(days=1 if 4 <= TODAY.month <= 8 else 7)).isoformat())):
+        return
+    page = request(f"{SENATE}/BillTracking/HouseBills/SenateSummariesonHouseBills?year={year}&session=R",
+                   f"{year} Senate summaries of House bills", must=b"bill-list-item")
+    if not page:
+        return
+    got, waiting = 0, 0
+    for item in page.split('class="bill-list-item"')[1:]:
+        n, link = re.search(r"bill=(HB\d+)&", item), re.search(r'data-modal-url="(/BillTracking/HouseBills/[^"]+)"', item)
+        if not n or not link or "Truly Agreed" not in item:
+            continue
+        path = folder(year, "senate", "house_summaries", n.group(1) + ".html")
+        if os.path.exists(path):
+            continue
+        card = None
+        if not out_of_time():
+            got_page = request(SENATE + html.unescape(link.group(1)), f"{year} Senate summary {n.group(1)}", must=b"summaries-container")
+            card = next((c for c in (got_page or "").split('class="card collapsible')[1:] if TAFP_CARD.search(c)), None)
+        if card:
+            save_text(card, path)
+            got += 1
+        else:
+            waiting += 1
+    if not waiting or (not live(year) and not out_of_time()):
+        sen["house_summaries"] = TODAY.isoformat()
+    log(f"{year} Senate summaries of truly agreed House bills: {got} read, {waiting} not there yet")
+
+
 def senator(sid, page):
     """One senator's fields from the page."""
     body = trim(page)
@@ -847,6 +888,7 @@ def senate_main(years):
             if out_of_time():
                 break
             sen = load_state(year, "senate")
+            house_bill_summaries(year, sen)
             committee_votes(year, sen)
             save_state(year, "senate", sen)
     except Refused as e:

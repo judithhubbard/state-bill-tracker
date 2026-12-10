@@ -177,10 +177,19 @@ the note on the version just before "Enrolled", and only a law with no conferenc
 "subsequently inserted into the conference committee report for HB 2280") aren't read. 2025-26: 13 named, 12 marked
 (HB 2651 was itself vetoed: not a bill that stopped), each read against the law's enacted title (SB 520 -> HB 2018, SB
 285 -> HB 2060, SB 527 -> HB 2099, SB 106 and SB 200 -> HB 2274, SB 302 -> HB 2299, SB 234 -> HB 2313, SB 436 -> HB 2571,
-HB 2614 -> HB 2613, HB 2426 -> SB 244, HB 2243 -> SB 408, HB 2270 -> SB 51: all right). 2023-24's notes are on GitHub's
-copy only (not checked here). Left: the laws that went to conference (most: 26 more bills named in their notes, e.g.
-SB 428 -> HB 2004), which need the conference committee report briefs (the CCR PDFs, ccr_<year>_<bill>_<s>_<n>.pdf in
-bill_status.json, are behind the document viewer's Cloudflare check from the owner's computer: try from GitHub).
+HB 2614 -> HB 2613, HB 2426 -> SB 244, HB 2243 -> SB 408, HB 2270 -> SB 51: all right). 2023-24's notes: 8 marked.
+**Laws that went to conference (2026-12-10):** the Research Department's conference committee report brief says which
+bills the conference put in ("agreed to add the contents of HB 2018 ... and to add the contents of SB 231"), in its
+"Conference Committee Action" section. bill_status.json links each report's brief (conference_committee_reports' `brief`);
+the PDF answers plainly at /<biennium>/bills/download/?apn=... (no robots.txt; klrd.gov, whose robots.txt allows it, lists
+the same files; kslegresearch.org's bars every program: not read). fetch.py's `briefs()` reads the last report's brief of
+each law once (126 for 2025-26), keeping that section only; folded.py's `added()` reads it.
+A bill whose title no longer matches the law's is left out (`still_about()`: five were gutted and replaced after the
+conference took their contents, such as HB 2412, SB 231 and HB 2515). 2025-26: 12 -> 78 bills marked. 18 sampled
+against the law's enrolled text: 17 right (SB 431 -> HB 2068, HB 2605 -> SB 321, SB 454 -> HB 2413 ...); the 18th, HB 2587
+(its contents did go into HB 2250, then it became a driver's license bill the governor vetoed), isn't marked, since it
+reached the governor. 2023-24's records list no briefs (only the reports' own text, which names no bills), and the Summary
+of Legislation names none either: those laws' bills can't be found this way.
 
 - **Vetoes overridden later (2026-12-03, states/LIGHT.md "Vetoes overridden later").** The light files showed overridden
   bills as vetoes: 2015-16 SB 117 and SB 280 (LegiScan: no override event), 2017-18 SB 30, 2021-22 SB 50, HB 2183,
