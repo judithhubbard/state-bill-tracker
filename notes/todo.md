@@ -10,7 +10,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 
 ### Overdue (found 2026-12-09)
 - **Special sessions (the owner, 2026-12-10: included, labeled, out of the statistics):** 2023-26 done and live, but the
-  LegiScan states (TN, OK, ME, RI: after 2026-12-12) and Alabama (blocked); Vermont, DC and Congress have none. 2015-22 being built (item 9a).
+  LegiScan states (TN, OK, ME, RI: after 2026-12-12) and Alabama (blocked); Vermont, DC and Congress have none. 2015-22: 17 states and more done (item 9a).
 - **LegiScan datasets suspended until 2026-12-11 20:03 UTC (third time); cause found and fixed 2026-12-09** (states/LEGISCAN.md,
   "Datasets never asked for twice"): light-history.yml's `--partof`/`--overrides` runs re-downloaded finished sessions
   first taken on 2026-11-24, whose record had never been kept. Every getDataset now goes through legiscan.py's
@@ -57,10 +57,14 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   Senate bills' notes.
 
 ### In progress (2026-12-10)
-- **The owner's six of 2026-12-10, on agents' branches:** cost notes in DE, MD, MI, SC, ND (item 3); special sessions
-  2015-22 (9a); votes that look wrong (16); omnibus bills in KS and MO (15); Missouri's contacts done; issue pages' older
-  years after NH's and WI's summaries (1).
-- Seeing live after the next publish: Texas's budget line on laws (states/tx/gaa.py).
+- **On agents' branches now:** "What changed in this version" for North Carolina, Michigan and Ohio; committee votes by
+  member where still possible (Connecticut, Indiana and others).
+- Downloading: New Hampshire's and Wisconsin's older "What it does" (item 1); Arizona's 2025-26 measures sent to voters
+  (item 18c). Tonight after 00:00 UTC: Open States' last special sessions (item 9a).
+- **Look at live (2026-12-10's work):** Texas's budget line on laws; the 2026 ballot results; North Dakota's emails; the
+  cost headlines in DE, MD, MI, SC, ND; Kansas's and Missouri's bills folded into larger laws; the old special sessions;
+  Mississippi's photos; the vote fixes (AZ, MA, HI, TN, WY and others); bills a house voted down no longer "never voted on"
+  (AZ HCR 2038 of 2024). Kansas 2025-26's stages were checked (286 laws). Then a publish with checks=true.
 - Older years after 2026-12-12 08:03 UTC: FL, then WV, then VA light-history what=true runs, one at a time.
 - January: cf_usage.py's daily count (legislators' pages now come from the Function).
 - "What changed in this version" beyond New York: Illinois is filling (the job's "1,912 files left" at one request every
@@ -137,8 +141,8 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
    Michigan's `fundCal.newGovernor` and Pennsylvania's `fundCal.firstTerm` (2031 if a new governor is elected in 2030).
 7. **First GitHub results to read:** Washington's ESSB 5693 of 2022 veto letter read by OCR (`veto messages:` line;
    data/wa/vetoes/2022/2022-veto-5693.txt starts "[read from a scan by OCR]"); Nebraska's 11 letters on the bill pages;
-   Georgia's "What it does" remeasured now its bill texts are read (830 leads of 1,744 bills wanting one in 2023-24, 611
-   of 1,123 in 2025-26).
+   (Georgia checked 2026-12-10: 830 and 611 leads, all texts read.
+   No more to come.)
 8. **The coverage chart** (claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR): version 16 published 2026-12-09, measured from
    the live shards after the 23:51 UTC publish (58 cells: fiscal notes, video, "What changed", AZ/OK/GA summaries, 2027
    pages, money steps, veto letters, NV emails, CA seated, MD/VA ballots). Next update: January, when Arizona's,
@@ -432,6 +436,11 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
   notes/statute-links.md section 5 (the "also changed by N other bills" line was dropped by the owner 2026-12-03).
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
+
+- 2026-12-10: the owner's six (cost notes in DE, MD, MI, SC, ND; Missouri's contacts; special sessions 2015-22 in 17
+  states and CA, TX; votes that look wrong; KS and MO bills in larger laws); Kansas's passages read again (urgent);
+  Arizona's laws sent to the voters; the twins' counts and Georgia's "What it does" (830 and 611, all texts read) checked;
+  the failed publish checks of 2026-12-10 (ND, MS, CO); ND's emails need nothing (all 141 of 2027's members have one).
 
 - 2026-12-09: the small carried-over fixes (docs/data-traps.md's 2026-12-09 entries): NY S700B of 2017 vetoed (the
   governor's steps from the history, not the milestones); Maine's SD 771 no longer passed by the Senate (a passage
