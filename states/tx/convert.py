@@ -47,7 +47,7 @@ def sessions():
     return sorted(out)
 
 
-SPECIALS_FROM = 2023  # (special sessions are shown from the sites' shared window on: 2021's three are not)
+SPECIALS_FROM = 2021  # (the first full session: 2021's three too since 2026-12-10, the owner; 2017's one in its light file)
 
 
 def specials(session):

@@ -105,3 +105,34 @@ def what(session, data):
         if paras:
             out[num] = "\n".join(C.lead_first(paras[:6], C.LRB_DOES))
     return out
+
+
+# Special sessions (2026-12-10): the site's list of a biennium's ("August 2017 Special Session", /2017/proposals/au7/),
+# their bills' pages and LRB analyses, and the members (for the sponsors' parties).
+SPECIALS = [2017, 2019, 2021]
+
+
+def specials(session, data):
+    from states import special as SP
+    F = _fetch_module(session)
+    F.DATA = data
+    reg = os.path.join(data, str(session))
+    os.makedirs(reg, exist_ok=True)
+    real = F.get
+    F.get = lambda path, *a, **k: None if any(s in path for s in SKIP[:3]) else real(path, *a, **k)
+    try:
+        F.members_and_committees(session, reg, False)
+        F.specials(session)
+    finally:
+        F.get = real
+    out = []
+    for d in sorted(os.listdir(data)):
+        m = F.load(os.path.join(data, d, "special.json")) if d.startswith(f"{session}-") else None
+        if not m:
+            continue
+        listing = F.load(os.path.join(data, d, "list.json")) or {}
+        if any(not os.path.exists(os.path.join(data, d, "bills", f"{n}.json")) for n in listing):
+            return None
+        if listing:  # (one called with no bill introduced has none)
+            out.append(SP.Special(session, m["k"], m["code"]))
+    return sorted(out, key=lambda s: s.k) if os.path.exists(os.path.join(reg, "specials.json")) else None

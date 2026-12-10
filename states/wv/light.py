@@ -79,3 +79,31 @@ def what(session, scratch):
     www.wvlegislature.gov refuses GitHub's runners; 2026-12-02). 2015-17 already have it and ask for nothing."""
     from states import legiscan_records as LR
     return LR.whats("wv", session, scratch, LEGISCAN)
+
+
+# Special sessions (2026-12-10): the site's "1X", "2X" ...; each one's lists and bill pages, a second apart. From any
+# machine but GitHub's, which wvlegislature.gov refuses. (The sponsors' parties come from the file's own header.)
+SPECIALS = [2016, 2017, 2018, 2019, 2021, 2022]
+SPECIALS_SOURCE = "www.wvlegislature.gov/Bill_Status (West Virginia Legislature: lists and bill histories)"
+
+
+def specials(session, data):
+    from states import special as SP
+    saved = sys.argv
+    sys.argv = [saved[0], str(session)]
+    try:
+        from states.wv import fetch as F
+    finally:
+        sys.argv = saved
+    F.DATA, F.MARKER = data, os.path.join(data, "incomplete")
+    out = []
+    for code in F.specials(session):
+        if not F.session(code):
+            return None
+        folder = os.path.join(data, code)
+        listing, state = F.load(os.path.join(folder, "list.json")) or {}, F.load(os.path.join(folder, "state.json")) or {}
+        if any(not os.path.exists(os.path.join(folder, "bills", f"{k}.html")) and k not in (state.get("absent") or {})
+               for k in listing.get("bills") or {}):
+            return None
+        out.append(SP.Special(session, int(code[4]), code))
+    return out or None

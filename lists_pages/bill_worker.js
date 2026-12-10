@@ -47,7 +47,7 @@ const fmtDay = (d) => {
 const commas = (n) => Number.isInteger(n) ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",") : n.toLocaleString("en-US");
 // "S7421" -> "S 7421" (as the site's other lists write numbers).
 // A special session's "HBXC1" is "HB 1 (3rd special session)": billfacts.js's specialOf().
-const special = (st, n) => { const m = /^([A-Z]{2,})X([A-I])(\d+)$/.exec(String(n || "")), k = m && m[2].charCodeAt(0) - 64; return m ? `${st === "ms" ? m[1].replace(/^[HS](?=JR$)/, "") : m[1]} ${m[3]} (${k}${{ 1: "st", 2: "nd", 3: "rd" }[k] || "th"} special session)` : ""; };
+const special = (st, n) => { const m = /^([A-Z]{2,})X([A-I])(\d+)$/.exec(String(n || "")), k = m && m[2].charCodeAt(0) - 64; return m ? `${st === "ms" ? m[1].replace(/^[HS](?=JR$)/, "") : m[1].replace(/^([HS])\1$/, "$1")} ${m[3]} (${k}${{ 1: "st", 2: "nd", 3: "rd" }[k] || "th"} special session)` : ""; };
 const spaced = (n) => String(n || "").replace(/^([A-Z]+)(\d)/, "$1 $2");
 
 // The bill named as people search for it (2026-12-05, the owner: "New York S9408 (2025–26)", "U.S. Congress H.R. 2317

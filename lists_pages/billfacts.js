@@ -769,7 +769,7 @@ const BillFacts = (() => {
   const specialOf = (st, n) => {
     const m = /^([A-Z]{2,})X([A-I])(\d+)$/.exec(String(n || ""));
     if (!m) return null;
-    const k = m[2].charCodeAt(0) - 64, kind = st === "ms" ? m[1].replace(/^[HS](?=JR$)/, "") : m[1];
+    const k = m[2].charCodeAt(0) - 64, kind = st === "ms" ? m[1].replace(/^[HS](?=JR$)/, "") : m[1].replace(/^([HS])\1$/, "$1");  // ("HHXA2": North Carolina's H 2)
     return { n: `${kind} ${m[3]}`, k, w: `${k}${{ 1: "st", 2: "nd", 3: "rd" }[k] || "th"} special` };
   };
   const numText = (st, n) => {

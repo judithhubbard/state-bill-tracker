@@ -27,3 +27,26 @@ def fetch(session, data):
     folder = os.path.join(data, str(session))
     state = F.load(os.path.join(folder, "state.json"), {})
     return bool(state.get("listed")) and os.path.isdir(os.path.join(folder, "bills"))
+
+
+# The November 2017 special session (2026-12-10), from the same archive.
+SPECIALS = [2017]
+
+
+def specials(session, data):
+    from states import special as SP
+    saved = sys.argv
+    sys.argv = [saved[0]]
+    try:
+        from states.mt import fetch as F
+    finally:
+        sys.argv = saved
+    F.DATA, F.MARKER, F.FIRST_YEAR, F.ONLY = data, os.path.join(data, "incomplete"), session, session
+    old = F.request(f"{F.API}/archive/v1/sessions", "archive sessions")
+    s = next((s for s in old or [] if s.get("sessionYear") == session and s.get("sessionTypeCode") == "S"), None)
+    if not s:
+        return None
+    F.session_lists({"year": session, "archive": True, "id": s["sessionId"], "live": False})
+    folder = os.path.join(data, str(session))
+    state = F.load(os.path.join(folder, "state.json"), {})
+    return [SP.Special(session, 1, s["sessionName"])] if state.get("listed") and os.path.isdir(os.path.join(folder, "bills")) else None

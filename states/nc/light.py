@@ -68,3 +68,30 @@ def texts(session, data):
         F.summaries([session])
     finally:
         F.texts_module, F.summaries_due = real_module, real_due
+
+
+# Extra sessions (2026-12-10): the site files each as a session of its own ("2015E1"); feed and bill pages, without roll
+# calls (the sponsors have no party, as in the rest of the file) or bill texts.
+SPECIALS = [2015, 2017]
+
+
+def specials(session, data):
+    import sys as _sys
+    from states import special as SP
+    F = _fetch_module()
+    F.DATA = data
+    from states.nc import billtext
+    real_get, real_main = F.get, billtext.main
+    F.get = lambda url, *a, **k: None if "/RollCallVoteTranscript/" in url else real_get(url, *a, **k)
+    billtext.main = lambda *a, **k: 0
+    try:
+        F.special(session)
+    finally:
+        F.get, billtext.main = real_get, real_main
+    out = []
+    for code in sorted(f for f in os.listdir(data) if f.startswith(f"{session}E")):
+        listing = F.load(os.path.join(data, code, "list.json"), {}) or {}
+        if any(not os.path.exists(os.path.join(data, code, "bills", f"{n}.json")) for n in listing):
+            return None
+        out.append(SP.Special(session, int(code[-1]), code))
+    return out or None

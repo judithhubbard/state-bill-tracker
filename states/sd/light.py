@@ -44,3 +44,37 @@ def fetch(session, data):
 # hand, into states/sd/light_outcomes_<session>.json (states/light_settle.py's kept()).
 from states import light_settle as _LS
 settle = _LS.kept("sd")
+
+
+# Special sessions (2026-12-10): the session list names them ("2021s", "2021t"); read as a regular one, without votes.
+SPECIALS = [2017, 2018, 2020, 2021]
+
+
+def specials(session, data):
+    import json, re
+    from states import special as SP
+    saved = sys.argv
+    sys.argv = [saved[0]]
+    try:
+        from states.sd import fetch as F
+    finally:
+        sys.argv = saved
+    F.DATA = data
+    F.session_ids()
+    real_get, out = F.get, []
+    F.get = lambda path, *a, **k: None if path.startswith("Votes/") else real_get(path, *a, **k)
+    try:
+        found = sorted((s for s in F.LISTED if re.fullmatch(rf"{session}[a-z]", str(s.get("Year") or ""))), key=lambda s: s.get("StartDate") or "")
+        for k, s in enumerate(found, 1):
+            code = s["Year"]
+            os.makedirs(os.path.join(data, code), exist_ok=True)
+            F.session(session, int(s["SessionId"]), code, False)
+            folder = os.path.join(data, code)
+            if not all(os.path.exists(os.path.join(folder, n)) for n in ("bills.json", "status.json", "members.json")):
+                return None
+            # (2021's second, the attorney general's impeachment, had no bills.)
+            if any(b.get("BillType") in ("HB", "SB") for b in json.load(open(os.path.join(folder, "bills.json")))):
+                out.append(SP.Special(session, k, code))
+    finally:
+        F.get = real_get
+    return out if F.LISTED else None

@@ -777,7 +777,7 @@ def shown(num, others=(), st=""):
     for n in [num, *others]:
         m = re.match(r"([A-Z]{2,})X([A-I])(\d+)$", n)  # a special session's bill (billfacts.js's specialOf())
         if m:
-            kind = re.sub(r"^[HS](?=JR$)", "", m.group(1)) if st == "ms" else m.group(1)
+            kind = re.sub(r"^[HS](?=JR$)", "", m.group(1)) if st == "ms" else re.sub(r"^([HS])\1$", r"\1", m.group(1))
             k = ord(m.group(2)) - 64
             out.append(f"{kind} {m.group(3)} ({k}{ {1: 'st', 2: 'nd', 3: 'rd'}.get(k, 'th')} special)")
         else:

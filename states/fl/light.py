@@ -166,3 +166,66 @@ def what(session, scratch):
     summary that 2015-17's records and the full sessions show (states/legiscan_records.py's whats(); one getDataset a
     year, on GitHub; 2026-12-02). 2015-17 already have it and ask for nothing."""
     return LR.whats("fl", session, scratch, LEGISCAN)
+
+
+# Special sessions (2026-12-10): flsenate.gov's lists and bill pages ("2022D"), ten seconds apart (its crawl delay);
+# votes and analyses left out. The letters run on through a two-year term and some are organization sessions ("O").
+SPECIALS = [2015, 2017, 2021, 2022]
+SPECIALS_SOURCE = "flsenate.gov bill pages (Florida Senate)"
+
+
+def specials(session, data):
+    import sys
+    from states import special as SP
+    saved = sys.argv
+    sys.argv = [saved[0], str(session)]
+    try:
+        from states.fl import fetch as F
+    finally:
+        sys.argv = saved
+    F.DATA = data
+    page = F.request(F.SENATE, f"/Session/Bills/{F.YEAR}?chamber=senate&PageNumber=1", "the list of sessions", "<option value=")
+    codes = sorted(set(re.findall(rf'<option value="({session}[A-NP-Z])"', page))) if isinstance(page, str) else []
+    # (The letters start again with the Legislature elected in November: December 2022's is "2022A", after April's C and May's D.)
+    if session == 2022:
+        codes = [c for c in codes if c[4:] >= "C"] + [c for c in codes if c[4:] < "C"]
+    out = []
+    for k, code in enumerate(codes, 1):
+        sp, folder = SP.Special(session, k, code), os.path.join(data, code)
+        os.makedirs(folder, exist_ok=True)
+        state = F.load(os.path.join(folder, "state.json"), {})
+        listing = F.lists(sp, folder, state)
+        if not listing:
+            if "list_read" in state:
+                continue  # (no bills filed)
+            return None
+        F.bills(sp, folder, state, listing)
+        F.save(state, os.path.join(folder, "state.json"))
+        if any(not os.path.exists(os.path.join(folder, "bills", f"{b}.html")) and b not in state.get("absent", {}) for b in listing["bills"]):
+            return None
+        out.append(sp)
+    return out if codes else None
+
+
+def correct_special(sp, recs):
+    """Sponsors. The converter's member list doesn't reach back to these years, so it reads a member as a committee ("House
+    Corcoran Committee"): the member's name as the file's own records have it, or the last name alone."""
+    from states import light as L
+    body = L.read(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "fl"), int(sp)) or {}
+    names = {}
+    for r in body.get("bills") or []:
+        if not r.get("xs"):
+            for v in r.get("vers") or []:
+                names.setdefault((r["nums"][0][0], (v.get("sponsor") or "").split(" ")[-1]), set()).add(v.get("sponsor"))
+    for r in recs:
+        for v in r.get("vers") or []:
+            m = re.match(r"(?:House|Senate) (.+?) Committee$", v.get("sponsor") or "")
+            if not m:
+                continue
+            who = m.group(1)
+            if re.search(r"Appropriations|Finance|Health|Reapportionment|Commerce|Gaming|Committee", who):
+                v["sponsor"] = who if "ommittee" in who else f"{who} Committee"
+            else:
+                last = who.split(",")[0]
+                have = {n for n in names.get((v["p"][0], last), ()) if n}
+                v["sponsor"] = have.pop() if len(have) == 1 else last

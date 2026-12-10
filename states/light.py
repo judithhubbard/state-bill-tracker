@@ -17,6 +17,8 @@ Usage:
   python3 states/light.py --partof ST [SESSION ...]  bills that became law inside a larger bill (states/part_of.py), from
                                                     the source's history lines read again (saved LegiScan zips, else one
                                                     download a session)
+  python3 states/light.py --specials ST [SESSION ...]  special sessions' bills added to files already written, marked and
+                                                    numbered as theirs (the hook's specials(); default: its SPECIALS)
 """
 import re, gzip, importlib, json, os, shutil, sys, tempfile
 from collections import Counter
@@ -110,8 +112,12 @@ def texts_file(data, session):
         raw = json.load(open(os.path.join(data, f"texts_{session}.json")))
     except (OSError, ValueError):
         return {}
-    return {k: (v.get("statement") or (v.get("committee") or ["", "", ""])[2] or v.get("fiscal") or "")
-            for k, v in raw.items() if isinstance(v, dict)}
+    return {k: plain_text(v) for k, v in raw.items() if isinstance(v, dict)}
+
+
+def plain_text(v):
+    """A texts_<session>.json entry's words."""
+    return v.get("statement") or (v.get("committee") or ["", "", ""])[2] or v.get("fiscal") or ""
 
 
 def mark_part_of(recs, P, session, data=None):
@@ -166,7 +172,10 @@ def light_record(r, session=None):
         if out.get(k):
             out[k] = out[k][:SUMMARY_MAX]
     out["firstComms"] = [list(x) for x in (out.get("firstComms") or [])]
-    out["vers"] = [{k: v.get(k) for k in VERS_KEEP if k in v} for v in r.get("vers") or []]
+    # (A special session's bill keeps its own page's address, "" where it has none: the profile's billUrl() knows only the
+    # regular session's numbers. add_specials().)
+    keep = VERS_KEEP + (("link",) if r.get("xs") else ())
+    out["vers"] = [{k: v.get(k) for k in keep if k in v} for v in r.get("vers") or []]
     return out
 
 
@@ -185,10 +194,14 @@ def coverage(recs):
 
 
 def counts(recs):
+    """(The regular session's: a special session's bills are counted apart, as the statistics leave them out.)"""
+    extra = [r for r in recs if r.get("xs")]
+    recs = [r for r in recs if not r.get("xs")]
     st = [r.get("stage") for r in recs]
     return {"bills": len(recs), "passedOne": sum(1 for r in recs if bool(r.get("passedS")) != bool(r.get("passedA"))),
             "passedBoth": sum(1 for r in recs if r.get("passedS") and r.get("passedA")),
-            "laws": st.count(5), "vetoed": st.count(6), "withChapter": sum(1 for r in recs if r.get("chapter"))}
+            "laws": st.count(5), "vetoed": st.count(6), "withChapter": sum(1 for r in recs if r.get("chapter")),
+            **({"special": len(extra), "specialLaws": sum(1 for r in extra if r.get("stage") == 5)} if extra else {})}
 
 
 def unmapped(recs, P):
@@ -295,6 +308,14 @@ def run(state, wanted=None):
             n_part = mark_part_of(recs, P, session, scratch)
             if n_part:
                 print(f"{state} {session}: {n_part} bills became law inside a larger bill", flush=True)
+            # (A session read again keeps the special sessions' bills --specials added: the workflow's redo sets the old
+            # file aside as .old.)
+            if not any(r.get("xs") for r in recs):
+                try:
+                    with gzip.open(path_of(real, session) + ".old", "rt", encoding="utf-8") as f:
+                        recs = list(recs) + [r for r in json.load(f)["bills"] if r.get("xs") and "X" in r["nums"][0]]
+                except (OSError, ValueError, KeyError):
+                    pass
             # (A hook with more than one source names each session's: LegiScan's 2015-16, Open States' later years.)
             body = write(state, session, recs, parties, H.source(session) if hasattr(H, "source") else H.SOURCE, real, P)
             print(f"{state} {session}: {body['counts']}; lacks {body['lacks'] or 'nothing'}; no topic {body['noTopic']}"
@@ -399,7 +420,8 @@ def pair_twins(state, wanted=None):
         # (The converter's record shape where merge_twins() reads it.)
         recs = [dict(r, keyDates=(list(r.get("keyDates") or []) + [""] * 7)[:7], topics=r.get("topics") or [],
                      vers=r.get("vers") or [], chapter=r.get("chapter"), first=r.get("first") or "", last=r.get("last") or "")
-                for r in body["bills"]]
+                for r in body["bills"] if not r.get("xs")]
+        extra = [r for r in body["bills"] if r.get("xs")]  # (special sessions' bills are no regular bill's twin)
         # (A hook that reads its source's companion field, one request a bill (Washington's, 2026-12-05), takes a scratch
         # folder: under LIGHT_KEEP in the workflow, so a stopped run resumes; None when not finished, the file unchanged.)
         import inspect
@@ -420,7 +442,7 @@ def pair_twins(state, wanted=None):
         if not n:
             print(f"{state} {session}: no pairs", flush=True)
             continue
-        body["bills"] = [light_record(r, session) for r in paired]
+        body["bills"] = [light_record(r, session) for r in paired + extra]
         body["counts"] = counts(body["bills"])
         body["has"], body["lacks"] = coverage(body["bills"])
         body["twinsAdded"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -612,6 +634,100 @@ def part_of(state, wanted=None):
         os.replace(tmp, path_of(P.DATA, session))
 
 
+def special_texts(C, sp):
+    """{bill's plain number: "What it does"} of a special session just read by the converter C, as it keeps them for its
+    load_session() (the module's _TEXTS, Wisconsin's TEXTS, or states/special_texts.py's)."""
+    from states import special_texts as ST
+    raw = ST._TEXTS.pop(sp, None)
+    if raw is None:
+        raw = (getattr(C, "_TEXTS", None) or getattr(C, "_WHATS", None) or {}).get(sp)
+    if raw is None and isinstance(getattr(C, "TEXTS", None), dict):
+        raw = dict(C.TEXTS.get(int(sp)) or []).get(sp.k)
+    if raw is None:  # (a converter that doesn't know special sessions writes its file: Wyoming's)
+        raw = texts_file(C.P.DATA, int(sp))
+    return {k: t if isinstance(t, str) else plain_text(t) for k, t in (raw or {}).items()}
+
+
+def add_specials(state, wanted=None):
+    """--specials: the special sessions' bills of light sessions already written (2026-12-10, the owner; docs/features.md,
+    "Special sessions"), read with the state's own converter as a full session's are (states/special.py): marked "xs",
+    numbered as theirs ("HBXA1" beside the regular HB 1, so no reader's number -> record map mixes them up) and left out
+    of the statistics. The regular session's records stay as they are. The hook's specials(session, scratch) downloads
+    them into the scratch folder and returns [SP.Special, ...], or None when it isn't finished (with LIGHT_KEEP the next
+    run goes on). A two-year session's file takes both years'. A second run replaces what the first added."""
+    from states import special as SP
+    H = importlib.import_module(f"states.{state}.light")
+    P = importlib.import_module(f"states.{state}.profile")
+    if not hasattr(H, "specials") and not hasattr(H, "special_records"):
+        sys.exit(f"{state}: its hook has no specials()")
+    for session in wanted or H.SPECIALS:
+        body = read(P.DATA, session)
+        if not body:
+            print(f"{state} {session}: no light file", flush=True)
+            continue
+        keep = os.environ.get("LIGHT_KEEP")
+        scratch = os.path.join(keep, f"{state}-{session}-specials") if keep else tempfile.mkdtemp(prefix=f"light-specials-{state}-{session}-")
+        os.makedirs(scratch, exist_ok=True)
+        done, real = False, P.DATA
+        try:
+            P.DATA = scratch
+            for m in [k for k in sys.modules if k == f"states.{state}.convert"]:
+                del sys.modules[m]
+            # (A hook whose records aren't the converter's special session by session, special_records(): (records marked
+            # and renumbered, parties, [the sessions' codes]), or None.)
+            own = H.special_records(session, scratch, P) if hasattr(H, "special_records") else None
+            sps = [] if own else None if hasattr(H, "special_records") else H.specials(session, scratch)
+            if not sps and not own:
+                print(f"{state} {session}: special sessions " + ("not all downloaded; nothing added" if sps is None else "none found"), flush=True)
+                continue
+            C = importlib.import_module(f"states.{state}.convert")
+            added, parties, seen = [], {}, []
+            if own:
+                parties = own[1]
+                for r in own[0]:
+                    for v in r.get("vers") or []:
+                        v["link"] = v.get("link") or ""
+                added = [light_record(r, session) for r in own[0]]
+                seen.append(f"{', '.join(own[2])}: {len(added)} bills, {sum(1 for r in added if r['stage'] == 5)} laws, "
+                            f"{sum(1 for r in added if r['stage'] == 6)} vetoed")
+            for sp in sps:
+                recs = (getattr(C, "_load_session", None) or C.load_session)(sp)[0]
+                add_what(recs, special_texts(C, sp), getattr(H, "WHAT_BESIDE", False))
+                if hasattr(H, "correct_special"):
+                    # (Outcomes the pages leave out, from a second official source.)
+                    H.correct_special(sp, recs)
+                SP.mark(recs, sp.k)
+                for r in recs:
+                    for v in r.get("vers") or []:
+                        v["link"] = v.get("link") or ""
+                parties.update(getattr(C, "_PARTIES", {}).get(sp) or {})
+                added += [light_record(r, session) for r in recs]
+                seen.append(f"{sp.code}: {len(recs)} bills, {sum(1 for r in recs if r['stage'] == 5)} laws, "
+                            f"{sum(1 for r in recs if r['stage'] == 6)} vetoed")
+            done = True
+        finally:
+            P.DATA = real
+            if (done or not keep) and not os.environ.get("SPECIALS_KEEP"):
+                shutil.rmtree(scratch, ignore_errors=True)
+        numbers = [n for r in added for n in r["nums"]]
+        if len(numbers) != len(set(numbers)):
+            sys.exit(f"{state} {session}: two special-session records with one number")
+        places = {sp.k for sp in sps} | {r["xs"] for r in added}
+        body["bills"] = [r for r in body["bills"] if r.get("xs") not in places] + added
+        names = {v.get("sponsor") for r in added for v in r.get("vers") or []}
+        have = {(h, n) for h, n, _ in body.get("parties") or []}
+        body["parties"] = sorted((body.get("parties") or []) + [[k[0], k[1], p] for k, p in parties.items() if isinstance(k, tuple)
+                                 and len(k) == 2 and k[1] in names and k not in have], key=lambda x: [str(y or "") for y in x])
+        body["counts"] = counts(body["bills"])
+        body["specials"] = {"read": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "sessions": seen,
+                            "source": getattr(H, "SPECIALS_SOURCE", None) or H.SOURCE}
+        tmp = path_of(P.DATA, session) + ".tmp"
+        with gzip.open(tmp, "wt", encoding="utf-8") as f:
+            json.dump(body, f, ensure_ascii=False, separators=(",", ":"), default=list)
+        os.replace(tmp, path_of(P.DATA, session))
+        print(f"{state} {session}: special sessions' bills added: {'; '.join(seen)}", flush=True)
+
+
 def add_topics(state, wanted=None):
     """--topics: topics for bills a light file already written gives none, from the hook's topics(session, recs, scratch)
     (Arizona's 2015-16: committee codes in LegiScan's histories, read from the kept dataset zips), without any download;
@@ -667,6 +783,8 @@ if __name__ == "__main__":
         part_of(args[1], [int(a) for a in args[2:]] or None)
     elif args and args[0] == "--topics":
         add_topics(args[1], [int(a) for a in args[2:]] or None)
+    elif args and args[0] == "--specials":
+        add_specials(args[1], [int(a) for a in args[2:]] or None)
     elif args and args[0] == "--what":
         add_whats(args[1], [int(a) for a in args[2:]] or None)
     elif args:

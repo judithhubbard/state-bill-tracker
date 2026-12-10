@@ -180,8 +180,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   sessions weren't in the light files (Open States' and LegiScan's regular sessions); states/mn/light.py's `specials()`
   adds each first-year special session's chapters as records numbered as the full sessions number them ("HFS1"), titled
   "... (2017 1st Special Session)", from the list and each bill's status record: 2015 1Sp 6 laws, 2017 1Sp 7 laws + SF 3
-  vetoed, 2019 1Sp 13, 2021 1Sp 14. Now 190 / 5, 189 / 33, 131 / 0, 113 / 0. Left out: 2020's seven special sessions (20
-  laws), whose numbers repeat 2019's and whose links would name 2019. `chapters()` puts the regular sessions' chapters on
+  vetoed, 2019 1Sp 13, 2021 1Sp 14. Now 190 / 5, 189 / 33, 131 / 0, 113 / 0. 2020's seven special
+  sessions (20 laws; numbers repeating 2019's) came 2026-12-10 by `--specials` (`special_records()`): "HFXB5", `xs` 2 to
+  8, each linking its law, out of the statistics. `chapters()` puts the regular sessions' chapters on
   2017-18's laws (Open States' file had 3 of 182). Kept in light_outcomes_<session>.json ("chapters", "specials").
 
 - **Bills about one place (2026-12-01, states/places.py):** 160 more local bills of 2023-26 placed (all read): a bare name is the city when the only other place of that name is a township ("Duluth; ...", not Duluth Township; `CITY_FIRST`), a city and township in one county count as one place (Rochester), bodies opening a title ("Duluth International Airport ..."), "Taylor Falls" for Taylors Falls; "Luverne to Pipestone" and "Alexandria Technical and Community College" left out. Left 114: colleges named for a city, "... Area" bodies, "Ramsey;" (a city and a county), grants with no place.
