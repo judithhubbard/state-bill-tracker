@@ -9,7 +9,7 @@ in docs/hosting.md's launch checklist.
 Each item says what's left, who it waits on, and when to look again. Detail lives in the notes each names.
 
 ### Overdue (found 2026-12-09)
-- Special sessions left: Vermont, DC and Congress never looked at; TN, OK, ME, RI (LegiScan) after 2026-12-12; Alabama blocked; ballot results for Louisiana's March 2025 amendments (4), Florida's HJR 1 (2026F), Texas's HJR 2 (2023).
+- Special sessions left: TN, OK, ME, RI (LegiScan) after 2026-12-12; Alabama blocked; 2015-22 in notes/special-sessions-2015-22.md.
 - **Special sessions, every state (2026-12-10, the owner: include them, labeled, out of the statistics).** Mississippi done
   (docs/features.md, "Special sessions"). Next: states with one under way or just ended, then back to 2023, newest first.
   Their code skips special sessions: AL, AR, GA, ID, KY, LA, MD, MN, MO, MT, NE, NM, NV, PA, SD, TX, UT, WI, WV, WY, FL,
