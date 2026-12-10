@@ -270,3 +270,9 @@ annually") with State Revenue "N/A" and no hedge, none seen yet (H 3529 of 2025,
 amended by the Senate"). Everything else gets the link alone: 31 of 262 statements in the test (12%; 5 of 21 in a
 random sample). Hand-checked 2026-12-03: 23 headlines against the statements themselves (17 read here, 6 more fetched
 after the second test run), all right.
+
+## Special sessions (2026-12-10)
+
+None with bills of its own. South Carolina's extra sessions (June 2023's; the one Governor McMaster called on redistricting, May 2026) use
+the two-year session's own files and go on with its bill numbers (H 5740 and on, June to August 2026), so their bills are
+the session's and aren't marked.

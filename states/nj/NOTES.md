@@ -137,3 +137,7 @@ Each committee meeting's agenda entry carries the aide's address from COMMITTEE.
   passage, so History never says a record was "Replaced by" its own bill. The document list's Comments can mistype a
   year too (S2438 of 2024's "SJU 5/16/20 1R"): version_diffs.py's `year_fixed()` reads a day before the introduction in
   the first year from it that fits.
+
+## Special sessions (2026-12-10)
+
+None with bills of its own. New Jersey numbers bills through the two-year session; none in its files since 2022 is filed under another session.

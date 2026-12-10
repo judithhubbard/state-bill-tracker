@@ -8,7 +8,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   committees.json. A page a year (`YEARS = 1`): a regular session from the first Tuesday after the first Monday of January,
   60 legislative days in even years (to April 15) and 30 in odd years (a few days in January, then February to March 30);
   `session_kind()` is "long"/"short", so statistics compare like with like. Each year's last day is in `STATE.dated` (add
-  each year's). Special sessions are left out. House and Senate bills only: joint resolutions (HJR/SJR) have the force of law
+  each year's). Special sessions: none from 2023 to 2026 (checked 2026-12-10: apps.legislature.ky.gov/record/23ss ... 26ss answer 404). House and Senate bills only: joint resolutions (HJR/SJR) have the force of law
   and go to the governor, but they're mostly road namings and directions to agencies, and the shared convention is bills
   plus amendments, so they're left out (the LRC's law lists include them: about 10 a year). Bills "WITHDRAWN" before
   introduction (no title, no history; about 25 a year) are left out. `states/ky/convert.py` follows the bill from house to
