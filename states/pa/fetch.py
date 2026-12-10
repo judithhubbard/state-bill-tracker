@@ -83,6 +83,30 @@ def history(session):
     return ET.parse(io.BytesIO(z.read(z.namelist()[0]))).getroot().iter("bill")
 
 
+SPECIALS = {2023: 1}  # past sessions' special sessions: how many each held
+
+
+def specials(session):
+    """A session's special sessions (2026-12-10): files of their own, "2023_1" where the regular session's is "2023_0"
+    (one that doesn't exist answers with a web page), and bill pages at /legislation/bills/2023/1/hb1. A past session's
+    are read once; the current session's every run, and the next number's asked for (one request). Returns [(code, its
+    bills)]; whatever fails here waits for the next run, never marking the session incomplete."""
+    out = []
+    for k in range(1, 10):
+        code = f"{session}_{k}"
+        path = os.path.join(DATA, f"billhistory_{code}.zip")
+        if session >= CURRENT or (k <= SPECIALS.get(session, 0) and not os.path.exists(path)):
+            data = get(f"{SITE}/data/file?documentType=BillHistoryData&session={code}", binary=True)
+            if data and data[:2] == b"PK" and has_bills(data):
+                open(path + ".tmp", "wb").write(data)
+                os.replace(path + ".tmp", path)
+        if not os.path.exists(path):
+            break
+        z = zipfile.ZipFile(path)
+        out.append((code, list(ET.parse(io.BytesIO(z.read(z.namelist()[0]))).getroot().iter("bill"))))
+    return out
+
+
 BIO = re.compile(r"/(house|senate)/members/bio/(\d+)/[^\"']*[\"'][^>]*>\s*([^<]+?)\s*</a>")
 VOTE = re.compile(r'title="(Yea|Nay|No Vote|Leave|Excused|Not Voting|Absent)"')
 ROLL = re.compile(r"""href=["'](/(?:house|senate)/(?:committees/roll-call-votes/vote-list/vote-summary|roll-calls/summary)\?[^"']+)["']""")
@@ -169,7 +193,7 @@ def votes(session, bills):
     read_rollcalls(left)
     done = 0
     for num, stamp, path in todo:
-        page = get(f"{SITE}/legislation/bills/{session}/{num.lower()}")
+        page = get(f"{SITE}/legislation/bills/{str(session).replace('_', '/')}/{num.lower()}")
         if page is False:  # asked again next run
             if not WHOLE[0]:  # roll calls still to read hold only a first copy; later they fill in run by run
                 INCOMPLETE.add(session)
@@ -382,6 +406,14 @@ def main():
             got[s] = list(bills)
     for s in sorted(got, reverse=True):
         votes(s, got[s])
+    held = set(INCOMPLETE)
+    for s in range(FIRST, CURRENT + 1, 2):
+        try:
+            for code, bills in specials(s):
+                votes(code, bills)
+        except Exception as e:  # never holds the run
+            print(f"{s} special sessions: {e}")
+    INCOMPLETE.intersection_update(held)  # (a special session never marks the copy incomplete)
     marker = os.path.join(DATA, "incomplete")
     # A session not yet begun (no bill history file yet) is read when it's there but never holds Pennsylvania back.
     undone = {s for s in INCOMPLETE if begun(s)}
