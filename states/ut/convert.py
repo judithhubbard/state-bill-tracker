@@ -23,6 +23,7 @@ from states.ut import profile as P
 from states.ut import vetoes as V
 from states.undated import settle
 from states import lead_first as LF
+from states import special as SP
 
 HOUSE = {"S": "Senate", "H": "House"}
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
@@ -34,7 +35,7 @@ def veto_memo(session, p, stage, day):
     """The governor's letter on a veto or line-item veto (states/ut/vetoes.py), or None: a whole veto's on the vetoed
     bill and on a law passed over it, a line-item veto's on the signed law."""
     if session not in _VETOES:
-        _VETOES[session] = V.messages(session)
+        _VETOES[session] = {} if SP.is_special(session) else V.messages(session)
     m = _VETOES[session].get(p)
     if not m or not day or (m["kind"] == "absolute" and stage not in (5, 6)) or (m["kind"] == "line-item" and stage != 5):
         return None
@@ -78,7 +79,28 @@ def vote_did(code, h, tally):
 
 
 def folder(session):
-    return os.path.join(P.DATA, str(session))
+    return os.path.join(P.DATA, SP.code_of(session, str(session)))
+
+
+def specials(session):
+    """The year's special sessions with bills here (fetch.py's special_sessions()), by the Legislature's own numbers: the
+    65th's of 2024 are its third and fourth, "2024S3" and "2024S4", with bills from HB 3001 and SB 4001."""
+    codes = sorted(os.path.basename(f) for f in glob.glob(os.path.join(P.DATA, f"{int(session)}S[1-9]"))
+                   if glob.glob(os.path.join(f, "bills", "*.json")))
+    return [SP.Special(session, int(c[-1]), c) for c in codes]
+
+
+_TEXTS = {}  # session (a special session too) -> its bills' "What it does"
+
+
+def load_session(session):
+    """A year's bills, its special sessions' with them (states/special.py), and their "What it does" in one file."""
+    out = SP.together(_load_session, session, specials(session), _PARTIES)
+    texts = dict(_TEXTS[session])
+    for sp in specials(session):
+        texts.update({SP.number(p, sp.k): x for p, x in _TEXTS[sp].items()})
+    json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
+    return out
 
 
 def sessions():
@@ -132,7 +154,8 @@ def actions(b, session):
     out = []
     if b.get("actionHistoryList") is not None:
         for a in b["actionHistoryList"]:
-            code, vid = a.get("actionCode") or "", a.get("voteID") or ""
+            # (The special session of June 2024 has the newer layout without its codes: from the wording, as 2024's are.)
+            code, vid = a.get("actionCode") or codes().get(wording(a.get("description")), ""), a.get("voteID") or ""
             committee = code[1:3] == "CA"
             key = (("C" if committee else (a.get("voteHouse") or code[:1])) + vid) if vid else ""
             m = re.match(r"(\d+)-(\d+)-(\d+)$", a.get("voteStr") or "")
@@ -184,7 +207,7 @@ def chapters(session):
     return {n: int(c) for n, c in re.findall(row, t)}
 
 
-def load_session(session):
+def _load_session(session):
     """Read one year's bills and return (records, bill number -> record index, fetched time, delegation)."""
     path = os.path.join(P.DATA, f"contacts_{session}.json")
     if not os.path.exists(path):
@@ -422,7 +445,7 @@ def load_session(session):
         action_dates = [s[0] for s in steps if s[0]]
         num_padded = f"{kind}{int(re.sub(r'\D', '', num)):04d}"
         rec = {
-            "nums": [p], "base": [p], "prev": earlier(session, title, sponsors[0] if sponsors else ""),
+            "nums": [p], "base": [p], "prev": set() if SP.is_special(session) else earlier(session, title, sponsors[0] if sponsors else ""),
             "title": title, "summary": text(b.get("generalProvisions") or b.get("generalprovisions")), "act": "", "lawCode": "",
             "law": None, "laws": [], "comms": comm_list, "topics": topics, "places": [], "narrow": P.narrow_kind(title),
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
@@ -451,7 +474,7 @@ def load_session(session):
             "vers": [{"p": p, "sponsor": sponsor, "district": 0, "cosponsors": cos, "primes": 1, "cosp": len(cos),
                       "statusDesc": desc, "committee": comm if place == "committee" and stage in (0, 2) else None,
                       "actions": [[s[0], s[2] if s[2].isupper() or s[2].startswith("Committee") else s[3]] for s in steps],
-                      "link": f"https://le.utah.gov/~{session}/bills/static/{num_padded}.html"}],
+                      "link": f"https://le.utah.gov/~{SP.code_of(session, session)}/bills/static/{num_padded}.html"}],
             # Held as a "fiscal note bill" in the other house (Joint Rule JR4-4-101: a fiscal note showing $20,000 or more
             # to the General Fund, Income Tax Fund or Uniform School Fund; the House sends the Senate's to its Rules
             # Committee, "House/ return to Rules due to fiscal impact", HRETRULFIS; the Senate tables the House's on third
@@ -460,7 +483,7 @@ def load_session(session):
         }
         index[p] = len(recs)
         recs.append(rec)
-    json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
+    _TEXTS[session] = texts
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 

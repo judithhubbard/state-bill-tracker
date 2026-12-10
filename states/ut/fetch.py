@@ -9,7 +9,8 @@ the route without it.
   subjects, the "General Description" and "Highlighted Provisions", agendas) into data/ut/<year>/bills/<HB0001>.json.
   A bill is read again only when its updatetime changes (kept in data/ut/<year>/state.json), so a finished session
   is read once. passedlist.json (governor's action per passed bill) and filelist.json (unnumbered requests) too.
-  Special sessions (2025S1 ...) are left out. Bills don't carry over: one session a year.
+  Bills don't carry over: one session a year. Special sessions (2025S1 ...; special_sessions()) go in folders of their
+  own, data/ut/2025S1/, since 2026-12-10.
 - The current legislators (legislators.json) and committees with members and meetings (committees.json), and the
   meeting calendar (legcal.json), into the current year's folder. The API has no past rosters.
 - Member-by-member votes: the API gives each vote's id and tally only. le.utah.gov's own bill pages link each roll
@@ -183,6 +184,83 @@ def session_bills(year):
         print(f"{sid}: {len(todo) - got} unreadable, {len(missing)} of them never read", flush=True)
     problems = [f"{year}:bills"] if missing else []
     return problems + status_pages(year, listing)
+
+
+def special_list(code):
+    """A special session's bill list; [] where the API says there's none (it answers with text that isn't JSON), None
+    where it couldn't be read."""
+    body = fetch(f"{API}/bills/{code}/billlist/{token()}", f"bills/{code}/billlist", 1, tries=1)
+    if body is None:
+        return None
+    try:
+        d = json.loads(body)
+    except ValueError:
+        return []
+    d = d.get("bills") if isinstance(d, dict) else d
+    return [b for b in d if b.get("number")] if isinstance(d, list) else []
+
+
+def special_sessions():
+    """The special sessions' bills (2026-12-10, the owner), into data/ut/<2025S1>/ as a general session's. A two-year
+    Legislature numbers its special sessions together (the 65th's: 2023S1, 2023S2, 2024S3, 2024S4). This year's lists
+    are asked for every run, with the next number that could come (a request or two); an earlier year's once, and then
+    only for bills never read. data/ut/specials.json keeps what's finished. A failure never marks Utah incomplete."""
+    path = os.path.join(DATA, "specials.json")
+    state = load(path, {})
+    for first in sorted({y - (1 - y % 2) for y in W.years()}, reverse=True):
+        n = 1
+        for year in (first, first + 1):
+            n = year_specials(year, n, state) if year <= YEAR and n else None
+    save(state, path)
+
+
+def year_specials(year, n, state):
+    """A year's special sessions, from number n on. Returns the next number, or None where that isn't known."""
+    done, ended = state.setdefault("done", []), state.setdefault("ended", [])
+    # (January to March: last year's December session's bills can still become law.)
+    live = year == YEAR or (year == YEAR - 1 and date.today().month <= 3)
+    while n <= 9:
+        code = f"{year}S{n}"
+        folder = os.path.join(DATA, code)
+        if code in done and not live:
+            n += 1
+            continue
+        if year in ended and not live:
+            return n
+        listing = None if out_of_time() else special_list(code)
+        if listing is None:
+            if not os.path.isdir(folder):
+                return None
+            n += 1  # (not answering now; its last copy stays)
+            continue
+        if not listing:
+            if not live:
+                ended.append(year)
+            return n
+        n += 1
+        os.makedirs(os.path.join(folder, "bills"), exist_ok=True)
+        seen = load(os.path.join(folder, "state.json"), {}).get("updated") or {}
+        whole, got = True, 0
+        for b in listing:
+            num = b["number"]
+            f = os.path.join(folder, "bills", f"{num}.json")
+            if seen.get(num) == b.get("updatetime") and os.path.exists(f):
+                continue
+            bill = None if out_of_time() else api(f"bills/{code}/{num}")
+            if isinstance(bill, dict) and (bill.get("billNumber") or bill.get("bill")):
+                save(bill, f)
+                seen[num] = b.get("updatetime")
+                got += 1
+            else:
+                whole = False
+        save(listing, os.path.join(folder, "billlist.json"))
+        save({"updated": seen}, os.path.join(folder, "state.json"))
+        if status_pages(code, listing):
+            whole = False
+        if whole and not live:
+            done.append(code)
+        print(f"{code} (special session): {got} of {len(listing)} bills read", flush=True)
+    return n
 
 
 def parse_status(page):
@@ -471,6 +549,10 @@ def main():
             read.append(year)
             found = session_bills(year)
             problems += found if begun(year) else []
+        try:
+            special_sessions()
+        except Exception as e:  # noqa: BLE001 (special sessions never hold Utah back)
+            print(f"special sessions: failed ({type(e).__name__})", flush=True)
         # A year the window added back (2023) marks only itself (states/window.py); a year not reached keeps its mark.
         problems = W.settle(DATA, problems, read)
         try:  # the governor's veto letters (states/ut/vetoes.py); never hold Utah back
