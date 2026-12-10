@@ -2,7 +2,7 @@
 build_data.py reads. A page a year: the Legislature meets once a year for 60 days (from the second Wednesday of January,
 or of February in a year a governor is inaugurated) and bills die when the session ends. House and Senate bills (HB, SB)
 and the joint resolutions (HJR, SJR), which in West Virginia propose constitutional amendments: two-thirds of each house's
-members, then the voters, never the governor. Special sessions are left out.
+members, then the voters, never the governor. Special sessions' bills are shown with their year's (specials()).
 
 Each bill's history page (data/wv/<year>/bills/SB8.html) has the short title ("SUMMARY:"), the lead sponsor and the
 sponsors in order (surnames: "Thorne", "Smith, D."), the text versions, the roll calls with their links, the subjects,
@@ -49,6 +49,7 @@ from collections import Counter, defaultdict
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
+from states import special as SP, special_texts as ST
 from states import twins as TW
 from states.wv import profile as P
 from states.undated import settle
@@ -65,7 +66,13 @@ UNREAD = Counter()
 
 
 def folder(session):
-    return os.path.join(P.DATA, str(session))
+    return os.path.join(P.DATA, SP.code_of(session, str(session)))
+
+
+def specials(session):
+    """The year's special sessions with bills here (a folder "20242X", fetch.py's specials())."""
+    found = {f for f in os.listdir(P.DATA) if re.fullmatch(rf"{session}\dX", f)} if os.path.isdir(P.DATA) else ()
+    return [sp for f in sorted(found) if listing(sp := SP.Special(session, int(f[4]), f)).get("bills")]
 
 
 def sessions():
@@ -277,7 +284,7 @@ def read_roll(path, h, session):
                 if len(toks) >= 2 and len(toks) % 2 == 0 and all(t in ("Y", "N", "A", "E") for t in toks[0::2]):
                     for c, n in zip(toks[0::2], toks[1::2]):
                         if n == "MR PRESIDENT":
-                            n = P.PRESIDENTS.get(session, "President").upper()
+                            n = P.PRESIDENTS.get(int(session), "President").upper()
                         names.append((n, c))
             out = {"y": int(m.group(1)), "n": int(m.group(2)), "a": int(m.group(3)), "e": int(m.group(4)), "names": names}
     _CACHE[k] = out
@@ -894,6 +901,14 @@ def what_it_does(session, b):
 
 
 def load_session(session):
+    """A year's bills, its special sessions' with them (states/special.py)."""
+    k = (session, "all")
+    if k not in _CACHE:
+        _CACHE[k] = ST.together(_load_session, session, specials(session), _PARTIES, P.DATA)
+    return _CACHE[k]
+
+
+def _load_session(session):
     """Read one year's bills and return (records, bill number -> record index, fetched time, delegation)."""
     k = (session, "loaded")
     if k in _CACHE:
@@ -919,6 +934,16 @@ def load_session(session):
             whats[k_] = what
         pages[k_] = b
     recs, index = twins(session, recs, index, pages)
+    if SP.is_special(session):
+        for r in recs:
+            for v in r["vers"]:
+                m = re.match(r"([HS])(B|JR)(\d+)$", v["p"])
+                v["link"] = "https://www.wvlegislature.gov/Bill_Status/" + (
+                    f"Bills_history.cfm?input={m.group(3)}&year={session}&sessiontype={session.code[4:]}&btype=bill" if m.group(2) == "B" else
+                    f"Resolution_History.cfm?input={m.group(3)}&year={session}&sessiontype={session.code[4:]}&btype=res&billtype=jr&houseorig={m.group(1).lower()}")
+        ST.keep(session, whats)
+        settle(recs, folder(session), (os.path.join(folder(session), "lists", "all_bills.html"),))
+        return recs, index, "", {"SENATE": [], "ASSEMBLY": []}
     veto_messages(session, recs)
     try:
         json.dump(whats, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
@@ -1147,7 +1172,7 @@ def likely_votes(session, out):
 
 def checks(session):
     """Compare laws, vetoes and completed bills with the governor's and the completed lists, bill for bill."""
-    recs = load_session(session)[0]
+    recs = [r for r in load_session(session)[0] if not r.get("xs")]
     lst = listing(session)
     gov = lst.get("governor") or {}
     laws = set(gov.get("SIGNED") or {}) | set(gov.get("BECAME LAW (NO SIGNATURE)") or {})
