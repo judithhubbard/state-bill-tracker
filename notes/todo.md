@@ -10,7 +10,6 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 
 ### Overdue (found 2026-12-09)
 - Special sessions left: Vermont, DC and Congress never looked at; TN, OK, ME, RI (LegiScan) after 2026-12-12; Alabama blocked; ballot results for Louisiana's March 2025 amendments (4), Florida's HJR 1 (2026F), Texas's HJR 2 (2023).
-- Mississippi members' links open raw XML in Chrome (contacts.py's `url`): find each member's page on the Legislature's new site.
 - **Special sessions, every state (2026-12-10, the owner: include them, labeled, out of the statistics).** Mississippi done
   (docs/features.md, "Special sessions"). Next: states with one under way or just ended, then back to 2023, newest first.
   Their code skips special sessions: AL, AR, GA, ID, KY, LA, MD, MN, MO, MT, NE, NM, NV, PA, SD, TX, UT, WI, WV, WY, FL,
@@ -139,8 +138,9 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
 - California: on Dec 12 check A:72 (Kluwe, 924 votes) and the rest against the certified Statement of Vote
   (sos.ca.gov) and re-run states/ca/elected.py if anything differs.
 - North Dakota's 20 list no phone anywhere official (states/nd/NOTES.md); Hawaii's 8 new members have no page until
-  January; Nevada's Danielle Gallant (Senate 20) lists no email (the other 60 have one, live). Not looked at: MO (155
-  lost on its 2027 file) and PA (29) in the contacts audit.
+  January; Nevada's Danielle Gallant (Senate 20) lists no email (the other 60 have one, live). Pennsylvania's 29 newest
+  members have no phone anywhere official and 4 senators no email or form (feeds, palegis.us pages and caucus contact pages
+  read 2026-12-10): look again in January. Not looked at: MO (155 lost on its 2027 file) in the contacts audit.
 
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
 1. **Older years' runs to start again on GitHub** (none since 2026-12-05; states/LIGHT.md, "The per-bill `what` runs"):
@@ -164,12 +164,9 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
    until funding ... is appropriated") and its cost line; North Dakota's "by" abbreviations ("NDPERS", "WSI", "NDUS"),
    if wanted; then the coverage chart's "Coming" cells (item 8). Later, if wanted: Washington's Department of Revenue
    tables, Delaware's revenue and named-fund notes.
-4. **Arizona 2023-24's committee roll calls:** no "older sessions' committee roll calls ... left" line in the last 40
-   download runs, so the read looks finished: run `python3 test/data_check.py az` on GitHub's copy and read a few
-   against apps.azleg.gov (states/az/NOTES.md).
-5. **DC's committee votes** (states/dc/reports.py, on main): run `PYTHONPATH=. python3 states/dc/convert.py` on a copy
-   of the job's data and read the "reports' votes" counts: reports with no vote read (add the wording to reports.py's
-   `votes()`), names not matched to one member, votes of another committee or day.
+4. **Arizona 2023-24's committee roll calls:** done, checked 2026-12-10 (2023: 1,985 votes on 761 bills; 2024: 2,080 on 876).
+5. **DC's committee votes:** done, checked 2026-12-10 (369 of 423 reports read; the rest mostly budget recommendations, or a
+   stated count that differs from the names).
 6. **"Waiting on money" leftovers:** Texas's General Appropriations Act Article IX contingency sections ("due to
    enactment of SB 14"), read by a download run, then a Washington-style "the House's budget includes money for it"
    line (not built); Arizona's "also referred to Appropriations" needs convert.py to keep pending assignments and the

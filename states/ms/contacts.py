@@ -13,6 +13,7 @@ Usage: python3 states/ms/contacts.py [year]   (default: the current year)
 """
 import json, os, re, sys
 from datetime import datetime
+from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -42,13 +43,13 @@ def build(year):
     people, members = {}, {}
     for (h, sl), m in C.current_members().items():
         sid = f"{h}:{m['district']}"
-        page = "house" if h == "H" else "senate"
         p = {
             "name": m["name"], "key": name_key(m["name"]), "id": sl,
             "party": {"R": "Republican", "D": "Democratic", "I": "Independent"}.get(m["party"], m["party"] or None),
             "email": m["email"], "form": None,
             "phone": m["phones"][0][1] if m["phones"] else None, "phones": m["phones"],
-            "url": f"https://billstatus.ls.state.ms.us/members/{page}/{sl}.xml",
+            # (The member's page on the Legislature's new site, 2026-12-10: the old XML files open as raw code in Chrome.)
+            "url": f"https://billstatus.lbo.ms.gov/sessions/{year}/member-gallery/{h}?member={quote(sl)}",
             "image": None, "office": f"Room {m['room']}, New Capitol, Jackson" if m["room"] else "New Capitol, Jackson",
             "position": None, "places": ", ".join(m["counties"]), "dataName": sl,
         }

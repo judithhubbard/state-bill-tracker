@@ -204,7 +204,9 @@ def clean(text):
         x = line.strip()
         if re.fullmatch(r"(?:Page\s+)?\d{1,4}(?:\s+of\s+\d{1,4})?", x, re.I) or \
                 re.search(r"\S\s{4,}(?:Page\s+\d+\s+of\s+\d+|[A-Z][a-z]+\.? \d{1,2}, \d{4})$", x) or \
-                re.match(r"Report on (?:Bill|B)\s?\d", x) or re.fullmatch(r"Committee (?:on|of) [A-Za-z ,&]+", x):
+                re.match(r"Report on (?:Bill|B)\s?\d", x) or \
+                re.fullmatch(r"Committee\s*(?:on|of)\s*(?:the\s*)?[A-Z][A-Za-z ,&]+ [A-Z][a-z]+ \d{1,2}, \d{4}", x) or \
+                re.match(r"\d{0,2}\s*https?://", x) or re.fullmatch(r"Committee (?:on|of) [A-Za-z ,&]+", x):
             continue
         keep.append(line)
     return "\n".join(keep)
@@ -270,7 +272,8 @@ def _listed(t):
             end = marks[j + 1].start() if j + 1 < len(marks) else len(t)
             # (A list ends at a blank line before a sentence: "Following the vote, the meeting was adjourned.")
             chunk = re.split(r"\n[ \t]*\n(?=\s*[A-Z][a-z]+\s+[a-z])", t[marks[j].end():end])[0]
-            got = names(chunk)
+            # (Or "NO: The meeting was adjourned at 3:03 PM.", "ABSENT: None The meeting adjourned at 1:15 p.m.")
+            got = names(re.split(r"\bThe\s+(?:meeting|Committee)\b", chunk)[0])
             if got is None:
                 ok = False
             else:
