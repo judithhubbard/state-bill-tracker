@@ -1917,6 +1917,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
     Versions: "As the House passed it", "As both houses passed it", "House Committee Amendment 1"; "Full text" links go to
     the version's file in the repository. From 2025. data_check's `check_version_diffs()` checks every state built on
     version_common.py.
+  - **North Carolina (2026-12-10; notes/version-diffs.md section 9, states/nc/NOTES.md):** the same shared code; each
+    edition's HTML from ncleg.gov (Edition 1 on, then the ratified bill), for the bills with a second edition only, 2
+    seconds a request, 8 minutes a run. Each is compared as the law would read with it, as Illinois's (the law's struck
+    words left out). No official account: the staff's summaries describe each version, not the change. Versions:
+    "House committee’s version", "Amended on the Senate floor", "Conference committee’s version", "As both houses passed
+    it". From 2025.
 - **Laws it changes (New York, 2026-12-03, the owner; notes/statute-links.md):** a fold under "What changed", "Laws it
   changes · Insurance Law and 2 other laws" (or "· Education Law § 7209", "· Tax Law, 3 sections"). Inside: the sections
   grouped under each law, one line each, the number linked to the Senate's page for it

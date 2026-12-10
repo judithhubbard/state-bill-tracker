@@ -206,6 +206,9 @@ def amending(kind, what, amends):
 
 CLAUSE = re.compile(r"^(?:… )?.{0,400}?\b(?:(?:is|are)(?: each| hereby)? amended(?: and supplemented)?(?: by [^:]{0,200}?)? to read(?: as follows)?|"
                     r"to read as follows|"
+                    # (North Carolina: "G.S. 130A-118 reads as rewritten:", "Chapter 12 of the General Statutes is amended
+                    # by adding a new section to read:")
+                    r"reads? as rewritten|amended by adding [^:]{0,160}? to read|"
                     # (Illinois: "The Board of Higher Education Act is amended by changing Section 7 and by adding Section
                     # 9.45 as follows: (110 ILCS 205/7) (from Ch. 144, par. 187)")
                     r"is (?:hereby )?amended by (?:changing|adding|repealing) [^:]{0,200}? as follows):\s*"

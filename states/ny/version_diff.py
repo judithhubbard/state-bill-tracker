@@ -329,7 +329,7 @@ NUMGLUE = {"and", "per", "centum", "percent", "dollars", "dollar", "cents", "day
            "years", "week", "weeks", "hours", "hour", "minutes", "of"}
 CITE = {"section", "sections", "subdivision", "subdivisions", "paragraph", "paragraphs", "subparagraph", "subparagraphs",
         "clause", "clauses", "article", "articles", "title", "titles", "chapter", "chapters", "part", "parts", "item",
-        "items", "§", "§§", "of", "the", "this", "that", "such", "law", "and", "or", "to", "in", "pursuant", "under", "a",
+        "items", "§", "§§", "g.s", "s.l", "r.c", "mcl", "of", "the", "this", "that", "such", "law", "and", "or", "to", "in", "pursuant", "under", "a",
         "new", "subsection", "subsections"}
 STOP = {"a", "an", "the", "any", "such", "said", "of", "to", "in", "or", "and", "shall", "may", "is", "be", "by", "for",
         "on", "at", "this", "that", "with", "as", "does", "do", "will", "would", "must", "has", "have", "had", "are",
@@ -357,7 +357,9 @@ def has_num(toks):
 
 def idlike(w):
     t = w.strip(".,;:")
-    return bool(re.fullmatch(r"\(?[0-9]+[0-9a-z.-]*\)?|\([a-z]{1,4}(?:-\d+)?\)|\([ivxlc]+\)|[0-9]+-[a-z]+(?:-[0-9]+)?", t, re.I))
+    if re.fullmatch(r"\d{3,}(?:-\d{2,})+-\d{3,}", t):   # (a parcel of land's number, "7696-16-6643")
+        return False
+    return bool(re.fullmatch(r"\(?[0-9]+[0-9a-z.-]*\)?|[0-9]+[0-9a-z.-]*(?:\([a-z0-9]{1,4}\))+|\([a-z]{1,4}(?:-\d+)?\)|\([ivxlc]+\)|[0-9]+-[a-z]+(?:-[0-9]+)?", t, re.I))
 
 
 def citeish(toks):
@@ -470,6 +472,22 @@ def hunk_fact(A, B, i1, i2, j1, j2):
     return None
 
 
+def one_number(A, B, raw):
+    """The changes to say in words: two changes with only number words between them are one ("July 1, 2025" to "October
+    1, 2026", "three percent (3%)" to "two percent (2%)": not "“July 1” is now “October 1”" and "“1, 2025” ...")."""
+    out = []
+    num = lambda i1, i2, j1, j2: i2 > i1 and j2 > j1 and all(numish(w) for w, _ in A[i1:i2] + B[j1:j2])
+    for _, i1, i2, j1, j2 in raw:
+        if out:
+            p = out[-1]
+            gap = B[p[3]:j1]
+            if len(gap) == i1 - p[1] and 0 < len(gap) <= 3 and all(numish(w) for w, _ in gap) and num(*p) and num(i1, i2, j1, j2):
+                p[1], p[3] = i2, j2
+                continue
+        out.append([i1, i2, j1, j2])
+    return out
+
+
 def word_diff(ta, tb, ops=None):
     """ops: the changes when they're already known (California's marked versions, states/ca/version_diff.py), as
     difflib's opcodes without the "equal" ones, else worked out here."""
@@ -479,7 +497,7 @@ def word_diff(ta, tb, ops=None):
         raw = [o for o in sm.get_opcodes() if o[0] != "equal"]
     else:
         raw = ops
-    facts = [hunk_fact(A, B, i1, i2, j1, j2) for _, i1, i2, j1, j2 in raw]
+    facts = [hunk_fact(A, B, i1, i2, j1, j2) for i1, i2, j1, j2 in one_number(A, B, raw)]
     hunks = []
     for tag, i1, i2, j1, j2 in raw:
         if hunks and j1 - hunks[-1][3] < JOIN and i1 - hunks[-1][1] < JOIN:
@@ -580,7 +598,7 @@ def items(d):
     for x in d["x"]:
         kind, nw, old, hd, parts = x[:5]
         facts = x[6] if len(x) > 6 else []
-        if EFF_HEAD.match(hd):
+        if EFF_HEAD.match(hd) and d.get("e"):   # (said by the "Now takes effect" line)
             continue
         if kind in ("a", "r"):
             if rewrite:
@@ -637,7 +655,7 @@ def items(d):
 MAX_ITEMS = 6
 # A section that only says when the act takes effect (said by the "Now takes effect" line): New York's "This act shall
 # take effect", Texas's "This Act takes effect".
-EFF_HEAD = re.compile(r"This [Aa]ct (?:shall take|takes) effect|This act is necessary for the immediate preservation")
+EFF_HEAD = re.compile(r"This [Aa]ct (?:shall take|takes) effect|This act (?:is|becomes) effective|This act is necessary for the immediate preservation")
 
 
 def pair_sections(ka, kb):
@@ -658,7 +676,7 @@ def pair_sections(ka, kb):
         if i not in ma and j not in mb:
             ma[i], mb[j] = j, i
     is_eff = lambda k: " ".join(w for w, _ in k[:5]) == "this act shall take effect" or \
-        " ".join(w for w, _ in k[:4]) == "this act takes effect"
+        " ".join(w for w, _ in k[:4]) in ("this act takes effect", "this act is effective", "this act becomes effective")
     ua = [i for i in range(len(ka)) if i not in ma and is_eff(ka[i])]
     ub = [j for j in range(len(kb)) if j not in mb and is_eff(kb[j])]
     if ua and ub:
