@@ -85,8 +85,6 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   menu has a "Preview" item (lists_pages/common.js, edit.html, yourbills.html, tracker.html); CA titles keep a trailing
   period ("California AI Transparency Act."); Montana's mail-poll tallies (merged 67d75ac1): check MT HB5 and the polls
   live.
-- **The Lists Worker's "opened N times" counts my own keyless reads:** read the owner's lists with their edit key, and
-  make the Worker skip reads with User-Agent statebilltracker-admin. Not done (nothing in lists_worker/src).
 - Congress: differ levels after a us download (data_check us: no "no level" FAILs); HR 1849's procedural latest-action
   line.
 - Massachusetts's chair row (from the plan's book) asks the chair to "put it on the committee agenda" while the bill is

@@ -201,6 +201,19 @@ async function countView(env, slug) {
   for (const d of Object.keys(v.days).sort().slice(0, -30)) delete v.days[d];
   await env.LISTS.put(`views:${slug}`, JSON.stringify(v));
 }
+// Whether a read of a list counts as an opening (2026-12-09). Only group lists are counted, and not reads by: the site's
+// link previews (X-Link-Preview), the list's editors (a valid X-Edit-Key), the site's owner (the admin token in
+// Authorization), our own scripts (User-Agent "statebilltracker-admin", or any naming statebilltracker), or programs
+// rather than people: no User-Agent, a bot's or a library's, or no Accept-Language (every browser's fetch sends one).
+const NOT_A_PERSON = /statebilltracker|bot\b|bot\/|crawl|spider|slurp|facebookexternalhit|embedly|headless|lighthouse|curl|wget|python|httpie|go-http|java\/|okhttp|axios|node|undici|deno|bun\/|libwww|scrapy|postman|insomnia/i;
+async function countsAsView(req, env, l) {
+  if (!l?.code || req.headers.get("X-Link-Preview")) return false;
+  const ua = req.headers.get("User-Agent") || "";
+  if (!ua || NOT_A_PERSON.test(ua) || !req.headers.get("Accept-Language")) return false;
+  const token = (req.headers.get("Authorization") || "").replace(/^Bearer /, "");
+  if (token && env.ADMIN_TOKEN && same(token, env.ADMIN_TOKEN)) return false;
+  return !same(await sha256(req.headers.get("X-Edit-Key") || ""), l.editHash);
+}
 function viewSummary(v) {
   const days = v?.days || {}, cut = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
   return { total: v?.total || 0, week: Object.entries(days).filter(([d]) => d > cut).reduce((s, [, n]) => s + n, 0) };
@@ -416,8 +429,7 @@ export default {
         const slug = ix && ix.names[parts[2]];
         const l = slug && (await getJSON(env, `list:${slug}`));
         if (!(await visible(env, l))) return fail(req, 404, "This list isn't available.");
-        const editor = same(await sha256(req.headers.get("X-Edit-Key") || ""), l.editHash);
-        if (l.code && !editor && !req.headers.get("X-Link-Preview")) ctx.waitUntil(countView(env, slug).catch(() => {}));
+        if (await countsAsView(req, env, l)) ctx.waitUntil(countView(env, slug).catch(() => {}));
         return reply(req, { ...publicView(l), gslug: await groupSlug(env, l) });
       }
       if (parts[0] !== "lists") return fail(req, 404, "Not found.");
@@ -437,14 +449,14 @@ export default {
         return reply(req, viewSummary(await getJSON(env, `views:${slug}`)));
       }
 
-      // ---- Read a list: anyone. A group's list counts each opening, except by its own editors. ----
+      // ---- Read a list: anyone. A group's list counts each opening by a person other than its editors and the
+      // site's owner (countsAsView). ----
       if (slug && !parts[2] && req.method === "GET") {
         if (!SLUG_RE.test(slug)) return fail(req, 404, "No such list.");
         const l = await getJSON(env, `list:${slug}`);
         if (!(await visible(env, l))) return fail(req, 404, "This list isn't available.");
-        const editor = same(await sha256(req.headers.get("X-Edit-Key") || ""), l.editHash);
         // (The site's link previews read it too, for /list/<slug>'s preview tags (lists_pages/bill_worker.js): not an opening.)
-        if (l.code && !editor && !req.headers.get("X-Link-Preview")) ctx.waitUntil(countView(env, slug).catch(() => {}));
+        if (await countsAsView(req, env, l)) ctx.waitUntil(countView(env, slug).catch(() => {}));
         // (A group's list names its group's slug, for "A list by <group>"'s link to /by/<gslug>.)
         return reply(req, l.code ? { ...publicView(l), gslug: await groupSlug(env, l) } : publicView(l));
       }

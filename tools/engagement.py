@@ -82,7 +82,7 @@ LISTS_API = "https://state-lists.lists-worker.workers.dev/lists/"
 def list_title(slug):
     """A shared list's own title, from the state-lists Worker's public GET /lists/<slug>; "" when it can't be read."""
     try:
-        req = urllib.request.Request(LISTS_API + slug, headers={"User-Agent": "statebilltracker.org engagement"})
+        req = urllib.request.Request(LISTS_API + slug, headers={"User-Agent": "statebilltracker-admin"})
         with urllib.request.urlopen(req, timeout=20) as r:
             d = json.load(r)
         return (d.get("title") or d.get("group") or "").strip()
