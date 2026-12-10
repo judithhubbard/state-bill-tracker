@@ -14,7 +14,8 @@ Then each concurrent resolution's official title, from its text (/legtext/<57leg
 data/az/azleg/resolutions.json, to tell the ones proposing constitutional amendments ("proposing an amendment to the
 Constitution of Arizona") from referred laws ("enacting and ordering the submission to the people of a measure") and
 the rest; Open States has only the short titles. Each is read once, and again after a strike-everything amendment
-(DPA/SE), from the version the amending house passed. About 100 a year, so the first pass builds up over several runs
+(DPA/SE), from the version the amending house passed, and once its own house passes it, from the version it passed (at
+most RELOOK a run: a floor amendment turned SCR 1021 of 2024 from an amendment into a referred law). About 100 a year, so the first pass builds up over several runs
 (it stops after RUN_LIMIT seconds, leaving time for the next step), those that went furthest first.
 
 Last, the governor's veto letters (/govlettr/57leg/1R/hb2091.pdf; the governor's own copies are on mcusercontent.com,
@@ -48,6 +49,7 @@ SUMMARY_UNTIL = int(os.environ.get("AZ_SUMMARY_MINUTES") or 24) * 60
 # requests early for the newest session's texts (its bills are the ones people look at, and a prefiled bill has no
 # summary at all until a committee hears it); once none is left, the texts take the whole window, newest year first.
 TEXT_SHARE = int(os.environ.get("AZ_TEXT_SHARE") or 2)
+RELOOK = 4  # resolutions' titles read again after their house passed them, a run (about 75 on 2026-12-10)
 _status = [0]  # the last HTTP error's code (get_bytes)
 START = time.time()
 _last = [0.0]
@@ -120,17 +122,24 @@ def resolutions():
         k = known.get(str(year), {}).get(num)
         # Read again after a strike-everything amendment, and a week after a read that found no title.
         retry = k and k.get("kind") == "unread" and time.time() - k.get("checked", 0) > 7 * 86400
-        if (k and k.get("se", 0) == ses and not retry) or CEREMONIAL.search(b.get("title") or ""):
+        # (The title can change on the floor, with no DPA/SE: SCR 1021 of 2024. A read from before that is taken again once
+        # the resolution's own house has passed it; "other" ones too, "measure" and "amendment" above all.)
+        own = {"H": "lower", "S": "upper"}[num[0]]
+        passed = any("passage" in (a.get("classification") or []) and (a.get("description") or "").upper().startswith("PASSED")
+                     and (a.get("organization") or {}).get("classification") == own for a in acts)
+        again = bool(k) and k.get("kind") in ("amendment", "measure") and passed and not ses and not k.get("passed")
+        if (k and k.get("se", 0) == ses and not retry and not again) or CEREMONIAL.search(b.get("title") or ""):
             continue
         # The version to read: as filed, or after a strike-everything amendment the one the amending house passed
         # (House engrossed "H", Senate engrossed "S").
         org = next((a["organization"]["classification"] for a in reversed(acts) if (a.get("description") or "").startswith("DPA/SE")), None)
-        ver = {"lower": "H", "upper": "S"}.get(org, "P") if ses else "P"
+        ver = {"lower": "H", "upper": "S"}.get(org, "P") if ses else num[0] if passed else "P"
         went = 2 if any("passage" in (a.get("classification") or []) for a in acts) else 1 if len(acts) > 2 else 0
-        todo.append((-went, -year, num, year, ver, ses))
-    todo.sort()
+        todo.append((again, -went, -year, num, year, ver, ses, passed))
+    todo.sort()  # (the ones never read first)
+    todo = [t for t in todo if not t[0]] + [t for t in todo if t[0]][:RELOOK]
     done = 0
-    for _, _, num, year, ver, ses in todo:
+    for again, _, _, num, year, ver, ses, passed in todo:
         if time.time() - START > RUN_LIMIT:
             break
         leg, reg = (year - 1913) // 2 + 1, "1R" if year % 2 else "2R"
@@ -142,7 +151,13 @@ def resolutions():
         if body is None and not missing:
             continue  # a failed request: try again next run
         title = official_title(body or "")
-        known.setdefault(str(year), {})[num] = {"title": title, "kind": kind_of(title) if title else "unread", "version": ver, "se": ses,
+        if again and not title:
+            # (Its passed version isn't posted or has no title: the read we have stands.)
+            known[str(year)][num]["passed"] = passed
+            json.dump(known, open(path + ".tmp", "w"), indent=0, sort_keys=True)
+            os.replace(path + ".tmp", path)
+            continue
+        known.setdefault(str(year), {})[num] = {"title": title, "kind": kind_of(title) if title else "unread", "version": ver, "se": ses, "passed": passed,
                                                 "checked": int(time.time())}
         json.dump(known, open(path + ".tmp", "w"), indent=0, sort_keys=True)
         os.replace(path + ".tmp", path)
@@ -657,10 +672,10 @@ def summaries_step(reserve=0):
     for f in glob.glob(os.path.join(root, "[0-9]" * 4)):
         year = int(os.path.basename(f))
         kinds = official.get(str(year)) or {}
-        # Bills the yearly books cover, and resolutions that aren't constitutional amendments (not shown) or not read yet.
+        # Bills the yearly books cover, and resolutions that don't go to the voters (not shown) or not read yet.
         skip[year] = set(B.summaries(os.path.join(DATA, "books"), year)) | {
             os.path.basename(p)[:-5] for p in glob.glob(os.path.join(f, "bills", "[HS]CR*.json"))
-            if (kinds.get(os.path.basename(p)[:-5]) or {}).get("kind") != "amendment"}
+            if (kinds.get(os.path.basename(p)[:-5]) or {}).get("kind") not in ("amendment", "measure")}
     todo = SUM.todo(skip)
     try:
         missing = json.load(open(SUM.MISSING))
@@ -670,8 +685,8 @@ def summaries_step(reserve=0):
     for year, num, note, url in todo:
         if time.time() - START + DELAY > min(SUMMARY_UNTIL - reserve, RUN_LIMIT):
             break
-        if num[1:3] == "CR" and ((official.get(str(year)) or {}).get(num) or {}).get("kind") != "amendment":
-            continue  # (only constitutional amendments are shown)
+        if num[1:3] == "CR" and ((official.get(str(year)) or {}).get(num) or {}).get("kind") not in ("amendment", "measure"):
+            continue  # (only the resolutions that go to the voters are shown)
         body = get_bytes(urllib.parse.quote(urllib.parse.urlsplit(url).path))
         if body is MISSING_LETTER:
             missing[url] = time.strftime("%Y-%m-%d", time.gmtime())

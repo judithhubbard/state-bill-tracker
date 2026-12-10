@@ -111,7 +111,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
     numbers against the state's numbering (House bills from 1001).
   - Bills the Legislature sends to the voters instead of the governor (CO's SB26-135, a TABOR question: status "Adopted",
     no governor's action) looked like bills waiting on the governor. The converter marks them `ballot`; the page says
-    "Sent to the voters, not the governor" and leaves them out of the governor's count. The "passed both houses but not
+    "Sent to the voters, not the governor" and leaves them out of the governor's count. (Arizona sends statutes to the
+    voters by concurrent resolution, dropped with the ordinary ones until 2026-12-10; and one filed as an amendment, SCR 1021
+    of 2024, became a statute on the floor. data_check LOOKs at a ballot result whose measure isn't shown, and FAILs on a
+    measure for the voters at the governor's stages.) The "passed both houses but not
     sent" LOOK line finds them.
   - Failed motions worded like the step: IN's "Referred to Committee on Ways and Means pursuant to House Rule 84; Failed,
     Roll Call 185: yeas 28, nays 59" is a motion that lost, not a referral. The check fails on committee names carrying a

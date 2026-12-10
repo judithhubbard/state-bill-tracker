@@ -485,6 +485,21 @@ def check(state):
         short = [r["nums"][0] for r in recs if r["nums"][0] in REF.mark(state, s, recs) and r["stage"] < 3]
         if short:
             say(state, "FAIL", f"{s}: referred laws in ballot_results.json that never passed both houses: {short[:4]}")
+    # (2026-12-10) A result entered for a measure that's no record, or one that never passed both houses: Arizona's referred
+    # statutes were left out, and a resolution's kind can change on the floor (SCR 1021 of 2024). LOOK: a new one may
+    # wait for the next download.
+    try:
+        entered = json.load(open(os.path.join(HERE, "states", state, "ballot_results.json")))
+    except (OSError, ValueError):
+        entered = {}
+    for s, recs in loaded.items():
+        at = {REF.base(n): r["stage"] for r in recs for n in list(r.get("nums") or []) + list(r.get("base") or [])}
+        odd = [k for k in entered if k.partition(":")[0] == str(s) and at.get(REF.base(k.partition(":")[2]), 0) < 3]
+        if odd:
+            say(state, "LOOK", f"{s}: ballot_results.json has results for measures not shown as passed by both houses: {odd[:6]}")
+        desk = [r["nums"][0] for r in recs if r.get("ballot") and r["stage"] in (4, 5, 6)]
+        if desk:
+            say(state, "FAIL", f"{s}: measures for the voters shown at the governor's stages: {desk[:4]}")
     wording(state, loaded)
     check_caps(state, P, C, loaded)
     check_name_suffix(state, loaded)
@@ -587,7 +602,7 @@ def check(state):
 
     for s, recs in loaded.items():
         # (Constitutional amendments stop at "passed both houses": they go to the voters, not the governor.)
-        stages = collections.Counter(r["stage"] for r in recs if not (r["stage"] == 3 and "const" in r["topics"]))
+        stages = collections.Counter(r["stage"] for r in recs if not (r["stage"] == 3 and ("const" in r["topics"] or r.get("ballot"))))
         # Count bills by stage against the Legislature's own totals (signed, vetoed).
         say(state, "LOOK", f"{s}: {len(recs)} bills; signed {stages[5]}, vetoed {stages[6]}, passed both houses but not "
                            f"sent {stages[3]}, on the governor's desk {stages[4]} (compare with the official totals)"

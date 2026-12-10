@@ -272,7 +272,7 @@ def page(states):
 <thead><tr>{th("name", "State", "")}{th("years", "Session", "sess", "The sessions counted for each state. Most legislatures hold two-year sessions; some hold a new one each year, and a few meet only every other year. Point at a session to see which.")}{th("intro", "Bills", "n", "States count bills differently: New York counts a Senate bill and its identical Assembly bill as one, while most states count each, and some, like Minnesota, put their budget in a few large bills.", "r")}{th("comm", "Died in committee")}{th("house", "Passed a house", "n house")}{th("law", "Became law")}{th("vetoes", "Vetoed")}</tr></thead>
 <tbody id="rows"></tbody><tbody class="all" id="allrow"></tbody><tbody class="fed" id="fedrow"></tbody>
 </table></div>
-<p class="note">Finished sessions only, without local bills, placeholder bills and constitutional amendments.</p>
+<p class="note">Finished sessions only, without local bills, placeholder bills, constitutional amendments and other measures for the voters.</p>
 <h2 id="chartsHead">How bills move</h2>
 <div class="tools"><select id="chartA" aria-label="Chart"></select><select id="chartB" aria-label="Beside it"></select></div>
 <div class="charts" id="charts"></div>

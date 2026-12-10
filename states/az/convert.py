@@ -1,7 +1,8 @@
 """Arizona's bills (downloaded by states/az/fetch.py from Open States, the owner's decision 2026-10-31) in the shape
 build_data.py reads. House and Senate bills of each regular session (one a year), and the concurrent resolutions (HCR, SCR) that propose
-constitutional amendments, which go to the voters, not the governor; other resolutions and memorials are left out.
-Which resolutions propose amendments comes from their official titles, read from azleg.gov by states/az/azleg.py into
+constitutional amendments or refer a law to the voters ("enacting and ordering the submission to the people of a measure",
+the record's `ballot`, as Colorado's referred bills; 2026-12-10): both go to the voters, not the governor. Other
+resolutions and memorials are left out. Which resolutions are which comes from their official titles, read from azleg.gov by states/az/azleg.py into
 data/az/azleg/resolutions.json (Open States has only the short titles); one not read yet is left out.
 
 Open States classifies each action: "reading-1" (read and sent to committee), "committee-passage" and
@@ -138,7 +139,7 @@ def settle_differ(rec, disp, origin, session, official):
         return
     kind = disposition_kind(disp or "", origin)
     other = "S" if origin == "H" else "H"
-    amendment = "const" in rec["topics"]
+    amendment = "const" in rec["topics"] or rec["ballot"]  # (or a law referred to the voters: never differ)
     if kind in ("differ", "conf") and not amendment:
         want = (2, other, kind == "conf")
     elif kind == "second":
@@ -228,15 +229,21 @@ def decode(a):
 def resolution_titles(session):
     """Resolution number -> {"title": official title, "kind": "amendment" | "measure" | "other"} (states/az/azleg.py)."""
     try:
-        return json.load(open(os.path.join(P.DATA, "azleg", "resolutions.json"))).get(str(session), {})
+        out = json.load(open(os.path.join(P.DATA, "azleg", "resolutions.json"))).get(str(session), {})
     except (OSError, ValueError):
-        return {}
+        out = {}
+    for (s, n), (kind, title) in P.RESOLUTION_FIX.items():
+        if s == session:
+            out[n] = {**out.get(n, {}), "kind": kind, "title": title}
+    return out
 
 
 def official_summary(title):
     """"A CONCURRENT RESOLUTION Proposing an amendment ...; Amending article IV ..." -> "Proposing an amendment ...; amending
     article IV ..."."""
     t = re.sub(r"^A concurrent resolution\s*", "", text(title), flags=re.I)
+    t = re.sub(r"^exacting and ordering", "enacting and ordering", t, flags=re.I)  # (a drafting slip: HCR 2037 of 2025)
+    t = re.sub(r"\bto the people a measure\b", "to the people of a measure", t, flags=re.I)  # (HCR 2059 of 2024)
     t = re.sub(r"; ([A-Z])(?=[a-z])", lambda m: "; " + m.group(1).lower(), t)
     # The texts' small capitals come through as "CONSTITUTION", "RELATING", even "CONSTituTION"; roman numerals stay.
     t = re.sub(r"\b[A-Za-z]\w*[A-Z]\w*\b", lambda m: m.group(0) if re.fullmatch(r"[IVXLC]+", m.group(0)) else m.group(0).lower(), t)
@@ -249,11 +256,11 @@ _TITLES = {}
 
 
 def _titles(session):
-    """Short title -> [(bill, first sponsor)] for one session's bills."""
+    """Short title -> [(bill, first sponsor)] for one session's bills and concurrent resolutions."""
     if session not in _TITLES:
         out = {}
         for b in records(session):
-            if not re.match(r"[HS]B", b["identifier"]):
+            if not re.match(r"[HS](?:B|CR)", b["identifier"]):
                 continue
             sp = next((x.get("name") for x in b.get("sponsorships") or [] if x.get("primary")), "")
             out.setdefault(text(b.get("title")).lower(), []).append((b["identifier"].replace(" ", ""), sp))
@@ -266,17 +273,20 @@ def earlier(session, b):
     bill has in each session (Arizona's short titles are specific: "groundwater; replenishment; reporting")."""
     out = set()
     k = text(b.get("title")).lower()
+    # (Like with like: a resolution sending a law to the voters isn't the bill that had its short title.)
+    kind = b["identifier"][1:3]
+    mine = lambda y: [x for x in _titles(y).get(k, []) if x[0][1:3] == kind]
     who = next((x.get("name") for x in b.get("sponsorships") or [] if x.get("primary")), "")
     if len(k.split()) < 3 or re.match(r"appropriations?\b|general appropriations|technical correction", k):
         return out
     for y in (session - 1, session - 2):
         if y not in sessions():
             continue
-        old = _titles(y).get(k, [])
+        old = mine(y)
         same = [n for n, sp in old if sp and sp == who]
         if same:
             out.add((y, same[0]))
-        elif len(old) == 1 and len(_titles(session).get(k, [])) == 1:
+        elif len(old) == 1 and len(mine(session)) == 1:
             out.add((y, old[0][0]))
     return out
 
@@ -439,7 +449,9 @@ def load_session(session):
     for b in sorted(bills_, key=lambda b: (b["identifier"][0], int(re.sub(r"\D", "", b["identifier"]) or 0))):
         p = b["identifier"].replace(" ", "")
         amendment = p[:3] in ("HCR", "SCR") and (official.get(p) or {}).get("kind") == "amendment"
-        if not amendment and (p[:2] not in ("HB", "SB") or "bill" not in (b.get("classification") or [])):
+        # A law the Legislature sends to the voters (a statute, not an amendment): HCR 2060 of 2024, Proposition 314.
+        measure = p[:3] in ("HCR", "SCR") and (official.get(p) or {}).get("kind") == "measure"
+        if not amendment and not measure and (p[:2] not in ("HB", "SB") or "bill" not in (b.get("classification") or [])):
             continue
         origin = p[0]
         other = "S" if origin == "H" else "H"
@@ -525,7 +537,7 @@ def load_session(session):
         conf_done = conf_at is not None and all(any(steps[j][1] == h and steps[j][2].startswith("PASSED") for j in range(conf_at, len(steps)))
                                                 for h in HOUSE)
         both_versions = (conf_done if conf_at is not None else not amended_by_other or (origin in last and other in last and last[origin] > last[other]))
-        if amendment:
+        if amendment or measure:
             # Never goes to the governor: passing both houses (and going to the Secretary of State) is as far as it gets.
             stage = 3 if agreed and both_versions else 2 if passed else None
         elif "VETOED" in texts_:
@@ -561,7 +573,7 @@ def load_session(session):
         # SB 1170 of 2026): "differ" is the second house; "conf", a conference committee named since whose report both
         # houses haven't yet adopted. (apps.azleg.gov's records, 2026-12-01; Open States' sessions are then settled from the
         # Legislature's final dispositions: settle_differ().)
-        differ = other if stage == 2 and not amendment and len(passed) == 2 and amended_by_other else None
+        differ = other if stage == 2 and not amendment and not measure and len(passed) == 2 and amended_by_other else None
         in_conf = bool(differ) and conf_at is not None and not conf_done
         proper =lambda c: re.sub(r"\b(And|Of|The|On|For|To|In)\b", lambda m: m.group(1).lower(), c.title())
         comm = proper(comm) if comm else None
@@ -638,12 +650,12 @@ def load_session(session):
         src = next((s.get("url") for s in b.get("sources") or [] if "azleg.gov" in (s.get("url") or "")), None)
         rec = {
             "nums": [p], "base": [p], "prev": earlier(session, b),
-            "title": title, "summary": official_summary((official.get(p) or {}).get("title", "")) if amendment else "", "act": "", "lawCode": "", "law": None, "laws": [],
+            "title": title, "summary": official_summary((official.get(p) or {}).get("title", "")) if amendment or measure else "", "act": "", "lawCode": "", "law": None, "laws": [],
             "comms": comm_list, "topics": topics, "places": [], "narrow": P.narrow_kind(title),
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.search(r"general appropriations|\bbudget\b", title, re.I)),
             "passedS": "S" in passed, "passedA": "H" in passed, "program": None,
-            "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
+            "stage": stage, "ballot": measure, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed else HOUSE[other]) if stage == 2 else None,
             "differ": differ, "conf": in_conf,
             "chapter": int(chapter) if chapter and stage == 5 else None,
             "veto": None, "memo": "",

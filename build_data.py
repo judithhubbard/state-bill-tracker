@@ -163,7 +163,7 @@ def light_plausible(path):
         return False
     # A finished session has nothing left on the governor's desk: many there means the records stop short of the
     # outcomes (Open States' Virginia 2018: 382 bills past both houses, 282 approvals recorded; 2026-11-25).
-    waiting = sum(1 for r in bills if r.get("stage") in (3, 4) and "const" not in (r.get("topics") or []))
+    waiting = sum(1 for r in bills if r.get("stage") in (3, 4) and "const" not in (r.get("topics") or []) and not r.get("ballot"))
     if laws > 50 and waiting > 0.15 * (laws + waiting):
         print(f"   light {os.path.basename(path)}: {waiting} bills past both houses with no outcome against {laws} laws: left out")
         return False
@@ -1648,7 +1648,8 @@ def write_compare(done, hist, current, insight):
                 if ok:
                     check[(s, p)][0] += 1
                     check[(s, p)][1] += got["law"]
-            if "const" in (r["topics"] or []):
+            # (Constitutional amendments, and laws sent to the voters instead of the governor: Arizona's, Colorado's.)
+            if "const" in (r["topics"] or []) or r.get("ballot"):
                 left["const"] += 1
                 continue
             for p, ok in points.items():

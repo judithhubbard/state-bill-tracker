@@ -26,7 +26,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (`by_id()`), not the person's current ones. Joseph Chaplik and David Marshall, Sr. left the House mid-2026 (Open States
   ends their terms March 25 and April 22; their last votes are February 26 and April 16), so their 2026 votes are names. `states/az/azleg.py` reads www.azleg.gov at its 120-second crawl delay (member rosters for phones and
   rooms; the committee pages list meetings only, so there are no chairs yet; resolutions' official titles to tell
-  constitutional amendments from referred measures). `states/az/convert.py` uses Open States' action classifications;
+  constitutional amendments from laws sent to the voters). `states/az/convert.py` uses Open States' action classifications;
   some committee reports don't name their committee. Open States has no chapter numbers (read from apps.azleg.gov's bill lists since 2026-11-30, below), and about 10 bills a year stop
   after passing both houses (gaps in its records). 30 districts with a senator and two representatives each (New Jersey's
   scheme, "H:12a"/"H:12b"). Earlier years linked by short title.
@@ -83,7 +83,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   webmaster's terms). `summaries_step()`, last in azleg.py's run (after the agendas, which stay first), reads at the crawl
   delay until 24 minutes after the run began (`SUMMARY_UNTIL`, AZ_SUMMARY_MINUTES; so the job stays under the quick lane's 30
   minutes: about 11 a run with nothing else to read), per bill without a Summary of Legislation entry (and not a resolution
-  other than an amendment) the latest document (`pick()`: the note's date, then the later version: sent to the governor or
+  that doesn't go to the voters) the latest document (`pick()`: the note's date, then the later version: sent to the governor or
   decided, engrossed or passed by the other house, Committee of the Whole, as passed by committee, a committee's), the
   newest year first, then the bills that went furthest, then the newest; saved as its paragraphs' text in
   data/az/azleg/summaries/<year>/<HB2001>.json; read again only when the picked link changes (a later version); a 404 goes
@@ -344,7 +344,22 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   refresh bug: Open States' record was last updated in June 2024 with the same title. profile.py's `TITLE_FIX` gives it
   Proposition 138's "tipped workers; wages"; the other 2023-24 amendments that reached the voters have matching titles.
 
-- **Laws referred to the voters (2026-12-03; states/referred.py, docs/features.md):** Arizona refers statutes by concurrent resolution ("enacting and ordering the submission to the people of a measure", kind "measure" in data/az/azleg/resolutions.json), which aren't kept (only amendments): Propositions 311-315 of 2024 and 316-320 of 2026 aren't on the site (notes/todo.md). SCR 1021 of 2024 was introduced as an amendment and amended into a referred statute (Proposition 313): it still shows as a constitutional amendment, with its result.
+- **Laws sent to the voters (2026-12-10):** Arizona's Legislature sends statutes, not only amendments, to the voters by
+  concurrent resolution. They're kept as Colorado's referred bills are: the record's `ballot` (here from the day it's
+  filed, so the picture ends at "Voters"), stage 3 at most, never the governor, not counted as laws, no `const` tag.
+  - *Which resolutions:* azleg.py's official titles (resolutions.json): "enacting and ordering the submission to the
+    people of a measure" is kind "measure"; everything else that isn't an amendment is "other" and stays out. 113 in
+    2023-26 (18, 35, 25, 35), and SCR 1021 of 2024. Checked 2026-12-10: every "measure" and "other" title read by hand
+    (none wrong); 2023-24's against Open States' own copy of each text ("Under the power of the referendum ... is enacted to
+    become valid as a law"): all agree but SCR 1021, filed as an amendment and rewritten on the Senate floor, no DPA/SE
+    (profile.py's `RESOLUTION_FIX`). So a title is now read again once the resolution's own house passes it (azleg.py's
+    `RELOOK`, 4 a run).
+  - *Results:* Propositions 311-315 of 2024 (the Legislative Council's memo, from the state canvass) and 316-320 of 2026
+    (the Secretary of State's results site, marked official), in ballot_results.json. azsos.gov itself answers programs
+    with a Cloudflare challenge (2026-12-10): not read. Each 2026 proposition's bill is matched by the ballot's own "relating
+    to ..." words, the same as the resolution's title; none needs `"referred": true` (the converter marks them).
+  - 2025-26's come from apps.azleg.gov like the other bills (fetch_azleg.py's `wanted()`): 60 more to read, about 35
+    minutes once. Older years' light records don't have them (nor amendments: their files have no official titles).
 
 - **Hearing video (2026-12-03; notes/hearing-video-survey.md):** www.azleg.gov/archivedmeetings/ (robots.txt allows it)
   lists recordings newest first, 50 to a view: "02/17/2026 - House Education", its agenda and the Legislature's own

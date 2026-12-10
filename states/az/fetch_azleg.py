@@ -165,10 +165,10 @@ def kinds(year):
 
 
 def wanted(e, kind):
-    """House and Senate bills, and the concurrent resolutions that propose constitutional amendments (or aren't known
-    yet): the only measures the site shows (convert.py)."""
+    """House and Senate bills, and the concurrent resolutions that propose constitutional amendments or send a law to the
+    voters ("measure"), or aren't known yet: the only measures the site shows (convert.py)."""
     n = e["Number"]
-    return n[:2] in ("HB", "SB") or kind.get(n) in (None, "amendment")
+    return n[:2] in ("HB", "SB") or kind.get(n) in (None, "amendment", "measure")
 
 
 def read_bill(year, sid, e):
@@ -257,7 +257,7 @@ def older_committee_votes():
         base = os.path.join(P.DATA, str(year), "bills")
         for f in sorted(os.listdir(base)) if os.path.isdir(base) else []:
             num = f[:-5]
-            if num not in ids or not (num[:2] in ("HB", "SB") or kind.get(num) in (None, "amendment")):
+            if num not in ids or not (num[:2] in ("HB", "SB") or kind.get(num) in (None, "amendment", "measure")):
                 continue
             path = os.path.join(ROOT, str(year), "committee", f)
             saved = load(path, {}) if os.path.exists(path) else {}

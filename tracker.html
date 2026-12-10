@@ -2699,7 +2699,7 @@ function renderAmendSteps(note) {
     + group("Passed", "live", row("first", AMEND_STEPS.first[1]()) + row("voters", votersSub) + row("done"))
     + group("The voters", "live", row("approved") + row("rejected") + row("went", AMEND_STEPS.went[1]()))
     + group("Ended", "stale", row("over", AMEND_STEPS.over[1]()) + row("off") + row("died"))
-    + `<p class="pnote">${esc(STATE.amendmentDone ? `Constitutional amendments don't go to ${EXEC.the}.` : `Constitutional amendments don't go to ${EXEC.the}: the voters decide.`)}</p>`;
+    + `<p class="pnote">${esc(BILLS.some((b) => toVoters(b)) ? `Constitutional amendments and other measures for the voters don't go to ${EXEC.the}.` : STATE.amendmentDone ? `Constitutional amendments don't go to ${EXEC.the}.` : `Constitutional amendments don't go to ${EXEC.the}: the voters decide.`)}</p>`;
 }
 function renderPipeline() {
   // (No ⓘ on the sidebar's rows, 2026-11-28, the owner: distracting and off-center. Each row's explanation stays as its
@@ -2741,9 +2741,11 @@ function renderPipeline() {
   // "Passed both houses", since they never go to the governor.
   const amendN = BILLS.filter((b) => b.stage === 3 && (isAmendment(b) || toVoters(b)) && !votersDone(b) && !lapsedAmend(b) && matches(b, "amend") && (state.stage == null || stageSet().includes(3))).length;
   const anyAmend = BILLS.some((b) => b.stage === 3 && isAmendment(b));
-  const amendTip = anyAmend ? `Changes to the state constitution. They don't go to ${EXEC.the}: ${STATE.amendmentOnce ? "the voters decide" : "after passing again as the rules require, the voters decide"}.` : `Questions the ${BODY} sent to the voters instead of ${EXEC.the}.`;
+  // (Amendments and laws sent to the voters in one session, Arizona's every year: one row, named for both. 2026-12-10.)
+  const bothKinds = anyAmend && BILLS.some((b) => b.stage === 3 && toVoters(b));
+  const amendTip = bothKinds ? `Constitutional amendments, and laws the ${BODY} sends to the voters instead of ${EXEC.the}.` : anyAmend ? `Changes to the state constitution. They don't go to ${EXEC.the}: ${STATE.amendmentOnce ? "the voters decide" : "after passing again as the rules require, the voters decide"}.` : `Questions the ${BODY} sent to the voters instead of ${EXEC.the}.`;
   const amendRow = amendN && counts[3] > amendN || state.amend ? `<button class="srow sub" type="button" data-amend aria-pressed="${!!state.amend}"${ROW_DESC(amendTip)}>
-       <span class="sl">${anyAmend ? "Constitutional amendments" : "Sent to the voters"}</span><span class="sn">${num(amendN)}</span></button>` : "";
+       <span class="sl">${bothKinds ? "Measures for the voters" : anyAmend ? "Constitutional amendments" : "Sent to the voters"}</span><span class="sn">${num(amendN)}</span></button>` : "";
   // Bills on a committee agenda that hasn't met yet: a line under "In committee".
   const agendaN = (test) => DATA.current ? BILLS.filter((b) => test(b) && matches(b, "agenda") && (state.stage == null || stageSet().includes(b.stage))).length : 0;
   const soon = agendaN(nextAgenda), meetsN = agendaN(nextMeets);
@@ -2780,7 +2782,7 @@ function renderPipeline() {
   const waitRow = `<button class="srow" type="button" data-waiting aria-pressed="${state.amend === "no" && stageSet().includes(3)}"${ROW_DESC(rowTip(3))} title="${esc(rowTip(3) || "")}">
        <span class="sl">Not yet sent to ${esc(EXEC.the)}</span><span class="sn">${num(waitN)}</span>${waitSub() ? `<span class="ss">${esc(waitSub())}</span>` : ""}</button>`;
   const amendRow2 = `<button class="srow" type="button" data-amend="live" aria-pressed="${state.amend === "1"}"${ROW_DESC(amendTip)} title="${esc(amendTip)}">
-       <span class="sl">${anyAmend ? "Constitutional amendments" : "Sent to the voters"}</span><span class="sn">${num(amendN)}</span><span class="ss">${esc(amendNext())}</span></button>`;
+       <span class="sl">${bothKinds ? "Measures for the voters" : anyAmend ? "Constitutional amendments" : "Sent to the voters"}</span><span class="sn">${num(amendN)}</span><span class="ss">${esc(amendNext())}</span></button>`;
   // A group's heading selects all of its stages at once.
   const head = (label, ks, extra = "", tip = "") => {
     const key = ks.join(",");
@@ -8604,7 +8606,7 @@ function activeFilters() {
   if (state.agenda) out.push(["agenda", null, ...(state.agenda === "meets" ? ["Only", "bills whose committee meets soon"] : state.agenda === "floor" ? (floorGuessOnly() ? ["Only", "bills with a likely floor vote soon"] : ["On", "an upcoming floor calendar"]) : ["On", "an upcoming committee agenda"])]);
   if (state.issue) out.push(["issue", null, "Issue", issueName(state.issue)]);
   if (state.astep) out.push(["astep", null, "Now", state.astep.split(",").map((k) => AMEND_STEPS[k]?.[0] || k).join(", ")]);
-  if (state.amend) out.push(["amend", null, state.amend === "no" ? "Not" : "Only", BILLS.some((b) => isAmendment(b)) ? "constitutional amendments" : "bills sent to the voters"]);
+  if (state.amend) out.push(["amend", null, state.amend === "no" ? "Not" : "Only", BILLS.some((b) => toVoters(b)) ? (BILLS.some((b) => isAmendment(b)) ? "measures for the voters" : "bills sent to the voters") : "constitutional amendments"]);
   return out;
 }
 
@@ -11428,7 +11430,7 @@ function renderAmendPic() {
     </svg>
     <svg class="wide" viewBox="0 0 ${W} ${wideH}" role="img" aria-label="${esc(label)}">${defs("ha-ah-w")}${wideOut.join("")}</svg>
     <svg class="tall" viewBox="0 0 340 ${tallH}" role="img" aria-label="${esc(label)}">${defs("ha-ah-t")}${tallOut.join("")}</svg></div>
-    <p class="muted">See them in the list: <button type="button" class="linkish" data-amend-list>Constitutional amendments this session ›</button></p>`;
+    <p class="muted">See them in the list: <button type="button" class="linkish" data-amend-list>${BILLS.some((b) => toVoters(b)) ? "Measures for the voters" : "Constitutional amendments"} this session ›</button></p>`;
 }
 let HOWPIC_TOP = 0;  // the highest y a label of the picture needs (renderHowPic())
 function renderHowPic() {

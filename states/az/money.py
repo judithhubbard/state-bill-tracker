@@ -39,7 +39,7 @@ def is_budget(r):
 
 def is_ap(r):
     t = r.get("title") or ""
-    return bool(AP.search(t)) and not is_budget(r) and not t.startswith("Constitutional amendment")
+    return bool(AP.search(t)) and not is_budget(r) and not r.get("ballot") and not t.startswith("Constitutional amendment")
 
 
 def budget(recs):

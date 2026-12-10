@@ -13,6 +13,13 @@
   "source": "https://www.azleg.gov/alisPDFs/council/2024_election_results_memo.pdf",
   "note": "Proposition 135 (2024), the governor's emergency powers: yes 1,328,402, no 1,720,849 (the Arizona Legislative Council's results memo of December 2, 2024, from the state canvass)"
  },
+ "2023:SCR1006": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 64.17,
+  "source": "https://www.azleg.gov/alisPDFs/council/2024_election_results_memo.pdf",
+  "note": "Proposition 311 (2024), death benefit for first responders, a law sent to the voters: yes 2,016,450, no 1,126,070 (the Arizona Legislative Council's results memo of December 2, 2024, from the state canvass)"
+ },
  "2023:SCR1015": {
   "election": "2024-11-05",
   "result": "rejected",
@@ -20,12 +27,33 @@
   "source": "https://www.azleg.gov/alisPDFs/council/2024_election_results_memo.pdf",
   "note": "Proposition 134 (2024), initiative signatures from every legislative district: yes 1,279,574, no 1,768,613 (the Arizona Legislative Council's results memo of December 2, 2024, from the state canvass)"
  },
+ "2024:HCR2023": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 58.62,
+  "source": "https://www.azleg.gov/alisPDFs/council/2024_election_results_memo.pdf",
+  "note": "Proposition 312 (2024), property tax refunds, nuisance laws not enforced, a law sent to the voters: yes 1,804,728, no 1,274,031 (the Arizona Legislative Council's results memo of December 2, 2024, from the state canvass)"
+ },
+ "2024:HCR2060": {
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 62.59,
+  "source": "https://www.azleg.gov/alisPDFs/council/2024_election_results_memo.pdf",
+  "note": "Proposition 314 (2024), border crossings, benefits and fentanyl, a law sent to the voters: yes 1,949,529, no 1,165,237 (the Arizona Legislative Council's results memo of December 2, 2024, from the state canvass)"
+ },
+ "2024:SCR1012": {
+  "election": "2024-11-05",
+  "result": "rejected",
+  "yes": 46.69,
+  "source": "https://www.azleg.gov/alisPDFs/council/2024_election_results_memo.pdf",
+  "note": "Proposition 315 (2024), legislative ratification of costly rules, a law sent to the voters: yes 1,383,303, no 1,579,549 (the Arizona Legislative Council's results memo of December 2, 2024, from the state canvass)"
+ },
  "2024:SCR1021": {
   "election": "2024-11-05",
   "result": "approved",
   "yes": 64.54,
   "source": "https://www.azleg.gov/alisPDFs/council/2024_election_results_memo.pdf",
-  "note": "Proposition 313 (2024), life imprisonment for child sex trafficking: yes 2,025,608, no 1,112,951 (the Arizona Legislative Council's results memo of December 2, 2024, from the state canvass); amended into a referred statute, not a constitutional amendment"
+  "note": "Proposition 313 (2024), life imprisonment for child sex trafficking: yes 2,025,608, no 1,112,951 (the Arizona Legislative Council's results memo of December 2, 2024, from the state canvass); filed as a constitutional amendment, amended into a law sent to the voters"
  },
  "2024:SCR1040": {
   "election": "2024-11-05",
@@ -48,6 +76,20 @@
   "source": "https://www.azleg.gov/alisPDFs/council/2024_election_results_memo.pdf",
   "note": "Proposition 137 (2024), ending judicial retention elections: yes 679,824, no 2,364,888 (the Arizona Legislative Council's results memo of December 2, 2024, from the state canvass)"
  },
+ "2025:HCR2021": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 62.08,
+  "source": "https://app.enhancedvoting.com/results/public/Arizona/elections/110326GeneralElection",
+  "note": "Proposition 316 (2026), city taxes on food, a law sent to the voters: yes 1,533,417, no 936,582 (the Secretary of State's official results, canvass signed November 23, 2026)"
+ },
+ "2025:HCR2055": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 56.66,
+  "source": "https://app.enhancedvoting.com/results/public/Arizona/elections/110326GeneralElection",
+  "note": "Proposition 317 (2026), drug cartels as terrorist organizations, a law sent to the voters: yes 1,404,174, no 1,073,964 (the Secretary of State's official results, canvass signed November 23, 2026)"
+ },
  "2025:SCR1004": {
   "election": "2026-11-03",
   "result": "approved",
@@ -61,6 +103,13 @@
   "yes": 46.69,
   "source": "https://app.enhancedvoting.com/results/public/Arizona/elections/110326GeneralElection",
   "note": "Proposition 144 (2026), citizenship and ID to vote, foreign contributions, early voting: yes 1,162,297, no 1,327,018 (the Secretary of State's official results, canvass signed November 23, 2026)"
+ },
+ "2026:HCR2003": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 58.73,
+  "source": "https://app.enhancedvoting.com/results/public/Arizona/elections/110326GeneralElection",
+  "note": "Proposition 318 (2026), school sports teams by sex, a law sent to the voters: yes 1,459,944, no 1,025,836 (the Secretary of State's official results, canvass signed November 23, 2026)"
  },
  "2026:HCR2040": {
   "result": "removed",
@@ -80,5 +129,19 @@
   "date": "2026-08-18",
   "source": "https://www.kjzz.org/elections/2026-08-18/2-arizona-school-voucher-measures-wont-be-on-the-ballot-after-supreme-court-rulings",
   "note": "Proposition 145 (military families' Empowerment Scholarship Accounts): struck by the Maricopa County Superior Court (Judge Kreamer) on July 29, 2026 under the separate amendment rule; the Arizona Supreme Court affirmed on August 18, 2026. Source is news (KJZZ; Ballotpedia News, 2026-07-29): no court page with the order was found; replace with the court's order when found"
+ },
+ "2026:SCR1004": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 62.44,
+  "source": "https://app.enhancedvoting.com/results/public/Arizona/elections/110326GeneralElection",
+  "note": "Proposition 319 (2026), photo traffic enforcement, a law sent to the voters: yes 1,543,597, no 928,371 (the Secretary of State's official results, canvass signed November 23, 2026)"
+ },
+ "2026:SCR1032": {
+  "election": "2026-11-03",
+  "result": "rejected",
+  "yes": 48.1,
+  "source": "https://app.enhancedvoting.com/results/public/Arizona/elections/110326GeneralElection",
+  "note": "Proposition 320 (2026), school districts' spending on instruction, a law sent to the voters: yes 1,169,808, no 1,262,089 (the Secretary of State's official results, canvass signed November 23, 2026)"
  }
 }
