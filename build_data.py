@@ -2296,7 +2296,10 @@ def similar_bills(recs, k=8, floor=0.35):
         # "declaration" and "rights", and showed as "nearly the same". When either record has fewer than SHORT_WORDS
         # words, 70 or more ("nearly the same") also takes 0.70 counting every word of both; otherwise the pair stays
         # listed, at 69. Records with real text are unchanged.
+        # (simOwn: a bill nothing else is the same as, the House's and Senate's district maps in Mississippi.)
         for j in score:
+            if score[j] >= 0.695 and (recs[i].get("simOwn") or recs[j].get("simOwn")):
+                score[j] = 0.69
             if score[j] >= 0.695 and min(len(docs[i]), len(docs[j])) < SHORT_WORDS and whole(i, j) < 0.70:
                 score[j] = 0.69
         best = sorted(((sc, j) for j, sc in score.items() if sc >= floor), reverse=True)[:k]

@@ -186,3 +186,6 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Photos (2026-12-03):** each member's own page, billstatus.ls.state.ms.us/members/house/burch.xml, names its picture
   (IMG_NAME burch.jpg) in the same folder: photos.py's PATTERNS (about 1.1 MB each, made into small copies). 151 of 170
   before, 170 of 170 after.
+
+Bill links go to billstatus.lbo.ms.gov/sessions/<folder>/measures/HB/1 (2026-12-10): Chrome no longer draws the old
+history XML pages and shows the raw file. Members' links (contacts.py) are still XML.

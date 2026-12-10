@@ -629,20 +629,21 @@ def css():
     return tokens() + CSS_PARTS + rows
 
 
-def pips(stage, st, now=""):
+def pips(stage, st, now="", num=""):
     """A bill's progress as small pips, as BillFacts.pips(stage, uni, "mini", now, st) draws them (lists_pages/billfacts.js):
     five blocks, four in a one-house legislature (Nebraska's, the District's Council), filled up to its stage (the last outlined
     on the governor's desk), with the same
     hover tip naming the steps."""
     uni = st in ("ne", "dc")
-    n, k = (4 if uni else 5), int(stage or 0)
+    ng = st == "ms" and bool(re.match(r"[HS]JR", num))  # (no governor: billfacts.js's noGov())
+    n, k = (4 if uni or ng else 5), int(stage or 0)
     desk = k == 4
     filled = n if k >= 5 else n - 1 if desk else k if uni and k >= 3 else k + 1
     cells = "".join('<i class="on"></i>' if i < filled else '<i class="desk"></i>' if desk and i == filled else "<i></i>" for i in range(n))
-    steps = (["In committee", "On the floor", "Passed"] if uni else ["In committee", "On the floor", "Passed one house", "Passed both houses"]) \
+    steps = ["In committee", "On the floor", "Adopted by one house", "Adopted by both houses"] if ng else (["In committee", "On the floor", "Passed"] if uni else ["In committee", "On the floor", "Passed one house", "Passed both houses"]) \
         + ["President" if st == "us" else "Mayor" if st == "dc" else "Governor", "Law"]
     tip = " → ".join(steps) + (f"; now: {now}" if now else "")
-    return f'<span class="pips s{k}{" uni" if uni else ""} mini" aria-hidden="true" title="{e(tip)}">{cells}</span>'
+    return f'<span class="pips s{k}{" uni" if uni or ng else ""} mini" aria-hidden="true" title="{e(tip)}">{cells}</span>'
 
 
 def day(d):
@@ -1474,7 +1475,7 @@ def bill_items(iid, st, mine):
         # (Laws passed shows the number alone, the status words hidden: CSS_PARTS.)
         stg = f'<span class="sw">{e(words)}</span> <span class="chn">{e(lawn)}</span>' if lawn else e(words)
         items.append(f'<li data-stage="{b[4]}" data-f="{e(fl)}" data-p="{party(b) or "-"}" data-n="{int(new)}" data-l="{int(passed)}"{k}>{num_button(st, f, b, link(f, b, iid if is_part(iid, b) else None), shown(b[2], b[10] if len(b) > 10 else (), st))}'
-                     f'<span class="tags">{party_tag(party(b)) or EMPTY_PARTY}{pips(b[4], st, words)}<span class="stg s{b[4]}">{stg}</span>'
+                     f'<span class="tags">{party_tag(party(b)) or EMPTY_PARTY}{pips(b[4], st, words, b[2])}<span class="stg s{b[4]}">{stg}</span>'
                      + f'<span class="stw">{day(b[5]) if b[5] else ""}</span></span>'
                      + (f'<span class="t lead" title="Official title: {e(b[3])}">{e(would.group(1)[:1].upper() + would.group(1)[1:])}</span>{part}' if would else
                         f'<span class="t">{e(b[3])}</span>' + part

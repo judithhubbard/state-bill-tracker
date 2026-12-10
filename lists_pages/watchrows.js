@@ -258,7 +258,7 @@ const WatchRows = (() => {
     // The sponsors' party before the status words, "D", "R" or "D+R" (x.party: build_data.py's sponsor_class(), as on the
     // issue pages; none for committee bills; 2026-12-06), its meaning on the dotted word itself (partyTag()).
     const pty = partyTag(x.party), stg = `<span class="stg s${x.stage}${over}">${h(x.label)}</span>`;
-    const where = `<span class="wr-where bstat">${x.found ? BillFacts.pips(x.stage, uni, over.trim(), x.label, x.st) + (pty ? `<span class="wr-stl">${pty}${stg}</span>` : stg) + rodds : ""}`
+    const where = `<span class="wr-where bstat">${x.found ? BillFacts.pips(x.stage, uni, over.trim(), x.label, x.st, x.full || x.num) + (pty ? `<span class="wr-stl">${pty}${stg}</span>` : stg) + rodds : ""}`
       + `${when ? `<span class="stw">${when}</span>` : ""}</span>`;
     // (Outside the row's button, as "Filed again".)
     const why = opt.why ? opt.why(x) : "", whyLine = why ? `<p class="wr-why">${why}</p>` : "";

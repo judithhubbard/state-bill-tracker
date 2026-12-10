@@ -657,7 +657,7 @@ def roll_vote(session, key, p, h, d, k, code=None):
     if not r or "Y" not in r["totals"]:
         st["unparsed"] += 1
         return None
-    if r["bill"] != re.sub(r"^([HS][BC])0*", r"\1", p) or {"house": "H", "senate": "S"}[key.split("/")[0]] != h:
+    if r["bill"] != re.sub(r"^([HS][BC]|JR)0*", r"\1", p) or {"house": "H", "senate": "S"}[key.split("/")[0]] != h:
         st["wrong"] += 1  # filed under another bill or house
         return None
     y, n = r["totals"].get("Y") or 0, r["totals"].get("N") or 0
@@ -689,6 +689,7 @@ def load_session(session):
             continue
         redraw = hs == "J"  # a joint resolution redrawing a house's districts (Constitution, sec. 254): no governor
         if redraw:
+            title = f"New districts for the Mississippi {'Senate' if x['owner'] == 'S' else 'House'}"
             hs, kind = x["owner"] if x["owner"] in OTHER else "H", "JR"
         origin, other = hs, OTHER[hs]
         own = p = f"{hs}{kind}{num}"
@@ -868,8 +869,7 @@ def load_session(session):
         gov_day = dates(lambda s: s[3] in ("approved", "nosig", "partial"), "first")
         veto_day = dates(lambda s: s[3] == "vetoed", "first")
         override_day = dates(lambda s: s[3] == "override", "last")
-        summary = " ".join(t for t in (long_s, VOTE_NOTE.get(x["vote"], "") if not amendment and not redraw else "",
-                                        "It takes effect once both houses adopt it, without going to the governor." if redraw else "") if t)
+        summary = " ".join(t for t in (redraw_summary(code, key, long_s) if redraw else long_s, VOTE_NOTE.get(x["vote"], "") if not amendment and not redraw else "") if t)
         vmemo = veto_message(code, key) if stage == 6 or (stage == 5 and partial) else None
         if vmemo and stage == 5:
             vmemo["kind"] = "line-item"  # signed with parts vetoed
@@ -908,6 +908,8 @@ def load_session(session):
         }
         if sp:
             rec["xs"] = sp
+        if redraw:
+            rec["simOwn"] = True  # (the House's and Senate's maps: never "nearly the same" bill)
         if place == "committee" and stage in (0, 2) and comm and not died and not sp:
             _IN_COMM.setdefault(session, {})[p] = (where_h, comm)
         index[p] = len(recs)
@@ -928,8 +930,24 @@ def twins(session, recs, index, longs):
 
 
 def bill_link(key, session):
-    """The bill's status page (the history file, which the browser shows through the Legislature's stylesheet)."""
-    return f"https://billstatus.ls.state.ms.us/{session}/pdf/history/{key[:2]}/{key}.xml"
+    """The bill's page on the Legislature's bill status site. (Not its history file, .../pdf/history/HB/HB0001.xml: Chrome
+    no longer draws XML through a stylesheet and shows the raw file; 2026-12-10, the owner.)"""
+    return f"https://billstatus.lbo.ms.gov/sessions/{session}/measures/{key[:2]}/{int(key[2:])}"
+
+
+# What a joint resolution redrawing a house's districts does, from its own text (its title says only "reapportion"): the
+# criteria it adopts, all of them and in its order, neither side's words (the site is nonpartisan). Read by hand.
+# (Short enough to show whole, under whatBox()'s 330 letters: the party rules aren't left behind "Read more".)
+REDRAWN = {("20263E", "JR0001"): ("House", "Senate's map: JR 201"), ("20263E", "JR0201"): ("Senate", "House's map: JR 1")}
+
+
+def redraw_summary(code, key, long_s):
+    if (code, key) not in REDRAWN:
+        return f"{long_s} No governor's signature needed."
+    house, other = REDRAWN[(code, key)]
+    return (f"Redraws Mississippi's {house} districts for 2027 on. Its stated rules: equal population; no racial data; compact, "
+            "along county lines; if practical, keep Republican districts at about 55% Republican or more and add others; "
+            f"don't pit Republican incumbents against each other. The {other}. No governor's signature needed.")
 
 
 _TITLES = {}

@@ -744,18 +744,21 @@ const BillFacts = (() => {
   // (more: other classes, "mini" for the compact rows, "over" for a bill out of time. now: the row's status label, and
   // st the state's code, for the hover tip naming the steps: "In committee → ... → Law; now: Passed Senate". The pips
   // stay aria-hidden: the label beside them says the same to a screen reader.)
-  const steps = (uni, st) => [...(uni ? ["In committee", "On the floor", "Passed"] : ["In committee", "On the floor", "Passed one house", "Passed both houses"]),
+  // (noGov: Mississippi's resolutions redrawing a house's districts, done once both houses adopt them: four blocks, no
+  // governor; 2026-12-10, the owner.)
+  const noGov = (st, num) => st === "ms" && /^[HS]JR/.test(String(num || ""));
+  const steps = (uni, st, ng) => ng ? ["In committee", "On the floor", "Adopted by one house", "Adopted by both houses"] : [...(uni ? ["In committee", "On the floor", "Passed"] : ["In committee", "On the floor", "Passed one house", "Passed both houses"]),
     st === "us" ? "President" : st === "dc" ? "Mayor" : "Governor", "Law"];
-  const pipTip = (uni, st, now) => `${steps(uni, st).join(" → ")}${now ? `; now: ${now}` : ""}`;
-  function pips(stage, uni, more, now, st) {
+  const pipTip = (uni, st, now, ng) => `${steps(uni, st, ng).join(" → ")}${now ? `; now: ${now}` : ""}`;
+  function pips(stage, uni, more, now, st, num) {
     // Five steps, four in a one-house legislature (2026-12-02, the owner: "two grey blocks" after passing both houses read
     // as two steps left while the bill's picture shows one, the governor): the governor and the law are the last block,
     // outlined while the bill is on the governor's desk (stage 4).
-    const n = uni ? 4 : 5, k = +stage || 0, desk = k === 4, filled = k >= 5 ? n : desk ? n - 1 : uni && k >= 3 ? k : k + 1;
+    const ng = noGov(st, num), n = uni || ng ? 4 : 5, k = +stage || 0, desk = k === 4, filled = k >= 5 ? n : desk ? n - 1 : uni && k >= 3 ? k : k + 1;
     let out = "";
     for (let i = 0; i < n; i++) out += i < filled ? '<i class="on"></i>' : desk && i === filled ? '<i class="desk"></i>' : "<i></i>";
-    const tip = String(pipTip(uni, st, now)).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    return `<span class="pips s${k}${uni ? " uni" : ""}${more ? ` ${more}` : ""}" aria-hidden="true" title="${tip}">${out}</span>`;
+    const tip = String(pipTip(uni, st, now, ng)).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    return `<span class="pips s${k}${uni || ng ? " uni" : ""}${more ? ` ${more}` : ""}" aria-hidden="true" title="${tip}">${out}</span>`;
   }
   // A bill number as people write it: "HB1005" -> "HB 1005". Maine's records are "HLD307"/"SLD307" (the house that has
   // the paper, then its LD number), shown "LD 307". (The one copy in the pages; issues_site.py's shown() writes the same

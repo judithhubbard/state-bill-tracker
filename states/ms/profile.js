@@ -36,10 +36,10 @@ const STATE = {
   govReach: `<a href="mailto:governor@govreeves.ms.gov" data-contact="email|governor">Email the governor</a> · Jackson <a class="phone" href="tel:+16013593150" data-contact="call|governor">(601) 359-3150</a>`,
 
   // The bill's status page in the Legislature's bill status system (each version's `link`, from convert.py):
-  // /2026/pdf/history/HB/HB0001.xml.
+  // /sessions/2026/measures/HB/1.
   billUrl(p, session = DATA.session) {
     const m = /^([HS][BC])(\d+)$/.exec(p);
-    return m ? `https://billstatus.ls.state.ms.us/${session}/pdf/history/${m[1]}/${m[1]}${m[2].padStart(4, "0")}.xml` : "https://billstatus.ls.state.ms.us/";
+    return m ? `https://billstatus.lbo.ms.gov/sessions/${session}/measures/${m[1]}/${+m[2]}` : "https://billstatus.lbo.ms.gov/";
   },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
@@ -65,6 +65,8 @@ const STATE = {
   // after it was presented (Constitution, sec. 72). A bill the governor doesn't act on becomes law.
   // (A joint resolution redrawing a house's districts, sec. 254: in effect once both houses adopt it.)
   noGovernor: (b) => /^[HS]JR/.test(b.nums[0]),
+  lawLine: (b) => (STATE.noGovernor(b) ? "Adopted by both houses" : ""),
+  lawText: (b) => (/^[HS]JR/.test(b.nums?.[0] || "") ? "Adopted by both houses" : ""),
   govDeadline(iso, session, special) {
     if (!iso) return null;
     const [a, b, c] = iso.split("-").map(Number), t = new Date(a, b - 1, c);
