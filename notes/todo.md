@@ -146,7 +146,9 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
    pages, money steps, veto letters, NV emails, CA seated, MD/VA ballots). Next update: January, when Arizona's,
    Louisiana's, Maryland's, Minnesota's and Wyoming's video cells ("January") and Illinois's "What changed" fill in.
 9a. **Special sessions 2015-22:** survey and sources in notes/special-sessions-2015-22.md. The special
-   bills already in the old years (AK, CT, ND, MN) are marked and out of statistics (special.py's mark_light(), 2026-12-10).
+   bills already in the old years (AK, CT, ND, MN) are marked and out of statistics (special.py's mark_light()). Seventeen
+   states' added 2026-12-10 (that note's "Done since"); left: California's and Texas's from GitHub (its "Ready"), the
+   owner's 10 Open States files, and the states not yet tried or whose own sites didn't answer.
 9. **File count: solved 2026-12-09**, 9,784 files against the 19,500 stop (docs/hosting.md).
 10. **The daily contacts audit** (tools/contacts_audit.py): work through its table on GitHub's copies (`gh workflow run
     copy-data.yml -f state=<st>`); left: PA (29). MO's 155 were fixed 2026-12-02 (checked 2026-12-10: 163 of 163
@@ -422,8 +424,7 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
 - **Bill links with the sharer's side** (2026-11-29; "· with “I oppose”" beside "Copy link to share"): left, the
   Function's fallback page (billPage) passing the side on by a small script. Watch the "bill-link-copied/side" event
   count before doing more.
-- **Older years, left on purpose:** Minnesota's 2020 special sessions (20 laws: their bill numbers repeat 2019's, so links
-  would point to 2019); bills with no topic where only an any-subject committee saw them (Arizona's Government,
+- **Older years, left on purpose:** bills with no topic where only an any-subject committee saw them (Arizona's Government,
   Judiciary after 2016, Commerce, Health and Human Services; Vermont 2015-21, about 250 a session; Rules, Ways and Means,
   Appropriations, Finance ...: no precise rule found; states/LIGHT.md); Montana's full titles (one PDF a bill, about 5
   hours a session).

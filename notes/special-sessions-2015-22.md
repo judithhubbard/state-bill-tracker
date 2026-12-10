@@ -1,5 +1,19 @@
 # Special sessions 2015-2022: what's missing and where it could come from (2026-12-10)
 
+**Done since (2026-12-10, `states/light.py --specials`, states/LIGHT.md "Special sessions"; bills / laws, each session):**
+NV 2015 4/4, 2016 2/2, 2020 8/5 and 11/8 (3 amendments), 2021 2/2. OR 2018 1/1, 2020 23/22, 11/10, 6/4, 2021 2/2, 4/4.
+NM 2015 3/3, 2016 21/7, 2017 16/3, 2020 37/7, 5/1, 2021 10/4, 26/7, 2022 3/3. SD 2017 1/1, 2018 3/3, 2020 1/1, 2021 2/1 (the
+attorney general's impeachment session had no bills). WV 2016 43/12, 2/1, 2017 42/7, 11/6, 1/1, 2018 17/8, 3/0, 2019 167/47,
+6/3, 2021 9/7, 48/21, 80/40, 2022 12/6, 30/15, 5/1, 6/3. NC 2016 2/2, 1/1 (HB 2), 4/1, 23/2, 2/0, 2017-18 7/2, 5/2, 4/3.
+CO 2017 2/0, 2020 34/10. MD 2021 7/3. WI 2017-18 11/11, 1/1 (Foxconn), 10/9, 6/0, 2020 8/0. NE 2021 15/7. WY 2020 10/3, 2021
+41/1. MS 2016 1/1, 1/1, 2017 9/7, 2018 5/3, 2022 3/3. ID 2015 1/1, 2020 8/3, 2022 1/1. MT 2017 20/9. UT 2017 3/3, 2018 9/9, 3/3, 2019 5/5, 2/2, 2020
+17/13, 4/4, 24/21, 22/19, 2021 16/15, 11/11, 2022 2/1.
+MN 2020 20 laws. FL 2015 37/12, 3/0, 4/0, 2017 13/4, 2021 15/4, 8/4, 2022 6/3, 9/2, 7/3. Checked: wherever a session numbers its laws, the chapters run with none missing; MN's 20 match
+the Revisor's list.
+**Ready, not run (GitHub):** `gh workflow run light-history.yml -f state=ca -f specials=true` (2015-16's two) and the same
+with `state=tx` (2017; the FTP answers only GitHub). Texas 2021's three come with the ordinary downloads
+(states/tx/convert.py's SPECIALS_FROM is now 2021). Wisconsin's 2020-21 one waits for its 2021-22 file, which isn't written.
+
 A survey, nothing built. (V) was verified that day; (I) is from memory: check before relying on it. Nobody checked
 that Open States has the files listed at the end.
 
@@ -54,7 +68,10 @@ Verified (V) = an official list or page answered today, or it's in repo data. In
 | PA, OH | none | none needed (V: PA files 404; OH's list) |
 
 **Shortest Open States list for the owner (12 files)**
-I didn't check that Open States offers these, or its exact names.
+**Checked 2026-12-10** on Open States' public list (open.pluralpolicy.com/data/session-json/; a download needs a login):
+10 of the 12 are there, as "2018, 1st Special Session" and so on (Virginia's five), "2020 Special Session" and "2021
+Special Session" (Kansas) and "First Special Session 2019", "2021", "2022" (Alabama). **Not there:** Alabama's 2021
+Second, Hawaii's 2017. It also lists special sessions for states whose own sites didn't answer: GA, KY, LA, IN, MO, AR, OK, AZ.
 - **Virginia (5):** 2018 Special I, 2018 Special II, 2019 Special I, 2020 Special I, 2021 Special II. (2021 Special I appears to be in our 2021 file: 560 laws.)
 - **Kansas (2):** 2020 Special, 2021 Special.
 - **Alabama (4):** 2019 First, 2021 First, 2021 Second, 2022 First.

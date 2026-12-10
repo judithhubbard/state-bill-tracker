@@ -62,3 +62,34 @@ def what(session, scratch):
            for k in want):
         return None
     return L.texts_file(scratch, session)
+
+
+# Special ("extraordinary") sessions (2026-12-10): the site's own section for each ("/sessioninfo/2022extra1/"), read as a
+# year's.
+SPECIALS = [2015, 2020, 2022]
+
+
+def specials(session, data):
+    from states import special as SP
+    saved = sys.argv
+    sys.argv = [saved[0]]
+    try:
+        from states.id import fetch as F
+    finally:
+        sys.argv = saved
+    F.DATA, F.BUDGET = data, 0
+    code = f"{session}extra1"
+    F.committees = lambda *a, **k: None
+    F.session(code)
+    if not os.path.exists(os.path.join(data, code, "list.json")):
+        return None
+    os.makedirs(os.path.join(data, str(session)), exist_ok=True)
+    for n in ("list.json", "bills"):  # (the converter reads the year's folder)
+        os.rename(os.path.join(data, code, n), os.path.join(data, str(session), n))
+    return [SP.Special(session, 1, code)]
+
+
+def correct_special(sp, recs):
+    for r in recs:
+        for v in r["vers"]:
+            v["link"] = v["link"].replace(f"/sessioninfo/{int(sp)}/", f"/sessioninfo/{sp.code}/")

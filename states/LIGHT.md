@@ -280,7 +280,7 @@ UT: "Utah 2017 General Session" ... "Utah 2022 General Session" (each its year).
 MD: "Maryland 2017 Regular Session" ... "Maryland 2022 Regular Session" (each its year).
 VA: "Virginia 2017 Regular Session" ... "Virginia 2021 Regular Session" (each its year).
 AR: "Arkansas 2019 Regular Session" (2019), "Arkansas 2020 Fiscal Session" (2020), "Arkansas 2021 Regular Session" (2021), "Arkansas 2022 Fiscal Session" (2022).
-Special and extraordinary sessions are left out. Each state's light history starts at the earliest year it has without a gap.
+Special and extraordinary sessions are left out of these files (added from the legislatures' own records: "Special sessions" below). Each state's light history starts at the earliest year it has without a gap.
 
 ## What it does in the older years (2026-11-29)
 
@@ -764,3 +764,19 @@ Tennessee, Rhode Island, Oklahoma, Vermont, the District with vetoes), whose zip
 light-history.yml -f state=<st> -f overrides=true` for each (their converter reads override lines, and Maine's were
 corrected from the bill pages). The official converters' light years (Idaho's 34 vetoes read from each bill's page:
 all stood) read the same way as their full sessions, which test/data_check.py now checks.
+
+## Special sessions (2026-12-10)
+
+`python3 states/light.py --specials ST [SESSION ...]` (default the hook's `SPECIALS`) adds the special sessions' bills to
+light files already written: read with the state's own fetch and converter code into a scratch folder, numbered "HBXA1",
+marked `xs`, each version with its own `link` (build_data.py's issue pages use it before `billUrl`), out of `counts` (its
+"special" and "specialLaws" give theirs) and of the statistics (`apart()`). The regular session's records aren't touched;
+a second run replaces what the first added; a redo of the file (`states/light.py ST`) carries them over. A two-year
+session's file takes both years'. The file's "specials" says when, which and from where. Nothing is written unless every
+bill of a session was read; with `LIGHT_KEEP` set, the next run goes on.
+
+A state's hook gives `specials(session, scratch)` (a list of `SP.Special`, or None when not finished), optionally
+`correct_special(sp, recs)`; or `special_records()` where the light reader isn't the converter (Mississippi, Minnesota).
+On GitHub: `gh workflow run light-history.yml -f state=ca -f specials=true`. Utah's hook reads
+`states/ut/light_codes.json` (wordings' action codes, learned from 2025-26's bills).
+Which states are done: notes/special-sessions-2015-22.md.

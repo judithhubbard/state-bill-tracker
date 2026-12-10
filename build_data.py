@@ -2756,6 +2756,8 @@ def write_light_issues(light, current):
 
         def extra(idx, L=L, s=s):
             urls = light_urls(s, [L["nums"][i] for i in idx], current, prof_js)
+            # (A special session's bill has its own address in the file, or "": states/light.py's add_specials().)
+            urls = [(v[0]["link"] if (v := L["recs"][i].get("vers")) and "link" in v[0] else u) for i, u in zip(idx, urls)]
             linked.append(sum(1 for u in urls if u))
             return {"urls": dict(zip(idx, urls)), "titles": L["titles"], "facts": {i: light_facts(L["recs"][i]) for i in idx}}
         write_issues(s, L["issues"], "", current, labels, extra)

@@ -1962,6 +1962,9 @@ For any other state, states/special.py does the converter's part: `Special` (a s
 code), `together()` (reads each special session with the state's own reading, renumbers and marks its records); Arkansas's
 convert.py is the model. A special session's records need their own `link`s, and a profile that writes `v.p` should
 write `SN(v.p)`.
+The old years' light files hold them too (2026-12-10): `states/light.py --specials ST [SESSION]` adds them, already
+numbered "HBXA1", marked `xs` and with their own link, changing nothing else in the file (states/LIGHT.md, "Special
+sessions").
 
 **Bills that skip the governor (2026-12-10, the owner).** A profile's `noGovernor(b)` (Mississippi's joint resolutions
 redrawing a house's districts, Constitution sec. 254) makes the road end at the second house's floor vote ("Takes effect if it passes" beside it, no step: the vote itself puts it in effect), and

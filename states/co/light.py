@@ -32,3 +32,27 @@ def records(session, data, P):
 # signature, read by hand into states/co/light_outcomes_2015.json (states/light_settle.py's kept()).
 from states import light_settle as _LS
 settle = _LS.kept("co")
+
+
+# Special ("extraordinary") sessions (2026-12-10): leg.colorado.gov's own search and bill pages, three seconds apart, as
+# the newer sessions (2017's two bills, 2020's thirty-odd).
+SPECIALS = [2017, 2020]
+SPECIALS_SOURCE = "leg.colorado.gov bill pages (Colorado General Assembly)"
+
+
+def specials(session, data):
+    import os, sys
+    from states import special as SP
+    saved = sys.argv
+    sys.argv = [saved[0], str(session)]
+    try:
+        from states.co import fetch as F
+    finally:
+        sys.argv = saved
+    F.DATA, F.YEARS = data, [session]
+    F.special_sessions()
+    out = []
+    for code in sorted(f for f in os.listdir(data) if len(f) == 5 and f.startswith(str(session))):
+        if os.listdir(os.path.join(data, code, "bills")):
+            out.append(SP.Special(session, ord(code[4]) - ord("A"), code))
+    return out or None

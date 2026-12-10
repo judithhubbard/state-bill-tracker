@@ -47,3 +47,33 @@ def what(session, data):
         if m and (b.get("Synopsis") or "").strip():
             out[m.group(1) + m.group(2)] = b["Synopsis"].strip()
     return out
+
+
+# Special sessions (2026-12-10): the General Assembly's own list ("2021S1") and, for each bill passed, its page (the
+# governor's action).
+SPECIALS = [2021]
+SPECIALS_SOURCE = "mgaleg.maryland.gov (Maryland General Assembly: bill list and bill pages)"
+
+
+def specials(session, data):
+    import os
+    from states import special as SP
+    from states.md import fetch as F
+    F.DATA = data
+    codes = F.specials(session)
+    for code in codes:
+        path = os.path.join(data, f"legislation_{code}.json")
+        bills = json.load(open(path))
+        F.governor(code, bills)
+        # (The list was last saved a week after the session; laws made since are named only on the bill's page: HB 3 and HB 4
+        # of 2021, "Enacted under Article II, Section 17(c) ... - Chapter 33".)
+        pages = os.path.join(data, f"governor_{code}.json")
+        pages = json.load(open(pages)) if os.path.exists(pages) else {}
+        for b in bills:
+            status = (pages.get(b.get("BillNumber")) or {}).get("status") or ""
+            m = re.search(r"^(?:Enacted|Approved).* - Chapter (\d+)$", status)
+            if m and not b.get("ChapterNumber"):
+                b["ChapterNumber"], b["Status"] = f"CH{int(m.group(1)):04d}", status
+        with open(path, "w") as f:
+            json.dump(bills, f)
+    return [SP.Special(session, int(c[-1]), c) for c in codes] or None

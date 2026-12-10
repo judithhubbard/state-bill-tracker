@@ -409,3 +409,41 @@ if __name__ == "__main__":
     for s in [int(a) for a in sys.argv[1:] if a.isdigit()] or SESSIONS:
         with tempfile.TemporaryDirectory(prefix=f"mn-cited-{s}-") as tmp:
             cited(s, tmp, force="--force" in sys.argv)
+
+
+# 2020's seven special sessions (2026-12-10), the laws and vetoes of each as settle()'s specials() adds the first years':
+# the session laws' list and each bill's status record. Their numbers repeat 2019's special session's, so they're
+# numbered on from it (xs 2 to 8, the Legislature's second to eighth: "HFXB1", states/special.py), and their titles name
+# the month. Each links its law.
+SPECIALS = [2019]
+SPECIALS_SOURCE = "the Revisor of Statutes' session laws and bill status records (www.revisor.mn.gov, api.revisor.mn.gov)"
+MONTHS_2020 = ["June", "July", "August", "September", "October", "November", "December"]
+
+
+def special_records(session, data, P):
+    import html
+    from states import light_settle as LS, special as SP
+    recs = []
+    for k in range(1, 8):
+        page = LS.get(f"https://www.revisor.mn.gov/laws/2020/{k}/")
+        if page is None:
+            return None
+        for row in _laws_page(page):
+            kind, n = re.match(r"([HS]F)(\d+)$", row["bill"]).groups()
+            xml = LS.get(f"https://api.revisor.mn.gov/bills/v1/91/2020/{k}/{kind}/{n}/")
+            if not xml:
+                return None
+            o = _revisor(xml) or {}
+            desc = re.search(r"<DESCRIPTION>(.*?)</DESCRIPTION>", xml, re.S)
+            author = re.search(r"<MEMBER_NAME>(.*?)</MEMBER_NAME>", xml, re.S)
+            days = sorted(re.findall(r"<ACTION_DATE>(\d{4}-\d\d-\d\d)", xml))
+            title = html.unescape(" ".join((desc.group(1) if desc else row["bill"]).split()))
+            r = LS.record(P, row["bill"], f"{title} ({MONTHS_2020[k - 1]} 2020 special session)", 6 if row["veto"] == "FULL" else 5,
+                          o.get("day") or (days[-1] if days else ""), " ".join((author.group(1) if author else "").split()),
+                          None, days[0] if days else "")
+            r["base"], r["prev"] = list(r["nums"]), set()
+            for v in r["vers"]:
+                v["link"] = f"https://www.revisor.mn.gov/laws/2020/{k}/Session+Law/Chapter/{row['chapter']}/"
+            SP.mark([r], k + 1)
+            recs.append(r)
+    return recs, {}, ["the seven special sessions of 2020"]

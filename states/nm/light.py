@@ -49,3 +49,43 @@ def fetch(session, data):
 # (states/light_settle.py's kept()).
 from states import light_settle as _LS
 settle = _LS.kept("nm")
+
+
+# Special sessions (2026-12-10): the list page's menu names them ("2022 3rd Special": the Legislature's own count, over
+# its two years). Each one's list, bills and fiscal impact reports, and the year's members.
+SPECIALS = [2015, 2016, 2017, 2020, 2021, 2022]
+
+
+def specials(session, data):
+    import re
+    from states import special as SP
+    saved = sys.argv
+    sys.argv = [saved[0], str(session)]
+    try:
+        from states.nm import fetch as F
+    finally:
+        sys.argv = saved
+    F.DATA, F.ONLY = data, session
+    F.MARKER, F.MEMBERS = os.path.join(data, "incomplete"), os.path.join(data, "members")
+    F.COMMITTEES = os.path.join(data, "committees")
+    F.EXTRAS = tuple(e for e in F.EXTRAS if e[0] == "firs")
+    found, out = F.sessions(), []
+    reg = os.path.join(data, str(session))
+    os.makedirs(reg, exist_ok=True)
+    F.core_files(session, reg, {})  # (the year's members, for the sponsors)
+    # (The list numbers them through the two-year Legislature, "2022 3rd Special", the bill pages by the year, "22s".)
+    names = [n for n in found if re.fullmatch(rf"{session} (?:\d\w\w )?Special", n)]
+    for k, name in enumerate(sorted(names, key=lambda n: found[n]), 1):
+        sp, state = SP.Special(session, k, f"{session}S{k}"), {}
+        folder = os.path.join(data, f"{session}S{sp.k}")
+        os.makedirs(folder, exist_ok=True)
+        rows = F.read_list(SP.Special(session, k, name), folder, found, state)
+        if not rows:
+            return None
+        F.bill_pages(sp, folder, state, rows)
+        F.extras(sp, folder, state)
+        F.save(state, os.path.join(folder, "state.json"))
+        if any(not os.path.exists(os.path.join(folder, "bills", f"{k}.html")) and k not in (state.get("absent") or {}) for k in F.wanted(rows)):
+            return None
+        out.append(sp)
+    return sorted(out, key=lambda s: s.k) if found else None

@@ -35,3 +35,15 @@ def fetch(session, data):
 # (states/light_settle.py's kept()).
 from states import light_settle as _LS
 settle = _LS.kept("ca")
+
+
+# 2015-16's two extraordinary sessions (2026-12-10; the End of Life Option Act, ABX2-15), in the same zip's tables.
+SPECIALS = [2015]
+
+
+def specials(session, data):
+    if not fetch(session, data):
+        return None
+    import importlib  # (afresh for each session: add_specials() drops the converter between them)
+    C = importlib.import_module("states.ca.convert")
+    return C.specials(session) or None

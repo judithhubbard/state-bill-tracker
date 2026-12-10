@@ -45,3 +45,30 @@ def twins(session, recs):
     texts = {r["nums"][0]: r["summary"] if whole(r.get("summary") or "") else None for r in recs}
     index = {n: i for i, r in enumerate(recs) for n in r["nums"]}
     return TW.same_words("ms", f"light {session}", recs, index, texts)[0]
+
+
+# Special ("extraordinary") sessions (2026-12-10): the site's "20181E" folders, read as a regular session.
+SPECIALS = [2016, 2017, 2018, 2022]
+
+
+def special_records(session, data, P):
+    saved = sys.argv
+    sys.argv = [saved[0], str(session)]
+    try:
+        from states.ms import fetch as F
+    finally:
+        sys.argv = saved
+    F.DATA, F.ONLY = data, session
+    F.MARKER, F.CA = os.path.join(data, "incomplete"), os.path.join(data, "ca.pem")
+    F.CONTEXT = F.ca_bundle()
+    codes = F.specials(session)
+    for code in codes:
+        F.session(code)
+        if any(not os.path.exists(os.path.join(data, code, "history", f"{k}.xml")) for k in F.measures(code) or {}):
+            return None
+    os.makedirs(os.path.join(data, str(session)), exist_ok=True)
+    with open(os.path.join(data, str(session), "allmsrs.xml"), "w") as f:
+        f.write("<LASTACTION></LASTACTION>")  # (the regular session's list, empty: the converter reads them together)
+    from states.ms import convert as C
+    recs = C.load_session(session)[0]
+    return recs, C._PARTIES.get(session) or {}, codes

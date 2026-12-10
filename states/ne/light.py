@@ -74,3 +74,24 @@ def settle(session, recs, data):
         known["source"] = "the Clerk of the Legislature's final worksheets (nebraskalegislature.gov/FloorDocs/<leg>/PDF/WorkSheet/)"
         LS.save("ne", session, known)
     LS.report("ne", session, recs, LS.apply("ne", session, recs, known, every=True))
+
+
+# The 107th's First Special Session, September 2021, redistricting (2026-12-10): fetch.py's specials() finds each LB by
+# number search, three seconds apart; votes and statements left out.
+SPECIALS = [2021]
+SPECIALS_SOURCE = "nebraskalegislature.gov bill pages (Nebraska Legislature)"
+
+
+def specials(session, data):
+    import os, sys
+    from states import special as SP
+    saved = sys.argv
+    sys.argv = [saved[0], str(session)]
+    try:
+        from states.ne import fetch as F
+    finally:
+        sys.argv = saved
+    F.DATA, F.MARKER = data, os.path.join(data, "incomplete")
+    F.votes, F.statements = (lambda *a, **k: True), (lambda *a, **k: None)
+    F.specials([session])
+    return [SP.Special(session, int(n[-1]), n) for n in sorted(os.listdir(data)) if n.startswith(f"{session}-s")] or None

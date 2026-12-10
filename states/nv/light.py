@@ -5,7 +5,7 @@ digest: about 1,100-1,300 a session, a second apart, the server taking about 1.7
 members (with party) and the standing committees. Votes member by member (four or five requests a bill), the committee
 minutes and the veto messages (under /Reports/, which robots.txt bars) are left out: the history lines carry each floor
 vote's tally and result. NELIS serves 2015 in today's shape (checked 2026-11-24: the 78th's AB list, 498 bills, and AB
-1's Overview). Special sessions are left out, as now."""
+1's Overview). Special sessions: specials()."""
 import os, sys
 from states import window as W
 
@@ -41,6 +41,41 @@ def fetch(session, data):
     if missing:
         print(f"nv {session}: not downloaded: {' '.join(missing)}", flush=True)
     return not missing
+
+
+# Special sessions (2026-12-10): NELIS's menu lists them ("32nd2020Special"); an even year's go in the two-year session's
+# file. Each one's lists and bills, a second apart, and the members (four to sixty-odd bills each).
+SPECIALS = [2015, 2019, 2021]
+
+
+def specials(session, data):
+    import re
+    from states import special as SP
+    saved = sys.argv
+    sys.argv = [saved[0], str(session)]
+    try:
+        from states.nv import fetch as F
+    finally:
+        sys.argv = saved
+    F.DATA, F.MARKER = data, os.path.join(data, "incomplete")
+    page = F.request(f"/App/NELIS/REL/{F.session_name(session)}", "session list", "Special") or ""
+    codes = sorted({c for c in re.findall(r"/App/NELIS/REL/(\d+[a-z]{2}\d{4}Special)", page) if int(c[-11:-7]) in (session, session + 1)},
+                   key=lambda c: int(re.match(r"\d+", c).group(0)))
+    F.members(session, os.path.join(data, str(session)), {}, False)
+    out = []
+    for k, code in enumerate(codes, 1):
+        sp, state = SP.Special(session, k, code), {}
+        folder = os.path.join(data, f"{session}S{k}")
+        os.makedirs(folder, exist_ok=True)
+        listing = F.lists(sp, folder, state)
+        if not listing:
+            return None
+        F.overviews(sp, folder, state, listing)
+        F.committees(sp, folder, state)
+        if not set(F.wanted(listing)) <= {n[:-5] for n in os.listdir(os.path.join(folder, "bills"))}:
+            return None
+        out.append(SP.Special(session, k, f"{session}S{k}"))  # (the converter's name for it)
+    return out if codes else None
 
 
 # "What it does" (2026-12-02, notes/older-summaries-survey.md): the Legislative Counsel's Digest, beside the long title the records keep as their

@@ -276,3 +276,32 @@ def journal_check(session, recs, data, known):
         if b not in every:
             for x in lines:
                 print(f"   (not vetoed) {b}: {x}", flush=True)
+
+
+# The 2017 special session (2026-12-10), from the Legislature's FTP, which answers GitHub only: the histories of the
+# bills and joint resolutions, about a second a file. (2021's three are full ones: states/tx/convert.py's SPECIALS_FROM.)
+SPECIALS = [2017]
+SPECIALS_SOURCE = "the Texas Legislature's bill histories (ftp.legis.state.tx.us/bills/<session>/billhistory/)"
+
+
+def specials(session, data):
+    import glob, os, sys
+    from states import special as SP
+    from states.tx import profile as P
+    saved = sys.argv
+    sys.argv = [saved[0], str(session)]
+    try:
+        from states.tx import fetch as F
+    finally:
+        sys.argv = saved
+    P.DATA = data
+    leg, out = (session - 1847) // 2, []
+    for k in range(1, 10):
+        code = f"{leg}{k}"
+        if not F.listing(f"{FTP}/{code}/billhistory")[1]:
+            break
+        F.session(code)
+        if not os.path.exists(os.path.join(data, code, "complete")) or not glob.glob(os.path.join(data, code, "billhistory", "*.xml")):
+            return None
+        out.append(SP.Special(session, k, code))
+    return out or None
