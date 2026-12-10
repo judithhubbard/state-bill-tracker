@@ -12,16 +12,27 @@ out yet." The screens: claude.ai/artifact/NqZckttWvbTaA4VaRxASHX (private to the
    with its contact box open. Subject: the biggest news ("S120B is on the governor's desk, and 1 more").
 4. **Settings,** from a private link in each email: daily or weekly, unsubscribe and delete.
 
-Sent for: a hearing scheduled, a committee or floor vote, sent to the governor, signed or vetoed, sent to the voters, dead
-for the session. Not sent for: paperwork (referrals, readings, new sponsors). The words are the Watchlist tab's "New:" words.
+**What counts as moving** (proposed to the owner 2026-12-10; narrower than the site's "New"): put on a committee agenda, or
+that meeting moved or canceled; a committee or floor vote, pass or fail; its text changed (an amendment adopted, not one only
+filed, nor a new print number alone); sent to the governor; signed, vetoed or law without a signature; a veto overridden;
+the voters' decision; died. Not: introduction, referral, readings and calendars, the other house receiving it, sponsors,
+fiscal notes, law numbers. One day's steps are one email, the most important first. (Agendas are in `agenda`, not the
+history: a sent meeting is remembered by committee and day.)
+
+**One list per address** (proposed 2026-12-10). Every starred bill is in it, from any state and any device; a bill twice is
+one bill. The same browser adds later stars without confirming again (it keeps a token); another device's bills join after
+a click in a confirming email, so a stranger can't add bills to someone's list. Unstarring takes a bill out. Clearing a
+browser's data doesn't.
+**Stopping:** "Stop emails about this bill" under each bill; "Unsubscribe" at the bottom, to a page with one button (mail
+scanners open links, so opening it alone does nothing), and the mail app's own Unsubscribe button (List-Unsubscribe-Post).
+Unsubscribing deletes the address and its list at once; the stars in the browser stay.
 
 ## How it would be built
 - **No personal data on GitHub** (the repo and its logs are public). publish.yml writes one public file of the day's bill
   changes; a Worker, once a morning, matches it to the subscribers and sends.
 - **Storage:** Cloudflare D1 (KV's free plan allows 1,000 writes a day): email, confirmed or not, daily or weekly, bills, the
   last step sent for each. Not stored: sides, actions logged, county, opens or clicks (no tracking pixels).
-- **Starred bills live in each browser,** so a signed-up browser sends its stars as they change. Signing up with the same
-  email on a second device adds its bills, once confirmed.
+- **Starred bills live in each browser,** so a signed-up browser sends its stars as they change. ("One list per address", above.)
 - **A bad data day:** hold a state's emails when unusually many of its bills change at once, or when a bill's news goes
   backward; tell the owner. (Kansas's wrong votes of 2026-12-10 are the kind.) Never send the same step twice.
 - **Abuse:** limit sign-ups by address and by visitor; every send carries one-click unsubscribe; bounces and complaints
