@@ -4,7 +4,9 @@ The owner, 2026-12-10: yes to the site holding people's emails and the bills the
 out yet." The screens: claude.ai/artifact/NqZckttWvbTaA4VaRxASHX (private to the owner).
 
 ## What people see
-1. **Sign up:** one box on /your-bills/, and one under a bill just starred ("No thanks" hides it for good). No account.
+1. **Sign up:** one small text link, "Email me updates", in /your-bills/'s count line and last in a starred bill's quiet row.
+   The email field opens only when it's clicked. No box, no prompt after starring (the owner, 2026-12-10, of a colored
+   box: "pretty obtrusive"). No account.
 2. **Confirm:** an email with one button. Nothing else is sent until it's clicked; unconfirmed addresses go after 7 days.
 3. **The email:** at most one a day, only when a bill moved. Bills a person can act on first, one button each, to the bill
    with its contact box open. Subject: the biggest news ("S120B is on the governor's desk, and 1 more").
