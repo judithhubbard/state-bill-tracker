@@ -4640,16 +4640,31 @@ def finish(session, core, current, urls):
             j = person_template.find("</h1>", i)
             if i >= 0 and j >= 0:
                 person_template = person_template[:j] + "</div>" + person_template[j + 5:]
+            # The pages at /<slug>/ (members, shared last names, moved addresses, former members) aren't files: they go into
+            # data/people.json, and the site's Pages Function puts each together at its address, the same page byte for
+            # byte (person_pages.py, lists_pages/bill_worker.js's personPage(); 2026-12-09, Cloudflare's 20,000 files).
+            # members: {slug: (who, id)}, whole: {slug: html}; a later page at the same address replaces an earlier one,
+            # as the files did. A folder the build writes itself (governor/, watchlist/) keeps its file.
+            person_base = frame_tabs(person_template, "person").replace(marker, data_tag("../", ' data-base="../"'))
+            def person_page(who, id_, slug):
+                preset = json.dumps({"who": id_}).replace('"', "&quot;")
+                page = person_base.replace(f"<title>{P.SITE_NAME}</title>",
+                                           f'<title>{who} · {P.SITE_NAME}</title>\n<meta name="abt-preset" content="{preset}">', 1)
+                return github_page(page, preload("../") + page_meta(f'{who} · {state_words()} · State Bill Tracker',
+                                                                    f'{who} in the {P.LEGISLATURE}: bills, committees and how to get in touch.',
+                                                                    f'{slug}/'))
+            members, whole = {}, {}
+            def put(slug, html):
+                if os.path.isdir(os.path.join(GITHUB, slug)):
+                    with open(os.path.join(GITHUB, slug, "index.html"), "w") as f:
+                        f.write(html)
+                    return
+                members.pop(slug, None)
+                whole[slug] = html
+            taken = lambda slug: slug in members or slug in whole or os.path.exists(os.path.join(GITHUB, slug))
             for leg in core["legislators"]:
-                page = frame_tabs(person_template, "person").replace(marker, data_tag("../", ' data-base="../"'))
-                preset = json.dumps({"who": leg["id"]}).replace('"', "&quot;")
-                page = page.replace(f"<title>{P.SITE_NAME}</title>",
-                                    f'<title>{leg["title"]} {leg["name"]} · {P.SITE_NAME}</title>\n<meta name="abt-preset" content="{preset}">', 1)
-                os.makedirs(os.path.join(GITHUB, leg["slug"]), exist_ok=True)
-                with open(os.path.join(GITHUB, leg["slug"], "index.html"), "w") as f:
-                    f.write(github_page(page, preload("../") + page_meta(f'{leg["title"]} {leg["name"]} · {state_words()} · State Bill Tracker',
-                                                        f'{leg["title"]} {leg["name"]} in the {P.LEGISLATURE}: bills, committees and how to get in touch.',
-                                                        f'{leg["slug"]}/')))
+                whole.pop(leg["slug"], None)
+                members[leg["slug"]] = (f'{leg["title"]} {leg["name"]}', leg["id"])
             # /governor/ (Congress: /president/): the same page, opened to the governor's record (tracker.html's renderGov()).
             if any(leg["slug"] == GOV_SLUG for leg in core["legislators"]):
                 print(f"   warning: a legislator's page is at /{GOV_SLUG}/; no governor's page")
@@ -4678,21 +4693,17 @@ def finish(session, core, current, urls):
                 by_last[name_key(leg["name"]).split()[-1]].append(leg)
             for last, legs in by_last.items():
                 if len(legs) > 1:
-                    os.makedirs(os.path.join(GITHUB, last), exist_ok=True)
-                    with open(os.path.join(GITHUB, last, "index.html"), "w") as f:
-                        f.write(choose_page(legs))
+                    put(last, choose_page(legs))
             # Legislator addresses that changed (a profile's MOVED_PAGES: old slug -> new slug, or a list of slugs when the
             # old address named several people): the old address forwards, or offers the choice, so links keep working.
             by_slug = {leg["slug"]: leg for leg in core["legislators"]}
             for old_slug, new in (getattr(P, "MOVED_PAGES", None) or {}).items():
-                if old_slug in by_slug or os.path.exists(os.path.join(GITHUB, old_slug)):
+                if old_slug in by_slug or taken(old_slug):
                     continue  # (the address is someone's page again)
                 legs = [by_slug[x] for x in ([new] if isinstance(new, str) else new) if x in by_slug]
                 if not legs:
                     continue
-                os.makedirs(os.path.join(GITHUB, old_slug), exist_ok=True)
-                with open(os.path.join(GITHUB, old_slug, "index.html"), "w") as f:
-                    f.write(moved_page(legs[0]["slug"]) if len(legs) == 1 else choose_page(legs, "Which legislator?"))
+                put(old_slug, moved_page(legs[0]["slug"]) if len(legs) == 1 else choose_page(legs, "Which legislator?"))
             # Members of the session who no longer hold a seat (a later session's members took office first: turnover()):
             # their old address says so, links their bills in the session, and names who holds the seat now.
             gone, _ = turnover(session)
@@ -4704,16 +4715,29 @@ def finish(session, core, current, urls):
                     if p["key"] not in gone:
                         continue
                     slug = p["key"].split()[-1] if lasts[p["key"].split()[-1]] == 1 else p["key"].replace(" ", "-")
-                    if not re.fullmatch(r"[a-z0-9-]+", slug) or os.path.exists(os.path.join(GITHUB, slug)):
+                    if not re.fullmatch(r"[a-z0-9-]+", slug) or taken(slug):
                         continue  # (the address is a sitting member's page, or a "Which ...?" page)
                     district = re.match(r"\d+", seat[2:]).group()
                     now = [l for l in core["legislators"] if l["house"] == seat[0] and str(l["district"]) == district]
-                    os.makedirs(os.path.join(GITHUB, slug), exist_ok=True)
-                    with open(os.path.join(GITHUB, slug, "index.html"), "w") as f:
-                        f.write(former_page(p, seat, session, gone[p["key"]], now))
+                    put(slug, former_page(p, seat, session, gone[p["key"]], now))
                     wrote += 1
                 print(f"   {wrote} pages for members no longer in office")
-            print(f"   {len(core['legislators'])} legislator pages")
+            import person_pages
+            # (A folder the build writes or the Function's routes leave out, _routes.json: a file there, as before.)
+            own = lambda s: os.path.isdir(os.path.join(GITHUB, s)) or s in (GOV_SLUG, "watchlist", "data", "assets", "bill")
+            packed, left = person_pages.pack(person_page, {s: v for s, v in members.items() if not own(s)},
+                                             {s: v for s, v in whole.items() if not own(s)})
+            left.update({s: person_page(*v, s) for s, v in members.items() if own(s)})
+            left.update({s: v for s, v in whole.items() if own(s)})
+            for slug, html in left.items():  # (a page that couldn't be packed: a file, as before)
+                os.makedirs(os.path.join(GITHUB, slug), exist_ok=True)
+                with open(os.path.join(GITHUB, slug, "index.html"), "w") as f:
+                    f.write(html)
+            os.makedirs(os.path.join(GITHUB, "data"), exist_ok=True)
+            with open(os.path.join(GITHUB, "data", "people.json"), "w", encoding="utf-8") as f:
+                json.dump(packed, f, ensure_ascii=False, separators=(",", ":"))
+            print(f"   {len(core['legislators'])} legislator pages ({len(packed['m'])} members' and {len(packed['x'])} other pages in "
+                  f"data/people.json, {os.path.getsize(os.path.join(GITHUB, 'data', 'people.json')) // 1024} KB; {len(left)} as files)")
     else:
         out = os.path.join(SITE, f"{session}.html")
         # A Claude artifact page can't be larger than 16 MB.

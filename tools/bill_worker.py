@@ -1,5 +1,5 @@
 """Writes the bill links' (and issue feeds') Pages Function into the built site (build_site.sh): DIR/_worker.js from lists_pages/bill_worker.js
-with the site's address and each folder's name filled in, DIR/_routes.json giving it only /*/bill/*, /issues/*.xml, /list/* and /by/*, and each state's
+with the site's address and each folder's name filled in, DIR/_routes.json giving it each state's folder (bill and legislators' pages), /issues/*.xml, /list/* and /by/*, and each state's
 link preview card (tools/cards/<st>.png, made by tools/state_cards.sh) at DIR/cards/. Usage: python3 tools/bill_worker.py DIR"""
 import json
 import os
@@ -42,7 +42,17 @@ def main(out):
         # (And each shared list's own address, /list/<slug>, with its preview: listPage(), 2026-12-05.)
         # (And a group's lists, /by/<group>, and each one's short address, /by/<group>/<short>: groupPage(), listPage(),
         # 2026-12-08, a mock.)
-        json.dump({"version": 1, "include": ["/*/bill/*", "/issues/*.xml", "/list/*", "/by/*"], "exclude": ["/issues/*/feed.xml"]}, f)
+        # (And legislators' pages, /<st>/<slug>/, from each state's data/people.json: personPage(), 2026-12-09. So each
+        # state's folder, /<st>/* (which takes in its bill pages), less what is surely a file: its data, the session pages
+        # by their .html names, icons, the watchlist and the governor's page. A rule ending in "/" or "/*" also takes the
+        # address without it, and "*" spans slashes (wrangler's isRoutingRuleMatch(), as Pages does), so no rule can pick
+        # out one-segment addresses; the state's own page, /<st>/, and a session's, /<st>/2023, reach the Function and are
+        # passed on to the files. 52 + 3 includes and 9 excludes: Pages allows 100 rules.)
+        include = [f"/{st}/*" for st in NAMES] + ["/issues/*.xml", "/list/*", "/by/*"]
+        exclude = ["/issues/*/feed.xml", "/*/data/*", "/*/20*.html", "/*.ico", "/*.png", "/*/watchlist/*", "/*/governor/*",
+                   "/us/president/*", "/dc/mayor/*"]
+        assert len(include) + len(exclude) <= 100
+        json.dump({"version": 1, "include": include, "exclude": exclude}, f)
     os.makedirs(os.path.join(out, "cards"), exist_ok=True)
     for st in NAMES:
         card = os.path.join(HERE, "cards", f"{st}.png")

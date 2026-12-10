@@ -10,7 +10,8 @@
 //
 // It's the site's Cloudflare Pages Function in advanced mode: build_site.sh puts this file at the top of the built site as
 // _worker.js, with __ROOT__ (the site's address) and __NAMES__ (each folder's name) filled in, and _routes.json sends it
-// only /*/bill/* (every other address is served from the files as before, and costs no Function request). It reads the
+// /*/bill/* (and, since 2026-12-09, the rest of each state's folder but its data: personPage(); every other address is
+// served from the files as before, and costs no Function request). It reads the
 // site's own files (env.ASSETS, no Function request): the state's data/status.json (its sessions, each with its status
 // pieces' hashes "h" and its bill-page pieces' "s"), the bill's status piece (build_data.py's write_status_shards():
 // piece FNV-1a(number) % pieces, as lists_pages/status.js's statusOf()) and its bill-page piece (seo_record(): title,
@@ -454,6 +455,54 @@ const GROUP_STYLE = `
 .lists .meta { font-size: 14.5px; color: var(--ink2); }
 :root[data-theme="dark"] { --ink: #e4eded; --ink2: #a2b3b5; --bg: #0f1515; --sheet: #172020; --rule: #2a3637; --navy: #4cc3be; --on: #0f1515; }`;
 
+// Legislators' pages, /<st>/<slug>/ (2026-12-09: about 8,240 files, 45% of the site, under Cloudflare Pages' 20,000 a
+// deployment). build_data.py writes a state's members' pages (and its "Which Smith?", moved and former members' pages)
+// into one file, <st>/data/people.json (person_pages.py), and this puts each page together at its address: byte for byte
+// the file it was (the member's name, id and address in the gaps of the state's one page). _routes.json sends each state's
+// folder here, but its data, session pages, watchlist and governor's page (tools/bill_worker.py); any other address in
+// the folder (/ny/, /ny/2023, a name that isn't a member's) is passed to the files as before. As Pages did for the folders:
+// /ny/kelles and /ny/kelles/index.html are forwarded (308) to /ny/kelles/, and /ny/kelles// is the page too. The parsed
+// file is kept while its ETag is the same, so a warm isolate reads only the file's headers.
+const PERSON = /^\/([a-z]{2})\/([a-z0-9][a-z0-9-]*)(\/+|\/index\.html|\/index)?$/;
+const PEOPLE = new Map();
+async function people(env, origin, st) {
+  const r = await env.ASSETS.fetch(new Request(`${origin}/${st}/data/people.json`));
+  if (!r.ok) { if (r.body) await r.body.cancel(); return null; }
+  const tag = r.headers.get("etag") || "";
+  const kept = PEOPLE.get(st);
+  if (kept && tag && kept.tag === tag) { if (r.body) await r.body.cancel(); return kept; }
+  let data;
+  try { data = await r.json(); } catch (e) { return null; }
+  PEOPLE.set(st, { tag, data });
+  return { tag, data };
+}
+// The page at the address, from people.json (person_pages.py's page_of()), or null.
+function pageOf(data, slug) {
+  if (data.x && Object.prototype.hasOwnProperty.call(data.x, slug)) return data.x[slug];
+  const e = data.m && Object.prototype.hasOwnProperty.call(data.m, slug) ? data.m[slug] : null;
+  if (!e) return null;
+  const [vals, pat] = Array.isArray(e) ? [e, data.i] : [e.v, e.i];
+  const t = data.t;
+  let out = t[0];
+  for (let k = 0; k < pat.length; k++) out += vals[pat.charCodeAt(k) - 48] + t[k + 1];
+  return out;
+}
+async function personPage(request, env, url, st, slug, tail) {
+  const file = await people(env, url.origin, st);
+  const html = file ? pageOf(file.data, slug) : null;
+  if (html === null) return env.ASSETS.fetch(request);
+  if (!/^\/+$/.test(tail)) return new Response(null, { status: 308, headers: { location: `/${st}/${slug}/${url.search}` } });
+  // (The headers Pages gives an HTML file: checked on each visit, with an ETag for a 304. The page is people.json's and
+  // the address's alone, so its ETag is made from theirs, not from the page's 40 KB: 0.35 ms less.)
+  const headers = { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate",
+    "access-control-allow-origin": "*", "referrer-policy": "strict-origin-when-cross-origin", "x-content-type-options": "nosniff" };
+  if (file.tag) {
+    headers.etag = `"${fnv(`${file.tag} ${slug}`).toString(36)}"`;
+    if ((request.headers.get("if-none-match") || "").split(/\s*,\s*/).includes(headers.etag)) return new Response(null, { status: 304, headers });
+  }
+  return new Response(request.method === "HEAD" ? null : html, { headers });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -466,7 +515,11 @@ export default {
     const bg = BY_GROUP.exec(url.pathname);
     if (bg && LISTS) return groupPage(env, url, bg[1]);
     const m = NUM.exec(url.pathname);
-    if (!m || !NAMES[m[1]]) return env.ASSETS.fetch(request);
+    if (!m || !NAMES[m[1]]) {
+      const pm = PERSON.exec(url.pathname);
+      if (pm && NAMES[pm[1]] && (request.method === "GET" || request.method === "HEAD")) return personPage(request, env, url, pm[1], pm[2], pm[3] || "");
+      return env.ASSETS.fetch(request);
+    }
     // (?side=oppose, a link shared with the sharer's side (tracker.html's billLink(b, side)): left out of the cache key, the
     // canonical address and the preview, which stay neutral; the tracker reads it from the address, which the early
     // script keeps, 2026-11-29.)
