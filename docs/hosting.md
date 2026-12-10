@@ -147,6 +147,32 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   /by/ address) and `/by/*` (2026-12-08: /by/<group>, a group's lists, and /by/<group>/<short>, a group's list). The
   Function reads the lists from the lists Worker's workers.dev address (`LISTS`), not from a route on the site: the
   Worker's own routes on statebilltracker.org stay /manage and /admin/* only.
+  **Legislators' pages from the Function (2026-12-09, for the 20,000 files a deployment):** the publish of 2026-12-09
+  had 18,248 files, about 8,240 of them legislators' pages, and January's new bills and members would have reached
+  build_site.sh's 19,500 stop around February or March 2027. Each state's /<st>/<slug>/ pages (members, "Which Smith?",
+  moved addresses, former members) are now one file, <st>/data/people.json (person_pages.py; ARCHITECTURE.md), and the
+  Function's `personPage()` puts each page together at its address: the same bytes as the file was (checked on NH, WY
+  and ND, 666 pages fetched from `wrangler pages dev` and compared with the old build's files: all identical; the
+  sitemap identical too). About 10,100 files now, and members no longer add files. So _routes.json now sends each
+  state's folder, `/<st>/*` (52 rules, which take in `/*/bill/*`), less `/*/data/*`, `/*/20*.html` (session pages),
+  `/*.ico`, `/*.png`, `/*/watchlist/*`, `/*/governor/*`, `/us/president/*` and `/dc/mayor/*`: 55 includes and 9
+  excludes of Pages' 100. A rule ending in "/" or "/*" also takes the address without it and "*" spans slashes
+  (wrangler's `isRoutingRuleMatch()`), so a rule can't pick out one-segment addresses: the state's own page (/ny/) and
+  a session's (/ny/2023) reach the Function and are passed on to the files (about 0.1 ms; each counts as a Function
+  request in the 100,000 a day, so watch cf_usage.py's count in January). Kept as Pages did: /ny/kelles and
+  /ny/kelles/index (308 to /ny/kelles/), /ny/kelles// (the page), an unknown name (the 404 page, status 404), headers
+  (text/html, `public, max-age=0, must-revalidate`, an ETag from people.json's and the slug's, 304s). One difference:
+  /ny/kelles/index.html was a 308 to /ny/kelles/ and is now a 404 (it isn't routed; nothing links to it). If the
+  Function is ever down or over the day's limit, members' pages fail with it, as bill pages do.
+  **CPU (measured 2026-12-09, arm64 Chrome's V8, the handler on files in memory, every page five times):** New
+  Hampshire's people.json (100 KB, 427 pages, the most members of any state): a request that parses the file 0.5 ms
+  median, 2.8 ms at the 99th percentile; with the parsed file kept (the isolate keeps it while its ETag is the same)
+  0.3 ms median, 0.5 ms at the 99th. JSON.parse alone 0.16 ms; putting a page together 0.1 µs. Congress's file
+  (the largest: 141 KB, 568 pages, as many as the live sitemap lists): 0.7 ms median, 4.0 ms at the 99th percentile when
+  parsed, 0.4 / 0.6 ms kept (JSON.parse 0.26 ms). The single slowest request (the first of a run) took 20-28 ms in
+  this harness, likely compiling on first use; not measured in workerd (the bill pages' first requests were 2-6 ms there):
+  check the dashboard's CPU after the first publish. Well inside the free plan's
+  10 ms; no need to shard the file.
 - **`artifact_urls.json` is empty.** Never publish to the NY Claude copies from here.
 
 The notes below are ny-bill-tracker's, copied as they were. They describe the code as it stands.

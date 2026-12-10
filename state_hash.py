@@ -79,6 +79,8 @@ def _all(state):
         yield p, True
     # The fonts (site_fonts.py: their @font-face rules go in the pages' styles, the files in assets/fonts/).
     yield os.path.join(HERE, "site_fonts.py"), True
+    # (Legislators' pages packed into data/people.json, 2026-12-09: only how the pages are written.)
+    yield os.path.join(HERE, "person_pages.py"), True
     for p in sorted(glob.glob(os.path.join(HERE, "fonts", "*"))):
         yield p, True
     for s in sorted({state, "ny"}):

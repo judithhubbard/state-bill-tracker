@@ -181,12 +181,15 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
    2027 sessions' shards, texts and pieces, less the 2025-26 pages folding to past ones, about +700 to +1,500 (central
    +1,150); new members' pages and former members' pages in January about +800; photos about +100. So about 19,700 to
    20,600 by May (central about 20,300): build_site.sh's 19,500 stop (publishes stop, the site stays up but goes stale)
-   is likely hit in February or March 2027 as bills are filed. **Recommended, not done:** (1) before January, cheap: make
-   past sessions' pieces bigger (2,150 files now: 683 text pieces, 375 status pieces, 1,093 bill-page pieces; raise
-   their size targets about four times for past sessions only, about -1,500 files; check the bill-page Function's CPU on
-   a big past piece); (2) the lasting fix: serve legislator pages from the bill-page Function (_worker.js) as bill pages
-   are, from one data file a state (about -8,000 files; growth no longer tied to turnover). Or a paid Cloudflare plan
-   (check its file limit: 100,000 at last reading).
+   is likely hit in February or March 2027 as bills are filed.
+   **Done 2026-12-09 (the lasting fix, not yet merged or published):** legislators' pages are served by the Pages
+   Function from one file a state, <st>/data/people.json (person_pages.py, bill_worker.js's personPage(); docs/hosting.md
+   "Legislators' pages from the Function"): the same addresses and bytes, sitemap unchanged. About -8,190 files (8,240
+   pages less 52 files), so about 10,060 now and about 11,300 by May 2027 by the growth above (less the +800 members'
+   pages, which no longer add files). The other step, past sessions' pieces four times bigger (about -1,500), isn't needed
+   for years now; kept here in case. **After the first publish with it:** check a few members' pages and a "Which
+   Smith?" page live (curl -sI, and the page in a browser), the publish's file count, and cf_usage.py's daily count in
+   January (each state's own page and session pages now count as Function requests too).
 10. **The daily contacts audit** (tools/contacts_audit.py): work through its table on GitHub's copies (`gh workflow run
     copy-data.yml -f state=<st>`); left from 2026-12-02: MO (155 lost on its 2027 file) and PA (29).
 11. **Look for each state's official data service before crawling its website** (2026-12-01, after Arizona's webmaster

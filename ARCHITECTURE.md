@@ -125,8 +125,16 @@ New York, Congress and DC), links bills across sessions, and for each session:
      beside them): every source page keeps its Google Fonts lines (for the Claude copies and for viewing unbuilt), and
      the build swaps them for `@font-face` rules (`site_fonts.swap_google()`; on state pages at the top of app.css),
      files at `/assets/fonts/<name>.<hash>.woff2`.
-5. Writes `index.html` (current session), `<year>.html` (others), `/<slug>/index.html` per legislator,
-   `/governor/index.html` (Congress: `/president/`, `GOV_SLUG`), `/watchlist/index.html`.
+5. Writes `index.html` (current session), `<year>.html` (others), `/governor/index.html` (Congress: `/president/`,
+   `GOV_SLUG`), `/watchlist/index.html`, and **`data/people.json`** in place of a `/<slug>/index.html` per legislator
+   (2026-12-09, for Cloudflare Pages' 20,000 files: they were about 8,240 files, 45% of the site). `person_pages.py`
+   packs every page at `/<st>/<slug>/` (members' pages, "Which Smith?" pages, `MOVED_PAGES` forwards, former members'
+   pages) into one file a state: the member page with three gaps (name with title, id, address) and each member's
+   values, the other pages whole; the build checks each packed page equals the page it rendered (else it writes that
+   page as a file, as before). The Pages Function (`personPage()` in lists_pages/bill_worker.js) serves them at the
+   same addresses, byte for byte; tools/sitemap.py lists them from the same file (`person_pages.expand()`). Troubleshooting:
+   a member's page 404s → is the slug in `<st>/data/people.json` (`python3 -c "import person_pages as p;
+   print(list(p.expand('_site/nh/data/people.json'))[:5])"`), and does `_routes.json` send `/<st>/*` to the Function?
 
 Without `--github` it writes `site/<st>/<session>.html` with all data embedded (gzip+base64): the Claude copies.
 
@@ -163,7 +171,8 @@ Without `--github` it writes `site/<st>/<session>.html` with all data embedded (
   `states/party_history.json`), /about/, /your-bills/, /list/, /lists/edit/ (from `lists_pages/*.html` with
   `common.css`+`rows.css`, `billfacts.js`+`status.js`+`common.js`+`watchrows.js`, `named.js`, `embed.js`, `watchrules.js`,
   `onelist.js`, `listview.js` spliced at `/*name*/` markers; the front page gets `billfacts.js`, `status.js` and `named.js` the same way), /welcome/ny/, `_headers`, `robots.txt`, 404.html.
-- Fails above 19,500 files (Cloudflare Pages' limit is 20,000 a deployment).
+- Fails above 19,500 files (Cloudflare Pages' limit is 20,000 a deployment). About 10,100 since legislators' pages moved
+  into `data/people.json` (2026-12-09; 18,250 before).
 - `ONLY="wy sd" ./build_site.sh /tmp/out` builds a few states locally.
 
 ### Publishing: `.github/workflows/publish.yml`

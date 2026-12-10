@@ -17,6 +17,9 @@ import re
 import sys
 from xml.sax.saxutils import escape
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import person_pages  # noqa: E402
+
 OUT = sys.argv[1]
 BASE = (sys.argv[2] if len(sys.argv) > 2 else "https://statebilltracker.org/").rstrip("/") + "/"
 SKIP_DIRS = {"assets", "data", "search", "list", "lists", "your-bills", "welcome", "watchlist", "manage", "admin",
@@ -25,26 +28,36 @@ MAX = 50000
 
 
 def pages():
+    """Every page's address, in the order os.walk with sorted folders reads them (a folder's files before its folders).
+    Legislators' pages aren't files (2026-12-09): each state's data/people.json holds them (person_pages.py), read here as
+    if each were <st>/<slug>/index.html."""
+    found = []  # (sort key, rel, head)
     for root, dirs, files in os.walk(OUT):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith("."))
-        for f in sorted(files):
-            if not f.endswith(".html"):
-                continue
-            path = os.path.join(root, f)
-            with open(path, "rb") as fh:
-                head = fh.read(20000).decode("utf-8", "ignore")
-            if re.search(r'<meta[^>]+name="robots"[^>]+noindex', head, re.I):
-                continue
-            rel = os.path.relpath(path, OUT).replace(os.sep, "/")
-            if rel == "index.html":
-                rel = ""
-            elif rel.endswith("/index.html"):
-                rel = rel[: -len("index.html")]
-            elif rel in ("404.html",):
-                continue
-            else:  # Cloudflare Pages serves "ny/2023.html" at "ny/2023" and redirects the first (308): list the address it keeps
-                rel = rel[: -len(".html")]
-            yield BASE + rel
+        rel_root = os.path.relpath(root, OUT).replace(os.sep, "/")
+        parts = [] if rel_root == "." else rel_root.split("/")
+        for f in files:
+            if f.endswith(".html"):
+                with open(os.path.join(root, f), "rb") as fh:
+                    found.append((parts, f, fh.read(20000).decode("utf-8", "ignore")))
+        if len(parts) == 1:  # (a state's folder: its packed pages, unless a file is there)
+            for slug, page in person_pages.expand(os.path.join(root, "data", "people.json")).items():
+                if slug not in SKIP_DIRS and not os.path.exists(os.path.join(root, slug, "index.html")):
+                    found.append((parts + [slug], "index.html", page[:20000]))
+    found.sort(key=lambda x: tuple((1, d) for d in x[0]) + ((0, x[1]),))
+    for parts, f, head in found:
+        if re.search(r'<meta[^>]+name="robots"[^>]+noindex', head, re.I):
+            continue
+        rel = "/".join(parts + [f])
+        if rel == "index.html":
+            rel = ""
+        elif rel.endswith("/index.html"):
+            rel = rel[: -len("index.html")]
+        elif rel in ("404.html",):
+            continue
+        else:  # Cloudflare Pages serves "ny/2023.html" at "ny/2023" and redirects the first (308): list the address it keeps
+            rel = rel[: -len(".html")]
+        yield BASE + rel
 
 
 def write(path, urls):

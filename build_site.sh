@@ -207,8 +207,9 @@ cp static/favicon.ico static/favicon-32.png static/apple-touch-icon.png "$OUT/"
 # there (Cloudflare Pages serves 404.html with status 404, instead of the front page).
 cp tools/og-image.png "$OUT/og-image.png"
 # Bill links with their own link previews, /<st>/bill/<number> (lists_pages/bill_worker.js): the Pages Function in advanced
-# mode (_worker.js, found in the deployed folder wherever the deploy runs from; _routes.json gives it only /*/bill/*, so
-# every other address stays plain files) and each state's card (/cards/<st>.png).
+# mode (_worker.js, found in the deployed folder wherever the deploy runs from; _routes.json gives it /*/bill/*, and since
+# 2026-12-09 the legislators' pages, /<st>/<slug>/, from each state's data/people.json; the rest stay plain files) and
+# each state's card (/cards/<st>.png).
 python3 tools/bill_worker.py "$OUT"
 python3 -c 'import sys, site_fonts; open(sys.argv[1], "w").write(site_fonts.swap_google(open("notfound.html").read()))' "$OUT/404.html"
 # The fonts (site_fonts.py), for every page (the state pages' builds put them in too).
