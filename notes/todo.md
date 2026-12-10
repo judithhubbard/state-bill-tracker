@@ -55,21 +55,22 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   Senate bills' notes.
 
 ### In progress (2026-12-10)
-- **On agents' branches now:** "What changed in this version" for North Carolina, Michigan and Ohio; committee votes by
-  member where still possible (Connecticut, Indiana and others).
+- **On agents' branches now:** "What changed in this version" for North Carolina, Michigan and Ohio.
 - Downloading: New Hampshire's and Wisconsin's older "What it does" (item 1); Arizona's 2025-26 measures sent to voters
-  (item 18c). Tonight after 00:00 UTC: Open States' last special sessions (item 9a).
+  (item 18c); Connecticut's committee vote sheets (2-3 days) and Florida's House's (about half a day); Connecticut's
+  photos (185 of 187, from the caucuses' sites: states short of photos may have such sites too). Tonight after 00:00 UTC: Open States' last special sessions (item 9a).
 - **Look at live (2026-12-10's work):** Texas's budget line on laws; the 2026 ballot results; North Dakota's emails; the
   cost headlines in DE, MD, MI, SC, ND; Kansas's and Missouri's bills folded into larger laws; the old special sessions;
   Mississippi's photos; the vote fixes (AZ, MA, HI, TN, WY and others); bills a house voted down no longer "never voted on"
-  (AZ HCR 2038 of 2024). Kansas 2025-26's stages were checked (286 laws). Then a publish with checks=true.
+  (AZ HCR 2038 of 2024); Alabama's SB 377 of 2018 and SB 323 of 2022 as vetoed. Kansas 2025-26's stages were checked (286 laws). Then a publish with checks=true.
 - Older years after 2026-12-12 08:03 UTC: FL, then WV, then VA light-history what=true runs, one at a time.
 - January: cf_usage.py's daily count (legislators' pages now come from the Function).
 - "What changed in this version" beyond New York: Illinois is filling (the job's "1,912 files left" at one request every
   10 seconds; 0 of 970 amended bills worked out on 2026-12-09): read a few bills once in. Next by value: North Carolina,
   Michigan, Ohio; Florida waits (PDF texts, its crawl delay spent); Pennsylvania couldn't be sampled (403). From January
   2027 New York's and California's 2025-26 pieces stay while 2027-28's grow: keep the publish's count under 19,500.
-- Committee votes by member for the states lacking them (notes/committee-votes-survey.md; see Long-term).
+- Committee votes by member: Connecticut and Florida's House built 2026-12-10; Indiana blocked (ask
+  apitoken.request@iga.in.gov), the rest not published (notes/committee-votes-survey.md).
 - Bill-view review step 3 (one shared renderer for every view): not approved by the owner yet; the parity test is built
   (826c41a2).
 
