@@ -41,7 +41,9 @@ Unsubscribing deletes the address and its list at once; the stars in the browser
   plan). Check both prices and terms first. The service handles the addresses: name it in the privacy section.
 
 ## Before it goes out
-- The owner: a mailing address for the footer (a P.O. box), an account with the sending service, and the About page's
+- No mailing address in the footer (2026-12-10): the federal rule is for advertising email, which these aren't (no ads, no
+  donation asks in them). Check the sending service's own rules.
+- The owner: an account with the sending service, and the About page's
   privacy section (their own text: propose, don't rewrite). tracker.html's privacy line ("Your watchlist stays in your
   browser unless you publish it") also needs changing.
 - A test with the owner and a few people they choose, then everyone.
