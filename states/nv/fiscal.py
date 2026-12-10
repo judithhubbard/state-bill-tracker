@@ -27,6 +27,14 @@ TIP = ("Printed on the bill itself, beside the summary: “Effect on the State: 
 
 
 def notes(session):
+    """The session's, and its special sessions' bills' under their own numbers ("ABXA1")."""
+    out = _notes(session)
+    for sp in C.specials(session):
+        out.update({C.SP.number(p, sp.k): x for p, x in _notes(sp).items()})
+    return out
+
+
+def _notes(session):
     try:
         lst = json.load(open(os.path.join(C.folder(session), "list.json")))
     except (OSError, ValueError):

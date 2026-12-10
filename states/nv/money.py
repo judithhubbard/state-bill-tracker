@@ -27,7 +27,7 @@ def money_facts(recs, session, past=None):
     for s, prs in sorted((past or {}).items()):
         years.append(s)
         for r in prs:
-            if not r.get("firstComms") or not r.get("fiscal"):
+            if r.get("xs") or not r.get("firstComms") or not r.get("fiscal"):
                 continue
             h0, c0, out = r["firstComms"][0]
             if c0 in MONEY or not out:

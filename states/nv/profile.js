@@ -49,11 +49,11 @@ const STATE = {
   },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(v.p.replace(/^([A-Z]+)/, "$1 "))}: text, amendments, hearings, fiscal notes and votes`)).join("<br>");
+    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(/X[A-I]\d/.test(v.p) ? SN(v.p) : v.p.replace(/^([A-Z]+)/, "$1 "))}: text, amendments, hearings, fiscal notes and votes`)).join("<br>");
   },
 
   // The regular session meets only in odd years: 120 days from the first Monday of February (Constitution, Art. 4, sec. 2).
-  // Special sessions (left out here) meet when the governor calls them.
+  // Special sessions meet when the governor calls them.
   opens(year) {
     const t = new Date(year, 1, 1); t.setDate(1 + ((1 - t.getDay() + 7) % 7));
     return `${year}-02-${String(t.getDate()).padStart(2, "0")}`;
@@ -79,8 +79,9 @@ const STATE = {
     while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0) n--; }
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
-  govDeadline(iso) {
+  govDeadline(iso, session, special) {
     if (!iso) return null;
+    if (special) { const d = STATE.plusSundays(iso, 10); return d < isoToday() ? null : d; }
     const a = +iso.slice(0, 4), end = STATE.adjourns(a % 2 ? a : a - 1), after = STATE.plusSundays(end, 10);
     if (iso >= end) return after < isoToday() ? null : after;
     const due = STATE.plusSundays(iso, 5), last = due > end ? after : due;

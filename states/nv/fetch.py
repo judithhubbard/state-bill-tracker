@@ -10,7 +10,7 @@ site is behind Cloudflare: a challenge page, 401, 403 or 429 stops the run.
 
 Nevada's Legislature meets in odd years only, 120 days from the first Monday of February (the 82nd session was 2023,
 the 83rd 2025, the 84th 2027; bills for it are prefiled from the November before). Special sessions have their own
-NELIS folders (34th2023Special, 35th2023Special, 36th2025Special) and are left out. Vetoed bills go back to the next
+NELIS folders (34th2023Special, 35th2023Special, 36th2025Special), read the same way into data/nv/2025S1/ (special_sessions()). Vetoed bills go back to the next
 regular session, which may override them ("Return to 2027 Session."); a 2023 veto that the 2025 session left alone says
 "No further action taken." on the 2023 bill. The lower house is the Assembly. For the next regular session (once its
 bill list has bills) and those of the shared window before it (states/window.py: from 2023 until 2029), into
@@ -100,6 +100,7 @@ import gzip, hashlib, html, json, os, re, shutil, subprocess, sys, tempfile, tim
 from collections import Counter
 from datetime import date, datetime, timedelta
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+from states import special as SP
 from states import window as W
 
 SITE = "https://www.leg.state.nv.us"
@@ -249,7 +250,9 @@ def load(path, default=None):
 
 
 def session_name(year):
-    """NELIS's name for a regular session: 2025 -> "83rd2025"."""
+    """NELIS's name for a regular session: 2025 -> "83rd2025"; a special session's own ("36th2025Special")."""
+    if SP.is_special(year):
+        return year.code
     n = 83 + (year - 2025) // 2
     suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
     return f"{n}{suffix}{year}"
@@ -263,11 +266,64 @@ def years():
 
 
 def live(year):
-    """Bills can still change in ways the lists don't show: until August 1 of the session's year."""
+    """Bills can still change in ways the lists don't show: until August 1 of the session's year (a special session's,
+    until 45 days after its last step: special_live())."""
+    if SP.is_special(year):
+        return special_live(year)
     return TODAY < date(year, 8, 1)
 
 
+def special_live(sp):
+    """Whether a special session's bills have moved in the last 45 days (or none is read yet)."""
+    folder = os.path.join(DATA, f"{int(sp)}S{sp.k}", "bills")
+    days = []
+    for name in os.listdir(folder) if os.path.isdir(folder) else []:
+        with open(os.path.join(folder, name), encoding="utf-8") as f:
+            for d in re.findall(r'data-th="Date">\s*([A-Z][a-z]{2} \d{1,2}, \d{4})', f.read()):
+                days.append(datetime.strptime(d, "%b %d, %Y").date())
+    days = [d for d in days if d <= TODAY]
+    return not days or max(days) > TODAY - timedelta(days=45)
+
+
+def special_sessions():
+    """The special sessions' bills and votes (2026-12-10, the owner), as a regular session's. NELIS's menu lists
+    every session (one request a run); a special one is read daily until 45 days after its last step, its vetoed bills
+    weekly until the next regular session's August 1 (they go back to it), then never again ("done" in its state.json).
+    Nothing missing here marks Nevada incomplete."""
+    page = request(f"/App/NELIS/REL/{session_name(years()[1])}", "session list", "Special") or ""  # the session menu
+    codes = sorted(set(re.findall(r"/App/NELIS/REL/(\d+[a-z]{2}\d{4}Special)", page)), key=lambda c: int(re.match(r"\d+", c).group(0)))
+    count = Counter()
+    todo = []
+    for code in codes:
+        y = int(code[-11:-7])
+        page_year = y if y % 2 else y - 1  # a two-year page: an even year's special sessions go on it too
+        count[page_year] += 1
+        if page_year >= W.first_session():
+            todo.append(SP.Special(page_year, count[page_year], code))
+    for sp in reversed(todo):
+        folder = os.path.join(DATA, f"{int(sp)}S{sp.k}")
+        state_path = os.path.join(folder, "state.json")
+        state = load(state_path, {})
+        if state.get("done") or out_of_time():
+            continue
+        os.makedirs(folder, exist_ok=True)
+        listing = lists(sp, folder, state)
+        if listing:
+            overviews(sp, folder, state, listing)
+            save(state, state_path)
+            votes(sp, folder, state, listing)
+            have = {k[:-5] for k in os.listdir(os.path.join(folder, "bills"))}
+            voted = all(state.get("votes", {}).get(k) == s for k, s in state.get("sigs", {}).items() if s)
+            returned = TODAY >= returned_until(sp)
+            if not live(sp) and set(wanted(listing)) <= have and not out_of_time() and \
+                    (returned or voted and not listing.get("vetoed")):
+                state["done"] = True
+        save(state, state_path)
+
+
 def in_session(year):
+    if SP.is_special(year):
+        return True
     return date(year, 2, 1) <= TODAY <= date(year, 6, 15)
 
 
@@ -1101,6 +1157,11 @@ def main():
                 state["finished"] = True
                 print(f"{year}: finished", flush=True)
             save(state, os.path.join(folder, "state.json"))
+        if not ONLY and not out_of_time():
+            try:
+                special_sessions()
+            except Exception as e:  # never holds Nevada back
+                print(f"special sessions: failed ({type(e).__name__}: {e})", flush=True)
         # The governor's veto letters (states/nv/vetoes.py: his office's yearly page, each letter once).
         if not out_of_time() and not ONLY:
             try:

@@ -17,7 +17,7 @@ SITE_URL = os.environ.get("SITE_URL", PUBLIC_URL)
 # The Legislature meets in regular session only in odd years: 120 days from the first Monday of February (the 82nd
 # session was 2023, the 83rd 2025, the 84th 2027). Bills not passed die when it adjourns; a bill vetoed after adjournment
 # goes back to the next regular session, which can override the veto. One page per session, labelled with both years
-# (2025–26), since nothing meets in the even year but special sessions (left out).
+# (2025–26), since nothing meets in the even year but special sessions (their bills are shown with the odd year's).
 YEARS = 2
 LOWER = "A"
 LOWER_NAME = "Assembly"
