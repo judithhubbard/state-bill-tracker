@@ -68,8 +68,6 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   Michigan, Ohio; Florida waits (PDF texts, its crawl delay spent); Pennsylvania couldn't be sampled (403). From January
   2027 New York's and California's 2025-26 pieces stay while 2027-28's grow: keep the publish's count under 19,500.
 - Committee votes by member for the states lacking them (notes/committee-votes-survey.md; see Long-term).
-- Identical House and Senate bills for the remaining states (docs/features.md's twins paragraph; Arkansas paired
-  2026-12-02). Counts were due a week after 2026-12-02: read data_check's twin lines on GitHub's copies (now).
 - Bill-view review step 3 (one shared renderer for every view): not approved by the owner yet; the parity test is built
   (826c41a2).
 
@@ -147,7 +145,8 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
    Louisiana's, Maryland's, Minnesota's and Wyoming's video cells ("January") and Illinois's "What changed" fill in.
 9a. **Special sessions 2015-22:** survey and sources in notes/special-sessions-2015-22.md. The special
    bills already in the old years (AK, CT, ND, MN) are marked and out of statistics (special.py's mark_light()). Seventeen
-   states' added 2026-12-10 (that note's "Done since"); left: California's and Texas's from GitHub (its "Ready"), Virginia's, Kansas's and
+   states' added 2026-12-10 (that note's "Done since"), and California's 2015 (76 bills, 8 laws) and Texas's 2017 (562, 12);
+   left: Virginia's, Kansas's and
    Alabama's specials through the Open States API with the owner's key (2026-12-10: about 975 bills read, scratch os/;
    the 250-a-day limit stopped it; left: VA 2021 II and 2022 I, and VA pages whose sort ties repeated bills), and the states not yet tried or whose own sites didn't answer.
 9. **File count: solved 2026-12-09**, 9,784 files against the 19,500 stop (docs/hosting.md).
@@ -370,7 +369,7 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
 ### Long-term (the owner's to-dos, kept as she gave them)
 
 - **Twin bills:** every bicameral state now paired or measured and left apart; Arkansas paired 2026-12-02 (a4cb52f: 33 pairs
-  2023-26, 20 of 20 checked). Check the counts (due 2026-12-09).
+  2023-26, 20 of 20 checked). Counts read 2026-12-10: fine.
 
 - **Committee votes, second pass (2026-12-02 late; notes/committee-votes-survey.md "Second pass"):** built Congress's
   House side (names from House reports printed as text: 52 of 748 votes in the 118th, 47 of 797 in the 119th) and
