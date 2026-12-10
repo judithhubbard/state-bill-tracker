@@ -1076,20 +1076,34 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   In committee, the "Your Assembly member and state senator" row (whereRow()) says the lookup also shows "whether they
   sit on these committees" ("this committee" for one); once they're known and neither sits on it, one line says so
   ("Neither sits on these committees; you can still ask them to support it.").
-- **An opened bill's order, and "Contact lawmakers about this bill ›" (2026-12-09, the owner):** "What it does" comes
-  first, right under the top link ("The bill on ... ↗"), at the body's size (15px, not the panel's 14px), about three
-  lines with "Read more" and its source sentence small at the end (`whatBox()`, `.wb-body.clamp`); a bill with none
-  starts with its road. Then the road and the "Next:" block, then "Your side", then every row to ask or thank in one box,
-  the panel's main action: a full-width box with a teal border, "Contact lawmakers about this bill ›" in bold 16px and a
-  grey line naming who is in it from its rows, the first three kinds in their order ("Your representative and senators,
-  the sponsor and the committee chair", "... and others" when there are more: `taWhoLine()`); "Thank lawmakers ›" with only
-  thank-yous. No count (the owner: a quiet "Who to ask (48)" fold first, then "(48)" meant nothing to her). Closed by
-  default (`details.ta2-box`, taList()); open while one of its drafts, an "I did this" or a "Noted" is, or the place lookup
-  in its row, and once opened (TA_STATE's `fold`); closing it by hand puts the draft away. Inside, the lead rows and
-  "More people to ask (N) ›" work as before; the follow-up row stays above it, "Your actions" and the quiet "+ Log an
-  action · Copy link to share" row below it, then History, Who sponsors it, Similar bills, Issues and Topics. On a
-  watchlist card opened below its row (Watchlist tab, Your bills, /list/, issue pages), fillDetail() puts "What it does"
-  in the card's own slot above its road (`.wcwhat`), not in "More about this bill".
+- **An opened bill in three zones (2026-12-09, the owner's feedback, then the coordinator's design pass the same day):**
+  the same in every view that opens a bill (Bills tab, Watchlist, Your bills, /list/, issue pages, a bill's own link).
+  1. *What it is and where it stands.* "What it does" first, at the body's size (15px, not the panel's 14px), about three
+     lines with "Read more" and its source sentence small at the end (`whatBox()`, `.wb-body.clamp`); a bill with none
+     starts with its road. Then the road and one sentence on where it stands: in a committee, merged with the step's odds,
+     "In the House Energy and Commerce Committee since Mar 20, 2026. 10% of bills get out of this committee." (the row's
+     label, the road, "Introduced ... and sent to ..." and "Next: House Energy and Commerce Committee" had said it four
+     times). The gold "Next:" bar only for a concrete next step or deadline (a meeting or floor day with its date, the
+     executive's desk); otherwise its lines are plain (`.nxb.plain`). A state's reset note (New York's "that vote stopped
+     counting") takes the place of the "Passed the ..." sentence it repeats, else follows it.
+  2. *What you can do*, one tinted card (`.actcard`, in nextSteps(); a watchlist card's `.wcan.actcard`): "Your side"
+     (a list's suggestion pressed in outline with "This list supports it"; a shared link's with no words, the line above
+     says whose), the "Contact lawmakers about this bill ›" box, and the quiet "+ Log an action · Copy link to share" row
+     (fillDetail() puts it at `<!--actfoot-->`; choosing a side redraws the block and moves it along). The box: every row to
+     ask or thank, a teal border, the label in bold 16px and a grey line naming who is in it, your own first, then the
+     sponsor, the chair, the executive, members, leaders, three at most, "and others" after ("Your representative and
+     senators, the sponsor, the committee chair and others": `taWhoLine()`); "Thank lawmakers ›" with only thank-yous; no
+     count (the owner: "(48)" meant nothing). Closed by default (`details.ta2-box`); open while one of its drafts, an "I
+     did this" or a "Noted" is, or the place lookup in its row, and once opened (TA_STATE's `fold`); closing it by hand
+     puts the draft away. Inside, the lead rows and "More people to ask (N) ›" work as before; the follow-up row stays
+     above it. A watchlist card has nothing else here: no "Remove from your watchlist" (the row's "Remove" is enough).
+  3. *More about it*: the folds, all alike (History, Who sponsors it, Similar bills and the rest). "Nearly the same as
+     S4113, S4216" is Similar bills' summary ("· 2 more") and its first line inside, not a grey box. Then one footer
+     (`billFooter()`): "Issue: ... · Topics: ..." on a line (topicLine()), "Official page ↗ · Text ↗ · All actions ↗" on
+     the next; no link floating at the top right.
+  Spacing: 16px between a zone's items, 28px between zones (`.next.nx` gap 16px; the card and the footer add 12px to the
+  panel's 16px gap). On a watchlist card opened below its row, fillDetail() puts "What it does" in the card's own slot
+  above its road (`.wcwhat`), not in "More about this bill".
 - **A row's latest action that only repeats its status (2026-12-09, the owner):** when the row's latest action says what
   its status label says (billfacts.js's `restates()`: "Referred to the Energy and Commerce Committee" under "In the Energy
   and Commerce Committee"), the row gives a short verb and the day (`restateVerb()`): a referral "Sent there Mar 20, 2026",

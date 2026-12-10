@@ -86,8 +86,8 @@ function inventory(rootSel) {
   const hist = pfold("History"), spons = pfold("Who sponsors it");
   const foot = q(".billfoot");
   const tags = q(".wb-tags");
-  const issueLine = tags ? [...tags.querySelectorAll("p")].find((p) => /^(Other )?Issues?:/.test(txt(p))) : null;
-  const topicLine = tags ? [...tags.querySelectorAll("p")].find((p) => /^Topics?:/.test(txt(p))) : null;
+  const issueLine = tags ? [...tags.querySelectorAll("span.wbt")].find((p) => /^(Other )?Issues?:/.test(txt(p))) : null;
+  const topicLine = tags ? [...tags.querySelectorAll("span.wbt")].find((p) => /^Topics?:/.test(txt(p))) : null;
   const oddsRe = /\d+%|\bodds\b|\blikely\b|\bmost bills\b|\bfew bills\b/i;
   return {
     road: !!road,
@@ -103,8 +103,8 @@ function inventory(rootSel) {
     people: qa(".ta2-row").map((r) => norm(r.querySelector(".ta2-w, .w")?.textContent || r.textContent).slice(0, 120)).join(" | "),
     drafts: qa(".ta2-row [data-draft], .ta2-row .ta2-draft, .ta2-draft").length,
     wrote: txt(q(".ta-wrote")),
-    legislature: !!q('.toplinks a[data-out="bill-page"]'),
-    "legislature.href": q('.toplinks a[data-out="bill-page"]')?.getAttribute("href") || "",
+    legislature: !!q('.bfoot2 a[data-out="bill-page"]'),
+    "legislature.href": q('.bfoot2 a[data-out="bill-page"]')?.getAttribute("href") || "",
     log: !!q("[data-logopen]"),
     actions: txt(q(".billacts > summary")),
     copylink: txt(q(".copylinks")),

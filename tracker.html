@@ -233,10 +233,30 @@ html.onebill #active { margin-top: 4px; }
 .pinhead .pc { flex: none; font-size: 12.5px; color: var(--navy); font-weight: 600; }
 .pinhead:hover .pc { text-decoration: underline; }
 @media (max-width: 600px) { .pinhead .ps { display: none; } }
-/* An opened bill's own links, at its top right in every view (topLinks()). */
-.toplinks { margin: 0 0 6px; text-align: right; font-size: 13px; }
-.toplinks a { color: var(--navy); white-space: nowrap; }
-.toplinks .sep { margin: 0 6px; color: var(--ink-2); }
+/* An opened bill in three zones (2026-12-09, the owner's design pass): what it is and where it stands; what you can do,
+   one tinted card (.actcard: your side, "Contact lawmakers about this bill ›", the quiet "+ Log an action" row); more
+   about it, the folds and a footer (.bfoot2). 16px between a zone's items, 28px between zones (the panel's grid gap is
+   16px: the card adds 12px after it, the footer 12px before it). */
+.actcard { margin: 12px 0 12px; padding: 16px; border-radius: 10px; background: color-mix(in srgb, var(--navy) 7%, var(--sheet)); display: grid; gap: 12px; max-width: 78ch; box-sizing: border-box; font-size: 14px; }
+/* (14px, as the panel's: its 78ch then ends where the folds below end, in a watchlist card too.) */
+.actcard > * { margin: 0; min-width: 0; }
+.actcard > .ta2-side { margin: 0; }
+.actcard details.ta2-box { margin: 0; }
+.actcard .ta.ta2 { max-width: none; }
+.actcard .billfoot { border-top: 0; padding-top: 0; }
+.actcard details.billacts { margin: 0; }
+.wcard .wcan.actcard { margin: 12px 0 0; }
+/* (Zone one's items 16px apart: the road, the sentence under it, the Next bar, the card 12px more.) */
+.next.nx { gap: 16px; }
+.next.nx > :is(.road, .rwnote, .nxb, .reset, .vetobox) { margin-top: 0; margin-bottom: 0; }
+/* Where it stands without a concrete next step: plain lines, no gold bar (a bar only for a dated step or a deadline). */
+.next.nx .nxb.plain { border-left: 0; padding-left: 0; }
+.next.nx .nxb.plain .t { font-weight: 600; }
+/* The footer: issues and topics on one line, the official links on the next. */
+.bfoot2 { display: grid; gap: 6px; margin-top: 12px; max-width: 78ch; }
+.bfoot2 > * { margin: 0; }
+.bfoot2 .blinks { gap: 4px 0; }
+.bfoot2 .blinks > span + span::before { content: "·"; margin: 0 6px; color: var(--ink-2); }
 .pinhead .ps .lbl, pinhead .ps .tag { font-size: 12.5px; }
 
 /* A shared bill on its own (soloOn()): the site's home link (a newcomer learns what site this is), the state's name, the bill,
@@ -960,6 +980,7 @@ table.st col.c-m { width: 80px; }
 .wcard .wwhen { margin: 0; font-size: 12.5px; color: var(--ink-2); }
 .again { margin: 0; font-size: 14px; font-weight: 600; }
 .wtwin { margin: 0; font-size: 13.5px; background: var(--chip); border-radius: 6px; padding: 6px 10px; justify-self: start; }
+.wtwin.in { background: none; padding: 0; margin: 0 0 10px; font-size: 14px; }
 .wcard .wlogged { margin: 0; font-size: 12.5px; color: var(--signed); font-weight: 600; }
 .wcard .wlogged::before { content: "✓ "; }
 .wsec { border-radius: 12px; padding: 14px 16px 16px; margin-top: 14px; }
@@ -1416,8 +1437,8 @@ textarea.ta-fld { resize: vertical; min-height: 4.6em; }
 .vetobox .vb-quote { margin: 0; padding: 1px 0 1px 12px; border-left: 3px solid var(--refer); }
 .vetobox .vb-quote p { margin: 0 0 8px; }
 /* "Issues: ... Topics: ..." at the bottom of an opened bill, after the folds (topicLine()). */
-.wb-tags { max-width: 78ch; margin: 14px 0 6px; font-size: 14px; color: var(--ink-2); }
-.wb-tags p { margin: 0 0 3px; }
+.wb-tags { max-width: 78ch; margin: 0; font-size: 14px; color: var(--ink-2); }
+.wb-tags .sep2 { color: var(--ink-2); }
 .wb-tags b { color: var(--ink); font-weight: 600; }
 .wb-tags a { color: var(--navy); }
 .wb-tags .sep { margin: 0 3px; }
@@ -6472,16 +6493,37 @@ function nextSteps(b, bare = false) {
     what += omniStuckLine(b);
     if (bare) return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${differNote(b)}${vetoDay(b)}${vetoTop(b)}${head || what ? `<div class="nxb">${head}${what}</div>` : ""}</div>`;
     const thxSide = !tl && thankRows(b, "support", []).concat(thankRows(b, "oppose", [])).length;
-    return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${differNote(b)}${vetoDay(b)}${vetoTop(b)}<div class="nxb">${head}${what}${tl ? "" : contacts}</div>${tl || thxSide ? sideLine(b, side, sug) + tl + billActs(b) : ""}</div>`;
+    return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${differNote(b)}${vetoDay(b)}${vetoTop(b)}<div class="nxb">${head}${what}${tl ? "" : contacts}</div>${tl || thxSide ? `<div class="actcard">${sideLine(b, side, sug)}${tl}${billActs(b)}<!--actfoot--></div>` : ""}</div>`;
   }
   // Inside the gold rule: the step (bold), its context in grey. Then "Your side" once, and one row per person to write to,
   // each with "Draft ›" (taList(): 2026-11-25, the owner's layout B); where nobody can be written to, the asks as lines.
   what = what.replace(/<p class="when">/g, '<p class="when m">').replace(/<p>/g, '<p class="m">');
   { const t = hearingTerm(what); HEARING_SAID.set(b.idx, t !== what); what = t; }
   const tl = taList(b, side), wrote = taWrote(b);
+  // Where it stands, once (2026-12-09, the owner's design pass: the row's label, the road, "Introduced ... and sent to the
+  // House Energy and Commerce Committee" and "Next: House Energy and Commerce Committee" said it four times). In a
+  // committee: one sentence under the road with the step's odds, "In the House Energy and Commerce Committee since Mar 20,
+  // 2026. 10% of bills get out of this committee.", the committee named once. The gold bar only for a concrete next step
+  // or deadline (a meeting or floor day with its date, the executive's desk); otherwise its lines are plain.
+  let road = roadPic(b, !!plan.via), hd = head, ods = plan.noOdds && !why.length ? "" : odds;
+  if (R.now?.step === "comm" && !plan.via && !viaHead) {
+    const m = /<p class="rwnote stand">Introduced in the [^<]*? and sent to the ([^<]+?)\.<\/p>/.exec(road);
+    if (m) {
+      const day = /Introduced in the [^<]*? on ([A-Z][a-z]{2} \d{1,2}, \d{4})/.exec(m[0])?.[1];
+      const plain = !why.length && ods ? ods.replace(/<\/?p[^>]*>/g, " ").replace(/\s+/g, " ").trim() : "";
+      road = road.replace(m[0], `<p class="rwnote stand">In the ${m[1]}${day ? ` since ${day}` : ""}.${plain ? ` ${plain}` : ""}</p>`);
+      if (plain) ods = "";
+      hd = hd && / · /.test(hd) && meet ? `Next: ${meetHead(meet)} · ${fmtMeet(meet.when)}` : "";
+    }
+  }
+  const concrete = R.now?.step === "gov" || b.stage === 4 || !!meet || / · /.test(hd || "");
+  const inBar = `${viaHead}${hd ? `<p class="t">${hd}</p>` : ""}${what}${ods}`;
+  const bar = (extra = "") => (inBar + extra).trim() ? `<div class="nxb${concrete ? "" : " plain"}">${inBar}${extra}</div>` : "";
   // (A card keeps the step's odds too: frames' rows have none, 2026-12-05.)
-  if (bare) return `<div class="next nx">${roadPic(b, !!plan.via)}${differNote(b)}${vetoDay(b)}${vetoTop(b)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}${plan.noOdds && !why.length ? "" : odds}</div></div>`;
-  return `<div class="next nx">${roadPic(b, !!plan.via)}${differNote(b)}${vetoDay(b)}${vetoTop(b)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}${plan.noOdds && !why.length ? "" : odds}${plan.ahead || ""}${tl ? "" : lines.join("")}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}</div>${tl ? sideLine(b, side, sug) : ""}${tl}${tl ? billActs(b) : contacts}</div>`;
+  if (bare) return `<div class="next nx">${road}${differNote(b)}${vetoDay(b)}${vetoTop(b)}${bar()}</div>`;
+  // Then what you can do, one tinted card: "Your side", the people to ask ("Contact lawmakers about this bill ›"), and
+  // the quiet "+ Log an action · Copy link to share" row (fillDetail() puts it at <!--actfoot-->).
+  return `<div class="next nx">${road}${differNote(b)}${vetoDay(b)}${vetoTop(b)}${bar(`${plan.ahead || ""}${tl ? "" : lines.join("")}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}`)}${tl ? `<div class="actcard">${sideLine(b, side, sug)}${tl}${billActs(b)}<!--actfoot--></div>` : contacts}</div>`;
 }
 // A bill whose contents became law inside a larger bill (b.partOf): "Became law as part of HF1830 · Chapter 62 · May 24,
 // 2023", the law's title under it.
@@ -6509,9 +6551,10 @@ function foldedBlock(b) {
     html: list(rows.slice(0, 10)) + (rows.length > 10 ? `<details class="memo"><summary>${num(rows.length - 10)} more</summary>${list(rows.slice(10))}</details>` : "") };
 }
 // "Your side", once, above the people to write to.
-// (sug: the side a shared link suggests, pressed but not saved: "from the link" says so until the visitor picks one; or
-// the words for another source, a list's side: "from the list; ...".)
-const sideLine = (b, side, sug = false) => `<p class="ta2-side">Your side <span class="seg${sug ? " sug" : ""}">${["support", "oppose"].map((s) => `<button type="button" data-panelstance="${s}" data-idx="${b.idx}" aria-pressed="${side === s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</span>${sug ? ` <small class="sugnote">${sug === true ? "from the link; pick one to keep it" : esc(sug)}</small>` : ""}</p>`;
+// (sug: the side a shared link or a list suggests, pressed in outline but not saved until the visitor picks one; a list's
+// says whose it is, "This list supports it" (2026-12-09, the owner: "from the list; pick one to keep it" confused); a
+// link's needs no words, linkSideLine() above says whose it is.)
+const sideLine = (b, side, sug = false) => `<p class="ta2-side">Your side <span class="seg${sug ? " sug" : ""}">${["support", "oppose"].map((s) => `<button type="button" data-panelstance="${s}" data-idx="${b.idx}" aria-pressed="${side === s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</span>${sug && sug !== true ? ` <small class="sugnote">${esc(sug)}</small>` : ""}</p>`;
 
 // Bills still open for comment, listed right here (filters on the Bills tab don't apply).
 let openShown = 25;
@@ -9554,14 +9597,14 @@ function watchCard(x, bodyOnly) {
       const ns = nextSteps(b, true), tl = taList(b, side), wrote = taWrote(b);
       // (As in the panel: "Your side" above the rows, and on a decided bill where there's someone to thank.)
       const thx = !tl && !x.plan?.actionable && thankRows(b, "support", []).concat(thankRows(b, "oppose", [])).length;
-      const sl = tl || thx ? sideLine(b, side, !ownSide && seed ? "from the list; pick one to keep it" : false) : "";
+      const sl = tl || thx ? sideLine(b, side, !ownSide && seed ? (seed === "oppose" ? "This list opposes it" : "This list supports it") : false) : "";
       // (The "Next:" block above says the step, its odds and why it waits: the card's own reason line would repeat it.)
       const whyNow = "";
       const can = `${sl}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}${odds}${whyNow}${tl || action}${note}${log}`;
       // The bill's steps first, as in its own panel (roadPic(): 2026-11-24, the owner missed it on watchlist cards).
       return `<article class="wcard open${ONE_CARD() ? "" : " inplace"}" data-idx="${b.idx}"><div class="wbody">
-        ${topLinks(b)}<div class="wcwhat" data-wcwhat="${b.idx}"></div>${ns}
-        ${can.trim() ? `<div class="wcan">${can}</div>` : ""}
+        <div class="wcwhat" data-wcwhat="${b.idx}"></div>${ns}
+        ${can.trim() ? `<div class="wcan actcard">${can}</div>` : ""}
         <details class="bill morebill inplace" data-idx="${b.idx}" open><summary>More about this bill</summary><div class="detail"></div></details>
       </div></article>`;
     }
@@ -9609,7 +9652,7 @@ const ONE_CARD = () => !!EMBED && !EMBED.list && !EMBED.mine;
 // page's height sent to the list's page whenever it changes, so the frame fits.
 function embedCard(x, cardFor) {
   $("wl").innerHTML = "";
-  // (The legislature's page and this site's page for the bill are at the card's top: topLinks(), in watchCard().)
+  // (The legislature's page for the bill is in the card's footer: billFooter(), in fillDetail().)
   $("wlList").innerHTML = x ? cardFor(x) : `<p class="muted">This bill isn't in the ${span(DATA.session)} session's data.</p>`;
   const d = $("wlList").querySelector(".morebill");
   if (d) fillDetail(d);
@@ -9866,9 +9909,9 @@ function topicLine(b) {
   const iss = ids.map(([k, part]) => (k === here ? `${esc(names[k])} (this page)`
     : `<a href="${esc(`${top}issues/${k}/#${STATE.code}`)}">${esc(names[k])}</a>${part ? " (one part)" : ""}`));
   const tops = (b.topics || []).filter((t) => TOPICS[t]).map((t) => `<a href="${esc(viewHref(`topics=${t}`))}" data-topiclink="${esc(t)}">${esc(TOPICS[t])}</a>`);
-  const line = (head, xs) => (xs.length ? `<p><b>${head}:</b> ${xs.join(' <span class="sep" aria-hidden="true">·</span> ')}</p>` : "");
-  const out = line(main.size ? "Other issues" : `Issue${iss.length > 1 ? "s" : ""}`, iss) + line(`Topic${tops.length > 1 ? "s" : ""}`, tops);
-  return out ? `<div class="wb-tags">${out}</div>` : "";
+  const line = (head, xs) => (xs.length ? `<span class="wbt"><b>${head}:</b> ${xs.join(' <span class="sep" aria-hidden="true">·</span> ')}</span>` : "");
+  const out = [line(main.size ? "Other issues" : `Issue${iss.length > 1 ? "s" : ""}`, iss), line(`Topic${tops.length > 1 ? "s" : ""}`, tops)].filter(Boolean);
+  return out.length ? `<p class="wb-tags">${out.join('<span class="sep2" aria-hidden="true"> · </span>')}</p>` : "";
 }
 // This session's Bills list with a view link's filters (#v&topics=env): its page from a frame or a bill's own page (whose
 // <base> is the state's folder), handled in place on the page itself (the click handler in wire()).
@@ -10083,14 +10126,22 @@ function sponsHint(b) {
 }
 // A large bill's fold says what's in it: "Its main parts: school vouchers, firearms, …" (in place of its formal title).
 const mainHint = (b) => { const p = mainParts(b); return p && p.main.length ? clipText(`Its main parts: ${p.main.map((x) => x[2]).join(", ")}`, 90) : ""; };
-const simHint = (b) => { const k = b.similar.filter((x) => x.s >= 70).length; return b.similar.length ? `${b.similar.length}${k ? `, ${k} nearly the same` : ""}` : ""; };
-// An opened bill's own link, at its top right in every view (2026-12-05, the owner: one place and one wording): the bill on
-// the legislature's site, "The bill on the Legislature's site ↗" (the profile's billSite where it names the site:
-// Congress's "The bill on Congress.gov ↗"). (2026-12-09, the owner: no "Open on its own page" beside it, unclear and
-// unlike it; the bill's number in every row links its page here.)
-function topLinks(b) {
+// ("Nearly the same as S4113, S4216 · 2 more", the nearly-the-same ones by number: 2026-12-09, the owner's design pass.)
+const simHint = (b) => {
+  const near = b.similar.filter((x) => x.s >= 70).map(({ j }) => BILLS[j]).sort(byReach), rest = b.similar.length - near.length;
+  if (!near.length) return b.similar.length ? `${b.similar.length}` : "";
+  return `Nearly the same as ${near.map((o) => o.nums[0]).join(", ")}${rest ? ` · ${rest} more` : ""}`;
+};
+// An opened bill's footer, in every view (2026-12-09, the owner's design pass: the official link floated alone at the top
+// right, "Text ↗ · All actions ↗" sat at the very bottom): its issues and topics on one line (topicLine()), then its
+// official links on the next, "Official page ↗ · Text ↗ · All actions ↗" (the profile's page for the bill, then
+// officialMore()'s).
+function billFooter(b) {
   const off = officialLinks(b, b.vers[0]).main || STATE.billUrl?.(b.nums[0]) || "";
-  return off ? `<p class="toplinks"><a href="${esc(off)}" target="_blank" rel="noopener" data-out="bill-page">The bill on ${esc(STATE.billSite || `${BODY}’s site`)} ↗</a></p>` : "";
+  const more = officialMore(b).replace(/^<p class="blinks">|<\/p>$/g, "");
+  const links = off || more ? `<p class="blinks">${off ? `<span><a href="${esc(off)}" target="_blank" rel="noopener" data-out="bill-page">Official page ↗</a></span>` : ""}${more}</p>` : "";
+  const tags = topicLine(b);
+  return tags || links ? `<div class="bfoot2">${tags}${links}</div>` : "";
 }
 function fillDetail(el) {
   const d = el.querySelector(".detail");
@@ -10112,8 +10163,10 @@ function fillDetail(el) {
   // here: the summary, the party and the near-identical bills; a folded card ("More about this bill") has them above.
   const inCard = el.classList.contains("morebill"), folded = inCard && !el.classList.contains("inplace");
   MISSING.clear();
-  // The order: what you can do; what it does; its history (steps and votes); who sponsors it; the rest; its issues and
-  // topics (topicLine()); "+ Log an action", "Copy link to share this bill" and the official links last.
+  // The order, in three zones (2026-12-09, the owner's design pass): what it is and where it stands ("What it does", the
+  // road, one sentence on where it is and the next step); what you can do (one tinted card: your side, "Contact lawmakers
+  // about this bill ›", "+ Log an action · Copy link to share"); more about it (the folds, all alike, then one footer:
+  // issues and topics on a line, the official links on the next).
   // (A summary that's only the title again says nothing new: left out. Congress's records give the title there when the
   // official title is older than the summary shown: states/us/convert.py.)
   const sum = b.summary && b.summary !== b.title && !folded ? `<p>${esc(b.summary)}</p>` : "";
@@ -10122,8 +10175,6 @@ function fillDetail(el) {
   // In a bill's own panel (2026-11-23, the owner's design), the road and the next step come first and the rest is folded,
   // each fold's line saying a little of what's in it; a watchlist card folds the same way (2026-11-24, the owner).
   const hist = historyBlock(b), spons = sponsorsBlock(b), sim = similarBlock(b), fin = foldedBlock(b);
-  // (On the public site, a link to the bill on its own page, /ny/bill/S9276: 2026-11-27, the owner.)
-  const own = inCard ? "" : topLinks(b);
   const ns = inCard ? "" : nextSteps(b);
   // (The footer: "+ Log an action", as on every card (2026-12-05); "Your actions" here when the block above has none.)
   const foot = inCard ? "" : logBlock({ b, ...keyAction(b, panelStance(b) || "support") }, myReps().length || !taGroups(b, panelStance(b)).some((g) => g.kind === "where") ? repsLine() : "", !ns.includes('class="billacts"'), false);
@@ -10131,8 +10182,20 @@ function fillDetail(el) {
   // a card opened below its row puts it in its own slot above its road (watchCard()'s .wcwhat), not down in here.
   const slot = inCard && !folded ? el.closest(".wcard")?.querySelector(`.wcwhat[data-wcwhat="${b.idx}"]`) : null;
   const wb = whatBox(what);
-  const html = `${inCard || EMBED ? "" : followNudge(b)}${own}${slot ? "" : wb}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${refiledLine(b)}${ns}
-    ${STATE.resetNote?.(b) ? `<p class="reset">${esc(STATE.resetNote(b))}</p>` : ""}
+  // ("+ Log an action" in the what-you-can-do card, else right after the road.)
+  // (A state's reset note, "The Assembly passed it in 2025, but under the rules that vote stopped counting ...", says where
+  // it stands: with the road, before the card.)
+  const reset = STATE.resetNote?.(b) ? `<p class="reset">${esc(STATE.resetNote(b))}</p>` : "";
+  let nsF = ns.includes("<!--actfoot-->") ? ns.replace("<!--actfoot-->", foot) : ns + foot;
+  // (Where it says the same passages as the sentence under the road, "Since then it has passed the Assembly again on Jan
+  // 12, 2026 and the Senate on Jun 4, 2026.", it takes that sentence's place; else it follows it.)
+  if (reset) {
+    const st = /<p class="rwnote stand">Passed the [^<]*<\/p>/.exec(nsF), any = /<p class="rwnote stand">[\s\S]*?<\/p>/.exec(nsF);
+    nsF = st ? nsF.replace(st[0], reset) : any ? nsF.replace(any[0], any[0] + reset) : reset + nsF;
+  }
+  // ("Nearly the same as S4113, S4216" is Similar bills' first line and its summary, not a box of its own.)
+  const tw = folded ? "" : twinLine(b), near = /^<p class="wtwin">Nearly the same as/.test(tw);
+  const html = `${inCard || EMBED ? "" : followNudge(b)}${slot ? "" : wb}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${refiledLine(b)}${nsF}
     ${fiscalNote(b)}
     ${fin ? pfold(b.stage === 5 ? "Bills that became law inside it" : "Bills now part of it", fin.hint, fin.html) : ""}
     ${pfold("History", histHint(hist), hearingTerm(hist + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`))}
@@ -10141,12 +10204,10 @@ function fillDetail(el) {
     ${pfold("Who sponsors it", sponsHint(b), spons + panelTags(b, folded))}
     ${chapterAmendment(b)}
     ${signingMemo(b)}${vetoMemo(b)}${inCard && !el.closest(".wcard")?.querySelector(".next .vetobox, .next .vb-pocket") ? vetoTop(b) : ""}
-    ${folded ? "" : twinLine(b)}
+    ${near ? "" : tw}
     ${pfold("This bill in other sessions", [...new Set(b.hist.map((e) => e[0]))].sort().map(span).join(", "), lineage(b))}
-    ${pfold("Similar bills", simHint(b), sim)}
-    ${topicLine(b)}
-    ${foot}
-    ${officialMore(b)}`;
+    ${pfold("Similar bills", simHint(b), near ? tw.replace('class="wtwin"', 'class="wtwin in"') + sim : sim)}
+    ${billFooter(b)}`;
   // (Who decides can depend on every bill's history: meetings().)
   if (MISSING.size) return waitIn(d, Promise.all([...MISSING].map((k) => need(k))), again);
   d.dataset.done = "1";
@@ -10431,7 +10492,14 @@ function wire() {
       setPanelStance(b, ps.dataset.panelstance);
       countOnce(`side/${ps.dataset.panelstance}`);  // (picking a side, for the engagement page: 2026-12-06)
       const box = ps.closest(".next");
-      if (box) box.outerHTML = nextSteps(b);
+      if (box) {
+        // ("+ Log an action", which fillDetail() put in the card, moves to the new one.)
+        const log = box.querySelector(".actcard > .log"), t = document.createElement("div");
+        t.innerHTML = nextSteps(b);
+        const nw = t.firstElementChild;
+        if (log) (nw.querySelector(".actcard") || nw).append(log);
+        box.replaceWith(nw);
+      }
       // (Rows with no side yet elsewhere, a watchlist card's: drawn again with it.)
       for (const el of document.querySelectorAll(`.ta[data-ta="${b.idx}"][data-tastance=""]`)) el.outerHTML = taList(b, ps.dataset.panelstance);
       // (Picked in a card, the bill not starred: the card drawn again, its side pressed; a starred one is by setWatch.)
