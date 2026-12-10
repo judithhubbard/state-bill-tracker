@@ -109,11 +109,15 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 ### Legislators elected in November: what's left (checked live 2026-12-09; the table is in notes/sessions-2027.md)
 Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75-26), AL (23-11-1 / 74-31), CA (32-8 /
 68-12), TN (27-6 / 69-30), ME House (87-61-3). Left, each switching by itself when its source lists the new members:
-- Members without an email or form on the live site: West Virginia 43 (the rosters, read daily; `seat_elected()`), New
-  Hampshire 212 (the General Court's 2027 files; next_court()), Tennessee 22 and Oklahoma's 7 new senators (Open States
-  or LegiScan's 2027 people; `stale()`: check weekly), Alabama 24 (the alaleg.gov request, below), Idaho 18 (the lists
-  at /house/house-membership/ and /senate/senate-membership/: once they list 2027, members/roster.json "year": 2027,
-  look at a member page and point members() there).
+- Members without an email or form on the live site (looked at again 2026-12-09): West Virginia 43 (the rosters, read
+  daily, still 2025-26's; no 2027 directory; the address pattern isn't published, so none guessed: states/wv/NOTES.md),
+  New Hampshire 212 (the General Court's 2027 files and House pages still list 2025-26; next_court()), Tennessee 22 and
+  Oklahoma's 7 new senators (Open States or LegiScan's 2027 people; oksenate.gov still a Sucuri challenge; `stale()`:
+  check weekly), Alabama 24 (the alaleg.gov request, below), Nevada 1 (Gallant: the 84th's list and page give none).
+  Fixed in branch worktree-agent-ad033caa8088c290d, live after the next download runs: Idaho 18 to 0 (the lists hold
+  2027; roster_pages() reads the new page addresses; new members get their page's contact form; their phones are on
+  those pages too, not yet read: point members() there), Pennsylvania 29 to 4 (the members lists' "Contact Member"
+  pages; the 4 senators-elect have none). New York has none missing.
 - Maine: Senate District 29 is the one seat still empty on the live site (21 and 30 are now placed).
 - Hawaii: Brenton Awa (S:23) still shows as Republican (he left the party Nov 6; no official list read gives party).
 - Tennessee's Senate leader: McNally left on Nov 3 (LEADERS still names him; Jack Johnson from Jan 12, LEADERS_NEXT).

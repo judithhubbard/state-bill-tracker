@@ -668,16 +668,20 @@ def roster_pages():
         page = request(page_path, f"{house} roster", "legislator-info")
         for b in re.findall(r'<div class="legislator (?:house|senate) stack">(.*?)<div class="legislator-buttons">',
                             page or "", re.S):
-            link = re.search(r'href="(https://legislature\.idaho\.gov/legislators/(\d{4})-[^"]+)"', b)
+            # The pages' addresses named the year ("legislators/2026-joe-alfieri/") until about December 9, 2026; since
+            # then they're short codes ("legislators/c2mht/"), and the year is the photo's (sessioninfo/2027/directory/).
+            link = re.search(r'href="(https://legislature\.idaho\.gov/legislators/(?:(\d{4})-)?[^"/]+/?)"', b)
+            photo = re.search(r"/sessioninfo/(\d{4})/directory/", b)
+            year = (link and link.group(2)) or (photo and photo.group(1))
             name = re.search(r'class="gold"[^>]*>(.*?)</a>', b, re.S)
             district = re.search(r"<p>\s*District (\d+)\s*</p>", b)
             seat = re.search(r"Seat ([AB])\b", b)
             post = re.search(r'legislator-leadership-title">(.*?)</p>', b, re.S)
-            if link and name and district:
+            if link and name and district and year:
                 out.append({"house": house, "name": re.sub(r"\s+", " ", text(name.group(1))).strip(),
                             "district": int(district.group(1)), "seat": seat.group(1) if house == "H" and seat else "",
                             "post": text(post.group(1)).strip() if post else "", "url": link.group(1),
-                            "year": int(link.group(2))})
+                            "year": int(year)})
     if sum(m["house"] == "H" for m in out) >= 65 and sum(m["house"] == "S" for m in out) >= 33:
         save({"read": TODAY.isoformat(), "year": max(m["year"] for m in out), "members": out}, path)
         print(f"roster: {len(out)} members, year {max(m['year'] for m in out)}", flush=True)

@@ -147,6 +147,16 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   `merge()`; 88 of 105), the 17 new members a name, seat and party only. members() still reads the old addresses (the
   2026 contacts and committees); point it at the new pages once a member page's format is seen (they couldn't be read
   from here).
+  **The new members' contact forms (2026-12-09):** the lists now hold the 2027 Legislature (105 cards, photos under
+  sessioninfo/2027/directory/), but each card's page is now a short code ("legislators/3cosi6/", no year), so
+  roster_pages() read 0 members and never saved roster.json on GitHub. It now takes the year from the card's photo
+  when the address has none (105 members, year 2027, checked on the saved lists). A member's page ("2027 Anita Janis")
+  shows the district, phones (home, "Statehouse (208) 332-1174 (Session Only)") and a "Contact Representative Janis"
+  form that sends to the member's Legislature address (in the form's hidden fields only, not shown on the page). In
+  `sitting()` every seat's page is now its roster page (the old /legislators/membership/2026/id<n> addresses answer
+  404), and a member with no email in the last contacts (the 18 members elected in 2026) gets that page as the
+  contact form: 18 with no email or form before, 0 after (checked on GitHub's data with the saved lists). Their
+  phones are still missing (18); the member pages have them, if wanted.
 - **Photos (2026-12-03):** the House and Senate membership pages already list the members elected in November, each card
   with its photo (/wp-content/uploads/sessioninfo/2027/directory/Moyle43.jpg), name, district and seat: photos.py's
   `id_membership()` (weekly), used only for the member of that name ("Debra Geyer" and "Nathan Roberts" on the cards: the

@@ -7,6 +7,7 @@
 - Emails and links to each member's own site: Open States' public-domain file (data.openstates.org), since the feeds
   have no emails and the Senate's pages build them with a script meant to stop collection (decided 2026-10-31, as for
   Ohio); matched by house and district.
+- Contact forms for members with no email there: the members lists' "Contact Member" links (contact_links()).
 Each committee has a majority and a minority chair; "chair" is the majority party's. Usage: python3 states/pa/contacts.py
 """
 import csv, html, io, json, os, re, sys, time, urllib.request
@@ -53,6 +54,24 @@ def phone(p):
     return f"({d[:3]}) {d[3:6]}-{d[6:10]}" if len(d) == 10 else ""
 
 
+def contact_links():
+    """{(house, district): link} from the General Assembly's members lists (/house/members, /senate/members): each card's
+    "Contact Member" button (an envelope titled "Email"), which goes to the member's caucus contact page,
+    www.pahouse.com/41/Contact/ for House Democrats, media2.pahousegop.com/redirect.ashx?District=50 for House
+    Republicans (it forwards to rephumble.com/Contact), a few senators' own sites. Members-elect have one from December
+    (2026-12-09: 23 of the 24 new representatives; the Senate's cards have none for most senators). The lists' only use
+    here: the contact form of a member with no email from Open States."""
+    out = {}
+    for h, house in (("S", "senate"), ("H", "house")):
+        page = (get(f"{SITE}/{house}/members") or b"").decode("utf-8", "replace")
+        for b in re.split(r'<div class="col-6 col-sm-6 col-lg-3 member', page)[1:]:
+            d = re.search(r'data-district="(\d+)"', b)
+            c = re.search(r'<a\b[^>]*aria-label="Contact Member[^"]*"[^>]*href="(https?://[^"]+)"', b, re.I)
+            if d and c:
+                out[(h, int(d.group(1)))] = html.unescape(c.group(1))
+    return out
+
+
 def build(session):
     body = get(PEOPLE)
     if body:
@@ -63,6 +82,7 @@ def build(session):
         rows = []
     os_by = {("S" if r["current_chamber"] == "upper" else "H", int(r["current_district"] or 0)): r for r in rows if r["current_district"].isdigit()}
     people, majority = {}, {}
+    contact = contact_links()
     for h, house in (("S", "senate"), ("H", "house")):
         parties = []
         for it in feed(f"/{house}/rss/session/members"):
@@ -77,9 +97,11 @@ def build(session):
             offices = [("Harrisburg", phone(f("CapitolAddress_Phone")))] + [
                 (re.sub(r",.*", "", f(f"District_{i}_CityStateZip")), phone(f(f"District_{i}_Phone"))) for i in (1, 2, 3)]
             offices = [o_ for o_ in offices if o_[1]]
-            # The member's own site (their caucus's: senatorpittman.com, repwallen.com), whose contact page is a form:
-            # used when Open States has no email (3 of 253 on 2026-11-30).
-            links = [u for u in ((o or {}).get("links") or "").split(";") if u and not re.search(r"palegis|legis\.state\.pa\.us", u)]
+            # When Open States has no email (3 of 253 on 2026-11-30; the 29 members elected in 2026 until it lists them):
+            # the members list's "Contact Member" page (contact_links()), else the member's own site from Open States
+            # (their caucus's: senatorpittman.com, repwallen.com), whose contact page is a form.
+            links = [u for u in [contact.get((h, d))] + ((o or {}).get("links") or "").split(";")
+                     if u and not re.search(r"palegis|legis\.state\.pa\.us", u)]
             parties.append(f("Party"))
             people[f"{h}:{d}"] = {
                 "name": name, "key": name_key(name), "id": int(mid.group(1)) if mid else None,
