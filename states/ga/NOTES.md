@@ -202,3 +202,18 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **"Date Signed by Governor" on vetoes (2026-12-08).** HDSG/SDSG is the day the governor acted, on every veto too (the
   same day as "Signed Gov" "Veto Vn", all 45 vetoes of 2023-26). convert.py leaves it out on a veto's day (History read
   "Signed" then "Vetoed"); tools/accuracy/ga.py reads the veto first (HB 1192 of 2025-26 was "theirs 5, ours 6").
+
+## Special sessions (2026-12-10, the owner; docs/features.md, "Special sessions")
+
+- Georgia held two since 2023, both in the same web service: "2023 Special Session" (id 1032, library "2023EX", November
+  29 to December 7, 2023: the maps) and "2026 Special Session" (id 1034, "2026EX", June 17 to 24, 2026). Their bills are
+  "HB 1EX" there (DocumentType "HB", Number 1, Suffix "EX"). fetch.py's `specials()` reads each into data/ga/2023EX/ and
+  2026EX/ (a list and its bills, then its votes), every run until 75 days after the last step (the governor has 40 days
+  from adjournment), then never again ("finished" in the folder); it finds a new one from the session list read every run
+  anyway. Nothing in it marks Georgia incomplete.
+- convert.py's `specials()` and `load_session()` (states/special.py): shown as "HBXA1". Their texts ("What it does", the
+  official title's clauses) go into texts_<session>.json under that number; Daily Report summaries, leads from bill texts,
+  twins, the veto PDFs and the Daily Report's agendas are the regular session's and left off. `govDeadline()` gives no date for one
+  (40 days from that session's own end, which isn't known here).
+- Counts (2026-12-10): 2023: 11 bills, Acts 1EX-6EX, 1 veto (HB 4EX, Garden City). 2026: 101 bills and 4 proposed
+  amendments, 1 law (SB 3EX, election equipment, Act 1EX); 83 House homestead exemptions lost on the floor (June 20-23).

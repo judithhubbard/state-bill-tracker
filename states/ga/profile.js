@@ -40,7 +40,7 @@ const STATE = {
   },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(v.p)}: status, text and votes`)).join("<br>");
+    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))}: status, text and votes`)).join("<br>");
   },
 
   // Each year's session opens the second Monday of January and lasts 40 legislative days, to late March or early April
@@ -56,8 +56,8 @@ const STATE = {
   // The governor has 6 days (calendar days: "6 consecutive days", georgia.gov's Life of a Law) during the session, and
   // 40 days after it ends for bills whose 6 days it cuts short or that arrive after it (Georgia Constitution, Art. III,
   // sec. V, para. XIII(a)).
-  govDeadline(iso) {
-    if (!iso) return null;
+  govDeadline(iso, session, special) {
+    if (!iso || special) return null;  // (a special session's bill: 40 days from that session's own end, not known here)
     const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
     const [a, b, c] = iso.split("-").map(Number), t = new Date(a, b - 1, c);
     t.setDate(t.getDate() + 6);

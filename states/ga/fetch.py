@@ -18,12 +18,15 @@ its operations; www.legis.ga.gov's robots.txt has no rules).
   with its reasons), linked from /executive-action/legislation/vetoed-legislation/<year> (robots.txt bars only /core/,
   /profiles/, /admin/ and the like). `veto_messages()` reads the index, each year's page until its PDF is there, and the
   PDF once, as text (pdftotext -layout), into data/ga/vetoes/<year>.txt. Never holds the copy back.
+- Special sessions ("2026 Special Session", their bills "HB 1EX"): specials() reads each one's bills and votes the same
+  way into data/ga/<its code>/ ("2026EX"), shown with their General Assembly's (convert.py's specials()). Read until 75
+  days after the last step, then left alone; never holds the copy back.
 Three requests at a time. Usage: python3 states/ga/fetch.py [first_year]   (default: the shared window's first session, states/window.py: from 2023-24 until 2029)
 """
 import html, json, os, re, shutil, subprocess, sys, time, urllib.error, urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import date, timedelta
 from xml.sax.saxutils import escape
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from states import window as W
@@ -92,6 +95,9 @@ def save(path, data):
     os.replace(path + ".tmp", path)
 
 
+SPECIALS = {}  # "2026EX" -> the web service's session id, for the special sessions (session_ids() fills it)
+
+
 def session_ids():
     """{2025: 1033, ...} for the regular sessions ("2025-2026 Regular Session")."""
     out = {}
@@ -99,7 +105,58 @@ def session_ids():
         d = s.get("Description") or ""
         if d.endswith(" Regular Session") and d[:4].isdigit():
             out[int(d[:4])] = int(s["Id"])
+        m = re.match(r"(\d{4}) .*Special Session$", d)
+        if m and re.fullmatch(m.group(1) + r"EX\d*", s.get("Library") or ""):
+            SPECIALS[s["Library"]] = int(s["Id"])
     return out
+
+
+def specials():
+    """Each special session's bills and votes since the first General Assembly kept (module docstring). One read in full
+    75 days after its last step (the governor has 40 days) is left alone."""
+    for code, sid in sorted(SPECIALS.items(), reverse=True):
+        if int(code[:4]) < FIRST:
+            continue
+        folder = os.path.join(DATA, code)
+        if os.path.exists(os.path.join(folder, "finished")):
+            continue
+        index = call("Legislation", "GetLegislationForSession", many=True, timeout=600, SessionId=sid)
+        if not index:
+            print(f"{code}: no legislation list", flush=True)
+            continue
+        # ("HB 1EX" -> HB1.json)
+        bills = {re.sub(r"EX\d*$", "", x["Description"].replace(" ", "")): x["Id"] for x in index
+                 if x["Description"].split(" ")[0] in ("HB", "SB") or is_amendment(x)}
+        for sub in ("bills", "votes"):
+            os.makedirs(os.path.join(folder, sub), exist_ok=True)
+        save(os.path.join(folder, "legislation.json"), index)
+        got = {}
+
+        def one(item):
+            d = call("Legislation", "GetLegislationDetail", LegislationId=item[1])
+            if d:
+                save(os.path.join(folder, "bills", f"{item[0]}.json"), d)
+                got[item[0]] = d
+
+        pool_map(one, sorted(bills.items()))
+        votes = {v["VoteId"] for d in got.values() for v in d.get("Votes") or [] if v.get("VoteId")}
+        todo = sorted(v for v in votes if not os.path.exists(os.path.join(folder, "votes", f"{v}.json")))
+
+        def vote(vid):
+            d = call("Votes", "GetVote", VoteId=vid)
+            if d:
+                save(os.path.join(folder, "votes", f"{vid}.json"), d)
+            return bool(d)
+
+        voted = sum(pool_map(vote, todo))
+        last = max([(h.get("Date") or "")[:10] for d in got.values() for h in d.get("StatusHistory") or []
+                    if h.get("Code") != "EFF"], default="")
+        done = len(got) == len(bills) and voted == len(todo) and last and \
+            last < (date.today() - timedelta(days=75)).isoformat()
+        if done:
+            open(os.path.join(folder, "finished"), "w").write(date.today().isoformat() + "\n")
+        print(f"{code}: {len(got)} of {len(bills)} special session bills read, {voted} of {len(todo)} votes, last step {last}"
+              + ("; finished" if done else ""), flush=True)
 
 
 def is_amendment(x):
@@ -315,6 +372,10 @@ def main():
                 contacts.main(y)
             except (SystemExit, OSError, ValueError) as e:
                 print(f"contacts {y}: {e}")
+    try:  # never holds the copy back (call() exits on a refusal)
+        specials()
+    except (Exception, SystemExit) as e:  # noqa: BLE001
+        print(f"special sessions: failed ({type(e).__name__}: {e})", flush=True)
     try:  # never holds the copy back
         veto_messages(FIRST)
     except Exception as e:  # noqa: BLE001
