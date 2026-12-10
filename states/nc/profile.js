@@ -40,13 +40,13 @@ const STATE = {
   billUrl: (p, session = DATA.session) => `https://www.ncleg.gov/BillLookUp/${session}/${p}`,
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(v.p)}: history, text, votes and summary`)).join("<br>");
+    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))}: history, text, votes and summary`)).join("<br>");
   },
   // Under "What it does", when it's the staff's summary: the bill's Summaries page, every summary the Legislative Analysis
   // Division wrote (each version, committee substitutes, the session law); states/nc/fetch.py reads the same page.
   summaryLink(b) {
     const v = b.vers[0], label = billTextOf(b)?.[baseNum(b.nums[0])]?.[5] || "";
-    return v && /^From the .*Division.s summar/.test(label) ? { url: `https://www.ncleg.gov/Legislation/Bills/Summaries/${DATA.session}/${v.p}`,
+    return v && !v.link && /^From the .*Division.s summar/.test(label) ? { url: `https://www.ncleg.gov/Legislation/Bills/Summaries/${DATA.session}/${v.p}`,
       text: "Every version's summary, on ncleg.gov" } : null;
   },
 
@@ -65,10 +65,13 @@ const STATE = {
   // the Governor with objections" (Art. II, sec. 22(7)). Ten calendar days; when they run past the session's end, the
   // governor has 30 days from that adjournment. (Adjournments of more than 30 days within the session count too; they
   // aren't known here.) Local bills, constitutional amendments and redistricting acts don't go to the governor.
-  govDeadline(iso) {
+  govDeadline(iso, b, special) {
     if (!iso) return null;
     const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
-    const [a, b, c] = iso.split("-").map(Number), t = new Date(a, b - 1, c + 10);
+    const [a, m, c] = iso.split("-").map(Number);
+    // (An extra session adjourns sine die within days: 30 days, counted from the presentment.)
+    if (special) return ymd(new Date(a, m - 1, c + 30));
+    const t = new Date(a, m - 1, c + 10);
     const end = STATE.sessionEnds(a % 2 ? a : a - 1);
     if (ymd(t) <= end) return ymd(t);
     const [x, y, z] = end.split("-").map(Number);

@@ -300,22 +300,23 @@ def parse_bill(page, num, year):
 
 
 def vote_id(link):
-    m = re.search(r"/RollCallVoteTranscript/\d{4}/([HS])/(\d+)$", link)
+    m = re.search(r"/RollCallVoteTranscript/\d{4}(?:E\d)?/([HS])/(\d+)$", link)
     return f"{m.group(1)}{m.group(2)}" if m else None
 
 
 # ---------------------------------------------------------------- roll calls
 
 def parse_vote(page, vid, year):
+    # (The labels' class was "font-weight-bold" until the summer of 2026, "fw-bold" in pages since.)
     body = main_part(page)
     out = {"id": vid, "session": year, "chamber": "House" if vid[0] == "H" else "Senate", "rcs": int(vid[1:])}
-    m = re.search(r'<a href="/BillLookup/\d+/([HS]\d+)">(.*?)</a>:</span>(.*?)</div>', body, re.S)
+    m = re.search(r'<a href="/BillLookup/\d+(?:E\d)?/([HS]\d+)">(.*?)</a>:</span>(.*?)</div>', body, re.S)
     if m:
         out["bill"], out["billLabel"], out["billTitle"] = m.group(1), text(m.group(2)), text(m.group(3))
     m = re.search(r'Vote:</span>(.*?)</div>', body, re.S)
     out["subject"] = text(m.group(1)) if m else ""
     fields = {}
-    for label, value in re.findall(r'<span class="font-weight-bold">([^<]+?):?</span>:?(.*?)</div>', body, re.S):
+    for label, value in re.findall(r'<span class="(?:font-weight|fw)-bold">([^<]+?):?</span>:?(.*?)</div>', body, re.S):
         fields[label.strip().rstrip(":")] = text(value)
     out["outcome"] = fields.get("Outcome", "")
     out["sponsor"] = fields.get("Sponsor", "")
@@ -329,7 +330,7 @@ def parse_vote(page, vid, year):
             totals[key] = int(fields[label])
     out["totals"] = totals
     members = []
-    for group, names in re.findall(r'<span class="font-weight-bold">([^<]*\([^<)]*\))</span></div>\s*<div class="col-12">(.*?)</div>',
+    for group, names in re.findall(r'<span class="(?:font-weight|fw)-bold">([^<]*\([^<)]*\))</span></div>\s*<div class="col-12">(.*?)</div>',
                                    body, re.S):
         g = re.match(r"(.*?)\s*\((.*)\)$", group.strip())
         vote, party = (g.group(1), g.group(2)) if g else (group.strip(), "")
@@ -619,6 +620,55 @@ def session(year):
                 seen.setdefault((v[0], p["name"]), p.get("party", ""))
     members(year, folder, live, seen)
     committees(year, folder, live)
+
+
+def special(year):
+    """A two-year session's extra sessions (2026-12-10): the site files each as a session of its own, "2025E1", with its
+    own feed, bill pages and roll calls, read into data/nc/2025E1/. Each run asks for the next number's feed (one request:
+    a session that doesn't exist answers with another page) and, until 60 days after its last action, the ones in hand.
+    Whatever fails here waits for the next run: never marks the copy incomplete."""
+    from states.nc import billtext
+    for k in range(1, 10):
+        code = f"{year}E{k}"
+        folder = os.path.join(DATA, code)
+        have = load(os.path.join(folder, "list.json"), {}) or {}
+        path_of = lambda num: os.path.join(folder, "bills", f"{num}.json")
+        vote_of = lambda vid: os.path.join(folder, "votes", f"{vid}.json")
+        if have and all(os.path.exists(path_of(n)) for n in have) \
+                and all(os.path.exists(vote_of(v)) for n in have for v in load(path_of(n)).get("voteIds", [])) \
+                and max(e["date"] for e in have.values()) < (date.today() - timedelta(days=60)).isoformat():
+            continue  # (over, and read)
+        listing = bill_list(code) or have
+        if not listing:
+            return
+        for d in ("bills", "votes"):
+            os.makedirs(os.path.join(folder, d), exist_ok=True)
+        save(os.path.join(folder, "list.json"), listing)
+        bills = roll_calls = 0
+        for num, entry in listing.items():
+            old = load(path_of(num))
+            if old and (old.get("listAction"), old.get("listDate")) == (entry["lastAction"], entry["date"]) \
+                    and entry["date"] < (date.today() - timedelta(days=3)).isoformat():
+                continue
+            page = get(f"/BillLookup/{code}/{num}")
+            bill = parse_bill(page, num, code) if isinstance(page, str) else {}
+            if bill.get("history") and bill.get("title"):
+                bill.update(kind=entry["kind"], listAction=entry["lastAction"], listDate=entry["date"],
+                            fetched=datetime.now().isoformat(timespec="seconds"))
+                save(path_of(num), bill)
+                bills += 1
+        for num in listing:
+            for vid in (load(path_of(num)) or {}).get("voteIds", []):
+                dest = vote_of(vid)
+                if os.path.exists(dest):
+                    continue
+                page = get(f"/Legislation/Votes/RollCallVoteTranscript/{code}/{vid[0]}/{vid[1:]}")
+                v = parse_vote(page, vid, code) if isinstance(page, str) else {}
+                if v.get("members"):
+                    save(dest, v)
+                    roll_calls += 1
+        print(f"{code}: {len(listing)} bills and resolutions listed, {bills} read, {roll_calls} roll calls read", flush=True)
+        billtext.main(code, set(), 2, out_of_time, sys.modules[__name__])
 
 
 # ---------------------------------------------------------------- bill summaries
@@ -1050,6 +1100,11 @@ def main():
     except (SystemExit, OSError) as e:
         print(e)
     finish()
+    for y in (CURRENT, CURRENT - 2) if date.today() < date(CURRENT, 3, 1) else (CURRENT,):
+        try:  # never holds the run or the copy's completeness
+            special(y)
+        except Exception as e:
+            print(f"{y} extra sessions: failed ({type(e).__name__}: {e})", flush=True)
     try:  # never holds the run or the copy's completeness
         agendas(CURRENT)
     except Exception as e:
