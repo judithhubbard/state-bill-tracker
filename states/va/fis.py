@@ -65,9 +65,14 @@ def read(text):
 # several tables, a "/mtg"-style cell, an empty TOTAL, figures that vary by year, or savings. With no table: "no
 # anticipated fiscal impact" sentences, "Minimal fiscal impact.", costs absorbed within existing resources. A summary
 # saying indeterminate or unknown gets no line. Read by hand against 20 statements of 2026: 12 lines, all right.
+# Checked again 2026-12-10: "$89,778.65" read as $65 (HB 741: fixed); no line for the $50,000 a bill that could lengthen
+# sentences must carry when its cost can't be worked out ("minimum Woodrum impact funding", § 30-19.1:4: most of the
+# "$50,000 once" lines), for "no impact if the budget keeps ..." (HB 23), or when the analysis calls part of the state's
+# cost indeterminate (HB 793). "v" is the version the statement is on.
 NO_COST = re.compile(r"\b(there is no anticipated (state )?fiscal impact|(is|are) not (expected|anticipated) to (create|have) (a|any) "
                      r"(state )?fiscal impact|will not have a (state )?fiscal impact|does not expect this proposal to have a fiscal "
-                     r"impact|no (anticipated |expected )?fiscal impact (on|to|from|is)|no anticipated fiscal impact from the bill)", re.I)
+                     r"impact|no (anticipated |expected )?fiscal impact (on|to|from|is)|no anticipated fiscal impact from the bill)"
+                     r"(?!\s+(if|provided|assuming|unless)\b)", re.I)
 ABSORB = re.compile(r"(absorbed|supported|accommodated|handled) (with|within) (the )?existing resources", re.I)
 MINIMAL = re.compile(r"^\s*Minimal fiscal impact\.?\s*$", re.I | re.M)
 
@@ -79,17 +84,19 @@ def _tables(t):
         hdr = re.search(r"^.*FY20\d\d.*$", m.group(2), re.M)
         if not hdr:
             continue
+        if re.search(r"\bImpact:", m.group(2)):
+            return None  # (no TOTAL of its own: the next table's)
         if "/" in m.group(2).split(hdr.group(0), 1)[-1] + m.group(3):
             return None
         cols = [(x.start(), x.end(), x.group()) for x in re.finditer(r"FY20\d\d", hdr.group())]
         line = m.group(0).splitlines()[-1]
         off = line.find("TOTAL") + 5
         got = {}
-        for v in re.finditer(r"\(?\$?[\d,]+\)?|-", m.group(3)):
+        for v in re.finditer(r"\(?\$?[\d,]+(?:\.\d+)?\)?|-", m.group(3)):
             s = v.group()
             centre = off + v.start() + len(s) / 2
             yr = min(cols, key=lambda c: abs((c[0] + c[1]) / 2 - centre))[2]
-            got[yr] = 0 if s == "-" else float(re.sub(r"[^\d]", "", s)) * (-1 if s.startswith("(") else 1)
+            got[yr] = 0 if s == "-" else float(re.sub(r"[^\d.]", "", s)) * (-1 if s.startswith("(") else 1)
         out.append((m.group(1), got))
     return out
 
@@ -101,6 +108,12 @@ def headline(t):
     ex = re.search(r"Explanation:(.*?)Fiscal Summary:", t, re.S)
     summ = fs.group(1) if fs else ""
     first = " ".join(summ.split())[:400]
+    body = t[fs.start():] if fs else t
+    if (re.search(r"minimum\W+Woodrum|Woodrum\W+impact", body, re.I)
+            # (Local governments' and schools' costs aside: the headline is the state's.)
+            or any(re.search(r"indeterminate|cannot be (determined|estimated)", x, re.I) and not re.search(r"\blocal", x, re.I)
+                   for x in re.split(r"(?<=\.)\s", " ".join(body.split())))):
+        return ""
     tb = _tables(t)
     if tb is None:
         return ""
@@ -128,6 +141,8 @@ def headline(t):
         if len(nz) == 1:
             return what.format(F.dollars(vs[0])) + f" once, in {fy(nz[0][0])}{tail}"
         if max(vs) - min(vs) <= 0.05 * max(vs):
+            if nz[-1][0] < max(got):  # (HB 203 of 2026: three years, then none)
+                return what.format(F.dollars(vs[0])) + f" a year, {fy(nz[0][0])}–{fy(nz[-1][0])}{tail}"
             return what.format(F.dollars(vs[0])) + f" a year from {fy(nz[0][0])}{tail}"
         return ""
     if re.search(r"indeterminate|unknown|cannot be (determined|estimated)", first, re.I):
@@ -142,10 +157,19 @@ def headline(t):
     return ""
 
 
+def version(text):
+    """"Bill Number: HB1015ER" -> "as passed by both houses"; "HB741" -> "as introduced"; "HB1278S1" -> "substitute"."""
+    m = re.search(r"Bill Number:\s*[A-Z]+[ \t]*\d+([A-Z]*)", text)
+    if not m:
+        return ""
+    return {"": "as introduced", "ER": "as passed by both houses", "S": "substitute", "H": "substitute",
+            "EH": "as passed by the House", "ES": "as passed by the Senate", "E": "as amended"}.get(m.group(1), "")
+
+
 def main(session, minutes=10):
     have, want = load(session), newest(session)
-    # (Statements read before their headline was kept, 2026-12-03, are read again.)
-    todo = [u for u in want.values() if u not in have or "fn" not in have[u]]
+    # (Statements read before their version was kept, 2026-12-10, are read again.)
+    todo = [u for u in want.values() if u not in have or "v" not in have[u]]
     stop = time.time() + minutes * 60
     got = 0
     for url in todo:
@@ -166,7 +190,7 @@ def main(session, minutes=10):
             except (OSError, subprocess.SubprocessError) as e:
                 print(f"  pdftotext: {e}", file=sys.stderr)
                 break
-        have[url] = {**read(text), "fn": headline(text)}
+        have[url] = {**read(text), "fn": headline(text), "v": version(text)}
         got += 1
         if got % 200 == 0:
             _save(session, have)

@@ -11,6 +11,9 @@ BY = "Department of Planning and Budget"
 
 def notes(session):
     have = fis.load(session)
-    return {bill: F.note(url.replace("http://", "https://"), BY, (have.get(url) or {}).get("fn", ""),
+    # (A headline only from a statement read since fis.py's fixes of 2026-12-10, which also keep the version it's on, "v".)
+    got = {u: r for u, r in have.items() if r.get("v") is not None}
+    return {bill: F.note(url.replace("http://", "https://"), BY, (got.get(url) or {}).get("fn", ""),
+                         version=(got.get(url) or {}).get("v", "") if (got.get(url) or {}).get("fn") else "",
                          kind="Fiscal impact statement")
             for bill, url in fis.newest(session).items()}

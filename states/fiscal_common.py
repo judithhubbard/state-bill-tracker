@@ -62,6 +62,14 @@ def load(path):
         return {}
 
 
+def reread(path, version, which):
+    """After a change to a reader: once, drops the kept results which(value) picks from the file at path, so the next
+    run reads those notes again ("_v" marks the version of the reader that did it)."""
+    have = load(path)
+    if have and have.get("_v") != version:
+        _save(path, {**{k: v for k, v in have.items() if k != "_v" and not which(v)}, "_v": version})
+
+
 def read_pdfs(urls, path, reader, minutes=5, delay=2.0, label="fiscal notes"):
     """Downloads each note not read yet (a note at an address doesn't change), turns it into text (pdftotext -layout)
     and keeps reader(text) in the JSON file at path, {address: result}, so each note is read once. For the download
@@ -89,7 +97,8 @@ def read_pdfs(urls, path, reader, minutes=5, delay=2.0, label="fiscal notes"):
             _save(path, have)
         time.sleep(delay)
     _save(path, have)
-    print(f"{label}: {done} read now, {len(todo) - done} left; {sum(1 for v in have.values() if v)} of {len(have)} with a headline")
+    print(f"{label}: {done} read now, {len(todo) - done} left; "
+          f"{sum(1 for k, v in have.items() if v and k != '_v')} of {len(have) - ('_v' in have)} with a headline")
 
 
 def _save(path, have):
