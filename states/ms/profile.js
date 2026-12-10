@@ -43,7 +43,7 @@ const STATE = {
   },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(v.p)}: history, text, amendments and roll calls`)).join("<br>");
+    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))}: history, text, amendments and roll calls`)).join("<br>");
   },
 
   // The session opens the Tuesday after the first Monday of January and lasts 90 days, or 125 in the first year of a
@@ -63,13 +63,15 @@ const STATE = {
   // The governor has 5 days (not counting Sundays) after a bill is presented while the Legislature is in session; a bill it
   // can't be returned to because the Legislature adjourned becomes law unless vetoed within 15 days (not counting Sundays)
   // after it was presented (Constitution, sec. 72). A bill the governor doesn't act on becomes law.
-  govDeadline(iso) {
+  // (A joint resolution redrawing a house's districts, sec. 254: in effect once both houses adopt it.)
+  noGovernor: (b) => /^[HS]JR/.test(b.nums[0]),
+  govDeadline(iso, session, special) {
     if (!iso) return null;
     const [a, b, c] = iso.split("-").map(Number), t = new Date(a, b - 1, c);
     for (let n = 5; n > 0;) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0) n--; }
     const five = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
     const end = STATE.sessionEnds(a);
-    if (five <= end) return five;
+    if (special || five <= end) return five;  // (special: a special session's bill)
     for (let n = 10; n > 0;) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0) n--; }
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
@@ -120,7 +122,7 @@ const STATE = {
   sessionNotice(raw) {
     const t = isoToday(), y = raw.session, end = STATE.sessionEnds(y);
     if (t > end && t.startsWith(String(y)))
-      return `The ${y} session ended ${fmtDate(end).replace(/, \d{4}$/, "")}. Bills that didn't pass both houses died; the ${y + 1} session opens ${fmtDate(STATE.opens(y + 1))}.`;
+      return `The ${y} regular session ended ${fmtDate(end).replace(/, \d{4}$/, "")}. Bills that didn't pass both houses died; the ${y + 1} session opens ${fmtDate(STATE.opens(y + 1))}.`;
     return "";
   },
   upcomingNotice: (raw, cur) => `The ${raw.session} session opens ${fmtDate(STATE.opens(raw.session))}. Bills appear here as they're filed. Bills you star now stay on your watchlist when the session opens.${cur?.url ? ` <a href="${esc(cur.url)}">Back to the ${span(LATEST)} session</a>` : ""}`,

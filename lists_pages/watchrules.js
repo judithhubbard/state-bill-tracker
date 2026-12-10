@@ -41,13 +41,23 @@ const WatchRules = (() => {
       const lv = F.lastVote || "", t = today();
       return lv.startsWith(String(lastYear(F.session))) && (new Date(t) - new Date(lv)) / 864e5 > 21;
     }
+    // A special session's bill ("HBXC1": billfacts.js's specialOf()): "live" while it has moved in the last three weeks
+    // (a special session lasts days), then "over"; "" for any other bill.
+    const SPECIAL = /^[A-Z]{2,}X[A-I]\d+$/;
+    function special(b) {
+      const n = b && (b.vers?.[0]?.p || b.nums?.[0] || b.num);
+      if (!SPECIAL.test(n || "")) return "";
+      const last = b.last || (b.vers?.[0]?.actions || []).map(([d]) => d).sort().pop() || "";
+      return last && (new Date(today()) - new Date(last)) / 864e5 <= 21 ? "live" : "over";
+    }
     // Where the session stands for a bill: {today, y2 (the session's last year), lv (the last floor vote), quiet (no floor
     // votes for three weeks), adjourned (the session is over), recess (between a two-year session's years), missed (the
     // day of the deadline to pass its own house it missed)}.
     // (Quiet only when committees haven't met for three weeks either, and none is scheduled to: New Jersey's committees
     // meet in November and December with no floor votes.)
     function standing(b) {
-      const F = facts(), t = today(), y2 = lastYear(F.session);
+      const F = facts(), t = today(), y2 = lastYear(F.session), sp = special(b);
+      if (sp) return { today: t, y2, lv: b.last || "", quiet: sp !== "live", adjourned: sp !== "live", recess: false, missed: null };
       const lv = F.lastVote || "", lc = F.lastComm || "";
       const quiet = !!lv && (new Date(t) - new Date(lv)) / 864e5 > 21 && !(lc && (new Date(t) - new Date(lc.slice(0, 10))) / 864e5 <= 21);
       const adjourned = S.floorVotesEnd === false ? t > S.sessionEnds(F.session)
@@ -109,7 +119,7 @@ const WatchRules = (() => {
       year: S.passedBothGroup,
       later: ["No deadline yet", () => "Nothing is due soon on these."],
     };
-    return { daysUntil, sessionEnd, floorVotesOver, standing, live, canAct, deadlineOf, dueText, groups, lastYear };
+    return { daysUntil, sessionEnd, floorVotesOver, special, standing, live, canAct, deadlineOf, dueText, groups, lastYear };
   }
   // The next committee meeting with the bill on its agenda ([{when, committee, kind, note}]), in the current session (or
   // floor day: kind "floor", the house as committee, "Senate floor").

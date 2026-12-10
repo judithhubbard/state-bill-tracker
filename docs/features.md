@@ -1938,3 +1938,16 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   (`introLine()`); the committee's floor line names its house (`floorWords()`). Stage 2 reads "Passed the Senate" ("... only"
   once over). The odds chart and Timing say "became law", not "signed". Congress's Watchlist groups read "In Congress: ends
   ..." and the profile's `passedBothHead`. test/wording_check.js (6b) FAILs on the old phrases.
+
+**Special sessions (2026-12-10, the owner; Mississippi first).** A special session's bills are shown with their year's,
+labeled, and kept out of the statistics. The number carries the session: "HBXC1" is the third special session's HB 1
+(the house's letter first, the type, X, A for the first special session, B the second ..., the number), because links,
+stars and lists need letters then digits. People see "HB 1" over "3rd special" in a row and "HB 1 (3rd special)"
+elsewhere: billfacts.js's `specialOf()` and `numText()`, tracker.html's `SN()`, issues_site.py's `shown()` and
+bill_worker.js's `special()` (the same rule in each). A converter marks the record `xs` (the session's place in the
+year); build_data.py's `apart()` leaves it out of the statistics, /compare/, the governor's past sessions, the last floor
+vote and legislators' numbers, as it does placeholder bills. A special bill is "live" for three weeks after its last step
+(watchrules.js's `special()`), whatever became of the regular session; while it is, the sidebar counts it as "In special
+session" under Still in play (`stageKey()`, 7) and the note above the list says lawmakers were called back. A state may
+set `noGovernor(b)` (Mississippi's redistricting resolutions, in effect once both houses adopt them) and gets a third
+argument, `special`, in `govDeadline()`.

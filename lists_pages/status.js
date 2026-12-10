@@ -92,7 +92,7 @@ const BillSearch = (() => {
     let best = 0, which = null;
     for (const [n, [P, D]] of r.np) for (const [qp, qd] of nums) {
       if (D !== qd) continue;
-      const s = !qp ? 1 : P === qp ? 3 : P.replace(/B$/, "") === qp.replace(/B$/, "") || (qp.length >= 2 && P.endsWith(qp)) ? 2 : 0;
+      const s = !qp ? 1 : P === qp ? 3 : P.replace(/B$/, "") === qp.replace(/B$/, "") || (qp.length >= 2 && P.replace(/X[A-I]$/, "").endsWith(qp)) ? 2 : 0;
       if (s > best) { best = s; which = n; }
     }
     return [best, which];

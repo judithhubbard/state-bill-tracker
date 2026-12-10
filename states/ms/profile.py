@@ -16,7 +16,7 @@ SITE_URL = os.environ.get("SITE_URL", PUBLIC_URL)
 
 # Four-year terms (2024-2027), a regular session every year from the Tuesday after the first Monday of January: 125 days in
 # a term's first year (2024, 2028), 90 days in the others. Bills die when the session adjourns, and most die earlier, at
-# the deadlines for committees and floor votes. A page a year; extraordinary sessions are left out.
+# the deadlines for committees and floor votes. A page a year; special sessions' bills are shown with their year's.
 YEARS = 1
 LOWER = "H"
 LOWER_NAME = "House"

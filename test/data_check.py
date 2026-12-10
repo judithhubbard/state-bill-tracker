@@ -485,6 +485,7 @@ def check(state):
     wording(state, loaded)
     check_caps(state, P, C, loaded)
     check_name_suffix(state, loaded)
+    check_specials(state, loaded)
     # A clerk's test entry kept as a bill (Rhode Island's H 9999 of 2023-25 in LegiScan's copy, "JUST A TEST"; 2026-12-02):
     # states/legiscan_convert.py's test_bill() leaves them out.
     for s, recs in loaded.items():
@@ -2019,6 +2020,15 @@ def check_caps(state, P, C, loaded):
 # it were "Last, First"; 2026-12-09). The suffix goes last, without a comma: "Donald S. Beyer Jr." (states/us/convert.py's
 # plain_name()).
 SUFFIX_FIRST = re.compile(r"^(?:(?:Jr|Sr)\.?|II|III|IV)\s")
+
+
+def check_specials(state, loaded):
+    """Special sessions' bills (docs/features.md): the page reads the session from the number ("HBXC1"), the statistics
+    from the record's xs; FAIL where one says so and the other doesn't (an ordinary number that happens to look like one)."""
+    for s, recs in loaded.items():
+        bad = [r["nums"][0] for r in recs if any(bool(re.match(r"[A-Z]{2,}X[A-I]\d+$", n)) != bool(r.get("xs")) for n in r["nums"])]
+        if bad:
+            say(state, "FAIL", f"{s}: {len(bad)} bills whose number and xs (special session) disagree, e.g. {bad[:4]}")
 
 
 def check_name_suffix(state, loaded):

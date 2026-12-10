@@ -9,7 +9,7 @@ from GlobalSign (the address the certificate itself names) and added to a copy o
 index files below, and what changed from their contents and each file's Last-Modified (sent back as If-Modified-Since;
 the server answers 304 when the file is unchanged). Every file is ISO-8859-1 and is saved as served (bytes).
 
-One regular session a year (bills don't carry over); extraordinary sessions ("20261E") are left out. For each year in the shared window (states/window.py: this year and the four before, not
+One regular session a year (bills don't carry over); extraordinary sessions ("20261E") go in folders of their own (specials()). For each year in the shared window (states/window.py: this year and the four before, not
 before 2023) (and next year's once it exists, from November), into data/ms/<year>/:
 - allmsrs.xml (/<year>/pdf/all_measures/allmsrs.xml, "Report of All Measures"): every measure with its short title,
   principal author (as the history files' author link names him: "Horan", "Creekmore IV"), last action ("03/17 Approved
@@ -194,6 +194,7 @@ def fetch_file(url, path, label, modified, end):
 def measures(year):
     """A year's saved allmsrs.xml -> {"HB0001": (stamp, history path under /<year>/pdf/)} for the kinds read; None
     when there's no list."""
+    kinds = KINDS + (("JR",) if str(year).endswith("E") else ())  # (a special session's redistricting resolutions)
     try:
         root = ET.parse(os.path.join(DATA, str(year), "allmsrs.xml")).getroot()
     except (OSError, ET.ParseError):
@@ -202,7 +203,7 @@ def measures(year):
     for g in root.iter("MSRGROUP"):
         link = (g.findtext("ACTIONLINK") or "").strip()
         m = re.fullmatch(r"\.\./(history/([A-Z]+)/(\2\d+)\.xml)", link)
-        if not m or m.group(2) not in KINDS:
+        if not m or m.group(2) not in kinds:
             continue
         stamp = "|".join((g.findtext(f) or "").strip() for f in ("ACTION", "FLAGS", "SHORTTITLE", "AUTHOR"))
         out[m.group(3)] = (stamp, m.group(1))
@@ -378,16 +379,32 @@ def house_schedule(year):
     print(f"house schedule: {len(meets)} House committee meetings", flush=True)
 
 
-def session(year):
-    """One year's lists and bill histories."""
-    folder = os.path.join(DATA, str(year))
+def specials(year):
+    """The year's special sessions ("20263E", the third extraordinary session of 2026): those already kept, and the next
+    one once the Legislature's site has its list."""
+    out, k = [], 1
+    while k <= 9 and not out_of_time():
+        code = f"{year}{k}E"
+        if not os.path.exists(os.path.join(DATA, code, "allmsrs.xml")):
+            body, _ = request(f"{SITE}/{code}/pdf/all_measures/allmsrs.xml", f"{code} list", end=b"</LASTACTION>")
+            if not body or body is NOT_MODIFIED:
+                break
+        out.append(code)
+        k += 1
+    return out
+
+
+def session(code):
+    """One year's (or special session's: specials()) lists and bill histories."""
+    year, yr = code, int(str(code)[:4])
+    folder = os.path.join(DATA, str(code))
     base = f"{SITE}/{year}/pdf"
     state_path = os.path.join(folder, "state.json")
     state = load(state_path, {})
     for field in ("stamps", "read", "modified", "lists"):
         state.setdefault(field, {})
     list_path = os.path.join(folder, "allmsrs.xml")
-    if year > YEAR and not os.path.exists(list_path):  # next year's session: only once it exists
+    if yr > YEAR and not os.path.exists(list_path):  # next year's session: only once it exists
         body, _ = request(f"{base}/all_measures/allmsrs.xml", f"{year} list", end=b"</LASTACTION>")
         if not body:
             return
@@ -431,7 +448,7 @@ def session(year):
             save(state, state_path)
     missing = [k for k in listed if not os.path.exists(os.path.join(folder, "history", f"{k}.xml"))]
     # A past year is finished once every bill has been read after it ended.
-    if year < YEAR and not missing and all(state["read"].get(k, "") >= f"{year + 1}-01-01" for k in listed):
+    if yr < YEAR and not missing and all(state["read"].get(k, "") >= f"{yr + 1}-01-01" for k in listed):
         state["finished"] = True
     save(state, state_path)
     kinds = Counter(re.match(r"[A-Z]+", k).group() for k in listed)
@@ -452,7 +469,7 @@ def veto_messages(year):
     for name in sorted(os.listdir(hist)):
         if not name.endswith(".xml"):
             continue
-        m = re.search(r"<VETO_OTHER>\s*(?:\.\./)*(documents/\d{4}/html/veto/[A-Za-z0-9]+\.htm)\s*</VETO_OTHER>",
+        m = re.search(r"<VETO_OTHER>\s*(?:\.\./)*(documents/\d{4}(?:\dE)?/html/veto/[A-Za-z0-9]+\.htm)\s*</VETO_OTHER>",
                       open(os.path.join(hist, name), encoding="utf-8", errors="replace").read())
         if m and not os.path.exists(os.path.join(folder, "vetoes", name[:-4] + ".htm")):
             todo.append((name[:-4], m.group(1)))
@@ -624,10 +641,15 @@ def main():
             if out_of_time():
                 break
             session(year)
-        for year in years:
+        # Special sessions (2026-12-10, the owner), each in its own folder.
+        extra = [c for year in years if year <= YEAR for c in specials(year)]
+        for code in extra:
+            if not out_of_time():
+                session(code)
+        for year in [*extra, *years]:
             if not out_of_time():
                 veto_messages(year)
-        for year in years:
+        for year in [*extra, *years]:
             if not out_of_time():
                 roll_calls(year)
         if not ONLY and not out_of_time():

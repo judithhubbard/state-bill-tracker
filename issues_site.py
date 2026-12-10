@@ -772,7 +772,15 @@ def load(site, congress=False):
 def shown(num, others=(), st=""):
     """A bill number as people write it: "HB1005" -> "HB 1005"; with a record's other numbers, "A 11560 / S 8443".
     Maine's records are "HLD307"/"SLD307" (the house that has the paper, then its LD number): "LD 307"."""
-    out = [re.sub(r"^([A-Z]+)(\d)", r"\1 \2", n) for n in [num, *others]]
+    out = []
+    for n in [num, *others]:
+        m = re.match(r"([A-Z]{2,})X([A-I])(\d+)$", n)  # a special session's bill (billfacts.js's specialOf())
+        if m:
+            kind = re.sub(r"^[HS](?=JR$)", "", m.group(1)) if st == "ms" else m.group(1)
+            k = ord(m.group(2)) - 64
+            out.append(f"{kind} {m.group(3)} ({k}{ {1: 'st', 2: 'nd', 3: 'rd'}.get(k, 'th')} special)")
+        else:
+            out.append(re.sub(r"^([A-Z]+)(\d)", r"\1 \2", n))
     if st == "me":
         out = [re.sub(r"^[HS]LD ", "LD ", n) for n in out]
     elif st == "vt":  # (a Proposal of amendment: "SPR3" is "PR 3")

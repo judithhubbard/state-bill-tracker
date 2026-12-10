@@ -2,7 +2,8 @@
 billstatus.ls.state.ms.us) in the shape build_data.py reads. A page a year: the Legislature meets once a year, from the
 Tuesday after the first Monday of January (90 days, 125 in the first year of a four-year term: 2024, 2028), and bills die
 when it adjourns. House and Senate bills, plus the concurrent resolutions that propose constitutional amendments
-("Constitution; amend Section 26 ..."); other resolutions are left out, and so are extraordinary sessions.
+("Constitution; amend Section 26 ..."); other resolutions are left out. Special sessions' bills
+are shown with their year's (specials()).
 
 Each bill's history file (data/ms/<year>/history/HB0001.xml, ISO-8859-1) has the short title ("Third Chancery Court
 District; revise number of chancellors."), the long title (the act's official title, in capitals), the principal and
@@ -254,6 +255,20 @@ def listed(session):
         m = re.fullmatch(r"([HS])([BC])\s*(\d+)", text(g.findtext("MEASURE")).replace(" ", ""))
         if m:
             out.append(f"{m.group(1)}{m.group(2)}{int(m.group(3)):04d}")
+        elif str(session).endswith("E") and (m := re.fullmatch(r"JR\s*(\d+)", text(g.findtext("MEASURE")))):
+            out.append(f"JR{int(m.group(1)):04d}")  # (a joint resolution redrawing a house's districts)
+    return out
+
+
+def specials(session):
+    """[(the folder, "20263E", its place in the year, 3)]: the year's special sessions downloaded (fetch.py's specials()).
+    Their bills are shown with the year's, numbered "HBXC1" (the third special session's HB 1: billfacts.js's
+    specialOf() shows "HB 1 (3rd special)") and left out of the statistics ("xs")."""
+    out = []
+    for f in sorted(glob.glob(os.path.join(P.DATA, f"{session}[1-9]E"))):
+        if os.path.exists(os.path.join(f, "allmsrs.xml")):
+            code = os.path.basename(f)
+            out.append((code, int(code[4])))
     return out
 
 
@@ -274,7 +289,7 @@ def history(session, key):
     co = [(text(x.findtext("CO_NAME")), slug(x.findtext("CO_LINK")), x.findtext("CO_LINK") or "") for x in (auth.iter("ADDITIONAL") if auth is not None else ())]
     bg = root.find("BACKGROUND")
     g = lambda tag: text(bg.findtext(tag)) if bg is not None else ""
-    return {"short": text(root.findtext("SHORTTITLE")), "long": text(root.findtext("LONGTITLE")),
+    return {"owner": text(root.findtext("MEASURE/OWNER")), "short": text(root.findtext("SHORTTITLE")), "long": text(root.findtext("LONGTITLE")),
             "disposition": g("DISPOSITION"), "deadline": g("DEADLINE"), "vote": g("VOTETYPE"), "revenue": g("REVENUE"),
             "effective": g("EFFECTIVEDATE"), "chapter": g("CHAPNUM"),
             "authors": [(n, s, "S" if "senate_" in l.lower() else "H") for n, s, l in princ + co if n],
@@ -517,7 +532,7 @@ def parse_roll(t):
     if not first:
         return None
     head = t[:first.start()]
-    m = re.search(r"\b([HS])\.\s*([BC])\.\s*(?:R\.\s*)?No\.\s*(\d+)", head)
+    m = re.search(r"\b([HSJ])\.\s*([BCR])\.\s*(?:R\.\s*)?No\.\s*(\d+)", head)
     if not m:
         return None
     out = {"bill": f"{m.group(1)}{m.group(2)}{int(m.group(3))}", "groups": {}, "totals": {}, "paired": [], "head": head}
@@ -626,7 +641,7 @@ def vote_seat(session, h, name):
     return f"{h}?{'Mr. Speaker' if sl else n}"
 
 
-def roll_vote(session, key, p, h, d, k):
+def roll_vote(session, key, p, h, d, k, code=None):
     """The floor vote a history line links, as a record's vote: [house, "F", None, day, yeas, nays, [[seat, code], ...]]
     (yes votes left out; absent and paired "A", voting present "B"), or None when the roll call isn't read yet or isn't
     this bill's. Names only when every group's names add up to its total; else the tally alone."""
@@ -634,7 +649,7 @@ def roll_vote(session, key, p, h, d, k):
     st["lines"] += 1
     if not key or k not in VOTE_KINDS:
         return None
-    txt = roll_texts(session).get(key)
+    txt = roll_texts(code or session).get(key)
     if not txt:
         return None
     st["read"] += 1
@@ -663,24 +678,30 @@ def load_session(session):
     paths = [os.path.join(folder(session), "allmsrs.xml")]
     fetched = datetime.fromtimestamp(max(os.path.getmtime(f) for f in paths if os.path.exists(f)), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
     recs, index, longs = [], {}, {}
-    for key in listed(session):
+    for code, sp, key in [(session, 0, k) for k in listed(session)] + [(c, n, k) for c, n in specials(session) for k in listed(c)]:
         hs, kind, num = key[0], key[1], int(key[2:])
-        x = history(session, key)
+        x = history(code, key)
         if not x or not x["actions"] or not x["short"]:
             continue  # a number never used (HB 925 of 2026: no title, no actions)
         title = title_of(x["short"])
         amendment = is_amendment(kind, title)
         if kind == "C" and not amendment:
             continue
+        redraw = hs == "J"  # a joint resolution redrawing a house's districts (Constitution, sec. 254): no governor
+        if redraw:
+            hs, kind = x["owner"] if x["owner"] in OTHER else "H", "JR"
         origin, other = hs, OTHER[hs]
-        p = f"{hs}{kind}{num}"
-        longs[p] = x["long"]
+        own = p = f"{hs}{kind}{num}"
+        if sp:
+            p = f"{hs}{kind}X{chr(64 + sp)}{num}"
+        else:
+            longs[p] = x["long"]
         steps = []  # (date, house, shown text, kind, extra)
         votes = []
         for d, h, a, vote in dated(session, x["actions"]):
             shown, (k, extra) = decode(session, h, a)
             steps.append((d, h, shown, k, extra))
-            v = roll_vote(session, vote, p, h, d, k) if vote else None
+            v = roll_vote(session, vote, f"JR{num}" if redraw else own, h, d, k, code) if vote else None
             if v:
                 votes.append(v)
             if k == "ref" and len(extra) > 1:
@@ -745,6 +766,8 @@ def load_session(session):
         if veto and overrides >= {"S", "H"}:
             law = True
         if chapter.isdigit() and not (veto and not law):
+            law = True
+        if redraw and both:
             law = True
         sent = signed_by >= {"S", "H"} or law or veto
         if sent or both:
@@ -834,7 +857,7 @@ def load_session(session):
             desc = f"On the {HOUSE[where_h]} floor"
         else:
             desc = {2: f"Passed the {HOUSE[origin] if origin in passed else HOUSE[other]}", 3: "Passed both houses",
-                    4: "On the governor's desk", 5: "Became law", 6: "Vetoed"}[stage]
+                    4: "On the governor's desk", 5: "Adopted by both houses" if redraw else "Became law", 6: "Vetoed"}[stage]
 
         def dates(test, mode="last"):
             ds = sorted({s[0] for s in steps if test(s) and s[0]})
@@ -845,12 +868,13 @@ def load_session(session):
         gov_day = dates(lambda s: s[3] in ("approved", "nosig", "partial"), "first")
         veto_day = dates(lambda s: s[3] == "vetoed", "first")
         override_day = dates(lambda s: s[3] == "override", "last")
-        summary = " ".join(t for t in (long_s, VOTE_NOTE.get(x["vote"], "") if not amendment else "") if t)
-        vmemo = veto_message(session, key) if stage == 6 or (stage == 5 and partial) else None
+        summary = " ".join(t for t in (long_s, VOTE_NOTE.get(x["vote"], "") if not amendment and not redraw else "",
+                                        "It takes effect once both houses adopt it, without going to the governor." if redraw else "") if t)
+        vmemo = veto_message(code, key) if stage == 6 or (stage == 5 and partial) else None
         if vmemo and stage == 5:
             vmemo["kind"] = "line-item"  # signed with parts vetoed
         rec = {
-            "nums": [p], "base": [p], "prev": earlier(session, x, p, law),
+            "nums": [p], "base": [p], "prev": set() if sp else earlier(session, x, p, law),
             "title": title, "summary": summary, "act": "", "lawCode": "", "law": None, "laws": [],
             "comms": comm_list, "topics": topics, "places": [],
             "narrow": "place" if local else P.narrow_kind(title),
@@ -880,9 +904,11 @@ def load_session(session):
                       "cosp": len(cos), "statusDesc": desc,
                       "committee": comm if place == "committee" and stage in (0, 2) else None,
                       "actions": [[s[0], s[2]] for s in steps],
-                      "link": bill_link(key, session)}],
+                      "link": bill_link(key, code)}],
         }
-        if place == "committee" and stage in (0, 2) and comm and not died:
+        if sp:
+            rec["xs"] = sp
+        if place == "committee" and stage in (0, 2) and comm and not died and not sp:
             _IN_COMM.setdefault(session, {})[p] = (where_h, comm)
         index[p] = len(recs)
         recs.append(rec)
@@ -966,7 +992,8 @@ def agendas(session):
     except (OSError, ValueError):
         data = {}
     for bill, meets in data.items():
-        keep = [m for m in meets if m[1][:10] >= today]
+        # (From July on an agenda is a special session's, whose HB 1 isn't the regular session's.)
+        keep = [m for m in meets if m[1][:10] >= today and m[1][5:7] < "07"]
         if keep:
             out[bill] = keep
     try:

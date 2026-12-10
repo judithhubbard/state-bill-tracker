@@ -7,8 +7,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   for the missing GlobalSign intermediate; see its docstring) into data/ms/<year>/; `python3 states/ms/contacts.py` (current
   year; add it to states.json's run) builds the contacts from data/ms/members/. A page a year (`YEARS = 1`): one session
   a year from the Tuesday after the first Monday of January, 90 days, 125 in a four-year term's first year (2024, 2028);
-  each year's last floor day is in `STATE.dated` (add each year's). Extraordinary sessions are left out (2025's June budget
-  session, where the three line-item vetoes of 2025 were). `states/ms/convert.py` reads each history file: actions are
+  each year's last floor day is in `STATE.dated` (add each year's). Special (extraordinary) sessions are read since 2026-12-10
+  (fetch.py's and convert.py's `specials()`; folders "20263E"; docs/features.md, "Special sessions"): 2024's two, 2025's
+  (that year's whole budget, 102 bills, and its three line-item vetoes), 2026's three. A redistricting joint resolution
+  ("JR 1" House, "JR 201" Senate; Constitution, sec. 254) takes effect once both houses adopt it, so it's a law then. `states/ms/convert.py` reads each history file: actions are
   "MM/DD (H) ..." with no year (`dated()`: the session's, the next year's for a line months before the one above it).
   "Referred To X;Y" (a double referral: X first), "DR - TSDP: JA To AP" (X approved it, on to Y, by code: h_cmte.xml /
   s_cmte.xml; "TSDPAA", "TSDPCS", "TSDBA" variants), "Title Suff Do Pass ..." / "... Do Be Adopted" approved; deadlines

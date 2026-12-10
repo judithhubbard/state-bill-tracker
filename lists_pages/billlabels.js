@@ -43,7 +43,7 @@ const out = input.bills.map((b) => {
   // before the session's floor votes are over every stage up to the governor, after them only bills past both houses.
   let over = false;
   try { over = WR.floorVotesOver(); } catch (e) {}
-  const play = (x.current || x.up) && b.stage <= 4 && !x.stops && !x.lapsed && !x.voted && (b.stage >= 3 || x.up || (x.alive && !over));
+  const play = (x.current || x.up) && b.stage <= 4 && !x.stops && !x.lapsed && !x.voted && (b.stage >= 3 || x.up || (x.alive && (!over || WR.special(b) === "live")));
   const flags = (x.stops ? "e" : "") + (x.amend ? "a" : "") + (x.second ? "2" : "") + (x.voted ? "d" : "") + (veto ? "r" : "") + (x.lapsed ? "x" : "") + (play ? "p" : "") + (x.partOf ? "l" : "");
   let news = "";
   try { news = BF.latestNews(b, routine); } catch (e) {}
@@ -54,7 +54,7 @@ const out = input.bills.map((b) => {
   try {
     let fold = false;
     try { fold = !!BF.foldOf(b); } catch (e) {}
-    if (play && !x.up && b.stage <= 4 && !fold && input.odds) {
+    if (play && !x.up && b.stage <= 4 && !(WR.special(b) && b.stage < 3) && !fold && input.odds) {
       const now = BillFacts.stepNow(S, BF, b, false);
       const omni = now?.step === "comm" && input.omni?.includes(`${now.h} · ${now.v?.committee || ""}`);
       if (now && !omni) odds = BillFacts.oddsLine(S, input.odds, b, now, { narrow: !!b.narrow, amend: BF.isAmendment(b), voters: BF.toVoters(b) });

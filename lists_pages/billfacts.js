@@ -193,7 +193,9 @@ const BillFacts = (() => {
       const f = F(), x = { stage: b.stage, comm: b.comm || "", current: !!f.current, up: !!f.upcoming, passedIn: b.passedIn || "",
         differ: b.differ || "", conf: !!b.conf, rewrite: b.rewrite ? b.rewrite.h : "", exec: S.executive?.the || "the governor" };
       const tryIt = (fn, d) => { try { return fn(); } catch (e) { return d; } };
-      x.alive = x.current && !tryIt(billsDied, false);
+      // (A special session's bill: alive while its session is fresh, whatever became of the regular session.)
+      const sp = opt.WR.special?.(b) || "";
+      x.alive = x.current && (sp ? sp === "live" : !tryIt(billsDied, false));
       x.carried = b.stage <= 2 ? tryIt(() => continuedTo(b), null) || "" : "";
       const own = b.stage <= 2 && tryIt(() => S.endedNote?.(b), null);
       const ended = own || (b.stage <= 2 ? tryIt(() => endedOf(b), null) : null);
@@ -221,7 +223,7 @@ const BillFacts = (() => {
       // Out of time while the session is still open on paper (2026-12-06, the owner: NY S9072A passed the Senate, then floor
       // votes ended in June; it dies December 31): a bill that passed one house, still alive, in a state whose floor votes
       // end before its session does (the profile's floorVotesEnd, and diesAfterFloor not yet "died"). words() says so.
-      x.floorOver = x.alive && !x.up && b.stage === 2 && !x.stops && !x.carried && S.floorVotesEnd !== false && tryIt(() => opt.WR.floorVotesOver(), false);
+      x.floorOver = x.alive && !sp && !x.up && b.stage === 2 && !x.stops && !x.carried && S.floorVotesEnd !== false && tryIt(() => opt.WR.floorVotesOver(), false);
       return x;
     }
     // An action in plain words. The API's action log is in capitals with abbreviations: "ORDERED TO THIRD READING RULES
@@ -759,7 +761,17 @@ const BillFacts = (() => {
   // the paper, then its LD number), shown "LD 307". (The one copy in the pages; issues_site.py's shown() writes the same
   // in Python, and test/ports_check.js checks the two agree.) Vermont's Proposals are "SPR3" (the Senate, where they
   // start), shown "PR 3".
+  // A special session's bill shown with its year's (2026-12-10, the owner): "HBXC1" is the third special session's HB 1.
+  // {n: "HB 1", k: 3, w: "3rd special"}, or null.
+  const specialOf = (st, n) => {
+    const m = /^([A-Z]{2,})X([A-I])(\d+)$/.exec(String(n || ""));
+    if (!m) return null;
+    const k = m[2].charCodeAt(0) - 64, kind = st === "ms" ? m[1].replace(/^[HS](?=JR$)/, "") : m[1];
+    return { n: `${kind} ${m[3]}`, k, w: `${k}${{ 1: "st", 2: "nd", 3: "rd" }[k] || "th"} special` };
+  };
   const numText = (st, n) => {
+    const sp = specialOf(st, n);
+    if (sp) return `${sp.n} (${sp.w})`;
     const s = String(n || "").replace(/^([A-Z]+)(\d)/, "$1 $2");
     return st === "me" ? s.replace(/^[HS]LD /, "LD ") : st === "vt" ? s.replace(/^SPR /, "PR ") : s;
   };
@@ -887,6 +899,6 @@ const BillFacts = (() => {
     if (/^(?:reported|approved|favorabl)/.test(a)) return "Approved";
     return "";
   }
-  return { make, words, nextStep, newsDay, isNew, ROUTINE, AUTHORS, WEIGHT, weightOf, vetoPaper, overrideFailed, overrideWords, hash, runProfile, commPlain, commThe, pips, pipTip, oneHouse, numText, oddsLine, stepNow, restates, restateVerb };
+  return { make, words, nextStep, newsDay, isNew, ROUTINE, AUTHORS, WEIGHT, weightOf, vetoPaper, overrideFailed, overrideWords, hash, runProfile, commPlain, commThe, pips, pipTip, oneHouse, numText, specialOf, oddsLine, stepNow, restates, restateVerb };
 })();
 if (typeof module !== "undefined") module.exports = BillFacts;

@@ -99,6 +99,8 @@ them:
 - The same 14 topics with the same names (`TOPICS` in data_check.py): ag, biz, const, edu, env, gov, health, housing,
   human, labor, local, safety, tax, transp. A state maps its own committees, subjects or keywords onto them.
 - "What it does" names its source as a sentence: "From the Legislative Reference Bureau's synopsis."
+- Special sessions are included (2026-12-10, the owner), shown with their year, labeled, and left out of the statistics
+  (record field `xs`; docs/features.md, "Special sessions"). Mississippi first; the other states are in notes/todo.md.
 - Bills only (each chamber's bill type), plus constitutional amendments tagged "const"; other resolutions left out.
 - What skews comparisons is marked on the record: narrow bills (`narrow`: "place", "person", "org", "naming"),
   placeholder bills (`shell`), and the session length (`YEARS`, `session_kind()`). Two-year legislatures holding a

@@ -1100,10 +1100,16 @@ def odds_points(r, got):
     return points
 
 
+def apart(r):
+    """A record left out of the statistics: a placeholder bill ("shell"), or a special session's bill shown with the year's
+    ("xs", the special session's place in the year; 2026-12-10, the owner)."""
+    return bool(r.get("shell") or r.get("xs"))
+
+
 def without_shells(loaded, hist):
     """Illinois's shell bills (placeholders never rewritten into real bills) left out of the statistics, with each
     session's history renumbered to match."""
-    keep = {s: [i for i, r in enumerate(loaded[s][0]) if not r.get("shell")] for s in loaded}
+    keep = {s: [i for i, r in enumerate(loaded[s][0]) if not apart(r)] for s in loaded}
     return ({s: ([loaded[s][0][i] for i in keep[s]],) + tuple(loaded[s][1:]) for s in loaded},
             {s: defaultdict(dict, {k: hist[s][i] for k, i in enumerate(keep[s]) if i in hist[s]}) for s in loaded})
 
@@ -1551,7 +1557,7 @@ def governor_record(done, current):
         if s >= current:
             continue
         for r in done[s][0]:
-            if r["stage"] not in (4, 5, 6) or r.get("ballot"):
+            if r["stage"] not in (4, 5, 6) or r.get("ballot") or r.get("xs"):
                 continue
             k = r["keyDates"]
             day = next((d.split(";")[0] for d in (k[6], k[5], k[4], r["last"] or "") if d), "")
@@ -2388,7 +2394,7 @@ def outcomes(recs, inside=()):
     stopped, the Statistics tab's note says so)]."""
     out = defaultdict(lambda: [0, 0, 0, 0, 0, 0, 0, 0, 0])
     for i, r in enumerate(recs):
-        if r.get("shell"):  # Illinois's shell bills, as in insights()
+        if apart(r):  # Illinois's shell bills and special sessions' bills, as in insights()
             continue
         for t in ["all"] + r["topics"]:
             c = out[t]
@@ -3860,8 +3866,10 @@ def compute(prev=None):
             insight = insights(cdone, chist, cyc(current))
     else:
         insight = insights(sdone, shist, current)
-    insight["trends"] = trends(sdone, titles_only)
-    insight["topicRing"] = topic_ring(done)
+    # (Special sessions' bills left out, as from the statistics: apart().)
+    plain = lambda d: {s: ([r for r in d[s][0] if not r.get("xs")],) + tuple(d[s][1:]) for s in d}
+    insight["trends"] = trends(plain(sdone), titles_only)
+    insight["topicRing"] = topic_ring(plain(done))
     # Committees whose omnibus bill takes in other bills, and each session's count (omnibus_comms()).
     insight["omnibus"] = omnibus_comms(done, inside_of)
     # How often this legislature overrides a veto of a bill whose passage votes reached the line, by whether the
@@ -4097,16 +4105,16 @@ def compute(prev=None):
                         # (By cycle, the deadline rules still read when past sessions of this one's kind ended.)
                         {**insight, "sessionTiming": [t for t in insight["timing"] if t["year"] % 2 == session % 2]} if CYCLE else insight,
             # Past pages don't carry co-sponsor names, so their network is worked out here.
-            "network": session_network(session, [r for r in recs if not r.get("shell")]) if session < current else None,
+            "network": session_network(session, [r for r in recs if not apart(r)]) if session < current else None,
             # Date of the last floor vote in either house this session.
             "sessionEnd": {y: d for y, d in SESSION_END.items() if session <= int(y) < session + YEARS},
             # The state's time zone, for meeting times in calendar files (tracker.html's icsFile()).
             "tz": P.TIMEZONE,
-            "lastVote": max((d for r in recs for i in (1, 2) for d in r["keyDates"][i].split(";")), default=""),
+            "lastVote": max((d for r in recs if not r.get("xs") for i in (1, 2) for d in r["keyDates"][i].split(";")), default=""),
             # The last committee vote, or the next committee meeting on an agenda (watchrules.js: committees meeting
             # means the Legislature isn't out, whatever the floor).
             # (Committee reports' signatures, kind "R", aren't votes.)
-            "lastComm": max([str(v[3])[:10] for r in recs for v in r.get("votes") or [] if v[1] not in ("F", "R") and v[3]]
+            "lastComm": max([str(v[3])[:10] for r in recs if not r.get("xs") for v in r.get("votes") or [] if v[1] not in ("F", "R") and v[3]]
                             + [a[1][:10] for r in recs for a in agenda_of(r)], default="") if session == current else "",
             "strings": strings,
             # Stored column by column (all titles, then all summaries, ...), which compresses
@@ -4214,14 +4222,14 @@ def compute(prev=None):
             data["vetoMsgs"] = [i for i, r in enumerate(recs) if r.get("vetoMemo") and r["keyDates"][6]
                                 and (r.get("vetoMemo") or {}).get("kind") in (None, "absolute")]
             # Legislators' numbers leave out Illinois's shell bills, like the statistics.
-            real, real_done = [r for r in recs if not r.get("shell")], without_shells(done, {s: {} for s in done})[0]
+            real, real_done = [r for r in recs if not apart(r)], without_shells(done, {s: {} for s in done})[0]
             # (The session before's sponsors: members who sat then weren't seated mid-session. Congress's contacts give
             # the day each member took a seat after the session began, "joined".)
             prior = max((s for s in done if s < session), default=None)
             cpath = os.path.join(P.DATA, f"contacts_{session}.json")
             joined = json.load(open(cpath)).get("joined") if os.path.exists(cpath) else None
             data["profiles"], data["peers"] = profiles(session, real, data["legislators"], party_of,
-                                                       [r for r in done[prior][0] if not r.get("shell")] if prior else None, joined)
+                                                       [r for r in done[prior][0] if not apart(r)] if prior else None, joined)
             data["networkSince"] = network_since(real_done, data["legislators"])
             # Without legislators the site would lose every legislator page and contact; stop
             # so yesterday's site stays up rather than publishing a broken one.
