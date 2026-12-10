@@ -126,6 +126,12 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   LISTS, is the live NY site's: never bind or write to it. Shared watchlists (2026-11-18): anyone can share a list (random
   address, up to 10 new lists a day per IP, title only); a group with an invite code also gets a named address, an
   introduction and notes, and view counts (KV's free tier allows 1,000 writes a day, so other lists aren't counted);
+  a view is a person's read of `GET /lists/<slug>` or `/by/<group>/<short>` (`countsAsView()`, 2026-12-09): not the
+  list's editors (a valid `X-Edit-Key`), the owner (the admin token in `Authorization`), our scripts (User-Agent
+  `statebilltracker-admin`, which lists_admin.py and tools/engagement.py send; any User-Agent naming statebilltracker),
+  link previews (`X-Link-Preview`), nor programs and bots (no User-Agent, a bot's, headless Chrome's or a library's such
+  as curl or Python, or no Accept-Language, which every browser sends); the feed isn't counted either. The answer is the
+  same for all (test/lists_views_check.mjs);
   saves at least 10 seconds apart. **`lists_admin.py`** now talks to `state-lists` (token in ~/.state_lists_admin, also
   the Worker secret ADMIN_TOKEN): `lists`, `list-hide`/`list-show SLUG`, `list-delete SLUG`, codes as before. Every
   state's `listsApi`, New York's included, points at state-lists. `lists-short SLUG SHORT` and `by-backfill [--dry]`

@@ -29,7 +29,7 @@ def token():
 def call(method, path, body=None):
     req = urllib.request.Request(API + path, method=method, data=json.dumps(body).encode() if body is not None else None,
                                  headers={"Authorization": f"Bearer {token()}", "Content-Type": "application/json",
-                                          "User-Agent": "state-lists-admin"})
+                                          "User-Agent": "statebilltracker-admin"})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             return json.load(r)
