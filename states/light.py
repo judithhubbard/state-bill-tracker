@@ -222,9 +222,12 @@ def read(data, session):
     """A light file's contents, or None."""
     try:
         with gzip.open(path_of(data, session), "rt", encoding="utf-8") as f:
-            return json.load(f)
+            body = json.load(f)
     except (OSError, ValueError):
         return None
+    # (Names written suffix first, Congress's older "Jr. Donald S. Beyer", put right: states/names.py.)
+    from states import names
+    return names.fix_light(body)
 
 
 def sessions_on_disk(data):

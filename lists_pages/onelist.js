@@ -57,11 +57,16 @@ const OneList = (() => {
     // (Not in the session's bills: renumbered, withdrawn or mistyped. When the number has the shape of the session's
     // numbers, the row links the legislature's own page for it: ext.)
     if (!r) return { ...x, found: false, gone: !s, group: "done", full: x.num, title: "", href: `/${b.st}/`, ext: s ? extUrl(R, s, x.num, b.session) : "" };
-    const { full, title, stage, last, action, comm, kind, deliv, meets, flags, later, label, news, other, into, party, odds } = rowOf(r);
+    const { full, title, stage, last, action, comm, kind, deliv, meets, flags, later, label, news, other, into, party, odds, sp } = rowOf(r);
     const page = `/${b.st}/${s.page && s.page !== "./" ? s.page : ""}`, up = !!(ix?.f?.u ?? +b.session > THIS_YEAR);
     // (The status words and the day of the latest news, as the state's page has them: the build wrote them.)
     // (stepDay: the day of the news the row names, action, not a later line of paperwork or a change of sponsors.)
-    Object.assign(x, { found: true, full, other, title: cut(title), stage, last, action, stepDay: news || last, page, href: `${page}#${full}`, label, news, party, odds });
+    // (billHref: the bill's own page, /us/bill/HR8031, or /ny/bill/2023/S1234 for a session that isn't the state's main
+    // page's, as tracker.html's billLink() makes it; the row's number links it: watchrows.js.)
+    const billHref = `/${b.st}/bill/${s.page && s.page !== "./" ? `${b.session}/` : ""}${baseNum(full)}`;
+    Object.assign(x, { found: true, full, other, title: cut(title), stage, last, action, stepDay: news || last, page, href: `${page}#${full}`, billHref, label, news, party, odds,
+      // (The sponsors, each page as an address: [[name, party letter, "/ny/anna-kelles/" or ""]].)
+      sp: sp.map(([n, p, pg]) => [n, p || "", pg ? `/${b.st}/${pg}` : ""]) });
     // (Its meetings still to come and its state's time zone, for the calendar file: yourbills.html's calLine().)
     Object.assign(x, { meets, tz: ix?.f?.z || "", current: !!ix?.f?.c });
     if (later) {
@@ -110,7 +115,7 @@ const OneList = (() => {
     return out;
   }
   // ---- Kept in this browser, to show the rows at once next time ----
-  const FIELDS = ["key", "st", "session", "num", "found", "gone", "full", "title", "stage", "label", "last", "action", "group", "date", "due", "out", "later", "sessionLabel", "old", "upcoming", "href", "ext", "page", "yearGroup", "news", "other", "lapsed", "via", "party", "odds"];
+  const FIELDS = ["key", "st", "session", "num", "found", "gone", "full", "title", "stage", "label", "last", "action", "group", "date", "due", "out", "later", "sessionLabel", "old", "upcoming", "href", "billHref", "sp", "ext", "page", "yearGroup", "news", "other", "lapsed", "via", "party", "odds"];
   function keep(list) {
     try {
       const o = JSON.parse(localStorage.getItem(CACHE) || "{}");

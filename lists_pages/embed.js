@@ -209,7 +209,7 @@ const Opener = (() => {
     btn.setAttribute("aria-expanded", "true");
     box.hidden = false;
     if (!box.querySelector(":scope > .slot")) {
-      // (The bill's own page is linked at the card's top, "Open on its own page", as in every view: 2026-12-05.)
+      // (The bill's own page is linked from its row's number, as in every view: 2026-12-09.)
       // (After the row's pinned bar, when the row drew one: watchrows.js's .wr-pin, 2026-12-08.)
       box.insertAdjacentHTML("beforeend", `<p class="eload">Loading…</p><div class="slot"></div>`);
     }

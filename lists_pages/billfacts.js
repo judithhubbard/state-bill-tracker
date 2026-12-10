@@ -857,6 +857,36 @@ const BillFacts = (() => {
     }
     return b.stage === 3 || b.stage === 4 ? { step: "gov" } : null;
   }
-  return { make, words, nextStep, newsDay, isNew, ROUTINE, AUTHORS, WEIGHT, weightOf, vetoPaper, overrideFailed, overrideWords, hash, runProfile, commPlain, commThe, pips, pipTip, oneHouse, numText, oddsLine, stepNow };
+  // Whether a row's latest action only says again what its status label says (2026-12-09, the owner: "Sent to the Energy
+  // and Commerce Committee (and others)" under "In the Energy and Commerce Committee"; "Passed the Senate" under "Passed
+  // the Senate"; "Sent to the governor" under "On the governor's desk"): the row then gives a short verb and the day,
+  // "Sent there Mar 20, 2026" (restateVerb(); watchrows.js, tracker.html's statusParts()).
+  function restates(action, label) {
+    const p = (s) => String(s || "").toLowerCase().replace(/\(and others\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+    const a = p(action), l = p(label);
+    if (!a || !l) return false;
+    if (l.includes(a)) return true;
+    const m = /^(?:sent|referred|re referred|rereferred|committed|recommitted) to (?:the )?(.+?)(?: committee| committees)?$/.exec(a);
+    if (m && /committee/.test(l) && l.includes(m[1])) return true;
+    // ("Referred to the Committee on Science, Space, and Technology, and in…" under "In the Science, Space, and Technology
+    // Committee": Congress's words, the row's action cut short.)
+    const lc = /^in the (.+?) committee$/.exec(l), ac = m ? m[1].replace(/^(?:house|senate|assembly) /, "").replace(/^committee on (?:the )?/, "") : "";
+    if (lc && ac && (ac === lc[1] || ac.startsWith(`${lc[1]} `))) return true;
+    return /^(?:sent|delivered|presented) to (?:the )?(?:governor|president|mayor)\b/.test(a) && /\b(?:desk|governor|president|mayor)\b/.test(l);
+  }
+  // The short verb a row puts before the day in place of an action that restates its label (2026-12-09, the owner: "Since
+  // Mar 20, 2026" was unclear): a referral "Sent there", a house's vote "Passed", a committee's report "Approved", sent to
+  // the governor "Sent". "" otherwise: the row keeps the action's own words. None under a finished status (a law, a veto,
+  // a measure the voters decided, a bill that failed or died): label, the row's status words.
+  function restateVerb(action, label) {
+    if (/\b(?:law|vetoed|veto|voters|failed|died|dead|defeated|withdrawn|rejected)\b/i.test(String(label || ""))) return "";
+    const a = String(action || "").toLowerCase().replace(/\(and others\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+    if (/^(?:sent|delivered|presented) to (?:the )?(?:governor|president|mayor)\b/.test(a)) return "Sent";
+    if (/^(?:sent|referred|re referred|rereferred|committed|recommitted) to\b/.test(a)) return "Sent there";
+    if (/^passed\b/.test(a)) return "Passed";
+    if (/^(?:reported|approved|favorabl)/.test(a)) return "Approved";
+    return "";
+  }
+  return { make, words, nextStep, newsDay, isNew, ROUTINE, AUTHORS, WEIGHT, weightOf, vetoPaper, overrideFailed, overrideWords, hash, runProfile, commPlain, commThe, pips, pipTip, oneHouse, numText, oddsLine, stepNow, restates, restateVerb };
 })();
 if (typeof module !== "undefined") module.exports = BillFacts;

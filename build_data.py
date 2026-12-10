@@ -63,6 +63,7 @@ from states import places as PLACES
 from states import lead_first as LF  # (drop_repeats(): bill_texts())
 from states import referred as REFERRED  # (laws referred to the voters: compute())
 from states import allcaps as ALLCAPS  # (titles in capitals shown in sentence case: caps_fix())
+from states import names as NAMES  # (light files read with their names put right: load_light())
 if STATE not in ("ny", "us", "dc") and PLACES.table(STATE)[0]:  # (New Jersey's own list, bare names, is for its towns.py)
     P.COUNTIES = PLACES.table(STATE)[0]
 
@@ -223,7 +224,8 @@ def load_light(skip=None):
         run = [x for x in have if first and x < first and x not in skip and light_plausible(have[x])]
     for s in sorted(run):
         path = have[s]
-        d = json.load(gzip.open(path, "rt", encoding="utf-8"))
+        # (Names written suffix first, Congress's "Jr. Donald S. Beyer", put right: states/names.py, as states/light.py reads it.)
+        d = NAMES.fix_light(json.load(gzip.open(path, "rt", encoding="utf-8")))
         recs = []
         for r in d.get("bills") or []:
             if TEST_TITLE.fullmatch(r.get("title") or ""):
@@ -719,6 +721,18 @@ def sponsor_letters(r, party_of):
         p = party_in(party_of, v["p"][0], v["sponsor"]) if v["sponsor"] else None
         out += p if isinstance(p, str) and len(p) == 1 and "A" <= p <= "Z" else "-"
     return out if out.strip("-") else ""
+
+
+def sponsor_cells(r, party_of):
+    """Each version's sponsor as the line under a bill's title names them, [[house, name, party letter or ""], ...]
+    (sponsor_letters()): the status rows' sponsors (write_status() adds each one's page), for the rows on /list/ and Your
+    bills (2026-12-09, the owner: the same line under the title in every row)."""
+    out = []
+    for v in r["vers"]:
+        if v.get("sponsor"):
+            p = party_in(party_of, v["p"][0], v["sponsor"])
+            out.append([v["p"][0], v["sponsor"], p if isinstance(p, str) and len(p) == 1 and "A" <= p <= "Z" else ""])
+    return out
 
 
 def sponsor_extra(v, S):
@@ -2847,7 +2861,8 @@ def status_inputs(session, recs, agenda_of=None, later_of=None, texts=None, into
         later = later_of(i) if later_of else None
         rows.append([i, lead, [r["nums"][0], r["title"][:140], r["stage"], r["last"] or "", (acts[-1][1] if acts else "")[:120],
                                r["comm"] or "", "const" if "const" in (r["topics"] or []) else ""], deliv, meets, flags, later,
-                     r["nums"][1] if len(r["nums"]) > 1 else "", into_of.get(i, ""), differ_words(r), sponsor_class(r, party_of or {})])
+                     r["nums"][1] if len(r["nums"]) > 1 else "", into_of.get(i, ""), differ_words(r), sponsor_class(r, party_of or {}),
+                     sponsor_cells(r, party_of or {})])
         for n in r["nums"][1:]:
             alias[base(n)] = lead
         seo[lead] = seo_record(r, (texts or {}).get(lead))
@@ -2896,7 +2911,21 @@ def seo_record(r, text=None):
     return [r["title"] if len(r["title"]) > 140 else "", "\n".join(out), spons[:4], r.get("cosp") or 0, steps]
 
 
-def write_status(session, inputs, page, live, facts=None, labels=None, current=None):
+def status_sponsors(cells, legs):
+    """The status row's sponsors: [[name, party letter, their page here ("ritchie-torres/", relative to the state's
+    folder) or ""], ...] from sponsor_cells(), a page only for a member of the legislators here (legs: the current session's;
+    by name in the house, else the one member of that last name there, as tracker.html's legLink() matches)."""
+    out = []
+    for house, name, p in cells or []:
+        L = next((x for x in legs if x.get("house") == house and x.get("name") == name), None)
+        if not L:
+            same = [x for x in legs if x.get("house") == house and _last_name(x.get("name")) == _last_name(name)]
+            L = same[0] if len(same) == 1 else None
+        out.append([name, p, f'{L["slug"]}/' if L and L.get("slug") else ""])
+    return out
+
+
+def write_status(session, inputs, page, live, facts=None, labels=None, current=None, legs=None):
     """Where each bill is, for the front page's "Your bills" (home.html) and /your-bills/, which show the bills a visitor
     starred on any state's page or on the front page: data/status_<session>.json, {"page", "live" (the session isn't
     over), "bills": {number without its amendment letter: [number, title, stage, last action's date, the latest news in
@@ -2922,8 +2951,10 @@ def write_status(session, inputs, page, live, facts=None, labels=None, current=N
         flags += lab[1]
         news = "" if lab[2] == row[3] else lab[2] or "-"  # ("-": nothing but paperwork)
         # (The sponsors' party last, sponsor_class()'s: the rows' badge, 2026-12-06; inputs from before it have none.)
+        # (And the sponsors, status_sponsors(): the line under the title on /list/ and Your bills, 2026-12-09.)
         extra = [deliv, meets, flags, later or "", lab[0], news, (other or [""])[0], other[1] if len(other) > 1 else "",
-                 other[3] if len(other) > 3 else "", lab[4] if len(lab) > 4 else ""]
+                 other[3] if len(other) > 3 else "", lab[4] if len(lab) > 4 else "",
+                 status_sponsors(other[4], legs or []) if len(other) > 4 and other[4] else ""]
         while extra and not extra[-1]:
             extra.pop()
         # (The latest news in the state page's own words, bill_labels()'s: what "New:" says on the pages without it.)
@@ -4437,7 +4468,8 @@ def finish(session, core, current, urls):
         # views that show it without the page.
         labels = bill_labels(session, core["labels"], prof_js, facts, core.get("oddsIn"))
         write_issues(session, core["issues"], urls.get(str(session)) or "./", current, labels)
-        write_status(session, core["status"], urls.get(str(session)) or "./", session >= current, facts, labels, current)
+        write_status(session, core["status"], urls.get(str(session)) or "./", session >= current, facts, labels, current,
+                     core.get("legislators") if session == current else None)
     # The template is written with New York's names (title, header and the script that updates them).
     template = open(TEMPLATE).read().replace("Albany Bill Tracker", P.SITE_NAME).replace("New York State Legislature", P.LEGISLATURE)
     template = template.replace("How a bill becomes law in New York", f"How a bill becomes law in {getattr(P, 'STATE_NAME_IN', P.STATE_NAME)}")

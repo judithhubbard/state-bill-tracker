@@ -54,6 +54,10 @@ const IV = (() => {
       b.setAttribute("aria-controls", `emb-${b.dataset.open}`);
       b.setAttribute("aria-expanded", "false");
       if (label) b.insertAdjacentHTML("afterbegin", `<span class="rst${li.dataset.st === "us" ? " us" : ""}">${esc(name(li.dataset.st))}</span>`);
+      // (The number's link laid over it keeps the state's name's place too, unseen; and the button's spoken name says
+      // the state: issues_site.py's num_button().)
+      const nl = c.querySelector(":scope > .numl");
+      if (label && nl) { nl.insertAdjacentHTML("afterbegin", `<span class="rst" aria-hidden="true">${esc(name(li.dataset.st))}</span>`); if (b.hasAttribute("aria-label")) b.setAttribute("aria-label", `${name(li.dataset.st)} ${b.getAttribute("aria-label")}`); }
     }
     return c;
   }

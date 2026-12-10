@@ -154,6 +154,22 @@ html.embed body { padding: 0; background: var(--sheet); }
 .ta2-more { list-style: none; border-top: 1px solid var(--rule); padding: 10px 0; }
 .ta2-more .linkish { font-size: 14.5px; font-weight: 600; text-decoration: none; }
 .ta2-more .linkish:hover { text-decoration: underline; }
+/* "Contact lawmakers about this bill ›": every row to ask or thank in one box, the panel's main action, closed
+   (taList(); 2026-12-09, the owner). The rows' own rules meet the box's: no doubled line at its top or bottom. */
+details.ta2-box { margin: 8px 0 4px; max-width: 78ch; border: 1.5px solid var(--navy); border-radius: 8px; background: var(--sheet); }
+details.ta2-box > summary { cursor: pointer; list-style: none; display: grid; gap: 2px; padding: 12px 14px; border-radius: 7px; }
+details.ta2-box > summary::-webkit-details-marker { display: none; }
+details.ta2-box > summary:hover { background: var(--chip); }
+details.ta2-box[open] > summary { border-bottom: 1px solid var(--rule); border-radius: 7px 7px 0 0; }
+.ta2-bh { font-size: 16px; font-weight: 700; color: var(--navy); }
+.ta2-bc { display: inline-block; transition: transform .15s; }
+details.ta2-box[open] .ta2-bc { transform: rotate(90deg); }
+.ta2-bs { font-size: 14px; color: var(--ink-2); }
+.ta2-bb { padding: 0 14px 4px; }
+details.ta2-box .ta2-who:first-of-type { margin-top: 0; }
+details.ta2-box .ta2-who:first-of-type > .ta2-row:first-child { border-top: 0; }
+details.ta2-box .ta2-who:last-child > :last-child { border-bottom: 0; }
+@media (prefers-reduced-motion: reduce) { .ta2-bc { transition: none; } }
 /* A bill's own actions under whom to write to (billActs()), each email's "Show message". */
 details.billacts { margin: 12px 0 4px; max-width: 78ch; }
 details.billacts > summary { cursor: pointer; font-weight: 600; font-size: 14.5px; color: var(--navy); }
@@ -164,6 +180,25 @@ details.billacts .logged { margin: 6px 0 0; font-size: 14px; }
 .logmsg pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 13.5px/1.5 var(--body); color: var(--ink); }
 /* "I did this" under "Draft ›", its choice of how, and "Noted ... Undo"; "Did you send it?" in a gold box. */
 .ta2-btns { display: grid; justify-items: center; gap: 6px; }
+/* Ask rows, compact (2026-12-09, the owner: an open box took most of a phone's screen): 9px above and below each row,
+   the buttons small; under 480px the buttons go on one line under the words ("Draft ›" then "I did this"), so the words
+   get the full width. */
+.ta2-row { padding: 9px 0; }
+.ta2-btns { gap: 2px; }
+.ta2-go { min-width: 0; padding: 5px 14px; }
+@media (max-width: 480px) {
+  .ta2-row { padding: 7px 0; }
+  .ta2-head { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .ta2-head .ta2-go { padding: 3px 12px; font-size: 13.5px; }
+  .ta2-w { gap: 0; }
+  details.ta2-box > summary { padding: 10px 12px; }
+  .ta2-bs { font-size: 13px; }
+  .ta2-bb { padding: 0 12px 2px; }
+  :root .actcard { padding: 12px; }
+  .ta2-more { padding: 7px 0; }
+  .ta2-head > .ta2-btns, .ta2-head > .fu-btns { display: flex; align-items: center; justify-content: flex-start; gap: 14px; }
+  .ta2-head > .ta2-go { justify-self: start; }
+}
 .ta-didit { font-size: 13.5px; }
 .ta-how { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 10px 0 2px; font-size: 14px; }
 .ta-how > span { font-weight: 600; margin-right: 4px; }
@@ -217,12 +252,30 @@ html.onebill #active { margin-top: 4px; }
 .pinhead .pc { flex: none; font-size: 12.5px; color: var(--navy); font-weight: 600; }
 .pinhead:hover .pc { text-decoration: underline; }
 @media (max-width: 600px) { .pinhead .ps { display: none; } }
-/* An opened bill's own links, at its top right in every view (topLinks()). */
-.toplinks { margin: 0 0 6px; text-align: right; font-size: 13px; }
-.toplinks a { color: var(--navy); white-space: nowrap; }
-.toplinks .sep { margin: 0 6px; color: var(--ink-2); }
-.toplinks .ownpage { display: inline-block; }
-html.solo .toplinks .ownpage, html.solo .toplinks .ownsep { display: none; }
+/* An opened bill in three zones (2026-12-09, the owner's design pass): what it is and where it stands; what you can do,
+   one tinted card (.actcard: your side, "Contact lawmakers about this bill ›", the quiet "+ Log an action" row); more
+   about it, the folds and a footer (.bfoot2). 16px between a zone's items, 28px between zones (the panel's grid gap is
+   16px: the card adds 12px after it, the footer 12px before it). */
+.actcard { margin: 12px 0 12px; padding: 16px; border-radius: 10px; background: color-mix(in srgb, var(--navy) 7%, var(--sheet)); display: grid; gap: 12px; max-width: 78ch; box-sizing: border-box; font-size: 14px; }
+/* (14px, as the panel's: its 78ch then ends where the folds below end, in a watchlist card too.) */
+.actcard > * { margin: 0; min-width: 0; }
+.actcard > .ta2-side { margin: 0; }
+.actcard details.ta2-box { margin: 0; }
+.actcard .ta.ta2 { max-width: none; }
+.actcard .billfoot { border-top: 0; padding-top: 0; }
+.actcard details.billacts { margin: 0; }
+.wcard .wcan.actcard { margin: 12px 0 0; }
+/* (Zone one's items 16px apart: the road, the sentence under it, the Next bar, the card 12px more.) */
+.next.nx { gap: 16px; }
+.next.nx > :is(.road, .rwnote, .nxb, .reset, .vetobox) { margin-top: 0; margin-bottom: 0; }
+/* Where it stands without a concrete next step: plain lines, no gold bar (a bar only for a dated step or a deadline). */
+.next.nx .nxb.plain { border-left: 0; padding-left: 0; }
+.next.nx .nxb.plain .t { font-weight: 600; }
+/* The footer: issues and topics on one line, the official links on the next. */
+.bfoot2 { display: grid; gap: 6px; margin-top: 12px; max-width: 78ch; }
+.bfoot2 > * { margin: 0; }
+.bfoot2 .blinks { gap: 4px 0; }
+.bfoot2 .blinks > span + span::before { content: "·"; margin: 0 6px; color: var(--ink-2); }
 .pinhead .ps .lbl, pinhead .ps .tag { font-size: 12.5px; }
 
 /* A shared bill on its own (soloOn()): the site's home link (a newcomer learns what site this is), the state's name, the bill,
@@ -283,10 +336,25 @@ input[type="search"], select { width: 100%; min-width: 0; font: inherit; font-si
 .starspace { display: grid; gap: 1px; visibility: hidden; }
 /* The star and the list button (named.js) side by side, always in the same place (.rowicons), and under them the side
    taken, one coloured word (.rowside); the side is chosen in the opened bill's "Your side" (2026-12-05, the owner). */
+/* The sponsors' names as links over the row's line (sponsorsOver(), 2026-12-09): the title and role unseen, the same
+   column as the summary's .main (its left and right: the number and status columns, their gaps and the padding). */
+.billrow > .spov { position: absolute; top: 12px; left: 134px; right: 208px; display: grid; gap: 4px; pointer-events: none; overflow-wrap: anywhere; }
+.billrow > .spov .title, .billrow > .spov .role-tag, .billrow > .spov .tag { visibility: hidden; }
+.billrow > .spov .spline { visibility: visible; }
+.billrow > .spov a { pointer-events: auto; color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); text-underline-offset: 2px; }
+.billrow > .spov a:hover { color: var(--navy); text-decoration-color: currentColor; }
+.spghost { visibility: hidden; }
+.vhid { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.billrow > .numov { position: absolute; top: 12px; left: 4px; width: 116px; font: 700 13px/1.35 var(--mono); overflow-wrap: anywhere; pointer-events: none; }
+.billrow > .numov a { pointer-events: auto; color: var(--navy); text-decoration: none; }
+.billrow > .numov a:hover { text-decoration: underline; text-underline-offset: 2px; }
+html.solo #list .billrow > .spov .title { font: 700 22px/1.25 var(--display); }
 .billrow > .rowstar { position: absolute; left: 4px; top: calc(12px + 19.55px + 2px); display: grid; justify-items: start; }
 .billrow > .rowstar.two { top: calc(12px + 2 * 19.55px + 2px); }
-.rowicons { display: flex; align-items: center; gap: 6px; }
-.rowicons .watchbtn, .rowicons .nlbtn { width: 26px; height: 26px; margin: 0; padding: 0; display: inline-grid; place-items: center; border-radius: 5px; }
+.rowicons { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; max-width: 96px; }
+.rowicons .watchbtn { width: 26px; height: 26px; margin: 0; padding: 0; display: inline-grid; place-items: center; border-radius: 5px; }
+/* (The list button in words, "+ My list" / "On 2 of my lists" (named.js, 2026-12-09): its own line under the star.) */
+.rowicons .nlbtn { flex-basis: 100%; min-height: 22px; margin: 0; padding: 0 2px; }
 .starspace .rowicons > span { display: inline-block; }
 .rowside { font: 600 11.5px/1.4 var(--body); margin: 1px 0 0 2px; }
 .rowside.support { color: var(--signed-ink); }
@@ -296,7 +364,8 @@ input[type="search"], select { width: 100%; min-width: 0; font: inherit; font-si
   .billrow > .rowstar { left: 0; top: calc(12px + 19.55px - 4px); }
   .billrow > .rowstar.two { top: calc(12px + 2 * 19.55px - 4px); }
   .rowicons { gap: 2px; }
-  .rowicons .watchbtn, .rowicons .nlbtn { width: 40px; height: 40px; }
+  .rowicons .watchbtn { width: 40px; height: 40px; }
+  .rowicons .nlbtn { min-height: 32px; margin-top: -6px; padding-left: 8px; }
   .rowside { margin: -4px 0 0 8px; }
   .wrows .wr-btns .watchbtn { width: 40px; height: 40px; }
 }
@@ -453,6 +522,8 @@ table.oc th { vertical-align: bottom; }
 .lineage li.this::before { border-color: var(--ink); }
 .lineage .yr { font-family: var(--body); font-variant-numeric: tabular-nums; font-size: 12.5px; color: var(--ink-2); }
 .lineage .bn { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+.lineage .offl { font-size: 11px; text-decoration: none; color: var(--ink-2); margin-left: 2px; }
+.lineage .offl:hover { color: var(--navy); }
 .lineage .oc5 { color: var(--signed); font-weight: 600; }
 .lineage.similar li { grid-template-columns: minmax(0, 130px) minmax(0, 1fr) minmax(0, 150px); }
 .lineage.similar .sim-t { min-width: 0; }
@@ -465,6 +536,8 @@ table.oc th { vertical-align: bottom; }
 }
 @media (max-width: 640px) {
   .bill > summary { grid-template-columns: 86px minmax(0, 1fr); }
+  .billrow > .spov { left: 104px; right: 4px; }
+  .billrow > .numov { width: 86px; }
   .bill > summary .status { grid-column: 2; }
   .bill > summary .status .pips { max-width: 170px; }
   /* (A phone's open bill uses the width: a small indent, and the Draft button only as wide as its word. 2026-11-28.) */
@@ -916,11 +989,17 @@ table.st col.c-m { width: 80px; }
 .wcard.open .chev::before { content: "▾"; }
 .wcard .wbody { display: none; gap: 9px; padding-bottom: 14px; }
 .wcard.open .wbody { display: grid; }
+/* (One column that can't grow past the card: a wide piece inside, a long address or a menu, wraps or scrolls in itself
+   instead of widening the column, which the card's overflow cut off at the right, "The bill on Congress.gov" and "Remove
+   from your watchlist" with it; 2026-12-09, the owner.) */
+.wcard, .wcard .wbody, .wcan { grid-template-columns: minmax(0, 1fr); }
+.wcard .wbody > *, .wcan > * { min-width: 0; }
 .wcard.open .wask { display: none; }
 .wcard .wask { margin: 0; font-size: 14px; background: var(--gold-soft); border-radius: 6px; padding: 6px 10px; justify-self: start; max-width: 100%; }
 .wcard .wwhen { margin: 0; font-size: 12.5px; color: var(--ink-2); }
 .again { margin: 0; font-size: 14px; font-weight: 600; }
 .wtwin { margin: 0; font-size: 13.5px; background: var(--chip); border-radius: 6px; padding: 6px 10px; justify-self: start; }
+.wtwin.in { background: none; padding: 0; margin: 0 0 10px; font-size: 14px; }
 .wcard .wlogged { margin: 0; font-size: 12.5px; color: var(--signed); font-weight: 600; }
 .wcard .wlogged::before { content: "✓ "; }
 .wsec { border-radius: 12px; padding: 14px 16px 16px; margin-top: 14px; }
@@ -1358,14 +1437,16 @@ textarea.ta-fld { resize: vertical; min-height: 4.6em; }
 .ta-did { margin: 0; padding-top: 10px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14.5px; }
 .ta-wrote { margin: 6px 0 0; font-size: 14px; font-weight: 600; color: var(--st-5-ink); }
 /* The rest of a bill's panel, folded (fillDetail()'s pfold()): a line each, with a hint of what's inside. */
-.whatbox { max-width: 78ch; margin: 14px 0 12px; }
+/* (First in the panel, at the body's size, not the panel's smaller one: 2026-12-09, the owner found it "tiny and low down".) */
+.whatbox { max-width: 78ch; margin: 0; font-size: 15px; line-height: 1.5; }
+.whatbox .whatdoes .wd-stmt p:not(.muted) { font-size: inherit; }
 /* "Every action", at the end of History (2026-11-26, the owner): each version's actions open, no second click. */
 .allacts { margin-top: 14px; }
 .allacts .aa-h { margin: 0 0 6px; font: 700 12px/1.3 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
 .allacts details.acts > summary { display: none; }
 .whatbox .wb-h { margin: 0 0 4px; font: 700 12px/1.3 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
 .whatbox .wb-body p { margin: 0 0 8px; }
-.whatbox .wb-body.clamp { max-height: 7.8em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+.whatbox .wb-body.clamp { max-height: 5.4em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
 .whatbox .wb-more { font-size: 14px; }
 /* The bill's own veto message (or the pocket-veto line) right under its road: vetoTop(). */
 .next .vetobox { margin: 4px 0 6px; }
@@ -1375,8 +1456,9 @@ textarea.ta-fld { resize: vertical; min-height: 4.6em; }
 .vetobox .vb-quote { margin: 0; padding: 1px 0 1px 12px; border-left: 3px solid var(--refer); }
 .vetobox .vb-quote p { margin: 0 0 8px; }
 /* "Issues: ... Topics: ..." at the bottom of an opened bill, after the folds (topicLine()). */
-.wb-tags { max-width: 78ch; margin: 14px 0 6px; font-size: 14px; color: var(--ink-2); }
-.wb-tags p { margin: 0 0 3px; }
+.wb-tags { max-width: 78ch; margin: 0; font-size: 14px; color: var(--ink-2); }
+.wb-tags .wbt { display: block; }
+.wb-tags .wbt + .wbt { margin-top: 3px; }
 .wb-tags b { color: var(--ink); font-weight: 600; }
 .wb-tags a { color: var(--navy); }
 .wb-tags .sep { margin: 0 3px; }
@@ -1627,8 +1709,6 @@ details.morefilters #moreCount { margin-left: 6px; color: var(--gold); text-tran
 :root .wcan > :is(h2, h3, h4, h5, h6) { margin: 0; font: 600 12px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .wcard .wside { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-2); }
 .wcard .wside .sides { margin: 0; padding: 0; }
-.wcard .wside .wcardrm { margin-left: auto; font-size: 13.5px; color: var(--ink-2); }
-.wcard .wside .wcardrm:hover { color: var(--veto-ink); }
 .wcard .wside .wlists { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
 #wlList > .wrows { margin-top: 14px; }
 /* The header (2026-11-26, the owner's choice of a compact header): the session menu beside the title; the party line with
@@ -2148,7 +2228,7 @@ function chapterAmendment(b) {
   const nums = amendedBills(b);
   if (!nums) return "";
   const orig = BILLS.find((x) => x.nums.some((n) => nums.includes(baseNum(n))));
-  return `<div class="chapam"><b>Chapter amendment.</b> ${CHAPTER_AMENDMENT} It changes ${orig ? `<button type="button" class="linkish" data-bill="${esc(baseNum(orig.nums[0]))}">${esc(nums.join(" / "))}</button>` : esc(nums.join(" / "))}.${orig?.memo ? memoText(orig.memo, "What the governor asked for") : ""}</div>`;
+  return `<div class="chapam"><b>Chapter amendment.</b> ${CHAPTER_AMENDMENT} It changes ${orig ? billBtn(orig, nums.join(" / ")) : esc(nums.join(" / "))}.${orig?.memo ? memoText(orig.memo, "What the governor asked for") : ""}</div>`;
 }
 // When the governor signs a bill on the condition that it be changed, she files a memo saying why and what.
 const CHANGES_AGREED = "The governor signed it on the condition that the Legislature pass changes in a later bill (a chapter amendment).";
@@ -2228,7 +2308,7 @@ function vetoTop(b) {
 function signingMemo(b) {
   if (!b.memo) return "";
   if (!changesAgreed(b)) return `<div class="chapam">${memoText(b.memo, "What the governor wrote when signing")}</div>`;
-  const next = followUps(b).map((x) => `The follow-up bill is <button type="button" class="linkish" data-bill="${esc(baseNum(x.nums[0]))}">${esc(x.nums.join(" / "))}</button>: ${followUpStatus(x)}.`).join(" ")
+  const next = followUps(b).map((x) => `The follow-up bill is ${billBtn(x)}: ${followUpStatus(x)}.`).join(" ")
     || (DATA.current ? "The follow-up bill isn't in yet; they usually come early the next year." : "");
   return `<div class="chapam"><b>${changesMade(b) ? "Signed, then changed." : "Signed with changes to come."}</b> ${CHANGES_AGREED} ${next}${memoText(b.memo, "What the governor asked for")}</div>`;
 }
@@ -2825,7 +2905,10 @@ function statusParts(b) {
   const [lastDay, latest, all] = latestStep(b);
   const what = latest ? rowStep(b, latest, lastDay, all) : "Last action";
   const f = BF.factsOf(b), t = BillFacts.words(STATE, f);
-  let small = `${what} · ${fmtDate(lastDay)}`;
+  // (Not words that only say what the label says: "Sent there Mar 20, 2026" under "In the Health Committee", "Passed Mar 18,
+  // 2026" under "Passed the Senate", BillFacts.restates() and restateVerb(); 2026-12-09, the owner: "Since" was unclear.)
+  const verb = latest && b.stage <= 4 && BillFacts.restates(what, t) ? BillFacts.restateVerb(what, t) : "";
+  let small = verb ? `${verb} ${fmtDate(lastDay)}` : `${what} · ${fmtDate(lastDay)}`;
   const passedOn = () => fmtDate([D.passS, D.passA].sort().pop());
   if (b.stage === 0 && !DATA.upcoming) {
     const passed = D.passS ? HOUSE.S : D.passA ? HOUSE[LOW] : null;
@@ -2845,10 +2928,12 @@ function statusParts(b) {
     // (Passed by the first house, its text replaced by the second since: the day of the rewrite.)
     small = `Rewritten ${fmtDate(b.rewrite.day)}`;
   } else if (b.stage === 2 && b.passedIn && !f.ended) {
-    small = fmtDate(b.passedIn === "Senate" ? D.passS : D.passA);
+    // ("Passed Feb 3, 2026", not the day alone: 2026-12-09, the owner found a bare day unclear.)
+    small = `Passed ${fmtDate(b.passedIn === "Senate" ? D.passS : D.passA)}`;
   } else if (b.stage === 3 && f.voted) {
-    // A constitutional amendment (or a measure referred to the voters) whose election day has passed.
-    small = `Passed ${passedOn()}`;
+    // A constitutional amendment (or a measure referred to the voters) whose election day has passed: the day it passed,
+    // alone ("Passed" under "Approved by voters" read as the vote's result: 2026-12-09, the owner).
+    small = passedOn();
   } else if (b.stage === 3 && f.amend && !f.ballot) {
     // (The label already says which round: the grey line says what comes next, not the label again. 2026-11-27, the owner.)
     const nx = !STATE.amendmentOnce && !STATE.amendmentDone && !f.second && STATE.amendmentNext ? STATE.amendmentNext(DATA.session) : null;
@@ -5481,8 +5566,11 @@ function whereRow(nComms = 0, voted = true) {
   // votes yet. The town word's first choice: "address or city".)
   const first = tw.split(/,? or |, /)[0];
   const what = ["see who represents you", nComms ? `whether they're on ${nComms > 1 ? "these committees" : "this committee"}` : "", voted ? "how they voted" : ""].filter(Boolean);
-  const desc = `Add your address or ${first} to ${what.length > 2 ? `${what.slice(0, -1).join(", ")}, and ${what[what.length - 1]}` : what.join(" and ")}.`;
-  return { k: "where", label, desc, people: [], kind: "where" };
+  // (One short line, 2026-12-09, the owner: the rows took five lines on a phone; what else the lookup shows is the tip on
+  // the row's words.)
+  const desc = "Add your address to find them.";
+  const tip = `It shows ${what.length > 1 ? `${what.slice(0, -1).join(", ")} and ${what[what.length - 1]}` : what[0]}.`;
+  return { k: "where", label, desc, tip, people: [], kind: "where" };
 }
 // ---- Speaking up at a hearing (2026-12-02, the owner; live the same day). A state's
 // official testimony, comment or position form (STATE.testify; notes/testimony-systems.md), as one row after the
@@ -6178,6 +6266,7 @@ function taList(b, stance) {
   const why = TA_WHY()[k] || "", name = (SEND_WITH.find(([v]) => v === how) || [])[1];
   // (b) A decision close at hand (nearOf()): the decider's row lit, what's near first, "Write now ›".
   const near = !st.m && !groups.some((g) => g.fu) ? nearOf(b) : null;
+  const oneComm = groups.filter((g) => /^chair(?::|$)/.test(g.k)).length <= 1;
   const nearG = near && [...groups.filter((g) => g.lead).sort((x, y) => x.lead - y.lead), ...groups].find((g) => (near.kind === "gov" ? g.gov : g.kind === "ask" && g.people?.length));
   if (nearG) countOnce(`nudge/near/shown/${near.kind}`);
   const row = (g) => {
@@ -6185,7 +6274,7 @@ function taList(b, stance) {
     // into the row: hostWhere()).
     if (g.kind === "where") {
       const open = WHERE_AT === b.idx;
-      return `<li class="ta2-row ta2-where"><div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}</span><span class="d">${esc(g.desc)}</span></div><button type="button" class="act-btn ta2-go" data-findreps="${b.idx}" aria-expanded="${open}">${open ? "Close" : "Find yours ›"}</button></div><div class="ta2-whereslot" data-whereslot="${b.idx}"></div></li>`;
+      return `<li class="ta2-row ta2-where"><div class="ta2-head"><div class="ta2-w"><span class="w">${TERM(esc(g.label), g.tip)}</span><span class="d">${esc(g.desc)}</span></div><button type="button" class="act-btn ta2-go" data-findreps="${b.idx}" aria-expanded="${open}">${open ? "Close" : "Find yours ›"}</button></div><div class="ta2-whereslot" data-whereslot="${b.idx}"></div></li>`;
     }
     if (g.kind === "note") return `<li class="ta2-row ta2-note"><span class="d">${esc(g.desc)}</span></li>`;
     if (g.kind === "testify" && !g.mail) return `<li class="ta2-row ta2-testify"><div class="ta2-head"><div class="ta2-w"><span class="w">${tipWords(HEARING_SAID.get(b.idx) ? esc(g.label) : hearingTerm(esc(g.label)), g.tip)}</span><span class="d">${esc(g.desc)}</span></div><a class="act-btn ta2-go" href="${esc(g.url)}"${/^mailto:/.test(g.url) ? "" : ` target="_blank" rel="noopener"`} data-contact="testify|committee">${esc(g.button)} ›</a></div></li>`;
@@ -6234,9 +6323,10 @@ function taList(b, stance) {
     const mine = /^(mine|yours)/.test(g.k);
     const change = mine ? ` <button type="button" class="linkish" data-findreps="${b.idx}" data-closed="Not yours? Change where you live">Not yours? Change where you live</button>` : "";
     const isNear = g === nearG;
-    const nearD = isNear ? `<b>${esc(near.lead)}</b>${near.rest ? ` ${esc(near.rest)}` : ""}` : esc(g.desc);
+    const sd = rowWords(g);
+    const nearD = isNear ? `<b>${esc(near.lead)}</b>${near.rest ? ` ${esc(near.rest)}` : ""}` : esc(sd.desc);
     const nearX = isNear ? `<button type="button" class="nudge-x" data-nudge="no" data-which="near" data-idx="${b.idx}" aria-label="Don't point this out" title="Don't point this out">×</button>` : "";
-    return `<li class="ta2-row${g.kind === "testify" ? " ta2-testify" : ""}${g.fu ? " fu" : ""}${on ? " sel" : ""}${isNear ? ` near" data-near="${near.kind}` : ""}">${on ? `<span hidden data-ta-pick="${esc(g.k)}"></span>` : ""}<div class="ta2-head"><div class="ta2-w"><span class="w">${tipWords(g.kind === "testify" && !HEARING_SAID.get(b.idx) ? hearingTerm(esc(g.label)) : esc(g.label), g.tip)}</span><span class="d">${nearD}${change}</span></div>${btn}${nearX}</div>${did ? taDidBox(b, g, st) : ""}${mine ? `<div class="ta2-whereslot" data-whereslot="${b.idx}"></div>` : ""}${draft}</li>`;
+    return `<li class="ta2-row${g.kind === "testify" ? " ta2-testify" : ""}${g.fu ? " fu" : ""}${on ? " sel" : ""}${isNear ? ` near" data-near="${near.kind}` : ""}">${on ? `<span hidden data-ta-pick="${esc(g.k)}"></span>` : ""}<div class="ta2-head"><div class="ta2-w"><span class="w">${tipWords(g.kind === "testify" && !HEARING_SAID.get(b.idx) ? hearingTerm(esc(g.label)) : esc(rowLabel(g, oneComm)), g.tip || sd.tip)}</span><span class="d">${nearD}${change}</span></div>${btn}${nearX}</div>${did ? taDidBox(b, g, st) : ""}${mine ? `<div class="ta2-whereslot" data-whereslot="${b.idx}"></div>` : ""}${draft}</li>`;
   };
   // (Thank-yous after the asks, apart and quieter, so they never crowd them.)
   // (The follow-up first, on its own.)
@@ -6252,14 +6342,75 @@ function taList(b, stance) {
   const folds = top.length ? asks.filter((g) => !top.includes(g) && g.kind !== "note") : [];
   const shown = top.length ? [...top, ...notes] : asks;
   const more = st.more || folds.some((g) => st.m === g.k || st.did === g.k || st.noted?.k === g.k);
-  const nMore = new Set(folds.flatMap((g) => (g.gov ? ["gov"] : (g.people || []).map((p) => `${p.house}:${lastName(p.name)}`)))).size;
   // ("To pass it" and "To fund it" headings only when a funding row is among the rows shown first: the money step is next.)
   const two = shown.some((g) => g.grp === "fund") && shown.some((g) => g.grp === "pass");
   const head = (g, i, seq) => (two && g.grp && g.grp !== seq[i - 1]?.grp && g.kind !== "where" && g.kind !== "note" ? `<li class="ta2-grp">${g.grp === "fund" ? "To fund it" : "To pass it"}</li>` : "");
   const askHtml = shown.map((g, i) => head(g, i, shown) + row(g)).join("") + (folds.length
-    ? `<li class="ta2-more"><button type="button" class="linkish" data-ta-more="${b.idx}" data-ta-folds="${esc(folds.map((g) => g.k).join("|"))}" aria-expanded="${more}">${more ? "Fewer people" : `More people to ask${nMore ? ` (${num(nMore)})` : ""} ›`}</button></li>${more ? folds.map(row).join("") : ""}`
+    ? `<li class="ta2-more"><button type="button" class="linkish" data-ta-more="${b.idx}" data-ta-folds="${esc(folds.map((g) => g.k).join("|"))}" aria-expanded="${more}">${more ? "Fewer people" : "More people to ask ›"}</button></li>${more ? folds.map(row).join("") : ""}`
     : "");
-  return `<div class="ta ta2" data-ta="${b.idx}" data-tastance="${stance === "oppose" ? "oppose" : stance ? "support" : ""}">${fu.length ? `<ul class="ta2-who ta2-fu">${fu.map(row).join("")}</ul>` : ""}${asks.length ? `<ul class="ta2-who">${askHtml}</ul>` : ""}${thx.length ? `<ul class="ta2-who ta2-thx">${thx.map((g) => row(g).replace('class="ta2-row', 'class="ta2-row thx')).join("")}</ul>` : ""}</div>`;
+  // Every row to ask or thank in one box, the panel's main action: "Contact lawmakers about this bill ›" ("Thank lawmakers ›"
+  // with only thank-yous) and a line naming who is in it, closed (2026-12-09, the owner: "I thought we were putting the
+  // asks behind an openable section"; then a quiet "Who to ask (48)" fold wasn't prominent enough and the count meant
+  // nothing). Open while one of its drafts, "I did this" or "Noted" is, or the place lookup in its row, or since it was
+  // opened (st.fold; closing it puts a draft away). The follow-up stays out.
+  const inFold = [...asks, ...thx];
+  const used = inFold.some((g) => st.m === g.k || st.did === g.k || st.noted?.k === g.k) || WHERE_AT === b.idx;
+  const thankOnly = thx.length && !asks.length;
+  const sub = taWhoLine([...shown, ...folds, ...thx]);
+  const fold = (html) => `<details class="ta2-box" data-ta-fold="${b.idx}"${st.fold || used ? " open" : ""}><summary><span class="ta2-bh">${thankOnly ? "Thank lawmakers" : "Contact lawmakers about this bill"} <span class="ta2-bc" aria-hidden="true">›</span></span>${sub ? `<span class="ta2-bs">${esc(sub)}</span>` : ""}</summary><div class="ta2-bb">${html}</div></details>`;
+  const rows = `${asks.length ? `<ul class="ta2-who">${askHtml}</ul>` : ""}${thx.length ? `<ul class="ta2-who ta2-thx">${thx.map((g) => row(g).replace('class="ta2-row', 'class="ta2-row thx')).join("")}</ul>` : ""}`;
+  return `<div class="ta ta2" data-ta="${b.idx}" data-tastance="${stance === "oppose" ? "oppose" : stance ? "support" : ""}">${fu.length ? `<ul class="ta2-who ta2-fu">${fu.map(row).join("")}</ul>` : ""}${rows ? fold(rows) : ""}</div>`;
+}
+// An ask row's words, short (2026-12-09, the owner: on a phone each row took five or six lines). The name line puts the
+// role and the person together, "Committee chair · Rep. Brett Guthrie", "Sponsor · Rep. Donald Beyer Jr." (the chair's
+// committee named only where the rows have chairs of two); the reason is one sentence, "Ask them to put it on the
+// committee agenda.", a lead-in it drops becoming the tip on the row's words.
+function rowLabel(g, oneComm) {
+  const m = /^([^,]+), (.+)$/.exec(g.label || "");
+  if (!m || /\bmembers\b/.test(m[1])) return g.label || "";
+  let role = m[1].replace(/^The /, "");
+  if (oneComm && / chair$/.test(role)) role = "Committee chair";
+  return `${role.charAt(0).toUpperCase()}${role.slice(1)} · ${m[2]}`;
+}
+const ROW_LEADS = [
+  [/^The chair decides when it comes up\. /, "The chair decides when it comes up."],
+  [/^A sponsor, who decides when it comes up\. /, "A sponsor, who decides when it comes up."],
+];
+function rowWords(g) {
+  let desc = String(g.desc || ""), tip = "";
+  for (const [re, t] of ROW_LEADS) if (re.test(desc)) { desc = desc.replace(re, ""); tip = t; }
+  desc = desc.replace(/^As a constituent, ask\b/, "Ask").replace(/\. As a constituent, ask\b/, ". Ask")
+    .replace(/\bAsk (?!them |for |the (?:governor|president|mayor)\b)(.{1,40}?) to /, "Ask them to ")
+    .replace(/^Sponsored it, and can /, "Can ").replace(/\bTell the chair you\b/, "Tell them you")
+    .replace(/\bpress the chair to put it on the committee agenda\b/, "press the chair to take it up");
+  return { desc, tip };
+}
+// Who is in the "Contact lawmakers" box: "Your lawmakers, the sponsor, the chair and others" (one line where it fits), the
+// kinds of its rows, your own first, then the sponsor, the chair, the executive, members and leaders; three at most, "and
+// others" after them when there are more (taList()).
+function taWhoLine(groups) {
+  const kinds = [];
+  let more = false;
+  for (const g of groups) {
+    if (g.kind === "note" || g.kind === "testify") continue;
+    const head = String(g.label || "").replace(/^Thank /, "").split(",")[0].trim();
+    const k = g.gov ? EXEC.the
+      : g.kind === "where" || /^your\b/i.test(head) ? "your lawmakers"
+      : /\bchairs?\b/i.test(head) ? "the chair"
+      : /\bmembers\b/i.test(head) ? "committee members"
+      : /\bsponsors?\b/i.test(head) ? (/sponsors\b/i.test(head) ? "the sponsors" : "the sponsor")
+      : /\b(?:leaders?|speaker|president pro tem)/i.test(head) ? "leaders"
+      : /conferees/i.test(head) ? "the conferees" : "";
+    if (!k) { more = true; continue; }
+    if (!kinds.includes(k)) kinds.push(k);
+  }
+  if (!kinds.length) return "";
+  const rank = (k) => (/^your\b/.test(k) ? 0 : /sponsor/.test(k) ? 1 : /chair/.test(k) ? 2 : k === EXEC.the ? 3 : /members/.test(k) ? 4 : 5);
+  kinds.sort((x, y) => rank(x) - rank(y));
+  const shown = kinds.slice(0, 3);
+  more = more || kinds.length > 3;
+  const line = more ? `${shown.join(", ")} and others` : andList(shown);
+  return line.charAt(0).toUpperCase() + line.slice(1);
 }
 // The panel redrawn in place wherever it shows (the bill's panel, its watchlist card).
 function taRedraw(b) {
@@ -6391,16 +6542,37 @@ function nextSteps(b, bare = false) {
     what += omniStuckLine(b);
     if (bare) return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${differNote(b)}${vetoDay(b)}${vetoTop(b)}${head || what ? `<div class="nxb">${head}${what}</div>` : ""}</div>`;
     const thxSide = !tl && thankRows(b, "support", []).concat(thankRows(b, "oppose", [])).length;
-    return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${differNote(b)}${vetoDay(b)}${vetoTop(b)}<div class="nxb">${head}${what}${tl ? "" : contacts}</div>${tl || thxSide ? sideLine(b, side, sug) + tl + billActs(b) : ""}</div>`;
+    return `<div class="next nx done">${roadPic(b, b.stage <= 2)}${differNote(b)}${vetoDay(b)}${vetoTop(b)}<div class="nxb">${head}${what}${tl ? "" : contacts}</div>${tl || thxSide ? `<div class="actcard">${sideLine(b, side, sug)}${tl}${billActs(b)}<!--actfoot--></div>` : ""}</div>`;
   }
   // Inside the gold rule: the step (bold), its context in grey. Then "Your side" once, and one row per person to write to,
   // each with "Draft ›" (taList(): 2026-11-25, the owner's layout B); where nobody can be written to, the asks as lines.
   what = what.replace(/<p class="when">/g, '<p class="when m">').replace(/<p>/g, '<p class="m">');
   { const t = hearingTerm(what); HEARING_SAID.set(b.idx, t !== what); what = t; }
   const tl = taList(b, side), wrote = taWrote(b);
+  // Where it stands, once (2026-12-09, the owner's design pass: the row's label, the road, "Introduced ... and sent to the
+  // House Energy and Commerce Committee" and "Next: House Energy and Commerce Committee" said it four times). In a
+  // committee: one sentence under the road with the step's odds, "In the House Energy and Commerce Committee since Mar 20,
+  // 2026. 10% of bills get out of this committee.", the committee named once. The gold bar only for a concrete next step
+  // or deadline (a meeting or floor day with its date, the executive's desk); otherwise its lines are plain.
+  let road = roadPic(b, !!plan.via), hd = head, ods = plan.noOdds && !why.length ? "" : odds;
+  if (R.now?.step === "comm" && !plan.via && !viaHead) {
+    const m = /<p class="rwnote stand">Introduced in the [^<]*? and sent to the ([^<]+?)\.<\/p>/.exec(road);
+    if (m) {
+      const day = /Introduced in the [^<]*? on ([A-Z][a-z]{2} \d{1,2}, \d{4})/.exec(m[0])?.[1];
+      const plain = !why.length && ods ? ods.replace(/<\/?p[^>]*>/g, " ").replace(/\s+/g, " ").trim() : "";
+      road = road.replace(m[0], `<p class="rwnote stand">In the ${m[1]}${day ? ` since ${day}` : ""}.${plain ? ` ${plain}` : ""}</p>`);
+      if (plain) ods = "";
+      hd = hd && / · /.test(hd) && meet ? `Next: ${meetHead(meet)} · ${fmtMeet(meet.when)}` : "";
+    }
+  }
+  const concrete = R.now?.step === "gov" || b.stage === 4 || !!meet || / · /.test(hd || "");
+  const inBar = `${viaHead}${hd ? `<p class="t">${hd}</p>` : ""}${what}${ods}`;
+  const bar = (extra = "") => (inBar + extra).trim() ? `<div class="nxb${concrete ? "" : " plain"}">${inBar}${extra}</div>` : "";
   // (A card keeps the step's odds too: frames' rows have none, 2026-12-05.)
-  if (bare) return `<div class="next nx">${roadPic(b, !!plan.via)}${differNote(b)}${vetoDay(b)}${vetoTop(b)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}${plan.noOdds && !why.length ? "" : odds}</div></div>`;
-  return `<div class="next nx">${roadPic(b, !!plan.via)}${differNote(b)}${vetoDay(b)}${vetoTop(b)}<div class="nxb">${viaHead}${head ? `<p class="t">${head}</p>` : ""}${what}${plan.noOdds && !why.length ? "" : odds}${plan.ahead || ""}${tl ? "" : lines.join("")}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}</div>${tl ? sideLine(b, side, sug) : ""}${tl}${tl ? billActs(b) : contacts}</div>`;
+  if (bare) return `<div class="next nx">${road}${differNote(b)}${vetoDay(b)}${vetoTop(b)}${bar()}</div>`;
+  // Then what you can do, one tinted card: "Your side", the people to ask ("Contact lawmakers about this bill ›"), and
+  // the quiet "+ Log an action · Copy link to share" row (fillDetail() puts it at <!--actfoot-->).
+  return `<div class="next nx">${road}${differNote(b)}${vetoDay(b)}${vetoTop(b)}${bar(`${plan.ahead || ""}${tl ? "" : lines.join("")}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}`)}${tl ? `<div class="actcard">${sideLine(b, side, sug)}${tl}${billActs(b)}<!--actfoot--></div>` : contacts}</div>`;
 }
 // A bill whose contents became law inside a larger bill (b.partOf): "Became law as part of HF1830 · Chapter 62 · May 24,
 // 2023", the law's title under it.
@@ -6428,9 +6600,10 @@ function foldedBlock(b) {
     html: list(rows.slice(0, 10)) + (rows.length > 10 ? `<details class="memo"><summary>${num(rows.length - 10)} more</summary>${list(rows.slice(10))}</details>` : "") };
 }
 // "Your side", once, above the people to write to.
-// (sug: the side a shared link suggests, pressed but not saved: "from the link" says so until the visitor picks one; or
-// the words for another source, a list's side: "from the list; ...".)
-const sideLine = (b, side, sug = false) => `<p class="ta2-side">Your side <span class="seg${sug ? " sug" : ""}">${["support", "oppose"].map((s) => `<button type="button" data-panelstance="${s}" data-idx="${b.idx}" aria-pressed="${side === s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</span>${sug ? ` <small class="sugnote">${sug === true ? "from the link; pick one to keep it" : esc(sug)}</small>` : ""}</p>`;
+// (sug: the side a shared link or a list suggests, pressed in outline but not saved until the visitor picks one; a list's
+// says whose it is, "This list supports it" (2026-12-09, the owner: "from the list; pick one to keep it" confused); a
+// link's needs no words, linkSideLine() above says whose it is.)
+const sideLine = (b, side, sug = false) => `<p class="ta2-side">Your side <span class="seg${sug ? " sug" : ""}">${["support", "oppose"].map((s) => `<button type="button" data-panelstance="${s}" data-idx="${b.idx}" aria-pressed="${side === s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</span>${sug && sug !== true ? ` <small class="sugnote">${esc(sug)}</small>` : ""}</p>`;
 
 // Bills still open for comment, listed right here (filters on the Bills tab don't apply).
 let openShown = 25;
@@ -7450,11 +7623,19 @@ function renderOutcomes() {
 }
 
 // A legislator's numbers next to the typical member of their party in their house.
+// A legislator (one of LEGS) as a link to their page here, with the words given ("Sen. Hoylman-Sigal"; 2026-12-09: your
+// own legislators in a vote's line); plain words where there's no page.
+const legA = (L, text) => (L && ROOT && L.slug ? `<a href="${esc(ROOT + L.slug)}/">${esc(text)}</a>` : esc(text));
 // A legislator's name as a link to their own page (GitHub Pages only), as bills spell it.
 function legLink(house, name) {
+  const href = legHref(house, name);
+  return href ? `<a href="${esc(href)}">${esc(name)}</a>` : esc(name);
+}
+// Their page's address, or "" (the public site only).
+function legHref(house, name) {
   const same = LEGS.filter((x) => x.house === house && lastName(x.name) === lastName(name));
   const L = LEGS.find((x) => x.house === house && x.apiName === name) || (same.length === 1 ? same[0] : null);
-  return L && ROOT && L.slug ? `<a href="${esc(ROOT + L.slug)}/">${esc(name)}</a>` : esc(name);
+  return L && ROOT && L.slug ? `${ROOT}${L.slug}/` : "";
 }
 
 // A legislator's own numbers, next to the typical (median) member of their party in their house.
@@ -7569,7 +7750,7 @@ function reportLine(v, people) {
     if (!groups.has(words)) groups.set(words, []);
     groups.get(words).push(name);
     const L = seat && people.find((x) => x.id === seat);
-    if (L) mine.push(`${L.title} ${esc(shortName(L.name))}: <b>${esc(words)}</b>`);
+    if (L) mine.push(`${legA(L, `${L.title} ${shortName(L.name)}`)}: <b>${esc(words)}</b>`);
   }
   const what = `${HOUSE[v.house]} ${esc(v.committee || "")}${/ommittee$/.test(v.committee || "") ? "" : " Committee"} report`;
   const list = [...groups].map(([w, ns]) => `<b>${esc(w)}</b>: ${ns.map(esc).join(", ")}`).join("; ");
@@ -7718,7 +7899,7 @@ function historyBlock(b) {
     if (v.kind === "R") { items.push({ d: v.date || "", html: reportLine(v, people), seq, rank: 1 }); return; }
     // (An empty seat the roll call lists, code "vacant": Georgia's "VACANT, 68TH".)
     const other = [...v.notYes.values()].filter((c) => c !== "N" && c !== "vacant").length, empty = [...v.notYes.values()].filter((c) => c === "vacant").length;
-    const theirs = people.map((L) => { const x = voteOf(v, L); return x ? `${L.title} ${esc(shortName(L.name))}: <b class="v${x.startsWith("Yes") ? "y" : x === "No" ? "n" : "o"}">${x}</b>` : ""; }).filter(Boolean).join(" · ");
+    const theirs = people.map((L) => { const x = voteOf(v, L); return x ? `${legA(L, `${L.title} ${shortName(L.name)}`)}: <b class="v${x.startsWith("Yes") ? "y" : x === "No" ? "n" : "o"}">${x}</b>` : ""; }).filter(Boolean).join(" · ");
     const rest = othersYes(v);
     // (A voice vote has no count: Utah's "0-0-75".)
     const tally = voteVoice(v) ? `by voice vote${theirs ? `<br><span class="theirs">${theirs}</span>` : ""}`
@@ -8077,10 +8258,13 @@ function officialMore(b) {
 }
 function verBlock(v, b) {
   if (!v) return "";
-  const acts = v.actions.slice().reverse().map((a) => `<li><time>${fmtDate(a[0])}</time><span>${esc(plainAction(a[1], a[0], v.actions))}</span></li>`).join("");
+  // (Another bill an action names, "Substituted by S1234", links that bill: billLinks().)
+  const acts = v.actions.slice().reverse().map((a) => `<li><time>${fmtDate(a[0])}</time><span>${billLinks(esc(plainAction(a[1], a[0], v.actions)), b)}</span></li>`).join("");
   // A bill that can't move any more says so here too, in the same words as its status at the top ("Died on the House
   // calendar", not the record's "On the House floor").
-  let st = esc(v.statusDesc), where = v.committee ? " · " + esc(commPlain(v.committee)) : "";
+  // (The committee links this session's bills in it, the Bills list's own Committee filter, where the filter has it:
+  // commLink(); 2026-12-09, mock.)
+  let st = esc(v.statusDesc), where = v.committee ? " · " + commLink(v.committee, v.p[0], commPlain(v.committee)) : "";
   if (b && b.stage <= 2 && !stillAlive(b)) {
     const inComm = v.committee && /committee/i.test(v.statusDesc || "");
     st = b.vers.length > 1 && inComm && !endedOf(b) ? esc(`Died in the ${commPlain(v.committee)} Committee`) : esc(statusLabel(b));
@@ -8095,6 +8279,33 @@ function verBlock(v, b) {
   </div>`;
 }
 
+// Bills this session by number, for links in the actions' words: "S1234" and "S 1234", "HB 109" for "HB0109", "H.R. 8031"
+// for "HR8031" (dots, spaces and leading zeros left out; no amendment letter).
+let NUM_INDEX = null;
+const numKey = (t) => { const m = /^([A-Z][A-Z.]*?)\.?\s?0*(\d{1,5})[A-Z]?$/.exec(String(t).replace(/\s+/g, " ").trim()); return m ? `${m[1].replace(/\./g, "")}${m[2]}` : ""; };
+function billByNum(t) {
+  if (!NUM_INDEX) {
+    NUM_INDEX = new Map();
+    for (const o of BILLS) for (const x of o.nums) { const k = numKey(baseNum(x)); if (k && !NUM_INDEX.has(k)) NUM_INDEX.set(k, o); }
+  }
+  return NUM_INDEX.get(numKey(t)) || null;
+}
+// Another bill named in escaped text (an action, "Substituted by A 4716"): a link to it, as the panel's other bill links
+// (billBtn(): its own page, opened here by a plain click). Only a number that is exactly a bill of this session, and not
+// the bill itself.
+function billLinks(html, b) {
+  return html.replace(/\b([A-Z](?:[A-Z]|\.(?=[A-Z]))*\.?)\s?(\d{1,5}[A-Z]?)\b(?![^<]*>)/g, (all) => {
+    const o = billByNum(all);
+    return o && o !== b ? billBtn(o, all) : all;
+  });
+}
+// A committee as its filter on the Bills list knows it ("S · Health", DATA.commList): a link to this session's bills in
+// it, where the filter has it; else the name alone. house: the version's ("S", "A", "H").
+function commLink(name, house, shown) {
+  const list = DATA.commList || [], k = `${house} · ${name}`;
+  const key = list.some(([c]) => c === k) ? k : list.filter(([c]) => c.split(" · ")[1] === name).length === 1 ? list.find(([c]) => c.split(" · ")[1] === name)[0] : "";
+  return key ? `<a href="${esc(viewHref(`comm=${encodeURIComponent(key)}`))}" data-commlink="${esc(key)}" title="This session's bills in this committee">${esc(shown)}</a>` : esc(shown);
+}
 // The date line on a watchlist card, saying what the date is.
 function whenLine(b) {
   const D = b.dates;
@@ -8118,8 +8329,10 @@ function likelierOf(a, b) {
     return { win: a.dates.intro > b.dates.intro ? a : b, why: "it's the sponsor's newer version" };
   return null;
 }
-// A link that opens another bill on this page.
-const billBtn = (o) => `<button type="button" class="linkish" data-bill="${esc(baseNum(o.nums[0]))}">${esc(o.nums.join(" / "))}</button>`;
+// A link that opens another bill on this page: a real link to the bill's own page (billLink(): /ny/bill/S1234), so it can
+// be opened in a new tab or copied, which a plain click doesn't follow: the [data-bill] listener opens it here (2026-12-09,
+// the owner wanted to jump between bills; mock).
+const billBtn = (o, text = o.nums.join(" / ")) => `<a href="${esc(billLink(o))}" data-bill="${esc(baseNum(o.nums[0]))}">${esc(text)}</a>`;
 // A near-identical bill that became law: the same proposal passed under another number.
 // (Or the larger bill its contents became law in: b.partOf.)
 const partLaw = (b) => (b.partOf ? BILLS.find((o) => o.stage === 5 && o.nums.includes(b.partOf[0])) || null : null);
@@ -8151,7 +8364,7 @@ function similarBlock(b) {
   const near = b.similar.filter((x) => x.s >= 70).sort((x, y) => byReach(BILLS[x.j], BILLS[y.j]));
   return `<div class="lineage similar"><h4>Similar bills this session</h4><ol>${[...near, ...b.similar.filter((x) => x.s < 70)].map(({ j, s }) => {
     const o = BILLS[j];
-    return `<li class="s${o.stage}"><span class="bn"><button type="button" class="linkish" data-bill="${esc(baseNum(o.nums[0]))}">${esc(o.nums.join(" / "))}</button></span>
+    return `<li class="s${o.stage}"><span class="bn">${billBtn(o)}</span>
       <span class="sim-t">${esc(o.title)}${s >= 70 ? ` <span class="twin">Nearly the same</span>` : ""}</span>
       <span class="oc"><span class="stg s${o.stage}${statusParts(o)[2]}">${esc(statusLabel(o))}</span></span></li>`;
   }).join("")}</ol></div>`;
@@ -8181,7 +8394,11 @@ function lineage(b) {
   return `<div class="lineage"><h4>This bill in other sessions</h4><ol>${all.map((e) => {
     const [s, nums, st, ch, vt, , isSelf] = e;
     const first = nums.split(" / ")[0];
-    const numHtml = isSelf ? esc(nums) : `<a href="${STATE.billUrl(first, s)}" target="_blank" rel="noopener">${esc(nums)}</a>`;
+    // (2026-12-09, mock: the bill on this site where its session is here, sessionPage(), and the legislature's page as a
+    // small ↗ beside it; else the legislature's page as before.)
+    const off = isSelf ? "" : STATE.billUrl(first, s) || "", here = isSelf ? "" : sessionPage(s);
+    const offA = off ? `<a class="offl" href="${esc(off)}" target="_blank" rel="noopener" title="${esc(`${first} on ${BODY}’s site`)}" aria-label="${esc(`${first} on ${BODY}’s site`)}">↗</a>` : "";
+    const numHtml = isSelf ? esc(nums) : here ? `<a href="${esc(`${here}#${baseNum(first)}`)}">${esc(nums)}</a> ${offA}` : off ? `<a href="${esc(off)}" target="_blank" rel="noopener">${esc(nums)}</a>` : esc(nums);
     return `<li class="s${st}${isSelf ? " this" : ""}"><span class="yr">${span(s)}</span><span class="bn">${numHtml}</span><span class="oc oc${st}">${esc(isSelf && st < 5 ? statusLabel(b) : outcomeLabel(st, s, ch, vt))}${isSelf ? " (this page)" : ""}</span></li>`;
   }).join("")}</ol></div>`;
 }
@@ -8265,15 +8482,22 @@ function partyTag(b, counts = true) {
 // as the lists' badge says it (b.pclass: "D", "R" or "D+R") where the letters don't already say it: "David Tikoian (D) /
 // Gregory Costantino (D) · D+R" (2026-12-07, the owner). Plain and in the line's own muted color; a committee, or a member
 // whose party isn't known, has no letter (build_data.py's sponsor_letters()).
-function sponsorsLine(b) {
-  const shown = b.vers.map((v, i) => [v.sponsor, NOPARTY ? "" : (b.spParty || "")[i] || ""]).filter(([n]) => n)
-    .map(([n, p]) => [n, /^[A-Z]$/.test(p) ? p : ""]);
+function sponsorsLine(b, linked = false) {
+  const shown = b.vers.map((v, i) => [v.sponsor, NOPARTY ? "" : (b.spParty || "")[i] || "", v.p[0]]).filter(([n]) => n)
+    .map(([n, p, h]) => [n, /^[A-Z]$/.test(p) ? p : "", h]);
   if (!shown.length) return "";
-  const names = shown.map(([n, p]) => `${esc(n)}${p ? `&nbsp;<span${PARTY_WORD[p] ? ` title="${PARTY_WORD[p]}"` : ""}>(${p})</span>` : ""}`).join(" / ");
+  const names = shown.map(([n, p, h]) => `${linked ? legLink(h, n) : esc(n)}${p ? `&nbsp;<span${PARTY_WORD[p] ? ` title="${PARTY_WORD[p]}"` : ""}>(${p})</span>` : ""}`).join(" / ");
   const k = NOPARTY ? "" : b.pclass || "", want = k === "B" ? "DR" : k;
   const have = ["D", "R"].filter((p) => shown.some((x) => x[1] === p)).join("");
   const tag = want && want !== have ? ` · <span title="${esc(k === "B" ? "Sponsors' party: sponsors from both parties" : `Sponsors' party: every main sponsor is a ${PARTY_WORD[k]}`)}">${k === "B" ? "D+R" : k}</span>` : "";
   return `<span class="spline">${names}${tag}</span>`;
+}
+// (2026-12-09, the owner: the sponsors' names on a row are links to their pages, as in every list's rows. A link can't sit
+// in the row's <summary>: the line there is kept unseen, and this copy, the title and the page's role unseen above it, is
+// laid over it from outside, the same width and font; "" where no name has a page.)
+function sponsorsOver(b) {
+  if (!b.vers.some((v) => v.sponsor && legHref(v.p[0], v.sponsor))) return "";
+  return `<div class="spov"><div class="title">${esc(b.title)}${newsTags(b)}</div><div class="meta">${pageRole(b)}${sponsorsLine(b, true)}</div></div>`;
 }
 const NARROW_TAG = { person: "For one person", org: "For one group", naming: "Road or place naming", place: STATE.placeTag || "For one city or county" };
 const chapTag = (b) => amendedBills(b) ? `<span class="tag chap">${TERM("Chapter amendment", CHAPTER_AMENDMENT)}</span>`
@@ -8294,7 +8518,10 @@ function panelTags(b, inCard = false) {
 // One bill as an expandable row; used on the Bills tab and the Weigh in tab. A row says only what it is, where it is and
 // who sponsors it, with at most one quiet tag; the rest is in the panel that opens.
 function billRow(b) {
-      const [first, second] = b.nums;
+      // (The number links the bill's own page, /ny/bill/S1234, laid over it from outside the summary as the sponsors are
+      // (2026-12-09, the owner: the same in every row); not on that page itself.)
+      const [first, second] = b.nums, over = sponsorsOver(b);
+      const numOver = document.documentElement.classList.contains("solo") ? "" : `<div class="numov"><a href="${esc(billLink(b))}" title="${esc(`${first} on its own page`)}">${esc(first)}</a></div>`;
       const meet = isWatched(b) ? null : rowMeet(b);
       const one = meet?.kind === "floor" ? `<span class="tag agenda${floorSure(meet) ? "" : " meets"}"${floorSure(meet) ? "" : ` title="${esc(floorLikely(meet) ? FLOOR_LIKELY_TIP : FLOOR_LISTED_TIP)}"`}>${esc(floorWords(meet))}</span>`
         : meet?.kind === "meets" ?`<span class="tag agenda meets" title="${esc(MEETS_TIP)}">${esc(meet.committee)} meets ${fmtMeet(meet.when)}</span>`
@@ -8303,16 +8530,16 @@ function billRow(b) {
         : STATE.rowTags?.(b) || (NARROW_TAG[b.narrow] ? `<span class="tag narrow">${NARROW_TAG[b.narrow]}</span>` : "") || chapTag(b);
       return `<div class="billrow"><details class="bill" data-idx="${b.idx}">
         <summary>
-          <div class="nums"><span>${esc(first)}</span>${second ? `<span class="other">${esc(second)}</span>` : ""}<span class="starspace" aria-hidden="true">${starSpace(b)}</span></div>
+          <div class="nums"><span${numOver ? ' class="spghost" aria-hidden="true"' : ""}>${esc(first)}</span>${numOver ? `<span class="vhid">${esc(first)}</span>` : ""}${second ? `<span class="other">${esc(second)}</span>` : ""}<span class="starspace" aria-hidden="true">${starSpace(b)}</span></div>
           <div class="main">
             <div class="title">${esc(b.title)}${newsTags(b)}</div>
-            <div class="meta">${pageRole(b)}${sponsorsLine(b)}</div>
+            <div class="meta">${pageRole(b)}${over ? sponsorsLine(b).replace('<span class="spline">', '<span class="spline spghost" aria-hidden="true">') : sponsorsLine(b)}</div>
             ${one ? `<div class="tags">${one}</div>` : ""}
           </div>
           <div class="status bstat">${track(b)}${statusText(b)}</div>
         </summary>
         <div class="detail"></div>
-      </details><div class="rowstar${second ? " two" : ""}">${rowStar(b)}</div></div>`.replace(/ role="button" tabindex="0" aria-label="What this means"/g, ' aria-hidden="true"')
+      </details><div class="rowstar${second ? " two" : ""}">${rowStar(b)}</div>${over}${numOver}</div>`.replace(/ role="button" tabindex="0" aria-label="What this means"/g, ' aria-hidden="true"')
         // (A term's tip inside the row's summary isn't a control of its own: the summary is (axe's nested-interactive,
         // OK's "Shell bill" tag, 2026-11-29); it still shows on pointing.)
         .replace(/<span class="term" role="button" tabindex="0" /g, '<span class="term" ');
@@ -8570,6 +8797,8 @@ function watchRow(b, x) {
   const n = baseNum(b.nums[0]), to = followOf(b), pb = to || b;
   return { key: `${STATE.code}:${DATA.session}:${n}`, st: STATE.code, session: DATA.session, num: n, full: b.nums[0], other: b.nums[1] || "", found: true, b, w: x,
     title: b.title, stage: b.stage, last: b.last || "", stance: watchStance(b) || "", party: b.pclass || "", rules: WROW_RULES, lapsed: !!lapsedAmend(b),
+    // (The sponsors under the title, as sponsorsLine() names them, each with their page: watchrows.js's wr-sp, 2026-12-09.)
+    sp: b.vers.map((v, i) => [v.sponsor, NOPARTY ? "" : /^[A-Z]$/.test((b.spParty || "")[i] || "") ? b.spParty[i] : "", v.sponsor ? legHref(v.p[0], v.sponsor) : ""]).filter((x) => x[0]),
     // (Passed in different versions, how different: "Senate rewrote it", as the Bills list's line says it; differWords().)
     label: statusLabel(b), action: b.stage === 2 && b.differ && b.dh?.lv && !BF.factsOf(b).ended ? differWords(b) : (() => { const [d, t, all] = latestStep(b); return t ? rowStep(b, t, d, all) : ""; })(),
     // (The day of the step it names, as the Bills list shows it: watchrows.js's stepDay.)
@@ -8654,7 +8883,7 @@ const SIDES = [["support", "Support"], ["oppose", "Oppose"]];
 // (attr: the buttons' data attribute and value; on, the side pressed.)
 const sideButtons = (b, on, attr) => `<span class="sides" role="group" aria-label="Your side on ${esc(b.nums[0])}">${SIDES.map(([k, w]) => `<button type="button" class="sidebtn ${k}" ${attr} data-side="${k}" aria-pressed="${on === k}">${w}</button>`).join("")}</span>`;
 function starSpace(b) {
-  return `<span class="rowicons"><span class="watchbtn">★</span>${listButton(b) ? '<span class="nlbtn"></span>' : ""}</span>${sideWord(b)}`;
+  return `<span class="rowicons"><span class="watchbtn">★</span>${listButton(b) ? '<span class="nlbtn">+ My list</span>' : ""}</span>${sideWord(b)}`;
 }
 // The side taken on a watched bill, as one coloured word under its star ("Support", "Oppose"), nothing when none is
 // chosen; it's chosen in the opened bill (sideLine(), the card's "Your side").
@@ -9303,11 +9532,13 @@ function renderWatchView() {
     $("wlList").innerHTML = !list.length ? "" : `${wr ? `<div class="wr-wslot"><div class="wr-writes">${wr}</div></div>` : ""}${WatchRows.groupBar(gb, { states: false, count: `${num(nOn)} bill${nOn === 1 ? "" : "s"}` })}${newsBox(rows.filter((r) => isWatched(r.b)))}<div class="wrows" id="wlRows"></div>${acts ? acts.html : actionRecord(here)}`;
     if (!list.length) { $("wlList")._rows = rowMap; return; }
     if (acts) { for (const [id, r] of acts.map) rowMap.set(id, r); $("wlList")._acts = acts.rows; }
-    // (A shared list shown here: its sides are the list's, "List supports"; else the reader's own, "You support".)
+    // (A shared list shown here: its sides are the list's, "This list supports"; else the reader's own, "You support".)
     WatchRows.draw($("wlRows"), rows, { tab: "w", oneState: true, stName: stateName, sideWho: SHARED ? "list" : "you",
       isNew: (r) => isWatched(r.b) && hasNews(r.b),
       newText: (r) => { const [d, t] = newActions(r.b)[0]; return `${newsWhat(t, d, r.b)} · ${fmtDate(d)}`; },
       oddsOf: (r) => (r.b.stage >= 5 || BF.foldOf(r.b) || (r.b.stage <= 2 && endedOf(r.b)) ? "" :stepOdds(r.b, roadOf(r.b, false).now)), wroteOf: (r) => fuLine(r.b) || taWrote(r.b),
+      // (The number links the bill's own page, /ny/bill/S1234: watchrows.js, 2026-12-09.)
+      billHref: (r) => billLink(r.b),
       buttons: (r) => listButton(r.b), groupBy: gb, isOff: (r) => !isWatched(r.b), rm: (r) => removeLink(r.b), after: (r) => removedBit(r.b),
       card: (r) => (W_OPEN.has(billKey(r.b)) && r.w ? watchCard(r.w, true) : null),
       onRow: (id, r) => rowMap.set(id, r),
@@ -9392,17 +9623,12 @@ function watchCard(x, bodyOnly) {
     const open = bodyOnly || W_OPEN.has(billKey(b)), logged = SHARED ? 0 : logOf(b).length;
     const dl = x.key ? deadlineOf(b) : {};
     const due = WR.dueText(b, dl, fmtDate);
-    // Opened below its row, the card has no heading: the side you take goes at its top.
-    const e = !SHARED && watchEntry(b);
     // (The bill's lists are beside its star on the row above, not here: 2026-12-05 mock.)
-    // "Remove from your watchlist" (on Your bills: "Remove from Starred", or for a bill of a list made here, "Remove from
-    // this list"), at the end of the card's top line (2026-12-05, the owner).
-    const rmWords = EMBED?.ownList ? "Remove from this list" : !e ? "" : EMBED ? "Remove from Starred" : "Remove from your watchlist";
-    const rmBtn = bodyOnly && rmWords ? `<button type="button" class="linkish wcardrm" data-cardrm="${b.idx}">${rmWords}</button>` : "";
+    // (No "Remove from your watchlist" in the card since 2026-12-09, the owner: every row that opens one, the Watchlist
+    // tab's and Your bills', has its own "Remove" under the number.)
     // Your side: the bill panel's own buttons (sideLine()), starred or not, so a draft never assumes support (2026-12-05).
     // On someone else's list its side is suggested until the visitor picks their own.
     const ownSide = panelStance(b), seed = SHARED && !EMBED?.noSide && !b.nums.some((n) => SHARED_META?.none?.has(baseNum(n))) ? sharedStance(b) : null, side = ownSide || seed;
-    const top = bodyOnly && rmBtn ? `<p class="wside">${rmBtn}</p>` : "";
     const odds = "";  // (the row and the next step carry the step's odds; the old whole-path line said a different number)
     const why = `${!x.key && x.plan?.reason ? `<p class="why">${esc(x.plan.reason)}</p>` : ""}${!x.key ? reintroAsk(b, x.stance) : ""}`;
     const note = !SHARED && myPublished()?.group ? `<details class="noteedit"${pubText().notes[baseNum(b.nums[0])] ? " open" : ""}><summary>Add a note</summary><textarea data-pubnote="${esc(baseNum(b.nums[0]))}" rows="2" maxlength="1000" placeholder="Why this bill matters or what to say about it">${esc(pubText().notes[baseNum(b.nums[0])] || "")}</textarea></details>` : "";
@@ -9420,14 +9646,14 @@ function watchCard(x, bodyOnly) {
       const ns = nextSteps(b, true), tl = taList(b, side), wrote = taWrote(b);
       // (As in the panel: "Your side" above the rows, and on a decided bill where there's someone to thank.)
       const thx = !tl && !x.plan?.actionable && thankRows(b, "support", []).concat(thankRows(b, "oppose", [])).length;
-      const sl = tl || thx ? sideLine(b, side, !ownSide && seed ? "from the list; pick one to keep it" : false) : "";
+      const sl = tl || thx ? sideLine(b, side, !ownSide && seed ? (seed === "oppose" ? "This list opposes it" : "This list supports it") : false) : "";
       // (The "Next:" block above says the step, its odds and why it waits: the card's own reason line would repeat it.)
       const whyNow = "";
-      const can = `${top}${sl}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}${odds}${whyNow}${tl || action}${note}${log}`;
+      const can = `${sl}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}${odds}${whyNow}${tl || action}${note}${log}`;
       // The bill's steps first, as in its own panel (roadPic(): 2026-11-24, the owner missed it on watchlist cards).
       return `<article class="wcard open${ONE_CARD() ? "" : " inplace"}" data-idx="${b.idx}"><div class="wbody">
-        ${topLinks(b)}${ns}
-        ${can.trim() ? `<div class="wcan">${can}</div>` : ""}
+        <div class="wcwhat" data-wcwhat="${b.idx}"></div>${ns}
+        ${can.trim() ? `<div class="wcan actcard">${can}</div>` : ""}
         <details class="bill morebill inplace" data-idx="${b.idx}" open><summary>More about this bill</summary><div class="detail"></div></details>
       </div></article>`;
     }
@@ -9445,7 +9671,6 @@ function watchCard(x, bodyOnly) {
         ${logged ? `<p class="wlogged">${num(logged)} action${logged === 1 ? "" : "s"} logged</p>` : ""}
       </div>`}
       <div class="wbody">
-      ${top}
       <p class="wwhen">${whenLine(b)}</p>
       ${twinLine(b)}
       ${partyTag(b) ? `<div class="tags">${partyTag(b)}</div>` : ""}
@@ -9469,14 +9694,6 @@ function embedListEdit(b, remove) {
   EMBED.code = `${DATA.session}.list${[...SHARED].map(([n, st]) => `.${st === "oppose" ? "-" : ""}${n}`).join("")}`;
   renderWatchView();
 }
-// A bill of a list made in this browser, opened on Your bills ({ownList}): off the list (Your bills shows it greyed, to
-// undo).
-function embedRemoveOwn(b) {
-  if (!window.NamedLists) return;
-  const c = NamedLists.code(STATE.code, DATA.session, b.nums[0]);
-  // (Your bills hears of it from the change to abt:lists: its storage event.)
-  if (NamedLists.edit(EMBED.ownList, c, null)) countUse("your-bills/removed from a list in a card");
-}
 // Inside a list page's frame showing one bill: only its card's body.
 const ONE_CARD = () => !!EMBED && !EMBED.list && !EMBED.mine;
 
@@ -9484,7 +9701,7 @@ const ONE_CARD = () => !!EMBED && !EMBED.list && !EMBED.mine;
 // page's height sent to the list's page whenever it changes, so the frame fits.
 function embedCard(x, cardFor) {
   $("wl").innerHTML = "";
-  // (The legislature's page and this site's page for the bill are at the card's top: topLinks(), in watchCard().)
+  // (The legislature's page for the bill is in the card's footer: billFooter(), in fillDetail().)
   $("wlList").innerHTML = x ? cardFor(x) : `<p class="muted">This bill isn't in the ${span(DATA.session)} session's data.</p>`;
   const d = $("wlList").querySelector(".morebill");
   if (d) fillDetail(d);
@@ -9741,9 +9958,10 @@ function topicLine(b) {
   const iss = ids.map(([k, part]) => (k === here ? `${esc(names[k])} (this page)`
     : `<a href="${esc(`${top}issues/${k}/#${STATE.code}`)}">${esc(names[k])}</a>${part ? " (one part)" : ""}`));
   const tops = (b.topics || []).filter((t) => TOPICS[t]).map((t) => `<a href="${esc(viewHref(`topics=${t}`))}" data-topiclink="${esc(t)}">${esc(TOPICS[t])}</a>`);
-  const line = (head, xs) => (xs.length ? `<p><b>${head}:</b> ${xs.join(' <span class="sep" aria-hidden="true">·</span> ')}</p>` : "");
-  const out = line(main.size ? "Other issues" : `Issue${iss.length > 1 ? "s" : ""}`, iss) + line(`Topic${tops.length > 1 ? "s" : ""}`, tops);
-  return out ? `<div class="wb-tags">${out}</div>` : "";
+  const line = (head, xs) => (xs.length ? `<span class="wbt"><b>${head}:</b> ${xs.join(' <span class="sep" aria-hidden="true">·</span> ')}</span>` : "");
+  const out = [line(main.size ? "Other issues" : `Issue${iss.length > 1 ? "s" : ""}`, iss), line(`Topic${tops.length > 1 ? "s" : ""}`, tops)].filter(Boolean);
+  // (Issues and topics each on a line of their own, so a topic doesn't wrap mid-name beside the issue: 2026-12-09.)
+  return out.length ? `<p class="wb-tags">${out.join("")}</p>` : "";
 }
 // This session's Bills list with a view link's filters (#v&topics=env): its page from a frame or a bill's own page (whose
 // <base> is the state's folder), handled in place on the page itself (the click handler in wire()).
@@ -9958,15 +10176,22 @@ function sponsHint(b) {
 }
 // A large bill's fold says what's in it: "Its main parts: school vouchers, firearms, …" (in place of its formal title).
 const mainHint = (b) => { const p = mainParts(b); return p && p.main.length ? clipText(`Its main parts: ${p.main.map((x) => x[2]).join(", ")}`, 90) : ""; };
-const simHint = (b) => { const k = b.similar.filter((x) => x.s >= 70).length; return b.similar.length ? `${b.similar.length}${k ? `, ${k} nearly the same` : ""}` : ""; };
-// An opened bill's own links, at its top right in every view (2026-12-05, the owner: one place and one wording): the bill on
-// the legislature's site, and on the public site the bill's own page here (hidden on that page itself: html.solo).
-function topLinks(b) {
+// ("Nearly the same as S4113, S4216 · 2 more", the nearly-the-same ones by number: 2026-12-09, the owner's design pass.)
+const simHint = (b) => {
+  const near = b.similar.filter((x) => x.s >= 70).map(({ j }) => BILLS[j]).sort(byReach), rest = b.similar.length - near.length;
+  if (!near.length) return b.similar.length ? `${b.similar.length}` : "";
+  return `Nearly the same as ${near.map((o) => o.nums[0]).join(", ")}${rest ? ` · ${rest} more` : ""}`;
+};
+// An opened bill's footer, in every view (2026-12-09, the owner's design pass: the official link floated alone at the top
+// right, "Text ↗ · All actions ↗" sat at the very bottom): its issues and topics on one line (topicLine()), then its
+// official links on the next, "Official page ↗ · Text ↗ · All actions ↗" (the profile's page for the bill, then
+// officialMore()'s).
+function billFooter(b) {
   const off = officialLinks(b, b.vers[0]).main || STATE.billUrl?.(b.nums[0]) || "";
-  // (The "·" ends the first link's line, outside "Open on its own page", so at phone width, where the two wrap, it stays at
-  // the end of the first line instead of starting the second; the owner, 2026-12-07.)
-  const own = ROOT ? `${off ? '<span class="sep ownsep" aria-hidden="true">·</span>' : ""}<span class="ownpage"><a href="${esc(billLink(b))}">Open on its own page</a></span>` : "";
-  return off || own ? `<p class="toplinks">${off ? `<a href="${esc(off)}" target="_blank" rel="noopener" data-out="bill-page">The bill on ${esc(BODY)}&rsquo;s site ↗</a>` : ""}${own}</p>` : "";
+  const more = officialMore(b).replace(/^<p class="blinks">|<\/p>$/g, "");
+  const links = off || more ? `<p class="blinks">${off ? `<span><a href="${esc(off)}" target="_blank" rel="noopener" data-out="bill-page">Official page ↗</a></span>` : ""}${more}</p>` : "";
+  const tags = topicLine(b);
+  return tags || links ? `<div class="bfoot2">${tags}${links}</div>` : "";
 }
 function fillDetail(el) {
   const d = el.querySelector(".detail");
@@ -9988,8 +10213,10 @@ function fillDetail(el) {
   // here: the summary, the party and the near-identical bills; a folded card ("More about this bill") has them above.
   const inCard = el.classList.contains("morebill"), folded = inCard && !el.classList.contains("inplace");
   MISSING.clear();
-  // The order: what you can do; what it does; its history (steps and votes); who sponsors it; the rest; its issues and
-  // topics (topicLine()); "+ Log an action", "Copy link to share this bill" and the official links last.
+  // The order, in three zones (2026-12-09, the owner's design pass): what it is and where it stands ("What it does", the
+  // road, one sentence on where it is and the next step); what you can do (one tinted card: your side, "Contact lawmakers
+  // about this bill ›", "+ Log an action · Copy link to share"); more about it (the folds, all alike, then one footer:
+  // issues and topics on a line, the official links on the next).
   // (A summary that's only the title again says nothing new: left out. Congress's records give the title there when the
   // official title is older than the summary shown: states/us/convert.py.)
   const sum = b.summary && b.summary !== b.title && !folded ? `<p>${esc(b.summary)}</p>` : "";
@@ -9998,14 +10225,28 @@ function fillDetail(el) {
   // In a bill's own panel (2026-11-23, the owner's design), the road and the next step come first and the rest is folded,
   // each fold's line saying a little of what's in it; a watchlist card folds the same way (2026-11-24, the owner).
   const hist = historyBlock(b), spons = sponsorsBlock(b), sim = similarBlock(b), fin = foldedBlock(b);
-  // (On the public site, a link to the bill on its own page, /ny/bill/S9276: 2026-11-27, the owner.)
-  const own = inCard ? "" : topLinks(b);
   const ns = inCard ? "" : nextSteps(b);
   // (The footer: "+ Log an action", as on every card (2026-12-05); "Your actions" here when the block above has none.)
   const foot = inCard ? "" : logBlock({ b, ...keyAction(b, panelStance(b) || "support") }, myReps().length || !taGroups(b, panelStance(b)).some((g) => g.kind === "where") ? repsLine() : "", !ns.includes('class="billacts"'), false);
-  const html = `${inCard || EMBED ? "" : followNudge(b)}${own}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${refiledLine(b)}${ns}
-    ${STATE.resetNote?.(b) ? `<p class="reset">${esc(STATE.resetNote(b))}</p>` : ""}
-    ${whatBox(what)}${fiscalNote(b)}
+  // "What it does" first, right under the top link (2026-12-09, the owner: it was "tiny and low down"), at the body's size;
+  // a card opened below its row puts it in its own slot above its road (watchCard()'s .wcwhat), not down in here.
+  const slot = inCard && !folded ? el.closest(".wcard")?.querySelector(`.wcwhat[data-wcwhat="${b.idx}"]`) : null;
+  const wb = whatBox(what);
+  // ("+ Log an action" in the what-you-can-do card, else right after the road.)
+  // (A state's reset note, "The Assembly passed it in 2025, but under the rules that vote stopped counting ...", says where
+  // it stands: with the road, before the card.)
+  const reset = STATE.resetNote?.(b) ? `<p class="reset">${esc(STATE.resetNote(b))}</p>` : "";
+  let nsF = ns.includes("<!--actfoot-->") ? ns.replace("<!--actfoot-->", foot) : ns + foot;
+  // (Where it says the same passages as the sentence under the road, "Since then it has passed the Assembly again on Jan
+  // 12, 2026 and the Senate on Jun 4, 2026.", it takes that sentence's place; else it follows it.)
+  if (reset) {
+    const st = /<p class="rwnote stand">Passed the [^<]*<\/p>/.exec(nsF), any = /<p class="rwnote stand">[\s\S]*?<\/p>/.exec(nsF);
+    nsF = st ? nsF.replace(st[0], reset) : any ? nsF.replace(any[0], any[0] + reset) : reset + nsF;
+  }
+  // ("Nearly the same as S4113, S4216" is Similar bills' first line and its summary, not a box of its own.)
+  const tw = folded ? "" : twinLine(b), near = /^<p class="wtwin">Nearly the same as/.test(tw);
+  const html = `${inCard || EMBED ? "" : followNudge(b)}${slot ? "" : wb}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${refiledLine(b)}${nsF}
+    ${fiscalNote(b)}
     ${fin ? pfold(b.stage === 5 ? "Bills that became law inside it" : "Bills now part of it", fin.hint, fin.html) : ""}
     ${pfold("History", histHint(hist), hearingTerm(hist + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`))}
     ${vdiffFold(b)}
@@ -10013,12 +10254,10 @@ function fillDetail(el) {
     ${pfold("Who sponsors it", sponsHint(b), spons + panelTags(b, folded))}
     ${chapterAmendment(b)}
     ${signingMemo(b)}${vetoMemo(b)}${inCard && !el.closest(".wcard")?.querySelector(".next .vetobox, .next .vb-pocket") ? vetoTop(b) : ""}
-    ${folded ? "" : twinLine(b)}
+    ${near ? "" : tw}
     ${pfold("This bill in other sessions", [...new Set(b.hist.map((e) => e[0]))].sort().map(span).join(", "), lineage(b))}
-    ${pfold("Similar bills", simHint(b), sim)}
-    ${topicLine(b)}
-    ${foot}
-    ${officialMore(b)}`;
+    ${pfold("Similar bills", simHint(b), near ? tw.replace('class="wtwin"', 'class="wtwin in"') + sim : sim)}
+    ${billFooter(b)}`;
   // (Who decides can depend on every bill's history: meetings().)
   if (MISSING.size) return waitIn(d, Promise.all([...MISSING].map((k) => need(k))), again);
   d.dataset.done = "1";
@@ -10027,6 +10266,7 @@ function fillDetail(el) {
   const lv = headingLevel(d);
   d.dataset.hl = lv;
   d.innerHTML = html.replace(/<(\/?)h[34]\b/g, `<$1h${lv}`);
+  if (slot) { slot.dataset.hl = lv; slot.innerHTML = wb.replace(/<(\/?)h[34]\b/g, `<$1h${lv}`); }
   if (!inCard) pinBill(el, b);
   el.parentElement?.querySelector(":scope > .rowstar")?.classList.toggle("nudged", !!d.querySelector('[data-nudgebox="follow"]'));
 }
@@ -10302,7 +10542,14 @@ function wire() {
       setPanelStance(b, ps.dataset.panelstance);
       countOnce(`side/${ps.dataset.panelstance}`);  // (picking a side, for the engagement page: 2026-12-06)
       const box = ps.closest(".next");
-      if (box) box.outerHTML = nextSteps(b);
+      if (box) {
+        // ("+ Log an action", which fillDetail() put in the card, moves to the new one.)
+        const log = box.querySelector(".actcard > .log"), t = document.createElement("div");
+        t.innerHTML = nextSteps(b);
+        const nw = t.firstElementChild;
+        if (log) (nw.querySelector(".actcard") || nw).append(log);
+        box.replaceWith(nw);
+      }
       // (Rows with no side yet elsewhere, a watchlist card's: drawn again with it.)
       for (const el of document.querySelectorAll(`.ta[data-ta="${b.idx}"][data-tastance=""]`)) el.outerHTML = taList(b, ps.dataset.panelstance);
       // (Picked in a card, the bill not starred: the card drawn again, its side pressed; a starred one is by setWatch.)
@@ -10365,6 +10612,18 @@ function wire() {
     d.dataset.got = "1";
     const b = BILLS[+d.dataset.idx];
     if (b) vdiffFill(d, b);
+  }, true);
+  // "Contact lawmakers about this bill" (taList()): opened stays open through redraws; closed by hand, its open draft is
+  // put away.
+  document.addEventListener("toggle", (e) => {
+    const d = e.target;
+    if (!d.matches?.("details[data-ta-fold]")) return;
+    const b = BILLS[+d.dataset.taFold], k = b && billKey(b), st = (k && TA_STATE.get(k)) || {};
+    if (!b || !!st.fold === d.open) return;
+    if (d.open) { TA_STATE.set(k, { ...st, fold: true }); countOnce("act/contact box opened"); return; }
+    TA_STATE.set(k, { ...st, fold: false, m: st.m === "fu" ? st.m : null, did: null, noted: null });
+    if (WHERE_AT === b.idx) homeWhere();
+    if (st.m || st.did || st.noted) taRedraw(b);
   }, true);
   // "Laws it changes": its rows (a law piece) fetched the first time the fold opens.
   document.addEventListener("toggle", (e) => {
@@ -10556,6 +10815,7 @@ function wire() {
       return;
     }
     const a = e.target.closest("[data-bill]"); if (!a) return;
+    if (a.matches("a[href]") && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button)) return;
     e.preventDefault();
     if (!openNum(a.dataset.bill)) return;
     try { history.pushState(null, "", `#${a.dataset.bill}`); } catch (err) {}
@@ -10575,13 +10835,14 @@ function wire() {
   window.addEventListener("popstate", syncFromUrl);
   // A topic picked at the bottom of an opened bill (topicLine()): on the state's own page, the Bills list with
   // that topic and no other filters, as its view link would open it; from a frame or a bill's own page, the link loads it.
+  // (And a committee in a version's line, data-commlink: the list with that committee's filter; 2026-12-09.)
   document.addEventListener("click", (e) => {
-    const a = e.target.closest?.("a[data-topiclink]");
+    const a = e.target.closest?.("a[data-topiclink], a[data-commlink]");
     if (!a || EMBED || document.documentElement.classList.contains("solo") || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     if (ONE != null) { ONE = null; ONE_SAVED = null; }
     clearHash();  // (then syncViewHash() writes the view's #v&topics=...)
-    Object.assign(state, blank(), { topics: new Set([a.dataset.topiclink]) });
+    Object.assign(state, blank(), a.dataset.commlink ? { comm: a.dataset.commlink } : { topics: new Set([a.dataset.topiclink]) });
     syncControls();
     showView("bills");
     render();
@@ -10705,15 +10966,6 @@ function wire() {
       renderWatchView();
       // (The focus stays on the row: its Undo, or its Remove again.)
       $("wlList").querySelector(`[data-wrundo="${b.idx}"], [data-wrm="${b.idx}"]`)?.focus();
-      return;
-    }
-    const crm = e.target.closest("[data-cardrm]");
-    if (crm) {
-      e.stopPropagation();
-      const b = BILLS[+crm.dataset.cardrm];
-      if (EMBED?.ownList) { embedRemoveOwn(b); return; }
-      if (isWatched(b)) { toggleWatch(b); W_GONE.add(b.idx); }
-      renderWatchView();
       return;
     }
     // A bill in "New since you last looked": its row opens, and the page goes to it.
