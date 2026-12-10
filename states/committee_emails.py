@@ -23,7 +23,7 @@ import html, json, os, re, sys, time, urllib.error, urllib.request
 from datetime import date, timedelta
 
 HERE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 SITES = {
     "vt": {"list": "https://legislature.vermont.gov/", "base": "https://legislature.vermont.gov", "delay": 31,
            "domain": r"@(?:vtleg\.gov|leg\.state\.vt\.us)$"},

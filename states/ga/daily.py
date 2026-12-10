@@ -29,7 +29,7 @@ from zoneinfo import ZoneInfo
 
 DOCS = "https://www.legis.ga.gov/api/document/docs/default-source/house-budget-and-research-office-document-library/"
 AGENDAS = "https://www.legis.ga.gov/api/document/agendas/"
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 TZ = ZoneInfo("America/New_York")
 MAX_TRIES = 8   # report addresses tried a run
 AGAIN = 6       # hours before an upcoming meeting's agenda is read again (agendas change)

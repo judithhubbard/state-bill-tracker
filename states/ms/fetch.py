@@ -75,7 +75,7 @@ from states import window as W
 
 SITE = "https://billstatus.ls.state.ms.us"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "ms"))
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 INTERMEDIATE = "http://secure.globalsign.com/cacert/gsrsaovsslca2018.crt"
 SYSTEM_CAS = ["/etc/ssl/certs/ca-certificates.crt", "/etc/ssl/cert.pem", "/etc/pki/tls/certs/ca-bundle.crt"]
 CA = os.path.join(DATA, "ca.pem")

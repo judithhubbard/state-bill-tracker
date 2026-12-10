@@ -80,7 +80,7 @@ DATA = os.path.join(ROOT, "data")
 SHARED = os.path.join(DATA, "legiscan")
 USAGE = os.path.join(SHARED, "usage.json")
 API = "https://api.legiscan.com/"
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 STATES = ("tn", "ok", "me", "ri", "vt", "dc", "al")
 # Alabama's copy is read only while its switch is on (states/al/profile.py's SOURCE), and lives in data/legiscan/al/ (this
 # job's saved copy) rather than data/al/legiscan/ (the Alabama job's); only its 2026 session and later.

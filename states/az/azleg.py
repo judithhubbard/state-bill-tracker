@@ -36,7 +36,7 @@ from datetime import date, timedelta
 
 SITE = "https://www.azleg.gov"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "az", "azleg"))
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 DELAY = 120  # robots.txt: Crawl-delay: 120
 WEEK = 7 * 86400
 RUN_LIMIT = 75 * 60  # GitHub gives this step 90 minutes

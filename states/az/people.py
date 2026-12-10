@@ -14,7 +14,7 @@ import json, os, re, sys, time, urllib.request
 
 REPO = "https://api.github.com/repos/openstates/people/contents/data/az/"
 RAW = "https://raw.githubusercontent.com/openstates/people/main/data/az/"
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "people.json")
 SINCE = "2023-01-01"
 

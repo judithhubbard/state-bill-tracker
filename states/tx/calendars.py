@@ -22,7 +22,7 @@ from zoneinfo import ZoneInfo
 
 SITE = "https://capitol.texas.gov"
 FEEDS = {"House": "/MyTLO/RSS/RSS.aspx?Type=upcomingcalendarshouse", "Senate": "/MyTLO/RSS/RSS.aspx?Type=upcomingcalendarssenate"}
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 GAP = 4.0
 MAX_DOCS = 8  # calendar documents read a run at most
 FEEDS_EVERY = 4  # hours between readings of the two feeds (so at most 12 feed requests a day, plus new calendars)

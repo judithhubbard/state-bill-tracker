@@ -34,7 +34,7 @@ if HERE not in sys.path:
 from states import legiscan_convert as L
 from states.vt import profile as P
 
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 PATH = os.path.join(P.DATA, "texts_raw.json")
 GAP = 30.5
 RETRY_DAYS = 7

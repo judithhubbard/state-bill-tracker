@@ -9,7 +9,7 @@ from datetime import date
 
 API = "https://api.oregonlegislature.gov/odata/odataservice.svc"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "or"))
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 TABLES = ["Measures", "MeasureHistoryActions", "MeasureSponsors", "MeasureVotes", "CommitteeVotes", "MeasureDocuments",
           "MeasureAnalysisDocuments", "Committees", "CommitteeMembers", "CommitteeMeetings", "CommitteeAgendaItems",
           "Legislators", "LegislativeSessions", "FloorSessionAgendaItems"]  # (the last: floor calendars, 2026-11-22)

@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "or"))
 GAP = 2.0
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"  # fetch.py's
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"  # fetch.py's
 KINDS = ("HB", "SB", "HJR", "SJR")
 # Placeholders: the interim committees' "Requires the X to study Y" bills, filed alike in both houses and later amended
 # into unrelated bills (HB 2479 / SB 172 of 2025, "Requires the Oregon State Bar to study attorneys").

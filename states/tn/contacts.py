@@ -28,7 +28,7 @@ from states import legiscan_convert as L
 from states.tn import profile as P
 
 PEOPLE = "https://data.openstates.org/people/current/tn.csv"
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 OFFICE = "Cordell Hull Building, 425 Rep. John Lewis Way N., Nashville"
 
 

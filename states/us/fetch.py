@@ -55,7 +55,7 @@ from states.us import profile as P  # noqa: E402
 from states import window as W  # noqa: E402
 
 DATA = os.path.normpath(os.path.join(HERE, "..", "..", "data", "us"))
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 BULK = "https://www.govinfo.gov/bulkdata/BILLSTATUS"
 SITEMAP = "https://www.govinfo.gov/sitemap/bulkdata/BILLSTATUS"
 MEMBERS = "https://unitedstates.github.io/congress-legislators"

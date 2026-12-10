@@ -27,7 +27,7 @@ sys.path.insert(0, ROOT)
 from states.tx import profile as P
 
 SITE = "https://capitol.texas.gov"
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 GAP = 4.0
 LAST = [0.0]
 DAY = 86400

@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from states.tx import profile as P
 
 SITE = "https://hro.house.texas.gov/pdf"
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 FLOOR_CODES = (420, 425, 430, 435, 465, 515, 522)  # placed on a second-reading calendar; read 2nd time; postponed business
 LETTERS = "ABCDEFGH"
 

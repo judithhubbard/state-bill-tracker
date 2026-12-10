@@ -27,7 +27,7 @@ from states import letters as L
 HOST = "https://data.capitol.hawaii.gov"
 DATA = os.path.normpath(os.path.join(HERE, "..", "..", "data", "hi"))
 FOLDER = os.path.join(DATA, "vetoes")
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 DELAY = 2.0
 PAGES = 15
 GM = re.compile(r"Gov\. Msg\. (?:No\.|#)\s*(\d+)")

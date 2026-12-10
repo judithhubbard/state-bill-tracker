@@ -38,7 +38,7 @@ from states import letters as L
 LSO = "https://lsoservice.wyoleg.gov/api"
 API = "https://api.wyoleg.gov/v1"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "wy"))
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 YEAR = date.today().year
 ONLY = int(sys.argv[1]) if len(sys.argv) > 1 else None
 REFRESH_DAYS = 7

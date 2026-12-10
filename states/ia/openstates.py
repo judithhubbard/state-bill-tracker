@@ -31,7 +31,7 @@ from datetime import date, datetime, timedelta, timezone
 API = "https://v3.openstates.org"
 PEOPLE = "https://data.openstates.org/people/current/ia.csv"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "ia"))
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 TODAY = date.today()
 YEAR = TODAY.year
 FIRST = (YEAR if YEAR % 2 else YEAR - 1) - 2  # the first year of the General Assembly before this one

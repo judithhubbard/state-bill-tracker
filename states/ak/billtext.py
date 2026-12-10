@@ -28,7 +28,7 @@ from states import billtext_lead as L
 from states.ak import convert as C, profile as P
 from states.twins import page_hash
 
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 PAUSE = 5
 MARK = re.compile(r"^\s*\*\s*(?:Section|Sec\.)\s+(\d+[A-Za-z]?)\.\s*")
 U_ON, U_OFF = "\x01", "\x02"

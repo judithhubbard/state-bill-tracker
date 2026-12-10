@@ -50,7 +50,7 @@ from states import window as W
 API = "https://v3.openstates.org"
 PEOPLE = "https://data.openstates.org/people/current/hi.csv"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "hi"))
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 TODAY = date.today()
 YEAR = TODAY.year
 FIRST = W.first_session()  # the shared window's first biennium (states/window.py: 2023-24 until 2029)

@@ -44,7 +44,7 @@ from states import window as W
 
 SITE = "https://le.utah.gov"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "ut"))
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 PAUSE = 10  # le.utah.gov's robots.txt: Crawl-delay 10
 # The first session read: 2025 and 2026 to check against the vote pages saved before, then 2027 on. (2023 and 2024 have
 # the vote pages, and their Journals print lists another way; not read.)

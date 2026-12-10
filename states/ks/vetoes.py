@@ -26,7 +26,7 @@ from states import letters as L
 from states.ks import profile as P
 
 SOS = "https://www.sos.ks.gov/publications/"
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 FOLDER = os.path.join(P.DATA, "vetoes")
 INDEXES = ("session-laws.html", "session-laws-archive.html")
 LINK = re.compile(r'<a href="(sessionlaws/(\d{4})/Messages?-[\w-]+?\.html)"[^>]*>([^<]*)</a>', re.I)

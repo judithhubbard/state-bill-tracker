@@ -21,7 +21,7 @@ from states.ar import profile as P
 
 SITE = "https://governor.arkansas.gov/"
 SITEMAP = SITE + "news_post-sitemap.xml"
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 FOLDER = os.path.join(P.DATA, "vetoes")
 INDEX = os.path.join(FOLDER, "index.json")
 POST = re.compile(r"<loc>(https://governor\.arkansas\.gov/news_post/([a-z0-9-]*veto-letter[a-z0-9-]*)/?)</loc>", re.I)

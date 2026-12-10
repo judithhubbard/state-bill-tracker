@@ -21,7 +21,7 @@ from states.pa import profile as P
 
 SITE = "https://www.palegis.us"
 PEOPLE = "https://data.openstates.org/people/current/pa.csv"
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 NS = "{https://www.legis.state.pa.us/RSS}"
 PARTY = {"D": "Democratic", "R": "Republican", "I": "Independent"}
 

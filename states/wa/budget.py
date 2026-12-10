@@ -23,7 +23,7 @@ import json, os, re, subprocess, sys, time, urllib.request
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from states.wa import profile as P
 
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 FISCAL = "https://fiscal.wa.gov/statebudgets/"
 LAW = "https://lawfilesext.leg.wa.gov/biennium/"
 DOCS = {

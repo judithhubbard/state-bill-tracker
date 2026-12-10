@@ -20,7 +20,7 @@ SESSIONS = LL.sessions_from(2015, W.first_year())
 
 REAL = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "ri"))
 SERVER = "https://webserver.rilegislature.gov/BillText/BillText{yy}/{house}Text{yy}/{h}{n:0>4}.pdf"
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 PAUSE = 1.0
 # The explanation's stock closing: when the act takes effect (it says nothing about what the bill does).
 TAKES_EFFECT = re.compile(r"\s*This (?:act|article|resolution|joint resolution)(?: and the [^.]{0,60})? (?:would|shall) "

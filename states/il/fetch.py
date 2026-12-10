@@ -28,7 +28,7 @@ from states.il import profile as P
 REPO = "https://ftp.ilga.gov"
 # Members' emails and the addresses of their ilga.gov pages (states/il/contacts.py), from Open States.
 PEOPLE = "https://data.openstates.org/people/current/il.csv"
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 INTERMEDIATE = "http://crt.sectigo.com/SectigoPublicServerAuthenticationCAOVR40.crt"
 SYSTEM_CAS = ["/etc/ssl/certs/ca-certificates.crt", "/etc/ssl/cert.pem", "/etc/pki/tls/certs/ca-bundle.crt"]
 FIRST = int(sys.argv[1]) if len(sys.argv) > 1 else 2021

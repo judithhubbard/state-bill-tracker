@@ -25,7 +25,7 @@ from states.mt import convert as C
 from states.mt import profile as P
 
 PEOPLE = "https://data.openstates.org/people/current/mt.csv"
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 MESSAGES = ["Capitol (session message line)", "(406) 444-4800"]
 PARTY = {"R": "Republican", "D": "Democratic", "I": "Independent", "L": "Libertarian"}
 POSITIONS = {"SPEAKER": "Speaker of the House", "PRESIDENT": "President of the Senate", "SPEAKER_PRO_TEMPOR": "Speaker Pro Tempore",

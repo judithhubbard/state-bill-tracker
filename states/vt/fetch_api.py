@@ -30,7 +30,7 @@ from states import window as W
 from states.vt import profile as P
 
 API = "https://legislature.vermont.gov/api/v1"
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 DELAY = 1.0
 ROOT = os.path.join(P.DATA, "api")
 DAY = 86400

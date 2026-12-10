@@ -26,7 +26,7 @@ from states.nv import convert as C
 from states.nv import profile as P
 
 PEOPLE = "https://data.openstates.org/people/current/nv.csv"
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 SITE = "https://www.leg.state.nv.us"
 GONE = re.compile(r"\b(?:Resigned|Died|Deceased|Expelled|Removed)\b", re.I)
 

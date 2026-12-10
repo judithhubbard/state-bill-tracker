@@ -27,7 +27,7 @@ from states import window as W
 from states.fl import profile as P
 
 SITE = "https://www.flsenate.gov"
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 FOLDER = os.path.join(P.DATA, "vetoes")
 INDEX = os.path.join(FOLDER, "index.json")
 HEAD = "VETOED BILLS {} REGULAR SESSION"

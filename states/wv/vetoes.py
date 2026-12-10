@@ -28,7 +28,7 @@ from states import letters as L
 from states.wv import profile as P
 
 SITE = "https://www.wvlegislature.gov"
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 FOLDER = os.path.join(P.DATA, "vetoes")
 ROW = re.compile(r"(?s)<tr>(.*?)</tr>")
 BILL = re.compile(r">\s*([HS]B)\s+(\d+)\s*</a>")

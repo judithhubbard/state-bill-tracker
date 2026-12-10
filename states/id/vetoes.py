@@ -25,7 +25,7 @@ from states import window as W
 from states.id import profile as P
 
 SITE = "https://legislature.idaho.gov"
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 FOLDER = os.path.join(P.DATA, "vetoes")
 INDEX = os.path.join(FOLDER, "index.json")
 LINK = re.compile(r'href="(https://legislature\.idaho\.gov/wp-content/uploads/sessioninfo/(\d{4})/legislation/'

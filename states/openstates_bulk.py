@@ -27,7 +27,7 @@ from datetime import date, datetime, timedelta
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 LOCAL = os.path.join(ROOT, "Bulk_files_OpenStates")
 URL = "https://data.openstates.org/json/latest/"
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 KEEP = {"ia": r"(HF|SF|HJR|SJR|HSB|SSB)", "fl": r"(HB|SB|HJR|SJR)", "hi": r"(HB|SB)", "az": r"(HB|SB|HCR|SCR)"}
 # States whose API download keeps bills in data/<st>/<year>/bills/ with its place in state.json.
 API_FOLDER = ("hi", "az")

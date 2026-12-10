@@ -33,7 +33,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from states.va import profile as P
 from states import window as W
 
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 DLS = "https://dls.virginia.gov/pubs/vetoes/Vetoes{year}.pdf"
 LIS = "https://legacylis.virginia.gov/cgi-bin/legp604.exe?{yy}1+amd+{bill}AG"
 DLS_READER = 2  # read_pdf()'s version: a publication read by an older one is read again once

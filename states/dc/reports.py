@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from states.dc import profile as P
 
 ROOT = os.path.join(P.DATA, "lims")
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 DELAY = 4.0
 MAX_BYTES = 80 * 1024 * 1024
 TRIES = 3

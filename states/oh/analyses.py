@@ -29,7 +29,7 @@ REQUESTS, MINUTES, GAP = 160, 8, 2
 MAX_PDF = 20_000_000  # bytes; the budget bills' analyses run to hundreds of pages
 PAGES = 12  # the summary is in a long analysis's first pages
 RAW = 20_000  # characters of the summary kept
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 
 
 class Refused(Exception):

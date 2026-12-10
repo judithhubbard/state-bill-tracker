@@ -16,7 +16,7 @@ import html, json, os, re, sys, time, urllib.error, urllib.request
 from datetime import date, datetime, timedelta
 
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "or"))
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 SITE = "https://olis.oregonlegislature.gov"
 
 

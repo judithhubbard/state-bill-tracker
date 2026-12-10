@@ -48,7 +48,7 @@ from states import letters as L
 SITE = "https://www.ncleg.gov"
 WS = "https://webservices.ncleg.gov"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "nc"))
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 YEAR = date.today().year
 CURRENT = YEAR if YEAR % 2 else YEAR - 1
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]

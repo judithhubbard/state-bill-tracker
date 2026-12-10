@@ -28,7 +28,7 @@ from states import letters as L
 from states.nv import profile as P
 
 SITE = "https://gov.nv.gov"
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 FOLDER = os.path.join(P.DATA, "vetoes")
 TODAY = date.today().isoformat()
 LINK = re.compile(r'<a\b[^>]*href="([^"]*/vetos/[^"]+\.pdf)"[^>]*>(.*?)</a>', re.I | re.S)

@@ -152,6 +152,8 @@ them:
   with a bill open, and light and dark mode (dark is defined twice: the media query and `:root[data-theme="dark"]`).
 - **Data placement:** a field the first view reads goes in the list part; one an opened bill reads goes in the shards
   (docs/tracker-map.md).
+- **Requests to outside sites** identify themselves as statebilltracker.org only, never the owner's name, email or GitHub
+  account (the owner, 2026-12-10).
 - **Secrets:** never print or commit them. Keys in ~/.<name> (e.g. ~/.nysenate_api_key, ~/.state_lists_admin,
   ~/.goatcounter_token) and GitHub secrets.
 

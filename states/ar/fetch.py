@@ -103,7 +103,7 @@ from states import window as W
 SERVER = "https://webftp.blr.arkansas.gov/"
 LIVE = "SessionInformation"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "ar"))
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 TODAY = date.today()
 CURRENT = TODAY.year - (TODAY.year + 1) % 2  # the biennium's odd first year
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]

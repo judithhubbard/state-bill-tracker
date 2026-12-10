@@ -39,7 +39,7 @@ from states import window as W
 from states.me import profile as P
 
 SITE = "https://legislature.maine.gov"
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 FOLDER = os.path.join(P.DATA, "vetoes")
 INDEX = os.path.join(FOLDER, "index.json")
 GAP = 2.0

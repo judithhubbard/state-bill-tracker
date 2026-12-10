@@ -26,7 +26,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from states.ca import profile as P
 
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 SITES = {"assembly": ("https://www.assembly.ca.gov", "/events/past"), "senate": ("https://www.senate.ca.gov", "/media-archive")}
 OLDEST = "2020-12-01"
 BACKFILL = 60  # older pages a run, per site

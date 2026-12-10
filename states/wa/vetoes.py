@@ -26,7 +26,7 @@ ARCHIVE = f"{SITE}/official-actions/bill-actions/veto-archive"
 DATA = os.path.normpath(os.path.join(HERE, "..", "..", "data", "wa"))
 FOLDER = os.path.join(DATA, "vetoes")
 INDEX = os.path.join(FOLDER, "index.json")
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 FIRST = 2021  # the first biennium the site keeps for Washington
 TODAY = date.today().isoformat()
 

@@ -41,7 +41,7 @@ from states import window as W
 
 API = "https://api.iga.in.gov"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "in"))
-AGENT = "iga-api-client-statebilltracker (statebilltracker.org; contact via github.com/judithhubbard)"
+AGENT = "iga-api-client-statebilltracker (statebilltracker.org; contact via statebilltracker.org)"
 YEAR = date.today().year
 FIRST = int(sys.argv[1]) if len(sys.argv) > 1 else W.first_year()
 KINDS = ("HB", "SB", "HJ", "SJ")

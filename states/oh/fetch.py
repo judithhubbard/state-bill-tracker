@@ -38,7 +38,7 @@ PEOPLE = "https://data.openstates.org/people/current/oh.csv"
 FIRST = int(sys.argv[1]) if len(sys.argv) > 1 else 2021
 TODAY = datetime.now(ZoneInfo(P.TIMEZONE)).date()
 CURRENT = P.session_of(TODAY.year)
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 INCOMPLETE = set()
 # Light history (states/oh/light.py) sets LIGHT: the 131st-133rd's API answers some records with an empty body (HTTP 200,
 # no JSON: HB 157 of the 131st's versions, HB 556's versions and actions), read as "none" (EMPTY) instead of a failure

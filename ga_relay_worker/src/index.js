@@ -19,7 +19,7 @@ const ORIGIN = "https://www.legis.ga.gov";
 const PREFIX = "/api/document/";
 // A bill's text: only the library (a session's years) and the version's number, nothing else under /api/legislation/.
 const TEXT = /^\/api\/legislation\/document\/\d{8}\/\d{1,9}$/;
-const AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)";
+const AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)";
 const MAX_BYTES = 30 * 1024 * 1024; // the largest Daily Report seen is under 2 MB
 const MAX_REDIRECTS = 3;
 

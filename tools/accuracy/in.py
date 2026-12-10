@@ -6,7 +6,7 @@ import re
 
 PACE = 1.2  # (the download: 0.6 seconds apart)
 API = "https://api.iga.in.gov"
-AGENT = "iga-api-client-statebilltracker (statebilltracker.org; contact via github.com/judithhubbard)"
+AGENT = "iga-api-client-statebilltracker (statebilltracker.org; contact via statebilltracker.org)"
 # Authors, sponsors and paperwork that states/in/convert.py doesn't show as steps.
 ROUTINE = re.compile(r"^(?:Co)?authored by|^(?:First |Second |Third )?(?:Co-?)?[Ss]ponsor|^(?:Senate|House) (?:co)?sponsor|"
                      r"added as (?:co)?(?:author|sponsor)|removed as (?:co)?(?:author|sponsor)|"

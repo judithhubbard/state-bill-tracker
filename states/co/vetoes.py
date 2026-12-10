@@ -36,7 +36,7 @@ from states import window as W
 from states.co import profile as P
 
 SITE = "https://content.leg.colorado.gov/sites/default/files/"
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 HOUSES = ("house", "senate")
 FIRST = 2023
 EVERY = timedelta(days=7)

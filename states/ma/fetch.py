@@ -21,7 +21,7 @@ from states import window as W
 
 API = "https://malegislature.gov/api"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "ma"))
-AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via github.com/judithhubbard)"
+AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 YEAR = date.today().year
 CURRENT = YEAR if YEAR % 2 else YEAR - 1
 FIRST = int(sys.argv[1]) if len(sys.argv) > 1 else W.first_session()
