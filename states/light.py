@@ -28,7 +28,7 @@ FORMAT = 1
 # The converter record's fields a light record keeps (actions, votes, texts, similar-bill text and page-only fields left
 # out). Each version keeps its number, sponsor, district and counts, not its history.
 KEEP = ("nums", "title", "summary", "stage", "passedS", "passedA", "passedIn", "first", "last", "keyDates", "firstComms",
-        "commFate", "comms", "topics", "mainTopic", "narrow", "shell", "budget", "ballot", "chapter", "local", "places", "cosp",
+        "commFate", "comms", "topics", "mainTopic", "narrow", "shell", "xs", "budget", "ballot", "chapter", "local", "places", "cosp",
         "what",
         # (Companions a hook or converter made one record, states/twins.py: the second law and its number, a pair vetoed.)
         "twinLaws", "chapter2", "twinVetoes",

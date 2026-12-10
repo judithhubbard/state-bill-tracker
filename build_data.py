@@ -64,6 +64,7 @@ from states import places as PLACES
 from states import lead_first as LF  # (drop_repeats(): bill_texts())
 from states import referred as REFERRED  # (laws referred to the voters: compute())
 from states import allcaps as ALLCAPS  # (titles in capitals shown in sentence case: caps_fix())
+from states import special as SP_  # (the light files' special-session bills)
 from states import names as NAMES  # (light files read with their names put right: load_light())
 if STATE not in ("ny", "us", "dc") and PLACES.table(STATE)[0]:  # (New Jersey's own list, bare names, is for its towns.py)
     P.COUNTIES = PLACES.table(STATE)[0]
@@ -243,6 +244,7 @@ def load_light(skip=None):
             if not r["topics"]:
                 r["topics"] = light_topics(r)
             recs.append(r)
+        recs = SP_.mark_light(STATE, s, recs)  # (special sessions' bills, out of the statistics: states/special.py)
         # (A state that makes identical bills one record pairs its light history the same way: Virginia's.)
         if hasattr(C, "light_twins"):
             recs = C.light_twins(s, recs)

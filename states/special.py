@@ -83,3 +83,44 @@ def together(load, session, specials, parties=None):
             for k, v in (parties.get(sp) or {}).items():
                 parties.setdefault(session, {}).setdefault(k, v)
     return (recs, index) + tuple(out[2:])
+
+
+# ---- The old years' light files (build_data.py's load_light()) ----
+# Special sessions' bills among a state's 2015-22 records: (session, numbers, introduced from, place in the year).
+# Connecticut's and North Dakota's are told by the day they came in (the files keep no session number); Connecticut's
+# December sessions follow a summer one. North Dakota's 2015 SB 2379 was its reconvened regular session's.
+_LIGHT = {
+    "ct": {2015: [("2015-12-01", 2), ("2015-06-10", 1)], 2016: [("2016-09-01", 1)], 2017: [("2017-06-10", 1)],
+           2019: [("2019-12-01", 2), ("2019-06-10", 1)], 2020: [("2020-09-01", 2), ("2020-07-01", 1)],
+           2021: [("2021-06-10", 1)]},
+    "nd": {2021: [("2021-11-01", 1)]},
+}
+
+
+def light_place(state, session, r):
+    """The special session a light record is from, in its year (1, 2 ...), or 0."""
+    n = r["nums"][0]
+    if state == "ak":  # (HB 3002: the third special session of the Legislature's two years, as states/ak/convert.py)
+        m = re.match(r"[HS][BJ]([1-9])\d{3}$", n)
+        return int(m.group(1)) if m else 0
+    if state == "mn":  # ("HFS1": the letter after S counts up, as states/mn/profile.js's specialOf())
+        m = re.match(r"[HS]F([S-Z])\d", n)
+        return ord(m.group(1)) - 82 if m else 0
+    first = r.get("first") or ""
+    return next((k for day, k in _LIGHT.get(state, {}).get(session, []) if first >= day), 0)
+
+
+def mark_light(state, session, recs):
+    """The light records of special sessions marked ("xs", left out of the statistics) and numbered as theirs."""
+    for r in recs:
+        k = r.get("xs") or light_place(state, session, r)
+        if not k:
+            continue
+        r["xs"] = k
+        if state != "mn":  # (whose own numbers say so)
+            re_ = lambda n: number(n, k) if PLAIN.match(n) and "X" not in n else n
+            r["nums"] = [re_(n) for n in r["nums"]]
+            for v in r.get("vers") or []:
+                if v.get("p"):
+                    v["p"] = re_(v["p"])
+    return recs

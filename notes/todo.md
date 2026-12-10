@@ -183,8 +183,8 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
    the live shards after the 23:51 UTC publish (58 cells: fiscal notes, video, "What changed", AZ/OK/GA summaries, 2027
    pages, money steps, veto letters, NV emails, CA seated, MD/VA ballots). Next update: January, when Arizona's,
    Louisiana's, Maryland's, Minnesota's and Wyoming's video cells ("January") and Illinois's "What changed" fill in.
-9a. **Special sessions 2015-22:** survey and sources in notes/special-sessions-2015-22.md. First: light.py's KEEP must
-   keep `xs`, and special bills already in the old years (AK 72, CT about 47, ND 20, MN) must be labeled and left out of statistics.
+9a. **Special sessions 2015-22:** survey and sources in notes/special-sessions-2015-22.md. The special
+   bills already in the old years (AK, CT, ND, MN) are marked and out of statistics (special.py's mark_light(), 2026-12-10).
 9. **File count: solved 2026-12-09** (legislators' pages come from the Function; docs/hosting.md): 9,784 files in the
    publish of 2026-12-10, against build_site.sh's 19,500 stop. About +1,200 more expected by May 2027.
    **Done 2026-12-09 (the lasting fix, not yet merged or published):** legislators' pages are served by the Pages
