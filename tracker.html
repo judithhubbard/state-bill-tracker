@@ -1438,7 +1438,8 @@ textarea.ta-fld { resize: vertical; min-height: 4.6em; }
 .vetobox .vb-quote p { margin: 0 0 8px; }
 /* "Issues: ... Topics: ..." at the bottom of an opened bill, after the folds (topicLine()). */
 .wb-tags { max-width: 78ch; margin: 0; font-size: 14px; color: var(--ink-2); }
-.wb-tags .sep2 { color: var(--ink-2); }
+.wb-tags .wbt { display: block; }
+.wb-tags .wbt + .wbt { margin-top: 3px; }
 .wb-tags b { color: var(--ink); font-weight: 600; }
 .wb-tags a { color: var(--navy); }
 .wb-tags .sep { margin: 0 3px; }
@@ -2911,8 +2912,9 @@ function statusParts(b) {
     // ("Passed Feb 3, 2026", not the day alone: 2026-12-09, the owner found a bare day unclear.)
     small = `Passed ${fmtDate(b.passedIn === "Senate" ? D.passS : D.passA)}`;
   } else if (b.stage === 3 && f.voted) {
-    // A constitutional amendment (or a measure referred to the voters) whose election day has passed.
-    small = `Passed ${passedOn()}`;
+    // A constitutional amendment (or a measure referred to the voters) whose election day has passed: the day it passed,
+    // alone ("Passed" under "Approved by voters" read as the vote's result: 2026-12-09, the owner).
+    small = passedOn();
   } else if (b.stage === 3 && f.amend && !f.ballot) {
     // (The label already says which round: the grey line says what comes next, not the label again. 2026-11-27, the owner.)
     const nx = !STATE.amendmentOnce && !STATE.amendmentDone && !f.second && STATE.amendmentNext ? STATE.amendmentNext(DATA.session) : null;
@@ -9911,7 +9913,8 @@ function topicLine(b) {
   const tops = (b.topics || []).filter((t) => TOPICS[t]).map((t) => `<a href="${esc(viewHref(`topics=${t}`))}" data-topiclink="${esc(t)}">${esc(TOPICS[t])}</a>`);
   const line = (head, xs) => (xs.length ? `<span class="wbt"><b>${head}:</b> ${xs.join(' <span class="sep" aria-hidden="true">·</span> ')}</span>` : "");
   const out = [line(main.size ? "Other issues" : `Issue${iss.length > 1 ? "s" : ""}`, iss), line(`Topic${tops.length > 1 ? "s" : ""}`, tops)].filter(Boolean);
-  return out.length ? `<p class="wb-tags">${out.join('<span class="sep2" aria-hidden="true"> · </span>')}</p>` : "";
+  // (Issues and topics each on a line of their own, so a topic doesn't wrap mid-name beside the issue: 2026-12-09.)
+  return out.length ? `<p class="wb-tags">${out.join("")}</p>` : "";
 }
 // This session's Bills list with a view link's filters (#v&topics=env): its page from a frame or a bill's own page (whose
 // <base> is the state's folder), handled in place on the page itself (the click handler in wire()).

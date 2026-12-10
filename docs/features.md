@@ -1099,7 +1099,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
      above it. A watchlist card has nothing else here: no "Remove from your watchlist" (the row's "Remove" is enough).
   3. *More about it*: the folds, all alike (History, Who sponsors it, Similar bills and the rest). "Nearly the same as
      S4113, S4216" is Similar bills' summary ("· 2 more") and its first line inside, not a grey box. Then one footer
-     (`billFooter()`): "Issue: ... · Topics: ..." on a line (topicLine()), "Official page ↗ · Text ↗ · All actions ↗" on
+     (`billFooter()`): "Issue: ..." and "Topics: ..." each on a line (topicLine()), "Official page ↗ · Text ↗ · All actions ↗" on
      the next; no link floating at the top right.
   Spacing: 16px between a zone's items, 28px between zones (`.next.nx` gap 16px; the card and the footer add 12px to the
   panel's 16px gap). On a watchlist card opened below its row, fillDetail() puts "What it does" in the card's own slot
