@@ -4,18 +4,13 @@ One list of open work. Dated chores for January 2027 are in notes/sessions-2027.
 january-2027-checks memory); the launch steps are
 in docs/hosting.md's launch checklist.
 
-## Open now (reviewed 2026-12-09 evening against git log, the live site and GitHub's run logs; finished items move to "Done recently")
+## Open now (reviewed 2026-12-10; finished items move to "Done recently")
 
 Each item says what's left, who it waits on, and when to look again. Detail lives in the notes each names.
 
 ### Overdue (found 2026-12-09)
-- Special sessions left: TN, OK, ME, RI (LegiScan) after 2026-12-12; Alabama blocked; 2015-22 in notes/special-sessions-2015-22.md.
-- **Special sessions, every state (2026-12-10, the owner: include them, labeled, out of the statistics).** Mississippi done
-  (docs/features.md, "Special sessions"). Next: states with one under way or just ended, then back to 2023, newest first.
-  Their code skips special sessions: AL, AR, GA, ID, KY, LA, MD, MN, MO, MT, NE, NM, NV, PA, SD, TX, UT, WI, WV, WY, FL,
-  CA, and the LegiScan states (TN, OK, ME, RI). Iowa already includes its own, unlabeled. Check the rest too.
-  The owner's items 1-6 of 2026-12-10 (Alabama's two bills, older years, Texas's headlines, checking new data, PA
-  contacts, money lines) are paused behind this.
+- **Special sessions (the owner, 2026-12-10: included, labeled, out of the statistics):** 2023-26 done and live, but the
+  LegiScan states (TN, OK, ME, RI: after 2026-12-12) and Alabama (blocked); Vermont, DC and Congress have none. 2015-22 being built (item 9a).
 - **LegiScan datasets suspended until 2026-12-11 20:03 UTC (third time); cause found and fixed 2026-12-09** (states/LEGISCAN.md,
   "Datasets never asked for twice"): light-history.yml's `--partof`/`--overrides` runs re-downloaded finished sessions
   first taken on 2026-11-24, whose record had never been kept. Every getDataset now goes through legiscan.py's
@@ -36,11 +31,8 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   about Dec 15): notes/data-requests.md records none of them. Needs the owner: which were sent (Alabama's was, per her
   2026-12-08 note). Utah: the owner chose no follow-up through the form; look again about 2026-12-13. Illinois answered
   2026-12-07 (abb643c5: FTP only; witness-slip ids stay from Open States).
-- **Google Search Console** (was due about Dec 5 and Dec 10): needs the owner: Sitemaps' "Last read" and status, the
-  Pages report's indexed count, the two "403" pages' addresses. Folded into the Dec 12 check under "Waiting on a date".
-- **Alabama's two bills "on the governor's desk"** (SB 377 of 2018, SB 323 of 2022; due about Dec 8): try the Secretary
-  of State's act records again (arc-sos.state.al.us: Act 2022-374, 2018's Colbert County acts; states/al/NOTES.md).
-  Can be done now. Until then both stay at the desk.
+- **Alabama's two bills "on the governor's desk"** (SB 377 of 2018, SB 323 of 2022): needs the owner to look up Act 2022-374
+  and 2018's Colbert County gas tax act (states/al/NOTES.md). Until then both stay at the desk.
 
 ### The owner's lists: review as new bills are filed (the owner, 2026-12-09)
 - Lists: the AI list (/by/judith-hubbard/ai, slug ai-bills-that-i-m-watching, key in ~/.judith_ai_list), the Earth
@@ -64,31 +56,13 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   for its refiled number if it comes back (Reps. Price, Glanville, Foreman, Grant; package HB5664-5669) and fix the two
   Senate bills' notes.
 
-### In progress (2026-12-09)
-- **Resume after the owner's restart (updated 2026-12-10 ~02:20 UTC), in order:**
-  1. Done: the opened bill in three zones is live (run 48444720959 uploaded it). Its only site-check FAIL was the list
-     button's spoken name, fixed in 98a135c5.
-  2. Done: the small fixes (466e695d) and the period off every state's titles, pushed (98a135c5). After the next
-     downloads: MT HB 5's tally and Illinois's texts.
-  3. Done: Maine's live pages name the 133rd's members (checked 2026-12-10).
-  4. Done: legislators' pages from the Function, live with publish 48483917126 (9,734 files; pages compared with the old
-     ones: the same but Cloudflare's load-time counter, put back the same day). January: cf_usage.py's daily count.
-  5. Done (2026-12-10): Texas's "Jr. Romero" and Michigan's reports dated ahead fixed; Colorado HB 1255 is right (its
-     page says vetoed): the accuracy check's "theirs 5" couldn't be reproduced.
-  6. Download run 48425694642: LegiScan states' job ran and saved its data (datasets paused until Dec 12, 40 bills
-     read): done.
-  7. Older years: light-history run 48411854200 finished (Kentucky 2020 and 2021). After 2026-12-12 08:03 UTC: FL, then
-     WV, then VA light-history what=true runs, one at a time.
-- **Opened bill layout (the owner, 2026-12-09), being built on top of the row-links branch
-  (worktree-agent-a365e4dfa1321de42 -> worktree-agent-a4b7eff241b9855d9):** all ask rows (chair, sponsor, your
-  legislators, more people) inside one fold "Who to ask (N) ›", closed by default; "What it does" moved up under the
-  road/next step at normal size; right-edge links not cut off. Screenshots to the owner, then merge both branches together.
-- **Links from everything named (the owner, 2026-12-09):** bill numbers on rows link to the bill's page (outside the
-  row button, e.g. "Congress ↗ · HR 8031 ↗"), names link to legislator pages, an opened bill's top line names the lead
-  sponsor as a link; a site-wide audit and mock under way (no commit yet).
-- **Today's merges are live** (publish 48385631539, 19:25 UTC: gut-and-amend bills, private suggestions, watchlist bulk
-  actions): read the next "Check the published site" result (the last, 2026-12-08 22:33, failed only on Washington's
-  freshness, which was back by 2026-12-09 11:15 PT).
+### In progress (2026-12-10)
+- **The owner's six of 2026-12-10, on agents' branches:** cost notes in DE, MD, MI, SC, ND (item 3); special sessions
+  2015-22 (9a); votes that look wrong (16); omnibus bills in KS and MO (15); Missouri's contacts done; issue pages' older
+  years after NH's and WI's summaries (1).
+- Seeing live after the next publish: Texas's budget line on laws (states/tx/gaa.py).
+- Older years after 2026-12-12 08:03 UTC: FL, then WV, then VA light-history what=true runs, one at a time.
+- January: cf_usage.py's daily count (legislators' pages now come from the Function).
 - "What changed in this version" beyond New York: Illinois is filling (the job's "1,912 files left" at one request every
   10 seconds; 0 of 970 amended bills worked out on 2026-12-09): read a few bills once in. Next by value: North Carolina,
   Michigan, Ohio; Florida waits (PDF texts, its crawl delay spent); Pennsylvania couldn't be sampled (403). From January
@@ -142,22 +116,17 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
 - North Dakota's 20 list no phone anywhere official (states/nd/NOTES.md); Hawaii's 8 new members have no page until
   January; Nevada's Danielle Gallant (Senate 20) lists no email (the other 60 have one, live). Pennsylvania's 29 newest
   members have no phone anywhere official and 4 senators no email or form (feeds, palegis.us pages and caucus contact pages
-  read 2026-12-10): look again in January. Not looked at: MO (155 lost on its 2027 file) in the contacts audit.
+  read 2026-12-10): look again in January.
 
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
-1. **Older years' runs to start again on GitHub** (none since 2026-12-05; states/LIGHT.md, "The per-bill `what` runs"):
-   Kentucky 2017-22's "What it does" (about three more runs after run 47003559252), Wisconsin 2021 (`nodata` listed wi
-   for 2021-22), Wisconsin 2017 and 2019 (`what=true`), New Hampshire 2016 and 2018-22 (`-f state=nh -f what=true`, about
-   a year a run); first delete the caches light-keep-wi-47012967025 and light-keep-nh-47012971042 (`gh cache delete`)
-   and compare sizes with light-keep-wi-46761949011 and light-keep-nh-46647838225. Then `python3
-   test/issues/light_recall.py <.issues-cache> --write`, commit issues_recall.json, and, if the older years' recall is
-   near the recent years', add 2019-2022 to the /issues/ overview's year row (the owner, 2026-12-03), marked as partly
-   counted where a state is. Also the twins in the light files: `light-history.yml` with `redo` for Indiana, and for
-   Kentucky after its `what` runs. And the overrides for the LegiScan states' light years: `gh workflow run
-   light-history.yml -f state=<st> -f overrides=true` for me, tn, ri, ok, vt, dc, then data_check's "not yet checked ...
-   for overrides" LOOK lines; Kansas 2015-16 still has 217 laws against the official 219.
-2. **Fiscal headlines in other states:** Texas's were checked and turned on 2026-12-10. Look at Utah's, NC's, MO's, LA's and
-   VA's first headlines on a few live bills.
+1. **Older years' "What it does" on GitHub:** Kentucky, Wisconsin 2017 and New Hampshire 2016-19 done. Running 2026-12-10:
+   New Hampshire 2020-22 (48590701564) and Wisconsin 2019 (48590728319); each needs a few more runs (`gh workflow run
+   light-history.yml -f state=nh -f what=true -f sessions="2020 2021 2022"`). Then Wisconsin 2021 (no light file yet).
+   Then `python3 test/issues/light_recall.py <.issues-cache> --write`, commit issues_recall.json, and, if the older years'
+   recall is near the recent years', add 2019-2022 to the /issues/ overview's year row (the owner, 2026-12-03), marked as
+   partly counted where a state is. Also `redo` for Indiana's and Kentucky's twins; after Dec 12, `-f overrides=true` for me,
+   tn, ri, ok, vt, dc; Kansas 2015-16 still has 217 laws against the official 219.
+2. **Fiscal headlines in other states:** TX, UT, NC, MO, LA and VA checked 2026-12-10 (notes/fiscal-notes-survey.md).
 3. **Second-round fiscal notes, the last checks** (notes/fiscal-notes-survey.md): the reading is done or nearly
    (2026-12-09 logs: Delaware 171 and 165 with a headline, Maryland 2023-26 read, Michigan's re-read with 0 left, South
    Carolina 621 and 645 bills with a statement, North Dakota 23 and 19 still to read, Washington 5,728 packages
@@ -166,9 +135,6 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
    until funding ... is appropriated") and its cost line; North Dakota's "by" abbreviations ("NDPERS", "WSI", "NDUS"),
    if wanted; then the coverage chart's "Coming" cells (item 8). Later, if wanted: Washington's Department of Revenue
    tables, Delaware's revenue and named-fund notes.
-4. **Arizona 2023-24's committee roll calls:** done, checked 2026-12-10 (2023: 1,985 votes on 761 bills; 2024: 2,080 on 876).
-5. **DC's committee votes:** done, checked 2026-12-10 (369 of 423 reports read; the rest mostly budget recommendations, or a
-   stated count that differs from the names).
 6. **"Waiting on money" leftovers:** Texas's budget sections built 2026-12-10 (states/tx/gaa.py: laws the budget sets money
    aside for). Arizona's line is live (states/az/NOTES.md); each January its Senate money committee's name; naming
    Appropriations behind a policy committee still needs convert.py to keep pending assignments. Later: Michigan's fiscal agency analyses ("FISCAL IMPACT"), Pennsylvania's fiscal notes (palegis.us, by
@@ -185,18 +151,11 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
    Louisiana's, Maryland's, Minnesota's and Wyoming's video cells ("January") and Illinois's "What changed" fill in.
 9a. **Special sessions 2015-22:** survey and sources in notes/special-sessions-2015-22.md. The special
    bills already in the old years (AK, CT, ND, MN) are marked and out of statistics (special.py's mark_light(), 2026-12-10).
-9. **File count: solved 2026-12-09** (legislators' pages come from the Function; docs/hosting.md): 9,784 files in the
-   publish of 2026-12-10, against build_site.sh's 19,500 stop. About +1,200 more expected by May 2027.
-   **Done 2026-12-09 (the lasting fix, not yet merged or published):** legislators' pages are served by the Pages
-   Function from one file a state, <st>/data/people.json (person_pages.py, bill_worker.js's personPage(); docs/hosting.md
-   "Legislators' pages from the Function"): the same addresses and bytes, sitemap unchanged. About -8,190 files (8,240
-   pages less 52 files), so about 10,060 now and about 11,300 by May 2027 by the growth above (less the +800 members'
-   pages, which no longer add files). The other step, past sessions' pieces four times bigger (about -1,500), isn't needed
-   for years now; kept here in case. **After the first publish with it:** check a few members' pages and a "Which
-   Smith?" page live (curl -sI, and the page in a browser), the publish's file count, and cf_usage.py's daily count in
-   January (each state's own page and session pages now count as Function requests too).
+9. **File count: solved 2026-12-09**, 9,784 files against the 19,500 stop (docs/hosting.md).
 10. **The daily contacts audit** (tools/contacts_audit.py): work through its table on GitHub's copies (`gh workflow run
-    copy-data.yml -f state=<st>`); left from 2026-12-02: MO (155 lost on its 2027 file) and PA (29).
+    copy-data.yml -f state=<st>`); left: PA (29). MO's 155 were fixed 2026-12-02 (checked 2026-12-10: 163 of 163
+    2027 representatives with phone and email; its 2027 senators are still the outgoing ones until the Senate's page changes
+    in January, and 61 new representatives have no photo yet).
 11. **Look for each state's official data service before crawling its website** (2026-12-01, after Arizona's webmaster
     pointed to www.azleg.gov/xml/legservice.asmx, which the survey never found): for each state read from web pages or
     under a crawl delay, look for an API, web service or bulk files, and ask the legislature when one is barred.
@@ -261,18 +220,11 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
   (`python3 tools/goatcounter.py --days 30`).
 
 ### Waiting on a date
-- **About 2026-12-12: search engines and Cloudflare (found 2026-12-09):** AI Crawl Control's "Training: Block" blocked
-  real Googlebot (AS15169) and BingBot: 632 refused crawls in a week, Google knew 5 pages and had indexed 1 (403 on /,
-  /pa/, /us/). The owner set Training to Disallow and blocked only the AI-training crawlers one by one (Googlebot,
-  BingBot, Applebot, AI search/assistant fetchers and archives allowed); live test of / passed and indexing requested
-  2026-12-09. Check: Security events show no Block for 66.249.x / 157.55.x / 207.46.x, Search Console's 403 validation
-  passes, Pages' known count climbs; also the sitemap's status (https://statebilltracker.org/sitemap.xml, 176 child
-  sitemaps; "Couldn't fetch" since Nov 28, resubmitted 2026-12-03). Optional: "Enable Bot Preference Sync" (adds the
-  Disallow to robots.txt). Needs the owner (her Cloudflare and Search Console logins).
+- **About 2026-12-12: Cloudflare and search engines:** the owner set AI Crawl Control right on 2026-12-09 (Googlebot and BingBot
+  had been refused). Check with them: no Block for 66.249.x / 157.55.x / 207.46.x, and the 403 validation passes.
 - **About 2026-12-15: Search Console again.** The owner resubmitted the sitemap 2026-12-10 ("Couldn't fetch" since Nov 28); 403
   validation had started (4 pages), Google crawled 7 pages on Dec 9. If it still can't fetch, look for another cause. Also
   that /by/judith-hubbard/ai is indexed (public lists since 2026-12-10).
-- **About 2026-12-10:** Maine contacts (contacts_accept=me or the auto-accept).
 - **About 2026-12-13:** Utah's data request (no answer recorded; the owner chose no follow-up through the form).
 - **2026-12-15:** New York's scheduled last day into data/session_calendar.json (the Assembly calendar; again Jan 6); US
   Congress, a law moving Jan 3; Hawaii's session calendar (again Jan 20) (notes/sessions-2027.md). Ballot results again

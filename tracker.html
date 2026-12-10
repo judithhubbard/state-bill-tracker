@@ -5011,8 +5011,6 @@ function planFor(b, stance = "support") {
       fund = { season: s.money.season, note: "", rows: s.money.rows.filter((r) => r.who === "reps" || r.who === "gov") };
     }
   }
-  // A law the final state budget sets money aside for by its number (Texas, states/tx/gaa.py).
-  if (b.stage === 5 && moneyOf(b)?.g && DATA.moneyFacts?.gaa) what += `<p class="m">The <a href="${esc(DATA.moneyFacts.gaa.url)}" target="_blank" rel="noopener" data-out="budget">state budget</a> set aside money for it.</p>`;
   // Out of time this session (floor votes over, not carried over): besides the sponsors' "reintroduce it next session",
   // your own legislators asked to co-sponsor it then (2026-12-05, the owner); not one who sponsors a version (their
   // sponsor's row asks), and in other words to one already co-sponsoring it.
@@ -6559,7 +6557,9 @@ function nextSteps(b, bare = false) {
     const D = b.dates;
     const outcome = b.stage === 5 ? `${lawLine(b)}${D.signed ? ` ${fmtDate(D.signed)}` : ""}${b.chapter ? ` · ${lawNo(b.chapter)}` : ""}`
       : "";  // (A veto's day is the sentence under the road, vetoDay(): not said again here.)
-    if (b.stage === 5) what = (partlyVetoed(b) ? `<p class="when">${EXEC.The} vetoed part of it.</p>` : "") + (govFrom(b) ? `<p class="when">${govFrom(b).trim()}</p>` : "");
+    if (b.stage === 5) what = (partlyVetoed(b) ? `<p class="when">${EXEC.The} vetoed part of it.</p>` : "") + (govFrom(b) ? `<p class="when">${govFrom(b).trim()}</p>` : "")
+      // (The final state budget sets money aside for it by its number: Texas, states/tx/gaa.py.)
+      + (moneyOf(b)?.g && DATA.moneyFacts?.gaa ? `<p class="when">The <a href="${esc(DATA.moneyFacts.gaa.url)}" target="_blank" rel="noopener" data-out="budget">state budget</a> set aside money for it.</p>` : "");
     if (b.stage === 6) what = what.replace(/^(<p class="when">)Vetoed\. /, "$1");
     // Then the people to write to as rows with "Draft ›" (the sponsors, to reintroduce it), as on an open bill; a law with
     // nobody to ask shows its decision line only.
