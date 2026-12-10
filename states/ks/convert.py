@@ -51,6 +51,7 @@ from states.ks import profile as P
 from states.undated import settle
 from states import floorcal
 from states import twins as TW
+from states import special as SP
 
 HOUSE = {"S": "Senate", "H": "House"}
 CH = {"house": "H", "senate": "S"}
@@ -65,7 +66,20 @@ MONTHS = ["january", "february", "march", "april", "may", "june", "july", "augus
 
 
 def folder(session):
-    return os.path.join(P.DATA, str(session))
+    return os.path.join(P.DATA, f"{session}-s{session.k}" if SP.is_special(session) else str(session))
+
+
+def specials(session):
+    """The biennium's special sessions downloaded (fetch.py's specials(): data/ks/2023-s1/)."""
+    out = []
+    for k in range(1, 10):
+        try:
+            d = json.load(open(os.path.join(P.DATA, f"{session}-s{k}", "special.json"), encoding="utf-8"))
+        except (OSError, ValueError):
+            break
+        if os.path.exists(os.path.join(P.DATA, f"{session}-s{k}", "bill_status.json")):
+            out.append(SP.Special(session, k, d["path"]))
+    return out
 
 
 def sessions():
@@ -127,6 +141,7 @@ def norm(w):
 def members(session):
     """kpid -> {h, district, name, last, party ("D"/"R"), active}: everyone the API lists for the biennium (it lists
     past members too, as "Inactive")."""
+    session = int(session)  # (a special session's are its biennium's)
     key = (session, "_members")
     if key not in _CACHE:
         out = {}
@@ -164,6 +179,7 @@ def roll_files(session):
 def seats(session):
     """kpid -> seat ("S:12", "H:71"): each active member of the biennium, and a member who left whose seat no active
     member holds (a vacancy) and who voted in the biennium's roll calls."""
+    session = int(session)
     key = (session, "_seats")
     if key not in _CACHE:
         ms = members(session)
@@ -391,7 +407,20 @@ def chapters():
     return _CHAPTERS
 
 
+_TEXTS = {}
+
+
 def load_session(session):
+    """A biennium's bills, its special sessions' with them (states/special.py)."""
+    out = SP.together(_load_session, session, specials(session), _PARTIES)
+    texts = dict(_TEXTS[session])
+    for sp in specials(session):
+        texts.update((SP.number(n, sp.k), t) for n, t in _TEXTS[sp].items())
+    json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
+    return out
+
+
+def _load_session(session):
     """Read one biennium's bills: (records, bill number -> record index, fetched time, delegation)."""
     raw = load(session, "bill_status", {}) or {}
     read = raw.get("read") or date.today().isoformat()
@@ -417,9 +446,10 @@ def load_session(session):
                     heard[b["BILLNO"]] = f"{where.group(1)} {rec['comm']}"
         if what:
             texts[b["BILLNO"]] = {"statement": what[0], "label": what[1]}
-    recs, index = twins(session, recs, index, bills)
-    veto_messages(session, recs)
-    json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
+    if not SP.is_special(session):
+        recs, index = twins(session, recs, index, bills)
+        veto_messages(session, recs)
+    _TEXTS[session] = texts
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     _NUMS[session] = {n for r in recs for n in r["nums"]}
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
@@ -819,7 +849,7 @@ def record(session, b, read, parties):
         "stage": stage, "passedIn": (HOUSE[differ] if differ else HOUSE[origin] if origin in passed_h else HOUSE[other]) if stage == 2 else None,
         "differ": differ, "conf": in_conf,
         # (A biennium's law is in its year's Session Laws: the first year's, else the second's.)
-        "chapter": (chapters().get((session, p)) or chapters().get((session + 1, p))) if stage == 5 else None,
+        "chapter": (chapters().get((session, p)) or chapters().get((session + 1, p))) if stage == 5 and not SP.is_special(session) else None,
         "veto": None, "memo": "", "vetoMemo": None,
         "simText": f"{title} {summary} {keywords}",
         "comm": comm_now if stage == 0 else None,
@@ -838,6 +868,8 @@ def record(session, b, read, parties):
         "votes": votes, "firstComms": [(origin, first_ref, bool(reported or recalled or passed))] if first_ref else [],
         "vers": [{"p": p, "sponsor": sponsor_name, "district": district, "cosponsors": cos, "primes": 1, "cosp": len(cos),
                   "statusDesc": desc, "committee": comm_now,
+                  **({"link": f"https://www.kslegislature.gov/{session.code}/b{session}_{str(session + 1)[2:]}/measures/{p.lower()}/"}
+                     if SP.is_special(session) else {}),
                   "actions": [[s[0], s[2]] for s in steps]}],
     }
     if item and stage == 5:

@@ -45,12 +45,15 @@ const STATE = {
 
   // The bill's page on kslegislature.gov (its history, versions, supplemental notes and votes).
   billUrl(p, s) {
+    // (A special session's bill, "HBXA2001", is on that session's own copy of the site: its version's `link`.)
+    const own = typeof BILLS !== "undefined" && (BILLS || []).flatMap((b) => b.vers).find((v) => v.p === p && v.link);
+    if (own) return own.link;
     const ses = s || (typeof DATA !== "undefined" ? DATA.session : 2025);
     return `https://kslegislature.gov/b${ses}_${String(ses + 1).slice(2)}/${/CR/.test(p) ? "resolutions" : "bills"}/${String(p).toLowerCase()}/`;
   },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(STATE.billUrl(v.p, DATA.session), `${esc(v.p.replace(/^([A-Z]+)/, "$1 "))}: history, text, supplemental notes and votes`)).join("<br>");
+    return b.vers.map((v) => link(STATE.billUrl(v.p, DATA.session), `${esc(SN(v.p).replace(/^([A-Z]+)(?=\d)/, "$1 "))}: history, text, supplemental notes and votes`)).join("<br>");
   },
 
   // Each year's session opens the second Monday of January (Constitution, Art. 2, sec. 8). The regular session runs to
