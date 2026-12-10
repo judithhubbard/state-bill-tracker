@@ -90,7 +90,7 @@ def _seats_html(ch):
     p, small = list(ch["parties"].items()), []
     if ch["majority"] == "C":
         main = f"{balance.badge('C')} Coalition"
-        small.append(", ".join(f"{n} {k}" for k, n in p))
+        small.append(", ".join(f"{n}&nbsp;{k}" for k, n in p))
     else:
         main = f"{_score(ch)} tie" if len(p) > 1 and p[0][1] == p[1][1] else f"{balance.badge(p[0][0])} {_score(ch)}"
         small += [f"{n} {SMALL[k][n > 1]}" for k, n in p[2:]]
@@ -149,7 +149,7 @@ def page_main(state, P, session, current, opens, today):
     cells = gov_cell(new)
     if before:
         old = before["governor"]
-        change = (("Re-elected" if e["governor"][2].startswith("re-elected") else "No election in 2026") if old[0] == new[0] else
+        change = (("Re‑elected" if e["governor"][2].startswith("re-elected") else "No election in 2026") if old[0] == new[0] else
                   f"New {exe.lower()}, same party" if old[1] == new[1] else f"<b>{ONE[new[1]]} replaces {ONE[old[1]]}</b>")
         cells = f'{gov_cell(old)}{cells}<td class="nx-c">{change}</td>'
     rows.append(f'<tr><th scope="row">{exe}</th>{cells}</tr>')
@@ -164,8 +164,8 @@ def page_main(state, P, session, current, opens, today):
     reg = (e["chambers"].get("L") or {}).get("registered")
     if reg:
         b, a = reg["before"], reg["after"]
-        lead += (f" Counting senators by the party they’re registered with, there will be {a['R']} Republicans (down from {b['R']}), "
-                 f"{a['D']} Democrats (up from {b['D']}) and {a['I']} independent.")
+        registered = (f"Counting senators by the party they’re registered with, there will be {a['R']} Republicans (down from {b['R']}), "
+                      f"{a['D']} Democrats (up from {b['D']}) and {a['I']} independent.")
     out = [f'<main id="main" class="nx">\n  <section aria-labelledby="nxh">\n    <h2 id="nxh">Balance of power in {years}</h2>']
     if lead:
         out.append(f"    <p>{lead.strip()}</p>")
@@ -173,6 +173,8 @@ def page_main(state, P, session, current, opens, today):
     what = meaning(state, after, lower)
     if what:
         out.append(f"    <p>{html.escape(what)}</p>")
+    if reg:
+        out.append(f"    <p>{registered}</p>")
     if note:
         out.append(f'    <p class="nx-note">{note}</p>')
     out.append(f'  </section>\n  <section aria-labelledby="nxb">\n    <h2 id="nxb">Bills</h2>\n    <p>No {years} bills yet. They appear here once '
@@ -183,7 +185,7 @@ def page_main(state, P, session, current, opens, today):
 STYLE = """.nx { gap: 26px; padding-top: 18px; border-top: 2px solid var(--ink); }
 .nx h2 { margin: 0 0 6px; font: 700 21px/1.25 var(--display); }
 .nx p { margin: 0 0 10px; max-width: 62ch; }
-.nx a { color: var(--navy); }
+.nx a { color: var(--navy); white-space: nowrap; }
 .nx .nx-note { color: var(--ink-2); font-size: 13px; }
 .nx-t { border-collapse: collapse; width: 100%; max-width: 720px; margin: 14px 0 16px; font-variant-numeric: tabular-nums; }
 .nx-t.nx-one { max-width: 360px; }
