@@ -36,8 +36,8 @@ def session_label(session):
 
 
 def session_key(session):
-    """2025 -> "2025R1", the API's name for the regular session."""
-    return f"{session}R1"
+    """2025 -> "2025R1", the API's name for the regular session; a special session's own ("2025S1": states/special.py)."""
+    return getattr(session, "code", None) or f"{session}R1"
 
 
 CF_ANALYTICS_TOKEN = ""

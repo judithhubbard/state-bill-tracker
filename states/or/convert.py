@@ -14,6 +14,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from states.undated import settle
 from states import letters as L
+from states import special as SP
 from states import floorcal
 
 P = importlib.import_module("states.or.profile")
@@ -30,6 +31,12 @@ def folder(session):
 def sessions():
     return sorted(int(os.path.basename(f)[:4]) for f in glob.glob(os.path.join(P.DATA, "[0-9]" * 4 + "R1"))
                   if os.path.exists(os.path.join(f, "Measures.json")))
+
+
+def specials(session):
+    """The year's special sessions downloaded (fetch.py's special_sessions()): the API's "2025S1"."""
+    codes = sorted(os.path.basename(os.path.dirname(f)) for f in glob.glob(os.path.join(P.DATA, f"{int(session)}S[1-9]", "Measures.json")))
+    return [SP.Special(session, int(c[-1]), c) for c in codes]
 
 
 def table(session, name):
@@ -261,6 +268,11 @@ def veto_message(session, p, stage, day, kind=None):
 
 
 def load_session(session):
+    """A year's bills, its special sessions' with them (states/special.py)."""
+    return SP.together(_load_session, session, specials(session), _PARTIES)
+
+
+def _load_session(session):
     """Read one session's bills and return (records, bill number -> record index, fetched time, delegation)."""
     live = session >= CURRENT
     comms = committees(session)
@@ -452,8 +464,10 @@ def load_session(session):
                "cosponsors": names[1:], "primes": 1, "cosp": len(names[1:]), "statusDesc": desc,
                "committee": committee if place == "committee" and stage in (0, 2) else None,
                "actions": [[s[0], s[2]] for s in steps]}
+        if SP.is_special(session):
+            ver["link"] = f"https://olis.oregonlegislature.gov/liz/{session.code}/Measures/Overview/{p}"
         rec = {
-            "nums": [p], "base": [p], "prev": earlier(session, p),
+            "nums": [p], "base": [p], "prev": set() if SP.is_special(session) else earlier(session, p),
             # The official short title ("Elections") is often broad; the catch line says what the bill does in a sentence.
             "title": title, "summary": text(m.get("CatchLine")), "act": "", "lawCode": "", "law": None, "laws": [],
             "comms": comm_list, "topics": topics, "places": [], "narrow": P.narrow_kind(title),
@@ -485,7 +499,8 @@ def load_session(session):
         index[p] = len(recs)
         recs.append(rec)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
-    recs, index = twins(session, recs, index, measures)
+    if not SP.is_special(session):
+        recs, index = twins(session, recs, index, measures)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 
 
@@ -512,7 +527,7 @@ def testimony_codes(session):
     """Committee name as agendas() writes it ("House Judiciary") -> code ("HJUD"): the written testimony form's address,
     olis.oregonlegislature.gov/liz/<session>R1/Testimony/<code> (profile.js's testify)."""
     out = {}
-    for c in table(session, "Committees"):
+    for c in [c for sp in specials(session) for c in table(sp, "Committees")] + table(session, "Committees"):
         name = f"{ {'H': 'House', 'S': 'Senate', 'J': 'Joint'}.get(c.get('HouseOfAction'), '')} {text(c.get('CommitteeName'))}".strip()
         if c.get("CommitteeCode"):
             out[name] = c["CommitteeCode"]
@@ -520,6 +535,14 @@ def testimony_codes(session):
 
 
 def agendas(session):
+    """_agendas(), and the year's special sessions' bills' under their own numbers ("HBXA3991")."""
+    out = _agendas(session)
+    for sp in specials(session):
+        out.update({SP.number(b, sp.k): v for b, v in _agendas(sp).items()})
+    return out
+
+
+def _agendas(session):
     """Bills on committee agendas from today on: bill -> [["House Judiciary", "2026-02-03T13:00:00"], ...], and floor
     calendars (states/floorcal.py)."""
     comms = committees(session)

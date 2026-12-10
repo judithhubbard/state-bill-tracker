@@ -95,3 +95,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   about two weeks of runs. Floor sessions aren't linked.
 
 **The law's date (2026-12-06).** "Chapter 65, (2026 Laws): Effective date ..." is the chapter's own line, days after "Governor signed."; it was read as a second signing and its day shown as the law's (every law). Since 2026-12-06 it is kept as written and the law's day is the signing, or "Filed without Governor's signature." (SB 5535 of 2023; the chapter line only when there's neither).
+- **Special sessions (2026-12-10):** the OData API names them in LegislativeSessions ("2025S1") and has the same tables
+  for each (`special_sessions()` in fetch.py: one request a run for the list; each read every run until five months after
+  it began). Their bills are shown with the year's, labeled (docs/features.md): 2024S1 (December 12, 2024: SB 5801, wildfire
+  costs, a law) and 2025S1 (August 29 to September 29, 2025: HB 3991 and HB 3992, both laws). None in 2023 or, by
+  December 10, 2026.
