@@ -35,9 +35,9 @@ def uri(folder, num, ctx):
 
 
 def official(session, num, ctx):
-    # Special sessions' bills are in the regular session's record as "HFS2" (HF 2 of the 1st special session; T the
-    # 2nd ...: states/mn/NOTES.md), saved in data/mn/<year>-s<n>/.
-    m = re.fullmatch(r"(H|S)F([S-Z]?)(\d+)", num)
+    # Special sessions' bills are in the regular session's record as "HFXA2" (HF 2 of the 1st special session; XB the
+    # 2nd ...: states/mn/NOTES.md; the light files' "HFS2"), saved in data/mn/<year>-s<n>/.
+    m = re.fullmatch(r"(H|S)F([S-Z]?)(\d+)", re.sub(r"X([A-H])(?=\d)", lambda x: chr(ord(x.group(1)) + 18), num))
     if not m:
         return None
     kind, sp, n = m.group(1) + "F", (ord(m.group(2)) - ord("R")) if m.group(2) else 0, m.group(3)

@@ -10,9 +10,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   holds each year's opening day, add each year's) to the Monday after the third Saturday in May (`adjourns()`). Special
   sessions are included on their Legislature's page (decided 2026-11-09, so the 2025 budget doesn't look as if it never
   passed): the 2025 First Special Session (data/mn/2025-s1, June 9, 2025) passed most of the budget, 15 laws (its chapters
-  1-15, none missing), from bills numbered HF 1 and SF 1 again. They're numbered "HFS2"/"SFS17" (`special_num()`: the house's
-  letter stays first, a letter S, T ... for the first, second ... special session; the page shows "HF 2 (1st Special
-  Session)": `STATE.numText()`, `specialOf()`), titled "... (2025 1st Special Session)", with no `chapter` (their laws are
+  1-15, none missing), from bills numbered HF 1 and SF 1 again. They're numbered "HFXA2"/"SFXA17" (`special_num()`, the
+  shared form since 2026-12-10, states/special.py: marked, out of the statistics; "HFS2" until then, and still in the light
+  files of 2015-22; `STATE.numText()`, `specialOf()` read both), with no `chapter` (their laws are
   "Laws 2025, First Special Session chapter 3", in the history and the law link), House votes from the special session's
   folder and Senate votes from the regular journals. Regular-session omnibus bills whose content passed there instead get
   a history line ("Passed instead in the 2025 First Special Session as HF 2 (1st Special Session chapter 3)",
