@@ -1091,12 +1091,19 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
      says whose), the "Contact lawmakers about this bill ›" box, and the quiet "+ Log an action · Copy link to share" row
      (fillDetail() puts it at `<!--actfoot-->`; choosing a side redraws the block and moves it along). The box: every row to
      ask or thank, a teal border, the label in bold 16px and a grey line naming who is in it, your own first, then the
-     sponsor, the chair, the executive, members, leaders, three at most, "and others" after ("Your representative and
-     senators, the sponsor, the committee chair and others": `taWhoLine()`); "Thank lawmakers ›" with only thank-yous; no
-     count (the owner: "(48)" meant nothing). Closed by default (`details.ta2-box`); open while one of its drafts, an "I
-     did this" or a "Noted" is, or the place lookup in its row, and once opened (TA_STATE's `fold`); closing it by hand
-     puts the draft away. Inside, the lead rows and "More people to ask (N) ›" work as before; the follow-up row stays
-     above it. A watchlist card has nothing else here: no "Remove from your watchlist" (the row's "Remove" is enough).
+     sponsor, the chair, the executive, members, leaders, three at most, "and others" after ("Your lawmakers, the sponsor,
+     the chair and others": `taWhoLine()`); "Thank lawmakers ›" with only thank-yous; no count (the owner: "(48)" meant
+     nothing). Closed by default (`details.ta2-box`); open while one of its drafts, an "I did this" or a "Noted" is, or the
+     place lookup in its row, and once opened (TA_STATE's `fold`); closing it by hand puts the draft away. Inside, the lead
+     rows and "More people to ask ›" (no count) work as before; the follow-up row stays above it. The rows are compact
+     (2026-12-09, the owner: open, the box took most of a phone's screen): the name line puts role and person together,
+     "Committee chair · Rep. Brett Guthrie", "Sponsor · Rep. Donald Beyer Jr." (`rowLabel()`; the committee named where
+     the rows have two chairs); the reason is one sentence, "Ask them to put it on the committee agenda.", a dropped lead-in
+     ("The chair decides when it comes up.") becoming the tip on the row's words (`rowWords()`, display only: the drafts
+     keep their own words); the sponsor's "Can press the chair to take it up."; "Your representative and senators" says "Add
+     your address to find them.", what the lookup shows in its tip. Over 600px to 375px the open box went from 390 to
+     343px tall on a desktop and from 607 to 403px on a phone. 9px above and below each row; under 480px the buttons sit on one line under
+     the words ("Draft ›" then "I did this"), on wider screens to the right, centred. A watchlist card has nothing else here: no "Remove from your watchlist" (the row's "Remove" is enough).
   3. *More about it*: the folds, all alike (History, Who sponsors it, Similar bills and the rest). "Nearly the same as
      S4113, S4216" is Similar bills' summary ("· 2 more") and its first line inside, not a grey box. Then one footer
      (`billFooter()`): "Issue: ..." and "Topics: ..." each on a line (topicLine()), "Official page ↗ · Text ↗ · All actions ↗" on

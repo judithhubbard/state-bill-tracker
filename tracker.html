@@ -180,6 +180,25 @@ details.billacts .logged { margin: 6px 0 0; font-size: 14px; }
 .logmsg pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 13.5px/1.5 var(--body); color: var(--ink); }
 /* "I did this" under "Draft ›", its choice of how, and "Noted ... Undo"; "Did you send it?" in a gold box. */
 .ta2-btns { display: grid; justify-items: center; gap: 6px; }
+/* Ask rows, compact (2026-12-09, the owner: an open box took most of a phone's screen): 9px above and below each row,
+   the buttons small; under 480px the buttons go on one line under the words ("Draft ›" then "I did this"), so the words
+   get the full width. */
+.ta2-row { padding: 9px 0; }
+.ta2-btns { gap: 2px; }
+.ta2-go { min-width: 0; padding: 5px 14px; }
+@media (max-width: 480px) {
+  .ta2-row { padding: 7px 0; }
+  .ta2-head { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .ta2-head .ta2-go { padding: 3px 12px; font-size: 13.5px; }
+  .ta2-w { gap: 0; }
+  details.ta2-box > summary { padding: 10px 12px; }
+  .ta2-bs { font-size: 13px; }
+  .ta2-bb { padding: 0 12px 2px; }
+  :root .actcard { padding: 12px; }
+  .ta2-more { padding: 7px 0; }
+  .ta2-head > .ta2-btns, .ta2-head > .fu-btns { display: flex; align-items: center; justify-content: flex-start; gap: 14px; }
+  .ta2-head > .ta2-go { justify-self: start; }
+}
 .ta-didit { font-size: 13.5px; }
 .ta-how { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 10px 0 2px; font-size: 14px; }
 .ta-how > span { font-weight: 600; margin-right: 4px; }
@@ -5547,8 +5566,11 @@ function whereRow(nComms = 0, voted = true) {
   // votes yet. The town word's first choice: "address or city".)
   const first = tw.split(/,? or |, /)[0];
   const what = ["see who represents you", nComms ? `whether they're on ${nComms > 1 ? "these committees" : "this committee"}` : "", voted ? "how they voted" : ""].filter(Boolean);
-  const desc = `Add your address or ${first} to ${what.length > 2 ? `${what.slice(0, -1).join(", ")}, and ${what[what.length - 1]}` : what.join(" and ")}.`;
-  return { k: "where", label, desc, people: [], kind: "where" };
+  // (One short line, 2026-12-09, the owner: the rows took five lines on a phone; what else the lookup shows is the tip on
+  // the row's words.)
+  const desc = "Add your address to find them.";
+  const tip = `It shows ${what.length > 1 ? `${what.slice(0, -1).join(", ")} and ${what[what.length - 1]}` : what[0]}.`;
+  return { k: "where", label, desc, tip, people: [], kind: "where" };
 }
 // ---- Speaking up at a hearing (2026-12-02, the owner; live the same day). A state's
 // official testimony, comment or position form (STATE.testify; notes/testimony-systems.md), as one row after the
@@ -6244,6 +6266,7 @@ function taList(b, stance) {
   const why = TA_WHY()[k] || "", name = (SEND_WITH.find(([v]) => v === how) || [])[1];
   // (b) A decision close at hand (nearOf()): the decider's row lit, what's near first, "Write now ›".
   const near = !st.m && !groups.some((g) => g.fu) ? nearOf(b) : null;
+  const oneComm = groups.filter((g) => /^chair(?::|$)/.test(g.k)).length <= 1;
   const nearG = near && [...groups.filter((g) => g.lead).sort((x, y) => x.lead - y.lead), ...groups].find((g) => (near.kind === "gov" ? g.gov : g.kind === "ask" && g.people?.length));
   if (nearG) countOnce(`nudge/near/shown/${near.kind}`);
   const row = (g) => {
@@ -6251,7 +6274,7 @@ function taList(b, stance) {
     // into the row: hostWhere()).
     if (g.kind === "where") {
       const open = WHERE_AT === b.idx;
-      return `<li class="ta2-row ta2-where"><div class="ta2-head"><div class="ta2-w"><span class="w">${esc(g.label)}</span><span class="d">${esc(g.desc)}</span></div><button type="button" class="act-btn ta2-go" data-findreps="${b.idx}" aria-expanded="${open}">${open ? "Close" : "Find yours ›"}</button></div><div class="ta2-whereslot" data-whereslot="${b.idx}"></div></li>`;
+      return `<li class="ta2-row ta2-where"><div class="ta2-head"><div class="ta2-w"><span class="w">${TERM(esc(g.label), g.tip)}</span><span class="d">${esc(g.desc)}</span></div><button type="button" class="act-btn ta2-go" data-findreps="${b.idx}" aria-expanded="${open}">${open ? "Close" : "Find yours ›"}</button></div><div class="ta2-whereslot" data-whereslot="${b.idx}"></div></li>`;
     }
     if (g.kind === "note") return `<li class="ta2-row ta2-note"><span class="d">${esc(g.desc)}</span></li>`;
     if (g.kind === "testify" && !g.mail) return `<li class="ta2-row ta2-testify"><div class="ta2-head"><div class="ta2-w"><span class="w">${tipWords(HEARING_SAID.get(b.idx) ? esc(g.label) : hearingTerm(esc(g.label)), g.tip)}</span><span class="d">${esc(g.desc)}</span></div><a class="act-btn ta2-go" href="${esc(g.url)}"${/^mailto:/.test(g.url) ? "" : ` target="_blank" rel="noopener"`} data-contact="testify|committee">${esc(g.button)} ›</a></div></li>`;
@@ -6300,9 +6323,10 @@ function taList(b, stance) {
     const mine = /^(mine|yours)/.test(g.k);
     const change = mine ? ` <button type="button" class="linkish" data-findreps="${b.idx}" data-closed="Not yours? Change where you live">Not yours? Change where you live</button>` : "";
     const isNear = g === nearG;
-    const nearD = isNear ? `<b>${esc(near.lead)}</b>${near.rest ? ` ${esc(near.rest)}` : ""}` : esc(g.desc);
+    const sd = rowWords(g);
+    const nearD = isNear ? `<b>${esc(near.lead)}</b>${near.rest ? ` ${esc(near.rest)}` : ""}` : esc(sd.desc);
     const nearX = isNear ? `<button type="button" class="nudge-x" data-nudge="no" data-which="near" data-idx="${b.idx}" aria-label="Don't point this out" title="Don't point this out">×</button>` : "";
-    return `<li class="ta2-row${g.kind === "testify" ? " ta2-testify" : ""}${g.fu ? " fu" : ""}${on ? " sel" : ""}${isNear ? ` near" data-near="${near.kind}` : ""}">${on ? `<span hidden data-ta-pick="${esc(g.k)}"></span>` : ""}<div class="ta2-head"><div class="ta2-w"><span class="w">${tipWords(g.kind === "testify" && !HEARING_SAID.get(b.idx) ? hearingTerm(esc(g.label)) : esc(g.label), g.tip)}</span><span class="d">${nearD}${change}</span></div>${btn}${nearX}</div>${did ? taDidBox(b, g, st) : ""}${mine ? `<div class="ta2-whereslot" data-whereslot="${b.idx}"></div>` : ""}${draft}</li>`;
+    return `<li class="ta2-row${g.kind === "testify" ? " ta2-testify" : ""}${g.fu ? " fu" : ""}${on ? " sel" : ""}${isNear ? ` near" data-near="${near.kind}` : ""}">${on ? `<span hidden data-ta-pick="${esc(g.k)}"></span>` : ""}<div class="ta2-head"><div class="ta2-w"><span class="w">${tipWords(g.kind === "testify" && !HEARING_SAID.get(b.idx) ? hearingTerm(esc(g.label)) : esc(rowLabel(g, oneComm)), g.tip || sd.tip)}</span><span class="d">${nearD}${change}</span></div>${btn}${nearX}</div>${did ? taDidBox(b, g, st) : ""}${mine ? `<div class="ta2-whereslot" data-whereslot="${b.idx}"></div>` : ""}${draft}</li>`;
   };
   // (Thank-yous after the asks, apart and quieter, so they never crowd them.)
   // (The follow-up first, on its own.)
@@ -6318,12 +6342,11 @@ function taList(b, stance) {
   const folds = top.length ? asks.filter((g) => !top.includes(g) && g.kind !== "note") : [];
   const shown = top.length ? [...top, ...notes] : asks;
   const more = st.more || folds.some((g) => st.m === g.k || st.did === g.k || st.noted?.k === g.k);
-  const nMore = new Set(folds.flatMap((g) => (g.gov ? ["gov"] : (g.people || []).map((p) => `${p.house}:${lastName(p.name)}`)))).size;
   // ("To pass it" and "To fund it" headings only when a funding row is among the rows shown first: the money step is next.)
   const two = shown.some((g) => g.grp === "fund") && shown.some((g) => g.grp === "pass");
   const head = (g, i, seq) => (two && g.grp && g.grp !== seq[i - 1]?.grp && g.kind !== "where" && g.kind !== "note" ? `<li class="ta2-grp">${g.grp === "fund" ? "To fund it" : "To pass it"}</li>` : "");
   const askHtml = shown.map((g, i) => head(g, i, shown) + row(g)).join("") + (folds.length
-    ? `<li class="ta2-more"><button type="button" class="linkish" data-ta-more="${b.idx}" data-ta-folds="${esc(folds.map((g) => g.k).join("|"))}" aria-expanded="${more}">${more ? "Fewer people" : `More people to ask${nMore ? ` (${num(nMore)})` : ""} ›`}</button></li>${more ? folds.map(row).join("") : ""}`
+    ? `<li class="ta2-more"><button type="button" class="linkish" data-ta-more="${b.idx}" data-ta-folds="${esc(folds.map((g) => g.k).join("|"))}" aria-expanded="${more}">${more ? "Fewer people" : "More people to ask ›"}</button></li>${more ? folds.map(row).join("") : ""}`
     : "");
   // Every row to ask or thank in one box, the panel's main action: "Contact lawmakers about this bill ›" ("Thank lawmakers ›"
   // with only thank-yous) and a line naming who is in it, closed (2026-12-09, the owner: "I thought we were putting the
@@ -6338,7 +6361,31 @@ function taList(b, stance) {
   const rows = `${asks.length ? `<ul class="ta2-who">${askHtml}</ul>` : ""}${thx.length ? `<ul class="ta2-who ta2-thx">${thx.map((g) => row(g).replace('class="ta2-row', 'class="ta2-row thx')).join("")}</ul>` : ""}`;
   return `<div class="ta ta2" data-ta="${b.idx}" data-tastance="${stance === "oppose" ? "oppose" : stance ? "support" : ""}">${fu.length ? `<ul class="ta2-who ta2-fu">${fu.map(row).join("")}</ul>` : ""}${rows ? fold(rows) : ""}</div>`;
 }
-// Who is in the "Contact lawmakers" box: "Your representative and senators, the sponsor and the committee chair", the
+// An ask row's words, short (2026-12-09, the owner: on a phone each row took five or six lines). The name line puts the
+// role and the person together, "Committee chair · Rep. Brett Guthrie", "Sponsor · Rep. Donald Beyer Jr." (the chair's
+// committee named only where the rows have chairs of two); the reason is one sentence, "Ask them to put it on the
+// committee agenda.", a lead-in it drops becoming the tip on the row's words.
+function rowLabel(g, oneComm) {
+  const m = /^([^,]+), (.+)$/.exec(g.label || "");
+  if (!m || /\bmembers\b/.test(m[1])) return g.label || "";
+  let role = m[1].replace(/^The /, "");
+  if (oneComm && / chair$/.test(role)) role = "Committee chair";
+  return `${role.charAt(0).toUpperCase()}${role.slice(1)} · ${m[2]}`;
+}
+const ROW_LEADS = [
+  [/^The chair decides when it comes up\. /, "The chair decides when it comes up."],
+  [/^A sponsor, who decides when it comes up\. /, "A sponsor, who decides when it comes up."],
+];
+function rowWords(g) {
+  let desc = String(g.desc || ""), tip = "";
+  for (const [re, t] of ROW_LEADS) if (re.test(desc)) { desc = desc.replace(re, ""); tip = t; }
+  desc = desc.replace(/^As a constituent, ask\b/, "Ask").replace(/\. As a constituent, ask\b/, ". Ask")
+    .replace(/\bAsk (?!them |for |the (?:governor|president|mayor)\b)(.{1,40}?) to /, "Ask them to ")
+    .replace(/^Sponsored it, and can /, "Can ").replace(/\bTell the chair you\b/, "Tell them you")
+    .replace(/\bpress the chair to put it on the committee agenda\b/, "press the chair to take it up");
+  return { desc, tip };
+}
+// Who is in the "Contact lawmakers" box: "Your lawmakers, the sponsor, the chair and others" (one line where it fits), the
 // kinds of its rows, your own first, then the sponsor, the chair, the executive, members and leaders; three at most, "and
 // others" after them when there are more (taList()).
 function taWhoLine(groups) {
@@ -6348,8 +6395,8 @@ function taWhoLine(groups) {
     if (g.kind === "note" || g.kind === "testify") continue;
     const head = String(g.label || "").replace(/^Thank /, "").split(",")[0].trim();
     const k = g.gov ? EXEC.the
-      : g.kind === "where" || /^your\b/i.test(head) ? head.charAt(0).toLowerCase() + head.slice(1)
-      : /\bchairs?\b/i.test(head) ? "the committee chair"
+      : g.kind === "where" || /^your\b/i.test(head) ? "your lawmakers"
+      : /\bchairs?\b/i.test(head) ? "the chair"
       : /\bmembers\b/i.test(head) ? "committee members"
       : /\bsponsors?\b/i.test(head) ? (/sponsors\b/i.test(head) ? "the sponsors" : "the sponsor")
       : /\b(?:leaders?|speaker|president pro tem)/i.test(head) ? "leaders"
