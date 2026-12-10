@@ -139,3 +139,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 ## Speaking up at a hearing (2026-12-03)
 
 Public hearings (the events feed's PHR and PHC) are marked "hearing" in agendas.json, and the bill panel links the committee's Written Testimony Submission form, ?comm_code=<code> (convert.py's testimony_codes(), from committee.csv). The form was read from a GitHub run (2026-12-03, a one-time probe branch, since deleted): this computer fails the TLS handshake with cga.ct.gov. PDF uploads; public record; staff review before posting; "Submit Anonymously".
+
+## Special sessions (2026-12-10)
+
+A special session's bills are in the year's own files under another session number (bill_info's `sess_num`: 2025's
+regular session is 185, November 2025's special session 189); convert.py's `specials()` reads them so (the numbers above
+the regular session's, in order) and marks their records (docs/features.md, "Special sessions"). Until 2026-12-10 they
+showed as regular bills. Since 2022, all laws: November 2022, HB 6001; September 26, 2023, HB 7001 (the year's 2nd: the
+one of September 19 confirmed a Supreme Court justice, no bills); June 2024, SB 501; November 2025, HB 8001-8004. 2026 had none
+by December. The files carry them only once the archive folder does; nothing more is asked for.

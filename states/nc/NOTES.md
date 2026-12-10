@@ -176,3 +176,17 @@ second or third reading, concurrence, conference report or override in its House
 "Audio", only when the House has one file that day (one 2026 day is in two parts: left out). 2023-24: 635 for 444 bills;
 2025-26: 579 for 400 (local copy, 2026-12-03). The Senate keeps no archive; committee rooms' audio (www.ncleg.gov/Audio)
 is live only, by room, so no "Livestream" link either.
+
+## Extra sessions (2026-12-10)
+
+ncleg.gov files an extra session as a session of its own, "2025E1" (the 2025-26 General Assembly's first), with its own
+bill feed (/Legislation/Bills/LastActionByYear/2025E1/All/RSS), bill pages and roll calls; a session that doesn't exist
+redirects to another page. fetch.py's `special()` reads each into data/nc/2025E1/ (one request a run to ask for the
+next; one over for 60 days isn't asked for again), and convert.py's `specials()` adds its bills to the two-year session's
+(docs/features.md, "Special sessions"). Since 2023, one: the 2026 First Extra Session, October 7, 2026 (HB 3, the gas tax
+suspension, S.L. 2026-62, with SB 2, its twin: the page's heading names it, "Senate Bill 2 ( =H3 )"; three resolutions).
+Asked for and not there: 2023E1, 2023E2, 2024E1, 2025E2, 2026E1.
+
+**Roll call pages changed in 2026:** their labels' class is "fw-bold" since the summer, "font-weight-bold" before, so from August
+to December 2026 no new roll call was read (12 left, H806 on: every run printed them as still to read); parse_vote()
+reads both.

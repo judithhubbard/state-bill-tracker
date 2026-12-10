@@ -7,7 +7,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   it to states.json's run after fetch.py) builds the contacts; `states/wv/towns.py` was run once. A page a year
   (`YEARS = 1`): one 60-day regular session from the second Wednesday of January, or of February in a year a governor is
   inaugurated (2025, 2029; `opens()`, `sessionEnds()` = day 60 in profile.js, `STATE.dated` for each year's last day).
-  Special sessions are left out. The lower house is the House of Delegates (`LOWER = "H"`, "Del."). Bills (HB, SB) and
+  Special sessions: the last section below. The lower house is the House of Delegates (`LOWER = "H"`, "Del."). Bills (HB, SB) and
   the joint resolutions (HJR, SJR), which are the constitutional amendments: tagged "const", two-thirds of each house's
   members, then the voters (`amendmentOnce`, `ballotEvenYears`), never the governor (2024 HJR 28 and 2026 SJR 9 passed;
   "Completed legislative action" decides). `states/wv/convert.py` reads each bill's history page (newest first: sorted by
@@ -184,3 +184,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   03/01/23, so its whole history sat in 2003 (the data check's "bills whose whole history comes before the session").
   `parse()` gives a row dated more than a year from its session the session's year (the governor's lines have their
   own rule, `gov_date()`).
+
+## Special sessions (2026-12-10)
+
+The site files an extraordinary session as the year's "1X", "2X" (`sessiontype=2X` in every address; roll calls under
+/legisdocs/2024/2X/votes/). fetch.py's `specials()` reads each like a regular session into data/wv/20242X/: the next one
+is asked for each run (one request a year asked; a past year's once, data/wv/specials.json), and one with no step for 60 days
+isn't read again. convert.py's adds their bills to the year's (docs/features.md, "Special sessions"). Their laws are the
+site's completed lists': 2023 1X (August), 88 bills, 35 laws; 2024 1X (May), 31 bills, 15 laws; 2024 2X (September 30 to
+October 8), 89 bills, 37 laws. None in 2025 or 2026 by December. A first download is about 970 requests (16 minutes).

@@ -8,7 +8,8 @@ sets no crawl delay (the bare wvlegislature.gov has no robots.txt and serves not
 allowed. One request at a time, at most one a second (a bill page takes the server about half a second).
 
 West Virginia's Legislature meets once a year for 60 days: from the second Wednesday of January, or of February in the
-year a governor is inaugurated (2025, 2029). Special (extraordinary) sessions are left out. The lower house is the House
+year a governor is inaugurated (2025, 2029). Special (extraordinary) sessions ("1X", "2X") are read the same way into
+folders of their own, data/wv/<year>2X/ (`specials()`). The lower house is the House
 of Delegates. For each year in the shared window (states/window.py: this year and the four before, not
 before 2023) (and next year's in November and December, once its
 bill list has bills), into data/wv/<year>/:
@@ -109,7 +110,7 @@ GOV = {"SIGNED": "gov_signed", "VETOED": "gov_vetoed", "AWAITING GOVERNOR ACTION
        "BECAME LAW (NO SIGNATURE)": "gov_nosig"}
 HISTORY = re.compile(r'href="((?:Bills_history|Resolution_History)\.cfm\?[^"]*)"[^>]*>\s*([HS](?:B|JR|CR|R)) (\d+)\s*<',
                      re.I)
-ROLL = re.compile(r'href="(/legisdocs/(\d{4})/RS/votes/(house|senate)/([\w-]+)\.pdf)"', re.I)
+ROLL = re.compile(r'href="(/legisdocs/(\d{4}/(?:RS|\dX))/votes/(house|senate)/([\w-]+)\.pdf)"', re.I)
 
 # The run's own time limit (FETCH_MINUTES, set by the workflow): stop a few minutes early, with everything read so far
 # saved and a summary printed, rather than be cut off silently mid-request.
@@ -242,11 +243,45 @@ def rows(page):
     return out
 
 
-def read_lists(year, folder):
+def kind_of(code):
+    """A session's year and its kind as the site's addresses write it: 2026 -> (2026, "RS"), "20242X" -> (2024, "2X")."""
+    return int(str(code)[:4]), str(code)[4:] or "RS"
+
+
+def recent(listing):
+    """Whether a special session's list shows a step in the last two months (its bills' last dates: "10/07/24")."""
+    days = [f"20{m[2]}-{m[0]}-{m[1]}" for b in (listing or {}).get("bills", {}).values() for c in b["cells"]
+            for m in re.findall(r"\b(\d\d)/(\d\d)/(\d\d)\b", c)]
+    when = (listing or {}).get("read", "")[:10]  # (a list with no dates: from when it was first read)
+    return max(days, default=when) >= (TODAY - timedelta(days=60)).isoformat()
+
+
+def specials(year):
+    """The year's special sessions ("20242X", the second extraordinary session of 2024): those already here, and the next
+    one once the site lists its bills (one request a run this year; a past year's asked once, specials.json)."""
+    path = os.path.join(DATA, "specials.json")
+    asked, out = load(path, {}), []
+    for k in range(1, 10):
+        code = f"{year}{k}X"
+        if not os.path.exists(os.path.join(DATA, code, "list.json")):
+            if out_of_time() or (year < YEAR and code in asked):
+                break
+            page = request(STATUS + f"Bills_all_bills.cfm?year={year}&sessiontype={k}X&btype=bill", f"{code} list", "</main>")
+            if not page or not rows(page):
+                if page:
+                    asked[code] = TODAY.isoformat()
+                    save(asked, path)
+                break
+        out.append(code)
+    return out
+
+
+def read_lists(code, folder):
     """The session's lists; None unless the bill and resolution lists were read."""
+    year, stype = kind_of(code)
     os.makedirs(os.path.join(folder, "lists"), exist_ok=True)
     last = load(os.path.join(folder, "list.json")) or {}
-    q = f"year={year}&sessiontype=RS"
+    q = f"year={year}&sessiontype={stype}"
     out = {"read": datetime.now().isoformat(timespec="minutes"), "bills": {}, "laws": {}, "governor": {}, "votes": []}
     pages = [("all_bills", f"Bills_all_bills.cfm?{q}&btype=bill"), ("resolutions", f"res_list.cfm?{q}&btype=res"),
              ("completed", f"Bills_all_pass.cfm?{q}&btype=bill"), ("votes", f"votes.cfm?{q}&btype=bill")]
@@ -311,16 +346,19 @@ def page_links(page):
     return docs, rolls
 
 
-def session(year):
+def session(code):
     """One session's lists and bill pages. True when the session exists (its lists have bills)."""
-    folder = os.path.join(DATA, str(year))
+    year, stype = kind_of(code)
+    folder = os.path.join(DATA, str(code))
     state_path = os.path.join(folder, "state.json")
     state = load(state_path, {})
     listing = load(os.path.join(folder, "list.json"))
     fresh = year >= YEAR or not listing or not state.get("listed") or \
         state["listed"] < (TODAY - timedelta(days=LIST_DAYS)).isoformat()
+    if stype != "RS":
+        fresh = not listing or recent(listing)
     if fresh:
-        got = read_lists(year, folder)
+        got = read_lists(code, folder)
         if got and got["bills"]:
             listing = got
             os.makedirs(folder, exist_ok=True)
@@ -342,10 +380,12 @@ def session(year):
     urgent = [k for k in wanted if (not have(k) and absent.get(k) != wanted[k]) or (have(k) and signals.get(k) != wanted[k])]
     old = (TODAY - timedelta(days=REFRESH_DAYS)).isoformat()
     live = year > YEAR or (year == YEAR and TODAY.month <= 6)  # the session and its signing period
+    if stype != "RS":
+        live = recent(listing)
     rest = [k for k in wanted if k not in urgent and have(k) and live and read.get(k, "") < old]
     rest.sort(key=lambda k: read.get(k, ""))  # oldest copies first
     todo = urgent + rest[:REFRESH_MAX]
-    print(f"{year}: {len(wanted)} bills and joint resolutions listed; {len(urgent)} new or changed, {len(rest)} copies"
+    print(f"{code}: {len(wanted)} bills and joint resolutions listed; {len(urgent)} new or changed, {len(rest)} copies"
           f" over {REFRESH_DAYS} days old; {len(todo)} to read", flush=True)
     got = 0
     for k in todo:
@@ -365,7 +405,7 @@ def session(year):
         if got % 50 == 0:
             save(state, state_path)
     save(state, state_path)
-    print(f"{year} bills: {got} of {len(todo)} read", flush=True)
+    print(f"{code} bills: {got} of {len(todo)} read", flush=True)
     return True
 
 
@@ -397,7 +437,7 @@ def roll_calls(year):
     todo = []
     for pdf in sorted(pdfs):
         m = ROLL.match(f'href="{pdf}"')
-        if not m or int(m.group(2)) != year:
+        if not m or m.group(2).upper() != "{}/{}".format(*kind_of(year)):
             continue
         path = os.path.join(folder, "votes", m.group(3).lower(), m.group(4) + ".txt")
         if not os.path.exists(path) and bad.get(pdf, 0) < 3:
@@ -836,6 +876,13 @@ def main():
                 break
             if session(year):
                 live.append(year)
+        # Special sessions (2026-12-10, the owner), each in its own folder.
+        extra = []
+        for year in years:
+            extra += specials(year)
+        for code in extra:
+            if not out_of_time() and session(code):
+                live.append(code)
         if PDFTOTEXT:
             for year in live:
                 if out_of_time():

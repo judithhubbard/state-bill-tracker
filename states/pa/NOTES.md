@@ -158,3 +158,12 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   The other states that took office early were checked the same day: their session files still hold the outgoing
   members (NH, WV, IN, TN, SC, OK, AL, ID, ME write the members-elect to contacts_2027.json); their few untied
   late names are members who left mid-session.
+
+## Special sessions (2026-12-10)
+
+A special session has a bill history file of its own, `session=2023_1` beside the regular session's `2023_0` (one that doesn't
+exist answers with a web page), bill pages at /legislation/bills/2023/1/hb1 and roll calls numbered apart (`sessInd=1`).
+fetch.py's `specials()` reads a past session's once (listed in `SPECIALS`) and asks for the current session's next each
+run; convert.py's adds their bills to the two-year session's (docs/features.md, "Special sessions"). Since 2023, one:
+2023-24 Special Session No. 1 (justice for victims of childhood sexual abuse): HB 1, an amendment, and HB 2, both passed
+by the House on February 24, 2023 and no further; six House resolutions left out. 2025-26: none by December 2026.

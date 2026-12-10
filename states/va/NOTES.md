@@ -255,3 +255,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **HB 1736 and SB 1348 of 2025 (2026-12-07):** in the DLS publication all along, under "HB 1726." and "SB1348."; vetoes.py
   now files a letter under the bill it names and allows the missing space, and reads each year's publication once more
   (`DLS_READER`); data_check fails on an explanation kept for a bill that wasn't vetoed (docs/data-traps.md).
+
+- **Special sessions (2026-12-10; docs/features.md, "Special sessions"):** shown with their year's. The LIS files number a
+  special session after its year ("20262", 2026 Special Session I): fetch.py's `specials()` reads them into
+  data/va/<code>/ as the regular ones; convert.py's `specials()` finds them there and in states/va/specials/<code>/, which
+  holds what the files lack: 2023's whole (404 in the LIS and legacy files; HB 6001, the budget, from the legacy LIS's bill
+  page: no member votes), and six of 2024's bills (its BILLS.CSV stops early though HISTORY.CSV has them: HB 6004 and SB
+  6009-6012 from the legacy LIS's Bills.csv, and HJ 6007, the redistricting amendment's first passage of October 2025,
+  its description after HJ 4 of 2026's). Only numbers of four digits are read: HB 30 of 2026, the budget, carried into
+  Special Session I, has its whole record (law, Chapter 1) in the regular list. Since 2023: 2023 SS I (1 bill, 1 law), 2024
+  SS I (May 2024 to October 2025; 16 records, Chapters 1-4: 3 laws, HB 6004 and SB 6012 one record), 2026 SS I (4 tax and
+  energy bills of October, in committee); 2025 had none of its own.

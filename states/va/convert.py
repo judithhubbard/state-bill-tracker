@@ -22,6 +22,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from . import profile as P
+from states import special as SP, special_texts as ST
 from states.undated import settle
 from states.twins import choose, merged as _merged
 
@@ -30,7 +31,22 @@ HOUSE = {"H": "House", "S": "Senate"}
 
 
 def folder(session):
-    return os.path.join(P.DATA, f"{session}1")
+    return os.path.join(P.DATA, SP.code_of(session, f"{session}1"))
+
+
+# What LIS's files of a special session lack, copied here (2026-12-10; NOTES.md, "Special sessions"): its 2023 one whole
+# (the legacy LIS's page on its one bill), six of 2024's bills.
+EXTRA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "specials")
+
+
+def specials(session):
+    """The year's special sessions (a folder "20262", the 2026 Special Session I's LIS files, or one in EXTRA)."""
+    out = []
+    for n in range(2, 10):
+        sp = SP.Special(session, n - 1, f"{session}{n}")
+        if any(code in (os.listdir(d) if os.path.isdir(d) else ()) for d, code in ((P.DATA, sp.code), (EXTRA, sp.code))):
+            out.append(sp)
+    return out
 
 
 def sessions():
@@ -40,6 +56,21 @@ def sessions():
 
 def rows(session, name):
     path = os.path.join(folder(session), name)
+    if SP.is_special(session):
+        # (A bill carried over from the regular session keeps its number, and the regular list has its whole record: the
+        # budget, HB 30 of 2026, passed in Special Session I. Only the special session's own, HB 4001 or 6001 up.)
+        key = {"BILLS.CSV": "Bill_id", "HISTORY.CSV": "Bill_id", "Sponsors.csv": "BILL_NUMBER", "Summaries.csv": "SUM_BILNO"}.get(name)
+        seen = set()
+        for p in (path, os.path.join(EXTRA, session.code, name)):
+            got = list(_file_rows(p))
+            new = [r for r in got if not key or r.get(key) not in seen]
+            seen |= {r.get(key) for r in got}
+            yield from (r for r in new if not key or len(re.sub(r"\D", "", r.get(key) or "")) >= 4 and not re.match(r"[A-Z]+0", r[key]))
+        return
+    yield from _file_rows(path)
+
+
+def _file_rows(path):
     if not os.path.exists(path):
         return
     # Windows text, except 2023's Summaries.csv (legacy LIS), which is UTF-8 ("criteria\u2014holding" read as
@@ -293,7 +324,9 @@ def _idf():
         for y in sessions():
             path = os.path.join(P.DATA, f"texts_{y}.json")
             if os.path.exists(path):
-                docs += [set(re.findall(r"[a-z0-9]{3,}", t["statement"].lower())) for t in json.load(open(path)).values()]
+                # (Not the special sessions', "HBXA6001", which a conversion adds to the file.)
+                docs += [set(re.findall(r"[a-z0-9]{3,}", t["statement"].lower())) for k, t in json.load(open(path)).items()
+                         if not re.match(r"[A-Z]+X[A-I]\d", k)]
         df = defaultdict(int)
         for d in docs:
             for w in d:
@@ -375,6 +408,11 @@ def veto_memos(session, recs):
 
 
 def load_session(session):
+    """A year's bills, its special sessions' with them (states/special.py)."""
+    return ST.together(_load_session, session, specials(session), _PARTIES, P.DATA)
+
+
+def _load_session(session):
     """Read one session's bills and return (records, bill number -> record index, fetched time, delegation)."""
     live = session >= CURRENT
     comms = {r["COM_COMNO"]: (r["CHAMBER"], r["COM_NAME"]) for r in rows(session, "Committees.csv")}
@@ -393,16 +431,16 @@ def load_session(session):
     for r in rows(session, "Sponsors.csv"):
         spons[num(r["BILL_NUMBER"])].append(r)
     calls = read_votes(session, names)
-    fetched = datetime.fromtimestamp(os.path.getmtime(os.path.join(folder(session), "BILLS.CSV")),
-                                     ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
+    at = os.path.join(folder(session), "BILLS.CSV")
+    fetched = "" if SP.is_special(session) else datetime.fromtimestamp(os.path.getmtime(at), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
 
     # The current session's members are tied to their seats ("S:34", "H:71"), so the page can show how each
     # legislator voted and which bills they sponsor; earlier sessions' members keep their names.
-    seat_of, party_of = seats(session) if session == CURRENT else ({}, {})
+    seat_of, party_of = seats(session) if int(session) == CURRENT else ({}, {})
     # Parties for the other sessions too (2026-11-26: 2023-25 and 2027 showed none): LIS member ids ("H0386") are the same
     # in every session, so a member's party comes from the newest contacts file that has them; then from the other
     # sessions' own lists (states/va/parties.json: members who have left, from Open States' public-domain people data).
-    if session != CURRENT:
+    if int(session) != CURRENT:
         party_of = {**old_parties(), **newest_parties()}
 
     def member(mid):
@@ -563,7 +601,7 @@ def load_session(session):
                 "actions": [[d, t] for d, _, t, _ in acts]}
         rec = {
             "nums": [p], "base": [p],
-            "prev": earlier(session, p, any(re.match(r"Continued from (last|\d{4}) session", x) for _, _, _, x in acts)),
+            "prev": set() if SP.is_special(session) else earlier(session, p, any(re.match(r"Continued from (last|\d{4}) session", x) for _, _, _, x in acts)),
             "title": title, "summary": "", "act": "", "lawCode": "", "law": None, "laws": [],
             "comms": comm_list, "topics": topics, "places": [], "narrow": P.narrow_kind(title),
             "commFate": fate, "mainTopic": main_topic, "local": "local" in topics,
@@ -594,7 +632,14 @@ def load_session(session):
         }
         index[p] = len(recs)
         recs.append(rec)
+    if SP.is_special(session):
+        for r in recs:
+            r["vers"][0]["link"] = f"https://lis.virginia.gov/bill-details/{session.code}/{r['nums'][0]}"
+        from states.va import texts as _texts
+        ST.keep(session, _texts.read(session))
     recs, index = twins(session, bills, recs, index)
+    if SP.is_special(session):
+        return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
     veto_memos(session, recs)
     # Letters with no allowed source (the May vetoes of 2025), copied by hand into states/va/vetoes_by_hand.json
     # (states/letters.py's by_hand(); notes/vetoes-by-hand.md). A hand copy wins over the sources above.
@@ -665,7 +710,11 @@ def pair_up(cands):
 def twins(session, bills, recs, index):
     """The records and index with each pair as one record, under both numbers."""
     try:
-        texts = json.load(open(os.path.join(P.DATA, f"texts_{session}.json")))
+        if SP.is_special(session):
+            from states.va import texts as _texts
+            texts = _texts.read(session)
+        else:
+            texts = json.load(open(os.path.join(P.DATA, f"texts_{session}.json")))
     except (OSError, ValueError):
         return recs, index
     cands = {}

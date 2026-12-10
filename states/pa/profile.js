@@ -34,7 +34,7 @@ const STATE = {
   billUrl: (p, session = DATA.session) => `https://www.palegis.us/legislation/bills/${session}/${p.toLowerCase()}`,
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(v.p)}: status, text, votes and fiscal notes`)).join("<br>");
+    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))}: status, text, votes and fiscal notes`)).join("<br>");
   },
 
   // A session convenes the first Tuesday of January of an odd year; members' terms, and the bills, end November 30

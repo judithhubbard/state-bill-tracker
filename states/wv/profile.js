@@ -43,7 +43,7 @@ const STATE = {
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
     const out = [];
-    for (const v of b.vers) out.push(link(STATE.billUrl(v.p), `${esc(v.p)}: the Legislature's page (history, each version's text, roll calls)`));
+    for (const v of b.vers) out.push(link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))}: the Legislature's page (history, each version's text, roll calls)`));
     return out.join("<br>");
   },
 
@@ -70,8 +70,10 @@ const STATE = {
   // The governor has 5 days (not counting Sundays) to sign or veto a bill during the session; when the session ends first,
   // 15 days (not counting Sundays) after it ends. A bill not returned in time becomes law without a signature (Constitution,
   // Art. VII, sec. 14).
-  govDeadline(iso) {
+  // (special: a special session's bill. One lasts a few days, so the 15 days after it ends apply.)
+  govDeadline(iso, session, special) {
     if (!iso) return null;
+    if (special) return STATE.plusWeekdays(iso, 15);
     const end = STATE.sessionEnds(Number(iso.slice(0, 4))), five = STATE.plusWeekdays(iso, 5);
     return five <= end ? five : STATE.plusWeekdays(end, 15);
   },

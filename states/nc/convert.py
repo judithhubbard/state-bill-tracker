@@ -1,5 +1,5 @@
 """North Carolina's bills (downloaded by states/nc/fetch.py from ncleg.gov) in the shape build_data.py reads. House and
-Senate bills of each two-year session; resolutions and extra sessions are left out.
+Senate bills of each two-year session, with its extra sessions' (specials()); resolutions are left out.
 
 Each bill page gives sponsors (primary first, with member ids in the current session), attributes (Public or Local),
 keywords, the session law ("SL 2025-13"), a table of roll calls and the history: "Ref To Com On X" (or "Ref to the Com on
@@ -18,6 +18,8 @@ from states.undated import settle
 from states import letters as L
 from states import places as PL
 from states import rewrites as RW
+from states import special as SP
+from states import special_texts as ST
 
 HOUSE = {"S": "Senate", "H": "House"}
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
@@ -25,7 +27,14 @@ _PARTIES = {}
 
 
 def folder(session):
-    return os.path.join(P.DATA, str(session))
+    return os.path.join(P.DATA, SP.code_of(session, str(session)))
+
+
+def specials(session):
+    """The session's extra sessions with bills in hand, in folders of their own ("2025E1": fetch.py's special())."""
+    codes = [f for f in os.listdir(P.DATA) if re.fullmatch(rf"{int(session)}E\d", f)]
+    return [SP.Special(int(session), int(c[-1]), c) for c in sorted(codes)
+            if glob.glob(os.path.join(P.DATA, c, "bills", "*.json"))]
 
 
 def sessions():
@@ -140,13 +149,18 @@ def bill_places(b, local):
 
 
 def load_session(session):
+    """A session's bills with its extra sessions' (states/special.py)."""
+    return ST.together(_load_session, session, specials(session), _PARTIES, P.DATA)
+
+
+def _load_session(session):
     """Read one session's bills and return (records, bill number -> record index, fetched time, delegation)."""
     path = os.path.join(P.DATA, f"contacts_{session}.json")
     if not os.path.exists(path):
         paths = sorted(glob.glob(os.path.join(P.DATA, "contacts_*.json")))
         path = paths[-1] if paths else ""
     people = json.load(open(path))["people"] if path else {}
-    current = session == CURRENT
+    current = int(session) == CURRENT
     seat_of = {str(p["id"]): sid for sid, p in people.items() if p.get("id")}
     # Roll-call names: "Adams", or "D. Hall" where two members share a last name.
     by_name = {}
@@ -252,6 +266,8 @@ def load_session(session):
         names = []
         for s in (b.get("primary") or []) + (b.get("sponsors") or []):
             sid = seat_of.get(str(s.get("id"))) if current else None
+            if current and not sid and SP.is_special(session):  # (an extra session's pages link no members)
+                sid = by_name.get((s.get("chamber"), text(s.get("name"))))
             name = people[sid]["name"] if sid else text(s.get("name"))
             if sid and people[sid].get("party"):
                 parties[(sid[0], name)] = people[sid]["party"][:1]
@@ -339,7 +355,7 @@ def load_session(session):
             words = title
         action_dates = [s[0] for s in steps if s[0]]
         rec = {
-            "nums": [p], "base": [p], "prev": earlier(session, b),
+            "nums": [p], "base": [p], "prev": set() if SP.is_special(session) else earlier(session, b),
             "title": title, "summary": "", "act": "", "lawCode": "", "law": None, "laws": [],
             "comms": comm_list, "topics": topics, "places": bill_places(b, local), "narrow": "place" if local else P.narrow_kind(title),
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": local,
@@ -369,13 +385,19 @@ def load_session(session):
                       "cosp": len(cos), "statusDesc": desc, "committee": comm if place == "committee" and stage in (0, 2) else None,
                       "actions": [[s[0], s[2]] for s in steps]}],
         }
+        if SP.is_special(session):
+            rec["vers"][0]["link"] = f"https://www.ncleg.gov/BillLookUp/{SP.code_of(session, '')}/{p}"
         rec["vetoMemo"] = veto_message(session, p, stage, rec["keyDates"][6][:10])
         index[p] = len(recs)
         recs.append(rec)
         meta[p] = {"title": re.sub(r"[^a-z0-9]", "", (b.get("title") or "").lower()), "counties": b.get("counties") or "",
                    "changed": len(b.get("editions") or []) > 2 or "Text has changed" in (b.get("attributes") or ""),
-                   "both": stage >= 3, "budget": rec["budget"]}
+                   "both": stage >= 3, "budget": rec["budget"],
+                   "twin": (re.search(r"\( ?=([HS]\d+) ?\)", b.get("heading") or "") or ["", ""])[1]}
     recs, index = twins(session, recs, index, meta)
+    if SP.is_special(session):
+        from states.nc import billtext
+        ST.keep(session, billtext.entries(SP.code_of(session, "")))
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 
@@ -393,8 +415,10 @@ def load_session(session):
 def twins(session, recs, index, meta):
     from states import twins as TW
     from states.nc import billtext
-    leads = billtext.load(session)
+    leads = billtext.load(SP.code_of(session, str(session)))
     words = TW.words_of(recs, index)
+    if SP.is_special(session):  # few bills, each page's heading naming its twin: "Senate Bill 2 ( =H3 )"
+        leads = {p: {"full": "=".join(sorted([p, m["twin"]]))} for p, m in meta.items() if m["twin"]}
     texts = {p: (None if m["budget"] else (leads.get(p) or {}).get("full")) for p, m in meta.items()}
 
     def check(h, s):

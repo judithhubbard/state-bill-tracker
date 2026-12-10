@@ -1,5 +1,5 @@
 """Connecticut's bills (downloaded by states/ct/fetch.py from the General Assembly's FTP server) in the shape
-build_data.py reads. One session a year; House and Senate bills only.
+build_data.py reads. One session a year, with the year's special sessions' bills (specials()); House and Senate bills only.
 
 The history lines are kept as written except the steps the site's rules use. Committees are joint (both houses'
 members), so a referral belongs to the house the bill is in; floor steps name their house ("HOUSE PASSED", "SEN.
@@ -14,11 +14,13 @@ by a majority but less ("HOUSE ADOPTED, BUT NOT BY THE NECESSARY 3/4THS"), it ha
 elected next, then goes to the voters (Constitution of Connecticut, Art. XII).
 """
 import csv, glob, io, json, os, re
+from collections import Counter
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from states.ct import profile as P
 from states.ct import vetoes as V
+from states import special as SP
 from states.undated import settle
 
 HOUSE = {"S": "Senate", "H": "House"}
@@ -65,6 +67,27 @@ def titled(t):
 
 AMENDMENT = re.compile(r"^RESOLUTION (?:(?:PROPOSING|APPROVING) (?:AN? )?(?:AMENDMENTS? TO THE (?:STATE )?CONSTITUTION|(?:STATE )?CONSTITUTIONAL AMENDMENTS?)"
                        r"|AMENDING THE (?:STATE )?CONSTITUTION)\b", re.I)
+
+
+_SPECIALS = {}
+
+
+def specials(session):
+    """A special session's bills are in the year's own files under another session number (bill_info's sess_num: 2025's
+    regular session is 185, November 2025's special session 189, its HB 8001-8004): {"HB08001": its place in the year, 1}."""
+    if session not in _SPECIALS:
+        nums = {r["bill_num"]: int(r["sess_num"]) for r in rows(session, "bill_info") if (r.get("sess_num") or "").isdigit()}
+        count = Counter(nums.values())
+        regular = max(count, key=count.get) if count else 0
+        places = {n: k for k, n in enumerate(sorted(n for n in count if n > regular), 1)}
+        _SPECIALS[session] = {b: places[n] for b, n in nums.items() if n in places and b[:2] in ("HB", "SB", "HJ", "SJ")}
+    return _SPECIALS[session]
+
+
+def number(session, raw):
+    """"HB05001" -> "HB5001"; a special session's, "HB08001" of 2025 -> "HBXA8001" (states/special.py)."""
+    p, k = raw[:2] + str(int(raw[2:])), specials(session).get(raw)
+    return SP.number(p, k) if k else p
 
 
 def is_amendment(num, title):
@@ -185,6 +208,8 @@ def _session(session):
         out = {}
         for r in rows(session, "bill_info"):
             num = r.get("bill_num", "")
+            if num in specials(session):
+                continue
             if is_amendment(num, r.get("bill_title", "")):
                 # Amendments have no statement of purpose: matched with amendments by the words of what they'd change.
                 words = set(re.findall(r"[a-z0-9]{3,}", amendment_subject(r.get("bill_title", "")))) - _SKIP
@@ -439,7 +464,11 @@ def load_session(session):
             ],
             "votes": votes, "firstComms": first_comms, "vers": [ver],
         }
-        index[p] = len(recs)
+        k = specials(session).get(raw_num)
+        if k:
+            ver["link"] = f"https://www.cga.ct.gov/asp/cgabillstatus/cgabillstatus.asp?selBillType=Bill&which_year={session}&bill_num={p[2:]}"
+            SP.mark([rec], k)
+        index[rec["nums"][0]] = len(recs)
         recs.append(rec)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}

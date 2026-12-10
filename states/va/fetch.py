@@ -14,7 +14,7 @@ converter reads. Their formats differ (dates "02/15/23", padded bill numbers, "L
 labels); states/va/convert.py and texts.py read both.
 """
 import os, re, sys, time, urllib.error, urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -60,6 +60,11 @@ def get(url, path):
 def main():
     for session in range(FIRST, CURRENT + 2):
         one(session)
+    for session in range(FIRST, CURRENT + 1):
+        try:
+            specials(session)
+        except Exception as e:  # noqa: BLE001
+            print(f"special sessions of {session} not refreshed: {type(e).__name__}: {e}", file=sys.stderr)
 
 
 def one(session):
@@ -81,6 +86,48 @@ def one(session):
     print(f"{session}: {len(got)} files" if got else f"{session}: not published yet")
     if not got and not os.listdir(folder):
         os.rmdir(folder)
+
+
+def specials(session):
+    """The session's special sessions' files (the LIS's number after the year: "20262", 2026 Special Session I), into
+    data/va/20262/. This year's: each run until two months after its bills' last step, and the next one is asked for
+    (404 until there is one); a past year's once (specials.json). Never holds the run back: what fails is asked next run."""
+    import json
+    path = os.path.join(P.DATA, "specials.json")
+    try:
+        asked = json.load(open(path))
+    except (OSError, ValueError):
+        asked = {}
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).date()
+    for n in range(2, 10):
+        code = f"{session}{n}"
+        folder = os.path.join(P.DATA, code)
+        bills = os.path.join(folder, "BILLS.CSV")
+        if os.path.exists(bills):
+            days = re.findall(r'"(\d{1,2})/(\d{1,2})/(\d{4})"', open(bills, encoding="cp1252", errors="replace").read())
+            newest = max((f"{y}-{int(m):02d}-{int(d):02d}" for m, d, y in days), default="")
+            if session < CURRENT - 1 or newest < (today - timedelta(days=60)).isoformat():
+                continue
+        elif session < CURRENT and code in asked:
+            break
+        os.makedirs(folder, exist_ok=True)
+        got = 0
+        try:
+            # (BILLS.CSV last: its presence marks the session as downloaded.)
+            if get(f"{BASE}/{code}/Committees.csv", os.path.join(folder, "Committees.csv")):
+                for name in ("HISTORY.CSV", "VOTE.CSV", "Members.csv", "Sponsors.csv", "Summaries.csv", "BILLS.CSV"):
+                    got += bool(get(f"{BASE}/{code}/{name}", os.path.join(folder, name)))
+        except SystemExit as e:
+            print(f"special session {code} not refreshed: {e}", file=sys.stderr)
+            return
+        if not os.path.exists(bills):
+            if not os.listdir(folder):
+                os.rmdir(folder)
+            asked[code] = today.isoformat()
+            with open(path, "w") as f:
+                json.dump(asked, f, indent=0, sort_keys=True)
+            break
+        print(f"special session {code}: {got} files")
 
 
 def legislators():

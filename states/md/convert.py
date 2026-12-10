@@ -1,5 +1,5 @@
 """Maryland's bills (downloaded by states/md/fetch.py) in the shape build_data.py reads. House and Senate bills of each
-regular session; joint resolutions and special sessions are left out.
+regular session, and special sessions' bills with their year's (specials()); joint resolutions are left out.
 
 The bill list gives each bill's committees, the date and result of each step in each house (first reading and
 referral, hearing, committee report, second and third reading), how the houses settled differences
@@ -19,10 +19,11 @@ the governor's action on the bill's last day.
 """
 import json, os, re, unicodedata
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from states import letters as L
+from states import special as SP, special_texts as ST
 from states.md import profile as P
 from states.undated import settle
 from states import twins as TW
@@ -55,8 +56,11 @@ def source_checks(loaded):
 
 
 def load(session):
-    return [b for b in json.load(open(os.path.join(P.DATA, f"legislation_{session}RS.json")))
-            if b["BillNumber"][:2] in ("HB", "SB") and not TEST_BILL.search(b.get("Title") or "")]
+    """The session's bill list. (The regular session's list has held a special session's bills too, HB 2101 of 2026,
+    "2026 Special Session 1": they're shown from its own, specials().)"""
+    return [b for b in json.load(open(os.path.join(P.DATA, f"legislation_{SP.code_of(session, f'{session}RS')}.json")))
+            if b["BillNumber"][:2] in ("HB", "SB") and (SP.is_special(session) or "Special" not in str(b.get("YearAndSession") or ""))
+            and not TEST_BILL.search(b.get("Title") or "")]
 
 
 # The General Assembly's IT office's test records in a bill list (2026-12-08: 2027's first entry, HB 2000 / SB 2000,
@@ -101,7 +105,7 @@ def number(n):
 
 def governor(session):
     """Bill number ("HB0270") -> [[chamber, date, action]]: the governor's actions and what followed (overrides)."""
-    path = os.path.join(P.DATA, f"governor_{session}.json")
+    path = os.path.join(P.DATA, f"governor_{SP.code_of(session, session)}.json")
     try:
         return {k: v["lines"] for k, v in json.load(open(path)).items()}
     except (OSError, ValueError):
@@ -246,7 +250,9 @@ def floor_ready(session):
 def rolls(session):
     """(house, bill, legislative day) -> the bill's third-reading roll calls that day, in order: the passage votes the bill
     list's history shows. Amendments, motions, quorum calls, the concurrence's "Bill is on Third Reading for Final
-    Passage" and conference reports aren't kept: the bill list gives them no day, so they'd have no history line."""
+    Passage" and conference reports aren't kept: the bill list gives them no day, so they'd have no history line. (A
+    special session's roll calls are numbered on with its year's, under the year's address: House 1730-1756 of 2026.)"""
+    session = int(session)
     if session not in _ROLLS:
         out = defaultdict(list)
         cal = _CAL.setdefault(session, defaultdict(set))
@@ -291,7 +297,7 @@ def calendar_day(session, h, day, after=""):
     of the ones before and after it, and never before its own date (legislative days run behind the calendar, never ahead).
     With no roll calls read (a first copy not complete), the legislative day as before."""
     rolls(session)
-    cal = _CAL.get(session) or {}
+    cal = _CAL.get(int(session)) or {}
     if not day or not cal:
         return day
     held = sorted(cal.get((h, day), ()))
@@ -318,7 +324,7 @@ def vote_seat(session, h, name, by_data, served):
     as the bill list names that member (a member who has since left, or changed houses, stays a name)."""
     n = name
     if re.fullmatch(r"(Mr\.|Madam) President|President|Speaker|Madam Speaker|Mr\. Speaker", n):
-        n = PRESIDING[h].get(session, PRESIDING_DEFAULT[h])
+        n = PRESIDING[h].get(int(session), PRESIDING_DEFAULT[h])
     key = (h, n) if (h, n) in by_data else None
     if not key:
         last, _, init = n.partition(",")
@@ -494,7 +500,22 @@ def committee_votes(session, p, comm_names, by_data, served):
     return out
 
 
+def specials(session):
+    """The year's special sessions with bills here ("2026S1", fetch.py's specials())."""
+    out = []
+    for f in sorted(os.listdir(P.DATA)):
+        m = re.fullmatch(rf"legislation_({int(session)}S(\d))\.json", f)
+        if m and load(sp := SP.Special(session, int(m.group(2)), m.group(1))):
+            out.append(sp)
+    return out
+
+
 def load_session(session):
+    """A year's bills, its special sessions' with them (states/special.py)."""
+    return ST.together(_load_session, session, specials(session), _PARTIES, P.DATA)
+
+
+def _load_session(session):
     """Read one session's bills and return (records, bill number -> record index, fetched time, delegation)."""
     people = contacts()
     by_data = {(sid[0], p["dataName"]): p for sid, p in people.items()}
@@ -533,7 +554,7 @@ def load_session(session):
             parties[(h, full)] = p["party"][:1]
         return full
 
-    path = os.path.join(P.DATA, f"legislation_{session}RS.json")
+    path = os.path.join(P.DATA, f"legislation_{SP.code_of(session, f'{session}RS')}.json")
     fetched = datetime.fromtimestamp(os.path.getmtime(path), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
     texts, recs, index = {}, [], {}
     gov = governor(session)
@@ -620,6 +641,8 @@ def load_session(session):
                 t = "Became law without the governor's signature"
             gov_steps.append((d, GOV_HOUSE.get(h, "G"), t.strip()))
         signed_day = veto_day = ""
+        # (The day every bill passed has its chapter by; a special session's, two months after the bill's last step.)
+        over_by = (datetime.fromisoformat(last_day) + timedelta(days=60)).date().isoformat() if SP.is_special(session) else f"{session}-06-15"
         # A constitutional amendment gets a chapter number but goes to the voters, not the governor. One that also changes
         # statutes is signed too, its enactment still "subject to constitutional referendum" (2026-12-03: HB 604 / SB 28
         # and HB 2100 of 2026, Questions 1 and 3 of November 2026, had read as laws).
@@ -647,7 +670,7 @@ def load_session(session):
         elif vetoed_on:
             stage, veto_day = 6, vetoed_on[1]
             steps += gov_steps
-        elif status.startswith("Vetoed") or (b.get("PassedByMGA") and (re.search(r"\bveto", status, re.I) or str(datetime.now().date()) > f"{session}-06-15")):
+        elif status.startswith("Vetoed") or (b.get("PassedByMGA") and (re.search(r"\bveto", status, re.I) or today > over_by)):
             stage = 6
             steps.append(("", "G", "VETOED"))
         elif b.get("PassedByMGA"):
@@ -739,7 +762,9 @@ def load_session(session):
             ],
             "votes": votes, "firstComms": [(refs[0][0], refs[0][1], fate == "passed")] if refs else [],
             "vers": [{"p": p, "sponsor": sponsor, "district": 0, "cosponsors": cos, "primes": 1, "cosp": len(cos),
-                      "statusDesc": desc, "committee": committee if stage in (0, 2) else None, "actions": actions}],
+                      "statusDesc": desc, "committee": committee if stage in (0, 2) else None, "actions": actions,
+                      **({"link": f"https://mgaleg.maryland.gov/mgawebsite/Legislation/Details/{b['BillNumber'].lower()}?ys={session.code}"}
+                         if SP.is_special(session) else {})}],
         }
         w = withdrawn.get(title.lower()) if stage == 3 and "const" in topics else None
         if w and not (w[1] == p and w[2] == session):
@@ -747,7 +772,10 @@ def load_session(session):
             rec["offBallot"] = ["withdrawn", w[0], f"by {w[1]} of {w[2]}"]
         index[p] = len(recs)
         recs.append(rec)
-    json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
+    if SP.is_special(session):
+        ST.keep(session, texts)
+    else:
+        json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     recs, index = twins(session, recs, index)
     settle(recs, [], (path,))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}

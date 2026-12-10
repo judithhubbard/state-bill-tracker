@@ -5,6 +5,8 @@ robots.txt; see the state-survey-2026-10-31 memory).
 - Each regular session's bill list (/<year>RS/misc/billsmasterlist/legislation.json: every bill's sponsors, synopsis,
   committees, the dates and results of each reading in each house, the chapter number and the status) into
   data/md/legislation_<year>RS.json. A finished session's (after its governor's last vetoes, by June) is read once.
+- Special sessions' bill lists (/2026S1/misc/billsmasterlist/legislation.json, "[]" for one with no bills), into
+  data/md/legislation_2026S1.json (`specials()`).
 - The governor's actions and the veto overrides, which the bill list lacks: each bill the General Assembly passed, its
   page (/mgawebsite/Legislation/Details/<bill>?ys=<year>RS), whose history has the day the governor signed or vetoed it
   ("Post Passage") and any override, often months later in another session ("Overridden (111-23)", "Became law per
@@ -173,9 +175,58 @@ def history(page):
     return out, re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", st.group(1)))).strip() if st else ""
 
 
+def specials(y):
+    """Year y's special sessions' bill lists (/2026S1/misc/billsmasterlist/legislation.json), each into
+    data/md/legislation_2026S1.json: the last one known is read again for two months after its last step, and the next
+    one asked for (404 until there is one) every run this year, once for a past year (specials.json). Returns their codes
+    ("2026S1"). Never marks Maryland incomplete."""
+    asked_path = os.path.join(DATA, "specials.json")
+    try:
+        asked = json.load(open(asked_path))
+    except (OSError, ValueError):
+        asked = {}
+    out, this_year = [], y == TODAY.year or (y == TODAY.year - 1 and TODAY.month == 1)
+    for k in range(1, 10):
+        code = f"{y}S{k}"
+        path = os.path.join(DATA, f"legislation_{code}.json")
+        if os.path.exists(path):
+            newest = newest_day(path)
+            if not this_year or newest and newest < (TODAY - timedelta(days=60)).isoformat():
+                out.append(code)
+                continue
+        elif asked.get(code) and not this_year:
+            break
+        code_, body = vote_pdf(f"{SITE}/{code}/misc/billsmasterlist/legislation.json")
+        try:
+            data = json.loads(body.decode("utf-8").strip() or "[]") if code_ == 200 else None  # (2025S1's is blank: no bills)
+        except ValueError:
+            data = None
+        if isinstance(data, list):
+            json.dump(data, open(path + ".tmp", "w"), ensure_ascii=False)
+            os.replace(path + ".tmp", path)
+            out.append(code)
+            print(f"{code}: {len(data)} bills (special session)")
+            continue
+        if os.path.exists(path):
+            out.append(code)
+        elif code_ == 404:
+            asked[code] = TODAY.isoformat()
+            json.dump(asked, open(asked_path, "w"), indent=0, sort_keys=True)
+        break
+    return out
+
+
+def newest_day(path):
+    """The newest date in a bill list's dates of steps ("...Date...": "2026-08-04"), or ""."""
+    return max((str(v)[:10] for b in json.load(open(path)) for k, v in b.items() if "Date" in k and v), default="")
+
+
 def governor(y, bills, vetoes_only=False):
-    """The governor's actions and overrides of the bills the General Assembly passed in year y's session."""
+    """The governor's actions and overrides of the bills the General Assembly passed in year y's session (or special
+    session "2026S1": its pages are under that code)."""
     path = os.path.join(DATA, f"governor_{y}.json")
+    codes = (y,) if isinstance(y, str) else (f"{y}RS", f"{y}S1", f"{y}S2")
+    y = int(str(y)[:4])
     try:
         have = json.load(open(path))
     except (OSError, ValueError):
@@ -217,8 +268,8 @@ def governor(y, bills, vetoes_only=False):
             break
         # Bills of a special session held after the regular one are in its list too (HB 2101 of 2026, August 3), with
         # pages under the special session's code ("NotFound" under 2026RS).
-        for code in ("RS", "S1", "S2"):
-            page = get(f"{SITE}/mgawebsite/Legislation/Details/{n.lower()}?ys={y}{code}")
+        for code in codes:
+            page = get(f"{SITE}/mgawebsite/Legislation/Details/{n.lower()}?ys={code}")
             if not page or "Legislation History" in page:
                 break
         if not page or "Legislation History" not in page:
@@ -430,6 +481,7 @@ def floor_agendas(year):
 # how far the walk got are in data/md/votes/<year>/state.json.
 VOTE_MINUTES = float(os.environ.get("MD_VOTE_MINUTES", 15))  # of a run, after everything else
 VOTE_GAP = 30  # numbers missing in a row that end a session's walk (the first time)
+SPECIAL_NOW = set()  # years whose special session met in the last month (main())
 VOTE_RECHECK = 7  # days before a missing number below the highest is asked again (this year's session only)
 
 
@@ -462,7 +514,7 @@ def roll_calls(y, deadline):
         state = json.load(open(spath))
     except (OSError, ValueError):
         state = {}
-    live = y == TODAY.year and TODAY.month <= 6
+    live = (y == TODAY.year and TODAY.month <= 6) or y in SPECIAL_NOW
     for house in ("senate", "house"):
         st = state.setdefault(house, {"next": 1, "high": 0, "missing": {}, "ended": False})
         tpath = os.path.join(folder, f"{house}.json")
@@ -667,6 +719,15 @@ def main():
             print(f"{y}: {len(data)} bills")
         elif y < TODAY.year or TODAY.month > 1:
             print(f"{y}: no bill list; kept the last copy")
+    extra = {}
+    for y in sessions():
+        try:
+            extra[y] = specials(y) if y <= TODAY.year else []
+            # (A special session's roll calls continue the year's numbers: the walk goes on while one is recent.)
+            if any(newest_day(os.path.join(DATA, f"legislation_{c}.json")) >= (TODAY - timedelta(days=30)).isoformat() for c in extra[y]):
+                SPECIAL_NOW.add(y)
+        except Exception as e:  # noqa: BLE001  (never breaks the run)
+            print(f"{y}: special sessions failed ({type(e).__name__}: {e}); kept what's here")
     try:
         agendas(TODAY.year)
     except Exception as e:  # agendas never break the run
@@ -681,6 +742,11 @@ def main():
             path = os.path.join(DATA, f"legislation_{y}RS.json")
             if os.path.exists(path):
                 governor(y, json.load(open(path)), only)
+            for code in extra.get(y, ()):
+                try:  # (a special session's never hold the run back)
+                    governor(code, json.load(open(os.path.join(DATA, f"legislation_{code}.json"))), only)
+                except Exception as e:  # noqa: BLE001
+                    print(f"{code}: governor's actions failed ({type(e).__name__}: {e})")
     for y in sessions():
         try:  # never holds the run back
             veto_letters(y)

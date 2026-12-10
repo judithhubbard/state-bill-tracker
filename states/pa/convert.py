@@ -1,5 +1,5 @@
 """Pennsylvania's bills (downloaded by states/pa/fetch.py) in the shape build_data.py reads. House and Senate bills of each
-two-year regular session; resolutions and special sessions are left out.
+two-year session, with its special sessions' (specials()); resolutions are left out.
 
 The bill history file gives each bill's sponsors (with house, district and party), its printer's numbers and its actions,
 each with its chamber ("E" for the governor), verb, committee and date. A bill is reported from committee, considered
@@ -16,6 +16,8 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from states.pa import profile as P
+from states import special as SP
+from states import special_texts as ST
 from states.undated import settle
 
 HOUSE = {"S": "Senate", "H": "House"}
@@ -28,13 +30,28 @@ def sessions():
                   if (m := re.search(r"billhistory_(\d{4})_0", f)))
 
 
+def file_of(session):
+    """The session's bill history: "billhistory_2023_0.zip", or a special session's, "billhistory_2023_1.zip"."""
+    return os.path.join(P.DATA, f"billhistory_{SP.code_of(session, f'{session}_0')}.zip")
+
+
+def folder(session):
+    return os.path.join(P.DATA, SP.code_of(session, str(session)))
+
+
+def specials(session):
+    """The session's special sessions, each with a bill history file of its own (fetch.py's specials())."""
+    codes = [m[1] for f in sorted(os.listdir(P.DATA)) if (m := re.fullmatch(rf"billhistory_({int(session)}_[1-9])\.zip", f))]
+    return [SP.Special(int(session), int(c[-1]), c) for c in codes]
+
+
 def text(x):
     # Some fields carry HTML entities inside the XML's own escaping ("Pennsylvania Preferred&#174;"): decode them.
     return re.sub(r"\s+", " ", html.unescape(x or "")).strip()
 
 
 def bills(session):
-    z = zipfile.ZipFile(os.path.join(P.DATA, f"billhistory_{session}_0.zip"))
+    z = zipfile.ZipFile(file_of(session))
     root = ET.parse(io.BytesIO(z.read(z.namelist()[0]))).getroot()
     return [b for b in root.iter("bill") if b.findtext("type") == "B"]
 
@@ -161,13 +178,12 @@ def decode(a, origin):
 
 def rollcalls(session):
     """Bill -> [roll call records] (fetch.py's bill pages and roll-call files)."""
-    folder = os.path.join(P.DATA, str(session))
     rc = {}
-    for f in glob.glob(os.path.join(folder, "rollcalls", "*.json")):
+    for f in glob.glob(os.path.join(folder(session), "rollcalls", "*.json")):
         r = json.load(open(f))
         rc[r.get("link")] = r
     out = {}
-    for f in glob.glob(os.path.join(folder, "bills", "*.json")):
+    for f in glob.glob(os.path.join(folder(session), "bills", "*.json")):
         out[os.path.basename(f)[:-5]] = [rc[l] for l in json.load(open(f)).get("rollcalls", []) if l in rc]
     return out
 
@@ -226,15 +242,20 @@ def earlier(session, b, num):
 
 
 def load_session(session):
+    """A session's bills with its special sessions' (states/special.py)."""
+    return ST.together(_load_session, session, specials(session), _PARTIES, P.DATA)
+
+
+def _load_session(session):
     """Read one session's bills and return (records, bill number -> record index, fetched time, delegation)."""
-    con = contacts(session) if session == CURRENT else {"people": {}, "senateCommittees": {}, "assemblyCommittees": {}}
+    con = contacts(session) if int(session) == CURRENT else {"people": {}, "senateCommittees": {}, "assemblyCommittees": {}}
     seat_of_id = {p["id"]: sid for sid, p in con["people"].items() if p.get("id")}
     comm_name = {re.sub(r"[^a-z]", "", c["name"].lower().replace("and", "").replace("&", "")): c["name"]
                  for k in ("senateCommittees", "assemblyCommittees") for c in con[k].values()}
     def cname(c):
         return comm_name.get(re.sub(r"[^a-z]", "", c.lower().replace("and", "").replace("&", ""))) or proper(c)
     rolls = rollcalls(session)
-    path = os.path.join(P.DATA, f"billhistory_{session}_0.zip")
+    path = file_of(session)
     fetched = datetime.fromtimestamp(os.path.getmtime(path), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
     parties = _PARTIES.setdefault(session, {})
     texts = {}
@@ -242,7 +263,7 @@ def load_session(session):
     # a bill's latest is "What it does", before the committee roll call's "Brief Description" (often a few words, or what
     # an amendment changed).
     try:
-        cal = json.load(open(os.path.join(P.DATA, str(session), "calendar_descriptions.json")))
+        cal = json.load(open(os.path.join(folder(session), "calendar_descriptions.json")))
     except (OSError, ValueError):
         cal = {}
     recs, index = [], {}
@@ -378,7 +399,7 @@ def load_session(session):
         act = next((re.search(r"Act No\. (\d+)", s[3]).group(1) for s in steps if re.search(r"Act No\. \d+", s[3])), None)
         action_dates = [s[0] for s in steps if s[0]]
         rec = {
-            "nums": [p], "base": [p], "prev": earlier(session, b, p),
+            "nums": [p], "base": [p], "prev": set() if SP.is_special(session) else earlier(session, b, p),
             "title": title, "summary": official if memo else "", "act": "", "lawCode": "", "law": None, "laws": [],
             "comms": comm_list, "topics": topics, "places": [], "narrow": P.narrow_kind(title),
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
@@ -406,14 +427,20 @@ def load_session(session):
                       "committee": committee if place == "committee" and stage in (0, 2) else None,
                       "actions": [[s[0], s[2]] for s in steps]}],
         }
+        if SP.is_special(session):
+            rec["vers"][0]["link"] = f"https://www.palegis.us/legislation/bills/{SP.code_of(session).replace('_', '/')}/{p.lower()}"
         index[p] = len(recs)
         recs.append(rec)
     # Rewritten every build: the descriptions come from roll calls, which a first download fills in over several runs.
-    json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
+    if SP.is_special(session):
+        ST.keep(session, texts)
+    else:
+        json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     # The governor's veto letters, copied by hand into states/pa/vetoes_by_hand.json (states/letters.py's by_hand()).
     from states import letters as _letters
-    _letters.by_hand(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vetoes_by_hand.json"), session, recs,
-                     P.governor_on)
+    if not SP.is_special(session):
+        _letters.by_hand(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vetoes_by_hand.json"), session, recs,
+                         P.governor_on)
     settle(recs, [], (path,))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 

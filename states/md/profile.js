@@ -39,7 +39,7 @@ const STATE = {
   billUrl: (p, session = DATA.session) => `https://mgaleg.maryland.gov/mgawebsite/Legislation/Details/${p.slice(0, 2).toLowerCase()}${p.slice(2).padStart(4, "0")}?ys=${session}RS`,
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(v.p)}: status, text, fiscal note and votes`)).join("<br>");
+    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))}: status, text, fiscal note and votes`)).join("<br>");
   },
 
   // The session opens the second Wednesday of January and lasts 90 days (Maryland Constitution, Art. III, sec. 14).

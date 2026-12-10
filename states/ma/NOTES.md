@@ -203,3 +203,8 @@ The bill panel links the hearing's page, malegislature.gov/Events/Hearings/Detai
   public works in the town of Barre" (chapter 271 of 2026). A chapter's bill is now kept whatever its title: 2023-24 488
   laws (494 chapters, 6 of them the governor's returned sections joined to H4040, H4800 and H5100, as before), 2025-26
   372 with H5601 (GitHub's copy; this computer's is older).
+
+## Special sessions (2026-12-10)
+
+None with bills of its own. Massachusetts numbers bills through the two-year General Court, its informal sessions included; none in the API since
+2023 is filed under another session.
