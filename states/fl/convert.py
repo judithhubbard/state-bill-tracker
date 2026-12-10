@@ -56,6 +56,7 @@ from zoneinfo import ZoneInfo
 from states.fl import profile as P
 from states.undated import settle
 from states import twins as TW
+from states import special as SP
 
 HOUSE = {"S": "Senate", "H": "House"}
 OTHER = {"S": "H", "H": "S"}
@@ -65,7 +66,17 @@ _CACHE, _PARTIES = {}, {}
 
 
 def folder(session):
-    return os.path.join(P.DATA, str(session))
+    return os.path.join(P.DATA, SP.code_of(session, str(session)))
+
+
+def specials(session):
+    """The special sessions downloaded for a year, in order ("2026D" is 2026's first: the letters run on through a two-year
+    term). The order is the Senate's own list's (fetch.py's specials.json), so one not read yet keeps its place."""
+    if SP.is_special(session):
+        return []
+    codes = [c for c in (load(os.path.join(P.DATA, "specials.json"), {}) or {}).get("codes") or [] if c[:4] == str(session)]
+    return [SP.Special(session, k, c) for k, c in enumerate(sorted(codes), 1)
+            if os.path.exists(os.path.join(P.DATA, c, "list.json"))]
 
 
 def load(path, default=None):
@@ -172,7 +183,7 @@ def from_page(session, key):
     vh = s[s.find('id="tabBodyVoteHistory"'):s.find('id="tabBodyCitations"')]
     floor_at = vh.find('id="Votes"')
     for m in re.finditer(r"<tr>(.*?)</tr>", vh, re.S):
-        link = re.search(r'href="(/Session/Bill/\d+/\d+/Vote/[^"]+)"', m.group(1))
+        link = re.search(r'href="(/Session/Bill/\d+[A-Z]?/\d+[A-Z]?/Vote/[^"]+)"', m.group(1))
         if link:
             cells = [text(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", m.group(1), re.S)]
             votes.append({"kind": "floor" if 0 <= floor_at < m.start() else "committee",
@@ -1169,7 +1180,27 @@ def veto_messages(session, recs):
             r["vetoMemo"] = {"year": int(day[:4]), "signer": P.governor_on(day), "text": m["text"], "kind": "line-item"}
 
 
+_WHATS = {}  # session -> {bill: what it does}, for texts_<year>.json
+
+
 def load_session(session):
+    """A year's records, with its special sessions' (states/special.py); writes texts_<year>.json."""
+    k = (session, "all")
+    if k not in _CACHE:
+        sps = specials(session)
+        _CACHE[k] = SP.together(_load_session, session, sps, _PARTIES)
+        whats = dict(_WHATS.get(session) or {})
+        for sp in sps:
+            whats.update({SP.number(n, sp.k): w for n, w in (_WHATS.get(sp) or {}).items()})
+        try:
+            with open(os.path.join(P.DATA, f"texts_{session}.json"), "w") as f:
+                json.dump(whats, f, ensure_ascii=False)
+        except OSError:
+            pass
+    return _CACHE[k]
+
+
+def _load_session(session):
     """Read one year's bills: (records, bill number -> record index, fetched time, delegation)."""
     k = (session, "loaded")
     if k in _CACHE:
@@ -1188,14 +1219,17 @@ def load_session(session):
         links[key] = companion_links(b)
         if what:
             whats[key] = what
-    try:
-        with open(os.path.join(P.DATA, f"texts_{session}.json"), "w") as f:
-            json.dump(whats, f, ensure_ascii=False)
-    except OSError:
-        pass
+    _WHATS[session] = whats
     paths = [os.path.join(folder(session), n) for n in ("state.json", "list.json", "openstates.json")]
     times = [os.path.getmtime(x) for x in paths if os.path.exists(x)]
     fetched = datetime.fromtimestamp(max(times), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M") if times else ""
+    if SP.is_special(session):  # (companions and veto letters are the regular sessions'; the Senate's page is its own)
+        for r in recs:
+            for v in r["vers"]:
+                v["link"] = f"https://www.flsenate.gov/Session/Bill/{session.code}/{re.sub(r'[^0-9]', '', v['p'])}{session.code[4:]}"
+        settle(recs, folder(session))
+        _CACHE[k] = (recs, index, fetched, {"SENATE": [], "ASSEMBLY": []})
+        return _CACHE[k]
     recs, index = twins(session, recs, index, links)
     veto_messages(session, recs)
     # House bills' letters, copied by hand into states/fl/vetoes_by_hand.json (states/letters.py's by_hand()): the House
@@ -1261,7 +1295,7 @@ def earlier(session, b):
     """The same bill in the two years before: the same short title and first sponsor, or the same one-line description
     word for word, held by one bill in each year. Never a law, a budget bill or a claim bill's yearly title alone."""
     out = set()
-    if is_budget(b["key"], b["short"]):
+    if SP.is_special(session) or is_budget(b["key"], b["short"]):
         return out
     tk, dk = _title_key(b), _desc_key(b)
     mine_t, mine_d = _keys(session)
@@ -1359,7 +1393,7 @@ def list_outcome(last):
 def checks(session):
     """Laws and vetoes compared with the last action on the Senate's bill list, bill for bill (laws: a chapter number;
     vetoes: the veto or its message last)."""
-    recs = load_session(session)[0]
+    recs = _load_session(session)[0]
     lst = listing(session).get("bills") or {}
     by = {r["nums"][0]: r for r in recs}
     items = sorted(k for k, r in by.items() if any("line-item veto" in a[1] for a in r["vers"][0]["actions"]))

@@ -39,17 +39,25 @@ const STATE = {
     return `<a href="${url}" target="_blank" rel="noopener" data-contact="online|governor">Contact the governor</a> · Tallahassee <a class="phone" href="tel:+18507179337" data-contact="call|governor">(850) 717-9337</a>`;
   },
 
+  // Each year's special sessions, in order: the letters run on through a two-year term (2026's first is 2026D). Each
+  // bill's own link comes with it; this is for the addresses made from a number alone. Add each year's.
+  specialLetters: { 2023: "BC", 2025: "ABC", 2026: "DEF" },
   // The Florida Senate's bill pages cover both houses' bills (a House bill's page is /Session/Bill/2025/1195 too).
   billUrl(p, session = DATA.session) {
+    const sp = /^(?:H|S)(?:B|JR)X([A-I])(\d+)$/.exec(p);  // "HBXA1": the year's first special session's HB 1
+    if (sp) {
+      const letter = (STATE.specialLetters[session] || "")[sp[1].charCodeAt(0) - 65];
+      return letter ? `https://www.flsenate.gov/Session/Bill/${session}${letter}/${sp[2]}${letter}` : `https://www.flsenate.gov/Session/Bills/${session}`;
+    }
     return `https://www.flsenate.gov/Session/Bill/${session}/${String(p).replace(/^[A-Z]+/, "")}`;
   },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
     const out = [];
     for (const v of b.vers) {
-      const n = String(v.p).replace(/^[A-Z]+/, "");
-      out.push(link(STATE.billUrl(v.p), `${esc(v.p.replace(/^([A-Z]+)/, "$1 "))}: the Florida Senate's page (history, each version's text, amendments, staff analyses, votes)`));
-      out.push(link(`https://www.flsenate.gov/Session/Bill/${DATA.session}/${n}/?Tab=BillText`, `${esc(v.p.replace(/^([A-Z]+)/, "$1 "))}: bill text`));
+      const url = v.link || STATE.billUrl(v.p), name = esc(SN(v.p).replace(/^([A-Z]+)(?=\d)/, "$1 "));
+      out.push(link(url, `${name}: the Florida Senate's page (history, each version's text, amendments, staff analyses, votes)`));
+      out.push(link(`${url}/?Tab=BillText`, `${name}: bill text`));
     }
     if (b.chapter) {
       const [y, n] = String(b.chapter).split("-");
@@ -78,8 +86,9 @@ const STATE = {
   // from presentation.
   // A bill not acted on becomes law without a signature (Constitution, Art. III, sec. 8). The presiding officers present
   // passed bills in batches, often weeks or months after the session.
-  govDeadline(iso) {
-    if (!iso) return null;
+  govDeadline(iso, session, special) {
+    // (A special session's bill: 7 or 15 days, by that session's own last day, which isn't known here.)
+    if (!iso || special) return null;
     const seven = STATE.plusDays(iso, 7), end = STATE.sessionEnds(Number(iso.slice(0, 4)));
     return seven < end ? seven : STATE.plusDays(iso, 15);
   },

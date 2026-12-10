@@ -17,7 +17,7 @@ SITE_URL = os.environ.get("SITE_URL", PUBLIC_URL)
 # One 60-day regular session a year (Constitution, Art. III, sec. 3): from the first Tuesday after the first Monday in
 # March in odd years, and in even years from the second Tuesday after the first Monday in January (set by law, s. 11.011).
 # A session can be extended (2025's ran to June 16 for the budget). Bills die when it ends. A page a year; special
-# sessions and the organization session after each election are left out.
+# sessions' bills are on their year's page, labeled; the organization session after each election is left out.
 YEARS = 1
 # Each session's last day (sine die), as in profile.js's STATE.dated: add each year's.
 SESSION_ENDS = {2024: "2024-03-08", 2025: "2025-06-16", 2026: "2026-03-13"}
