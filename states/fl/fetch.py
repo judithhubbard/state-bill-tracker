@@ -17,7 +17,8 @@ robots.txt (checked 2026-11-13):
   House's bill lists: not read; the Senate's lists cover House bills), /api, /LD, /UC_Page, /check.aspx,
   /CheckStatus/StatusPollerGrid.aspx, /Sections/Documents/loaddoc.aspx, some MyHouse and public-guide forms; bars
   LWP::Simple, lwp-trivial and Yandex entirely. Read here: /Sections/Representatives/ (member lists and contact pages)
-  and /Sections/Committees/ (committee lists and pages), two seconds apart.
+  and /Sections/Committees/ (committee lists and pages, and each committee vote's page: states/fl/house_votes.py), two
+  seconds apart.
 - www.leg.state.fl.us (Online Sunshine): bars only /employees/ (and everything for the Drifter and SemrushBot
   agents). It has the statutes and links to the two houses' bill pages, nothing structured about bills: not read.
 - laws.flrules.org (Laws of Florida, the chapter laws): a Drupal robots.txt with Cloudflare's content signals; not read,
@@ -921,6 +922,12 @@ def main():
                 raise
             except Exception as e:  # noqa: BLE001
                 print(f"special sessions: failed ({type(e).__name__}: {e})", flush=True)
+        if not ONLY and not out_of_time():
+            try:  # the House's committee votes by member (states/fl/house_votes.py): never hold the run back
+                from states.fl import house_votes
+                house_votes.fetch()
+            except Exception as e:  # noqa: BLE001
+                print(f"House committee votes: failed ({type(e).__name__}: {e})", flush=True)
         for year, (folder, state, listing) in found.items():  # the bills read only from Open States so far
             if not out_of_time():
                 bills(year, folder, state, listing, backfill=True)

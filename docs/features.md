@@ -1850,9 +1850,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   every member's vote on the committee print and report, read once on GitHub (states/dc/reports.py; a report of a
   committee "with comments", like the budget acts', isn't the bill's own vote: states/dc/NOTES.md). Checked and not
   possible now: Georgia (the Daily Report's "Committee
-  Actions" carry no tallies), Connecticut (unreachable from the owner's computer; the tally sheets' only index is the
-  barred bill status page), Minnesota's
+  Actions" carry no tallies), Minnesota's
   Senate (names only in a few Rule 12.10 reports a year).
+  **Connecticut** (2026-12-10): the joint committees' vote tally sheets, listed on the FTP site (states/ct/tally.py,
+  states/ct/NOTES.md); `STATE.jointVotes`: a committee vote holds both houses' members.
+  **Florida's House** from 2026 (2026-12-10): its committee vote pages, read by number (states/fl/house_votes.py,
+  states/fl/NOTES.md).
 - **What changed since a bill was introduced (New York, 2026-12-02, the owner; notes/version-diffs.md):** a bill with an
   amended print (S620 -> S620A -> ...) gets a fold under History, "What changed since it was introduced · 3 amendments,
   the last Jan 21, 2026" (· "Largely rewritten in S8852B" when one print changed more than half the words). Inside: a

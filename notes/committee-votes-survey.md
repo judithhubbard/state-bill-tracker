@@ -53,10 +53,10 @@ permission needed first. "Votes/session" is a rough count of committee votes on 
 |---|---|---|---|---|---|---|---|---|---|
 | AZ | **built 2026-12-02** (tallies now; names as the backfill runs) | apps.azleg.gov/api/BillStatusStandingAction/?billStatusId=&lt;BillId&gt;&committeeId=&lt;any&gt;&includeVotes=true | JSON | apps.azleg.gov "Disallow: /", but the webmaster's permission (2026-11-24) covers votes | every committee action, Ayes/Nays and `Votes[]` (LegislatorId, Party, Y/N); match by committee and ReportDate (ActionID is 0) | tallies yes (verbose detail's `StandingCommittee`, unread); names no | 2025-26 confirmed | S (+1 request a bill, 10 s) | high: every committee action is a roll call, about 2,000 bills a year |
 | TX | **built 2026-12-02** (House; names as the first copy downloads, about two days); Senate tallies only | TLO committee minutes, capitol.texas.gov/tlodocs/89R/minutes/html/C&lt;code&gt;&lt;date&gt;.HTM, listed by /Committees/MeetingsByCmte.aspx | HTML | "Disallow: /TLODOCS/" (capitals; files at lower-case /tlodocs/): the owner approved 2026-12-02 | House: every record vote by name ("Ayes: Representatives ...; ... (10). Nays: ... Absent: ..."), matched to the history's committee and tally; Senate minutes give tallies only | yes (states/tx/minutes.py) | 89R, 88R | M | high: House, every reported bill |
-| FL | 40% | House vote documents via flhouse.gov loaddoc.aspx (unverified) | PDF | "Disallow: /Sections/Documents/loaddoc.aspx" | committee, day, tally | Senate PDFs and Open States yes; 2026 House tallies only | House 2024-25 named (Open States) | blocked: ask the House Clerk | high: about 1,000 House committee votes in 2026 |
+| FL | **House built 2026-12-10** (third pass, below); was 40% | House vote documents via flhouse.gov loaddoc.aspx (unverified) | PDF | "Disallow: /Sections/Documents/loaddoc.aspx" | committee, day, tally | Senate PDFs and Open States yes; 2026 House tallies only | House 2024-25 named (Open States) | blocked: ask the House Clerk | high: about 1,000 House committee votes in 2026 |
 | US | tallies | House: Congress.gov meeting details' "Committee Recorded Vote" PDFs (CRPT-119-JU00-Vote001-...pdf); Senate: reports' roll-call sections on govinfo (CRPT-119srpt*) | PDF (varies; Judiciary's are scans); HTML text | docs.house.gov: none; govinfo bars only /core/, /profiles/ | House votes named "RC #1 - Vote on ... Amendment ... to HR 1071" (mostly amendments); Senate per bill in report text | House meeting details yes (meetings.py), vote PDFs no | 119th | Senate M (built 2026-12-02: 224 roll calls, 222 named); House: built 2026-12-02 from the House reports' text tables (H. Rept.: 100 named of 1,545 tallies; pictures not read) | national; many House votes are on amendments |
 | ID | **built 2026-12-02** (roll calls from the minutes, all named) | /wp-content/uploads/sessioninfo/&lt;year&gt;/standingcommittees/&lt;CODE&gt;min.pdf (one cumulative file per committee) | PDF text | allowed (bars /wp-admin/, "/*/action~*/") | bill and motion in the paragraph; surnames to the roster; substitute motions ("HOLD H 7") turned for/against | committee pages yes, minutes no | per year (2025 checked) | M | moderate: House Judiciary 2025, 18 roll calls of 129 motions (the contested bills) |
-| CT | none (not reachable here) | www.cga.ct.gov/2025/TS/H/PDF/2025HB-07227-R00JUD-CV189-TS.PDF: committee vote tally sheets named by bill, committee code and the committee's own vote number (CV189) | PDF | /&lt;year&gt;/ allowed, "Disallow: /asp/cgabillstatus/" (NOTES) | the CV number is listed only on the barred bill status page; Open States' 2025 records carry no CT committee votes (HB 7227 checked) | no | 2025 seen (in search results) | M-L, after a probe from GitHub (needs a pushed branch) | moderate: committees vote by roll call on every Joint Favorable report |
+| CT | **built 2026-12-10** (third pass, below) | www.cga.ct.gov/2025/TS/H/PDF/2025HB-07227-R00JUD-CV189-TS.PDF: committee vote tally sheets named by bill, committee code and the committee's own vote number (CV189) | PDF | /&lt;year&gt;/ allowed, "Disallow: /asp/cgabillstatus/" (NOTES) | the CV number is listed only on the barred bill status page; Open States' 2025 records carry no CT committee votes (HB 7227 checked) | no | 2025 seen (in search results) | M-L, after a probe from GitHub (needs a pushed branch) | moderate: committees vote by roll call on every Joint Favorable report |
 | IN | none | the API's `committee-votesheet` per version -> /&lt;year&gt;/votesheets/&lt;HB1001.01.INTR.12&gt;?format=pdf -> iga.in.gov/pdf-documents/... | PDF (content unverified) | API under key terms; iga.in.gov answers programs with a script page | one sheet per bill version | listing in version records; PDFs no | 2026 seen | M after access | moderate (17th); ask IGA |
 | DC | built 2026-12-02 (states/dc/reports.py) | LIMS `committeeMarkup[].committeeReport`: lims.dccouncil.gov/downloads/LIMS/&lt;id&gt;/Committee_Report/&lt;B26-0164&gt;-Committee_Report1.pdf | PDF (pdftotext) | lims.dccouncil.gov "Disallow: /"; the owner's decision of 2026-12-02 covers the reports the API links | the report's "Committee Action" section: every member's vote on the print and report, as YES/NO/PRESENT/ABSENT lists or a sentence (Committee of the Whole) | links yes (LegislationDetails); PDFs on GitHub, each once | P25-26 | M | 3-5 member committees and the 13-member Committee of the Whole; mostly unanimous, absences named |
 | LA | **done 2026-12-02**: House 93%, Senate's roll calls 100% (2026) | CommitteeVote.aspx?moi=&lt;n&gt; from bill pages | HTML | no robots.txt | already read into cvotes/ | yes | 2026 only (2025 pages have none) | S (let it finish) | the Senate reports "Without Objection": not published |
@@ -298,6 +298,17 @@ Committees don't take roll calls; members sign the report with their recommendat
   readings: about 1,650 requests (4.6 hours), at most 300 a run on GitHub, merged into the Open States records by bill
   number.
 
+### Third pass (2026-12-10)
+
+- **Connecticut** (built; states/ct/tally.py): the tally sheets' index is the public FTP site, whose listing names every
+  sheet (about 6,200 for 2022-26); no status page is needed (states/ct/NOTES.md).
+- **Florida's House** (built; states/fl/house_votes.py): the House's committee vote pages (billvote.aspx), which
+  robots.txt allows, read by their running numbers; no loaddoc.aspx (states/fl/NOTES.md).
+- **Indiana**: still blocked. The API's vote sheet answers with a link to iga.in.gov/pdf-documents/, which gives programs
+  a script page instead of the PDF. Ask IGA (apitoken.request@iga.in.gov).
+- **Arizona 2023**: done. On the live site all 1,010 of 2023's committee votes with a no name the members, and the Dec 10
+  download had none left to read.
+
 ## Checks still open
 
 Settled 2026-12-02 (second pass):
@@ -311,5 +322,4 @@ Settled 2026-12-02 (second pass):
   from /api/schedule/committee/biennium?cmte_id=) give tallies only ("There were 7 yes votes and 5 no votes", mostly on
   amendments); names only in Rule 12.10 "Report of vote in committee" PDFs the Legislative Reference Library files with
   the meeting (lrl.mn.gov/minutes/comm.aspx lists them): about 3 in all of 2026. Not built.
-- Still open: CT (from GitHub, which needs a pushed branch: www.cga.ct.gov still refuses this computer, and no index of
-  the tally sheets' vote numbers was found outside the barred status page). DC: built 2026-12-02 (above).
+- CT: built 2026-12-10 (third pass, above). DC: built 2026-12-02 (above).

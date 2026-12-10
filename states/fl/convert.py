@@ -57,6 +57,7 @@ from states.fl import profile as P
 from states.undated import settle
 from states import twins as TW
 from states import special as SP
+from states.fl import house_votes as HV
 
 HOUSE = {"S": "Senate", "H": "House"}
 OTHER = {"S": "H", "H": "S"}
@@ -418,7 +419,30 @@ def official_votes(session, key):
         if r:
             r["path"] = path
             out.append(r)
+    # The House's own committee votes (states/fl/house_votes.py).
+    for v in HV.votes(SP.code_of(session, session), key):
+        out.append({"h": "H", "kind": "C", "day": v["day"], "y": v["yes"], "n": v["no"], "comm": comm_name(v["committee"]),
+                    "members": [[house_seat(P.term_of(session), name, v["day"]), {"N": "N"}.get(c, "A")]
+                                for name, c in v["members"] if c != "Y"]})
     return out
+
+
+def house_seat(term, name, day):
+    """A name on the House's vote pages -> its seat. Where two members share a surname the pages give one of them an
+    initial ("Robinson, W.", "Alvarez, D.") and the other none ("Robinson", "Alvarez": Felicia Robinson of the 104th and
+    Jose Alvarez of the 46th, 2024-26, checked against the committees' member lists): the bare name is the one never
+    given an initial."""
+    seat = vote_seat(term, "H", name, day)
+    if "?" in seat and "," not in name:
+        k = ("initialed", term)
+        if k not in _CACHE:
+            _CACHE[k] = {(fold(a), fold(b)[:1]) for v in HV.load().get("votes", {}).values() if P.term_of(HV.year(v)) == term
+                         for who, _ in v["members"] if "," in who for a, _, b in [who.partition(",")]}
+        hits = [m for m in holders(term, "H", fold(name), "", day)
+                if not any(a == fold(name) and b in m["inits"] for a, b in _CACHE[k])]
+        if len(hits) == 1:
+            return f"H:{hits[0]['district']}"
+    return seat
 
 
 CODES = {"Y": "Y", "N": "N", "EX": "E", "AV": "B"}

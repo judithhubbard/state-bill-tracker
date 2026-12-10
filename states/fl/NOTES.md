@@ -36,7 +36,15 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   States' roll call (surnames, "Alvarez, D."; mangled UTF-8 "LÃ³pez" put back by `unmangle()`) matched by house, day and
   tally (exactly, or within 2 with no more noes than the tally: a local-bills calendar's one roll call and amendments'
   votes share the day), else the tally. Committee votes: the Senate's vote records (votes/, an X under Yea or Nay; names
-  "Smith, VICE CHAIR"), else Open States' (Senate committees, House committees from 2026), else the Senate line's tally.
+  "Smith, VICE CHAIR"), else Open States' (Senate committees, House committees), else the Senate line's tally.
+  **The House's committee votes by member from 2026 (2026-12-10; states/fl/house_votes.py):** Open States has only their
+  tallies, so they're read from the House's vote pages, flhouse.gov/Sections/Committees/billvote.aspx?VoteId=<n>&IsPCB=0
+  (robots.txt bars loaddoc.aspx and /Sections/Bills/bills.aspx, not these), by number: they run on across sessions (2026:
+  74,901 to about 77,300, two in five a roll call; a special session's later). 20 minutes a run at 2 s, half a day or so for
+  2026's; kept in data/fl/house_votes.json. A committee substitute's page can have no members: the vote is under "PCS for
+  HB 243" and counts as HB 243's. Of two members with one surname only one gets an initial ("Robinson, W." and
+  "Robinson"; `house_seat()`). A past session's House committees, for members' records, come from each committee's latest
+  roll call (contacts.py's `rolls()`). Checked: 58 votes, all the tallies the same as Open States', every name a seat.
   Names are tied to the term's member list (data/fl/members/<term>.json; 2024 is the 2024-2026 term) by surname and
   initial, with suffixes ("Brannan III", "Mooney Jr.") and changed names ("Hart" for Hart-Lowman, "Busatta Cabrera") handled;
   every name in 2024-26 resolves. "What it does" is the newest staff analysis's summary (analyses/: the House's "Effect of

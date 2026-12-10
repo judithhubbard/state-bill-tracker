@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from fetch_contacts import committee_key, name_key
 from states.fl import convert as C
+from states.fl import house_votes as HV
 from states.fl import profile as P
 
 PARTY = {"Republican": "Republican", "Democrat": "Democratic", "Democratic": "Democratic",
@@ -139,6 +140,24 @@ def committees(term, current):
     return out
 
 
+def rolls(session, term):
+    """The House's committees for a session whose own lists aren't kept (a past term's), from each committee's latest roll
+    call (states/fl/house_votes.py names every member, voting or not), so a member's committee votes show as theirs
+    (tracker.html's voteOf()). No chairs: the pages don't say."""
+    latest = {}
+    for v in HV.load().get("votes", {}).values():
+        if HV.year(v) == session and v["day"] > latest.get(v["committee"], {"day": ""})["day"]:
+            latest[v["committee"]] = v
+    by_seat = {f"H:{m['district']}": m["display"] for m in C.members(term) if m["house"] == "H"}
+    out = {}
+    for v in latest.values():
+        name = C.comm_name(v["committee"])
+        seats = [C.house_seat(term, who, v["day"]) for who, _ in v["members"]]
+        out[committee_key(name)] = {"name": name, "chair": None, "coChairs": [], "viceChair": None, "meets": None,
+                                    "members": sorted(by_seat[x] for x in seats if x in by_seat)}
+    return out
+
+
 def build(session):
     term = P.term_of(session)
     today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
@@ -158,6 +177,7 @@ def build(session):
                 q = person(m, current_term, True)
                 p.update({k: q[k] for k in ("form", "phone", "phones", "office")})
     comms = committees(term, current)
+    comms["H"] = comms["H"] or rolls(session, term)
     leaders = {}
     for h, (last, role) in (P.OFFICERS.get(term) or {}).items():
         hit = [p for sid, p in people.items() if sid[0] == h and C.fold(p["dataName"]) == C.fold(last)]
