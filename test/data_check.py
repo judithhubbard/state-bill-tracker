@@ -212,6 +212,9 @@ def check_fiscal(state, loaded):
         odd = sorted({c for c in heads if not FISCAL_LINE.fullmatch(c) or "$0" in c or len(c) > 110})
         if odd:
             say(state, "FAIL", f"{s}: fiscal notes: {len(odd)} headlines not in the panel's words, e.g. {odd[:3]}")
+        who = sorted({f["by"] for f in linked if not f.get("by") or re.search(r"\d{4}|Telephone", f["by"])})
+        if who:  # (North Dakota's empty "Agency:" line, read as the telephone number under it, 2026-12-10)
+            say(state, "FAIL", f"{s}: fiscal notes: written by something that isn't an office, e.g. {who[:2]}")
         bad = [f["u"] for f in linked if not str(f.get("u", "")).startswith("https://")]
         if bad:
             say(state, "FAIL", f"{s}: fiscal notes: {len(bad)} addresses not https, e.g. {bad[:2]}")

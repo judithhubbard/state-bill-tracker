@@ -16,7 +16,7 @@ losses, local or school costs, named funds, GHIP or Medicaid), and every cell a 
   one year only                          -> "Costs the state about $3,200 in fiscal 2027"
   otherwise, the years summed            -> "Costs the state about $3.1 million over three years (fiscal 2027-2029)"
   every cell $0                          -> "No cost to the state"
-Ranges ("$5.0 - $7.7 million"), "Indeterminable" and anything else get the link alone, as do notes giving only a revenue
+Ranges ("$5.0 - $7.7 million"), "Indeterminable", a note saying a cost is unknown, and anything else get the link alone, as do notes giving only a revenue
 change ("General Fund Revenue Loss:"). `main()` (fetch.py, on GitHub, 2 s apart; legis.delaware.gov has no robots.txt:
 the address redirects to its "not found" page) reads each note once into data/de/<year>/fiscalnotes.json, {address:
 {"c": headline, "b": the Cost block's lines}}. Read by hand against 61 notes of 2023-26 (fetched 3 s apart, 2026-12-03): 24 headlines, all right.
@@ -147,9 +147,16 @@ def headline(lines):
     return over(every)
 
 
+# A cost the note itself can't put a figure on, said in its assumptions, not its table ("These costs are unknown": HB 387 of
+# 2025).
+UNKNOWN = re.compile(r"\b(?:unknown|indeterminable|indeterminate|undetermined)\b|(?:cannot|can not|unable to) be (?:determined|"
+                     r"estimated|quantified|projected)|unable to (?:determine|estimate|quantify|project)", re.I)
+READER = 2  # (2, 2026-12-10: UNKNOWN; the notes with a headline are read again)
+
+
 def read(text):
     b = block(text)
-    return {"c": headline(b), "b": b}
+    return {"c": "" if UNKNOWN.search(text) else headline(b), "b": b}
 
 
 def _fn_links(d):
@@ -212,6 +219,7 @@ def notes(session):
 
 def main(session, minutes=3):
     urls = [u for u, k, _, stale in _newest(session).values() if k == "F/N" and not stale]
+    F.reread(cache_path(session), READER, lambda v: bool((v or {}).get("c")))
     F.read_pdfs(urls, cache_path(session), read, minutes, 2.0, f"fiscal notes {session}")
 
 

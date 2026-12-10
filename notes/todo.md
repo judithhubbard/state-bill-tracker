@@ -127,14 +127,10 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
    partly counted where a state is. Also `redo` for Indiana's and Kentucky's twins; after Dec 12, `-f overrides=true` for me,
    tn, ri, ok, vt, dc; Kansas 2015-16 still has 217 laws against the official 219.
 2. **Fiscal headlines in other states:** TX, UT, NC, MO, LA and VA checked 2026-12-10 (notes/fiscal-notes-survey.md).
-3. **Second-round fiscal notes, the last checks** (notes/fiscal-notes-survey.md): the reading is done or nearly
-   (2026-12-09 logs: Delaware 171 and 165 with a headline, Maryland 2023-26 read, Michigan's re-read with 0 left, South
-   Carolina 621 and 645 bills with a statement, North Dakota 23 and 19 still to read, Washington 5,728 packages
-   listed). Left: each state's data_check LOOK line ("fiscal notes: N of M bills linked, K with a headline") on a copy of
-   its job's data; Michigan's headline share (14% earlier, the survey's 30%); South Carolina's H 3529 ("may not begin
-   until funding ... is appropriated") and its cost line; North Dakota's "by" abbreviations ("NDPERS", "WSI", "NDUS"),
-   if wanted; then the coverage chart's "Coming" cells (item 8). Later, if wanted: Washington's Department of Revenue
-   tables, Delaware's revenue and named-fund notes.
+3. **Second-round fiscal notes:** checked 2026-12-10 (Delaware, Maryland, Michigan, South Carolina, North Dakota: coverage,
+   65 notes read by hand, the errors fixed; notes/fiscal-notes-survey.md, "Checked again"). Left: after a day
+   of downloads, that Delaware's re-read headlines are back (135 before); the coverage chart's "Coming" cells (item 8).
+   Later, if wanted: Washington's Department of Revenue tables, Delaware's revenue and named-fund notes.
 6. **"Waiting on money" leftovers:** Texas's budget sections built 2026-12-10 (states/tx/gaa.py: laws the budget sets money
    aside for). Arizona's line is live (states/az/NOTES.md); each January its Senate money committee's name; naming
    Appropriations behind a policy committee still needs convert.py to keep pending assignments. Later: Michigan's fiscal agency analyses ("FISCAL IMPACT"), Pennsylvania's fiscal notes (palegis.us, by
