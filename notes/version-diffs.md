@@ -319,3 +319,6 @@ heading where the bill prints one ("G.S. 14-52, punishment for burglary").
 
 **Michigan (2026-12-10)**: the same (states/mi/NOTES.md). The fiscal agencies' analyses describe a version, not the change,
 so they aren't used as the official account.
+
+**Ohio (2026-12-10)**: the same (states/oh/NOTES.md), with one addition, in Michigan too: an added or removed section that
+prints a whole section of current law counts only the words it changes toward "largely rewritten" (`marked()`).

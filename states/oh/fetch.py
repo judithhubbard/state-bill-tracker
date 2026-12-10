@@ -22,6 +22,8 @@ away; the House's and Senate's answer the project's agent since, below).
   (states/oh/vetoes.py).
 - The texts as introduced of bills whose long title one bill of the other house shares, hashed, for joining identical
   House and Senate bills (states/oh/twintext.py; at most 4 minutes a run).
+- The texts of each version of the bills with more than one, for "What changed since it was introduced"
+  (states/oh/version_diffs.py; at most 8 minutes a run).
 Usage: python3 states/oh/fetch.py [first_year]   (default 2021)
 """
 import json, os, re, subprocess, sys, time, urllib.request
@@ -40,6 +42,7 @@ TODAY = datetime.now(ZoneInfo(P.TIMEZONE)).date()
 CURRENT = P.session_of(TODAY.year)
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 INCOMPLETE = set()
+START = time.time()
 # Light history (states/oh/light.py) sets LIGHT: the 131st-133rd's API answers some records with an empty body (HTTP 200,
 # no JSON: HB 157 of the 131st's versions, HB 556's versions and actions), read as "none" (EMPTY) instead of a failure
 # (the converter then takes the title and sponsors from the list's entry); and the 132nd's legislation list answers 500
@@ -437,6 +440,16 @@ def main():
                        4, get)
     except Exception as e:
         print(f"possible twins' texts: not read ({type(e).__name__}: {e})")
+    try:  # what each amendment changed (states/oh/version_diffs.py, 2026-12-10): each version's text read once, at most 8
+        # minutes a run, and not in the last 10 of the run's time; never fails the run
+        from states.oh import version_diffs
+        limit = float(os.environ.get("FETCH_MINUTES") or 0) * 60
+        late = lambda: bool(limit) and time.time() - START > limit - 600
+        for s in (CURRENT, CURRENT - 2):
+            if s >= max(FIRST, version_diffs.FIRST) and not late():
+                version_diffs.run(s, 8 if s == CURRENT else 4, late)
+    except Exception as e:
+        print(f"version diffs: failed ({type(e).__name__}: {e})")
     marker = os.path.join(P.DATA, "incomplete")
     # A General Assembly not yet begun (no bills listed yet) is read when it's there but never holds Ohio back.
     undone = {s for s in INCOMPLETE if begun(s)}

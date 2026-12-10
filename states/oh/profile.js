@@ -55,6 +55,21 @@ const STATE = {
       text: "Every version's analysis and fiscal note, on legislature.ohio.gov" } : null;
   },
 
+  // "What changed since it was introduced" (states/oh/version_diffs.py): a version is its place and the API's name for it,
+  // "01_RH" (reported by a House committee), "02_PH" (passed by the House), "05_CR" (a conference committee's report).
+  versionUrl: (n, v) => `https://search-prod.lis.state.oh.us/api/v2/general_assembly_${(DATA.session - 1753) / 2}/legislation/${n.toLowerCase()}/${v}/pdf/`,
+  vdNames(n, v, d) {
+    const [, how, h] = /_(R?R|R?P|A|C)(.)$/.exec(v) || [, "", ""];
+    const house = h === "H" ? "House" : "Senate";
+    const conf = how === "C" && h === "R", comm = /R$/.test(how);
+    const step = conf ? "Conference committee’s version" : how === "C" ? "As both houses passed it"
+      : comm ? `${house} committee’s version` : `As the ${house} passed it`;
+    const where = conf ? "in the conference committee" : how === "C" ? "before both houses agreed"
+      : comm ? `in a ${house} committee` : `on the ${house} floor`;
+    return { hint: `Largely rewritten ${fmtDate(d)}`, big: `Largely rewritten ${where}, ${fmtDate(d)}`,
+      full: `${n} as it reads in this version`, step };
+  },
+
   // A General Assembly convenes the first Monday of January of an odd year and sits until December 31 of the next.
   opens(session) {
     const t = new Date(session, 0, 1); t.setDate(1 + ((1 - t.getDay() + 7) % 7));

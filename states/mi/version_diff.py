@@ -28,18 +28,20 @@ NUM = re.compile(r"\b\d+[a-z]*\b")
 
 
 def text_of(x):
-    """A paragraph's words: struck words left out, spaces, hyphens and quotes plain."""
-    out, spans = [], []
+    """A paragraph's words (struck words left out, spaces, hyphens and quotes plain), and how many are struck or new."""
+    out, spans, n = [], [], 0
     for m in TOK.finditer(x):
         if m.group(2):
             if m.group(1):
                 if spans:
                     spans.pop()
             else:
-                spans.append(m.group(2).lower() != "span" or "FormattedStrike" in m.group(3)
-                             or "line-through" in m.group(3))
+                struck = m.group(2).lower() != "span" or "FormattedStrike" in m.group(3) or "line-through" in m.group(3)
+                spans.append("-" if struck else "+" if "FormattedNew" in m.group(3) else "")
         elif m.group(4) is not None:
-            if not any(spans):
+            if any(spans):
+                n += len(m.group(4).replace("&nbsp;", " ").split())
+            if "-" not in spans:
                 out.append(m.group(4))
         elif m.group(0).lower().startswith("<br"):
             out.append(" ")
@@ -54,20 +56,20 @@ def text_of(x):
     # number is the drafters' own.)
     t = re.sub(r"\s*\(request no\. [^)]*\)", "", t)
     t = re.sub(r"([a-z] \d{1,2},)(?=\d{4}\b)", r"\1 ", t)   # (typed "October 1,2026" here and there)
-    return re.sub(r"\s+([.,;:)])", r"\1", t)   # ("this section" + struck "incarcerated" + ".")
+    return re.sub(r"\s+([.,;:)])", r"\1", t), n   # ("this section" + struck "incarcerated" + ".")
 
 
 def paras(page):
-    """[(class, words)] of the page's body."""
+    """[(class, words, how many are struck or new)] of the page's body."""
     out = []
     for attrs, x in PARA.findall(page[max(0, page.find("<body")):]):
         cls = re.search(r"class=\"?(\w+)", attrs)
         cls = cls.group(1) if cls else ""
         if cls.startswith("LineNumbering"):
             continue
-        t = text_of(x)
-        if t:
-            out.append((cls, t))
+        t, n = text_of(x)
+        if t or n:
+            out.append((cls, t, n))
     return out
 
 
@@ -95,14 +97,14 @@ def added(title):
 def read(page):
     """A version: {"title", "tokens", "sections"} (states/version_common.py)."""
     ps = paras(page)
-    start = next((k for k, (_, t) in enumerate(ps) if re.match(r"the people of the state of michigan enact:?$", t, re.I)), None)
+    start = next((k for k, (_, t, _n) in enumerate(ps) if re.match(r"the people of the state of michigan enact:?$", t, re.I)), None)
     if start is None:
         return C.doc("", [], [])
-    title = " ".join(t for c, t in ps[:start] if c.startswith("BillTitle"))
+    title = " ".join(t for c, t, _ in ps[:start] if c.startswith("BillTitle"))
     act, new = act_of(title), added(title)
     fresh = not re.match(r"A bill to amend\b", title)   # (a new act: its sections are just sections)
-    toks, secs = [], []
-    for cls, t in ps[start + 1:]:
+    toks, secs, marks = [], [], {}
+    for cls, t, n in ps[start + 1:]:
         m = ENACTING.match(t) if cls.startswith("EnactingSection") else None
         s = None if m else SEC.match(t)
         if m:
@@ -114,7 +116,13 @@ def read(page):
             toks += [("Sec+" if not fresh and s.group(1) in new else "Sec.", ""),
                      (s.group(1) + ("/" + act.replace(" ", "_") if act else ""), "")]
             t = t[s.end():]
+            if toks[-2][0] == "Sec.":
+                marks[len(secs) - 1] = 0
+        if len(secs) - 1 in marks:
+            marks[len(secs) - 1] += n
         toks += [(w, "") for w in t.split()]
+    if not fresh:
+        C.marked(toks, secs, marks)
     return C.doc("", toks, secs)
 
 
@@ -151,7 +159,7 @@ def about(kind, hd, parts, toks):
     if re.match(r"(?:The following|Sections?|Chapters?|Parts?|Articles?|\d{4} PA \d+)\b.{0,200}? (?:is|are) repealed", h):
         return "a repeal"
     word, _ = toks[0]
-    act = toks[1][0].partition("/")[2]
+    act = toks[1][0].split("~")[0].partition("/")[2]
     act = act.replace("_", " ")
     if act and word in ("Sec.", "Sec+"):
         if kind == "c":

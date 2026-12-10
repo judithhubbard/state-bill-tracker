@@ -183,3 +183,20 @@ Assembly that needed it).
   `specials()` in fetch.py reads each into data/oh/2023-s1/ (a request a run; done 60 days after its last step); convert.py's
   `specials()` shows them. The 135th's (May 28-31, 2024): HB 1 and HB 2, both laws, SB 279 and SB 280. HB 271, a regular
   bill the Senate passed in it, stays the regular session's alone. Pages: legislature.ohio.gov/legislation/135-s1/hb1.
+
+## What changed since it was introduced (2026-12-10; states/oh/version_diff.py, version_diffs.py)
+
+- The source: each version's text as HTML from the API (/api/v2/general_assembly_136/legislation/hb479/03_RS/html/; robots.txt
+  "Disallow:" nothing), a second apart, at most 8 minutes a run and not in the run's last 10. The page's link is the
+  same address with /pdf/. A text is read again when its version's revno changes.
+- Versions read: IN, RH/RS (a committee's report), PH/PS (passed), AH/AS, CH/CS (concurred), CR (conference), RRS; not EN
+  (the last one's words) or the ones that only note a referral (RCH, RFS, RCS, PSC). Their days are the actions'; one bill
+  (SB 9 of 2025, "As Reconsidered and Passed") has none that fit, so no record.
+- New law is <u>, struck current law <strike>. The struck words are left out; how many words a "Sec." changes goes in its
+  second token ("4501.21~15"), for the share rewritten.
+- 2025-26 on 2026-12-10: 343 bills with a later version (plus the budget, left out for its size), 1,232 texts: about 2.2
+  seconds each, so six runs of 8 minutes. 2023-24 isn't read.
+  Records about 5 KB a bill gzipped, so 1.7 MB, about 22 pieces; the saved texts about 10 MB in the cache.
+- Read here against the API's texts (16 bills with changes, 79 texts; every word of them matched a second reading by
+  Python's HTML parser): wholly rewritten SB 106, HB 479 (its re-reported version, from four sections to 50); trivial SB 223, HB
+  127; HB 43, 82, 102, 129, 186, 251, 292, 303, 378, 459, 692, SB 280; and HB 13, 95, 464 with none.

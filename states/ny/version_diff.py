@@ -219,6 +219,13 @@ def body_key(toks):
     return [(w.lower(), m) for w, m in toks[2:]]
 
 
+def weight(toks):
+    """A section's words, for how much was rewritten: one that prints a whole section of current law to change a few of
+    its words counts those ("105~25": states/version_common.py's marked())."""
+    n = toks[1][0].rpartition("~")[2] if len(toks) > 1 and "~" in toks[1][0] else ""
+    return min(int(n), len(toks) - 2) if n.isdigit() else len(toks) - 2
+
+
 def cap(toks, n=CAP):
     if len(toks) <= n:
         return show(toks)
@@ -712,7 +719,7 @@ def diff(a, b, eff_of=None, about_of=None):
     ka = [body_key(t) for _, t in sa]
     kb = [body_key(t) for _, t in sb]
     ma, mb = pair_sections(ka, kb)
-    x, nrem, nadd = [], 0, 0
+    x, nrem, nadd, cut = [], 0, 0, 0
     for j, (num, tb) in enumerate(sb):
         if j in mb:
             i = mb[j]
@@ -724,12 +731,14 @@ def diff(a, b, eff_of=None, about_of=None):
             x.append(["c", num, sa[i][0], hd, parts, about_of("c", hd, parts, tb),
                       [list(f) if f else None for f in facts]])
         else:
-            nadd += len(tb) - 2
+            nadd += weight(tb)
+            cut += len(tb) - 2 - weight(tb)
             hd = head(tb)
             x.append(["a", num, None, hd, cap(tb[2:]), about_of("a", hd, None, tb[skip:])])
     for i, (num, ta) in enumerate(sa):
         if i not in ma:
-            nrem += len(ta) - 2
+            nrem += weight(ta)
+            cut += len(ta) - 2 - weight(ta)
             hd = head(ta)
             x.append(["r", None, num, hd, cap(ta[2:]), about_of("r", hd, None, ta[skip:])])
     order = [mb[j] for j in sorted(mb)]
@@ -742,7 +751,7 @@ def diff(a, b, eff_of=None, about_of=None):
     if (ea or "").lower().split() != (eb or "").lower().split():
         out["e"] = [ea, eb]
     la, lb = len(a["tokens"]), len(b["tokens"])
-    out["r"] = round((nrem + nadd) / max(1, la + lb), 2)   # share of words changed: 1.0 = nothing kept
+    out["r"] = round((nrem + nadd) / max(1, la + lb - cut), 2)   # share of words changed: 1.0 = nothing kept
     if out["r"] > REWRITE:
         out["w"] = 1
     its = items({**out, "more": getattr(about_of, "more", False)})
