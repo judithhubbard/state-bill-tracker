@@ -3,7 +3,7 @@
 robots.txt disallows only /feed/, /search, /frame/ and a few other features, none used here, and sets no crawl
 delay). One request at a time, a second apart.
 
-For each two-year session (2023 = 2023-2024, 2025 = 2025-2026; regular session only, not special sessions):
+For each two-year session (2023 = 2023-2024, 2025 = 2025-2026; special sessions' bills in folders of their own, specials()):
 - The Assembly and Senate bill lists (/<year>/proposals/reg/asm/bill, .../sen/bill: every bill with its status line
   and relating clause) into data/wi/<year>/list.json, with the joint resolutions that propose constitutional
   amendments (/<year>/proposals/reg/asm/joint_resolution, .../sen/...: those whose relating clause says "(first
@@ -51,6 +51,9 @@ KINDS = [("asm", "bill", "AB"), ("sen", "bill", "SB"), ("asm", "joint_resolution
 AMENDMENT = re.compile(r"\((?:first|second) consideration\)", re.I)
 
 
+PART = ["reg"]  # the part of the biennium read: its regular session, or a special session ("my6": specials())
+
+
 def split_num(num):
     """"AJR12" -> ("AJR", 12)."""
     m = re.match(r"([A-Z]+)(\d+)$", num)
@@ -62,7 +65,7 @@ def page_path(year, num):
     prefix, _ = split_num(num)
     house = "asm" if prefix[0] == "A" else "sen"
     kind = "joint_resolution" if prefix.endswith("JR") else "bill"
-    return f"/{year}/proposals/reg/{house}/{kind}/{num.lower()}"
+    return f"/{year}/proposals/{PART[0]}/{house}/{kind}/{num.lower()}"
 REFRESH_DAYS = 7  # every current-session bill is read again at least this often
 INCOMPLETE = set()
 WHOLE = [True]  # the last run left nothing missing (set in main): the first copy is whole
@@ -150,11 +153,11 @@ def main_part(page):
 def bill_list(year, house, kind="bill"):
     """{"AB1": {"status": "A - Veto Sustained", "relating": "Relating to: ..."}} from a house's bill (or joint
     resolution) list, or None."""
-    page = get(f"/{year}/proposals/reg/{house}/{kind}", timeout=180)
+    page = get(f"/{year}/proposals/{PART[0]}/{house}/{kind}", timeout=180)
     if not isinstance(page, str):
         return None
     out = {}
-    for m in re.finditer(rf'<a href="/\d+/proposals/reg/\w+/{kind}/([a-z]+)(\d+)">[^<]*</a></div>\s*'
+    for m in re.finditer(rf'<a href="/\d+/proposals/{PART[0]}/\w+/{kind}/([a-z]+)(\d+)">[^<]*</a></div>\s*'
                          r'<div class="span3">(.*?)</div>\s*<div class="span6">(.*?)</div>', page, re.S):
         out[f"{m.group(1).upper()}{m.group(2)}"] = {"status": text(m.group(3)), "relating": text(m.group(4))}
     if kind == "joint_resolution":
@@ -451,6 +454,99 @@ def parse_committee(page):
 
 
 # ---------------------------------------------------------------- one session
+
+SPECIAL_DAYS = 120  # a special session is read until this long after its bills' last step
+
+
+def specials(year):
+    """The biennium's special sessions ("May 2026 Special Session", /2025/proposals/my6/), their bills numbered from AB 1
+    again, each into data/wi/<year>-my6/ (bills, votes, rocp, list.json), with special.json: its place in the biennium.
+    One request says which there are (the page /2025/proposals): every run in the current biennium, once for a past one.
+    A finished one isn't read again. Nothing here holds Wisconsin back."""
+    found = sorted(os.path.join(DATA, d, "special.json") for d in os.listdir(DATA) if re.match(rf"{year}-\w+$", d))
+    old = {m["code"]: m for m in (load(f) for f in found) if m}
+    seen = os.path.join(DATA, str(year), "specials.json")
+    if year < CURRENT and os.path.exists(seen) and all(m.get("done") for m in old.values()):
+        return
+    page = get(f"/{year}/proposals")
+    if not isinstance(page, str):
+        return
+    got = []
+    for code, name in re.findall(rf'<a href="/{year}/proposals/(\w+)"[^>]*>([^<]*Special Session)\s*</a>', page):
+        m = re.search(r"([A-Z][a-z]+) (\d{4}) Special Session", name)
+        try:
+            got.append((datetime.strptime(" ".join(m.groups()), "%B %Y"), code, name.strip()))
+        except (AttributeError, ValueError):
+            print(f"{year}: a special session with no month: {name}", flush=True)
+    for k, (_, code, name) in enumerate(sorted(got), 1):
+        mark = os.path.join(DATA, f"{year}-{code}", "special.json")
+        if (load(mark) or {}).get("done") or out_of_time():
+            continue
+        os.makedirs(os.path.dirname(mark), exist_ok=True)
+        save(mark, {"code": code, "k": k, "name": name})
+        PART[0] = code
+        try:
+            whole = special_bills(year, os.path.dirname(mark), f"{year} {code}")
+        finally:
+            PART[0] = "reg"
+        if whole:
+            save(mark, {"code": code, "k": k, "name": name, "done": True})
+    save(seen, [code for _, code, _ in sorted(got)])
+
+
+def special_bills(year, folder, label):
+    """One special session's bills (specials()). True once it's over and everything's read."""
+    listing, missed = {}, 0
+    for house, kind, prefix in KINDS:
+        page = bill_list(year, house, kind)  # (None too where it has no bills of this kind: a 404)
+        listing.update(page or {})
+    listing = listing or load(os.path.join(folder, "list.json"), {})
+    if not listing:
+        return False
+    for sub in ("bills", "votes", "rocp"):
+        os.makedirs(os.path.join(folder, sub), exist_ok=True)
+    save(os.path.join(folder, "list.json"), listing)
+    bills = {}
+    for num, entry in listing.items():
+        path = os.path.join(folder, "bills", f"{num}.json")
+        old = load(path, {}) or {}
+        if old.get("listStatus") == entry["status"] and old.get("fetched", "") > (datetime.now() - timedelta(days=REFRESH_DAYS)).isoformat():
+            bills[num] = old
+            continue
+        page = get(page_path(year, num))
+        bill = parse_bill(page, num, year) if isinstance(page, str) else {}
+        if not bill.get("history"):
+            missed += 1
+            bills[num] = old
+            continue
+        t = None if "analysis" in old else get(f"/{year}/related/proposals/{PART[0]}_{num.lower()}")
+        if "analysis" in old or isinstance(t, str):
+            bill["analysis"] = old["analysis"] if "analysis" in old else analysis(t)
+        bill.update(listStatus=entry["status"], listRelating=entry["relating"], fetched=datetime.now().isoformat(timespec="seconds"))
+        save(path, bill)
+        bills[num] = bill
+    for vid in sorted({v for b in bills.values() for v in b.get("votes", [])}):
+        path = os.path.join(folder, "votes", f"{vid}.json")
+        if not os.path.exists(path):
+            page = get(f"/{year}/related/votes/{'assembly' if vid.startswith('av') else 'senate'}/{vid}")
+            v = parse_vote(page, vid) if isinstance(page, str) else {}
+            if v.get("members"):
+                save(path, v)
+            else:
+                missed += 1
+    for rec in sorted({r for b in bills.values() for r in b.get("rocps", [])}):
+        path = os.path.join(folder, "rocp", rec.rsplit("/", 1)[-1] + ".json")
+        if not os.path.exists(path):
+            page = get(rec)
+            if isinstance(page, str) and 'id="document"' in page:
+                save(path, parse_rocp(page, rec))
+            else:
+                missed += 1
+    veto_messages(year, folder, listing, lambda num: os.path.join(folder, "bills", f"{num}.json"))
+    last = max((h["date"] for b in bills.values() for h in b.get("history") or []), default="")
+    print(f"{label}: {len(listing)} bills of a special session, the last step {last} ({missed} not read)", flush=True)
+    return bool(last) and not missed and last < (date.today() - timedelta(days=SPECIAL_DAYS)).isoformat()
+
 
 def session(year):
     folder = os.path.join(DATA, str(year))
@@ -775,6 +871,13 @@ def main():
             print(f"agendas failed ({type(e).__name__}); kept the last file", flush=True)
     for y in range(FIRST, CURRENT + 1, 2):
         session(y)
+        kept = set(INCOMPLETE)
+        try:
+            if not out_of_time():
+                specials(y)
+        except Exception as e:  # never breaks the run
+            print(f"{y}: special sessions failed ({type(e).__name__}: {e})", flush=True)
+        INCOMPLETE.intersection_update(kept)
     sys.path.insert(0, os.path.normpath(os.path.join(DATA, "..", "..")))
     from states.wi import contacts
     for y in range(FIRST, CURRENT + 1, 2):

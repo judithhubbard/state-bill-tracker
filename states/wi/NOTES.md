@@ -142,3 +142,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   and Technical Colleges Committee voted not to recommend it · 2–3" (vote[7] "F" and its words), not "Voted down in"
   beside a road showing it through committee (AB 486 of 2025). A joint committee's motion carries or fails as a whole:
   each house's part carries the whole's result.
+- **Special sessions (2026-12-10; docs/features.md):** /2025/proposals lists the biennium's parts ("May 2026 Special
+  Session", /2025/proposals/my6/; the Senate's text pages /2025/related/proposals/my6_sb1), and `specials()` in fetch.py
+  reads each into data/wi/2025-my6/ (one request a run; a session is done 120 days after its bills' last step).
+  convert.py's `specials()` shows them, numbered "ABXA1". September 2023: SB 1 (vetoed); AB 1 was never introduced. May
+  2026: AB 1 and SB 1, one record (passed the Assembly, refused by the Senate). Sessions with no bill introduced (and
+  those called while the houses only convened and adjourned) aren't listed. Extraordinary sessions' bills are numbered with
+  the regular ones and not marked.

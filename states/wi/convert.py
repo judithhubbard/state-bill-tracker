@@ -1,7 +1,7 @@
 """Wisconsin's bills (downloaded by states/wi/fetch.py from docs.legis.wisconsin.gov) in the shape build_data.py reads.
-Assembly and Senate bills of each two-year regular session, and the joint resolutions proposing constitutional amendments
-(AJR/SJR whose relating clause ends "(first consideration)" or "(second consideration)"); other resolutions and special
-sessions are left out. An amendment must pass two successive Legislatures by a majority of each house, then go to the
+Assembly and Senate bills of each two-year session, and the joint resolutions proposing constitutional amendments
+(AJR/SJR whose relating clause ends "(first consideration)" or "(second consideration)"); other resolutions are left out;
+special sessions' bills are shown with the biennium's (specials()). An amendment must pass two successive Legislatures by a majority of each house, then go to the
 voters (Wisconsin Constitution, Art. XII, Sec. 1); it never goes to the governor. A joint resolution is "adopted" in the
 first house ("Read a third time and adopted, Ayes 54, Noes 44") and "concurred in" by the second.
 
@@ -28,6 +28,7 @@ from states.lead_first import lead_first, does
 LRB_DOES = does("bill", "resolution", "joint resolution", "substitute amendment", "proposed constitutional amendment",
                 "constitutional amendment", "proposal")
 from states import floorcal
+from states import special as SP
 
 HOUSE = {"S": "Senate", "A": "Assembly"}
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
@@ -35,7 +36,17 @@ _PARTIES = {}
 
 
 def folder(session):
-    return os.path.join(P.DATA, str(session))
+    return os.path.join(P.DATA, f"{session}-{session.code}" if SP.is_special(session) else str(session))
+
+
+def specials(session):
+    """The biennium's special sessions downloaded (fetch.py's specials(): "2025-my6")."""
+    out = []
+    for f in glob.glob(os.path.join(P.DATA, f"{session}-*", "special.json")):
+        m = json.load(open(f))
+        if glob.glob(os.path.join(os.path.dirname(f), "bills", "*.json")):
+            out.append(SP.Special(session, m["k"], m["code"]))
+    return sorted(out, key=lambda s: s.k)
 
 
 def sessions():
@@ -316,12 +327,23 @@ def committee_votes(session, b, seat, comm_names):
 
 
 def load_session(session):
+    """A biennium's bills, its special sessions' with them (states/special.py); texts_<session>.json holds both's."""
+    out = SP.together(_load_session, session, specials(session), _PARTIES)
+    json.dump({SP.number(p, k) if k else p: t for k, texts in TEXTS[int(session)] for p, t in texts.items()},
+              open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
+    return out
+
+
+TEXTS = {}  # biennium -> [(a session's place, 0 the regular one, its "What it does")], as _load_session() reads them
+
+
+def _load_session(session):
     """Read one session's bills and return (records, bill number -> record index, fetched time, delegation)."""
     path = os.path.join(P.DATA, f"contacts_{session}.json")
     people = json.load(open(path))["people"] if os.path.exists(path) else {}
     by_id = {str(p.get("id")): (sid, p) for sid, p in people.items() if p.get("id")}
     seat = members_index(session)
-    members = {str(m.get("id")): m for m in load(session, "members.json", [])}
+    members = {str(m.get("id")): m for m in load(int(session), "members.json", [])}
     contacts = json.load(open(path)) if os.path.exists(path) else {}
     comm_names = {re.sub(r"[^a-z]", "", c["name"].lower().replace("and", "")): c["name"]
                   for part in ("senateCommittees", "assemblyCommittees") for c in (contacts.get(part) or {}).values() if c.get("name")}
@@ -481,7 +503,7 @@ def load_session(session):
             vmemo["kind"] = "line-item"  # signed with parts vetoed (the page's "signed it but vetoed some items")
         action_dates = [s[0] for s in steps if s[0]]
         rec = {
-            "nums": [p], "base": [p], "prev": earlier(session, b),
+            "nums": [p], "base": [p], "prev": set() if SP.is_special(session) else earlier(session, b),
             "title": title, "summary": "", "act": "", "lawCode": "", "law": None, "laws": [],
             "comms": comm_list, "topics": topics, "places": [], "narrow": P.narrow_kind(title),
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,
@@ -508,13 +530,17 @@ def load_session(session):
             "votes": votes, "firstComms": [(refs[0][0], refs[0][1], left)] if refs else [],
             "vers": [{"p": p, "sponsor": sponsor, "district": 0, "cosponsors": cos, "primes": 1, "cosp": len(cos),
                       "statusDesc": desc, "committee": comm if place == "committee" and stage in (0, 2) else None,
-                      "actions": [[s[0], s[2]] for s in steps]}],
+                      "actions": [[s[0], s[2]] for s in steps],
+                      **({"link": f"https://docs.legis.wisconsin.gov/{session}/proposals/{session.code}/{p.lower()}"} if SP.is_special(session) else {})}],
         }
         index[p] = len(recs)
         recs.append(rec)
-        clauses[p] = {"relating": relating, "seeAlso": see_also(b), "title": text(b.get("title")), "analysis": " ".join(analysis)}
+        clauses[p] = {"relating": relating, "seeAlso": see_also(b, SP.code_of(session, "")), "title": text(b.get("title")), "analysis": " ".join(analysis)}
     recs, index = twins(session, recs, index, clauses)
-    json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
+    if SP.is_special(session):
+        TEXTS.setdefault(int(session), []).append((session.k, texts))
+    else:
+        TEXTS[int(session)] = [(0, texts)]
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 
@@ -537,11 +563,11 @@ def load_session(session):
 # Then the same for a clause three or four bills share, when the pages name each other and the rest holds (AB 261 /
 # SB 259 above), and choose()'s rules: never two that reached the governor with different results, nor two laws whose
 # words differ.
-def see_also(b):
-    """The bill's "See also" links -> {"SB18", ...} (this session's proposals)."""
+def see_also(b, part=""):
+    """The bill's "See also" links -> {"SB18", ...} (this session's proposals; part: a special session's, "my6")."""
     out = set()
     for x in b.get("seeAlso") or []:
-        m = re.search(r"/proposals/([a-z]+\d+)$", x.get("href") or "")
+        m = re.search(r"/proposals/" + (f"{part}/" if part else "") + r"([a-z]+\d+)$", x.get("href") or "")
         if m:
             out.add(m.group(1).upper())
     return out
