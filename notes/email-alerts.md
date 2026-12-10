@@ -10,6 +10,9 @@ out yet." The screens: claude.ai/artifact/NqZckttWvbTaA4VaRxASHX (private to the
 2. **Confirm:** an email with one button. Nothing else is sent until it's clicked; unconfirmed addresses go after 7 days.
 3. **The email:** at most one a day, only when a bill moved. Bills a person can act on first, one button each, to the bill
    with its contact box open. Subject: the biggest news ("S120B is on the governor's desk, and 1 more").
+   Each bill says what changed and, while it can still move, what's next (the owner, 2026-12-10): "What changed: It was sent
+   to the governor Dec 8. Next: The governor signs or vetoes it, by about Dec 19." The next step is the bill panel's own
+   (tracker.html's nextHead()), which has to run in the build for this; where the site doesn't know it, nothing is said.
 4. **Settings,** from a private link in each email: daily or weekly, unsubscribe and delete.
 
 **What counts as moving** (proposed to the owner 2026-12-10; narrower than the site's "New"): put on a committee agenda, or
