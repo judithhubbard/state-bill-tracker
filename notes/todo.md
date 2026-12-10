@@ -10,7 +10,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 
 ### Overdue (found 2026-12-09)
 - **Special sessions (the owner, 2026-12-10: included, labeled, out of the statistics):** 2023-26 done and live, but the
-  LegiScan states (TN, OK, ME, RI: after 2026-12-12) and Alabama (blocked); Vermont, DC and Congress have none. 2015-22: 17 states and more done (item 9a).
+  LegiScan states (TN, OK, ME, RI: after 2026-12-12) and Alabama (blocked); Vermont, DC and Congress have none. 2015-22: 27 states done, four marked (item 9a).
 - **LegiScan datasets suspended until 2026-12-11 20:03 UTC (third time); cause found and fixed 2026-12-09** (states/LEGISCAN.md,
   "Datasets never asked for twice"): light-history.yml's `--partof`/`--overrides` runs re-downloaded finished sessions
   first taken on 2026-11-24, whose record had never been kept. Every getDataset now goes through legiscan.py's
@@ -55,7 +55,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   Senate bills' notes.
 
 ### In progress (2026-12-10)
-- **On agents' branches now:** the other special sessions of 2015-22 (item 9a); legislators' missing photos from caucus
+- **On agents' branches now:** legislators' missing photos from caucus
   sites (item 18f).
 - "What changed in this version" for North Carolina, Michigan and Ohio: built, filling in over about 8 runs each.
 - **Home page in Google** (the owner, 2026-12-10): new icon, site name, title and description; after Google reads the page
@@ -156,9 +156,10 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
 9a. **Special sessions 2015-22:** survey and sources in notes/special-sessions-2015-22.md. The special
    bills already in the old years (AK, CT, ND, MN) are marked and out of statistics (special.py's mark_light()). Seventeen
    states' added 2026-12-10 (that note's "Done since"), and California's 2015 (76 bills, 8 laws) and Texas's 2017 (562, 12);
-   left: Virginia's, Kansas's and
-   Alabama's specials through the Open States API with the owner's key (2026-12-10: about 975 bills read, scratch os/;
-   the 250-a-day limit stopped it; left: VA 2021 II and 2022 I, and VA pages whose sort ties repeated bills), and the states not yet tried or whose own sites didn't answer.
+   then, the same day, GA, KY, LA, IN, MO, AR, KS 2016, VT and IA's, with CT's and ND's marks completed;
+   left: the LegiScan states' and Hawaii's; Alaska's marks checked against a list (akleg.gov didn't answer); and Virginia's, Kansas's, Alabama's and
+   Arizona's specials through the Open States API with the owner's key (2026-12-10: about 975 bills read, scratch os/;
+   the 250-a-day limit stopped it; left: VA 2021 II and 2022 I, and VA pages whose sort ties repeated bills).
 9. **File count: solved 2026-12-09**, 9,784 files against the 19,500 stop (docs/hosting.md).
 10. **The daily contacts audit** (tools/contacts_audit.py): work through its table on GitHub's copies (`gh workflow run
     copy-data.yml -f state=<st>`); left: PA (29). MO's 155 were fixed 2026-12-02 (checked 2026-12-10: 163 of 163

@@ -39,3 +39,33 @@ WHAT_BESIDE = True
 def what(session, scratch):
     from states import light as L
     return L.rerun_texts("in", session, scratch)
+
+
+# Special sessions (2026-12-10): the API lists each as a session of its own, "2022ss1", with the regular session's
+# answers; its legislators and committees are the regular session's, not read again.
+SPECIALS = [2018, 2022]
+
+
+def specials(session, data):
+    from states import special as SP
+    saved = sys.argv
+    sys.argv = [saved[0]]
+    try:
+        F = importlib.import_module("states.in.fetch")
+    finally:
+        sys.argv = saved
+    if not F.key():
+        print("in: no Indiana API key (INDIANA_API_KEY)", flush=True)
+        return None
+    listed = F.get("/")
+    codes = sorted((s.get("link") or "").strip("/") for s in (listed or {}).get("sessions") or [])
+    codes = [c for c in codes if c.startswith(f"{session}ss")]
+    if not codes:
+        return None
+    F.DATA = data
+    out = []
+    for c in codes:
+        if F.bills(c) is not True:
+            return None
+        out.append(SP.Special(session, int(c[-1]), c))
+    return out

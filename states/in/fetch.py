@@ -6,7 +6,7 @@ part of an address, and no message prints headers. The API answers 403 both for 
 path that doesn't exist ("The resource you requested does not exist"): only the first stops the run.
 
 - Sessions: the session list (GET /): one regular session a year (long in odd years, short in even ones); special
-  sessions ("2022ss1") are left out.
+  sessions ("2022ss1") are left out (2015-22's are in the light files: states/in/light.py's specials()).
 - Each regular session's bill list (/<year>/bills: every bill and resolution, one answer) into data/in/<year>/bills.json,
   every action of the session in one answer (/<year>/bill-actions: date, legislative day, sequence, chamber, the
   committee of a referral, description) into actions.json, and every roll call's tally (/<year>/rollcalls: chamber,
@@ -175,7 +175,7 @@ def bills(year):
     os.makedirs(os.path.join(folder, "bills"), exist_ok=True)
     state_path = os.path.join(folder, "state.json")
     state = load(state_path, {})
-    if year < YEAR - 1 and state.get("complete"):
+    if int(str(year)[:4]) < YEAR - 1 and state.get("complete"):  # (a special session's is "2022ss1")
         print(f"{year}: complete, skipped", flush=True)
         return True
     run_start = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")

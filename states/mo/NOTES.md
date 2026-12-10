@@ -250,3 +250,10 @@ No asks
   2025's first (June): 9 House and 26 Senate bills and resolutions, three laws (SB 1, 3 and 4); second (September): 10 House
   ones, HB 1 (the congressional map) a law and HJR 3 (initiative petitions) sent to the voters. The House's exports list no
   other since 2022. While one is on, the Senate's hearing schedule (which doesn't say whose "SB 1") is left unread.
+
+## Special sessions of 2015-22 (2026-12-10; states/LIGHT.md, "Special sessions")
+
+In the light files, from the House's past exports and the Senate's pages. Bills / laws: 2017 first 13/1 (HB 1) and second
+26/1 (SB 5, abortion); September 2018 4/2; 2019 36/1; 2020 first 90/2 and second 7/1; 2021 13/1; 2022 42/2 (SB 3, the income
+tax cut). May 2018's, which the houses called themselves, has no bills in either export, only the budget bills the House
+site lists again. The House site's page codes are S1, S2; its "S1" of 2018 is that May session, so September's is "S2".

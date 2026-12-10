@@ -167,3 +167,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Retirement's actuary · Actuarial cost study ›" or "The retirement system's actuary · ...". Branch run 2026-12-03:
   2023 35 bills (33 committee, 2 system only: HB 1243, HB 1262), 2025 35 bills, fiscal sessions none; checked HB 1068-C1,
   HB 1068-R1 and HB 1243-R1 open as PDFs with the writer the label names. No headline: the studies are letters.
+
+## Special sessions of 2015-22 (2026-12-10; states/LIGHT.md, "Special sessions")
+
+In the light files, each one the site's session list names for 2015-22, read with fetch.py's site_session(). Bills / laws:
+2015S1 18/12, 2016S2 2/2, 2016S3 31/23, 2017S1 10/9, 2018S2 18/15, 2020S1 3/2, 2021S1 11/2, 2021S2 27/14, 2022S3 12/3. Every
+session's Acts run from 1 with none missing. Sponsors have no parties (the pages say "J. Dismang").

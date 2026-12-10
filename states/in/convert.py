@@ -18,6 +18,7 @@ the chair doesn't hear dies there. Votes are tallies only (the roll calls' membe
 import glob, importlib, json, os, re
 from datetime import datetime
 from zoneinfo import ZoneInfo
+from states import special as SP
 from states import twins as TW
 from states.undated import settle
 
@@ -37,7 +38,7 @@ def _seq(v):
         return 10 ** 6
 
 def folder(session):
-    return os.path.join(P.DATA, str(session))
+    return os.path.join(P.DATA, SP.code_of(session, str(session)))
 
 
 def sessions():
@@ -268,7 +269,7 @@ def load_session(session):
         both = (len(passed) == 2 and ("RETURNED UNCHANGED" in texts_ or "CONCURRED" in texts_
                                       or any(v.get("H") and v.get("S") for v in ccr.values()))) or bool(signed_by)
         presented = {"Signed by the Speaker", "Signed by the President of the Senate"} <= signed_by
-        law_no = next((m.group(1) for s in steps for m in [re.match(r"Public Law (\d+)$", s[3])] if m), None)
+        law_no = next((m.group(1) for s in steps for m in [re.match(r"Public Law (\d+)(?:\(ss\))?$", s[3])] if m), None)
         overridden = {s[1] for s in steps if s[2] == "VETO OVERRIDDEN"} >= {"H", "S"}
         no_signature = any(re.match(r"Bill Became Law", s[3]) for s in steps)
         if amendment:
@@ -402,7 +403,7 @@ def load_session(session):
             "vers": [{"p": p, "sponsor": sponsor, "district": 0, "cosponsors": cos, "primes": 1, "cosp": len(cos),
                       "statusDesc": desc, "committee": comm if place == "committee" and stage in (0, 2) else None,
                       "actions": [[s[0], s[2] if s[2].isupper() and not s[2].startswith(("CCR ", "RETURNED")) else s[3]] for s in steps],
-                      "link": bill_link(p, session)}],
+                      "link": bill_link(p, SP.code_of(session, session))}],
         }
         index[p] = len(recs)
         recs.append(rec)

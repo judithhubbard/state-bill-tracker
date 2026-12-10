@@ -86,7 +86,7 @@ def text_date(a):
 def decode(a, h, b, kind):
     """One history line -> [(house, kind, text shown, extra)], without its neighbors (classify() adds roll calls)."""
     low = a.lower()
-    when = {"date": text_date(a)} if re.match(r"(?:Bill )?Delivered to|Signed by|Allowed to become law|Vetoed by|Governor vetoed", a) and text_date(a) else {}
+    when = {"date": text_date(a)} if re.match(r"(?:Bill )?Delivered to|Signed by|Allowed to (?:become law|go into effect)|Vetoed by|Governor vetoed", a) and text_date(a) else {}
     if MESSAGE.match(a) or re.match(r"As passed by Senate and House|House proposal of amendment(?:; text)?$|Title (?:amended|revised)", a):
         return [(h, None, a, {})]
     # The governor.
@@ -94,7 +94,7 @@ def decode(a, h, b, kind):
         return [(h, "sent", "DELIVERED TO GOVERNOR", when)]
     if re.match(r"Signed by (?:the )?Governor\b", a):
         return [("G", "signed", "Signed by the governor", when)]
-    if re.match(r"Allowed to become law without (?:the )?signature", a, re.I):
+    if re.match(r"Allowed to (?:become law|go into effect) without (?:the )?signature", a, re.I):
         return [("G", "nosign", "Became law without the governor's signature", when)]
     if re.match(r"(?:Vetoed by (?:the )?Governor|Governor vetoed bill)\b", a):
         return [("G", "veto", "Vetoed by the governor", when)]
@@ -104,7 +104,7 @@ def decode(a, h, b, kind):
     m = re.match(r"Pending entry on Notice Calendar, referred to (?:the )?Committee on (.+)$", a)
     if m:
         return [(h, "report", "REPORTED", {}), (h, "refer", f"REFERRED TO {comm(m.group(1)).upper()}", {"comm": comm(m.group(1))})]
-    m = re.match(r"(?:Committee bill )?[Rr]ead (?:first|1st) time (?:and|&) referred to (?:the )?Committee on (.+)$", a) or \
+    m = re.match(r"(?:Committee bill )?[Rr]ead (?:[Ff]irst|1st) [Tt]ime (?:and|&) [Rr]eferred to (?:the )?Committee on (.+)$", a) or \
         re.match(r"(?:Rules suspended (?:&|and) (?:bill )?)?(?:Re-?)?(?:[Rr]eferred|[Cc]ommitted|Recommitted) to (?:the )?Committee on (.+)$", a) or \
         re.match(r"(?:Rep|Sen)\.? .*?moved (?:to (?:re)?commit (?:the )?bill|that the bill be (?:re)?committed) to (?:the )?Committee on (.+?),? which was agreed to", a) or \
         re.match(r"(?:Rep|Sen)\.? .*?moved that the Committee on .+? be relieved of the bill and that the same be (?:re)?committed to (?:the )?Committee on (.+?),? which was agreed to", a)
@@ -120,8 +120,8 @@ def decode(a, h, b, kind):
     # The floor.
     if re.match(r"(?:Third Reading ordered|3rd reading ordered)", a, re.I):
         return [(h, "second", a, {"tally": tally_in(a)})]
-    if re.match(r"Read (?:3rd|third) time (?:&|and) (?:passed|adopted)\b|Passed(?: in concurrence)?(?: with proposal(?:\(s\))? of amendment)?(?: on (?:roll call|division)\b.*)?$", a):
-        amended = bool(re.search(r"in concurrence with proposal", a))
+    if re.match(r"Read (?:3rd|[Tt]hird) time (?:&|and) (?:[Pp]assed|adopted)\b|Passed(?: in concurrence)?(?: with proposal(?:\(s\))? of amendment)?(?: on (?:roll call|division)\b.*)?$", a):
+        amended = bool(re.search(r"in concurrence with proposal", a, re.I))
         m = re.search(r"on division (\d+)-(\d+)", a)
         t = tally_in(a) or ((int(m.group(1)), int(m.group(2))) if m else None)
         return [(h, "pass", f"PASSED {HOUSE[h].upper()}" + (" WITH CHANGES" if amended else ""), {"amended": amended, "tally": t})]

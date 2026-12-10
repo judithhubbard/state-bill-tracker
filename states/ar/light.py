@@ -154,3 +154,31 @@ def settle(session, recs, data):
             print(f"ar {session}: {b}: delivered to the governor, in no Acts list or veto book", flush=True)
     LS.save("ar", session, known)
     LS.report("ar", session, recs, LS.apply("ar", session, recs, known))
+
+
+# Special ("extraordinary") sessions (2026-12-10): the site's session list names each ("2015/2016S2"; the number counts the
+# General Assembly's, so 2016's first is S2), and its bills' pages are read with fetch.py's site_session(), as 2024S2's are.
+# Sponsors are the pages' "J. Dismang", without parties. None in 2019.
+SPECIALS = [2015, 2016, 2017, 2018, 2020, 2021, 2022]
+SPECIALS_SOURCE = "arkleg.state.ar.us bill pages (Arkansas General Assembly)"
+
+
+def specials(session, data):
+    import os, sys
+    from states import special as SP
+    saved = sys.argv
+    sys.argv = [saved[0]]
+    try:
+        from states.ar import fetch as F
+    finally:
+        sys.argv = saved
+    F.DATA = data
+    first = session - (session + 1) % 2
+    codes = [c for c in F.site_sessions(first) or [] if c.startswith(f"{session}S")]
+    out = []
+    for c in codes:
+        F.site_session(first, c)
+        if not (F.load(os.path.join(data, str(first), c, "state.json"), {}) or {}).get("finished"):
+            return None
+        out.append(SP.Special(session, int(c[-1]), c))
+    return out or None

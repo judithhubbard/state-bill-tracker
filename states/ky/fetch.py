@@ -70,6 +70,7 @@ import gzip, html, json, os, re, shutil, subprocess, sys, tempfile, time, urllib
 from collections import Counter
 from datetime import date, datetime, timedelta
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+from states import special as SP
 from states import window as W
 from states import letters as L
 
@@ -237,7 +238,7 @@ def read_lists(code, folder, stamp):
             out["lists"][name] = keys
             if name == "bills_and_amendments_by_date":
                 out["amendments"] = {k: a for k, a in anchors.items() if a}
-    if "law" in out["lists"]:
+    if "law" in out["lists"] and os.path.exists(os.path.join(folder, "lists", "law.html")):
         # The law list's routes, for checking totals: {"Signed By Governor": [keys], ...}
         page = open(os.path.join(folder, "lists", "law.html"), encoding="utf-8").read()
         out["law_routes"] = routes(page)
@@ -266,8 +267,8 @@ def last_action(page):
 
 def session(year):
     """One session's lists and bills."""
-    code = f"{year % 100:02d}rs"
-    folder = os.path.join(DATA, str(year))
+    code = SP.code_of(year, f"{year % 100:02d}rs")  # (a special session's "21ss": states/ky/light.py's specials())
+    folder = os.path.join(DATA, SP.code_of(year, str(year)))
     state_path = os.path.join(folder, "state.json")
     state = load(state_path, {})
     page = request(f"{APPS}/record/{code}/record.html", f"{code} record", "Last updated")

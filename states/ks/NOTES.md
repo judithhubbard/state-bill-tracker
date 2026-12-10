@@ -200,3 +200,8 @@ of Legislation names none either: those laws' bills can't be found this way.
   fetch.py asks for it weekly (once for a past year) and saves its bills, roll calls and supplemental notes in
   data/ks/2023-s1/ in the API's shape; convert.py's `specials()` shows them, with no Session Laws chapter. 2024's (June 18):
   12 bills, two laws (SB 1, taxes; HB 2001, STAR bonds).
+
+## Special sessions of 2015-22 (2026-12-10; states/LIGHT.md, "Special sessions")
+
+2016's (June, school funding) is in the light file, from the site's own copy (/li_2016s/): 9 bills and amendments, one law
+(HB 2001). 2020's and 2021's pages are gone from the site (404): Open States has them.

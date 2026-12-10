@@ -46,3 +46,28 @@ WHAT_BESIDE = True
 def what(session, scratch):
     from states import light as L
     return L.rerun_texts("ky", session, scratch)
+
+
+# Special ("extraordinary") sessions (2026-12-10): each has a record of its own, "21ss", laid out as a regular session's.
+SPECIALS = [2018, 2019, 2021, 2022]
+
+
+def specials(session, data):
+    from states import special as SP
+    saved = sys.argv
+    sys.argv = [saved[0]]
+    try:
+        from states.ky import fetch as F
+    finally:
+        sys.argv = saved
+    F.DATA, F.REFRESH_MAX, F.BUDGET = data, 10 ** 6, 0
+    sp = SP.Special(session, 1, f"{session % 100:02d}ss")
+    F.session(sp)
+    state = F.load(os.path.join(data, sp.code, "state.json"), {}) or {}
+    return [sp] if state.get("complete") else None
+
+
+def correct_special(sp, recs):
+    for r in recs:
+        for v in r.get("vers") or []:
+            v["link"] = f"https://apps.legislature.ky.gov/record/{sp.code}/{v['p'].lower()}.html"

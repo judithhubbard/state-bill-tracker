@@ -163,3 +163,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   their actions.
 
 **The law's date (2026-12-06).** A law over a veto is dated by the last override vote ("veto overridden passed 32-6", 03/27/25 for HB 4 of 2025), not the next day's delivery to the Secretary of State; a law the governor signed, by the signing, and one with items vetoed, by the line-item veto (HB 566 of 2025: Mar 25) (since 2026-12-06: 5 laws of 2024, 12 of 2025).
+
+## Special sessions of 2015-22 (2026-12-10; states/LIGHT.md, "Special sessions")
+
+Four in the light files, from apps.legislature.ky.gov/record/<yy>ss/: December 2018 (2 bills, no law), July 2019 (3, 1),
+September 2021 (9, 4) and August 2022 (1 pair, 1 law), all the Legislature's own list of extraordinary sessions names for
+2015-22. 2021's chapters are 2 to 5: chapter 1 is HJR 1, a joint resolution, left out as in regular sessions.

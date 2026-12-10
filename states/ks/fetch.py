@@ -936,7 +936,11 @@ def special_bill(page, key, base, votes):
         vote = re.search(r"/vote_view/(je_\w+)/", cell)
         t = page_text(re.sub(r"(?s)<a\b.*?</a>", "", cell) if vote else cell).rstrip("; ")
         t = re.sub(r"\(more\)$", "", t).strip()
-        if re.match(r"(?:Motion to Amend|Amendment by|Ruling|Call the Question)", t):
+        t = t.replace(" ,", ",")  # ("Approved by Governor on Monday, June 27 , 2016")
+        # (2016's pages name the committee, "... be passed by Committee on Ways and Means"; the converter reads the API's "by".)
+        t = re.sub(r"^(Committee Report recommending .* by) Committee on .*$", r"\1", t)
+        t = re.sub(r"^(?:Emergency )?Final Action - (?=Motion to amend)", "", t)
+        if re.match(r"(?:Motion to Amend|Amendment by|Ruling|Call the Question)", t, re.I):
             t = f"Committee of the Whole - {t}"  # (debate: the converter passes over it, as the API's)
         if re.match(r"Motion to advance to (?:Emergency Final Action|EFA)\b.*(?:adopted|carried)\.?$", t):
             t = "Motion to advance to Emergency Final Action adopted"

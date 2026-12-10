@@ -217,3 +217,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (40 days from that session's own end, which isn't known here).
 - Counts (2026-12-10): 2023: 11 bills, Acts 1EX-6EX, 1 veto (HB 4EX, Garden City). 2026: 101 bills and 4 proposed
   amendments, 1 law (SB 3EX, election equipment, Act 1EX); 83 House homestead exemptions lost on the floor (June 20-23).
+
+## Special sessions of 2015-22 (2026-12-10; states/LIGHT.md, "Special sessions")
+
+Two in the light files, from the same web service as 2023's and 2026's: 2018's (November, hurricane relief; 5 bills, 3
+laws) and 2021's (November, the maps; 17 bills, 8 laws: SB 2EX is the congressional map, Act 8EX). The Acts run 1-3 and
+1-8, none missing. The service's "2020 Special Session" holds only resolutions, so nothing is shown for it.

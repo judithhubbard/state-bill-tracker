@@ -160,3 +160,9 @@ document number). Only bills whose official page fetch.py has read get one: Open
 action but not its link, so coverage grows with the backfill. On this computer's copy (174 official pages of 2025-26,
 253 of 2023-24): 22 and 29 bills linked; Open States' records show a fiscal note on 255 of 3,024 bills (2025-26) and 341
 of 3,440 (2023-24), the ceiling. No headline: the notes' "Fiscal Impact" is prose, often several funds and years.
+
+## Special sessions of 2015-22 (2026-12-10; states/LIGHT.md, "Special sessions")
+
+2021's two (the maps, and COVID vaccination) were already in the light file, numbered on from the regular session's bills;
+states/special.py marks them by the day they came in: October 5 (SF 620, the first map) and October 28 (HF 901, HF 902, SF
+621, SF 622; HF 902 and SF 621 are laws).

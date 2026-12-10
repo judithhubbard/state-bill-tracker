@@ -254,7 +254,9 @@ SUB_PREFIX = re.compile(r"^(?:(?:House|Senate) )?Substitute for [HS]B \d+ by (?:
 
 
 def is_amendment(b):
-    return bool(re.match(r"\s*A PROPOSITION to amend", b.get("LONGTITLE") or "", re.I))
+    # (A special session's page has only its short title: "Constitutional amendment establishing requirements for ...")
+    return bool(re.match(r"\s*A PROPOSITION to amend", b.get("LONGTITLE") or "", re.I)) or \
+        (not b.get("LONGTITLE") and (b.get("BILLNO") or "")[1:3] == "CR" and (b.get("SHORTTITLE") or "").startswith("Constitutional amendment "))
 
 
 def kept(b):

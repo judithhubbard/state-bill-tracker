@@ -185,3 +185,9 @@ Committee Assistant as a PDF at least 24 hours ahead and "will be posted to the 
   calendar's copy, once there, comes first. Read locally 2026-12-07: H.710, H.817, S.190, S.230, the four vetoed after the
   2026 adjournment: 2025-26 now 13 of 13. A bill found on neither page is asked again a week later.
 - **Decision (the owner, 2026-12-07):** use the governor's site, governor.vermont.gov, for veto letters as wired above.
+
+## Special sessions of 2015-22 (2026-12-10; states/LIGHT.md, "Special sessions")
+
+Two in the light files, from the Legislature's API ("Biennium" 2018.1 and 2021.1): 2018's (24 bills, 11 laws, Acts 1-11;
+the budget H.13 vetoed, H.16 law without a signature) and November 2021's (S.1, Act 1). The API's lines for 2018 write "Read
+Third time and Passed" and "Allowed to go into effect without the signature", which convert.py now reads.

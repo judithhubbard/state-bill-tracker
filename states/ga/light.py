@@ -43,3 +43,44 @@ def fetch(session, data):
 # states/ga/light_outcomes_2019.json (states/light_settle.py's kept()).
 from states import light_settle as _LS
 settle = _LS.kept("ga")
+
+
+# Special sessions (2026-12-10): the services list each as a session of its own ("2021EX", its bills "HB 1EX"), read by
+# fetch.py's specials() without the members' votes. (Those of 2015-22: 2018's, 2021's; "2020 Special Session" is listed
+# with no bills: called off.)
+SPECIALS = [2017, 2021]
+
+
+def specials(session, data):
+    import importlib
+    saved = sys.argv
+    sys.argv = [saved[0]]
+    try:
+        from states.ga import fetch as F
+    finally:
+        sys.argv = saved
+    F.DATA, F.FIRST = data, session
+    if not F.session_ids():
+        return None
+    for code in list(F.SPECIALS):
+        if not session <= int(code[:4]) <= session + 1:
+            del F.SPECIALS[code]
+    real, short = F.call, []
+
+    def call(service, op, *a, **k):
+        if service == "Votes":
+            return None
+        got = real(service, op, *a, **k)
+        if got is None or got is False:
+            short.append(op)
+        return got
+    F.call = call
+    try:
+        F.specials()
+    finally:
+        F.call = real
+    if short:
+        print(f"ga {session}: not read: {' '.join(sorted(set(short)))}", flush=True)
+        return None
+    C = importlib.import_module("states.ga.convert")
+    return C.specials(session)

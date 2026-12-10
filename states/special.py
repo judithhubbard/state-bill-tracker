@@ -86,14 +86,18 @@ def together(load, session, specials, parties=None):
 
 
 # ---- The old years' light files (build_data.py's load_light()) ----
-# Special sessions' bills among a state's 2015-22 records: (session, numbers, introduced from, place in the year).
-# Connecticut's and North Dakota's are told by the day they came in (the files keep no session number); Connecticut's
-# December sessions follow a summer one. North Dakota's 2015 SB 2379 was its reconvened regular session's.
+# Special sessions' bills among a state's 2015-22 records: session -> [(introduced from, place in the year)], newest first
+# (0: none from that day). Connecticut's, North Dakota's and Iowa's are told by the day they came in (the files keep no
+# session number). Connecticut's places count the General Assembly's own session numbers, those with no bills too, as
+# convert.py's specials() does (its bill_info files, all of 2015-21 read 2026-12-10: 2016 had bills in two, May's SB 501-505
+# and September's SB 601). North Dakota's 2015 is the August 2016 special session's SB 2379. Iowa's 2021 had two: October 5
+# (SF 620) and October 28 (SF 621 and 622, HF 901 and 902).
 _LIGHT = {
-    "ct": {2015: [("2015-12-01", 2), ("2015-06-10", 1)], 2016: [("2016-09-01", 1)], 2017: [("2017-06-10", 1)],
-           2019: [("2019-12-01", 2), ("2019-06-10", 1)], 2020: [("2020-09-01", 2), ("2020-07-01", 1)],
-           2021: [("2021-06-10", 1)]},
-    "nd": {2021: [("2021-11-01", 1)]},
+    "ct": {2015: [("2015-12-01", 2), ("2015-06-10", 1)], 2016: [("2016-09-01", 4), ("2016-05-05", 1)],
+           2017: [("2018-01-01", 3), ("2017-06-10", 1)], 2019: [("2019-12-18", 4), ("2019-12-01", 3), ("2019-06-10", 2)],
+           2020: [("2020-09-01", 3), ("2020-07-01", 1)], 2021: [("2021-06-10", 1)]},
+    "nd": {2015: [("2015-07-01", 1)], 2021: [("2021-11-01", 1)]},
+    "ia": {2021: [("2021-12-01", 0), ("2021-10-20", 2), ("2021-09-15", 1)]},
 }
 
 
@@ -122,5 +126,8 @@ def mark_light(state, session, recs):
             r["nums"] = [re_(n) for n in r["nums"]]
             for v in r.get("vers") or []:
                 if v.get("p"):
+                    if state == "nd":  # (the profile's billUrl() is the regular session's)
+                        v.setdefault("link", f"https://ndlegis.gov/assembly/{(session - 1887) // 2}-{session}/special/bill-overview/"
+                                             f"bo{re.sub(r'[^0-9]', '', v['p'])}.html")
                     v["p"] = re_(v["p"])
     return recs

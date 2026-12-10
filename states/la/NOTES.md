@@ -153,3 +153,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - Counts (2026-12-10), Act numbers with none missing and the same laws as the bill statuses, no vetoes: 231ES 2 bills, 2
   laws; 241ES 29, 3; 242ES 38, 22; 243ES 34, 15 laws and 4 amendments to the voters (Acts 1-4: HB 7, SB 1, SB 2, SB 5,
   voted on March 29, 2025: their results aren't in ballot_results.json yet); 251ES 7, 2.
+
+## Special sessions of 2015-22 (2026-12-10; states/LIGHT.md, "Special sessions")
+
+Eleven in the light files, each one the site's session menu lists for 2015-22 (none in 2015, 2019 or 2021). Bills / laws:
+161ES 151/30, 162ES 83/17, 171ES 9/2, 172ES 13/5, 181ES 38/2, 182ES 57/12, 183ES 14/2 (HB 10, the sales tax, Act 1), 201ES
+100/37, 202ES 178/59, 221ES 47/5, 222ES 7/0. The Act numbers run with none missing, but 202ES's Act 10, which is SB 44, a
+constitutional amendment. 221ES's HB 1 (the congressional map) is a law over the veto of March 2022, Act 5.

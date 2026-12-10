@@ -74,3 +74,42 @@ def what(session, scratch):
     finally:
         P.DATA = real
     return out
+
+
+# Special ("extraordinary") sessions (2026-12-10): in the site's own session menu ("211ES"; 2015, 2019 and 2021 had none, the
+# 2021 veto session no bills), read as a regular session, with the newest digests for "What it does".
+SPECIALS = [2016, 2017, 2018, 2020, 2022]
+
+
+def specials(session, data):
+    import re
+    from states import special as SP
+    saved = sys.argv
+    sys.argv = [saved[0]]
+    try:
+        from states.la import fetch as F
+    finally:
+        sys.argv = saved
+    F.DATA, F.BUDGET = data, 0
+    page = F.request(f"{F.LEGIS}/BillSearch.aspx", "the list of sessions", "ES")
+    codes = sorted(set(re.findall(rf'value="({session % 100:02d}[1-9]ES)"', page or "")))
+    if not codes:
+        return None
+    out = []
+    for c in codes:
+        sp = SP.Special(session, int(c[2]), c)
+        F.session(sp)
+        folder = F.folder_of(sp)
+        rows = (F.load(os.path.join(folder, "list.json")) or {}).get("bills") or {}
+        absent = (F.load(os.path.join(folder, "state.json"), {}) or {}).get("absent") or {}
+        if not rows or any(not os.path.exists(os.path.join(folder, "bills", f"{k}.json")) and k not in absent for k in rows):
+            print(f"la {c}: not all read", flush=True)
+            return None
+        real = F.wanted_docs
+        F.wanted_docs = lambda b: [d for d in real(b) if "doc" in d and re.match(r"(?:Resume Digest|Digest of)", d.get("label") or "")]
+        try:
+            F.documents(sp)
+        finally:
+            F.wanted_docs = real
+        out.append(sp)
+    return out

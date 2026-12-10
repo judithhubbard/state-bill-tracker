@@ -640,7 +640,7 @@ def special_texts(C, sp):
     from states import special_texts as ST
     raw = ST._TEXTS.pop(sp, None)
     if raw is None:
-        raw = (getattr(C, "_TEXTS", None) or getattr(C, "_WHATS", None) or {}).get(sp)
+        raw = (getattr(C, "_TEXTS", None) or getattr(C, "_WHATS", None) or getattr(C, "_SPECIAL_TEXTS", None) or {}).get(sp)
     if raw is None and isinstance(getattr(C, "TEXTS", None), dict):
         raw = dict(C.TEXTS.get(int(sp)) or []).get(sp.k)
     if raw is None:  # (a converter that doesn't know special sessions writes its file: Wyoming's)

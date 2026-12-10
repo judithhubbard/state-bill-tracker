@@ -159,3 +159,11 @@ the regular session's, in order) and marks their records (docs/features.md, "Spe
 showed as regular bills. Since 2022, all laws: November 2022, HB 6001; September 26, 2023, HB 7001 (the year's 2nd: the
 one of September 19 confirmed a Supreme Court justice, no bills); June 2024, SB 501; November 2025, HB 8001-8004. 2026 had none
 by December. The files carry them only once the archive folder does; nothing more is asked for.
+
+## Special sessions of 2015-22 (2026-12-10; states/LIGHT.md, "Special sessions")
+
+The light files already held 2015-21's special-session bills; states/special.py marks them by the day they came in,
+against bill_info's session numbers for every year (2026-12-10: May and September 2016's, SB 501-505 and SB 601, had been
+missed, and the places of 2017, 2019 and 2020's put right). Found on the way: convert.py didn't read "VETO OVERRULED, HOUSE"
+and "VETO OVERRULED, SENATE", so five laws of 2016-17 showed as vetoed (HB 5420, HB 5437 and SB 302 of 2016; HB 6880 and
+the special session's HB 7601 of 2017-18). It takes both houses' lines to make a law.

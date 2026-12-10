@@ -107,3 +107,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   no longer given the only member with the surname: 2023's list has Sen. Jon Ford with no district (the API fails on
   the five members who left mid-term: Vermilion, Frye, Perfect, Sandlin, Ford), so "Ford Jon" was J.D. Ford's seat
   (the "votes name one seat twice" LOOK); those five stay "H?"/"S?" names.
+
+## Special sessions of 2015-22 (2026-12-10; states/LIGHT.md, "Special sessions")
+
+Two in the light files, the only two the API lists for 2015-22 ("2018ss1", "2022ss1"): May 2018 (5 bills, all laws, P.L.
+211-215, on from the regular session's) and July-August 2022 (11 bills, 2 laws: SB 1, abortion, P.L. 179(ss), and SB 2).

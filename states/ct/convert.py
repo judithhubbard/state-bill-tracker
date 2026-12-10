@@ -180,6 +180,9 @@ def decode(line, q1, origin, house, comms):
         return "G", "VETOED"
     if re.match(r"(?:VETO OVERRIDDEN|PASSED OVER VETO|OVERRODE)", up):
         return house, "OVERRIDDEN"
+    m = re.match(r"VETO OVERRULED, (HOUSE|SENATE)", up)
+    if m:  # (one house's: a law once both have, below; HB 5261 of 2016, "VETO SUSTAINED, SENATE" after the House's)
+        return m.group(1)[0], "OVERRULED"
     if re.match(r"(PUBLIC|SPECIAL) ACT$", up):
         return "G", "ACT NUMBER"
     # A proposed bill drafted into a committee's bill: the bill is in the next column ("INCORPORATED IN", "SB00376"), named
@@ -302,6 +305,8 @@ def load_session(session):
             steps.append((day, h, t, line))
         steps.sort(key=lambda s: s[0])   # (a hearing dated its own day, above, can come after later lines; same-day order kept)
         texts = [t for _, _, t, _ in steps]
+        if {h for _, h, t, _ in steps if t == "OVERRULED"} == {"H", "S"}:
+            texts.append("OVERRIDDEN")
         # A passage the house then reconsidered (HB 5125 of 2026: "SEN. ADOPTED HO. AMEND. SCH. A", "SENATE PASSED", then
         # "SENATE RECONSIDERED" and "MATTER PASS RETAINED", never passed again) is undone until it passes again.
         passed = set()

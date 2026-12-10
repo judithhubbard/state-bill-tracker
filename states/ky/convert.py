@@ -50,6 +50,7 @@ from states import twins as TW
 from states.ky import profile as P
 from states.undated import settle
 from states import letters as L
+from states import special as SP
 
 HOUSE = {"S": "Senate", "H": "House"}
 OTHER = {"S": "H", "H": "S"}
@@ -58,7 +59,7 @@ _PARTIES, _CACHE = {}, {}
 
 
 def folder(session):
-    return os.path.join(P.DATA, str(session))
+    return os.path.join(P.DATA, SP.code_of(session, str(session)))
 
 
 def sessions():

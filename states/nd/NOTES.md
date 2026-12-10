@@ -199,3 +199,8 @@ all 22 headlines among the 25 were right and the other 3 the link alone.
   pass 5 0 0" read "Voted down ... 0–5", beside a road showing it through committee, which every report is); a report
   without a recommendation, "Sent on without a recommendation by the ..." (vote[7] "H", vote[8]: tracker.html's
   `voteDid()`). A floor vote whose line says "failed to pass" is marked failed (vote[7] "F": "Senate floor (failed)").
+
+## Special sessions of 2015-22 (2026-12-10; states/LIGHT.md, "Special sessions")
+
+In the light files: 2021's (November, 20 bills, marked by the day they came in) and August 2016's one bill, SB 2379 (the
+budget cut, signed August 4, 2016), which the file had as August 2015.
