@@ -5,7 +5,8 @@
 //   {hooks: {endedNote, heldAction}: whether the profile has them (they read a bill's history: split_payload()),
 //    passedBothText, heldLabel, oddsExits: strings or null (the odds chart's wording, save_compare()),
 //    houses, years, titles, dated: as the profile has them (null when it hasn't),
-//    sessionLabel: {session: the profile's label for it} for each SESSION given (null without sessionLabel)}
+//    sessionLabel: {session: the profile's label for it} for each SESSION given (null without sessionLabel),
+//    opens: {session: the day it opens, "2027-01-05"} likewise (null where the profile doesn't say)}
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -27,5 +28,6 @@ const out = {
   oddsExits: Array.isArray(S.oddsExits) && S.oddsExits.length === 2 && S.oddsExits.every((x) => typeof x === "string") ? S.oddsExits : null,
   houses: plain(S.houses), years: plain(S.years), titles: plain(S.titles), dated: plain(S.dated),
   sessionLabel: Object.fromEntries(sessions.map((s) => [s, typeof S.sessionLabel === "function" ? String(S.sessionLabel(+s)) : null])),
+  opens: Object.fromEntries(sessions.map((s) => { try { return [s, str(S.opens(+s))]; } catch (e) { return [s, null]; } })),
 };
 process.stdout.write(JSON.stringify(out));

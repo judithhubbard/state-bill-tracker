@@ -66,7 +66,9 @@ def _all(state):
               # worked out with the data since 2026-11-25.)
               "issues.py", "issues_site.py",
               # (Filed again, build_data.py's refiled_links(), 2026-12-07.)
-              "refiled.py"):
+              "refiled.py",
+              # (The 2027 pages and their balance of power, 2026-12-10.)
+              "next_session.py"):
         yield os.path.join(HERE, f), False
     for f in PAGE_CODE:
         yield os.path.join(HERE, f), True
