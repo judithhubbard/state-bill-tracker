@@ -158,14 +158,10 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
    for overrides" LOOK lines; Kansas 2015-16 still has 217 laws against the official 219.
 2. **Fiscal headlines in other states:** Texas's were checked and turned on 2026-12-10. Look at Utah's, NC's, MO's, LA's and
    VA's first headlines on a few live bills.
-3. **Second-round fiscal notes, the last checks** (notes/fiscal-notes-survey.md): the reading is done or nearly
-   (2026-12-09 logs: Delaware 171 and 165 with a headline, Maryland 2023-26 read, Michigan's re-read with 0 left, South
-   Carolina 621 and 645 bills with a statement, North Dakota 23 and 19 still to read, Washington 5,728 packages
-   listed). Left: each state's data_check LOOK line ("fiscal notes: N of M bills linked, K with a headline") on a copy of
-   its job's data; Michigan's headline share (14% earlier, the survey's 30%); South Carolina's H 3529 ("may not begin
-   until funding ... is appropriated") and its cost line; North Dakota's "by" abbreviations ("NDPERS", "WSI", "NDUS"),
-   if wanted; then the coverage chart's "Coming" cells (item 8). Later, if wanted: Washington's Department of Revenue
-   tables, Delaware's revenue and named-fund notes.
+3. **Second-round fiscal notes:** checked 2026-12-10 (Delaware, Maryland, Michigan, South Carolina, North Dakota: coverage,
+   65 notes read by hand, the errors fixed; notes/fiscal-notes-survey.md, "Checked again"). Left: after a day
+   of downloads, that Delaware's re-read headlines are back (135 before); the coverage chart's "Coming" cells (item 8).
+   Later, if wanted: Washington's Department of Revenue tables, Delaware's revenue and named-fund notes.
 4. **Arizona 2023-24's committee roll calls:** done, checked 2026-12-10 (2023: 1,985 votes on 761 bills; 2024: 2,080 on 876).
 5. **DC's committee votes:** done, checked 2026-12-10 (369 of 423 reports read; the rest mostly budget recommendations, or a
    stated count that differs from the names).

@@ -17,12 +17,14 @@ fiscalnotes.json keeps {file: read(text)}.
 The headline, from the newest statement's "Explanation of Fiscal Impact" for that version (State Expenditure, State
 Revenue, Local Expenditure, Local Revenue; "Local Expenditure and Revenue" in some):
   every section but State Expenditure "N/A", and State Expenditure "N/A" or saying there is no expenditure (or fiscal)
-  impact, with no hedge (undetermined, may, could, depend, up to ...)            -> "No cost to the state"
+  impact, with no hedge (undetermined, may, could, depend, up to ...) and no dollar figure anywhere
+                                                        -> "No cost to the state" ("No significant cost" when "minimal")
   State Revenue "N/A", and State Expenditure stating one recurring General Fund figure ("... will increase General
   Fund expenditures by $106,000 annually", "General Fund expenses ... will increase by approximately $250,000 each
   year") with no other figure stated as a cost and no hedge                     -> "Costs the state's general fund about
                                                                                     $110,000 a year"
-Everything else gets the link alone.
+Everything else gets the link alone. The cost line is rare (one bill, H 3529 of 2025, when checked 2026-12-10): nearly every
+statement with a cost hedges it, gives a first year and a later one, or changes revenue too.
 """
 import json, os, re, subprocess, sys, tempfile, time, urllib.parse
 from datetime import date, datetime
@@ -37,7 +39,7 @@ KIND = "Fiscal impact statement"
 TIP = ("The Revenue and Fiscal Affairs Office’s statement for this version of the bill. A new statement is written "
        "when the bill changes.")
 HEDGE = re.compile(r"undetermined|unknown|indeterminate|cannot be (?:determined|quantified|estimated)|unable to|"
-                   r"\bmay\b|\bmight\b|\bcould\b|depend|\bup to\b|\bat least\b|\bpartial|potential|pending|"
+                   r"\bmay\b(?! not\b)|\bmight\b|\bcould\b|depend|\bup to\b|\bat least\b|\bpartial|potential|pending|"
                    r"significant|however|\$[\d,.]+(?: million| billion)? to \$", re.I)
 NONE = re.compile(r"(?:will|would) (?:have|result in) no (?:state )?(?:expenditure |fiscal )?impact|"
                   r"there is no (?:state )?(?:expenditure |fiscal )?impact|no (?:state )?expenditure impact", re.I)
@@ -101,7 +103,11 @@ def headline(r):
         return ""
     if all(na(v) for v in others.values()) and (na(exp) or (NONE.search(exp) and not hedged(exp)
                                                           and not hedged(r.get("sum", "")))):
-        return F.line("none")
+        # A dollar figure means some agency's cost, whatever another says ("DSS ... no fiscal impact on the agency", then
+        # $126,353 for DPH: S 717 of 2025; 7 bills read "No cost" with a cost stated, 2026-12-10).
+        if "$" in exp or "$" in r.get("sum", ""):
+            return ""
+        return F.line("minimal" if re.search(r"\bminimal\b", exp) else "none")
     if hedged(exp) or hedged(r.get("sum", "")) or re.search(r"Other Funds|Federal Funds|non-?recurring|one-time|first year|FY \d{4}-\d{2} and \$", exp, re.I):
         return ""
     hits = {(m.group(1), m.group(2) or "") for p in COST for m in p.finditer(exp)}
@@ -116,6 +122,9 @@ def version(r):
     """"Amended by the House of Representatives on April 23, 2026" -> "as amended by the House of Representatives"."""
     v = (r or {}).get("ver") or ""
     v = re.sub(r"\s+on [A-Z][a-z]+ \d{1,2}, \d{4}$", "", v)
+    m = re.match(r"Amended by (?:the )?(House|Senate)\b(?! of Representatives(?: on\b|$)|$| on\b)", v)
+    if m:  # (a committee, its name often cut off at the line's end)
+        return f"as amended by a {m.group(1)} committee"
     return ("as " + v[0].lower() + v[1:]) if v else ""
 
 

@@ -4,7 +4,7 @@ notes/fiscal-notes-survey.md), the same documents "What it does" reads (states/m
 `analyses()` in data/mi/<session>/analyses/). Michigan has no separate fiscal note: each analysis has a FISCAL IMPACT
 section, which the saved texts leave out, so fetch.py keeps it apart in data/mi/<session>/analyses/fiscal.json
 ({document: the section's paragraphs, or ""}; texts.fiscal_part()). Documents saved before 2026-12-03 are read again
-for it by `main()` (on GitHub only, one request a second, the Legislature's limit; the newest document of each bill
+for it by `main()` (done by 2026-12-10; on GitHub only, one request a second, the Legislature's limit; the newest document of each bill
 first, a few minutes a run, each once).
 
 Each bill links its newest analysis (the furthest version, then the latest date, either agency's: the order "What it
@@ -32,6 +32,14 @@ TIP = ("From the Fiscal Impact section of the {}'s bill analysis (nonpartisan st
 NONE = re.compile(r"^(?P<subj>.{0,200}?)\b(?:would|will|does|has|have)\s+(?:have\s+)?no fiscal impact on (?:any units of )?(?:the )?state\b"
                   r"(?! (?:department|police|treasurer|board|agency|budget office|courts?|universit))(?P<rest>[^.]*)\.?$", re.I)
 HEDGE = re.compile(r"\b(if|assuming|unless|except|but|however|although|while|provided|absent|beyond|other than)\b", re.I)
+# What may follow "the state": local government or schools, and nothing else ("but could create minor costs for some PSAs").
+LOCAL = re.compile(r"(?:or|and|nor|but)\b(?=.*\b(?:local|school districts?|districts|PSAs?|ISDs?|municipalit|count(?:y|ies)|townships?)\b)"
+                   r"(?!.*\b(?:if|unless|assuming|provided)\b)", re.I)
+# A later sentence of the bill's own part that gives the state a cost after all ("The DHHS would incur minor administrative
+# and production costs": SB 463 of 2025; "additional state costs of approximately $100,000 annually": HB 4843 of 2023).
+COST_AFTER = re.compile(r"\b(?:Department|DHHS|LARA|EGLE|MSP|MDOT|DTMB|MDE|DIFS|Attorney General|State|MSHDA)\b[^.]{0,80}\b(?:would|could|may|"
+                        r"might|will)\b(?! not\b)[^.]{0,40}\b(?:incur|see increased cost|additional (?:administrative )?costs?)|"
+                        r"fiscal cost to the State|additional state costs|additional administrative costs to", re.I)
 
 
 def folder(session):
@@ -111,18 +119,22 @@ def heads(section, bills):
         if not m:
             continue
         rest = re.sub(r"^(?:government|budget|finances)\b", "", m.group("rest").strip(" ,;"), flags=re.I).strip(" ,;")
-        if HEDGE.search(m.group("subj")) or HEDGE.search(rest):
+        if HEDGE.search(m.group("subj")) or HEDGE.search(rest) and not LOCAL.match(rest):
             continue
+        if re.search(r"\brevenues?\b", rest) and not re.search(r"\bcosts?\b|\bexpenditures?\b", rest):
+            continue  # ("no fiscal impact on State or local revenue" says nothing of costs: SB 435, SB 562 of 2025)
         # After the state, only local government may follow ("or on local units of government", "and an
         # indeterminate fiscal impact on local units": the line is about the state).
-        if rest and not (re.match(r"(or|and|nor)\b", rest) and re.search(r"\blocal\b", rest)
-                         and not re.search(r"\b(state|department|courts?|funds?|universit(y|ies))\b", rest, re.I)):
+        if rest and not (LOCAL.match(rest) and not re.search(r"\b(state|department|courts?|funds?|universit(y|ies))\b", rest, re.I)):
             continue
         named = T.refs(m.group("subj"))
         if not named and len(who) > 1 and re.search(r"\b(the|this) (bill|joint resolution)\b", m.group("subj"), re.I):
             continue  # "The bill" in a package's part that isn't one bill's: whose?
         for b in ([b for b in named if b in bills] if named else who):
-            out[b] = F.line("none")
+            # (What's said later of this bill, or of no bill by name.)
+            later = [ps[0].strip()[len(s):]] + [p for p in ps[1:] if not T.refs(p) or b in T.refs(p)]
+            if not any(COST_AFTER.search(x) for x in later):
+                out[b] = F.line("none")
     return out
 
 

@@ -39,8 +39,8 @@ jobs' GitHub artifacts), plus small samples of notes fetched slowly where robots
 | **AR** | the Joint Committee on Public Retirement's actuary, else the retirement system's | 35 (2025), 35 (2023): retirement bills only | none (link "Actuarial cost study ›"; DFA's fiscal impact statements aren't listed in bulk) | branch run; 3 studies opened |
 | **IA** | Legislative Services Agency | 22 of 2,322 here (2025; up to 255 as fetch.py reads the official bill histories) | none | 1 note opened |
 | **NE** | Legislative Fiscal Office | 1,246 of 1,366 (2025), 1,398 of 1,553 (2023) | none (view_fiscal.php: the PDF, or a list newest first; 2026 notes are images) | 11 links opened, all a note or a list |
-| **MI** | House or Senate Fiscal Agency (its bill analysis's FISCAL IMPACT section, kept apart from "What it does") | every bill with an analysis (about 1,600 a session); sections read so far: 278 (2025-26), 202 (2023-24), the rest re-read on GitHub | "No cost to the state" only from the section's first sentence ("would have no fiscal impact on the state"); 14% so far | 28 of 28 |
-| **MD** | Department of Legislative Services (Fiscal and Policy Note) | 2026: 552 of 1,881 (29%) so far, about every bill once read (each HB and SB's note asked for on GitHub, 2 s apart; a revised note re-read with If-Modified-Since) | "State Effect: None." -> "No cost to the state"; "does not materially affect State finances" -> "No significant cost to the state"; no dollar figures; 25% | 20 of 20 |
+| **MI** | House or Senate Fiscal Agency (its bill analysis's FISCAL IMPACT section, kept apart from "What it does") | 1,580 of 3,646 (2025-26), 1,632 of 3,299 (2023-24): every bill with an analysis, all read (2026-12-10) | "No cost to the state" only from the section's first sentence ("would have no fiscal impact on the state"); 14% | 28 of 28 |
+| **MD** | Department of Legislative Services (Fiscal and Policy Note) | 1,768 of 1,881 (2026), 94-95% each year since 2023 (each HB and SB's note asked for on GitHub, 2 s apart; a revised note re-read with If-Modified-Since) | "State Effect: None." -> "No cost to the state"; "does not materially affect State finances" -> "No significant cost to the state"; no dollar figures; 25% | 20 of 20 |
 
 Utah's money step: a bill not yet held whose newest note shows a cost of $20,000 or more to those funds (`fn.big`) gets
 one grey line in `moneyAhead()` saying the other house *can* hold it (Joint Rule 4-4-101), not that it will: of 2025's
@@ -77,6 +77,22 @@ Virginia):
 - **Virginia:** cents ("$89,778.65" read as $65); the $50,000 a bill must carry when its prison cost can't be worked
   out, called its cost; "no impact if ..."; a cost that ends called "a year". The line now names the version.
 - **Louisiana:** two figures the note calls "up to" or temporary; local notes are the Legislative Auditor's. Version named.
+- **South Carolina:** the one serious error: "No cost to the state" where one agency's part said no impact and another's
+  gave a cost (S 717 of 2025, $126,353 a year; H 3437, $73 million added to the pension system's liability; 9 of 184
+  headlines). A dollar figure anywhere now means no "No cost"; "minimal" reads "No significant cost". The cost line had
+  never appeared: "may not begin until funding ... is appropriated" counted as a hedge, so H 3529 and H 3521 (new judges)
+  now have one, and those two are all it finds.
+- **North Dakota:** of 199 headlines, 22 dropped: "no fiscal impact for" one agency only (HB 1274 of 2023), forms left
+  blank or "Bill withdrawn" (SB 2162, SB 2318 of 2025), a cost only "if it is intended for the court system" (HB 1138),
+  costs already in the budget (HB 1110), a range's midpoint, boards' own fees, two notes on replaced versions. "By": 57
+  notes named a telephone number (the form's agency line was blank); abbreviations are spelled out (`agency_name()`).
+- **Michigan:** the reading is done and the low share (14%) is real: of 3,359 bills with an analysis, about 1,980 have a cost or an unknown,
+  most of the rest name one department or give "no direct" impact. "No fiscal impact on revenue" and a cost given a
+  sentence later ("the Department of State may incur ...") no longer read as no cost (12 bills); "no impact on the state
+  but costs for school districts" now does (24 bills).
+- **Delaware:** the table's figures all right; a note that calls part of its cost unknown (HB 387) now gets the link
+  alone (its 135 notes with a headline are read again on GitHub).
+- **Maryland:** all right (11 notes, and every distinct State Effect wording with a headline read).
 - **Missouri:** nothing wrong in the headlines; three bills of 2026 linked a Senate committee's note, not the final one.
 
 ## Rules every reader follows
