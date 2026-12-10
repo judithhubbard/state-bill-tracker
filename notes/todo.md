@@ -194,9 +194,8 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
     Assistant; can't yet: Iowa (an upcoming meeting's submit link: January 2027), Kansas (Cloudflare challenge, from
     GitHub too), Wisconsin (no address published), Michigan and Minnesota Senates (email; not determined); Illinois's
     hearing pages stay unread (www.ilga.gov blocks programs; the webmaster said FTP only, 2026-12-07). (c) **Arizona's
-    referred statutes** (concurrent resolutions, kind "measure": Propositions 311-315 of 2024, 316-320 of 2026) aren't
-    kept: keep them as Colorado's referred bills? And SCR 1021 of 2024 (Prop 313) still shows as an amendment, though
-    amended into a statute. (d) "What it does": Arizona 33% (bill texts: 3,210 left on 2026-12-09, about 11 a run once
+    laws sent to the voters** (built 2026-12-10): after the next download, check that Propositions 316-320 show with their
+    results. (d) "What it does": Arizona 33% (bill texts: 3,210 left on 2026-12-09, about 11 a run once
     the staff summaries are read); Alabama 88% and Alaska about 91% are as far as their sources go; Mississippi measured
     and not wired. (f) **Photos still short:** Colorado's are under a robots.txt-barred path (ask the Legislature); South
     Carolina's /images/ and Tennessee's capitol.tn.gov are barred; Vermont's member pages (crawl-delay 30, ~46 pages: a

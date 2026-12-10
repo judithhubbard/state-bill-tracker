@@ -505,10 +505,10 @@ def build(year, only=None):
 
 
 def shown(year, names):
-    """House and Senate bills, and the concurrent resolutions that propose constitutional amendments (or aren't known yet),
+    """House and Senate bills, and the concurrent resolutions that go to the voters (or aren't known yet),
     as fetch_azleg.py's wanted()."""
     kind = {k: v.get("kind") for k, v in load(os.path.join(P.DATA, "azleg", "resolutions.json"), {}).get(str(year), {}).items()}
-    return {n for n in names if KEEP.match(n or "") and (n[:2] in ("HB", "SB") or kind.get(n) in (None, "amendment"))}
+    return {n for n in names if KEEP.match(n or "") and (n[:2] in ("HB", "SB") or kind.get(n) in (None, "amendment", "measure"))}
 
 
 # ---- A run -------------------------------------------------------------------------------------------------------------

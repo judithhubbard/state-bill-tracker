@@ -585,7 +585,8 @@ const BillFacts = (() => {
   }
   // What comes next for a bill that passed both houses but isn't the governor's: the voters, or a second passage.
   function nextStep(S, f) {
-    if (f.ballot) return "Goes to the voters";
+    // (Arizona's referred laws are marked `ballot` from the start: only one both houses passed goes to the voters.)
+    if (f.ballot) return f.stage == null || f.stage >= 3 ? "Goes to the voters" : "";
     if (!f.amend || f.stage !== 3 || f.lapsed) return "";
     return f.second ? S.amendmentDone || "Goes to the voters" : `Must pass again${S.amendmentAgain ? "" : " in the next Legislature"}`;
   }

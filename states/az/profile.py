@@ -110,6 +110,11 @@ def narrow_kind(title):
 # adopted%20analysis%20Proposition%20138%20SCR1040%20-%202024.pdf; its official title: "relating to wages"). Only
 # SCR 1040 among 2023-24's amendments that reached the voters: the others' titles match their propositions.
 TITLE_FIX = {(2024, "SCR1040"): "tipped workers; wages"}
+# Resolutions whose official title, read as filed, isn't what passed (convert.py's resolution_titles()): (session, number)
+# -> (kind, title). SCR 1021 of 2024 was filed as a constitutional amendment and became a law sent to the voters on the
+# Senate floor (its text as sent to the Secretary of State, azleg.gov/legtext/56leg/2R/laws/scr1021.htm: "Under the power
+# of the referendum ... the following measure, relating to sentencing, is enacted"; Proposition 313).
+RESOLUTION_FIX = {(2024, "SCR1021"): ("measure", "A concurrent resolution enacting and ordering the submission to the people of a measure relating to sentencing.")}
 
 GOVERNORS = [("Ducey", "2015-01-05"), ("Hobbs", "2023-01-02")]
 GOV_SINCE = GOVERNORS[-1][1]

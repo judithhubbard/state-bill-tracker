@@ -61,7 +61,7 @@ const WatchRows = (() => {
     if (dl.g === "year") x.yearGroup = c.S.passedBothGroup?.[0] || "";
     if (x.group === "later") {
       const k = (b.topics || []).includes("const");
-      x.due = c.next?.(b) || (b.ballot || (k && c.S.amendmentOnce) ? "Goes to the voters" : k ? "Next step after this session" : "");
+      x.due = c.next?.(b) || ((b.ballot && b.stage >= 3) || (k && c.S.amendmentOnce) ? "Goes to the voters" : k ? "Next step after this session" : "");
     }
     return x;
   }

@@ -1806,10 +1806,13 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   2026, "scheduled" until the Statement of Vote) and SB 895 (March 2028), NM HB 308 of 2024 and HB 248 of 2026 (bond
   questions), OR HB 2004 of 2023 (Measure 117), NV SB 428 of 2023 (no result: the canvass is behind a bot block). Left as laws: bonds authorized inside a budget bill (Rhode Island's
   every even year, H 7225 of 2024 and H 7127 of 2026, Article 5; New York's 2022 Environmental Bond Act, Part NN of S 8008
-  of 2022), since the budget itself is law whatever the vote; Arizona's referred statutes are concurrent resolutions, not
-  kept (states/az/NOTES.md); advisory questions (Illinois 2024, SB 2412; Wisconsin 2023, SJR 4) aren't laws. data_check
+  of 2022), since the budget itself is law whatever the vote; advisory questions (Illinois 2024, SB 2412; Wisconsin 2023, SJR 4) aren't laws. data_check
   FAILs on an entry naming no record or one that never passed both houses; wording_check.js LOOKs at referred laws with
   no result 60 days after their election.
+  **Arizona's (2026-12-10)** are concurrent resolutions, marked `ballot` by its converter whatever their stage, so one that
+  stopped early shows as any bill would, with "Voters" as its last step (states/az/NOTES.md). Where a session has both
+  amendments and such laws, the sidebar's row and the filter say "Measures for the voters". /compare/ leaves them out with
+  the amendments; the Statistics tab counts them among the bills introduced, as it does amendments, never as laws.
 - **Constitutional amendments (2026-10-31):** shown in every state where the data has them, tagged "const": as bills (PA, MD),
   concurrent resolutions (NY), or joint resolutions the converters now include (OH, WA, IL, GA, MI, WI; CA, OR, AZ, TX, CT,
   NJ, MA, VA in progress). Each state's profile.js says how they pass (`amendments`, `amendmentOnce`, `amendmentVote`,
