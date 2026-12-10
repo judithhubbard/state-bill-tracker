@@ -193,6 +193,9 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
     Arizona 2017-22's topics and 22 for Minnesota's older years on 2026-12-01) with GitHub's count. Noted with the ballot
     results (2026-11-30), not yet looked at: "Delaware's explainer says 'the Legislature'; CT and HI's alternative routes
     drawn as one passage."
+16a. **Email alerts: being designed, not to be put out yet** (the owner, 2026-12-10: yes to holding emails and followed
+    bills; "let's design it but not put it out yet"): one watchlist email, at most daily, no account. Design in
+    notes/email-alerts.md.
 17. **From the review of other trackers (2026-12-02), left:** (c) **Email or text alerts for one bill:** the owner,
     2026-12-03: "I do want them in the future, but it is a bigger discussion - not just one bill - and we'll need to think
     carefully about design and how to host." Prepare options for that discussion; don't build yet. (e) **Watchlist on
