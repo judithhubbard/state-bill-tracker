@@ -5172,6 +5172,9 @@ function stalledNote(b) {
 // and how ("without a committee vote"), and where it stopped. The Next block after it says the next step; the block's
 // "It passed the House but not the Senate." (planFor()'s stopped) isn't said again. Laws and vetoes: their outcome
 // line under the road says it. A rewritten bill or one passed in different versions: their own lines.
+// The last vote of the full house that lost on the bill itself (not one to reconsider, concur or override, or a voice vote).
+const floorLost = (b, h) => (b.votes || []).filter((v) => v.kind === "F" && v.house === h && !voteReconsider(v) && !voteVoice(v)
+  && !v.did && !STATE.voteWhat?.(v) && !voteCarried(v) && floorVoteWhat(b, v) === `${HOUSE[h] || ""} vote`).pop();
 const standSays = (b) => b.stage <= 4 && !b.partOf && !b.rewrite && !b.differ && !bothEngrossed(b);
 function standNote(b, R) {
   if (!standSays(b)) return "";
@@ -5181,7 +5184,10 @@ function standNote(b, R) {
   // (A committee's name only where it's that house's: a one-number bill's version names the committee it's in now.)
   const cname = (l) => l.refTo ? `${H(l.h)} ${esc(commWord(l.refTo))}`
     : (!STATE.oneNumber || l.h === origin) && l.v?.committee ? `${H(l.h)} ${esc(commWord(commPlain(l.v.committee)))}` : `${H(l.h)} committee`;
-  const where = (l, full) => l.comm === "stop" ? (l.why === "against" ? `the ${cname(l)} recommended against it` : `it never got out of the ${cname(l)}`)
+  // (Voted down by the full house, not "never voted on it": Arizona's HCR 2038 of 2024, 13-16. 2026-12-10.)
+  const lost = (l) => { const v = floorLost(b, l.h), some = v || (b.votes || []).find((x) => x.kind === "F" && x.house === l.h && !voteVoice(x));
+    return !some ? "" : v ? `the full ${H(l.h)} voted it down, ${v.yes}–${v.no}, on ${fmtDate(v.date)}` : `it didn't pass the full ${H(l.h)}`; };
+  const where = (l, full) => l.floor === "stop" && l.comm !== "stop" && lost(l) ? lost(l) : l.comm === "stop" ? (l.why === "against" ? `the ${cname(l)} recommended against it` : `it never got out of the ${cname(l)}`)
     : l.floor === "stop" ? (l.held === "rules" ? `the ${H(l.h)} Rules Committee held it, and the full ${H(l.h)} never voted on it`
       : l.comm === "skip" ? `the full ${H(l.h)} never voted on it` : `${full ? `a ${H(l.h)} committee` : "a committee"} approved it, but the full ${H(l.h)} never voted on it`)
     : l.comm === "skip" && l.skipWhy === "c" ? `the ${H(l.h)} put it straight on its calendar, without a committee` : "";
@@ -5384,8 +5390,8 @@ function roadPic(b, dead = false) {
     const heldTip = l.held === "rules" ? (l.floor === "stop" ? `Held in the Rules Committee; ${never}.` : "In the Rules Committee, which decides whether it gets a floor vote")
       : l.held ? (l.floor === "stop" ? `Approved by committee; ${never}.` : `Waiting for a vote of the full ${HOUSE[l.h]}`) : "";
     // (Stopped at the floor: voted down there, or never voted on.)
-    const down = l.floor === "stop" && (b.votes || []).filter((x) => x.kind === "F" && x.house === l.h && (x.result === "F" || (x.result !== "P" && x.yes <= x.no))).pop();
-    const floorStop = down ? `Voted down in the ${HOUSE[l.h]} ${fmtDate(down.date)}, ${down.yes}–${down.no}` : `Never voted on in the ${HOUSE[l.h]}`;
+    const down = l.floor === "stop" && floorLost(b, l.h), voted = l.floor === "stop" && (b.votes || []).some((x) => x.kind === "F" && x.house === l.h && !voteVoice(x));
+    const floorStop = down ? `Voted down in the ${HOUSE[l.h]} ${fmtDate(down.date)}, ${down.yes}–${down.no}` : voted ? `Didn't pass the ${HOUSE[l.h]}` : `Never voted on in the ${HOUSE[l.h]}`;
     const floorTip = old ? oldTip : heldTip || (l.floor === "done" && l.date ? `Passed the ${HOUSE[l.h]} ${fmtDate(l.date.split(";")[0])}${rw ? ", with its new text" : ""}` : l.floor === "now" ? `Waiting for a vote of the full ${HOUSE[l.h]}` : l.floor === "stop" ? floorStop : "");
     const cap = rw ? `<small>${old ? "earlier text" : "new text"}</small>` : "";
     out.push(`<span class="rh${cap ? " cap" : ""}" style="grid-area:${row}/1"${old ? ` title="${esc(oldTip)}"` : ""}>${esc(UNI ? HOUSE[l.h] : short(l.h))}${cap}</span>`,
