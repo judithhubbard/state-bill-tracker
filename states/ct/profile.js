@@ -154,6 +154,8 @@ const STATE = {
   partySource: "Party from the General Assembly's legislator database",
   openUntil: (s) => `the governor acts on the last bills after the ${s} session`,
 
+  // A committee's vote is one roll call of its House and Senate members together (the tally sheets, states/ct/tally.py).
+  jointVotes: true,
   // Committees are joint: the same committee hears a bill for both houses.
   commIntro: [
     ["Committees are joint.", "Each committee has members from both the House and the Senate, and hears bills from both. A bill's committee holds a public hearing, then votes on a \"Joint Favorable\" report."],

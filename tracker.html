@@ -5544,7 +5544,7 @@ function repVotes(b, p) {
   if (!L || !b.votes?.length) return [];
   const D = b.dates, days = new Set((p.house === "S" && !UNI ? D.passSAll : D.passAAll) || []);
   const first = b.differ ? (b.differ === "S" ? LOW : "S") : null;
-  const pick = (kind) => b.votes.filter((v) => v.kind === kind && v.house === L.house && (kind !== "F" || (days.has(v.date) && voteCarried(v) && !voteVoice(v)))).pop();
+  const pick = (kind) => b.votes.filter((v) => v.kind === kind && (v.house === L.house || jointVote(v)) && (kind !== "F" || (days.has(v.date) && voteCarried(v) && !voteVoice(v)))).pop();
   const out = [];
   for (const v of [pick("C"), pick("F")]) {
     const x = v && voteOf(v, L);
@@ -6737,9 +6737,11 @@ const VOTE_WORDS = { N: "No", E: "Excused", A: "Absent", B: "Abstained" };
 // A committee vote's committee as the contacts name it: Massachusetts's votes say "Joint Committee on Housing" for the
 // contacts' "Housing".
 const voteComm = (v) => (v.committee || "").replace(/^(?:Joint |House |Senate )?Committee on (?:the )?/, "");
+const jointVote = (v) => !!STATE.jointVotes && v.kind === "C";
 function voteOf(v, L) {
   // (A committee report's signatures aren't votes: kind "R", reportLine().)
-  if (!L || v.house !== L.house || v.kind === "R") return null;
+  // (A joint committee's one roll call, its House and Senate members together: Connecticut's.)
+  if (!L || (v.house !== L.house && !jointVote(v)) || v.kind === "R") return null;
   // Members who joined mid-session didn't cast votes taken before they arrived.
   const start = DATA.profiles?.[L.id]?.start;
   if (start && v.date < start) return null;
@@ -7943,7 +7945,7 @@ function historyBlock(b) {
     // (The other bill's passage, its line not naming it yet: "SB 52 passed the Senate · 21–19".)
     if (step) { step.voted = true; step.seq = seq; if (whose) step.html = step.html.replace(/^Passed the /, `${whose.slice(0, -2)} passed the `); step.html += ` <span class="tally">· ${tally}</span>`; return; }
     // (A state can name the vote itself: Nebraska's floor rounds, STATE.voteWhat.)
-    const what = STATE.voteWhat?.(v) || (v.kind === "F" ? floorVoteWhat(b, v) : `${HOUSE[v.house]} ${esc((v.committee || "").replace(/ (And|Of|The|For|On|In)\b/g, (m, w) => ` ${w.toLowerCase()}`))}${/ommittee$/.test(v.committee || "") ? "" : " Committee"}`);  // (Tennessee's subcommittees)
+    const what = STATE.voteWhat?.(v) || (v.kind === "F" ? floorVoteWhat(b, v) : `${jointVote(v) ? "" : `${HOUSE[v.house]} `}${esc((v.committee || "").replace(/ (And|Of|The|For|On|In)\b/g, (m, w) => ` ${w.toLowerCase()}`))}${/ommittee$/.test(v.committee || "") ? "" : " Committee"}`);  // (Tennessee's subcommittees)
     // A named floor vote that is itself the passage the record counts (STATE.votePasses: Congress's vote agreeing to the
     // other house's changes) takes that passage's line: "House accepted the Senate's changes · 249–176", not that line
     // and "Passed the House again" under it.

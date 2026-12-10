@@ -5,7 +5,8 @@ The history lines are kept as written except the steps the site's rules use. Com
 members), so a referral belongs to the house the bill is in; floor steps name their house ("HOUSE PASSED", "SEN.
 PASSED, HO. AMEND. SCH.", "FAV. RPT., TAB. FOR CAL., SEN."). A Public Act number comes when a bill passes both houses,
 before the governor acts (HB 7004 of 2025 got one and was vetoed), so it marks passing both houses, not a law; only
-"SIGNED BY GOVERNOR" does. The files have no votes; floor roll calls come from the journals (states/ct/journals.py).
+"SIGNED BY GOVERNOR" does. The files have no votes; floor roll calls come from the journals (states/ct/journals.py),
+committee votes from the committees' tally sheets (states/ct/tally.py).
 
 Constitutional amendments are House and Senate joint resolutions (HJ, SJ) "proposing an amendment to the State
 Constitution"; other resolutions (nominations, claims, ratifying federal amendments) are left out. They never go to the
@@ -262,7 +263,8 @@ def load_session(session):
     stamp = os.path.getmtime(os.path.join(folder(session), "bill_info.csv"))
     fetched = datetime.fromtimestamp(stamp, ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
 
-    from states.ct import journals
+    from states.ct import journals, tally
+    cvotes = tally.votes(session)
     rolls, floors = journals.roll_calls(session), journals.floor_steps(session)
     _DROPPED[session] = []
     recs, index = [], {}
@@ -430,7 +432,19 @@ def load_session(session):
             if alt and named(alt, h, day):
                 continue
             votes.append([h, "F", None, day, yes, no, listed or []])
+        # Committee votes from the tally sheets (states/ct/tally.py): one roll call of the joint committee's House and
+        # Senate members together (profile.js's jointVotes), under the house that sent the bill to that committee.
+        for code, day, yes, no, listed, result in cvotes.get(p, []):
+            at = [h for dd, h, t, _ in steps if t == f"REFERRED TO {comms[code].upper()}" and dd <= day and h in HOUSE]
+            votes.append([at[-1] if at else origin, "C", comms[code], day, yes, no, listed] + ([result] if result else []))
         votes.sort(key=lambda v: v[3])
+        # The history dates "Joint Favorable" a few days after the vote at times (GAE's of March 20, 2026: the 23rd): the
+        # step's day on the page is the vote's, so the two make one line (the action list keeps the history's).
+        floor_day = dates(lambda h, t, a: t in ("REPORTED", "PLACED ON FLOOR"), "first")
+        if floor_day:
+            near = [v[3] for v in votes if v[1] == "C" and not v[7:] and -6 <= (
+                datetime.fromisoformat(v[3]) - datetime.fromisoformat(floor_day)).days <= 2]
+            floor_day = near[0] if near else floor_day
         action_dates = [dd for dd, _, _, _ in steps if dd]
         chapter =re.sub(r"\D", "", (act_no or "").split("-")[-1]) if act_no else ""
         ver = {"p": p, "sponsor": sponsor, "district": prime[2] if prime and prime[1] == sponsor else 0,
@@ -454,7 +468,7 @@ def load_session(session):
             "last": max(action_dates, default=f"{session}-01-01"),
             "cosp": len(names[1:]),
             "keyDates": [
-                dates(lambda h, t, a: t in ("REPORTED", "PLACED ON FLOOR"), "first"),
+                floor_day,
                 dates(lambda h, t, a: t == "PASSED SENATE", "all"),
                 dates(lambda h, t, a: t == "PASSED HOUSE", "all"),
                 "",

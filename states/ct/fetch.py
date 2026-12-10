@@ -420,6 +420,14 @@ def main():
     except Exception as e:  # never holds Connecticut back
         print(f"journals: failed ({type(e).__name__}: {e})")
     try:
+        # Committee votes: each committee's tally sheets, read once (states/ct/tally.py); newest first, at most six minutes
+        # a run, so a first copy of 2022-26 (about 5,500 sheets) takes two or three days of runs.
+        from states.ct import convert as C
+        from states.ct import tally
+        tally.fetch([y for y in C.sessions() if y >= FIRST])
+    except Exception as e:  # never holds Connecticut back
+        print(f"committee votes: failed ({type(e).__name__}: {e})")
+    try:
         # The governor's veto messages, from his numbered Bill Notifications (states/ct/vetoes.py).
         from states.ct import vetoes
         vetoes.fetch(range(FIRST, YEAR + 1), minutes=8)

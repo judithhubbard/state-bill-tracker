@@ -18,8 +18,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   pass the same text, before the governor acts (HB 7004 of 2025 got one and was vetoed): it decides "passed both
   houses", and only "SIGNED BY GOVERNOR" is a law. History lines kept as written are in sentence case so "REFERRED TO
   OLR, OFA" (research and fiscal offices) can't pass for a committee referral. The files are UTF-8 with a few
-  Windows-1252 bytes (decoded as one or the other). No votes in the files (floor votes now come from the journals: below); the vote sheets' only index is the bill status pages,
-  which robots.txt disallows (and the site omits GoDaddy's G2 intermediate certificate). "What it does" is the
+  Windows-1252 bytes (decoded as one or the other). No votes in the files (floor votes now come from the journals: below); the site's list of vote sheets is under
+  /asp/, which robots.txt disallows (and the site omits GoDaddy's G2 intermediate certificate). "What it does" is the
   statement of purpose. Legislators (phones, emails, committees, leadership) from the database; Capitol phones are the
   caucus offices' shared lines. Towns from the Census county-subdivision files (169). Earlier years linked by title and
   purpose words.
@@ -84,7 +84,18 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Last-Modified: 03:00-08:00 the next morning; the last day's, May 6, on May 12); the Senate's are revised months later
   (several re-posted in September 2026), and a journal once read isn't read again. Not found under these addresses: the
   November 2025 special session (H1112, S1112, S1113 answer 404). The vote sheets (/2025/VOTE/H/PDF/2025HV-00059-R00HB06434-HV.PDF)
-  aren't used: their numbers can't be derived. Committee votes still aren't published anywhere readable.
+  aren't used: their numbers can't be derived.
+- **Committee votes by member (2026-12-10; states/ct/tally.py):** every vote a joint committee takes to report a bill has a
+  "Vote Tally Sheet" PDF, www.cga.ct.gov/2026/TS/H/PDF/2026HB-05220-R00GAE-CV...-TS.PDF (robots.txt allows /<year>/). The
+  committee's own vote number is in the name, but the General Assembly's public FTP site lists the same files
+  (ftp.cga.ct.gov/<year>/TS/<h|s>/pdf/): that listing is the index, about 6,200 sheets for 2022-26. Read newest first, 1 s
+  apart, 6 minutes a run (2-3 days for the first copy), kept parsed in data/ct/<year>/tally.json. Counted: "Joint
+  Favorable..." (approved) and "Motion Failed"; left out: amendments' sheets. A sheet gives each member's district, so
+  shared surnames are told apart. Committees are joint, so one vote holds senators and representatives: profile.js's
+  `jointVotes` makes tracker.html match members of both houses and name no house ("Approved by the Judiciary Committee");
+  the record's house is that of the referral. Where the files date the report a few days off the vote, the history takes
+  the vote's day (`floor_day`). Checked: 69 sheets' members read a second way (by position on the page), all the same, all
+  adding up to the printed totals.
 - (2026-11-22) The legislator database's email column holds the Senate Democrats' contact-form addresses
   ("https://www.senatedems.ct.gov/senator/john-fonfara/email-contact"), 25 of them: contacts.py shows them as the form.
 - **Veto messages (2026-11-22):** from the governor's numbered Bill Notifications on portal.ct.gov
