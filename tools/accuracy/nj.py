@@ -20,6 +20,8 @@ def stage_of(lines):
             stage = 3
         elif re.search(r"Passed Both Houses", w, re.I) and stage in (0, 2, 3):
             stage = 4  # (our converter reads passing both houses as sent to the governor: NJ presents it at once)
+        elif re.search(r"Reading on Concurrence", w, re.I) and stage == 3:
+            stage = 2  # (back in its own house, to agree to the other's changes: not passed by both yet. S687 of 2026)
         elif re.search(r"^Passed (?:by )?the (Senate|Assembly)|^Passed (Senate|Assembly)", w, re.I) and stage < 3:
             m = re.search(r"(Senate|Assembly)", w)
             houses.add(m.group(1))
