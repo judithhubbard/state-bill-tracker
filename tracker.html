@@ -5011,6 +5011,8 @@ function planFor(b, stance = "support") {
       fund = { season: s.money.season, note: "", rows: s.money.rows.filter((r) => r.who === "reps" || r.who === "gov") };
     }
   }
+  // A law the final state budget sets money aside for by its number (Texas, states/tx/gaa.py).
+  if (b.stage === 5 && moneyOf(b)?.g && DATA.moneyFacts?.gaa) what += `<p class="m">The <a href="${esc(DATA.moneyFacts.gaa.url)}" target="_blank" rel="noopener" data-out="budget">state budget</a> set aside money for it.</p>`;
   // Out of time this session (floor votes over, not carried over): besides the sponsors' "reintroduce it next session",
   // your own legislators asked to co-sponsor it then (2026-12-05, the owner); not one who sponsors a version (their
   // sponsor's row asks), and in other words to one already co-sponsoring it.

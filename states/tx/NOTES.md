@@ -234,11 +234,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   house's passage, the conference report adopted by both: 2021 Apr 6 / Apr 22 / May 27; 2023 Apr 17 (S) / Apr 6 (H) / May
   27; 2025 Mar 25 / Apr 11 / May 31); funding asks (`STATE.fundCal`, odd years only): your legislators before the session
   (the budget bills are the Legislative Budget Board's, filed in its first weeks: HB 1 and SB 1, January 22, 2025), then
-  your legislators and each money committee's chair, then the conference. Not done: the LBB's fiscal notes (Senate Rule
-  7.09(b): one before a committee's final vote) and the General Appropriations Act's Article IX contingency riders ("due to
-  enactment of SB 14", Sec. 18.36 of the 2025 act), which would say which bills have a cost and which the budget funds:
-  ftp.legis.state.tx.us and capitol.texas.gov don't answer the owner's computer (the download workflow's runs reach the
-  FTP), and house.texas.gov's robots.txt bars Claude's crawlers. notes/todo.md.
+  your legislators and each money committee's chair, then the conference. The final budget's
+  Article IX contingency sections, read since 2026-12-10 (states/tx/gaa.py): a law they name says "The state budget set
+  aside money for it."
 
 - **Fiscal notes (2026-12-03, a mock behind ?fiscal=b):** states/tx/fiscal.py links each bill's newest LBB fiscal note
   (billtext/docTypes/fiscalNote in the history XML, capitol.texas.gov's HTML copy) and, from the note's text read on GitHub

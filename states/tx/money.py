@@ -18,6 +18,8 @@ money_facts() -> {"budget": {year: {"S", "H", "final"}}, "bills": {}, "route": {
 """
 import re
 
+from states.tx import gaa
+
 GAA = re.compile(r"^General Appropriations")
 MONEY = {"H": "APPROPRIATIONS", "S": "FINANCE"}
 
@@ -60,4 +62,11 @@ def measure(past):
 
 
 def money_facts(recs, session, past=None):
-    return {"budget": budget(recs), "bills": {}, "route": measure(past)}
+    # The laws the final budget sets money aside for by number (states/tx/gaa.py): tracker.html's line on an enacted bill.
+    d = gaa.load(session)
+    named, doc = set((d.get("found") or {}).get("F") or []), (d.get("docs") or {}).get("F")
+    out = {"budget": budget(recs), "route": measure(past),
+           "bills": {str(i): {"g": 1} for i, r in enumerate(recs) if r["stage"] == 5 and named & set(r["nums"])} if doc else {}}
+    if doc:
+        out["gaa"] = doc
+    return out

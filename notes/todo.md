@@ -167,11 +167,9 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
 4. **Arizona 2023-24's committee roll calls:** done, checked 2026-12-10 (2023: 1,985 votes on 761 bills; 2024: 2,080 on 876).
 5. **DC's committee votes:** done, checked 2026-12-10 (369 of 423 reports read; the rest mostly budget recommendations, or a
    stated count that differs from the names).
-6. **"Waiting on money" leftovers:** Texas's General Appropriations Act Article IX contingency sections ("due to
-   enactment of SB 14"), read by a download run, then a Washington-style "the House's budget includes money for it"
-   line (not built); Arizona's "also referred to Appropriations" needs convert.py to keep pending assignments and the
-   Senate money committee's name each January; Tennessee's and Arizona's chairs aren't in the contacts (asks go to the
-   leaders). Later: Michigan's fiscal agency analyses ("FISCAL IMPACT"), Pennsylvania's fiscal notes (palegis.us, by
+6. **"Waiting on money" leftovers:** Texas's budget sections built 2026-12-10 (states/tx/gaa.py: laws the budget sets money
+   aside for). Arizona's line is live (states/az/NOTES.md); each January its Senate money committee's name; naming
+   Appropriations behind a policy committee still needs convert.py to keep pending assignments. Later: Michigan's fiscal agency analyses ("FISCAL IMPACT"), Pennsylvania's fiscal notes (palegis.us, by
    printer's number). By hand when it comes: Minnesota's `fundCal.newGov` (2031), Maryland's new-governor rule (2031),
    Maryland's 2027 budget days from the roll calls in March, NC's `fundCal.released`, NJ's `fundCal.later` (2030),
    Michigan's `fundCal.newGovernor` and Pennsylvania's `fundCal.firstTerm` (2031 if a new governor is elected in 2030).

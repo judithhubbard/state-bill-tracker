@@ -257,6 +257,11 @@ if __name__ == "__main__":
                 fiscal.main(year, minutes=6)
             except Exception as e:  # never holds the run back
                 print(f"fiscal notes {year}: failed ({type(e).__name__}: {e})")
+    from states.tx import gaa  # the bills the state budget sets money aside for (2026-12-10): each version read once
+    try:
+        gaa.main(CURRENT)
+    except Exception as e:  # never holds the run back
+        print(f"budget {CURRENT}: failed ({type(e).__name__}: {e})")
     for year in range(CURRENT - 2, FIRST - 1, -2):  # earlier sessions: a few minutes a run until each is read
         if os.path.isdir(os.path.join(P.DATA, P.code_of(year), "billhistory")):
             try:
