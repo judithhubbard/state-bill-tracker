@@ -42,7 +42,7 @@ const STATE = {
   billUrl: (p, session = DATA.session) => `https://ndlegis.gov/assembly/${STATE.assembly(session)}-${session}/regular/bill-overview/bo${p.replace(/^\D+/, "")}.html`,
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(v.p)}: versions, hearings, testimony and votes`)).join("<br>");
+    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))}: versions, hearings, testimony and votes`)).join("<br>");
   },
 
   // The regular session meets only in the assembly's first year, from the first Tuesday after the first Monday of January,

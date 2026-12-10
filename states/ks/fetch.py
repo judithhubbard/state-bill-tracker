@@ -798,6 +798,146 @@ def session_laws():
                 f.write(page)
 
 
+# ---- special sessions (the API doesn't have them) --------------------------------------------------------------------
+
+SPECIAL_SITE = "https://www.kslegislature.gov"
+SPECIAL_DONE = 60  # days after a special session's last step that it isn't read again
+# A history line on a special session's page -> the API's action code for it, where states/ks/convert.py looks at one.
+CODES = [(r"Emergency Final Action - Not", "efa_fabc_346"), (r"Emergency Final Action - ", "efa_fabc_342"),
+         (r"Final Action - Not", "fa_fabc_346"), (r"Final Action - ", "fa_fabc_340"),
+         (r"Consent Calendar (?:Passed|Adopted)", "ccal_faccl_900"), (r"Approved by Governor", "gov_mg_150"),
+         (r"Became law without|Will become law without", "gov_mg_151"), (r"Vetoed by Governor", "gov_mg_154"),
+         (r"Motion to override veto prevailed", "gov_avm_885"), (r"Motion to override veto failed", "gov_avm_336"),
+         (r"Enrolled and presented", "ee_enrb_149"), (r"Conference Committee Report was adopted", "ccac_om_832"),
+         (r"Conference Committee Report (?:agree|not)", "ccac_ccr_860"), (r"(?:Non)?[Cc]oncurred", "cur_con_374"),
+         (r"Law effective", "gov_mg_100"), (r"Received and Introduced", "intro_iopbc_158"), (r"Introduced", "intro_ibc_157"),
+         (r"Referred to", "ref_rbc_310"), (r"Hearing:", "misc_he_200")]
+
+
+def page_text(x):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x or ""))).strip()
+
+
+def specials():
+    """The special sessions, from their own copy of the site (/li_2024s/b2023_24/: plain HTML; the API has none of
+    them): each bill's page, its roll calls and its supplemental note, into data/ks/2023-s1/ in the shape the API's files
+    have (bill_status.json, votes.json, votes/, notes/), k counting the biennium's special sessions. The Senate's bill
+    list is the probe: one request a week this year, one for a past year of the window. Never holds Kansas back."""
+    path = os.path.join(DATA, "specials.json")
+    probed = load(path, {}) or {}
+    for y in range(max(2023, W.first_session()), TODAY.year + 1):
+        first = y if y % 2 else y - 1
+        k = 2 if y % 2 == 0 and os.path.isdir(os.path.join(DATA, f"{first}-s1")) \
+            and (load(os.path.join(DATA, f"{first}-s1", "special.json")) or {}).get("year") != y else 1
+        folder = os.path.join(DATA, f"{first}-s{k}")
+        mark = load(os.path.join(folder, "special.json")) or {}
+        if mark.get("year") == y and mark.get("done"):
+            continue
+        last = probed.get(str(y), "")
+        if not mark and last and (last > f"{y + 1}-01-10" or last > (TODAY - timedelta(days=WEEKLY)).isoformat()):
+            continue
+        base = f"/li_{y}s/{biennium_of(first)}/measures"
+        keys = []
+        for house in ("senate", "house"):
+            page = request(f"{SPECIAL_SITE}{base}/bills/{house}/", f"{y} special session, {house}", kind="text")
+            if page is None:
+                break
+            keys += [x.upper() for x in dict.fromkeys(re.findall(rf'href="{base}/((?:sb|hb)\d+)/"', page))]
+        probed[str(y)] = TODAY.isoformat()
+        save(probed, path)
+        if page is None or not keys:
+            continue
+        os.makedirs(os.path.join(folder, "votes"), exist_ok=True)
+        os.makedirs(os.path.join(folder, "notes"), exist_ok=True)
+        old = {b["BILLNO"]: b for b in (load(os.path.join(folder, "bill_status.json")) or {}).get("bills") or []}
+        votes = (load(os.path.join(folder, "votes.json")) or {}).get("votes") or {}
+        for key in keys:
+            page = request(f"{SPECIAL_SITE}{base}/{key.lower()}/", f"{y} special {key}", kind="text")
+            if page is None:
+                continue
+            old[key] = special_bill(page, key, base, votes)
+            special_note(page, key, base, folder)
+        for apn, v in votes.items():  # each roll call's members, once
+            f = os.path.join(folder, "votes", v["id"] + ".json")
+            if os.path.exists(f):
+                continue
+            page = request(f"{SPECIAL_SITE}{base}/vote_view/{v['id']}/", f"{y} special vote {v['id']}", kind="text")
+            members = {}
+            for head, body in re.findall(r"(?s)<h3>\s*(Yea|Nay|Present[^<(]*|Absent[^<(]*|Not Voting)\s*-?\s*\(\d+\):\s*</h3>(.*?)(?=<h3>|$)", page or ""):
+                group = {"y": "yea", "n": "nay", "p": "present", "a": "absent"}[head[0].lower()]
+                group = "not_voting" if head.startswith("Not") else "absent" if "not voting" in head.lower() else group
+                for kpid, name in re.findall(r'/members/([a-z0-9_]+)/">\s*([^<]*?),?\s*</a>', body):
+                    members.setdefault(group, []).append({"kpid": kpid, "name": name})
+            if members:
+                save({**v, "members": members}, f)
+        bills = [old[x] for x in sorted(old)]
+        save({"read": TODAY.isoformat(), "bills": bills}, os.path.join(folder, "bill_status.json"))
+        save({"votes": votes}, os.path.join(folder, "votes.json"))
+        days = [x["session_date"] for b in bills for x in b["HISTORY"]]
+        done = bool(days) and len(old) >= len(keys) and max(days) < (TODAY - timedelta(days=SPECIAL_DONE)).isoformat()
+        save({"year": y, "path": f"li_{y}s", "done": done}, os.path.join(folder, "special.json"))
+        print(f"{y} special session: {len(bills)} bills, {len(votes)} roll calls, the last step {max(days, default='')}", flush=True)
+
+
+def special_bill(page, key, base, votes):
+    """A special session's bill page in the API's bill_status shape; its roll calls into votes."""
+    title = re.search(r'(?s)<p class="truncated_text">(.*?)</p>', page)
+    title = page_text(re.sub(r"(?s)<a\b.*?</a>", "", title.group(1))) if title else ""
+    who = lambda tab: [page_text(x) for x in re.findall(r'(?s)<li class="module-item">(.*?)</li>',
+                       (re.search(rf'(?s)<ul[^>]*id="{tab}">(.*?)</ul>', page) or [None, ""])[1])]
+    rows = []
+    for tr in re.findall(r"(?s)<tr>(.*?)</tr>", (re.search(r'(?s)id="history-tab-1">(.*?)</tbody>', page) or [None, ""])[1]):
+        td = re.findall(r"(?s)<td[^>]*>(.*?)</td>", tr)
+        try:
+            day = time.strftime("%Y-%m-%d", time.strptime(page_text(td[0]), "%a, %b %d, %Y"))
+        except (ValueError, IndexError):
+            continue
+        rows.append((day, page_text(td[1]), td[2], page_text(td[-1])))
+    hist = []
+    for i, (day, chamber, cell, jpn) in enumerate(reversed(rows)):  # the page lists them newest first
+        vote = re.search(r"/vote_view/(je_\w+)/", cell)
+        t = page_text(re.sub(r"(?s)<a\b.*?</a>", "", cell) if vote else cell).rstrip("; ")
+        t = re.sub(r"\(more\)$", "", t).strip()
+        if re.match(r"(?:Motion to Amend|Amendment by|Ruling|Call the Question)", t):
+            t = f"Committee of the Whole - {t}"  # (debate: the converter passes over it, as the API's)
+        if re.match(r"Motion to advance to (?:Emergency Final Action|EFA)\b.*(?:adopted|carried)\.?$", t):
+            t = "Motion to advance to Emergency Final Action adopted"
+        code = next((c for rx, c in CODES if re.match(rx, t)), "")
+        # (The page gives no time: a minute apart each keeps its order, and ties a roll call to its own line.)
+        when = f"{day}T{i // 60:02d}:{i % 60:02d}:00"
+        hist.append({"action_code": code, "chamber": chamber, "journal_page_number": jpn, "occurred_datetime": when,
+                     "session_date": day, "status": t})
+        n = re.search(r"Yea:\s*(\d+)\s*Nay:\s*(\d+)", page_text(cell))
+        if vote and n:
+            votes[vote[1]] = {"id": vote[1], "apn": vote[1], "bill_no": key, "chamber": chamber.lower(), "motion": "",
+                              "tally": {"yea": int(n[1]), "nay": int(n[2])}, "occurred": when,
+                              "journal_element": {"action_code": code, "action_label": t, "occurred": when,
+                                                  "chamber": chamber.lower()}}
+    return {"BILLNO": key, "NAME": f"{key[:2]} {key[2:]}", "SHORTTITLE": title, "LONGTITLE": "", "STATUS": "",
+            "ORIGINAL_SPONSOR": who("introduce-tab-1"), "SPONSOR_NAMES": who("sponsor-tab-1"), "versions": [],
+            "HISTORY": hist}
+
+
+def special_note(page, key, base, folder):
+    """The bill's latest supplemental note (a PDF), as text, when it's a new one."""
+    m = re.search(rf'{base}/documents/(supp_note_\w+\.pdf)', page)
+    f = os.path.join(folder, "notes", f"{key}.json")
+    if not m or (load(f) or {}).get("apn") == m[1]:
+        return
+    body = request(f"{SPECIAL_SITE}{base}/documents/{m[1]}", f"special note {key}", kind="bytes")
+    if not body:
+        return
+    import subprocess
+    try:
+        t = subprocess.run(["pdftotext", "-layout", "-", "-"], input=body, capture_output=True).stdout.decode("utf-8", "replace")
+    except OSError:  # no pdftotext
+        return
+    t = re.sub(r"(?s)\n_{5,}\s*\n\*Supplemental notes are prepared.*?kslegislature\.(?:org|gov)\S*", "\n", t).replace("\f", "\n")
+    t = "\n".join(ln.strip() for ln in t.split("\n") if not re.fullmatch(r"\s*\d+\s*-\s*\d+\s*", ln))
+    if "Brief" in t:
+        save({"bill": key, "apn": m[1], "keywords": "", "text": re.sub(r"\n{3,}", "\n\n", t)}, f)
+
+
 def main():
     os.makedirs(DATA, exist_ok=True)
     try:
@@ -861,6 +1001,13 @@ def main():
             if out_of_time():
                 break
             fiscal_notes(x)
+        if not ONLY and not out_of_time():
+            try:
+                specials()
+            except Refused:
+                raise
+            except Exception as e:  # never holds the run back
+                print(f"special sessions: failed ({type(e).__name__}: {e})", flush=True)
     except Refused as e:
         print(f"Stopped: the server refused a request ({e})", flush=True)
         refused = True

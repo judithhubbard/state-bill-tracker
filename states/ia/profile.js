@@ -40,16 +40,18 @@ const STATE = {
 
   // The General Assembly's bill history page (every related bill's history, versions, fiscal notes, the signed Act).
   // Visitors follow these links; the tracker doesn't read the site from here.
+  // ("HFXA732", a special session's bill, is the General Assembly's "HF 732": states/ia/convert.py's specials().)
+  official: (p) => String(p).replace(/^([A-Z]{2,})X[A-I](?=\d)/, "$1").replace(/^([A-Z]+)(\d+)$/, "$1 $2"),
   billUrl(p, session = DATA.session) {
     const ga = Math.floor((session - 1845) / 2) + 1;
-    return `https://www.legis.iowa.gov/legislation/BillBook?ga=${ga}&ba=${encodeURIComponent(String(p).replace(/^([A-Z]+)(\d+)$/, "$1 $2"))}`;
+    return `https://www.legis.iowa.gov/legislation/BillBook?ga=${ga}&ba=${encodeURIComponent(STATE.official(p))}`;
   },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
     const ga = Math.floor((DATA.session - 1845) / 2) + 1;
-    const out = b.vers.map((v) => link(`https://www.legis.iowa.gov/legislation/billTracking/billHistory?billName=${encodeURIComponent(v.p.replace(/^([A-Z]+)/, "$1 "))}&ga=${ga}`,
-      `${esc(v.p.replace(/^([A-Z]+)/, "$1 "))}: the General Assembly's bill history (every related bill, its versions, fiscal notes)`));
-    out.push(link(STATE.billUrl(b.nums[0]), `${esc(b.nums[0].replace(/^([A-Z]+)/, "$1 "))}: the bill text`));
+    const out = b.vers.map((v) => link(`https://www.legis.iowa.gov/legislation/billTracking/billHistory?billName=${encodeURIComponent(STATE.official(v.p))}&ga=${ga}`,
+      `${esc(SN(v.p))}: the General Assembly's bill history (every related bill, its versions, fiscal notes)`));
+    out.push(link(STATE.billUrl(b.nums[0]), `${esc(SN(b.nums[0]))}: the bill text`));
     return out.join("<br>");
   },
 
@@ -70,8 +72,9 @@ const STATE = {
   // The governor has 3 days (not counting Sundays) to act on a bill presented while the Legislature is in session; for a bill
   // presented in its last 3 days or after it (most are), 30 days after adjournment, and a bill not signed by then doesn't
   // become law (a pocket veto). The governor can veto items in an appropriation bill (Constitution, Art. III, sec. 16).
-  govDeadline(iso) {
+  govDeadline(iso, session, special) {
     if (!iso) return null;
+    if (special) return STATE.plusDays(iso, 30); // (a special session lasts a day or two)
     const y = Number(iso.slice(0, 4)), end = STATE.yearEnds(y);
     let d = iso, k = 0;
     while (k < 3) { d = STATE.plusDays(d, 1); if (new Date(`${d}T12:00`).getDay() !== 0) k++; }

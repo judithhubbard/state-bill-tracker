@@ -44,7 +44,7 @@ const STATE = {
   },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(v.p.replace(/^([A-Z]+)/, "$1 "))}: ${v.p.startsWith("H") ? "the House's page (texts, summaries, fiscal notes, amendments)" : "the Senate's page (texts, summaries, fiscal notes, amendments)"}`)).join("<br>");
+    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p).replace(/^([A-Z]+)(?=\d)/, "$1 "))}: ${v.p.startsWith("H") ? "the House's page (texts, summaries, fiscal notes, amendments)" : "the Senate's page (texts, summaries, fiscal notes, amendments)"}`)).join("<br>");
   },
 
   // A regular session a year from the first Wednesday after the first Monday of January (Constitution, Art. III, sec. 20).
@@ -70,8 +70,9 @@ const STATE = {
   // The governor has 15 days to sign or veto a bill delivered during the session; for a bill delivered in the session's
   // last days or after, 45 days from May 30 (Art. III, sec. 31). A bill not returned in time becomes law without a
   // signature. A veto after the session goes to the September veto session.
-  govDeadline(iso) {
+  govDeadline(iso, session, special) {
     if (!iso) return null;
+    if (special) return STATE.plusDays(iso, 45);  // (an extraordinary session adjourns days after passing them)
     const y = +iso.slice(0, 4), last = STATE.plusDays(STATE.adjourns(y), 45);
     const d = STATE.plusDays(iso, 15);
     return d >= STATE.adjourns(y) ? last : d;

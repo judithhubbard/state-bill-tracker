@@ -931,9 +931,9 @@ AGENDA_DAYS = 21
 
 
 def bill_key(kind, num, special=0):
-    """("H", "0042", 0) -> "HF42"; a special session's bill as the converter numbers it ("HFS2": special_num())."""
+    """("H", "0042", 0) -> "HF42"; a special session's bill as the converter numbers it ("HFXA2": special_num())."""
     n = str(int(num))
-    return f"{kind}F{chr(ord('S') + special - 1) if special else ''}{n}"
+    return f"{kind}F{'X' + chr(64 + special) if special else ''}{n}"
 
 
 def clock(t):

@@ -16,7 +16,7 @@ SITE_URL = os.environ.get("SITE_URL", PUBLIC_URL)
 
 # Two-year Legislatures (the 94th is 2025-26), with a session each year: from January in odd years and February in even
 # years, to the Monday after the third Saturday in May at the latest. Bill numbers run through both years and bills stay
-# alive until the Legislature ends: one page per Legislature. Special sessions are left out (see convert.py).
+# alive until the Legislature ends: one page per Legislature. Special sessions' bills are on it, marked (see convert.py).
 YEARS = 2
 LOWER = "H"
 LOWER_NAME = "House"

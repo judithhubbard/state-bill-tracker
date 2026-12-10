@@ -250,6 +250,13 @@ def write(year):
         t = text_of(year, key)
         if t:
             out[key] = t
+    # Its special sessions' bills (fetch.py's specials(): 2023-s1/), by the number the site gives them ("LBXA34").
+    for name in sorted(f for f in os.listdir(DATA) if re.fullmatch(rf"{year}-s[1-9]", f)):
+        d = os.path.join(DATA, name, "docs")
+        for key in sorted({f[3:-4] for f in os.listdir(d) if re.fullmatch(r"(CS|SI)-LB\d+\.txt", f)} if os.path.isdir(d) else []):
+            t = text_of(name, key)
+            if t:
+                out[f"LBX{chr(64 + int(name[-1]))}{key[2:]}"] = t
     path = os.path.join(DATA, f"texts_{year}.json")
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:

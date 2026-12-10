@@ -36,8 +36,8 @@ journal (journals/, text), where each roll call follows "The question was taken 
 votes by the printed name the authors lists also use ("Anderson, P. E.") to the member's id, Senate ones by last name.
 Members who voted that day in another roll call but not this one are shown as not voting.
 
-Special sessions are left out (as in other states): the 2025 First Special Session (June 9, 2025) passed the budget, 15
-laws in a day, bills numbered from HF 1 and SF 1 again. Resolutions are left out; constitutional amendments are bills
+Special sessions' bills are shown, marked and out of the statistics (states/special.py): the 2025 First Special Session
+(June 9, 2025) passed the budget, 15 laws in a day, bills numbered from HF 1 and SF 1 again. Resolutions are left out; constitutional amendments are bills
 ("... constitutional amendment proposed"), tagged "const": a majority of each house's members, then the voters.
 """
 import gzip, json, os, re
@@ -45,6 +45,7 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
+from states import special as SP
 from states.mn import profile as P
 from states.undated import settle
 
@@ -1106,10 +1107,15 @@ ORD = {1: "1st", 2: "2nd", 3: "3rd"}
 
 
 def special_num(fold, n):
-    """A special session's number on the page: "HF2" of the 2025 First Special Session -> "HFS2" (the house's letter
-    first, as the page needs; a second special session's would be "HFT2")."""
-    k = int(fold.split("-s")[1])
-    return f"{n[:2]}{chr(ord('S') + k - 1)}{n[2:]}"
+    """A special session's number on the page: "HF2" of the Legislature's first special session -> "HFXA2" (states/special.py;
+    until 2026-12-10 "HFS2", as the light files of 2015-22 still have it)."""
+    return SP.number(n, special_k(fold))
+
+
+def special_k(fold):
+    """Its place among its Legislature's special sessions, 1 for the first."""
+    y = int(fold[:4])
+    return specials(y if y % 2 else y - 1).index(fold) + 1
 
 
 def special_label(fold):
@@ -1292,12 +1298,12 @@ def load_session(session):
         if amendment:
             rec["amendment"] = True
         if sp:
-            # A special session's bill: numbered "HFS2", titled with its session, its chapter one of that session's.
+            # A special session's bill: numbered "HFXA2" and marked, its chapter one of that session's.
             ren = lambda t: re.sub(r"\b([HS]F) ?(\d+)\b", lambda m: special_num(fold, m.group(1) + m.group(2)), t)
             label = special_label(fold)
             num = int(w["chapter"]) if stage == 5 and str(w.get("chapter") or "").isdigit() else None
             rec["nums"] = rec["base"] = [special_num(fold, n) for n in order]
-            rec["title"] = f"{rec['title']} ({label})"
+            rec["xs"] = special_k(fold)
             rec["chapter"] = None
             for v in rec["vers"]:
                 v["p"] = special_num(fold, v["p"])
@@ -1346,8 +1352,8 @@ def _keys(session):
 
 
 def rec_num(rec):
-    n = rec["nums"][0]
-    return f"{n[:2]} {n[3:]}"
+    n = rec["special"]["raw"][0]
+    return f"{n[:2]} {n[2:]}"
 
 
 # Regular-session omnibus bills for the same budget area whose descriptions differ from the special session's bill's

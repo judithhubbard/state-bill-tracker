@@ -43,7 +43,7 @@ const STATE = {
     const b = typeof BILLS !== "undefined" && BILLS.find((x) => x.nums.includes(p));
     const v = b?.vers?.find((x) => x.p === p);
     const k = STATE.specialOf(p);
-    return v?.link || `https://www.revisor.mn.gov/bills/${STATE.legislature(DATA.session)}/${DATA.session}/${k}/${p.slice(0, 2)}/${p.slice(k ? 3 : 2)}/`;
+    return v?.link || `https://www.revisor.mn.gov/bills/${STATE.legislature(DATA.session)}/${DATA.session}/${k}/${p.slice(0, 2)}/${p.replace(/^\D+/, "")}/`;
   },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
@@ -71,10 +71,10 @@ const STATE = {
       : { url: `https://www.mnsenate.gov/departments/scr/billsumm/summary_display.php?ls=${ls}&session=regular&body=Senate&billtype=${m[2]}F&billnumber=${m[3]}&ss_year=${y[1]}`,
         text: "The whole summary, on mnsenate.gov" };
   },
-  // Special sessions' bills are numbered with a letter after the house's ("HFS2": H.F. 2 of the first special session,
-  // convert.py's special_num()): which special session, or 0.
-  specialOf: (p) => { const m = /^[HS]F([S-Z])\d/.exec(p); return m ? m[1].charCodeAt(0) - 82 : 0; },
-  numText: (p) => { const k = STATE.specialOf(p); return k ? `${p.slice(0, 2)} ${p.slice(3)} (${["", "1st", "2nd", "3rd"][k] || `${k}th`} Special Session)` : p.replace(/^([HS]F)/, "$1 "); },
+  // Special sessions' bills are numbered "HFXA2" (H.F. 2 of the first, convert.py's special_num()), or in the older years'
+  // light files "HFS2": which special session, or 0.
+  specialOf: (p) => { const m = /^[HS]F(?:X([A-I])|([S-Z]))\d/.exec(p); return !m ? 0 : m[1] ? m[1].charCodeAt(0) - 64 : m[2].charCodeAt(0) - 82; },
+  numText: (p) => { const k = STATE.specialOf(p); return k ? `${p.slice(0, 2)} ${p.replace(/^\D+/, "")} (${["", "1st", "2nd", "3rd"][k] || `${k}th`} Special Session)` : p.replace(/^([HS]F)/, "$1 "); },
 
   // Each session opens in January in odd years (the second Tuesday since 2025) and in February in even years (on a date
   // the Legislature sets), and must end by the Monday after the third Saturday in May (Minnesota Statutes 3.05; 120
@@ -105,8 +105,9 @@ const STATE = {
   // The governor has 3 days (not counting Sundays) after a bill is presented to sign or veto it; a bill not returned by then
   // becomes law. A bill passed in the session's last 3 days has 14 days after adjournment, and becomes law only if
   // signed by then (a pocket veto otherwise). The governor can veto items of appropriation (Constitution, Art. IV, sec. 23).
-  govDeadline(iso) {
+  govDeadline(iso, session, special) {
     if (!iso) return null;
+    if (special) return STATE.plusDays(iso, 14);  // (a special session's bills pass at its close)
     const end = STATE.adjourns(+iso.slice(0, 4));
     if (iso >= STATE.plusDays(end, -3) && iso <= STATE.plusDays(end, 14)) return STATE.plusDays(end, 14);
     return STATE.plusWeekdays(iso, 3);
@@ -174,8 +175,8 @@ const STATE = {
   committeeNext: {},
   chairAsks: {},
 
-  // Special sessions this page leaves out.
-  specials: { 2025: "Most of the 2025 budget passed in a one-day special session on June 9, 2025: its 15 laws are here, numbered HFS and SFS (HFS 2 is H.F. 2 of the special session), and the regular-session omnibus bills they replaced say so in their history." },
+  // Special sessions, for the note above the list.
+  specials: { 2025: "Most of the 2025 budget passed in a one-day special session on June 9, 2025: its 15 laws are here, marked “1st special”, and the regular-session omnibus bills they replaced say so in their history." },
   // The note above the bill list between sessions (empty while the Legislature meets).
   sessionNotice(raw) {
     const t = isoToday(), y = raw.session, sp = STATE.specials[y] ? ` ${STATE.specials[y]}` : "";

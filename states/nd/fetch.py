@@ -686,6 +686,13 @@ def texts(a):
             cut = statement.rfind(". ", 0, TEXT_MAX)
             statement = statement[:cut + 1] if cut > 0 else statement
         out[bill] = {"statement": statement, "label": "From the Legislative Council's summary of the bill as passed."}
+    # A special session's bill is shown as "HBXA1621" (convert.py's special(); 2026-12-10).
+    bills = (load(os.path.join(DATA, str(a["year"]), "bills.json"), {}) or {}).get("bills") or {}
+    for b in bills.values():
+        m = re.fullmatch(r"(HB|SB|HCR|SCR) (\d+)", b.get("name") or "")
+        s = re.fullmatch(r"\d{4}(\d\d)", str(b.get("session_id") or ""))
+        if m and s and int(s.group(1)) > 1 and m.group(1) + m.group(2) in out:
+            out[f"{m.group(1)}X{chr(63 + int(s.group(1)))}{m.group(2)}"] = out.pop(m.group(1) + m.group(2))
     save(out, os.path.join(DATA, f"texts_{a['year']}.json"))
     print(f"{a['year']} texts: {len(out)} bills", flush=True)
 

@@ -43,10 +43,11 @@ const STATE = {
   govReach: `<a href="https://wi.accessgov.com/public/Forms/Page/governor/voice-an-opinion" target="_blank" rel="noopener" data-contact="online|governor">Share your opinion with the governor</a> · Madison <a class="phone" href="tel:+16082661212" data-contact="call|governor">(608) 266-1212</a>`,
 
   // The Legislature's bill page (history, text, analysis, votes).
-  billUrl: (p, session = DATA.session) => `https://docs.legis.wisconsin.gov/${session}/proposals/${p.toLowerCase()}`,
+  // (A special session's bill, "ABXA1", has its own address: its version's `link`.)
+  billUrl: (p, session = DATA.session) => (BILLS || []).flatMap((b) => b.vers).find((v) => v.p === p && v.link)?.link || `https://docs.legis.wisconsin.gov/${session}/proposals/${p.toLowerCase()}`,
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(v.p)}: history, text, analysis and votes`)).join("<br>");
+    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))}: history, text, analysis and votes`)).join("<br>");
   },
 
   // A session convenes in January of an odd year; the Legislature meets in floor periods, the last for general business

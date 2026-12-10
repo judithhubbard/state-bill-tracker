@@ -179,3 +179,7 @@ Assembly that needed it).
   the Senate, 11 by the House, 1 as reported); HB 13's note (key 28937, "As Passed by the Senate", "The bill has no
   direct fiscal effect on the state or political subdivisions") and SB 56's final note (key 27636) opened as PDFs. No
   headline: the notes' findings are prose.
+- **Special sessions (2026-12-10; docs/features.md):** the API's root lists them ("general_assembly_135_special_1"), and
+  `specials()` in fetch.py reads each into data/oh/2023-s1/ (a request a run; done 60 days after its last step); convert.py's
+  `specials()` shows them. The 135th's (May 28-31, 2024): HB 1 and HB 2, both laws, SB 279 and SB 280. HB 271, a regular
+  bill the Senate passed in it, stays the regular session's alone. Pages: legislature.ohio.gov/legislation/135-s1/hb1.

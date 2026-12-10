@@ -186,3 +186,8 @@ bill_status.json, are behind the document viewer's Cloudflare check from the own
   bills as vetoes: 2015-16 SB 117 and SB 280 (LegiScan: no override event), 2017-18 SB 30, 2021-22 SB 50, HB 2183,
   HB 2332, HB 2166, HB 2058, SB 355, HB 2448, HB 2252 and HB 2387 (Open States). Laws / vetoes now 2015-16 217 / 2,
   2017-18 222 / 3, 2021-22 216 / 12. The full sessions (2023-26) read override votes in each house already.
+- **Special sessions (2026-12-10; docs/features.md):** the API has none of them (its 2023-24 bills are the regular sessions');
+  each has its own copy of the site, plain HTML (www.kslegislature.gov/li_2024s/b2023_24/measures/...). `specials()` in
+  fetch.py asks for it weekly (once for a past year) and saves its bills, roll calls and supplemental notes in
+  data/ks/2023-s1/ in the API's shape; convert.py's `specials()` shows them, with no Session Laws chapter. 2024's (June 18):
+  12 bills, two laws (SB 1, taxes; HB 2001, STAR bonds).

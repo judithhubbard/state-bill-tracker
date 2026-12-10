@@ -3,7 +3,7 @@ build_data.py reads. A page a year: the General Assembly meets once a year in a 
 the governor acts by mid-July; the veto session is in September) and bills die when it ends. House and Senate bills (HB,
 SB) and joint resolutions (HJR, SJR), which in Missouri propose constitutional amendments: passed by a majority of each
 house's members, they go to the voters, never the governor (tagged "const"). Concurrent and simple resolutions and
-extraordinary sessions are left out.
+left out; extraordinary sessions' bills are shown, marked (states/special.py).
 
 The two houses publish separately:
 - House bills: data/mo/<year>/house/bills/<HB2>.xml, the House's export, with every action in both houses ("Referred:
@@ -47,6 +47,7 @@ from states.undated import settle
 from states import twins as TW
 from states.lead_first import repeats
 from states import floorcal
+from states import special as SP
 
 HOUSE = {"S": "Senate", "H": "House"}
 OTHER = {"S": "H", "H": "S"}
@@ -57,7 +58,14 @@ STATS = Counter()  # how many Senate passages matched a journal roll call, for t
 
 
 def folder(session):
-    return os.path.join(P.DATA, str(session))
+    return os.path.join(P.DATA, f"{session}-s{session.k}" if SP.is_special(session) else str(session))
+
+
+def specials(session):
+    """The year's extraordinary sessions downloaded (fetch.py's specials(): data/mo/2025-s1/)."""
+    return [SP.Special(session, k, f"S{k}") for k in range(1, 10)
+            if os.path.isdir(os.path.join(P.DATA, f"{session}-s{k}", "house", "bills"))
+            or os.path.isdir(os.path.join(P.DATA, f"{session}-s{k}", "senate", "bills"))]
 
 
 def sessions():
@@ -176,7 +184,8 @@ def senate_list(session):
             raw = json.load(open(os.path.join(folder(session), "senate", "list.json"), encoding="utf-8"))
         except (OSError, ValueError):
             raw = []
-        _CACHE[key] = {f"{r['billPrefix']}{r['billSuffix']}": r for r in raw if r.get("session", "R") == "R"}
+        _CACHE[key] = {f"{r['billPrefix']}{r['billSuffix']}": r for r in raw
+                       if r.get("session", "R") == (f"E{session.k}" if SP.is_special(session) else "R")}
     return _CACHE[key]
 
 
@@ -273,6 +282,7 @@ def house_members(session):
     representative of 2026 then had no phone or email). In the year in office and the next, a member whose file has none
     takes them from the same member's file (same district and last name: "Jamie" in 2025, "Jamie Ray" Gragg in 2026)
     of the nearest other year that has them, the next year's first. Past years keep their files as they are (a member who has left no longer has that phone)."""
+    session = int(session)  # (an extraordinary session's are its year's)
     key = (session, "hm")
     if key not in _CACHE:
         out = {d: dict(m) for d, m in _house_member_files(session).items()}
@@ -311,6 +321,7 @@ def norm(s):
 def senate_roster(session):
     """The year's senators: district -> name, from the Senate's bill list (each sponsor with district), the House's
     conferee entries (district 200 + n) and, for senators still serving, the current list."""
+    session = int(session)
     key = (session, "sr")
     if key not in _CACHE:
         out = {}
@@ -481,6 +492,7 @@ H_LABEL = re.compile(r"^(AYES|NOES|PRESENT|ABSENT WITH LEAVE|ABSENT|VACANCIES): 
 def house_roster(session):
     """The year's representatives: district -> (name, surname, post), from the member files, else the bills' sponsors and
     co-sponsors (FullName with District; past years' exports have no member files)."""
+    session = int(session)
     key = (session, "hr")
     if key not in _CACHE:
         out = {d: (m["name"], m["last"], m.get("post") or "") for d, m in house_members(session).items()} if \
@@ -735,6 +747,7 @@ def senate_vote_report(text):
 
 def senate_committee_votes(session):
     """Every Senate committee vote report read for the year, by bill: {"SB869": [report, ...]}."""
+    session = int(session)  # (an extraordinary session's reports are among its year's)
     key = (session, "scvotes")
     if key not in _CACHE:
         out = defaultdict(list)
@@ -1480,7 +1493,7 @@ def record(session, b, src):
         what = {"statement": st, "label": "From the Missouri Senate's summary of the bill's current version"
                 + (f" ({version.replace('/', ' ')})." if version else ".")}
     first_ref = w.first_comm.get(origin)
-    link = f"https://house.mo.gov/Bill.aspx?bill={p}&year={session}&code=R" if src == "house" else \
+    link = f"https://house.mo.gov/Bill.aspx?bill={p}&year={session}&code={SP.code_of(session, 'R')}" if src == "house" else \
         (senate_list(session).get(p) or {}).get("mainBillUrl") or "https://www.senate.mo.gov/BillTracking/Bills/BillList"
     rec = {
         "nums": [p], "base": [p], "prev": earlier(session, b),
@@ -1555,7 +1568,23 @@ def bills(session):
     return out
 
 
+_WHATS = {}
+
+
 def load_session(session):
+    """A year's bills, its extraordinary sessions' with them (states/special.py)."""
+    out = SP.together(_load_session, session, specials(session), _PARTIES)
+    whats = dict(_WHATS[session])
+    for sp in specials(session):
+        whats.update((SP.number(k, sp.k), v) for k, v in _WHATS[sp].items())
+    try:
+        json.dump(whats, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
+    except OSError:
+        pass
+    return out
+
+
+def _load_session(session):
     """Read one year's bills and return (records, bill number -> record index, fetched time, delegation)."""
     recs, index, whats = [], {}, {}
     for k, src, b in bills(session):
@@ -1564,14 +1593,12 @@ def load_session(session):
         recs.append(rec)
         if what:
             whats[k] = what
-    try:
-        json.dump(whats, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
-    except OSError:
-        pass
+    _WHATS[session] = whats
     paths = [os.path.join(folder(session), "state", n) for n in ("house.json", "senate.json")] + [os.path.join(P.DATA, "last_checked")]
     times = [os.path.getmtime(x) for x in paths if os.path.exists(x)]
     fetched = datetime.fromtimestamp(max(times), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M") if times else ""
-    recs, index = twins(session, recs, index)
+    if not SP.is_special(session):
+        recs, index = twins(session, recs, index)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 

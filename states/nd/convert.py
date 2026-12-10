@@ -1,5 +1,5 @@
 """North Dakota's bills (downloaded by states/nd/fetch.py from the Legislative Council's static JSON API) in the shape
-build_data.py reads. House and Senate bills of each two-year Legislative Assembly (special sessions' too: their numbers
+build_data.py reads. House and Senate bills of each two-year Legislative Assembly (special sessions' too, marked: their numbers
 follow the regular session's, HB 1621 on, in the same files), plus the concurrent resolutions that propose amendments to
 the Constitution of North Dakota; other resolutions (requests, memorials, studies) are left out.
 
@@ -28,6 +28,7 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from states.nd import profile as P
+from states import special as SP
 from states.undated import settle
 
 HOUSE = {"S": "Senate", "H": "House"}
@@ -77,6 +78,19 @@ def number(b):
     """"HB 1012" -> "HB1012"; "HCR 3003" -> "HCR3003"; other kinds -> None."""
     m = re.fullmatch(r"(HB|SB|HCR|SCR) (\d+)", text(b.get("name")))
     return f"{m.group(1)}{int(m.group(2))}" if m else None
+
+
+def special(b):
+    """A special session's place in the assembly (1, 2 ...), or 0: session_id "202502" is the 2025-26 assembly's first. Its
+    bills are numbered on from the regular session's, and shown as "HBXA1621" (states/special.py)."""
+    m = re.fullmatch(r"\d{4}(\d\d)", text(str(b.get("session_id") or "")))
+    return max(0, int(m.group(1)) - 1) if m else 0
+
+
+def renumbered(session, d):
+    """{number: ...} with the special sessions' bills under their own numbers."""
+    k_of = {number(b): special(b) for b in load(session, "bills").values()}
+    return {SP.number(n, k_of[n]) if k_of.get(n) else n: v for n, v in d.items()}
 
 
 def official(p):
@@ -258,6 +272,13 @@ def load_session(session):
     from states import vote_result
     for r in recs:
         vote_result.mark(r)
+    k_of = {number(b): special(b) for b in bills.values()}
+    for i, r in enumerate(recs):
+        k = k_of.get(r["nums"][0])
+        if k:
+            del index[r["nums"][0]]
+            SP.mark([r], k)
+            index[r["nums"][0]] = i
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 
 
@@ -875,7 +896,7 @@ def _keys(session):
         out, by = {}, {}
         for b in load(session, "bills").values():
             p = number(b)
-            if not p or (p[1:3] == "CR" and not is_amendment(b)) or re.match(r"Governor signed|Passed over veto", b.get("current_status") or ""):
+            if not p or special(b) or (p[1:3] == "CR" and not is_amendment(b)) or re.match(r"Governor signed|Passed over veto", b.get("current_status") or ""):
                 continue  # a law isn't tried again (yearly bills like the budgets share titles)
             out.setdefault(titled(b, is_amendment(b)).lower(), []).append((p, _prime(b)))
             if _prime(b):
@@ -931,7 +952,7 @@ def videos(session):
         rows = [[d, f"{c} floor" if c in ("House", "Senate") else c, u] for d, c, u in (v or {}).get("rows") or [] if d < today]
         if rows:
             out[k] = sorted(rows)
-    return out
+    return renumbered(session, out)
 
 
 def agendas(session):
@@ -967,7 +988,7 @@ def agendas(session):
             if re.search(r"Consideration of Amendments|Second Reading|Consent Calendar", name):
                 for b in bills:
                     floorcal.add(out, b, floorcal.entry(house, f"{day}T00:00:00", listed=True))
-    return {k: v for k, v in out.items() if v}
+    return renumbered(session, {k: v for k, v in out.items() if v})
 
 
 def parties(session, recs):

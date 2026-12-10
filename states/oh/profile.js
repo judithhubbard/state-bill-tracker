@@ -36,11 +36,15 @@ const STATE = {
   govReach: `<a href="https://governor.ohio.gov/" target="_blank" rel="noopener" data-contact="online|governor">Governor's website</a> · Columbus <a class="phone" href="tel:+16146444357" data-contact="call|governor">(614) 644-4357</a>`,
 
   // The Legislative Service Commission's API serves each bill's texts.
-  billUrl: (p, session = DATA.session) => `https://www.legislature.ohio.gov/legislation/${(session - 1753) / 2}/${p.toLowerCase()}`,
+  // (A special session's bill, "HBXA1", has its own address, its version's `link`: /legislation/135-s1/hb1.)
+  billUrl: (p, session = DATA.session) => (BILLS || []).flatMap((b) => b.vers).find((v) => v.p === p && v.link)?.link || `https://www.legislature.ohio.gov/legislation/${(session - 1753) / 2}/${p.toLowerCase()}`,
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
     const ga = (DATA.session - 1753) / 2;
-    return b.vers.map((v) => `${link(STATE.billUrl(v.p), `${esc(v.p)}: status and history`)} · ${link(`https://search-prod.lis.state.oh.us/api/v2/general_assembly_${ga}/legislation/${v.p.toLowerCase()}/00_IN/html/`, "text as introduced")}`).join("<br>");
+    return b.vers.map((v) => {
+      const x = /^([A-Z]{2,})X([A-I])(\d+)$/.exec(v.p), api = x ? `${ga}_special_${x[2].charCodeAt(0) - 64}/legislation/${x[1]}${x[3]}` : `${ga}/legislation/${v.p}`;
+      return `${link(STATE.billUrl(v.p), `${esc(SN(v.p))}: status and history`)} · ${link(`https://search-prod.lis.state.oh.us/api/v2/general_assembly_${api.toLowerCase()}/00_IN/html/`, "text as introduced")}`;
+    }).join("<br>");
   },
   // Under "What it does", when it's from the Legislative Service Commission's analysis: the bill's Documents tab (each
   // version's analysis and fiscal note; the address from search results, 2026-11-30: legislature.ohio.gov answers

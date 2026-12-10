@@ -16,7 +16,7 @@ SITE_URL = os.environ.get("SITE_URL", PUBLIC_URL)
 
 # A regular session a year, from the first Wednesday after the first Monday of January to May 30 at the latest (bills
 # can't pass after 6 p.m. on the first Friday after the second Monday in May); bills die when it ends. The governor acts
-# by mid-July, and the veto session is in September. A page a year; extraordinary (special) sessions are left out.
+# by mid-July, and the veto session is in September. A page a year; extraordinary (special) sessions' bills are on their year's, marked.
 YEARS = 1
 LOWER = "H"
 LOWER_NAME = "House"

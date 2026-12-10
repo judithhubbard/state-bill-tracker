@@ -14,7 +14,7 @@
 The two hosts are read side by side (one thread each), each at its own pace.
 
 Missouri's General Assembly meets once a year, from early January to mid-May; the governor acts by mid-July and the
-veto session is in September (bills don't carry over). Extraordinary sessions are left out. For each year from two
+veto session is in September (bills don't carry over). Extraordinary sessions: specials(). For each year from two
 years back through this one (and next year's prefiled bills from December 1), into data/mo/<year>/:
 - house/: the House's exports for the regular session (session code <yy>1: 261 for 2026). BillList.xml, MemberList.xml,
   CommitteeList.xml (each House and joint committee with its members, chair, vice-chair and ranking minority member),
@@ -97,7 +97,7 @@ import urllib.request, zipfile
 from collections import Counter
 from datetime import date, datetime, timedelta
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-from states import window as W
+from states import special as SP, window as W
 
 HOUSE = "https://documents.house.mo.gov"
 SENATE = "https://www.senate.mo.gov"
@@ -250,12 +250,18 @@ def pdf_text(body):
 
 
 def code_of(year):
-    """The House's code for a year's regular session: 2026 -> "261"."""
+    """The House's code for a year's regular session: 2026 -> "261"; 2025's first extraordinary session is "253"."""
+    if SP.is_special(year):
+        return year.code
     return f"{year % 100:02d}1"
 
 
 def finished_by(year):
-    """From this day a year's bills no longer change: the governor's deadline and the veto session are past."""
+    """From this day a year's bills no longer change: the governor's deadline and the veto session are past.
+    (An extraordinary session's: 60 days after its bills' last step.)"""
+    if SP.is_special(year):
+        last = last_step(year)
+        return (date.fromisoformat(last) + timedelta(days=60)).isoformat() if last else "9999-12-31"
     return f"{year}-10-01"
 
 
@@ -273,7 +279,8 @@ def exists_once(year):
 
 
 def folder(year, *parts):
-    return os.path.join(DATA, str(year), *parts)
+    """data/mo/2025/..., or data/mo/2025-s1/... for an extraordinary session (SP.Special)."""
+    return os.path.join(DATA, f"{year}-s{year.k}" if SP.is_special(year) else str(year), *parts)
 
 
 def state_path(year, part):
@@ -433,7 +440,7 @@ def house_year(year):
     # This year's representatives, and next year's once its prefiling has begun (December): the House's files for the
     # coming year carry the Capitol phones, emails and offices, and this year's lose them then (2026-12-02: contacts_2027
     # had 2026's members with no phone or email; states/mo/NOTES.md).
-    if year >= YEAR:
+    if year >= YEAR and not SP.is_special(year):
         house_files(year, state, lists["members"], "members", "members")
     house_files(year, state, lists["bills"], "bills", "bills and joint resolutions")
 
@@ -573,7 +580,8 @@ def house_main(years):
 
 def senate_list(year):
     """The Senate's bill list for a year: [{billId, billPrefix, billSuffix, ...}], saved as list.json; None if unread."""
-    page = request(f"{SENATE}/BillTracking/Bills/BillList?year={year}&session=R", f"{year} Senate list",
+    which = f"E{year.k}" if SP.is_special(year) else "R"
+    page = request(f"{SENATE}/BillTracking/Bills/BillList?year={year}&session={which}", f"{year} Senate list",
                    must=b"const bills = ")
     path = folder(year, "senate", "list.json")
     rows = None
@@ -624,7 +632,7 @@ def senate_year(year):
     todo = list(missing)
     if live(year):
         todo += [k for k in bills if k not in todo and k in hashes and acts.get(k) != hashes[k]]
-        stale = (TODAY - timedelta(days=1 if in_session() else 7)).isoformat()
+        stale = (TODAY - timedelta(days=1 if in_session() or SP.is_special(year) else 7)).isoformat()
         old = sorted((read.get(k, ""), k) for k in bills if k not in todo and read.get(k, "") < stale)
         todo += [k for _, k in old[:REFRESH_MAX]]
     else:
@@ -656,7 +664,10 @@ def senate_year(year):
         if got % 25 == 0:
             save_state(year, "senate", sen)
     log(f"{year} Senate bills: {got} of {len(todo)} read")
-    committees(year, sen)
+    if SP.is_special(year):
+        sen["committees"] = "the year's"
+    else:
+        committees(year, sen)
     if not live(year) and bills and all(read.get(k, "") >= finished_by(year) for k in bills) \
             and sen.get("committees") and not out_of_time():
         sen["finished"] = True
@@ -968,6 +979,10 @@ def agendas():
             senate = [(c, w, [k]) for k, v in last.items() for c, w in v if c.startswith("Senate ")]
             log("agendas: the Senate's hearing schedule couldn't be read; kept its last hearings")
         house = house_hearings(YEAR)
+        if any(re.fullmatch(rf"{YEAR}-s\d", f) and not (load(os.path.join(DATA, f, "state", "special.json")) or {}).get("done")
+               for f in os.listdir(DATA)):
+            # An extraordinary session is on: the Senate's schedule doesn't say whose "SB 1" it is.
+            senate = []
         out, n = {}, 0
         end = (TODAY + timedelta(days=AGENDA_DAYS)).isoformat()
         for name, when, bills in senate + house:
@@ -982,6 +997,73 @@ def agendas():
             f" Senate hearings listed)")
     except Exception as e:  # anything unexpected: the agendas never stop the run
         log(f"agendas: stopped ({type(e).__name__}: {e}); kept the last file")
+
+
+# ---------------------------------------------------------------- extraordinary sessions
+
+def last_step(sp):
+    """The last day anything happened to an extraordinary session's bills, or ""."""
+    days = [""]
+    d = folder(sp, "senate", "actions")
+    for f in os.listdir(d) if os.path.isdir(d) else []:
+        days += [f"{y}-{m}-{x}" for m, x, y in re.findall(r">\s*(\d\d)/(\d\d)/(\d{4})\s*<", read_text(os.path.join(d, f)))]
+    d = folder(sp, "house", "bills")
+    for f in os.listdir(d) if os.path.isdir(d) else []:
+        days += re.findall(r"<PubDate>(\d{4}-\d\d-\d\d)", read_text(os.path.join(d, f)))
+    return max(days)
+
+
+def specials(years):
+    """The extraordinary sessions, each into data/mo/2025-s1/ laid out as a year's folder: the Senate's bill list for the
+    session ("session=E1") is the probe, one request a day this year (and once for a past one) after the last session
+    known; the House's bills are its zip's (the past-exports page: code 253 is 2025's first, 254 its second) or, until
+    there is one, its live exports under the same code. Read as a year is until 60 days after its last step. Nothing
+    here holds Missouri back."""
+    path = os.path.join(DATA, "specials.json")
+    probed = load(path, {}) or {}
+    zips = None
+    for year in years:
+        if year > YEAR:
+            continue
+        for k in range(1, 8):
+            sp = SP.Special(year, k, f"{year % 100:02d}{2 + k}")
+            mark = state_path(sp, "special")
+            if (load(mark) or {}).get("done"):
+                continue
+            name = f"{year}-E{k}"
+            if not os.path.isdir(folder(sp)):
+                last = probed.get(name, "")
+                if last == TODAY.isoformat() or last > f"{year + 1}-01-15":
+                    break
+                page = request(f"{SENATE}/BillTracking/Bills/BillList?year={year}&session=E{k}", f"{name} Senate list",
+                               must=b"const bills = ")
+                if not page or out_of_time():
+                    break
+                probed[name] = TODAY.isoformat()
+                save(probed, path)
+                if not re.search(r"const bills = \[\s*\{", page):
+                    break  # no such session
+            if zips is None:
+                zips = {}
+                page = request(f"{HOUSE}/XMLPastExports.html", "House past exports", must=b"Regular Session") or ""
+                for m in re.finditer(r'href="(https://documents\.house\.mo\.gov/xml/(\d{3})\.zip)"', page):
+                    zips[m.group(2)] = m.group(1)
+            os.makedirs(folder(sp, "state"), exist_ok=True)
+            st = load_state(sp, "house")
+            if not st.get("finished"):
+                if not (sp.code in zips and take_zip(sp, zips[sp.code], st)):
+                    house_year(sp)
+                    st = load_state(sp, "house")
+                save_state(sp, "house", st)
+            senate_year(sp)
+            journals(sp, house=False)
+            journals(sp, house=True)
+            last = last_step(sp)
+            done = bool(last) and st.get("finished") and load_state(sp, "senate").get("finished") and not out_of_time()
+            if not last and year < YEAR:
+                done = not out_of_time()
+            save({"last": last, "done": bool(done)}, mark)
+            log(f"{year} extraordinary session {k}: the last step {last}{', finished' if done else ''}")
 
 
 # ---------------------------------------------------------------- the run
@@ -1056,6 +1138,11 @@ def main():
             fiscal.main(max(years), minutes=8)
         except Exception as e:  # never holds the run back
             log(f"fiscal notes: failed ({type(e).__name__}: {e})")
+    if not ONLY and not out_of_time() and not REFUSED:
+        try:
+            specials(years)
+        except Exception as e:  # never holds the run back
+            log(f"extraordinary sessions: failed ({type(e).__name__}: {e})")
     missing = never_downloaded(years)
     read = ", ".join(f"{v} {k}" for k, v in sorted(STATS.items()) if not k.startswith("http"))
     log(f"run: {STATS[HOUSE]} House and {STATS[SENATE]} Senate requests"

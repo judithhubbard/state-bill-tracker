@@ -135,3 +135,8 @@ No headline: 2026's notes are images; earlier ones are agency-by-agency tables b
 - **Votes that failed with more yeas than nays (2026-12-06).** Cloture (33 votes), and a final reading with the emergency
   clause (33): "Cloture failed: debate goes on, and the bill is set aside, 31-18 (33 votes needed)" read "Cloture: 31–18" as
   if carried (25 votes in 2023-26). states/vote_result.py marks them "F" from the record's line: "(failed)".
+- **Special sessions (2026-12-10; docs/features.md):** `specials()` in fetch.py finds one by searching LB 1 (a page for the
+  regular session and one per special session, whose documents end "_S1"), weekly, and reads its LBs into data/ne/2023-s1/;
+  convert.py shows them as "LBXA34". The 108th's First (July 25-August 20, 2024): 81 LBs, 4 laws (LB 2, 3, 4 and 34), as its
+  final worksheet (s1dayfinal.pdf) says. Left out: its two A bills (34A a law) and 24 constitutional amendments (none
+  moved), whose numbers ("LB34A", "LR1CA") the shared special-session numbers don't hold.

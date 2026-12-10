@@ -42,6 +42,7 @@ from zoneinfo import ZoneInfo
 from states.ne import profile as P
 from states.undated import settle
 from states import floorcal
+from states import special as SP
 
 H = "L"  # the only house
 HOUSE = {"L": "Legislature"}
@@ -49,8 +50,20 @@ SEATS = 49
 _CACHE = {}
 
 
+_PARTIES = {}
+
+
 def folder(session):
-    return os.path.join(P.DATA, str(session))
+    return os.path.join(P.DATA, f"{session}-s{session.k}" if SP.is_special(session) else str(session))
+
+
+def specials(session):
+    """A Legislature's special sessions downloaded (fetch.py's specials(): data/ne/2023-s1/)."""
+    out = []
+    for n in sorted(os.listdir(P.DATA)) if os.path.isdir(P.DATA) else []:
+        if re.fullmatch(rf"{session}-s[1-9]", n) and os.path.isdir(os.path.join(P.DATA, n, "bills")):
+            out.append(SP.Special(session, int(n[-1]), n))
+    return out
 
 
 def sessions():
@@ -168,7 +181,7 @@ def seat_of_name(session, name):
     """A roll-call or history name ("Cavanaugh, J.", "von Gillern", "Meyer, F.", "Speaker Arch") -> "L:9", or "L?Linehan"
     for a senator who has left (only current senators are known)."""
     n = re.sub(r"^Speaker\s+", "", (name or "").strip().rstrip("*").strip())
-    fix = P.VOTE_NAME_FIX.get((session, n))
+    fix = P.VOTE_NAME_FIX.get((int(session), n))
     if fix:
         return fix
     m = re.match(r"(.+?),\s*([A-Z])\.?$", n)
@@ -336,6 +349,15 @@ def link_of(session, k):
 
 def last_day(session):
     """The Legislature's last day: the second session's adjournment, when every pending bill is indefinitely postponed."""
+    if SP.is_special(session):
+        # The day most of its bills were indefinitely postponed, all at once (August 20, 2024).
+        key = (session, "end")
+        if key not in _CACHE:
+            days = Counter(d for k in keys(session) for d, t, _ in (parse(session, k) or {"rows": []})["rows"]
+                           if t.lower().startswith("indefinitely postponed"))
+            best = days.most_common(1)
+            _CACHE[key] = best[0][0] if best and best[0][1] >= 10 else ""
+        return _CACHE[key]
     return P.LAST_DAY.get(session + 1, "")
 
 
@@ -468,7 +490,7 @@ def record(session, b):
                 to_sos = True
                 add(dd, "Sent to the Secretary of State for the voters at the next general election", "sos", "G")
             continue
-        m = re.match(r"Approved by Governor( with line-item veto)? on (.+)$", t)
+        m = re.match(r"Approved by (?:the )?Governor( with line-item veto)? on (.+)$", t)
         if m:
             dd = iso(m.group(2)) or d
             gov_day = dd
@@ -504,7 +526,7 @@ def record(session, b):
                 overridden = law = True
                 add(d, "Became law over the governor's veto" + (f", {y}-{n}" if y is not None else ""), "overridelaw")
             continue
-        if re.match(r"Indefinitely postponed$|Bill stands indefinitely postponed", t, re.I) or \
+        if re.match(r"Indefinitely postponed(?: pursuant to Rule .*)?$|Bill stands indefinitely postponed", t, re.I) or \
                 re.match(r"Motion to suspend rules to indefinitely postpone prevailed", t):
             if passed or law:
                 add(d, t, "other")
@@ -733,10 +755,21 @@ def record(session, b):
 def keys(session):
     """The Legislature's bills, A bills and constitutional amendments, in number order."""
     ks = [k for k in listing(session).get("bills") or {} if re.fullmatch(r"LB\d+A?|LR\d+CA", k)]
+    if SP.is_special(session):
+        # (The pages' special numbers are a type and a plain number, "LBXA34": no A bills or CA resolutions.)
+        ks = [k for k in ks if re.fullmatch(r"LB\d+", k)]
     return sorted(ks, key=lambda k: (k.startswith("LR"), int(re.sub(r"\D", "", k)), k))
 
 
 def load_session(session):
+    """A Legislature's bills, its special sessions' with them (states/special.py)."""
+    key = (session, "all")
+    if key not in _CACHE:
+        _CACHE[key] = SP.together(_load_session, session, specials(session), _PARTIES)
+    return _CACHE[key]
+
+
+def _load_session(session):
     """Read one Legislature's bills and return (records, bill number -> record index, fetched time, delegation)."""
     key = (session, "load")
     if key in _CACHE:
@@ -769,7 +802,7 @@ def load_session(session):
     # The governor's letters, from the Legislative Journal pages the bill pages link (states/ne/vetoes.py): on each vetoed
     # bill (a veto that stands, or a law passed over it), and on a law with a line-item veto (kind "line-item").
     from states.ne import vetoes as V
-    for bill, m in V.messages(session).items():
+    for bill, m in ({} if SP.is_special(session) else V.messages(session)).items():
         r = next((x for x in recs if bill in x["nums"]), None)
         if not r:
             continue
@@ -806,7 +839,7 @@ def _keys(session):
             if not re.fullmatch(r"LB\d+", k):
                 continue
             b = parse(session, k)
-            if not b or any(re.match(r"Approved by Governor|Became law|Bec(?:ame|omes) law", t) for _, t, _ in b["rows"]):
+            if not b or any(re.match(r"Approved by (?:the )?Governor|Became law|Bec(?:ame|omes) law", t) for _, t, _ in b["rows"]):
                 continue  # a law isn't tried again (yearly bills like the budget share titles)
             tk = _title_key(b["title"])
             if tk:
@@ -970,7 +1003,7 @@ def worksheet(session, which):
 
 def checks(session):
     """Laws, vetoes and constitutional amendments compared with the Clerk's final worksheets, bill for bill."""
-    recs = load_session(session)[0]
+    recs = _load_session(session)[0]
     law = defaultdict(set)
     for which, year in (("r1", session), ("r2", session + 1)):
         ws = worksheet(session, which)

@@ -8,8 +8,8 @@ California's history lines are plain English, with each committee abbreviated ("
 each line also says where the bill went (house, "Committee"/"Floor"/"Desk", and the committee's code). The steps
 the site's rules depend on are put in the wording New York's data uses; the rest are kept as written, with the
 committees' full names. A bill keeps its number through both houses (AB 1 goes to the Senate as AB 1). Only
-regular-session Assembly and Senate bills and constitutional amendments (ACA, SCA) are shown (not other resolutions,
-or special sessions' bills). A constitutional amendment passes each house by two-thirds ("Read third time. Adopted.")
+Assembly and Senate bills and constitutional amendments (ACA, SCA) are shown (not other resolutions); extraordinary
+sessions' are shown with the session's, marked (specials()). A constitutional amendment passes each house by two-thirds ("Read third time. Adopted.")
 and is filed with the Secretary of State ("Res. Chapter 176"), who puts it on the ballot; it never goes to the governor.
 """
 import json, math, os, re
@@ -21,6 +21,7 @@ from . import profile as P
 from states.undated import settle
 from states import floorcal
 from states import rewrites as RW
+from states import special as SP
 
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
 HOUSE = {"A": "Assembly", "S": "Senate"}
@@ -29,10 +30,27 @@ LETTER = {"Assembly": "A", "Senate": "S"}
 KINDS = ("AB", "SB", "ACA", "SCA")
 AMENDMENTS = ("ACA", "SCA")
 NUM = re.compile(r"\d{8}0(AB|SB|ACA|SCA)(\d+)$")
+BILL_ID = re.compile(r"\d{8}(\d)(AB|SB|ACA|SCA)(\d+)$")
+
+
+def numbered(bill_id):
+    """A bill id's number here: "202320240AB1" -> "AB1", the second extraordinary session's "202320242AB1" -> "ABXB1"
+    (states/special.py); None for another kind of measure."""
+    m = BILL_ID.match(bill_id or "")
+    if not m:
+        return None
+    return m[2] + m[3] if m[1] == "0" else SP.number(m[2] + m[3], int(m[1]))
+
+
+def specials(session):
+    """The session's extraordinary sessions with bills, whose rows are in the same tables (the bill table's third
+    column: "0" the regular session, "1" the first extraordinary one)."""
+    ks = {r[2] for r in rows(session, "BILL") if r[3] in KINDS and (r[1] or "").startswith(str(session))}
+    return [SP.Special(session, int(k), k) for k in sorted(ks) if re.fullmatch("[1-9]", k or "")]
 
 
 def is_amendment(p):
-    return re.match(r"[A-Z]+", p)[0] in AMENDMENTS
+    return re.match(r"[A-Z]+?(?=X[A-I]\d|\d)", p)[0] in AMENDMENTS
 
 
 def withdrawal(p, subject):
@@ -132,16 +150,16 @@ def veto_messages(session):
     texts = json.load(open(path)) if os.path.exists(path) else {}
     out = {}
     for r in rows(session, "VETO_MESSAGE"):
-        m = NUM.match(r[0] or "")
+        p = numbered(r[0])
         t = texts.get(r[2] or "")
-        if not (m and t):
+        if not (p and t):
             continue
         t = t.replace("\xa0", " ").replace("\r", "")
         t = re.sub(r"(?is)^\s*To the Members of the California State (Senate|Assembly):\s*", "", t)
         t = re.sub(r"(?is)^\s*I am returning [^.]*? without my signature\.\s*", "", t)
         t = re.split(r"\n\s*Sincerely,", t)[0]
         t = "\n\n".join(p.strip() for p in re.split(r"\n\s*\n", t) if p.strip())
-        out[m[1] + m[2]] = (iso(r[1]), t)
+        out[p] = (iso(r[1]), t)
     return out
 
 
@@ -240,12 +258,18 @@ VOTE_CODE = {"NOE": "N", "ABS": "A"}  # the page's codes: N no, B abstain, A abs
 
 
 def load_session(session):
+    """A session's bills, its extraordinary sessions' with them (states/special.py)."""
+    return SP.together(_load_session, session, specials(session), _PARTIES)
+
+
+def _load_session(session):
     """Read one session's bills and return (records, bill number -> record index, fetched time, delegation)."""
+    special, current = SP.is_special(session), int(session) == CURRENT
     comms = committees(session)
     bills = {}
     for r in rows(session, "BILL"):
         # (r[1] is the session, "20272028": a daily zip saved around a new session's first day may hold both.)
-        if r[2] == "0" and r[3] in KINDS and (r[1] or "").startswith(str(session)):
+        if r[2] == SP.code_of(session, "0") and r[3] in KINDS and (r[1] or "").startswith(str(session)):
             bills[r[0]] = r
     p_of = {bid: f"{r[3]}{r[4]}" for bid, r in bills.items()}
 
@@ -304,8 +328,8 @@ def load_session(session):
     # Committee. Reconsideration granted"), to tell a vote to reconsider from a vote on the bill.
     motions = {r[0]: r[1] or "" for r in rows(session, "BILL_MOTION")}
 
-    seat_of, party_of = seats(session) if session == CURRENT else ({}, {})
-    if session != CURRENT:
+    seat_of, party_of = seats(session) if current else ({}, {})
+    if not current:
         # Past sessions' parties from that session's member table (no seats: today's members hold them).
         party_of = {(r[3], r[4]): {"DEM": "D", "REP": "R"}.get(r[11] or "", "")
                     for r in rows(session, "LEGISLATOR") if r[3] in ("A", "S") and r[4]}
@@ -323,7 +347,7 @@ def load_session(session):
 
     recs, index = [], {}
     for bid, b in sorted(bills.items(), key=lambda kv: (kv[1][3], int(kv[1][4]))):
-        p = p_of[bid]
+        p, named_as = p_of[bid], numbered(bid)
         origin = p[0]
         hs = sorted(hist[bid], key=lambda r: (r[2] or "", int(r[6] or 0), int(r[1] or 0)))
         steps = []
@@ -478,17 +502,17 @@ def load_session(session):
                 "actions": [[d, t] for d, _, t, _, _ in steps]}
         chap = b[9]
         rec = {
-            "nums": [p], "base": [p], "prev": earlier(session, p),
+            "nums": [p], "base": [p], "prev": set() if special else earlier(session, p),
             "title": title, "summary": "", "act": "", "lawCode": "", "law": None, "laws": [],
             "comms": comm_list, "topics": topics, "places": [], "narrow": P.narrow_kind(title),
             "commFate": fate, "mainTopic": main_topic, "local": "local" in topics,
             "senDeleg": False, "asmDeleg": False, "budget": bool(re.match(r"Budget Act of", title)),
             "passedS": "S" in passed, "passedA": "A" in passed, "program": None,
             "stage": stage, "passedIn": passed_in, "differ": differ, "conf": conf, "rewrite": rewrite, "subjectWas": subject_was,
-            "chapter": int(chap) if chap and str(chap).isdigit() and stage == 5 else None,
+            "chapter": int(chap) if chap and str(chap).isdigit() and stage == 5 and not special else None,
             "veto": None, "memo": "",
-            "vetoMemo": {"year": int(vetoes[p][0][:4]), "signer": P.governor_on(vetoes[p][0]), "text": vetoes[p][1]} if p in vetoes else None,
-            "simText": digests.get(p, {}).get("statement", ""),
+            "vetoMemo": {"year": int(vetoes[named_as][0][:4]), "signer": P.governor_on(vetoes[named_as][0]), "text": vetoes[named_as][1]} if named_as in vetoes else None,
+            "simText": digests.get(named_as, {}).get("statement", ""),
             "comm": committee if stage == 0 else None,
             "first": min(action_dates, default=f"{session}-01-01"),
             "last": max(action_dates, default=f"{session}-01-01"),
@@ -508,7 +532,8 @@ def load_session(session):
         }
         index[p] = len(recs)
         recs.append(rec)
-    recs, index = twins(session, recs, index, bills)
+    if not special:
+        recs, index = twins(session, recs, index, bills)
     settle(recs, folder(session))  # bills with no history yet: never dated in the future (states/undated.py)
     return recs, index, fetched, {"SENATE": [], "ASSEMBLY": []}
 
@@ -613,23 +638,23 @@ def agendas(session):
     comms = committees(session)
     out = defaultdict(list)
     for r in rows(session, "COMMITTEE_HEARING"):
-        m = NUM.match(r[0] or "")
-        if not m or r[4] not in comms:
+        p = numbered(r[0])
+        if not p or r[4] not in comms:
             continue
         h, name = comms[r[4]]
         entry = [f"{HOUSE[h]} {name}", f"{iso(r[3])}T00:00:00"]
-        if entry not in out[m[1] + m[2]]:
-            out[m[1] + m[2]].append(entry)
+        if entry not in out[p]:
+            out[p].append(entry)
     # Floor calendars: the Daily File (DAILY_FILE table: bill, file location, item, file date), from today on. A bill on
     # a third reading file, the concurrence or unfinished business file or the consent calendar's second day can be
     # taken up that day, but bills often wait on a file for days or weeks: "listed". Second reading, the inactive file,
     # bills held at the desk and governor's vetoes aren't up for a vote.
     since = floorcal.since(P.TIMEZONE)
     for r in rows(session, "DAILY_FILE"):
-        m = NUM.match(r[0] or "")
-        if not m or len(r) < 5 or r[1] not in FLOOR_FILES or iso(r[4]) < since:
+        p = numbered(r[0])
+        if not p or len(r) < 5 or r[1] not in FLOOR_FILES or iso(r[4]) < since:
             continue
-        floorcal.add(out, m[1] + m[2], floorcal.entry(HOUSE[r[1][0]], f"{iso(r[4])}T00:00:00", listed=True))
+        floorcal.add(out, p, floorcal.entry(HOUSE[r[1][0]], f"{iso(r[4])}T00:00:00", listed=True))
     return dict(out)
 
 
@@ -695,9 +720,9 @@ def videos(session):
             rec[(h, d, name)].append(url)
     out = defaultdict(list)
     for r in rows(session, "BILL_SUMMARY_VOTE"):
-        m = NUM.match(r[0] or "")
+        p = numbered(r[0])
         d = (r[2] or "")[:10] if len(r) > 2 else ""
-        if not m or not re.match(r"\d{4}-\d\d-\d\d$", d) or d >= today:
+        if not p or not re.match(r"\d{4}-\d\d-\d\d$", d) or d >= today:
             continue
         if r[1] in ("AFLOOR", "SFLOOR"):
             h, name, label = r[1][0], "floor", f"{HOUSE[r[1][0]]} floor"
@@ -708,6 +733,6 @@ def videos(session):
             continue
         urls = rec.get((h, d, name)) or []
         e = [d, label, urls[0]] if len(urls) == 1 else None
-        if e and e not in out[m[1] + m[2]]:
-            out[m[1] + m[2]].append(e)
+        if e and e not in out[p]:
+            out[p].append(e)
     return {k: sorted(v) for k, v in out.items()}

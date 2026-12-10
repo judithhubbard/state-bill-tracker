@@ -8,7 +8,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   after fetch.py) builds the contacts; `states/mo/towns.py` was run once. A page a year (`YEARS = 1`): the session opens the
   first Wednesday after the first Monday of January, no bill passes after 6 p.m. on the first Friday after the second
   Monday in May (`lastBillDay()`, `sessionEnds()`), it ends May 30; the veto session is the first Wednesday after the second
-  Monday in September (`vetoSession()`). Extraordinary sessions, concurrent and simple resolutions are left out. House bills
+  Monday in September (`vetoSession()`). Concurrent and simple resolutions are left out. House bills
   (HB, HJR) come from the House's export, which carries every action in both houses with committee and floor tallies;
   Senate bills (SB, SJR) from the Senate's bill page and "All Actions" list (newest first, no tallies; the House's tallies on
   Senate bills only when the bill is in its SenateActList.xml, about half). Trap: each year's House folder also holds the
@@ -231,3 +231,9 @@ summaries don't name what they match; about a third of laws), and bills only par
   (no tally), then "Truly Agreed To and Finally Passed" with the House's 139-3 roll call; the tally was dropped because a
   concurrence was that day. It's now that concurrence's vote ("The House passed it again, 139-3"). `source_checks()`
   FAILs a House roll call in the export on a bill's own question with no floor vote that day.
+- **Extraordinary sessions (2026-12-10; docs/features.md):** `specials()` in fetch.py finds one by the Senate's bill list for it
+  ("session=E1"; a request a day) and reads it into data/mo/2025-s1/, laid out as a year: the Senate's pages, and the House's
+  zip (253 is 2025's first, 254 its second; the past-exports page) or live exports; convert.py's `specials()` shows them.
+  2025's first (June): 9 House and 26 Senate bills and resolutions, three laws (SB 1, 3 and 4); second (September): 10 House
+  ones, HB 1 (the congressional map) a law and HJR 3 (initiative petitions) sent to the voters. The House's exports list no
+  other since 2022. While one is on, the Senate's hearing schedule (which doesn't say whose "SB 1") is left unread.

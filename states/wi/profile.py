@@ -16,7 +16,7 @@ SITE_URL = os.environ.get("SITE_URL", PUBLIC_URL)
 
 # Two-year sessions starting in January of odd years; the Legislature meets in floor periods set by joint resolution, the
 # last for general business in the spring of the second year, when the bills still pending fail. The lower house is the
-# Assembly. Special sessions aren't shown.
+# Assembly. Special sessions' bills are shown, marked.
 YEARS = 2
 LOWER = "A"
 LOWER_NAME = "Assembly"

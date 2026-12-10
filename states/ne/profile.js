@@ -53,7 +53,7 @@ const STATE = {
   },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(v.p.replace(/^(LB|LR)/, "$1 "))}: text, statement of intent, committee statement, fiscal note and votes`)).join("<br>");
+    return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(SN(v.p).replace(/^(LB|LR)(?=\d)/, "$1 "))}: text, statement of intent, committee statement, fiscal note and votes`)).join("<br>");
   },
   // The round each floor vote was in (convert.py puts it where a committee vote has its committee).
   voteWhat: (v) => (v.kind === "F" && v.committee ? `${esc(v.committee)}` : ""),
@@ -95,8 +95,9 @@ const STATE = {
   // The governor has 5 days (not counting Sundays) after a bill is presented to sign or veto it; a bill not returned becomes
   // law. When the Legislature adjourns before then, a veto goes to the Secretary of State within 5 days after adjournment
   // (Constitution, Art. IV, sec. 15). The governor can veto items of appropriation.
-  govDeadline(iso) {
+  govDeadline(iso, session, special) {
     if (!iso) return null;
+    if (special) return STATE.plusWeekdays(iso, 5);
     const end = STATE.adjourns(+iso.slice(0, 4)), due = STATE.plusWeekdays(iso, 5);
     return iso <= end && due > end ? STATE.plusDays(end, 5) : due;
   },
