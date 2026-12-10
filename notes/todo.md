@@ -169,12 +169,27 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
    data/wa/vetoes/2022/2022-veto-5693.txt starts "[read from a scan by OCR]"); Nebraska's 11 letters on the bill pages;
    Georgia's "What it does" remeasured now its bill texts are read (830 leads of 1,744 bills wanting one in 2023-24, 611
    of 1,123 in 2025-26).
-8. **The coverage chart** (claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR, version 15 of 2026-12-03): update the "Coming"
-   cells now live (fiscal notes for WA, MI, MD, SC, ND, DE, NV, AK and links for OH, KY, AR, IA, NE; hearing video for
-   AZ, AR, MI House, NC House floor audio; "What changed" for CA, TX, WA, NJ, IL) and the "Filling in" video cells;
-   remeasure with the scratchpad's cov4 scripts (measure3.py).
+8. **The coverage chart** (claude.ai/artifact/2zaBRMjgXLDch13k6ghsWR): version 16 published 2026-12-09, measured from
+   the live shards after the 23:51 UTC publish (58 cells: fiscal notes, video, "What changed", AZ/OK/GA summaries, 2027
+   pages, money steps, veto letters, NV emails, CA seated, MD/VA ballots). Next update: January, when Arizona's,
+   Louisiana's, Maryland's, Minnesota's and Wyoming's video cells ("January") and Illinois's "What changed" fill in.
 9. **File count:** 18,268 files in the publish of 2026-12-09 (Cloudflare's limit 20,000). Watch it as sessions add bills
    in January.
+   **Counted 2026-12-09 (publish 48429594252, 18,248 files), from the live site:** legislator pages (with former members
+   and shared-surname pages) about 8,240 (45%); session data 3,460 (177 session pages: list, parts, 1,052 shards, 1,152
+   text pieces, 210 diff/law pieces); status pieces 1,000 and bill-page pieces 1,700; members' photos 720; issue pages
+   about 630 (80 issues; firearms, voting and assault split by state); large bills' section files 390 (NV, US, MO, NJ);
+   per-state small files (status_/issues_ JSON, watchlist, governor, icons, profile) about 770; sitemaps, search, cards,
+   root about 330. Biggest states: US 816, NH 505, NY 409, TX 375, CA 326, NJ 319, PA 317. **Growth to May 2027:** new
+   2027 sessions' shards, texts and pieces, less the 2025-26 pages folding to past ones, about +700 to +1,500 (central
+   +1,150); new members' pages and former members' pages in January about +800; photos about +100. So about 19,700 to
+   20,600 by May (central about 20,300): build_site.sh's 19,500 stop (publishes stop, the site stays up but goes stale)
+   is likely hit in February or March 2027 as bills are filed. **Recommended, not done:** (1) before January, cheap: make
+   past sessions' pieces bigger (2,150 files now: 683 text pieces, 375 status pieces, 1,093 bill-page pieces; raise
+   their size targets about four times for past sessions only, about -1,500 files; check the bill-page Function's CPU on
+   a big past piece); (2) the lasting fix: serve legislator pages from the bill-page Function (_worker.js) as bill pages
+   are, from one data file a state (about -8,000 files; growth no longer tied to turnover). Or a paid Cloudflare plan
+   (check its file limit: 100,000 at last reading).
 10. **The daily contacts audit** (tools/contacts_audit.py): work through its table on GitHub's copies (`gh workflow run
     copy-data.yml -f state=<st>`); left from 2026-12-02: MO (155 lost on its 2027 file) and PA (29).
 11. **Look for each state's official data service before crawling its website** (2026-12-01, after Arizona's webmaster
