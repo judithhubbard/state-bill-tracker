@@ -6,6 +6,7 @@ import os, re
 
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "oh"))
 SITE_DIR = "oh"
+DIFF_GZ = 80_000   # about how big a diff piece is, gzipped ("What changed since it was introduced", build_data.py)
 
 STATE_NAME = "Ohio"
 SITE_NAME = "Ohio Bill Tracker"

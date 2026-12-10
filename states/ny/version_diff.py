@@ -219,6 +219,13 @@ def body_key(toks):
     return [(w.lower(), m) for w, m in toks[2:]]
 
 
+def weight(toks):
+    """A section's words, for how much was rewritten: one that prints a whole section of current law to change a few of
+    its words counts those ("105~25": states/version_common.py's marked())."""
+    n = toks[1][0].rpartition("~")[2] if len(toks) > 1 and "~" in toks[1][0] else ""
+    return min(int(n), len(toks) - 2) if n.isdigit() else len(toks) - 2
+
+
 def cap(toks, n=CAP):
     if len(toks) <= n:
         return show(toks)
@@ -329,7 +336,7 @@ NUMGLUE = {"and", "per", "centum", "percent", "dollars", "dollar", "cents", "day
            "years", "week", "weeks", "hours", "hour", "minutes", "of"}
 CITE = {"section", "sections", "subdivision", "subdivisions", "paragraph", "paragraphs", "subparagraph", "subparagraphs",
         "clause", "clauses", "article", "articles", "title", "titles", "chapter", "chapters", "part", "parts", "item",
-        "items", "§", "§§", "of", "the", "this", "that", "such", "law", "and", "or", "to", "in", "pursuant", "under", "a",
+        "items", "§", "§§", "g.s", "s.l", "r.c", "mcl", "of", "the", "this", "that", "such", "law", "and", "or", "to", "in", "pursuant", "under", "a",
         "new", "subsection", "subsections"}
 STOP = {"a", "an", "the", "any", "such", "said", "of", "to", "in", "or", "and", "shall", "may", "is", "be", "by", "for",
         "on", "at", "this", "that", "with", "as", "does", "do", "will", "would", "must", "has", "have", "had", "are",
@@ -357,7 +364,9 @@ def has_num(toks):
 
 def idlike(w):
     t = w.strip(".,;:")
-    return bool(re.fullmatch(r"\(?[0-9]+[0-9a-z.-]*\)?|\([a-z]{1,4}(?:-\d+)?\)|\([ivxlc]+\)|[0-9]+-[a-z]+(?:-[0-9]+)?", t, re.I))
+    if re.fullmatch(r"\d{3,}(?:-\d{2,})+-\d{3,}", t):   # (a parcel of land's number, "7696-16-6643")
+        return False
+    return bool(re.fullmatch(r"\(?[0-9]+[0-9a-z.-]*\)?|[0-9]+[0-9a-z.-]*(?:\([a-z0-9]{1,4}\))+|\([a-z]{1,4}(?:-\d+)?\)|\([ivxlc]+\)|[0-9]+-[a-z]+(?:-[0-9]+)?", t, re.I))
 
 
 def citeish(toks):
@@ -470,6 +479,22 @@ def hunk_fact(A, B, i1, i2, j1, j2):
     return None
 
 
+def one_number(A, B, raw):
+    """The changes to say in words: two changes with only number words between them are one ("July 1, 2025" to "October
+    1, 2026", "three percent (3%)" to "two percent (2%)": not "“July 1” is now “October 1”" and "“1, 2025” ...")."""
+    out = []
+    num = lambda i1, i2, j1, j2: i2 > i1 and j2 > j1 and all(numish(w) for w, _ in A[i1:i2] + B[j1:j2])
+    for _, i1, i2, j1, j2 in raw:
+        if out:
+            p = out[-1]
+            gap = B[p[3]:j1]
+            if len(gap) == i1 - p[1] and 0 < len(gap) <= 3 and all(numish(w) for w, _ in gap) and num(*p) and num(i1, i2, j1, j2):
+                p[1], p[3] = i2, j2
+                continue
+        out.append([i1, i2, j1, j2])
+    return out
+
+
 def word_diff(ta, tb, ops=None):
     """ops: the changes when they're already known (California's marked versions, states/ca/version_diff.py), as
     difflib's opcodes without the "equal" ones, else worked out here."""
@@ -479,7 +504,7 @@ def word_diff(ta, tb, ops=None):
         raw = [o for o in sm.get_opcodes() if o[0] != "equal"]
     else:
         raw = ops
-    facts = [hunk_fact(A, B, i1, i2, j1, j2) for _, i1, i2, j1, j2 in raw]
+    facts = [hunk_fact(A, B, i1, i2, j1, j2) for i1, i2, j1, j2 in one_number(A, B, raw)]
     hunks = []
     for tag, i1, i2, j1, j2 in raw:
         if hunks and j1 - hunks[-1][3] < JOIN and i1 - hunks[-1][1] < JOIN:
@@ -560,6 +585,11 @@ def eff_short(e):
     return re.sub(r"^(\d+ days?) after it becomes law$", r"in \1", eff_plain(e))
 
 
+def sec_name(n):
+    """"Section 3"; Michigan's "Enacting section 1" (its effective dates and repeals) as it is."""
+    return n if str(n).startswith("Enacting") else f"Section {n}"
+
+
 def items(d):
     """The plain list: [(source, text, short)], source "rule" or "fallback"; short for an amendment's one line."""
     out = []
@@ -580,18 +610,22 @@ def items(d):
     for x in d["x"]:
         kind, nw, old, hd, parts = x[:5]
         facts = x[6] if len(x) > 6 else []
-        if EFF_HEAD.match(hd):
+        if EFF_HEAD.match(hd) and d.get("e"):   # (said by the "Now takes effect" line)
             continue
         if kind in ("a", "r"):
             if rewrite:
                 continue
             ab = x[5]
             if kind == "a":
-                out.append(("rule", f"Section {nw} added ({ab}).", f"adds section {nw} ({ab})"))
+                out.append(("rule", f"{sec_name(nw)} added ({ab}).", f"adds {lower1(sec_name(nw))} ({ab})"))
             else:
-                out.append(("rule", f"Section {old} taken out ({ab}).", f"takes out section {old} ({ab})"))
+                out.append(("rule", f"{sec_name(old)} taken out ({ab}).", f"takes out {lower1(sec_name(old))} ({ab})"))
             continue
         said, unsaid, defs = [], 0, []
+        # (A bill's number changed for another's in Michigan's "does not take effect unless House Bill No. 5805 ...": its
+        # section's name says it.)
+        if str(nw).startswith("Enacting"):
+            facts = [None] if any(f is None or f[0] != "punct" for f in facts) else []
         for f in facts:
             if not f:
                 unsaid += 1
@@ -607,8 +641,8 @@ def items(d):
             # (a word swap is worth saying only when it's the section's whole change)
             said = [f for f in said if f[0] != "swap"]
             if not said and not defs:
-                lab = f"Section {nw} changed" + (f" (was section {old})" if old != nw else "")
-                out.append(("fallback", f"{lab} ({x[5]}).", f"changes section {nw} ({x[5]})"))
+                lab = f"{sec_name(nw)} changed" + (f" (was section {old})" if old != nw else "")
+                out.append(("fallback", f"{lab} ({x[5]}).", f"changes {lower1(sec_name(nw))} ({x[5]})"))
         if defs:
             q = [f"“{t}”" for t in defs]
             names = q[0] if len(q) == 1 else ", ".join(q[:-1]) + " and " + q[-1]
@@ -616,8 +650,11 @@ def items(d):
                         f"changes the definition{'s' if len(q) > 1 else ''} of {names}"))
         for f in said[:3]:
             out.append(("rule", f[1] + ".", lower1(f[1])))
+        # (North Carolina, Michigan and Ohio, whose sections are long: what the lines above don't say isn't left unsaid.)
+        if unsaid and (said or defs) and d.get("more"):
+            out.append(("rule", f"Other changes in {lower1(sec_name(nw))}.", f"other changes in {lower1(sec_name(nw))}"))
         if len(said) > 3:
-            out.append(("rule", f"{len(said) - 3} more changes in section {nw}.", f"{len(said) - 3} more changes"))
+            out.append(("rule", f"{len(said) - 3} more changes in {lower1(sec_name(nw))}.", f"{len(said) - 3} more changes"))
     if xref:
         out.append(("rule", "A cross-reference changed." if xref == 1 else f"{xref} cross-references changed.",
                     "a cross-reference changed" if xref == 1 else f"{xref} cross-references changed"))
@@ -637,7 +674,7 @@ def items(d):
 MAX_ITEMS = 6
 # A section that only says when the act takes effect (said by the "Now takes effect" line): New York's "This act shall
 # take effect", Texas's "This Act takes effect".
-EFF_HEAD = re.compile(r"This [Aa]ct (?:shall take|takes) effect|This act is necessary for the immediate preservation")
+EFF_HEAD = re.compile(r"This (?:amendatory )?[Aa]ct (?:shall take|takes) effect|This act (?:is|becomes) effective|This act is necessary for the immediate preservation")
 
 
 def pair_sections(ka, kb):
@@ -658,9 +695,16 @@ def pair_sections(ka, kb):
         if i not in ma and j not in mb:
             ma[i], mb[j] = j, i
     is_eff = lambda k: " ".join(w for w, _ in k[:5]) == "this act shall take effect" or \
-        " ".join(w for w, _ in k[:4]) == "this act takes effect"
+        " ".join(w for w, _ in k[:4]) in ("this act takes effect", "this act is effective", "this act becomes effective",
+                                                  "this amendatory act takes")
     ua = [i for i in range(len(ka)) if i not in ma and is_eff(ka[i])]
     ub = [j for j in range(len(kb)) if j not in mb and is_eff(kb[j])]
+    if ua and ub:
+        ma[ua[-1]], mb[ub[-1]] = ub[-1], ua[-1]
+    # (Michigan's "This amendatory act does not take effect unless Senate Bill No. 5 ... is enacted": the same.)
+    is_tie = lambda k: " ".join(w for w, _ in k[:8]) == "this amendatory act does not take effect unless"
+    ua = [i for i in range(len(ka)) if i not in ma and is_tie(ka[i])]
+    ub = [j for j in range(len(kb)) if j not in mb and is_tie(kb[j])]
     if ua and ub:
         ma[ua[-1]], mb[ub[-1]] = ub[-1], ua[-1]
     return ma, mb
@@ -670,11 +714,12 @@ def diff(a, b, eff_of=None, about_of=None):
     """eff_of(doc), about_of(kind, head, parts, words): another state's effective date and section names (states/
     version_common.py: Texas, Washington, New Jersey); New York's eff() and about() by default."""
     eff_of, about_of = eff_of or eff, about_of or about
+    skip = 0 if getattr(about_of, "whole", False) else 2   # (Michigan's reads a section's first two words too)
     sa, sb = split_secs(a), split_secs(b)
     ka = [body_key(t) for _, t in sa]
     kb = [body_key(t) for _, t in sb]
     ma, mb = pair_sections(ka, kb)
-    x, nrem, nadd = [], 0, 0
+    x, nrem, nadd, cut = [], 0, 0, 0
     for j, (num, tb) in enumerate(sb):
         if j in mb:
             i = mb[j]
@@ -686,14 +731,16 @@ def diff(a, b, eff_of=None, about_of=None):
             x.append(["c", num, sa[i][0], hd, parts, about_of("c", hd, parts, tb),
                       [list(f) if f else None for f in facts]])
         else:
-            nadd += len(tb) - 2
+            nadd += weight(tb)
+            cut += len(tb) - 2 - weight(tb)
             hd = head(tb)
-            x.append(["a", num, None, hd, cap(tb[2:]), about_of("a", hd, None, tb[2:])])
+            x.append(["a", num, None, hd, cap(tb[2:]), about_of("a", hd, None, tb[skip:])])
     for i, (num, ta) in enumerate(sa):
         if i not in ma:
-            nrem += len(ta) - 2
+            nrem += weight(ta)
+            cut += len(ta) - 2 - weight(ta)
             hd = head(ta)
-            x.append(["r", None, num, hd, cap(ta[2:]), about_of("r", hd, None, ta[2:])])
+            x.append(["r", None, num, hd, cap(ta[2:]), about_of("r", hd, None, ta[skip:])])
     order = [mb[j] for j in sorted(mb)]
     out = {"n": [nrem, nadd], "x": x}
     if order != sorted(order):
@@ -704,10 +751,10 @@ def diff(a, b, eff_of=None, about_of=None):
     if (ea or "").lower().split() != (eb or "").lower().split():
         out["e"] = [ea, eb]
     la, lb = len(a["tokens"]), len(b["tokens"])
-    out["r"] = round((nrem + nadd) / max(1, la + lb), 2)   # share of words changed: 1.0 = nothing kept
+    out["r"] = round((nrem + nadd) / max(1, la + lb - cut), 2)   # share of words changed: 1.0 = nothing kept
     if out["r"] > REWRITE:
         out["w"] = 1
-    its = items(out)
+    its = items({**out, "more": getattr(about_of, "more", False)})
     out["s"] = [t for _, t, _ in its]
     out["src"] = "fallback" if all(s == "fallback" for s, _, _ in its) else "mixed" if any(s == "fallback" for s, _, _ in its) else "rule"
     short = [s for _, _, s in its]

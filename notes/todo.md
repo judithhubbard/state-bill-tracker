@@ -66,8 +66,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 - Older years after 2026-12-12 08:03 UTC: FL, then WV, then VA light-history what=true runs, one at a time.
 - January: cf_usage.py's daily count (legislators' pages now come from the Function).
 - "What changed in this version" beyond New York: Illinois is filling (the job's "1,912 files left" at one request every
-  10 seconds; 0 of 970 amended bills worked out on 2026-12-09): read a few bills once in. Next by value: North Carolina,
-  Michigan, Ohio; Florida waits (PDF texts, its crawl delay spent); Pennsylvania couldn't be sampled (403). From January
+  10 seconds; 0 of 970 amended bills worked out on 2026-12-09): read a few bills once in. North Carolina built
+  2026-12-10 (464 bills of 2025-26, 1,505 editions, about seven runs; check its "editions left" falls to 0, then read a
+  few). Michigan built 2026-12-10 (993 bills, 2,334
+  files, about eight runs; the same check). Ohio built 2026-12-10 (343 bills, 1,232 texts, about six
+  runs; the same check). Florida waits (PDF texts, its crawl delay spent); Pennsylvania couldn't be sampled (403). From January
   2027 New York's and California's 2025-26 pieces stay while 2027-28's grow: keep the publish's count under 19,500.
 - Committee votes by member: Connecticut and Florida's House built 2026-12-10; Indiana blocked (ask
   apitoken.request@iga.in.gov), the rest not published (notes/committee-votes-survey.md).

@@ -42,6 +42,22 @@ const STATE = {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
     return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))}: history, text, votes and summary`)).join("<br>");
   },
+  // "What changed since it was introduced" (states/nc/version_diffs.py): an edition's code is its number in the file's
+  // name and how it came to be ("3SC": the Senate committee's substitute, "4SF": amended on the Senate floor, "5R": as
+  // both houses passed it, "5RC": the same, from a conference report). Its text is a PDF on ncleg.gov.
+  versionUrl(n, v) {
+    return `https://www.ncleg.gov/Sessions/${DATA.session}/Bills/${n[0] === "S" ? "Senate" : "House"}/PDF/${n}v${parseInt(v, 10)}.pdf`;
+  },
+  vdNames(n, v, d) {
+    const [, num, how] = /^(\d+)(.*)$/.exec(v) || [, v, ""];
+    const house = how[0] === "S" ? "Senate" : "House";
+    const step = how === "RC" ? "Conference committee’s version" : how === "R" ? "As both houses passed it"
+      : how[1] === "C" ? `${house} committee’s version` : how[1] === "F" ? `Amended on the ${house} floor` : `Edition ${num}`;
+    const where = how === "RC" ? "in the conference committee" : how[1] === "C" ? `in a ${house} committee`
+      : how[1] === "F" ? `on the ${house} floor` : "";
+    return { hint: `Largely rewritten ${fmtDate(d)}`, big: `Largely rewritten${where ? ` ${where}` : ""}, ${fmtDate(d)}`,
+      full: `${n} as it reads in this version`, step };
+  },
   // Under "What it does", when it's the staff's summary: the bill's Summaries page, every summary the Legislative Analysis
   // Division wrote (each version, committee substitutes, the session law); states/nc/fetch.py reads the same page.
   summaryLink(b) {

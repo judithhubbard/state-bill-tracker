@@ -190,3 +190,26 @@ Asked for and not there: 2023E1, 2023E2, 2024E1, 2025E2, 2026E1.
 **Roll call pages changed in 2026:** their labels' class is "fw-bold" since the summer, "font-weight-bold" before, so from August
 to December 2026 no new roll call was read (12 left, H806 on: every run printed them as still to read); parse_vote()
 reads both.
+
+## What changed since it was introduced (2026-12-10; states/nc/version_diff.py, version_diffs.py)
+
+- The sources: the editions a bill's page lists, each Word HTML at ncleg.gov (.../Bills/House/HTML/H805v4.html).
+  Edition 1 is the filed text; each committee substitute and each engrossed set of floor amendments makes a new one; a
+  conference report's text appears only in the ratified bill; the session law repeats it. Paragraph classes say what each
+  is ("aBillSection" a bill section; "aSPTitle", "aSPHeading", "aHeading" part headings, left out). The heading's last
+  line says how the edition came to be and when, which gives its code ("3SC", "4SF", "5R", "5RC") and its day.
+- 2025-26: 464 bills with a second edition (148 laws), 1,505 editions to read: about 50 minutes at 2 seconds, so seven
+  runs of 8 minutes; then one or two a bill as it moves. 2023-24 isn't read. Ten more bills were ratified with no second
+  edition (nothing changed).
+- The budgets (S257 of 2025: 200,000 to 300,000 words) are over MAX_WORDS and aren't compared. A bill with an edition
+  that can't be read, or whose heading gives no day, has no record.
+- The new title line compares short titles (the long ones are in capitals, and grow with each section).
+- Size: median 4 KB a bill gzipped, the largest 78 KB (H125, 137 sections replaced twice); about 4 MB for the session,
+  about 50 pieces of 80 KB. The saved texts are about 40 MB in the Actions cache.
+- Read here against ncleg.gov (28 bills, 110 editions, 2 seconds apart): wholly rewritten: H125 (a state star, then the
+  budget operations act), S310, S311, S403, S472, S599, H34, H67; trivial: H336 (two parcels), S155, H489, H50; the rest
+  between (H2, H14, H106, H193, H332, H477, H636, H648, H775, H805, H926, H1114, S101, S706, S978, S1006). Fixed on the way: the
+  ratified bill's missing short title read as a change; a quotation mark that opens in one paragraph and closes in
+  another read as one; "July 1, 2025" to "October 1, 2026" said as two changes (states/ny/version_diff.py's
+  one_number(), for every state on the shared code); a change to the effective-date section left unsaid when its main
+  date stayed the same (the list said "Punctuation and spacing only.").

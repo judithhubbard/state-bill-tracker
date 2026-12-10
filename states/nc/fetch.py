@@ -1134,6 +1134,14 @@ def main():
             T.write(CURRENT - 2)
     except Exception as e:
         print(f"bill texts: failed ({type(e).__name__}: {e})", flush=True)
+    try:  # what each amendment changed (states/nc/version_diffs.py, 2026-12-10): each edition read once, 2 s apart, at most
+        # 8 minutes a run; never holds the run
+        from states.nc import version_diffs
+        for year in (CURRENT, CURRENT - 2):
+            if version_diffs.FIRST <= year and year >= FIRST:
+                version_diffs.run(year, 8 if year == CURRENT else 4, sys.modules[__name__], out_of_time)
+    except Exception as e:
+        print(f"version diffs: failed ({type(e).__name__}: {e})", flush=True)
     try:  # the fiscal notes' headlines (states/nc/fiscal.py, 2026-12-03): each note read once, 2 s apart; never holds the run
         from states.nc import fiscal
         for year in (CURRENT, CURRENT - 2):

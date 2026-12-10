@@ -309,3 +309,16 @@ After the coordinator's review (2026-12-05): Illinois's versions are compared as
 current law left out, underlines not kept), so a word a version changes shows once, struck or added, and its passages
 carry no [brackets]; for every state on version_common.py, an amending clause the amendment changed is left out of the
 passage (`clause_changed()`), and a law section's name cut mid-sentence (no heading) is shortened to its number.
+
+## 9. North Carolina (2026-12-10)
+
+Built as Illinois's (states/nc/version_diff.py, version_diffs.py; states/nc/NOTES.md has the sources, counts and the
+bills read). Section 7's guess that a staff summary "makes the following changes" doesn't hold: the summaries describe
+each version (they read "would make various changes"), so the rules' own lines lead. A law section is named with its
+heading where the bill prints one ("G.S. 14-52, punishment for burglary").
+
+**Michigan (2026-12-10)**: the same (states/mi/NOTES.md). The fiscal agencies' analyses describe a version, not the change,
+so they aren't used as the official account.
+
+**Ohio (2026-12-10)**: the same (states/oh/NOTES.md), with one addition, in Michigan too: an added or removed section that
+prints a whole section of current law counts only the words it changes toward "largely rewritten" (`marked()`).

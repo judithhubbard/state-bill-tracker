@@ -10,7 +10,9 @@ New York's sponsor's memo does, and the bill's whole-history list.
 A version: {"title": its title, "tokens": [(word, mark)], "sections": [(index of the section's first word, number)]};
 mark "" for the bill's words, "+" new law (underlined in print), "-" current law the bill deletes ([bracketed] when
 shown). New York's diff() leaves out each section's first two words (its number: "SECTION 1.", "Sec. 2."), so a reader
-starts each section with two such words.
+starts each section with two such words. A section that prints a whole section of current law to change a few of its
+words (Michigan, Ohio) can say how many it changes, "~25" at the end of its second word (marked()): added to a bill or
+taken out of it, it counts for that many words in how much was rewritten (New York's diff()).
 
 The files each state keeps (in its Actions cache, not git): <data>/version_texts_<session>.json.gz, each version read
 once (pack()), and <data>/version_diffs_<session>.json.gz, the records (work_out()), which build_data.py turns into the
@@ -52,10 +54,19 @@ def unpack(p):
     return doc(p[0], [(w, "" if m == " " else m) for w, m in zip(words, p[2])], p[3])
 
 
+def marked(toks, secs, marks):
+    """The sections' second words with how many words of current law each changes ("105" -> "105~25"); marks: {index in
+    secs: how many}."""
+    for i, (k, _) in enumerate(secs):
+        if i in marks:
+            toks[k + 1] = (f"{toks[k + 1][0]}~{marks[i]}", toks[k + 1][1])
+
+
 def same(a, b):
-    """The same text (a committee report without amendments, an engrossed bill nobody amended on the floor)."""
-    return a["title"].lower().split() == b["title"].lower().split() and \
-        [(w.lower(), m) for w, m in a["tokens"]] == [(w.lower(), m) for w, m in b["tokens"]]
+    """The same text (a committee report without amendments, an engrossed bill nobody amended on the floor), the spaces
+    between its words aside ("orafter" typed for "or after" in one version of Michigan's HB 4595)."""
+    letters = lambda d: ("".join((m or " ") * len(w) for w, m in d["tokens"]), "".join(w.split("~")[0] for w, _ in d["tokens"]).lower())
+    return a["title"].lower().split() == b["title"].lower().split() and letters(a) == letters(b)
 
 
 def tidy(text, limit=420):
@@ -206,6 +217,9 @@ def amending(kind, what, amends):
 
 CLAUSE = re.compile(r"^(?:… )?.{0,400}?\b(?:(?:is|are)(?: each| hereby)? amended(?: and supplemented)?(?: by [^:]{0,200}?)? to read(?: as follows)?|"
                     r"to read as follows|"
+                    # (North Carolina: "G.S. 130A-118 reads as rewritten:", "Chapter 12 of the General Statutes is amended
+                    # by adding a new section to read:")
+                    r"reads? as rewritten|amended by adding [^:]{0,160}? to read|"
                     # (Illinois: "The Board of Higher Education Act is amended by changing Section 7 and by adding Section
                     # 9.45 as follows: (110 ILCS 205/7) (from Ch. 144, par. 187)")
                     r"is (?:hereby )?amended by (?:changing|adding|repealing) [^:]{0,200}? as follows):\s*"
