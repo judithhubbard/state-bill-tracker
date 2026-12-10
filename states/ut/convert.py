@@ -377,7 +377,9 @@ def _load_session(session):
         comm = proper(comm) if comm else None
         refs = [(s[1] if s[1] in HOUSE else origin, proper(s[2][len("REFERRED TO "):])) for s in steps if s[2].startswith("REFERRED TO")]
         comm_list = sorted({f"{h} · {c}" for h, c in refs})
-        ver = (b.get("billVersionList") or [{}])[-1]
+        # (The version in force: the list also has substitutes filed and not adopted, sometimes last.)
+        vers_ = b.get("billVersionList") or [{}]
+        ver = next((v for v in vers_ if v.get("activeVersion")), vers_[-1])
         subjects = [s.get("description") for s in ver.get("subjectList") or []] or list(b.get("subjects") or [])
         long_title = what_it_does(b)
         topics = list(dict.fromkeys((["const"] if amendment else []) +
