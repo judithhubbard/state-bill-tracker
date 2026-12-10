@@ -2,7 +2,8 @@
 the Legislature meets once a year, a general session in even years and a fiscal session in odd years, and bills die when
 it ends. House and Senate bills (HB, SB); constitutional amendments are bills too (the site's list of them, or
 "(Constitutional Amendment)" / "Constitutional amendment" in the title): two-thirds of each house's members, then the
-voters, never the governor. Special sessions and resolutions are left out.
+voters, never the governor. Resolutions are left out. Special sessions' bills (data/la/<241ES>/) are shown with their
+year's, numbered "HBXA1" (specials(), states/special.py).
 
 Each bill (data/la/<year>/bills/HB1.json) has its title ("APPROPRIATIONS: Provides for ..."), authors in order (each with
 a link to the member's page, which names the district), its documents and its history, newest first, each line with its
@@ -53,6 +54,7 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from states import letters as L
+from states import special as SP
 from states.la import profile as P
 from states.undated import settle
 from states.named_day import named_day
@@ -66,7 +68,7 @@ UNREAD = Counter()
 
 
 def folder(session):
-    return os.path.join(P.DATA, str(session))
+    return os.path.join(P.DATA, SP.code_of(session, str(session)))
 
 
 def sessions():
@@ -79,8 +81,16 @@ def sessions():
 
 
 def code(session):
-    """2026 -> "26RS", the Legislature's code for a regular session."""
-    return f"{session % 100:02d}RS"
+    """2026 -> "26RS", the Legislature's code for a regular session; a special session's own ("241ES")."""
+    return SP.code_of(session, f"{session % 100:02d}RS")
+
+
+def specials(session):
+    """The special sessions downloaded for a year, in order: data/la/241ES, 242ES ... (fetch.py's specials())."""
+    if SP.is_special(session):
+        return []
+    codes = [f"{session % 100:02d}{k}ES" for k in range(1, 10)]
+    return [SP.Special(session, int(c[2]), c) for c in codes if os.path.exists(os.path.join(P.DATA, c, "list.json"))]
 
 
 def load(path, default=None):
@@ -215,9 +225,9 @@ def vote_seat(session, h, name):
     R." a Carter whose given names start with R; never a member first elected after the session."""
     n = (name or "").strip()
     if n in ("Mr. Speaker", "Madam Speaker"):
-        n = P.SPEAKERS.get(session, "")
+        n = P.SPEAKERS.get(int(session), "")
     elif n in ("Mr. President", "Madam President"):
-        n = P.PRESIDENTS.get(session, "")
+        n = P.PRESIDENTS.get(int(session), "")
     last, _, init = n.partition(",")
     last = " ".join(w for w in last.split() if not SUFFIX.match(w))
     init = fold(init.strip())[:1]
@@ -265,6 +275,13 @@ def floor_votes(session):
 def roll(session, h, key, d, y, n):
     """A floor vote: [house, "F", None, day, yeas, noes, [[seat or name, "N"/"A"], ...]] (yes votes left out), member by
     member when its PDF has been read, else the tally alone."""
+    if y + n > {"S": 39, "H": 105}[h]:
+        # A tally in the history larger than the house (HB 9 of 242ES: "29 yeas and 11 nays" in the 39-seat Senate): the
+        # vote sheet's, when one that day has the same yeas or nays.
+        for k in floor_votes(session):
+            if k[:3] == (h, key, d) and (k[3] == y or k[4] == n) and k[3] + k[4] <= {"S": 39, "H": 105}[h]:
+                y, n = k[3], k[4]
+                break
     hits = [v for v in floor_votes(session).get((h, key, d, y, n), [])
             if not re.search(r"CO-AUTHOR|AMENDMENT|MODIFY|RECOMMIT|RECONSIDER", v.get("motion") or "", re.I)]
     if not hits:
@@ -950,7 +967,7 @@ def digest_text(raw, limit=3000):
     # The header ends at the author's line, after "<year> Regular Session".
     start = 0
     for i, l in enumerate(lines[:30]):
-        if re.match(r"\s*\d{4} Regular Session\s*$", l):
+        if re.match(r"\s*\d{4} (?:Regular|\w+ Extraordinary) Session\s*$", l):
             j = i + 1
             while j < len(lines) and not lines[j].strip():
                 j += 1
@@ -1015,7 +1032,26 @@ def what_it_does(session, b):
     return {"statement": text, "label": label}
 
 
+_WHATS = {}  # session -> {bill: what it does}, for texts_<year>.json
+
+
 def load_session(session):
+    """A year's records, with its special sessions' (states/special.py); writes texts_<year>.json."""
+    k = (session, "all")
+    if k not in _CACHE:
+        sps = specials(session)
+        _CACHE[k] = SP.together(_load_session, session, sps, _PARTIES)
+        whats = dict(_WHATS.get(session) or {})
+        for sp in sps:
+            whats.update({SP.number(n, sp.k): w for n, w in (_WHATS.get(sp) or {}).items()})
+        try:
+            json.dump(whats, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
+        except OSError:
+            pass
+    return _CACHE[k]
+
+
+def _load_session(session):
     """Read one year's bills and return (records, bill number -> record index, fetched time, delegation)."""
     k = (session, "loaded")
     if k in _CACHE:
@@ -1038,10 +1074,7 @@ def load_session(session):
         recs.append(rec)
         if what:
             whats[k_] = what
-    try:
-        json.dump(whats, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
-    except OSError:
-        pass
+    _WHATS[session] = whats
     paths = [os.path.join(folder(session), n) for n in ("state.json", "list.json")]
     times = [os.path.getmtime(x) for x in paths if os.path.exists(x)]
     fetched = datetime.fromtimestamp(max(times), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M") if times else ""
@@ -1092,6 +1125,8 @@ def earlier(session, b):
     """The same bill in the two years before: the same short description and primary author, held by one bill in each
     year; never budget bills, nor a bill that became law."""
     out = set()
+    if SP.is_special(session):
+        return out
     key = _key(session, b)
     if not key:
         return out
@@ -1246,7 +1281,7 @@ def _agendas_file(session):
 
 def checks(session):
     """Laws, vetoes and line-item vetoes against the vetoed list and the Act numbers."""
-    recs = load_session(session)[0]
+    recs = _load_session(session)[0]
     lst = listing(session)
     vl = lst.get("vetoed") or {}
     off_veto = {k for k, v in vl.items() if not re.match(r"Signed", v)}
@@ -1280,7 +1315,7 @@ def checks(session):
 
 if __name__ == "__main__":
     import sys
-    for s in ([int(sys.argv[1])] if len(sys.argv) > 1 else sessions()):
-        print(s, json.dumps(checks(s)))
+    for s in ([int(sys.argv[1])] if len(sys.argv) > 1 else [x for y in sessions() for x in [y] + specials(y)]):
+        print(SP.code_of(s, s), json.dumps(checks(s)))
     for k, n in UNREAD.most_common(40):
         print(n, k)

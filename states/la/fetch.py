@@ -12,7 +12,9 @@ legislative days in 85 calendar days, to early June), in odd years a fiscal sess
 about money. The governor's vetoes may be taken up in a veto session about 40 days after the session ends (held only if
 a majority of either house doesn't decline it). Bills don't carry over. Constitutional amendments are bills (joint
 resolutions numbered HB or SB: "(Constitutional Amendment)" in the title, two-thirds of each house, then the voters;
-they don't go to the governor). Special (extraordinary) sessions ("24ES1") are left out. A session's code is "25RS".
+they don't go to the governor). A session's code is "25RS". Special
+(extraordinary) sessions ("241ES", "242ES": 2024's first and second) are read too since 2026-12-10, into
+data/la/<241ES>/ (specials()).
 For each regular session in the shared window (states/window.py: this year and the four before, not
 before 2023) (and next year's in November and December, once the
 site has it), into data/la/<year>/:
@@ -90,6 +92,7 @@ import html, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.error
 from collections import Counter
 from datetime import date, datetime, timedelta
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+from states import special as SP
 from states import window as W
 
 LEGIS = "https://legis.la.gov/legis"
@@ -221,7 +224,12 @@ def pdf_text(body, layout):
 
 
 def code_of(year):
-    return f"{year % 100:02d}RS"
+    """2026 -> "26RS"; a special session's own ("241ES")."""
+    return SP.code_of(year, f"{year % 100:02d}RS")
+
+
+def folder_of(year):
+    return os.path.join(DATA, SP.code_of(year, str(year)))
 
 
 def live(year):
@@ -359,7 +367,8 @@ def bill(page, key, year):
         day = ""
         m = re.match(r"(\d\d)/(\d\d)$", when)
         if m:
-            day = f"{year - 1 if int(m.group(1)) >= 11 else year}-{m.group(1)}-{m.group(2)}"
+            # (A special session is all in its own year: 2025's met in October and November.)
+            day = f"{year - 1 if int(m.group(1)) >= 11 and not SP.is_special(year) else int(year)}-{m.group(1)}-{m.group(2)}"
         # (The row's video links, a fifth cell: "House 6/1 Video" the day's floor session, in parts "... part 2"; "APP 4/13
         # Video" a committee's hearing, on the row that sent the bill there. 2026-12-03: the bills' "Video" links.)
         vids = [[one_line(t), html.unescape(u)] for u, t in re.findall(r'<a href="(https://(?:house\.louisiana\.gov|senate\.la\.gov)/[^"]*)"[^>]*>(.*?)</a>',
@@ -377,7 +386,7 @@ def signal(row):
 def session(year):
     """One session's lists and bill pages."""
     code = code_of(year)
-    folder = os.path.join(DATA, str(year))
+    folder = folder_of(year)
     state_path = os.path.join(folder, "state.json")
     state = load(state_path, {})
     read, sigs, absent = state.setdefault("read", {}), state.setdefault("sigs", {}), state.setdefault("absent", {})
@@ -451,7 +460,7 @@ def floor_vote(txt, doc, label):
                       ("time", r"Time:\s*([\d:]+ [AP]M)"), ("bill", r"\b((?:HB|SB) \d+) BY\b")):
         m = re.search(pat, head)
         out[name] = m.group(1) if m else ""
-    lines = [x.strip() for x in head.split("\n") if x.strip() and not re.search(r"Regular Session|ROLL CALL", x)]
+    lines = [x.strip() for x in head.split("\n") if x.strip() and not re.search(r"(?:Regular|Extraordinary) Session|ROLL CALL", x)]
     out["motion"] = lines[-1] if lines else ""
     group = None
     for line in body.split("\n")[1:]:
@@ -508,7 +517,7 @@ def wanted_docs(b):
 
 def documents(year):
     """The documents not yet read for this session's bills."""
-    folder = os.path.join(DATA, str(year))
+    folder = folder_of(year)
     if not os.path.isdir(os.path.join(folder, "bills")):
         return
     state_path = os.path.join(folder, "state.json")
@@ -569,6 +578,52 @@ def documents(year):
             save(state, state_path)
     save(state, state_path)
     print(f"{year} documents: {got} of {len(todo)} read", flush=True)
+
+
+# --- Special sessions -------------------------------------------------------------------------------------------------
+
+def special_codes():
+    """The special sessions in the site's own list (the session menu of its bill search), the window's: ["241ES", ...].
+    Read once a day; the last copy otherwise."""
+    path = os.path.join(DATA, "specials.json")
+    have = load(path, {}) or {}
+    if have.get("read") != TODAY.isoformat():
+        page = request(f"{LEGIS}/BillSearch.aspx", "the list of sessions", "ES")
+        codes = sorted(set(re.findall(r'value="(\d\d[1-9]ES)"', page or "")))
+        if codes:
+            have = {"read": TODAY.isoformat(), "codes": codes}
+            save(have, path)
+    return [c for c in have.get("codes") or [] if W.first_year() <= 2000 + int(c[:2]) <= YEAR]  # ("981ES" is 1998)
+
+
+def specials():
+    """The special sessions' lists, bills and documents (2026-12-10; states/special.py), newest first. One with no step for
+    60 days whose bills and documents are read (or none for 200) is finished (data/la/<241ES>/finished) and not read
+    again. Nothing here marks the state incomplete."""
+    for c in reversed(special_codes()):
+        sp = SP.Special(2000 + int(c[:2]), int(c[2]), c)
+        folder = folder_of(sp)
+        done = os.path.join(folder, "finished")
+        if os.path.exists(done) or out_of_time():
+            continue
+        session(sp)
+        documents(sp)
+        rows = (load(os.path.join(folder, "list.json")) or {}).get("bills") or {}
+        absent = (load(os.path.join(folder, "state.json")) or {}).get("absent") or {}
+        if not rows or out_of_time():
+            continue
+        last, unread = "", 0
+        for k in rows:
+            b = load(os.path.join(folder, "bills", f"{k}.json"))
+            if not b:
+                unread += k not in absent
+                continue
+            last = max([last] + [h.get("day") or "" for h in b["history"]])
+            unread += sum(1 for d in wanted_docs(b) if not os.path.exists(
+                os.path.join(folder, "cvotes", f"{d['moi']}.json") if "moi" in d else os.path.join(folder, "docs", f"{d['doc']}.txt")))
+        if last and (days_ago(last) >= 200 or (days_ago(last) >= 60 and not unread)):
+            with open(done, "w") as f:
+                f.write(last + "\n")
 
 
 # --- Members and committees ------------------------------------------------------------------------------------------
@@ -902,6 +957,13 @@ def main():
             if out_of_time():
                 break
             documents(year)
+        if not ONLY and not out_of_time():
+            try:  # special sessions: never hold the run back
+                specials()
+            except Refused:
+                raise
+            except Exception as e:
+                print(f"special sessions: failed ({type(e).__name__}: {e})", flush=True)
     except Refused as e:
         print(f"Stopped: the server refused a request ({e})", flush=True)
         refused = True
