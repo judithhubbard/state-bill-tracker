@@ -216,6 +216,15 @@ def main():
                     J.fetch_letters(DATA, f"{start}-{start + 1}", get_doc, out_of_time, say=lambda m: print(m, flush=True))
             except Exception as e:  # noqa: BLE001
                 print(f"{start}-{start + 1} veto letters: failed ({type(e).__name__}: {e})", flush=True)
+    try:  # what each amendment changed (states/mi/version_diffs.py, 2026-12-10): each version read once, at most 8 minutes
+        # a run; never holds the run
+        if not only or only == CURRENT:
+            from states.mi import version_diffs
+            for start in (CURRENT, CURRENT - 2):
+                if start >= version_diffs.FIRST and not out_of_time():
+                    version_diffs.run(start, 8 if start == CURRENT else 4, get_doc, out_of_time)
+    except Exception as e:  # noqa: BLE001
+        print(f"version diffs: failed ({type(e).__name__}: {e})", flush=True)
     print(f"run: {round((time.time() - START) / 60)} min" + ("; stopped at the time limit" if out_of_time() else "")
           + (f"; request failures {dict(FAILS)}" if FAILS else "; no request failures"), flush=True)
 

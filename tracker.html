@@ -10141,7 +10141,9 @@ function vdiffPassages(d) {
   let h = "";
   const gone = d.x.filter((x) => x[0] === "r").map((x) => x[2]);
   for (const [kind, nw, old, , parts, about] of d.x) {
-    const lab = kind === "r" ? `Section ${old}, taken out` : `Section ${nw}${kind === "a" ? ", added" : ""}`;
+    // (Michigan's "Enacting section 1" is the whole name.)
+    const name = (n) => (String(n).startsWith("Enacting") ? n : `Section ${n}`);
+    const lab = kind === "r" ? `${name(old)}, taken out` : `${name(nw)}${kind === "a" ? ", added" : ""}`;
     const sub = String(about).startsWith("“") ? "" : ` · ${esc(about)}`;
     if (kind === "r") {
       h += `<div class="vd-sec vd-gonesec"><p class="vd-h"><b>${lab}</b>${sub}</p>${vdCut(`<div class="vd-gone">${vdLaw(parts)}</div>`, vdWords(parts))}</div>`;

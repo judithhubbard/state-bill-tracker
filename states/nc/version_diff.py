@@ -212,6 +212,9 @@ def about(kind, hd, parts, toks):
     return "“" + " ".join(w[:8]) + (" …”" if len(w) > 8 else "”")
 
 
+about.more = True   # (the list says so when a section's changes aren't all in it: New York's items())
+
+
 def decode(body):
     from states.nc.billtext import decode as d
     return d(body)

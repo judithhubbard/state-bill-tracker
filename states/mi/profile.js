@@ -44,6 +44,23 @@ const STATE = {
     return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(v.p)}: status, text, analyses and votes`)).join("<br>");
   },
 
+  // "What changed since it was introduced" (states/mi/version_diffs.py): a version is "H" or "S" (as that house passed
+  // it), "C" (as both did) or "X" (the same, from a conference committee). Its PDF, which marks the changes to the law.
+  versionUrl(n, v) {
+    const year = /ObjectName=(\d{4})-/.exec(STATE.billUrl(n))?.[1];
+    if (!year) return "";
+    const s = DATA.session, house = n[0] === "S" ? "Senate" : "House", both = v === "C" || v === "X";
+    return `https://www.legislature.mi.gov/documents/${s}-${s + 1}/${both ? "billconcurred" : "billengrossed"}/${house}/pdf/`
+      + `${year}-${n[0]}${both ? "CB" : `EB${v}`}-${n.slice(2).padStart(4, "0")}.pdf`;
+  },
+  vdNames(n, v, d) {
+    const house = v === "H" ? "House" : "Senate";
+    const step = v === "X" ? "Conference committee’s version" : v === "C" ? "As both houses passed it" : `As the ${house} passed it`;
+    const where = v === "X" ? "in the conference committee" : v === "C" ? "before both houses agreed" : `in the ${house}`;
+    return { hint: `Largely rewritten ${fmtDate(d)}`, big: `Largely rewritten ${where}, ${fmtDate(d)}`,
+      full: v === "X" ? `${n} as the conference committee wrote it` : `${n} ${step[0].toLowerCase()}${step.slice(1)}`, step };
+  },
+
   // A Legislature convenes the second Wednesday of January of an odd year and sits until the end of the next year.
   opens(session) {
     const t = new Date(session, 0, 1); t.setDate(1 + ((3 - t.getDay() + 7) % 7) + 7);

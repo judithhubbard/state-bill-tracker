@@ -1923,6 +1923,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
     words left out). No official account: the staff's summaries describe each version, not the change. Versions:
     "House committee’s version", "Amended on the Senate floor", "Conference committee’s version", "As both houses passed
     it". From 2025.
+  - **Michigan (2026-12-10; states/mi/NOTES.md):** the same; the texts as introduced, as each house passed it and as
+    both did, from the Legislature's file server, one request a second, 8 minutes a run. Compared as the law would read.
+    A section is called by its number in the law it amends: "Section 1115 added (amends the Michigan liquor control code
+    of 1998)" (a section newly in the bill is shown whole, though most of it may be current law). An "enacting section"
+    (effective dates, tie-bars, repeals) keeps that name; a tie-bar's new bill number isn't spelled out. In North Carolina
+    and Michigan, whose sections are long, "Other changes in section 105." says when the list doesn't cover a section.
 - **Laws it changes (New York, 2026-12-03, the owner; notes/statute-links.md):** a fold under "What changed", "Laws it
   changes · Insurance Law and 2 other laws" (or "· Education Law § 7209", "· Tax Law, 3 sections"). Inside: the sections
   grouped under each law, one line each, the number linked to the Senate's page for it

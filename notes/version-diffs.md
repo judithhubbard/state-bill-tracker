@@ -316,3 +316,6 @@ Built as Illinois's (states/nc/version_diff.py, version_diffs.py; states/nc/NOTE
 bills read). Section 7's guess that a staff summary "makes the following changes" doesn't hold: the summaries describe
 each version (they read "would make various changes"), so the rules' own lines lead. A law section is named with its
 heading where the bill prints one ("G.S. 14-52, punishment for burglary").
+
+**Michigan (2026-12-10)**: the same (states/mi/NOTES.md). The fiscal agencies' analyses describe a version, not the change,
+so they aren't used as the official account.

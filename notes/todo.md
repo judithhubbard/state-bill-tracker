@@ -68,7 +68,8 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 - "What changed in this version" beyond New York: Illinois is filling (the job's "1,912 files left" at one request every
   10 seconds; 0 of 970 amended bills worked out on 2026-12-09): read a few bills once in. North Carolina built
   2026-12-10 (464 bills of 2025-26, 1,505 editions, about seven runs; check its "editions left" falls to 0, then read a
-  few). Next by value: Michigan, Ohio; Florida waits (PDF texts, its crawl delay spent); Pennsylvania couldn't be sampled (403). From January
+  few). Michigan built 2026-12-10 (993 bills, 2,334
+  files, about eight runs; the same check). Next by value: Ohio; Florida waits (PDF texts, its crawl delay spent); Pennsylvania couldn't be sampled (403). From January
   2027 New York's and California's 2025-26 pieces stay while 2027-28's grow: keep the publish's count under 19,500.
 - Committee votes by member for the states lacking them (notes/committee-votes-survey.md; see Long-term).
 - Bill-view review step 3 (one shared renderer for every view): not approved by the owner yet; the parity test is built

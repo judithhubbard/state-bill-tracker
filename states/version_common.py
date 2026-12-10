@@ -53,9 +53,10 @@ def unpack(p):
 
 
 def same(a, b):
-    """The same text (a committee report without amendments, an engrossed bill nobody amended on the floor)."""
-    return a["title"].lower().split() == b["title"].lower().split() and \
-        [(w.lower(), m) for w, m in a["tokens"]] == [(w.lower(), m) for w, m in b["tokens"]]
+    """The same text (a committee report without amendments, an engrossed bill nobody amended on the floor), the spaces
+    between its words aside ("orafter" typed for "or after" in one version of Michigan's HB 4595)."""
+    letters = lambda d: ("".join((m or " ") * len(w) for w, m in d["tokens"]), "".join(w for w, _ in d["tokens"]).lower())
+    return a["title"].lower().split() == b["title"].lower().split() and letters(a) == letters(b)
 
 
 def tidy(text, limit=420):

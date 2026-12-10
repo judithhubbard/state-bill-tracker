@@ -287,3 +287,22 @@ day, as before).
   for 22 bills, among them the nine of 2026-07-10 (HB 4177, 4665-4667, 4900, 4901, 5817, 5818, 6058): 2023-24 is now 22
   of 23 vetoes, the 23rd HB 5190, a pocket veto. Its action now reads "VETOED (a pocket veto: ...)" (convert.py), so the
   bill panel says why there's no letter (profile.js `pocketVeto`).
+
+## What changed since it was introduced (2026-12-10; states/mi/version_diff.py, version_diffs.py)
+
+- The sources: /documents/2025-2026/ keeps one Word HTML file for each version of a bill: billintroduced (HIB, SIB),
+  billengrossed (HEBH, HEBS, SEBS, SEBH: the bill's house, then the house that passed it), billconcurred (HCB, SCB: as
+  both houses agreed, a conference committee's version too), billenrolled (HNB, SNB: the last one's words without the
+  marks, so not read: checked on five). A committee's substitute has none until the house passes it. The folders'
+  listings give the names; their dates change for every file when the server's copy is made again (many "10/27/2026"),
+  so a file is read again when its size changes.
+- The days are the history's. Some votes' lines are dated weeks late (HB 4420 of 2025's Senate passage "2025-12-02",
+  between lines of 2025-10-30): days() takes the next lines' day.
+- The section anchors in the files can be wrong (HB 4420's "Sec. 364a." under "sec_import_start_18_1365a"): the number is
+  read from the words. A "?" left for a curly mark ("the applicant?s") is mended; "October 1,2026" gets its space.
+- 2025-26 on 2026-12-10: 993 bills passed a house (190 enrolled); 2,334 files, 110 MB: at 8 minutes a run (about 300
+  files) eight runs, laws first. 3 budgets are over the size limit (2.5 MB; MAX_WORDS for shorter ones) and have no record. The
+  records are about 2.5 KB a bill gzipped, so about 2.5 MB, 30-odd pieces; the saved texts about 10 MB in the cache.
+- Read here against the official files (17 bills with changes, 4 with none): wholly rewritten SB 596, HB 4420, HB 4162,
+  SB 163; trivial HB 4122 (a date), SB 532, SB 686; HB 4180, 4579, 4595, 4808, 4824, 5807, SB 178, 413, 433, 512. And the 65
+  texts' words matched a second reading of the same files by Python's HTML parser.
