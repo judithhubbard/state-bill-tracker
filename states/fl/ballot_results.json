@@ -26,5 +26,26 @@
   "yes": 50.39,
   "source": "https://results.elections.myflorida.com/SummaryRpt.asp?ElectionDate=11/5/2024&Race=AMD&DATAMODE=",
   "note": "Amendment 6 (2024), repeal of public campaign financing for statewide candidates: yes 5,032,882, no 4,955,737 (the Division of Elections' official results); needed 60%"
+ },
+ "2025:HJR5019": {
+  "election": "2026-11-03",
+  "result": "rejected",
+  "yes": 40.9,
+  "source": "https://floridaelectionwatch.gov/Amendments",
+  "note": "Amendment 1 (2026), budget stabilization fund: yes 3,174,295, no 4,586,161 (the Division of Elections' official results); needed 60%"
+ },
+ "2025:HJR1215": {
+  "election": "2026-11-03",
+  "result": "rejected",
+  "yes": 58.21,
+  "source": "https://floridaelectionwatch.gov/Amendments",
+  "note": "Amendment 2 (2026), tax exemption for farm equipment: yes 4,547,646, no 3,264,960 (the Division of Elections' official results); needed 60%"
+ },
+ "2026:HJRXC1": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 61.98,
+  "source": "https://floridaelectionwatch.gov/Amendments",
+  "note": "Amendment 3 (2026), larger homestead exemption and lower caps on assessments: yes 4,922,977, no 3,020,085 (the Division of Elections' official results); needed 60%"
  }
 }

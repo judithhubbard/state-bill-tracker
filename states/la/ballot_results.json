@@ -123,5 +123,33 @@
   "election": "2027-04-17",
   "source": "https://www.legis.la.gov/Legis/ViewDocument.aspx?d=1474005",
   "note": "Act 38 of 2026 (the Supreme Court's jurisdiction over out-of-state and specially admitted lawyers): submitted 'to the electors of the state of Louisiana at the statewide election to be held on April 17, 2027' (the Act's text)"
+ },
+ "2024:SBXC1": {
+  "election": "2025-03-29",
+  "result": "rejected",
+  "yes": 34.94,
+  "source": "https://www.house.louisiana.gov/H_Misc/H_PDFdocs/LouisianaConstitutionAmendments1974.pdf",
+  "note": "Amendment 1 (March 2025), discipline of out-of-state lawyers and limited trial courts (Act 2 of 2024's third special session): yes 221,355, no 412,107 (the Louisiana House's official table of amendments to the 1974 Constitution (House Legislative Services, current through the May 16, 2026 election))"
+ },
+ "2024:HBXC7": {
+  "election": "2025-03-29",
+  "result": "rejected",
+  "yes": 35.34,
+  "source": "https://www.house.louisiana.gov/H_Misc/H_PDFdocs/LouisianaConstitutionAmendments1974.pdf",
+  "note": "Amendment 2 (March 2025), rewrites Article VII, on taxes and the budget (Act 1 of 2024's third special session): yes 224,109, no 410,106 (the Louisiana House's official table of amendments to the 1974 Constitution (House Legislative Services, current through the May 16, 2026 election))"
+ },
+ "2024:SBXC2": {
+  "election": "2025-03-29",
+  "result": "rejected",
+  "yes": 33.61,
+  "source": "https://www.house.louisiana.gov/H_Misc/H_PDFdocs/LouisianaConstitutionAmendments1974.pdf",
+  "note": "Amendment 3 (March 2025), which crimes juveniles can be tried for as adults (Act 3 of 2024's third special session): yes 212,343, no 419,391 (the Louisiana House's official table of amendments to the 1974 Constitution (House Legislative Services, current through the May 16, 2026 election))"
+ },
+ "2024:SBXC5": {
+  "election": "2025-03-29",
+  "result": "rejected",
+  "yes": 36.38,
+  "source": "https://www.house.louisiana.gov/H_Misc/H_PDFdocs/LouisianaConstitutionAmendments1974.pdf",
+  "note": "Amendment 4 (March 2025), elections to fill judicial vacancies (Act 4 of 2024's third special session): yes 229,620, no 401,523 (the Louisiana House's official table of amendments to the 1974 Constitution (House Legislative Services, current through the May 16, 2026 election))"
  }
 }
