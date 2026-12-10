@@ -30,10 +30,11 @@ current members have a photo either way.
   House members by the picture number its CommitteeMembers.txt gives each PersonID, Florida's House by MemberId), or read
   from one roster page that lists every member with a photo (`ROSTERS`, read weekly into photos_roster.json: the Oklahoma
   House's /representatives, the Florida Senate's /Senators/). Added 2026-12-03: Arkansas (the photo id from
-  LegislativeMembers.txt), Connecticut (legpics by seat), New Mexico (by sponsor code) and Indiana (the API's portraits,
+  LegislativeMembers.txt), New Mexico (by sponsor code) and Indiana (the API's portraits,
   with its key, shown only as small copies: `API_PHOTOS`) as patterns; Hawaii's data.capitol.hawaii.gov list and Idaho's
   membership pages as rosters whose seats may have changed hands ([url, name]: used only for the member of that name);
   Delaware's caucus pages (fetch.py's caucus.json) as a roster read from the state's own download (`LOCAL_ROSTERS`).
+  Connecticut's from its four caucuses' sites (2026-12-10; the Legislature's own, /legpics/, are barred by its robots.txt).
 Every request respects the host's robots.txt (`allowed()`, 2026-11-22): a photo under a path it disallows is never asked
 for, checked or copied (Colorado's /rails/active_storage/, South Carolina's /images/, Tennessee's capitol.tn.gov for all
 but named search engines, the Missouri House's and the Indiana House Republicans' photo folders); it stays linked only if
@@ -176,7 +177,6 @@ PATTERNS = {
     "la": lambda seat, p, session, folder: (f"https://senate.la.gov/SenPics/Sen{digits(seat[2:])}.jpg" if seat[0] == "S"
                                             else f"https://house.louisiana.gov/H_Reps/RepPics/rep{digits(seat[2:])}.jpg"),
     "nh": nh_photo,
-    "ct": ct_photo,
     "ar": ar_photo,
     # Florida's House: the MemberId the contacts carry ("id"; the roster's /FileStores/Web/Imaging/Member/4864.jpg).
     "fl": lambda seat, p, session, folder: (f"https://www.flhouse.gov/FileStores/Web/Imaging/Member/{p['id']}.jpg"
@@ -271,10 +271,85 @@ def de_caucuses(get_, folder=None):
     return {sid: [v["photo"], v.get("name") or ""] for sid, v in pages.items() if v.get("photo")}
 
 
+def _seats_by_name(folder, house):
+    """{surname: [(seat, name)]} of the newest contacts' members of a house, for a list that names no districts."""
+    people = json.load(open(contacts_files(folder)[-1])).get("people", {})
+    out = {}
+    for seat, p in people.items():
+        mine = norm(p.get("name"))
+        if seat[0] == house and mine:
+            out.setdefault(mine[-1], []).append((seat, p.get("name")))
+    return out
+
+
+def _named(folder, house, pairs):
+    """[(photo, "Saud Anwar")] -> {seat: [photo, name]}: the one member of the house with that surname."""
+    seats, out = _seats_by_name(folder, house), {}
+    for url, name in pairs:
+        hits = seats.get((norm(name) or [""])[-1]) or []
+        hits = hits if len(hits) < 2 else [h for h in hits if norm(h[1])[0] == norm(name)[0]]
+        if len(hits) == 1 and norm(name)[0][:1] == norm(hits[0][1])[0][:1]:
+            # (A name same_person() can't read, "MD Rahman" with MD taken for a degree: the address alone.)
+            out[hits[0][0]] = [url, hits[0][1]] if len(norm(name)) > 1 else url
+    return out
+
+
+# Connecticut (2026-12-10): the Legislature's own photos are under /legpics/, which its robots.txt bars; the four
+# caucuses' sites allow programs and list every member with a photo.
+def _ours(folder, seats):
+    """A list's nicknames as the contacts' own names ("Manny Sanchez" of the 24th: Emmanuel Sanchez), for the member of
+    that seat and surname."""
+    people = json.load(open(contacts_files(folder)[-1])).get("people", {})
+    last = lambda s: (norm(s) or [""])[-1]
+    return {k: [v[0], people[k]["name"]] if k in people and last(people[k].get("name")) == last(v[1]) else v for k, v in seats.items()}
+
+
+def ct_house_dems(get_, folder=None):
+    """www.housedems.ct.gov/find/: one page, the map's data: {"29": {"name": "State Representative Kerry Wood", "photo"}}."""
+    page = get_("https://www.housedems.ct.gov/find/").decode("utf-8", "replace")
+    out = {}
+    for d, name, photo in re.findall(r'"(\d+)":\{"name":"State Representative ([^"]+)","url":"[^"]*","photo":"([^"]+)"', page):
+        out[f"H:{int(d)}"] = [photo.replace("\\/", "/"), json.loads(f'"{name}"')]
+    return _ours(folder, out)
+
+
+def ct_house_gop(get_, folder=None):
+    """www.cthousegop.com/caucus-members: each member's page and district; the photo is on the member's own page, the
+    picture named for them."""
+    page = get_("https://www.cthousegop.com/caucus-members").decode("utf-8", "replace")
+    out = {}
+    for path, name, d in re.findall(r'<a href="https://www\.cthousegop\.com/([\w-]+)"[^>]*>([^<]+)</a></td><td[^>]*>(\d+)<', page):
+        try:
+            own = get_(f"https://www.cthousegop.com/{path}").decode("utf-8", "replace")
+        except Exception:
+            continue
+        for tag in re.findall(r"<img[^>]+>", own):
+            src = re.search(r'\bsrc="(https://media\.cthousegop\.com/[^"]+)"', tag)
+            alt = re.search(r'\balt="([^"]*)"', tag)
+            if src and alt and html_text(alt.group(1)) == html_text(name):
+                out[f"H:{int(d)}"] = [urllib.parse.quote(html_text(src.group(1)).replace("/./", "/"), safe=":/%"), html_text(name)]
+                break
+    return _ours(folder, out)
+
+
+def ct_senate_dems(get_, folder=None):
+    page = get_("https://senatedems.ct.gov/senators").decode("utf-8", "replace")
+    return _named(folder, "S", [(u, html_text(a)) for u, a in re.findall(
+        r'<img src="(https://senatedems\.ct\.gov/wp-content/uploads/[^"]+)" alt="([^"]+)"', page)])
+
+
+def ct_senate_gop(get_, folder=None):
+    """ctsenaterepublicans.com/senators/: a card per senator, the photo its background, the page's name in its link."""
+    page = get_("https://ctsenaterepublicans.com/senators/").decode("utf-8", "replace")
+    return _named(folder, "S", [(u, s.replace("-", " ")) for u, s in re.findall(
+        r'class="?senator-card[^>]*url\(([^)]+)\).*?href="https://ctsenaterepublicans\.com/senators/([\w-]+)/"', page, re.S)])
+
+
 # The legislature's own roster pages, one request each, read weekly into photos_roster.json (seat -> url, or
 # [url, name] for a list whose seats may have changed hands: used only for the member of that name): for the newest
 # contacts, preferred to Open States' when the photo answers.
-ROSTERS = {"ok": [ok_house], "fl": [fl_senate], "hi": [hi_legislators], "id": [id_membership], "me": [me_house]}
+ROSTERS = {"ok": [ok_house], "fl": [fl_senate], "hi": [hi_legislators], "id": [id_membership], "me": [me_house],
+           "ct": [ct_house_dems, ct_house_gop, ct_senate_dems, ct_senate_gop]}
 # Rosters from files the state's own download keeps (no request here): read every run.
 LOCAL_ROSTERS = {"de": [de_caucuses]}
 
@@ -395,6 +470,10 @@ def robots(url):
 
 
 def allowed(url):
+    # (Connecticut's robots.txt bars /legpics/, but its server leaves out a certificate, so robots() can't read it and took
+    # it as no rules. 2026-12-10.)
+    if "cga.ct.gov/legpics/" in url.lower():
+        return False
     rp = robots(url)
     return True if rp is None else rp.can_fetch(UA["User-Agent"], url)
 

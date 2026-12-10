@@ -430,7 +430,7 @@ def official_votes(session, key):
 def house_seat(term, name, day):
     """A name on the House's vote pages -> its seat. Where two members share a surname the pages give one of them an
     initial ("Robinson, W.", "Alvarez, D.") and the other none ("Robinson", "Alvarez": Felicia Robinson of the 104th and
-    Jose Alvarez of the 46th, 2024-26, checked against the committees' member lists): the bare name is the one never
+    Jose Alvarez of the 46th, 2024-26; Alvarez checked against a committee's member list, Robinson taken the same way): the bare name is the one never
     given an initial."""
     seat = vote_seat(term, "H", name, day)
     if "?" in seat and "," not in name:
