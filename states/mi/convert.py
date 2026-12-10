@@ -314,13 +314,29 @@ class VoteTies:
 def day_of(h, today):
     """A history line's day. historydate is the day of the journal that prints the line, so a line written between
     session days carries the next session day's date, still to come: on 2026-12-04, 26 bills of 2025-26 had "bill
-    electronically reproduced 12/03/2026" dated 2026-12-15. Such a line takes the day it names, if any."""
+    electronically reproduced 12/03/2026" dated 2026-12-15. Such a line takes the day it names, if any ("REPORTED
+    FAVORABLY WITHOUT AMENDMENT 12/9/2026", a day of one digit); steps_of() dates the ones after it."""
     d = (h.findtext("historydate") or "")[:10]
     if d > today:
-        m = re.search(r"\b(\d\d)/(\d\d)/(\d{4})\b", h.findtext("historyaction") or "")
-        if m and f"{m[3]}-{m[1]}-{m[2]}" <= today:
-            return f"{m[3]}-{m[1]}-{m[2]}"
+        m = re.search(r"\b(\d\d?)/(\d\d?)/(\d{4})\b", h.findtext("historyaction") or "")
+        named = f"{m[3]}-{int(m[1]):02d}-{int(m[2]):02d}" if m else ""
+        if named and named <= today:
+            return named
     return d
+
+
+def steps_of(items, today):
+    """The history's lines as (day, house, shared wording, line). A line still to come that names no day ("REFERRED TO
+    COMMITTEE OF THE WHOLE", after a report that does: HB 5510 of 2025-26, 2026-12-10) takes the day of the line before
+    it, which it follows in the file, when that line's own day was still to come too; otherwise today."""
+    steps, last = [], None
+    for h in items:
+        raw, d = (h.findtext("historydate") or "")[:10], day_of(h, today)
+        if raw > today:
+            d = d if d <= today else last or today
+            last = d
+        steps.append((d,) + decode(h) + (text(h.findtext("historyaction")),))
+    return steps
 
 
 def load_session(session):
@@ -369,7 +385,7 @@ def load_session(session):
             meta.pop(p, None)
         origin = p[0]
         items = sorted(kids(r, "HistoryItem", "historyitems"), key=lambda h: ((h.findtext("historydate") or "")[:10], int(h.findtext("sequence") or 0)))
-        steps = [(day_of(h, today),) + decode(h) + (text(h.findtext("historyaction")),) for h in items]
+        steps = steps_of(items, today)
         # The governor's day, not the journal's (2026-12-06): "APPROVED BY GOVERNOR 11/18/2025 11:40 AM" and "PRESENTED
         # TO GOVERNOR 11/17/2025" are lines dated 2025-12-02 (SB 596 of 2025-26). Then by day, the file's order kept.
         steps = [(named_day(s[3], s[0]) if s[1] == "G" and s[2] in ("DELIVERED TO GOVERNOR", "SIGNED", "VETOED") else s[0],) + s[1:]

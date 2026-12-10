@@ -441,6 +441,10 @@ def load_session(session):
     fetched = datetime.fromtimestamp(stamp, ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
 
     def named(h, n):
+        # ("Romero, Jr.": a suffix, not a first name: "Romero Jr.", 2026-12-10.)
+        m = re.match(r"(.+?),\s*(Jr|Sr|II|III|IV)\.?$", n)
+        if m and (h, n) not in full:
+            return full.get((h, m[1])) or f"{m[1]} {m[2]}" + ("." if m[2] in ("Jr", "Sr") else "")
         return full.get((h, n), n if "," not in n else " ".join(reversed([x.strip() for x in n.split(",", 1)])))
 
     # Laws' session-law chapters, from the Legislative Reference Library's bill pages (states/tx/chapters.py, 2026-11-28).

@@ -1037,6 +1037,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   Legislature's own lists alone say who sits (main()). The contacts audit caught it ("members lost contact details",
   "members changed seats"): read those lines as a wrong list first. check_site.py now checks the file of the members in
   office, not the last session's.
+- **A committee's report dated the next session day (Michigan, 2026-12-10).** "REPORTED FAVORABLY WITHOUT AMENDMENT
+  12/9/2026" and the referral after it were filed under December 15; day_of() read only two-digit days. The "in the
+  future" check caught it. **A suffix read as a first name (Texas):** "Romero, Jr." became "Jr. Romero" for members no
+  longer listed; check_name_suffix caught it.
 - **Titles ending in a period (California, 2026-12-09).** The subject California's database gives each bill ends in one
   ("California AI Transparency Act."), every one of them. states/ca/convert.py drops it (not an abbreviation's),
   and since New Jersey, Pennsylvania (2023-24), Texas and Virginia write one too, build_data.py's compute() drops it for

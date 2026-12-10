@@ -66,10 +66,10 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   3. Done: Maine's live pages name the 133rd's members (checked 2026-12-10).
   4. Done: legislators' pages from the Function, live with publish 48483917126 (9,734 files; pages compared with the old
      ones: the same but Cloudflare's load-time counter, put back the same day). January: cf_usage.py's daily count.
-  5. Publish 48444720959's other data FAILs, not looked into: Texas names with the suffix first ("Jr. Muñoz": 2021,
-     2023, 2027); Michigan HB 5510, 5511 and 6033 dated 2026-12-15; Colorado HB 1255 of 2026 (ours stage 6, theirs 5).
-  6. Download run 48425694642: LegiScan states' job ran (datasets paused until Dec 12, 40 bills read); whether its data
-     was saved wasn't confirmed.
+  5. Done (2026-12-10): Texas's "Jr. Romero" and Michigan's reports dated ahead fixed; Colorado HB 1255 is right (its
+     page says vetoed): the accuracy check's "theirs 5" couldn't be reproduced.
+  6. Download run 48425694642: LegiScan states' job ran and saved its data (datasets paused until Dec 12, 40 bills
+     read): done.
   7. Older years: light-history run 48411854200 finished (Kentucky 2020 and 2021). After 2026-12-12 08:03 UTC: FL, then
      WV, then VA light-history what=true runs, one at a time.
 - **Opened bill layout (the owner, 2026-12-09), being built on top of the row-links branch
