@@ -50,7 +50,7 @@ const STATE = {
   billUrl: (p, session = DATA.session) => `https://www.cga.ct.gov/asp/cgabillstatus/cgabillstatus.asp?selBillType=Bill&which_year=${session}&bill_num=${p[1] === "J" ? p.slice(0, 2) + p.slice(2).padStart(5, "0") : p.slice(2)}`,
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(v.p)}: status, text and votes`)).join("<br>");
+    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))}: status, text and votes`)).join("<br>");
   },
 
   // Sessions open the Wednesday after the first Monday of January (odd years) or February (even years) and adjourn

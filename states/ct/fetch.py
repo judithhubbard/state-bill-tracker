@@ -293,7 +293,7 @@ def texts():
         for r in C.rows(y, "bill_info"):
             num, purp = r.get("bill_num", ""), (r.get("stmt_purp") or "").strip()
             if num[:2] in ("HB", "SB") and purp:
-                out[num[:2] + str(int(num[2:]))] = {"statement": purp, "label": "From the bill's statement of purpose."}
+                out[C.number(y, num)] = {"statement": purp, "label": "From the bill's statement of purpose."}
         json.dump(out, open(os.path.join(P.DATA, f"texts_{y}.json"), "w"), ensure_ascii=False)
         print(f"texts_{y}.json: {len(out)} statements of purpose")
 
