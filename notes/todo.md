@@ -217,7 +217,7 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
     button opening the contact box; meetings moved or gone from an agenda (the data can't say "canceled"); signing in on
     another browser; bounces and complaints; bills that died when their session ended. Left for her: set up Resend's
     webhook and its secret (notes/email-alerts.md, "Bounces and complaints"); approve the privacy wording (proposed there);
-    then a test with a few people in early January (add their addresses to ALLOW). See that the first real morning email came.
+    the owner tests alone for now (2026-12-11: no other testers). See that the first real morning email came.
 17. **From the review of other trackers (2026-12-02), left:** (c) email alerts: 16a. (e) **Watchlist on
     more than one device** (none by design; the shared-list path covers part). (f) **Public tallies of positions** where
     a legislature publishes them (NV's Opinion Poll reports, the NY Senate's aye/nay, VA House and TX House comment

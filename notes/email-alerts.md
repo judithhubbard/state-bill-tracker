@@ -98,7 +98,7 @@ Unsubscribing deletes the address and its list at once; the stars in the browser
 - The owner: an account with the sending service, and the About page's
   privacy section (their own text: propose, don't rewrite). tracker.html's privacy line ("Your watchlist stays in your
   browser unless you publish it") also needs changing.
-- A test with the owner and a few people they choose, then everyone.
+- A test by the owner alone (2026-12-11: no other testers for now), then everyone, when she says so.
 - Later, maybe: followed lists and issues in the same email; text messages (they cost money for each one).
 
 ## Proposed privacy wording (2026-12-11; for the owner to approve, not yet on the site)
