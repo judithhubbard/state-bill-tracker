@@ -77,9 +77,10 @@ export function alertMail(to, bills, key, today, added = []) {
   const big = [...bills].sort((a, b) => rank(a.steps[0]) - rank(b.steps[0]))[0], more = bills.length - 1;
   const k = encodeURIComponent(key), set = `${SITE}/emails/settings?k=${k}`, unsub = `${SITE}/emails/unsubscribe?k=${k}`;
   const items = bills.map((b) => {
-    const changed = b.steps.map((s) => sentence(s, b)).filter((x, i, a) => a.indexOf(x) === i).slice(0, 4).join(" ");
+    const all = b.steps.map((s) => sentence(s, b)).filter((x, i, a) => a.indexOf(x) === i).slice(0, 4);
+    const changed = all.join(" "), first = all[0].replace(/^It’s on /, "On ").replace(/\.$/, ""), also = all.slice(1).join(" ");
     const next = b.over || !b.x ? "" : `${b.x[1]}${b.x[0] === "gov" && b.d >= today ? `, by about ${date(b.d)}` : ""}.`;
-    return { b, changed, next, stop: `${SITE}/emails/stop?k=${k}&b=${encodeURIComponent(b.key)}` };
+    return { b, changed, first, also, next, stop: `${SITE}/emails/stop?k=${k}&b=${encodeURIComponent(b.key)}` };
   });
   // (The bills a list's author added: "Added to Earth list: NY S 120, NY A 5".)
   const news = [...new Set(added.map((x) => x.title))].map((title) => ({ title: title || "a list", links: added.filter((x) => x.title === title).map((x) => {
@@ -89,7 +90,8 @@ export function alertMail(to, bills, key, today, added = []) {
   const line = (x) => `<p style="margin:0 0 10px">${x}</p>`;
   return { from: FROM, to: [to], reply_to: REPLY, subject: big ? `${placed(big)} ${about(big.steps[0])}${more ? `, and ${more} more` : ""}` : `${added.length === 1 ? "A bill was" : `${added.length} bills were`} added to ${new Set(added.map((x) => x.title)).size === 1 ? added[0].title : "your lists"}`,
     headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
-    html: shell(items.map(({ b, changed, next, stop }) => `<div style="padding:0 0 22px;margin:0 0 22px;border-bottom:1px solid ${L}"><div style="color:${M};font-size:14px">${esc(placed(b))}${b.lists && b.lists.length ? ` · On ${esc(b.lists.join(", "))}` : ""}</div><p style="margin:0 0 10px;font-size:18px;line-height:1.35;font-weight:700"><a href="${esc(b.u)}" style="color:${T}">${esc(b.t)}</a></p>${line(`<b>What changed:</b> ${esc(changed)}`)}${next ? line(`<b>Next:</b> ${esc(next)}`) : ""}${b.act ? `<p style="margin:14px 0">${button(b.u, b.act)}</p>` : ""}<a href="${esc(stop)}" style="color:${M};font-size:14px">Stop emails about this bill</a></div>`).join("")
+    // (The change leads, in the biggest words; the title is small under it; what to do is a plain link: the owner, 2026-12-10.)
+    html: shell(items.map(({ b, first, also, next, stop }) => `<div style="padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid ${L}"><p style="margin:0 0 4px;font-size:17px;line-height:1.4"><a href="${esc(b.u)}" style="color:${T};font-weight:600;text-decoration:none;white-space:nowrap">${esc(placed(b))}</a> <b>${esc(first)}</b></p><p style="margin:0 0 4px;font-size:15px;color:${M}">${esc(b.t)}</p>${also ? `<p style="margin:0 0 4px;font-size:15px">${esc(also)}</p>` : ""}${next ? `<p style="margin:0 0 4px;font-size:15px">Next: ${esc(next)}</p>` : ""}${b.lists && b.lists.length ? `<p style="margin:0 0 4px;font-size:14px;color:${M}">On ${esc(b.lists.join(", "))}</p>` : ""}<p style="margin:8px 0 0;font-size:14px">${b.act ? `<a href="${esc(b.u)}" style="color:${T}">${esc(b.act)}</a><span style="color:${M}"> &nbsp;·&nbsp; </span>` : ""}<a href="${esc(stop)}" style="color:${M}">Stop emails about this bill</a></p></div>`).join("")
       + news.map((x) => line(`<b>Added to ${esc(x.title)}:</b> ${x.links.map(([t, u]) => `<a href="${esc(u)}" style="color:${T}">${esc(t)}</a>`).join(", ")}`)).join("")
       + `<p style="margin:0 0 18px"><a href="${SITE}/your-bills/" style="color:${T}">See all your bills</a></p><p style="margin:0;color:${M};font-size:14px"><a href="${esc(set)}" style="color:${M}">Change how often</a> · <a href="${esc(unsub)}" style="color:${M}">Unsubscribe</a><br>${SIGN}</p>`),
     text: items.map(({ b, changed, next, stop }) => `${placed(b)}${b.lists && b.lists.length ? ` (on ${b.lists.join(", ")})` : ""}: ${b.t}\n${b.u}\nWhat changed: ${changed}\n${next ? `Next: ${next}\n` : ""}Stop emails about this bill: ${stop}\n`).join("\n") + news.map((x) => `Added to ${x.title}: ${x.links.map(([t]) => t).join(", ")}\n`).join("") + `\nAll your bills: ${SITE}/your-bills/\nChange how often: ${set}\nUnsubscribe: ${unsub}\n${SIGN}\n` };
