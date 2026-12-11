@@ -4,20 +4,20 @@ One list of open work. Dated chores for January 2027 are in notes/sessions-2027.
 january-2027-checks memory); the launch steps are
 in docs/hosting.md's launch checklist.
 
-## Open now (reviewed 2026-12-10; finished items move to "Done recently")
+## Open now (reviewed 2026-12-11; finished items move to "Done recently")
 
 Each item says what's left, who it waits on, and when to look again. Detail lives in the notes each names.
 
 ### Overdue (found 2026-12-09)
 - **Special sessions (the owner, 2026-12-10: included, labeled, out of the statistics):** 2023-26 done and live, but the
   LegiScan states (TN, OK, ME, RI: after 2026-12-12) and Alabama (blocked); Vermont, DC and Congress have none. 2015-22: 27 states done, four marked (item 9a).
-- **LegiScan datasets suspended until 2026-12-11 20:03 UTC (third time); cause found and fixed 2026-12-09** (states/LEGISCAN.md,
+- **LegiScan datasets: nothing before 2026-12-12 08:03 UTC (the suspension, the third, lifts 2026-12-11 20:03 UTC); cause found and fixed 2026-12-09** (states/LEGISCAN.md,
   "Datasets never asked for twice"): light-history.yml's `--partof`/`--overrides` runs re-downloaded finished sessions
   first taken on 2026-11-24, whose record had never been kept. Every getDataset now goes through legiscan.py's
   `may_take()` (records in git, states/legiscan_taken/), and a refusal no longer stops the LegiScan job: from 2026-12-07
   05:02 UTC to the fix, no master list or bill was read for TN, OK, ME, RI, VT. Left: (1) after the fix is on main, read
   the next LegiScan job's log (master lists and bills read; "no getDataset (getDataset paused until 2026-12-12 ...)");
-  (2) no note to LegiScan: the owner, 2026-12-09, chose to wait for the Dec 11 lift; (3) after
+  (2) no note to LegiScan: the owner, 2026-12-09, chose to wait for the lift; (3) after
   2026-12-12 08:03 UTC, the older summaries again by hand, one state at a time, reading each run's log first:
   `gh workflow run light-history.yml -f state=fl -f what=true -f sessions="2018 2019 2020 2021 2022"`, then wv (same
   years), then va ("2017") (11 datasets, under the 24-a-week cap; once-legiscan-what.yml is deleted).
@@ -25,7 +25,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   (the owner: "the uncertified results look pretty confident"; states/tn/ballot_results.json, 67-76% yes); the official
   sites answer 403 to programs, so swap in certified figures only if the owner reads them. Virginia's Question 1 (HJ 1) carries "the result challenged in court" while the Tazewell
   suit over its ballot wording goes on: drop it when the case ends (states/va/NOTES.md).
-  California's SB 417 and SB 42 (Propositions 1 and 4) and SCA 1: after the Statement of Vote, due Dec 11; look again
+  California's SB 417 and SB 42 (Propositions 1 and 4) and SCA 1: after the Statement of Vote, due today (Dec 11); look again
   Dec 15.
 - **Follow-up emails of Dec 8** (drafts: scratchpad followups-dec8.md: UT, AL, WV, TN, OK, ME, RI, VA optional; IL, GA, SC
   about Dec 15): notes/data-requests.md records none of them. Needs the owner: which were sent (Alabama's was, per her
@@ -54,13 +54,25 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   for its refiled number if it comes back (Reps. Price, Glanville, Foreman, Grant; package HB5664-5669) and fix the two
   Senate bills' notes.
 
-### In progress (2026-12-10)
+### New since 2026-12-10's evening
+- **Four bills suggested to the owner for her lists, no answer yet (2026-12-10):** California SB 27 and SB 13 and Texas
+  HB 1201 (AI list, Safety rules); New Jersey A5042 (Earth list, Floods, water and weather). No side for now.
+- **After the publish of 2026-12-11 (ff2137a8):** Your bills' column folding and its issues, a list's top, the news box,
+  the Earthquakes page without Texas's Balcones bills, Mississippi's maps with the House on top, bills saved under both
+  numbers. (Legislators' pages with their details: checked live 2026-12-11.)
+- **Issue pages' wrong matches (2026-12-11):** about 3% of some 500 matches read; eight topics fixed. Left: bills that name
+  a subject in passing (California AB 1895, a list of hazards; budget and appropriations bills).
+- **California SB 27 (2027):** the site's "What it does" shows only its trade-secret part; AB 1's note on the AI list
+  leaves out its other main parts.
+- **The site check:** "Check the published site" last ran 2026-12-11 04:36 UTC; see that it runs after the next publishes.
+
+### In progress (2026-12-11)
 - "What changed in this version" for North Carolina, Michigan and Ohio: built, filling in over about 8 runs each.
 - **Home page in Google** (the owner, 2026-12-10): new icon, site name, title and description; after Google reads the page
   again (Search Console, "Request indexing"), look about Dec 15.
 - Downloading: New Hampshire's and Wisconsin's older "What it does" (item 1); Arizona's 2025-26 measures sent to voters
   (item 18c); Connecticut's committee vote sheets (2-3 days) and Florida's House's (about half a day); Connecticut's
-  photos (185 of 187, from the caucuses' sites: states short of photos may have such sites too). Tonight after 00:00 UTC: Open States' last special sessions (item 9a).
+  photos (185 of 187, from the caucuses' sites: states short of photos may have such sites too). Open States' last special sessions (item 9a): its daily limit reset 2026-12-11 00:00 UTC, not resumed yet.
 - **Look at live (2026-12-10's work):** Texas's budget line on laws; the 2026 ballot results; North Dakota's emails; the
   cost headlines in DE, MD, MI, SC, ND; Kansas's and Missouri's bills folded into larger laws; the old special sessions;
   Mississippi's photos; the vote fixes (AZ, MA, HI, TN, WY and others); bills a house voted down no longer "never voted on"
@@ -125,9 +137,9 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
   read 2026-12-10): look again in January.
 
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
-1. **Older years' "What it does" on GitHub:** Kentucky, Wisconsin 2017 and New Hampshire 2016-19 done. Running 2026-12-10:
-   New Hampshire 2020-22 (48590701564) and Wisconsin 2019 (48590728319); each needs a few more runs (`gh workflow run
-   light-history.yml -f state=nh -f what=true -f sessions="2020 2021 2022"`). Then Wisconsin 2021 (no light file yet).
+1. **Older years' "What it does" on GitHub:** Kentucky, Wisconsin 2017 and New Hampshire 2016-19 done. New Hampshire 2020 done
+   2026-12-10; started again 2026-12-11: New Hampshire 2021-22 and Wisconsin 2019, each a few more runs (`gh workflow run
+   light-history.yml -f state=nh -f what=true -f sessions="2021 2022"`). Then Wisconsin 2021 (no light file yet).
    Then `python3 test/issues/light_recall.py <.issues-cache> --write`, commit issues_recall.json, and, if the older years'
    recall is near the recent years', add 2019-2022 to the /issues/ overview's year row (the owner, 2026-12-03), marked as
    partly counted where a state is. Also `redo` for Indiana's and Kentucky's twins; after Dec 12, `-f overrides=true` for me,
@@ -192,12 +204,11 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
     Arizona 2017-22's topics and 22 for Minnesota's older years on 2026-12-01) with GitHub's count. Noted with the ballot
     results (2026-11-30), not yet looked at: "Delaware's explainer says 'the Legislature'; CT and HI's alternative routes
     drawn as one passage."
-16a. **Email alerts: being designed, not to be put out yet** (the owner, 2026-12-10: yes to holding emails and followed
-    bills; "let's design it but not put it out yet"): one watchlist email, at most daily, no account. Design in
-    notes/email-alerts.md.
-17. **From the review of other trackers (2026-12-02), left:** (c) **Email or text alerts for one bill:** the owner,
-    2026-12-03: "I do want them in the future, but it is a bigger discussion - not just one bill - and we'll need to think
-    carefully about design and how to host." Prepare options for that discussion; don't build yet. (e) **Watchlist on
+16a. **Email alerts: built, hidden, tested by the owner only** (notes/email-alerts.md; not to be public until she says so).
+    She approved the email's look 2026-12-10. Left: the link in an opened bill; the button opening the contact box; meetings
+    moved or canceled; signing in on a new device; bounced addresses; bills that die when a session ends; the privacy
+    section's wording (hers to approve); a test with a few people in early January. See that the first real morning email came.
+17. **From the review of other trackers (2026-12-02), left:** (c) email alerts: 16a. (e) **Watchlist on
     more than one device** (none by design; the shared-list path covers part). (f) **Public tallies of positions** where
     a legislature publishes them (NV's Opinion Poll reports, the NY Senate's aye/nay, VA House and TX House comment
     compilations). Not planned: keyword alerts (the owner chose issues only), lobbyist-only features.
