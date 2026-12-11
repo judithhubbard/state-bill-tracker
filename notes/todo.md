@@ -28,15 +28,14 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   suit over its ballot wording goes on: drop it when the case ends (states/va/NOTES.md).
   California's SB 417 and SB 42 (Propositions 1 and 4) and SCA 1: after the Statement of Vote, due today (Dec 11); look again
   Dec 15.
-- **Follow-up emails of Dec 8** (drafts: scratchpad followups-dec8.md: UT, AL, WV, TN, OK, ME, RI, VA optional; IL, GA, SC
-  about Dec 15): notes/data-requests.md records none of them. Needs the owner: which were sent (Alabama's was, per her
-  2026-12-08 note). Utah: the owner chose no follow-up through the form; look again about 2026-12-13. Illinois answered
+- **Follow-up emails of Dec 8** (drafts were in the scratchpad's followups-dec8.md, now gone: UT, AL, WV, TN, OK, ME, RI, VA optional; IL, GA, SC
+  about Dec 15): notes/data-requests.md records none of them. The owner, 2026-12-11: none sent yet (Alabama's first request was, 2026-12-02). Utah: the owner chose no follow-up through the form; look again about 2026-12-13. Illinois answered
   2026-12-07 (abb643c5: FTP only; witness-slip ids stay from Open States).
 
 ### The owner's lists: review as new bills are filed (the owner, 2026-12-09)
 - Lists: the AI list (/by/judith-hubbard/ai, slug ai-bills-that-i-m-watching, key in ~/.judith_ai_list), the Earth
   list (/by/judith-hubbard/earth, slug i3mzzr4vd2, key in ~/.judith_list) and the New York AI list (/list/muaby8j34g,
-  "New York AI bills", 10 bills; no key on this computer: ask her for it). The New York AI list keeps no sides (the
+  "New York AI bills", 10 bills; key in ~/.judith_ny_ai_list, from the owner 2026-12-11). The New York AI list keeps no sides (the
   owner, 2026-12-09: don't copy them); its tenth bill, S10685 (FOCUS Act), was added to the AI list with support.
 - When: early January 2027 as sessions open, then every few weeks while legislatures sit (Jan–Jun), and whenever a
   listed bill is signed, vetoed or dies.
