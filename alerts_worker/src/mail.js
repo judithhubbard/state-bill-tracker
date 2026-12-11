@@ -64,8 +64,8 @@ function action(b) {
 }
 export function alertMail(to, bills, key, today, added = []) {
   for (const b of bills) {
-    // (The data cuts a long title at about 140 characters: ended at a whole word.)
-    if (b.t.length >= 136 && !/[.…"”)]$/.test(b.t)) b.t = `${b.t.replace(/\s+\S*$/, "").replace(/(\s+(and|or|of|the|to|for|in|on|a|an|by|with))+$/i, "").replace(/[,;:]$/, "")}…`;
+    // (The whole title, but for the few that run on past 400 characters: ended at a whole word.)
+    if (b.t.length > 400) b.t = `${b.t.slice(0, 400).replace(/\s+\S*$/, "").replace(/[,;:]$/, "")}…`;
     b.steps.sort((x, y) => rank(x) - rank(y) || y.day.localeCompare(x.day));
     b.over = b.steps.some((s) => ["law", "veto", "died", "voters"].includes(s.kind)) && !(b.x && b.x[0]);
     b.act = b.over ? "" : action(b);

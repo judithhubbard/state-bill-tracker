@@ -2976,7 +2976,9 @@ def write_moves(session, inputs, page, labels):
         ahead = [m for m in meets if m[0][:10] >= today]
         if not mv[0] and not ahead:
             continue
-        bills[lead] = {"n": row[0], "t": html.unescape(row[1]), "m": mv[0],
+        # (The whole title: the row's is cut at 140 characters, the bill page's record has the rest; the owner, 2026-12-10.)
+        full = ((inputs.get("seo") or {}).get(lead) or [""])[0] or row[1]
+        bills[lead] = {"n": row[0], "t": html.unescape(full), "m": mv[0],
                        **({"a": ahead} if ahead else {}), **({"x": mv[1]} if mv[1] else {}), **({"d": mv[2]} if mv[2] else {}),
                        **({"o": other[lead]} if other.get(lead) else {})}
     path = os.path.join(GITHUB, "data", "moves.json")
