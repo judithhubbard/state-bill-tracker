@@ -68,7 +68,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   "Check who is in office" (2026-12-11 18:22 UTC): handled the same day (Arkansas's successors in states/office_known.json, Colorado's download run).
 
 ### In progress (2026-12-11)
-- **Members in 2027, left:** Massachusetts's 2nd Plymouth; Louisiana's two House runoffs (python3 states/us/elected.py after Dec 12).
+- **Members in 2027, left:** Louisiana's two House runoffs (python3 states/us/elected.py after Dec 12).
 - "What changed in this version" for North Carolina, Michigan and Ohio: built, filling in over about 8 runs each.
 - **Home page in Google** (the owner, 2026-12-10): new icon, site name, title and description; after Google reads the page
   again (Search Console, "Request indexing"), look about Dec 15.
@@ -81,8 +81,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   floor". Read the publish's data_check LOOK "at one house with both houses' passage and nothing saying the versions
   differ" across states (new). Left from the checks: AZ's History counts vacant seats as "not voting" (HB 2096 of 2024: "3
   not voting" for 1 and 2 vacant); AZ HCR 2038 of 2024's "Every action" (Open States' copy) lists "Passed the Senate"
-  between two failed votes (both 14-15 and 15-14 failed: 16 needed); NJ A1040 on the sports betting issue only for naming
-  the Casino Revenue Fund (with the issue pages' wrong matches).
+  between two failed votes (both 14-15 and 15-14 failed: 16 needed); NJ A1040 (veterans' rides paid from the Casino Revenue Fund) taken off sports betting 2026-12-11 (issues.py EXCLUDE).
 - Older years after 2026-12-12 08:03 UTC: FL, then WV, then VA light-history what=true runs, one at a time.
 - January, as each state's main page moves to its 2027 session: an outgoing member's old address (ny, us) says "No longer in
   office" and a new member's opens their full page (docs/features.md, "New and outgoing legislators' pages").

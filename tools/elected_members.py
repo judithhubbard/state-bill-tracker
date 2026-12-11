@@ -25,7 +25,9 @@ NAMES = dict(**{"or": "Oregon"}, ak="Alaska", ar="Arkansas", az="Arizona", tx="T
 FIX = {"Goose Gessaman": "Dennis Geesaman", "Angelita Meija": "Angelita Mejia", "Ukeme Awakessian Jetter": "Ukeme Awakessien Jeter"}
 # Winners who died before taking office: never a "Sen.-elect" (New York's Andrea Stewart-Cousins, November 27, 2026).
 GONE = {("ny", "S", "Andrea Stewart-Cousins")}
-ADD = {"tx": [["H", "61", "Keresa Richardson", "R"]]}
+# (Massachusetts's 2nd Plymouth: Sarah Hewins (D) over Rep. John Gaskey by 57 votes after the recount, WBUR 2026-12-04;
+# sworn in January 6 barring a court challenge.)
+ADD = {"tx": [["H", "61", "Keresa Richardson", "R"]], "ma": [["H", "2nd Plymouth", "Sarah Hewins", "D"]]}
 # (Not up in 2026, so there's no page.)
 NOT_UP = {("ks", "S"), ("nm", "S")}
 LOWER = {"md": ["House of Delegates"], "wi": ["State Assembly"], "ny": ["State Assembly"]}

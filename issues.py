@@ -1423,6 +1423,7 @@ EXCLUDE = {
     "de:2025:SB143": {"phones": "a deceased child's digital accounts"},
     "wa:2025:SB5391": {"ccs": "farm grants: carbon kept in soil"},
     "nj:2026:S664": {"homeinsurance": "warranties for commercial buildings' solar roofs"},
+    "nj:2026:A1040": {"betting": "rides for disabled veterans, paid from the Casino Revenue Fund"},
     "ny:2025:S5343": {"protest": "insurance claims: \"shall riot preclude\", a misprint for not"},
     # (2026-12-11, Rent and tenants read for the owner: named in passing.)
     "tx:2025:HB5057": {"tenants": "waste haulers \"evicted\" from a contract"},
