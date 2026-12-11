@@ -1121,3 +1121,11 @@ criteria), Texas's SB 1496 of 2019 (real-time monitoring of the Rio Grande's inu
 (income tax relief for "flood or tornado victims", a pair with "or"), Minnesota's HF 1368 of 2019 (EQB assessment of
 "flooding, drought, land use, and population changes"). Of the titles that say "flood" (about 1,500), 65 are missed, all
 but these few by design.
+
+# One wrong bill isn't a rule (2026-12-11, the owner)
+
+"Just because a pattern doesn't work for one bill doesn't obviously mean it should never work." An exclusion reaches 400
+characters either side (WINDOW), so before adding one: is it wrong for every bill, or only this one? Only this one: list the
+bill in issues.py's EXCLUDE. A real pattern (the Insurrection Act, filed every Congress; perfluorocarbons): the narrowest
+words that catch it, a look-behind or look-ahead on the match itself where that will do ("Balcones Fault Zone"). Then
+compare old and new rules over the cached bills, and write a right bill the exclusion might hit and see that it stays.
