@@ -55,8 +55,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   Senate bills' notes.
 
 ### New since 2026-12-10's evening
-- **Four bills suggested to the owner for her lists, no answer yet (2026-12-10):** California SB 27 and SB 13 and Texas
-  HB 1201 (AI list, Safety rules); New Jersey A5042 (Earth list, Floods, water and weather). No side for now.
+- **Her lists (2026-12-11):** SB 27 and SB 13 (California) are on the AI list with no side, New Jersey A5042 on the Earth
+  list with support. Texas HB 1201: add if it gets a hearing. SB 27's and SB 13's sides: look again once their texts'
+  limits are filled in and supporters and opponents are on record.
+- **Idea put to the owner, no answer yet (2026-12-11):** no badges; instead one line atop "Your actions", "This year you
+  contacted legislators about 6 bills. 2 became law, 1 was vetoed, 3 are still moving."
 - **After the publish of 2026-12-11 (ff2137a8):** Your bills' column folding and its issues, a list's top, the news box,
   the Earthquakes page without Texas's Balcones bills, Mississippi's maps with the House on top, bills saved under both
   numbers. (Legislators' pages with their details: checked live 2026-12-11.)
