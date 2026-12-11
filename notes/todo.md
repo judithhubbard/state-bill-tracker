@@ -65,8 +65,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 - **California SB 27 (2027):** the site's "What it does" shows only its trade-secret part; AB 1's note on the AI list
   leaves out its other main parts.
 - **The site check:** "Check the published site" ran 2026-12-11 14:54 UTC (passed); see that it runs after the next publishes.
-  "Check who is in office" failed 2026-12-11 18:22 UTC: four Arkansas/Colorado names not in Wikipedia's tables, and
-  states/office_known.json's tn Helton-Haynes and nv Marzola entries to take out.
+  "Check who is in office" (2026-12-11 18:22 UTC): handled the same day (Arkansas's successors in states/office_known.json, Colorado's download run).
 
 ### In progress (2026-12-11)
 - **Members in 2027, left:** Massachusetts's 2nd Plymouth; Louisiana's two House runoffs (python3 states/us/elected.py after Dec 12).
