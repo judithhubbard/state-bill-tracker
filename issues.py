@@ -535,7 +535,7 @@ ISSUES = [
                # residence by a windstorm, earthquake, or wildfire": the Disaster Mitigation and Tax Parity Act).
                [r"\bearthquakes?\b", r"\b(?:catastrophe loss mitigation|reduc\w* (?:the )?(?:damage|losses?) (?:that would be done |caused )?(?:to \w+ \w+ )?by)\b"],
                [r"\bseismicity\b"], [r"\btsunamis?\b"], [r"\bShakeAlert\b"], [r"\bAlquist[- ]Priolo\b"], [r"\bsubduction zones?\b"],
-               [r"\b(?:active )?fault (?:zones?|traces?|ruptures?|lines?)\b", r"\b(?:geolog\w*|surface rupture|faults?|ground|hazards?|maps?|building|construction|seismic\w*|earthquakes?)\b", r"!\b(?:political|partisan|no[- ]fault)\b"],
+               [r"\b(?:active )?fault (?:zones?|traces?|ruptures?|lines?)\b", r"\b(?:geolog\w*|surface rupture|faults?|ground|hazards?|maps?|building|construction|seismic\w*|earthquakes?)\b", r"!\b(?:political|partisan|no[- ]fault|Balcones)\b"],  # (Texas's Balcones Fault Zone is a place: its aquifer, flash floods; 2026-12-11.)
                [r"\bunreinforced masonry\b"], [r"\bsoft[- ]stor(?:y|ey)\b"], [r"\bnon-?ductile concrete\b"], [r"\bbrace (?:and|&) bolt\b"],
                [r"\bliquefaction\b", r"\b(?:soils?|ground|zones?|hazards?|maps?)\b", r"!\b(?:natural gas|LNG|liquefied|hydrogen|propane|methane)\b"],
                [r"\bgeolog\w* hazards?\b"], [r"\bgeolog\w* surveys?\b", r"\b(?:earthquakes?|seismic\w*|geolog\w* hazards?|tsunamis?|faults?)\b"]],

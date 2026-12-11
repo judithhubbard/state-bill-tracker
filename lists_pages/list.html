@@ -267,7 +267,7 @@ function drawButtons() {
   const off = !missing && !bulk && BulkWatch.offerOff(ROWS) ? '<button type="button" class="linkish" data-bulk="ask">Take them off</button>' : "";
   const add = !n ? "" : missing ? (am ? `<button type="button" class="linkish" id="addAll">${am.label}</button>` : "") : `<span class="lall">All on your watchlist${off}</span>`;
   $("acts").innerHTML = OWN
-    ? `<a class="btn" href="${readNamed()[LIST.slug] ? `/lists/edit/#${esc(encodeURIComponent(LIST.slug))}` : "/your-bills/#starred"}">Edit</a>${sharePop(LIST.slug, LIST.title || "Shared list", LIST.by, true)}`
+    ? `<a href="${readNamed()[LIST.slug] ? `/lists/edit/#${esc(encodeURIComponent(LIST.slug))}` : "/your-bills/#starred"}">Edit</a>${sharePop(LIST.slug, LIST.title || "Shared list", LIST.by, true)}`
     : `<button type="button" class="btn${on ? "" : " primary"}" id="follow" aria-pressed="${on}"${on ? ' title="Unfollow"' : ""}>${on ? "Following ✓" : "Follow"}</button>${add}${sharePop(LIST.slug, LIST.title || "Shared list", LIST.by, true)}`;
   setMsg(msg);
 }

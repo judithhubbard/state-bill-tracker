@@ -39,6 +39,11 @@
 .ltitle { font: 800 30px/1.1 var(--display); font-stretch: 85%; letter-spacing: 0; text-transform: none; color: var(--ink); margin: 0 0 8px; overflow-wrap: anywhere; }
 @media (max-width: 899.98px) { .ltitle { display: none; } }
 .ltop .lactbox { margin-bottom: 18px; }
+/* (2026-12-11, the owner: "a lot to look at": what you can do with the list on top, as links, with "Write to ..." the one
+   button; under a line, the list itself: its news, Sort by, its bills.) */
+.ltop + .wr-wslot { margin: 0 0 16px; padding: 0 0 18px; border-bottom: 1px solid var(--rule); }
+.ltop + .wr-wslot:empty { padding: 0; }
+.ltop + .wr-wslot .wr-writes, .ltop + .wr-wslot .wr-write:last-child { margin-bottom: 0; }
 .ytop > .bystate.lsort { margin-left: 0; flex: 1 1 100%; }
 .ytop:empty { display: none; }
 .ytop > .bystate { margin-left: auto; }
@@ -235,7 +240,7 @@ function tabOrder() {
 // bills · updated Dec 8") and actions (listview.js), its news, Sort by, its bills (each state's card, drawn by the state's
 // page: embed.js) and, for a list made here, the key for another device.
 const LIST_PANEL = '<div class="ltop"><h2 class="ltitle"></h2><div class="intro"></div><p class="sub lmeta lfacts">Loading…</p>'
-  + '<div class="lactbox" data-emailarea><div class="lacts"></div><div class="emailbox"></div><p class="lmsg2" aria-live="polite"></p></div></div><div class="lnews"></div><div class="wr-wslot"></div><div class="ytop"></div><div class="sbills"></div><div class="lfoot"></div>';
+  + '<div class="lactbox" data-emailarea><div class="lacts"></div><div class="emailbox"></div><p class="lmsg2" aria-live="polite"></p></div></div><div class="wr-wslot"></div><div class="lnews"></div><div class="ytop"></div><div class="sbills"></div><div class="lfoot"></div>';
 // Makes a tab and an empty panel for each list, and drops those no longer kept.
 function syncTabs() {
   dropOwnFollows();
@@ -579,9 +584,11 @@ function recount() {
 }
 // One line of "N with news since you last looked", opened: the bill (its state too), what happened, the day.
 // (The state's name before the number only when the tab's bills are from more than one state: all, the tab's bills.)
-const newsEntries = (fresh, all) => {
+// (isAdded: on a followed list, a bill its owner added since the list was last viewed; 2026-12-11.)
+const newsEntries = (fresh, all, isAdded) => {
   const one = new Set(all.map((x) => x.st)).size <= 1;
-  return fresh.map((x) => ({ key: x.key, kind: x.stage === 5 ? "ok" : x.stage === 6 ? "no" : "", what: x.action || "", num: one ? WatchRows.numText(x.st, x.full || x.num) : rowName(x), title: x.title, date: fmtDay(x.news || x.last) }));
+  return fresh.map((x) => ({ key: x.key, kind: x.stage === 5 ? "ok" : x.stage === 6 ? "no" : "", what: isAdded?.(x) ? "Added by list owner" : x.action || x.label || "New",
+    num: one ? WatchRows.numText(x.st, x.full || x.num) : x.st === "us" ? `Congress ${rowName(x)}` : rowName(x), title: x.title, date: isAdded?.(x) ? "" : fmtDay(x.news || x.last) }));
 };
 // Above the news: a list just unfollowed (a pressed "Following ✓"): "Stopped following “Clean water”  Undo" (UNFOLLOWED:
 // {slug, entry: its abt:follows entry, seen: its tab's seen mark}; 2026-12-09).
@@ -1008,7 +1015,7 @@ async function drawList(l) {
   p.querySelector(".intro").innerHTML = ListView.introHtml(l.slug, l.group ? l.intro : "", false);
   p.querySelector(".lmeta").innerHTML = ListView.factsHtml(l, bills.length);
   const box = p.querySelector(".lacts");
-  if (!box.querySelector('[aria-expanded="true"]')) box.innerHTML = `<a class="btn" href="/lists/edit/#${esc(l.slug)}">Rename list or add bills</a>${sharePop(l.slug, title)}${BillEmails.link(l.slug)}`;
+  if (!box.querySelector('[aria-expanded="true"]')) box.innerHTML = `<a href="/lists/edit/#${esc(l.slug)}">Rename list or add bills</a>${sharePop(l.slug, title)}${BillEmails.link(l.slug)}`;
   // (Suggestions sent to the list's author, under its actions: suggest.js.)
   Suggest.inbox(Suggest.boxIn(p.querySelector(".ltop")), { ...l, state: "all" }, l.editKey, "your-bills/list");
   p.querySelector(".lfoot").innerHTML = `<details class="quietbox"><summary>Use this list on another device</summary><p class="muted">Paste this key into Your bills on the other device. Anyone with it can change the list.</p>`
@@ -1089,7 +1096,7 @@ function listNews(id) {
   const t = TABS.get(id), box = panelOf(id)?.querySelector(".lnews");
   if (!t || !box) return;
   const fresh = (t.items || []).filter((x) => t.opt.isNew(x)).sort((a, b) => String(b.last).localeCompare(String(a.last)));
-  box.innerHTML = WatchRows.newsHtml(newsEntries(fresh, t.items || []), box);
+  box.innerHTML = WatchRows.newsHtml(newsEntries(fresh, t.items || [], t.opt.added), box);
 }
 $("panels").addEventListener("click", (e) => {
   const box = e.target.closest(".lnews");
@@ -1161,7 +1168,7 @@ async function drawFollow(slug) {
   const added = (x) => { const rec = readSeen()[id]; return rec ? !(x.key in rec) : !known.has(x.key); };
   // (Its groups and folds as the list's own page draws them: listview.js, read when the rows are drawn.)
   const opt = { tab: `f${domId(slug)}`, sideWho: "list", view: (rows) => ListView.rowOpt(FOLLOWSIDES[slug] || l, rows), stance: true, noteOf: (x) => noteOf(l, x),
-    isNew: (x) => added(x) || WatchRows.news.isNew(x), onOpen: (oid, x) => seenIn(id, x), rowOdds: true, listName: l.title || "" };
+    added, isNew: (x) => added(x) || WatchRows.news.isNew(x), onOpen: (oid, x) => seenIn(id, x), rowOdds: true, listName: l.title || "" };
   const kept = OneList.cached(bills);
   if (kept.whole === bills.length && !t?.items) OneList.draw(sb, kept, opt);
   const rows = await OneList.items(bills);
@@ -1196,7 +1203,7 @@ function followMeta(slug) {
   const acts = p.querySelector(".lacts");
   // (Not while its Share menu is open.)
   if (!acts.querySelector('[aria-expanded="true"]')) {
-    acts.innerHTML = `<button type="button" class="btn" data-unfollow="${esc(slug)}" aria-pressed="true" title="Unfollow">Following ✓</button>`
+    acts.innerHTML = `<button type="button" class="linkish" data-unfollow="${esc(slug)}" aria-pressed="true" title="Unfollow">Following ✓</button>`
       // (Only the bills still moving go on: listview.js's addMoving(); 2026-12-09, mock.)
       + (!bills.length ? "" : missing ? ((am) => (am ? `<button type="button" class="linkish" data-addall="${esc(slug)}">${am.label}</button>` : ""))(ListView.addMoving(bills)) : `<span class="lall">All on your watchlist${off}</span>`)
       // (A list followed can be passed on too: the same Share menu as one's own, 2026-12-05, the owner.)

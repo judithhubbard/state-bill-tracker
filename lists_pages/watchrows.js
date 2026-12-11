@@ -458,15 +458,20 @@ const WatchRows = (() => {
     if (!entries.length) return "";
     const open = !!box?.querySelector?.("details.wnews-d")?.open;
     const yr = `, ${today().slice(0, 4)}`, groups = new Map();
-    for (const e of entries) {
+    for (let e of entries) {
+      // (A step on its matching bill, "A 11669: Referred to ...": that number goes with the bill's own, so every row reads
+      // the same way, what happened, its day, the title, the number; 2026-12-11, the owner.)
+      const m = /^([A-Z]{1,4} ?\d+[A-Z]?)(?: \([A-Za-z]+\))?: (?=\S)/.exec(e.what || "");
+      const what = String(m ? e.what.slice(m[0].length) : e.what || "").replace(/([^.]{3})\.$/, "$1");
+      e = { ...e, what, num: m && !String(e.num).includes(m[1]) ? `${e.num} / ${m[1]}` : e.num };
       const when = String(e.date || "").replace(yr, "");
       const k = `${e.what}\n${when}`;
       if (!groups.has(k)) groups.set(k, { what: e.what, when, xs: [] });
       groups.get(k).xs.push(e);
     }
     const item = (e) => `<li><button type="button" class="wnews-it" data-wnews="${h(e.key)}"${e.title && cutTitle(e.title) !== e.title ? ` title="${h(e.title)}"` : ""}>`
-      + `<span class="wnews-tt">${h(cutTitle(e.title || e.num))}</span>${e.title ? ` <small class="wnews-n">${h(e.num).replace(/ /g, " ")}</small>` : ""}</button></li>`;
-    const list = [...groups.values()].map((g) => `<div class="wnews-g"><p class="wnews-h">${h(g.what)}${g.when ? ` <span class="wnews-day">· ${h(g.when).replace(/ /g, " ")}</span>` : ""}</p>`
+      + `<span class="wnews-tt">${h(cutTitle(e.title || e.num))}</span>${e.title ? `<small class="wnews-n">${h(e.num).replace(/ /g, " ")}</small>` : ""}</button></li>`;
+    const list = [...groups.values()].map((g) => `<div class="wnews-g"><p class="wnews-h">${h(g.what)}${g.when ? ` <span class="wnews-day">${h(g.when).replace(/ /g, " ")}</span>` : ""}</p>`
       + `<ul class="wnews-bills">${g.xs.map(item).join("")}</ul></div>`).join("");
     return `<div class="wnews-line"><details class="wnews-d"${open ? " open" : ""}><summary>${entries.length} with news since you last looked</summary><div class="wnews-list">${list}</div></details>`
       + `<button type="button" class="linkish" data-wseenall>Mark all as seen</button></div>`;

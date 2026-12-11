@@ -1654,6 +1654,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   page) has "no side yet" until the person picks one in its card. "Add all to my watchlist" (/list/, a followed list on
   Your bills, a shared watchlist link) copies the list's own side only where the list states sides (a group's list, or
   one with a bill opposed: `showStance()`); otherwise no side yet.
+- **A list's top, calmer (2026-12-11, the owner: "a lot to look at"):** on Your bills a list's actions are all links
+  ("Rename list or add bills", "Following ✓", Share ▾, Email me updates), and "Write to your legislators ..." is the one
+  button, right under them; a line; then the news, Sort by and the bills. In the news box every row reads the same way:
+  what happened with its day under it, then the title with its number under that (a step on the matching bill, "A 11669:
+  Referred ...", puts that number beside the bill's own: "New York S 10685 / A 11669"); a bill added to a followed list
+  says "Added by list owner" (it was blank, or an old action).
 - **The news box grouped, Sort by and Latest action (2026-12-08, the owner; a mock for her yes):** opened, "N with news
   since you last looked" lists the news grouped by what happened and when, "Sent to the governor · Dec 4" once, then
   each bill it happened to by its title, cut at a word before about 90 letters (watchrows.js's `cutTitle()`), the number
