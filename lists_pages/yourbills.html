@@ -166,7 +166,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
         <section role="tabpanel" id="p-starred" data-tab="starred" aria-labelledby="t-starred">
           <div class="wr-wslot"></div>
           <div class="ytop"><p class="sub" id="sum">&nbsp;</p></div>
-          <div id="emailbox"></div>
+          <div id="emailbox" class="emailbox"></div>
           <p class="sub wcal" id="cal" hidden></p>
           <div id="bulkadd"></div>
           <div id="news"></div>
@@ -235,7 +235,7 @@ function tabOrder() {
 // bills · updated Dec 8") and actions (listview.js), its news, Sort by, its bills (each state's card, drawn by the state's
 // page: embed.js) and, for a list made here, the key for another device.
 const LIST_PANEL = '<div class="ltop"><h2 class="ltitle"></h2><div class="intro"></div><p class="sub lmeta lfacts">Loading…</p>'
-  + '<div class="lactbox"><div class="lacts"></div><p class="lmsg2" aria-live="polite"></p></div></div><div class="lnews"></div><div class="wr-wslot"></div><div class="ytop"></div><div class="sbills"></div><div class="lfoot"></div>';
+  + '<div class="lactbox" data-emailarea><div class="lacts"></div><div class="emailbox"></div><p class="lmsg2" aria-live="polite"></p></div></div><div class="lnews"></div><div class="wr-wslot"></div><div class="ytop"></div><div class="sbills"></div><div class="lfoot"></div>';
 // Makes a tab and an empty panel for each list, and drops those no longer kept.
 function syncTabs() {
   dropOwnFollows();
@@ -1003,12 +1003,12 @@ async function drawList(l) {
     return loaded(id, [], []);
   }
   const bills = listBills({ ...l, state: "all", bills: l.bills || [] });
-  // (Its top as on its own page: name, introduction, line; then "Rename or add bills" and Share.)
+  // (Its top as on its own page: name, introduction, line; then "Rename list or add bills" and Share.)
   p.querySelector(".ltitle").textContent = title;
   p.querySelector(".intro").innerHTML = ListView.introHtml(l.slug, l.group ? l.intro : "", false);
   p.querySelector(".lmeta").innerHTML = ListView.factsHtml(l, bills.length);
   const box = p.querySelector(".lacts");
-  if (!box.querySelector('[aria-expanded="true"]')) box.innerHTML = `<a class="btn" href="/lists/edit/#${esc(l.slug)}">Rename or add bills</a>${sharePop(l.slug, title)}`;
+  if (!box.querySelector('[aria-expanded="true"]')) box.innerHTML = `<a class="btn" href="/lists/edit/#${esc(l.slug)}">Rename list or add bills</a>${sharePop(l.slug, title)}${BillEmails.link(l.slug)}`;
   // (Suggestions sent to the list's author, under its actions: suggest.js.)
   Suggest.inbox(Suggest.boxIn(p.querySelector(".ltop")), { ...l, state: "all" }, l.editKey, "your-bills/list");
   p.querySelector(".lfoot").innerHTML = `<details class="quietbox"><summary>Use this list on another device</summary><p class="muted">Paste this key into Your bills on the other device. Anyone with it can change the list.</p>`
@@ -1189,7 +1189,7 @@ function followMeta(slug) {
       // (Only the bills still moving go on: listview.js's addMoving(); 2026-12-09, mock.)
       + (!bills.length ? "" : missing ? ((am) => (am ? `<button type="button" class="linkish" data-addall="${esc(slug)}">${am.label}</button>` : ""))(ListView.addMoving(bills)) : `<span class="lall">All on your watchlist${off}</span>`)
       // (A list followed can be passed on too: the same Share menu as one's own, 2026-12-05, the owner.)
-      + sharePop(slug, l.title || "A shared list", l.by);
+      + sharePop(slug, l.title || "A shared list", l.by) + BillEmails.link(slug);
   }
   p.querySelector(".lmsg2").innerHTML = bulk.replace(/data-bulk="/g, `data-slug="${esc(slug)}" data-bulk="`) || s.msg || "";
 }

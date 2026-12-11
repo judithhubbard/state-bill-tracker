@@ -13,7 +13,7 @@ main{max-width:520px;margin:48px auto;padding:28px;background:var(--s);border:1p
 @media(max-width:560px){main{margin:0;border:0;border-radius:0}}
 .site{font-weight:700;text-decoration:none;font-size:15px}h1{font-size:26px;line-height:1.2;margin:16px 0}a{color:var(--t)}small{color:var(--m)}
 button,.b{display:inline-block;font:600 16px system-ui,sans-serif;min-height:44px;padding:10px 20px;box-sizing:border-box;border:0;border-radius:8px;background:var(--t);color:var(--b);text-decoration:none;cursor:pointer}
-fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:700;padding:0 0 6px}label{display:flex;gap:12px;padding:8px 0;align-items:flex-start}input{width:20px;height:20px;margin:2px 0;accent-color:var(--t)}
+fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:700;padding:0 0 6px}label{display:flex;gap:12px;padding:8px 0;align-items:flex-start}h2{font-size:18px;margin:28px 0 4px}.row{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0;border-bottom:1px solid var(--l);padding:4px 0}button.quiet{background:none;color:var(--t);padding:0 4px;text-decoration:underline;font-weight:400}input{width:20px;height:20px;margin:2px 0;accent-color:var(--t)}
 </style></head><body><main><a class="site" href="/">State Bill Tracker</a>${body}</main></body></html>`;
 
 const shell = (body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;padding:24px 16px;background:#ffffff;color:${I};font:16px/1.5 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif"><div style="max-width:560px;margin:0 auto">${body}</div></body></html>`;
@@ -21,7 +21,7 @@ const button = (url, t) => `<a href="${esc(url)}" style="display:inline-block;pa
 const SIGN = "State Bill Tracker, a free, nonpartisan bill tracker";
 
 export function confirmMail(to, n, url) {
-  const ask = n ? `You asked for an email when your ${n === 1 ? "starred bill moves" : `${n} starred bills move`}.` : "You asked for an email when your starred bills move.";
+  const ask = n < 0 ? "You asked for an email when a bill on a list moves." : n ? `You asked for an email when your ${n === 1 ? "starred bill moves" : `${n} starred bills move`}.` : "You asked for an email when your starred bills move.";
   const no = "Didn’t ask for this? Ignore it, and you won’t hear from us again.";
   return { from: FROM, to: [to], reply_to: REPLY, subject: "Confirm your bill emails",
     html: shell(`<p style="margin:0 0 20px">${ask}</p><p style="margin:0 0 24px">${button(url, "Yes, email me")}</p><p style="margin:0;color:${M};font-size:14px">${no}</p>`),
@@ -55,7 +55,7 @@ function action(b) {
   if (meet && b.x && b.x[0] === "comm") return "Write to the committee";
   return { comm: "Write to the committee chair", floor: "Write to your legislator", gov: "Write to the governor", agree: "Write to your legislator" }[(b.x || [])[0]] || "";
 }
-export function alertMail(to, bills, key, today) {
+export function alertMail(to, bills, key, today, added = []) {
   for (const b of bills) {
     b.steps.sort((x, y) => rank(x) - rank(y) || y.day.localeCompare(x.day));
     b.over = b.steps.some((s) => ["law", "veto", "died", "voters"].includes(s.kind)) && !(b.x && b.x[0]);
@@ -72,10 +72,16 @@ export function alertMail(to, bills, key, today) {
     const next = b.over || !b.x ? "" : `${b.x[1]}${b.x[0] === "gov" && b.d >= today ? `, by about ${date(b.d)}` : ""}.`;
     return { b, changed, next, stop: `${SITE}/emails/stop?k=${k}&b=${encodeURIComponent(b.key)}` };
   });
+  // (The bills a list's author added: "Added to Earth list: NY S 120, NY A 5".)
+  const news = [...new Set(added.map((x) => x.title))].map((title) => ({ title: title || "a list", links: added.filter((x) => x.title === title).map((x) => {
+    const [st, s, n] = x.bill.split(":");
+    return [placed({ st, n }), `${SITE}/${st}/bill/${s}/${n}`];
+  }) }));
   const line = (x) => `<p style="margin:0 0 10px">${x}</p>`;
-  return { from: FROM, to: [to], reply_to: REPLY, subject: `${placed(big)} ${about(big.steps[0])}${more ? `, and ${more} more` : ""}`,
+  return { from: FROM, to: [to], reply_to: REPLY, subject: big ? `${placed(big)} ${about(big.steps[0])}${more ? `, and ${more} more` : ""}` : `${added.length === 1 ? "A bill was" : `${added.length} bills were`} added to ${new Set(added.map((x) => x.title)).size === 1 ? added[0].title : "your lists"}`,
     headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
-    html: shell(items.map(({ b, changed, next, stop }) => `<div style="padding:0 0 22px;margin:0 0 22px;border-bottom:1px solid ${L}"><div style="color:${M};font-size:14px">${esc(placed(b))}</div><p style="margin:0 0 10px;font-size:18px;line-height:1.35;font-weight:700"><a href="${esc(b.u)}" style="color:${T}">${esc(b.t)}</a></p>${line(`<b>What changed:</b> ${esc(changed)}`)}${next ? line(`<b>Next:</b> ${esc(next)}`) : ""}${b.act ? `<p style="margin:14px 0">${button(b.u, b.act)}</p>` : ""}<a href="${esc(stop)}" style="color:${M};font-size:14px">Stop emails about this bill</a></div>`).join("")
+    html: shell(items.map(({ b, changed, next, stop }) => `<div style="padding:0 0 22px;margin:0 0 22px;border-bottom:1px solid ${L}"><div style="color:${M};font-size:14px">${esc(placed(b))}${b.lists && b.lists.length ? ` · On ${esc(b.lists.join(", "))}` : ""}</div><p style="margin:0 0 10px;font-size:18px;line-height:1.35;font-weight:700"><a href="${esc(b.u)}" style="color:${T}">${esc(b.t)}</a></p>${line(`<b>What changed:</b> ${esc(changed)}`)}${next ? line(`<b>Next:</b> ${esc(next)}`) : ""}${b.act ? `<p style="margin:14px 0">${button(b.u, b.act)}</p>` : ""}<a href="${esc(stop)}" style="color:${M};font-size:14px">Stop emails about this bill</a></div>`).join("")
+      + news.map((x) => line(`<b>Added to ${esc(x.title)}:</b> ${x.links.map(([t, u]) => `<a href="${esc(u)}" style="color:${T}">${esc(t)}</a>`).join(", ")}`)).join("")
       + `<p style="margin:0 0 18px"><a href="${SITE}/your-bills/" style="color:${T}">See all your bills</a></p><p style="margin:0;color:${M};font-size:14px"><a href="${esc(set)}" style="color:${M}">Change how often</a> · <a href="${esc(unsub)}" style="color:${M}">Unsubscribe</a><br>${SIGN}</p>`),
-    text: items.map(({ b, changed, next, stop }) => `${placed(b)}: ${b.t}\n${b.u}\nWhat changed: ${changed}\n${next ? `Next: ${next}\n` : ""}Stop emails about this bill: ${stop}\n`).join("\n") + `\nAll your bills: ${SITE}/your-bills/\nChange how often: ${set}\nUnsubscribe: ${unsub}\n${SIGN}\n` };
+    text: items.map(({ b, changed, next, stop }) => `${placed(b)}${b.lists && b.lists.length ? ` (on ${b.lists.join(", ")})` : ""}: ${b.t}\n${b.u}\nWhat changed: ${changed}\n${next ? `Next: ${next}\n` : ""}Stop emails about this bill: ${stop}\n`).join("\n") + news.map((x) => `Added to ${x.title}: ${x.links.map(([t]) => t).join(", ")}\n`).join("") + `\nAll your bills: ${SITE}/your-bills/\nChange how often: ${set}\nUnsubscribe: ${unsub}\n${SIGN}\n` };
 }

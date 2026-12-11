@@ -21,6 +21,11 @@ binding = "DB"
 database_name = "state-alerts"
 database_id = "226734d8-11f8-42ce-81b7-ca7423701c61"
 
+# The shared lists, for emails about a list (read each morning).
+[[services]]
+binding = "LISTS"
+service = "state-lists"
+
 [vars]
 DAILY_CAP = "95"  # Resend's free plan sends 100 a day; the rest are kept for confirmations
 

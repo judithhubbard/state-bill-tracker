@@ -20,8 +20,9 @@ function go(sql, args) {
   if (/\?\d/.test(sql)) return p.all(Object.fromEntries(args.map((a, i) => [`?${i + 1}`, a])));
   return p.all(...args);
 }
-const env = { LINK_SECRET: "test", ALLOW: "ann@example.com", DAILY_CAP: "95", DB: { prepare: (s) => stmt(s), batch: async (a) => { for (const x of a) await x.run(); } } };
+const env = { LINK_SECRET: "test", LISTS: { fetch: async (u) => { const l = lists[String(u).split("/").pop()]; return l ? new Response(JSON.stringify(l)) : new Response("", { status: 404 }); } }, ALLOW: "ann@example.com", DAILY_CAP: "95", DB: { prepare: (s) => stmt(s), batch: async (a) => { for (const x of a) await x.run(); } } };
 let sent = [], files = {};
+const lists = { earth: { title: "Earth list", state: "all", bills: ["-ny:2025:S500", "+us:2025:HR1"] }, ohio: { title: "Ohio", state: "oh", session: 2025, bills: ["HB7"] } };
 globalThis.fetch = async (u, o) => {
   if (String(u).includes("resend")) { sent.push(...JSON.parse(o.body)); return new Response("{}"); }
   const st = String(u).match(/org\/(..)\/data/)[1];
@@ -45,7 +46,7 @@ ok(c.key && c.bills.length === 2, "confirmed");
 ok((await call("/emails/confirm", { t: "x" })).status === 404, "a made-up link");
 // The morning after tomorrow.
 const t0 = Date.now(), day = (k) => Date.parse(`${iso(t0 + k * D)}T11:00:00Z`);
-const run = async (k) => { for (let i = 0; i < 4; i++) await W.morning(env, day(k) + i * 3e5); };
+const run = async (k) => { for (let i = 0; i < 12; i++) await W.morning(env, day(k) + i * 3e5); };
 files.ny = { 2025: { p: "./", bills: { S120: { n: "S120B", t: "Prohibits ending heat service & power in extreme weather", m: [["pass", iso(t0 - 5 * D), "Passed the Senate"]], x: ["floor", "A vote of the full Assembly"] } } } };
 sent = [];
 await run(1);
@@ -70,20 +71,45 @@ ok(sent.length === 1, "a state with far more news than usual is held a day");
 await run(5);
 ok(sent.length === 2, "and let through once it's the usual");
 // Unstarring, stopping, settings, unsubscribing.
+// A list: on, a step on one of its bills (named for the list), a bill added to it, off.
+ok((await (await call("/emails/list", { key: c.key, slug: "earth", on: true })).json()).lists.join() === "earth", "a list on");
+await call("/emails/list", { key: c.key, slug: "ohio", on: true });
+ok(db.prepare("SELECT COUNT(*) n FROM list_bills WHERE bill = 'oh:2025:HB7'").get().n === 1, "a one-state list's bills");
+files.ny[2025].bills.S500 = { n: "S500", t: "A list's bill", m: [["comm", iso(t0 + 6 * D), "Approved by committee"]], x: ["floor", "A vote of the full Senate"] };
+await run(6);
+ok(sent.length === 3 && sent[2].text.includes("NY S 500 (on Earth list)"), "a list's bill moved");
+ok(!/oppos/i.test(sent[2]?.text), "no side in it");
+lists.earth.bills.push("ny:2025:S501");
+await run(7);
+ok(sent.length === 4 && sent[3].subject === "A bill was added to Earth list" && sent[3].html.includes("NY S 501"), `a bill added to a list (${sent[3]?.subject})`);
+await run(8);
+ok(sent.length === 4, "said once");
+ok((await (await call(`/emails/settings?k=${encodeURIComponent(c.key)}`)).text()).includes("Earth list"), "settings name the list");
+const off = new FormData(); off.set("off", "earth");
+await call(`/emails/settings?k=${encodeURIComponent(c.key)}`, off);
+ok(db.prepare("SELECT group_concat(slug) s FROM lists").get().s === "ohio", "a list off");
 await call("/emails/sync", { key: c.key, add: ["nj:2026:A5"], remove: ["us:2025:HR1"] });
 ok(db.prepare("SELECT group_concat(bill) b FROM (SELECT bill FROM bills ORDER BY bill)").get().b === "nj:2026:A5,ny:2025:S120", "a browser's stars");
 ok((await call("/emails/sync", { key: `${c.key.slice(0, -1)}${c.key.endsWith("0") ? 1 : 0}`, add: [] })).status === 404, "a made-up key");
 const k = encodeURIComponent(c.key);
-ok((await (await call(`/emails/stop?k=${k}&b=ny:2025:S120`)).text()).includes("Stop emails about NY S120") && db.prepare("SELECT SUM(muted) n FROM bills").get().n === 0, "stop: the page alone changes nothing");
+ok((await (await call(`/emails/stop?k=${k}&b=ny:2025:S120`)).text()).includes("Stop emails about NY S120") && db.prepare("SELECT COUNT(*) n FROM mutes").get().n === 0, "stop: the page alone changes nothing");
 await call(`/emails/stop?k=${k}&b=ny:2025:S120`, "");
-ok(db.prepare("SELECT SUM(muted) n FROM bills").get().n === 1, "stop");
+ok(db.prepare("SELECT COUNT(*) n FROM mutes").get().n === 1, "stop");
 const f = new FormData(); f.set("often", "w");
 ok((await (await call(`/emails/settings?k=${k}`, f)).text()).includes("Saved") && db.prepare("SELECT often FROM people").get().often === "w", "weekly");
 await call(`/emails/unsubscribe?k=${k}`);
 ok(db.prepare("SELECT COUNT(*) n FROM people").get().n === 1, "unsubscribe: opening it alone changes nothing");
 await call(`/emails/unsubscribe?k=${k}`, "List-Unsubscribe=One-Click");
-ok(["people", "bills", "asks"].every((x) => db.prepare(`SELECT COUNT(*) n FROM ${x}`).get().n === 0), "unsubscribed: everything deleted");
+ok(["people", "bills", "asks", "lists", "mutes"].every((x) => db.prepare(`SELECT COUNT(*) n FROM ${x}`).get().n === 0), "unsubscribed: everything deleted");
 ok((await call(`/emails/settings?k=${k}`)).status === 404, "an old link");
+// Signing up from a list: that list, and not the stars.
+await call("/emails/signup", { email: "ann@example.com", bills: ["ny:2025:S1"], lists: ["earth"] }, { ip: "7" });
+const c2 = await (await call("/emails/confirm", { t: /t=([0-9a-f]+)/.exec(sent[sent.length - 1].text)[1] })).json();
+ok(c2.stars === false && c2.lists.join() === "earth" && !c2.bills.length, "signed up from a list");
+await call("/emails/sync", { key: c2.key, add: ["ny:2025:S1"] });
+ok(db.prepare("SELECT COUNT(*) n FROM bills").get().n === 0, "its stars aren't sent");
+await call("/emails/list", { key: c2.key, slug: "", on: true }); await call("/emails/sync", { key: c2.key, add: ["ny:2025:S1"] });
+ok(db.prepare("SELECT COUNT(*) n FROM bills").get().n === 1, "until they're turned on");
 // Too many tries.
 for (let i = 0; i < 4; i++) await call("/emails/signup", { email: "ann@example.com", bills: [] }, { ip: "9" });
 ok((await call("/emails/signup", { email: "ann@example.com", bills: [] }, { ip: "8" })).status === 429, "too many tries");

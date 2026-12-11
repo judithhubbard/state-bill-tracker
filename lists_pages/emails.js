@@ -2,7 +2,7 @@
 // signed-up browser's stars kept in step with its emails. Not public yet (2026-12-10): nothing shows, and nothing is
 // sent, in a browser that hasn't opened /your-bills/?emails=test.
 const BillEmails = (() => {
-  const KEY = "abt-emails", TEST = "abt-emails-test";   // KEY: {key, sent: [bills the Worker has]}
+  const KEY = "abt-emails", TEST = "abt-emails-test";   // KEY: {key, sent: [starred bills the Worker has], stars: emails cover them (missing: yes), lists: [slugs they cover]}
   const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
   const rec = () => { try { const o = JSON.parse(get(KEY)); return o && o.key ? o : null; } catch (e) { return null; } };
@@ -21,30 +21,45 @@ const BillEmails = (() => {
     return out;
   }
   function sync() {
-    const r = rec(), now = site && r && stars();
+    const r = rec(), now = site && r && r.stars !== false && stars();
     if (!now) return;
     const was = r.sent || [], add = now.filter((b) => !was.includes(b)), remove = was.filter((b) => !now.includes(b));
     if (!add.length && !remove.length) return;
     fetch("/emails/sync", { method: "POST", keepalive: true, body: JSON.stringify({ key: r.key, add, remove }) }).then((x) => {
-      if (x.ok) put(KEY, JSON.stringify({ key: r.key, sent: now }));
+      if (x.ok) return x.json().then((d) => put(KEY, JSON.stringify({ key: r.key, sent: d.stars === false ? [] : now, stars: d.stars, lists: d.lists })));
       else if (x.status === 404) put(KEY, null);   // (unsubscribed, here or elsewhere)
     }).catch(() => {});
   }
-  // The link, for a line of small text: "" where it isn't shown.
-  function link() {
+  // The link, for a line of small text (Starred, or with slug that list's): "" where it isn't shown; "Email settings" where
+  // its emails are on.
+  function link(slug = "") {
     if (!shown()) return "";
-    const r = rec();
-    return r ? `<a href="/emails/settings?k=${encodeURIComponent(r.key)}">Email settings</a>` : '<button type="button" class="linkish" data-emailme aria-expanded="false">Email me updates</button>';
+    const r = rec(), on = r && (slug ? (r.lists || []).includes(slug) : r.stars !== false);
+    return on ? `<a href="/emails/settings?k=${encodeURIComponent(r.key)}">Email settings</a>` : `<button type="button" class="linkish" data-emailme="${String(slug).replace(/[^a-z0-9-]/g, "")}" aria-expanded="false">Email me updates</button>`;
   }
-  function form(box) {
-    box.innerHTML = '<form class="emailme" style="max-width:460px;margin:8px 0 16px"><label style="display:block;font-size:14px;margin:0 0 6px" for="emailmeto">At most one email a day, only when a bill moves</label><span style="display:flex;flex-wrap:wrap;gap:8px"><input id="emailmeto" type="email" required autocomplete="email" placeholder="Your email" style="flex:1 1 220px;min-width:0;min-height:40px;box-sizing:border-box;padding:0 12px;font:inherit;font-size:16px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px"><button class="btn">Email me</button></span><p role="status" style="margin:8px 0 0"></p></form>';
+  // Already signed up: the list (or the starred bills) turned on, no form.
+  async function turnOn(btn, slug) {
+    const r = rec();
+    btn.disabled = true;
+    try {
+      const x = await fetch("/emails/list", { method: "POST", body: JSON.stringify({ key: r.key, slug, on: true }) }), d = await x.json();
+      if (x.status === 404) { put(KEY, null); btn.disabled = false; return; }   // (unsubscribed: the next click asks for an address)
+      if (!d.ok) throw new Error();
+      put(KEY, JSON.stringify({ key: r.key, sent: r.sent && r.stars !== false ? r.sent : [], stars: d.stars, lists: d.lists }));
+      sync();
+      const s = document.createElement("span"); s.setAttribute("role", "status"); s.innerHTML = `Emails on · ${link(slug)}`;
+      btn.replaceWith(s);
+    } catch (e) { btn.disabled = false; btn.textContent = "Couldn’t turn on emails. Try again."; }
+  }
+  function form(box, slug) {
+    box.innerHTML = `<form class="emailme" style="max-width:460px;margin:8px 0 16px"><label style="display:block;font-size:14px;margin:0 0 6px" for="emailmeto">At most one email a day, only when ${slug ? "a bill on this list" : "a bill"} moves</label><span style="display:flex;flex-wrap:wrap;gap:8px"><input id="emailmeto" type="email" required autocomplete="email" placeholder="Your email" style="flex:1 1 220px;min-width:0;min-height:40px;box-sizing:border-box;padding:0 12px;font:inherit;font-size:16px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px"><button class="btn">Email me</button></span><p role="status" style="margin:8px 0 0"></p></form>`;
     const f = box.firstChild, say = f.querySelector("[role=status]");
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
       const b = f.querySelector("button"), email = f.querySelector("input").value;
       b.disabled = true; say.textContent = "";
       try {
-        const r = await fetch("/emails/signup", { method: "POST", body: JSON.stringify({ email, bills: stars() || [] }) }), d = await r.json();
+        const r = await fetch("/emails/signup", { method: "POST", body: JSON.stringify(slug ? { email, lists: [slug] } : { email, bills: stars() || [] }) }), d = await r.json();
         if (d.ok) { const p = document.createElement("p"); p.textContent = `Check your email: we sent ${email} a link to confirm.`; p.setAttribute("role", "status"); box.replaceChildren(p); return; }
         say.textContent = d.error || "Something went wrong. Please try again.";
       } catch (err) { say.textContent = "Something went wrong. Please try again."; }
@@ -53,11 +68,15 @@ const BillEmails = (() => {
     f.querySelector("input").focus();
   }
   document.addEventListener("click", (e) => {
-    const b = e.target.closest && e.target.closest("[data-emailme]"), box = b && document.getElementById("emailbox");
+    const b = e.target.closest && e.target.closest("[data-emailme]"), slug = b && b.dataset.emailme;
+    if (!b) return;
+    if (rec()) return turnOn(b, slug);
+    const near = b.closest("[data-emailarea]"), box = (near && near.querySelector(".emailbox")) || document.getElementById("emailbox");
     if (!box) return;
     const open = !box.firstChild;
+    for (const x of document.querySelectorAll(".emailbox")) x.replaceChildren();
     b.setAttribute("aria-expanded", String(open));
-    if (open) form(box); else box.replaceChildren();
+    if (open) form(box, slug);
   });
   if (site) {
     setTimeout(sync, 3000);

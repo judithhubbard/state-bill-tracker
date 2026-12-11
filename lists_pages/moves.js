@@ -24,7 +24,7 @@ const BillMoves = (() => {
   };
   // The rest, from the history's lines (the legislature's words, or the plain ones).
   const REF = /^(?:re-?)?(?:referred|committed|recommitted|assigned|sent)\b|^(?:first|second|third|1st|2nd|3rd) read/i;
-  const NOT = /\b(?:fiscal|filed|offered|proposed|printed|received|requested|scheduled|placed on|calendar|agenda|notice|deferred|postponed|carried over|withdrawn from|pending|motion to reconsider|reading copy|engross|enroll|co-?sponsor)/i;
+  const NOT = /\b(?:fiscal|title amendment|filed|offered|proposed|printed|received|requested|scheduled|placed on|calendar|agenda|notice|deferred|postponed|carried over|withdrawn from|pending|motion to reconsider|reading copy|engross|enroll|co-?sponsor)/i;
   const RULES = [
     ["override", /\boverr?(?:ode|id(?:den|e))\b|\bnotwithstanding the objections\b/i],
     ["agree", /\bconference (?:committee )?report\b.{0,30}\b(?:adopted|agreed|approved|accepted|passed)|\badopted the conference|^(?:house |senate |assembly )?concurred\b|\bconcurred in\b.{0,40}\bamendments?|\bconcurs? (?:in|with)\b/i],

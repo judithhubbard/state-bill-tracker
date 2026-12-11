@@ -12,6 +12,10 @@
   /your-bills/?emails=test.
 - Where it differs from the plan below: the "Next:" words are worked out more simply than the bill's own panel (billfacts.js's
   stepNow()), and left out where that can't say.
+- **Lists** (2026-12-10, the owner: yes): each list's tab on Your bills, made or followed, has its own "Email me updates";
+  following alone sends nothing. One email still; a list's bill says "On Earth list", a bill its author adds gets one
+  line, a bill taken off stops. No sides in the email; the author can't see who gets emails. Read each morning from the lists
+  Worker. Settings shows each list with a Stop. Signing up from a list covers that list, not the stars. Issues: not now.
 - **Not built yet:** the link in an opened bill; opening the bill's contact box from the email's button; meetings moved
   or canceled; a sign-in link for a new device (signing up again with the same address does it now); stopping an address
   that bounces; bills that die when a session ends; text of the privacy section.
