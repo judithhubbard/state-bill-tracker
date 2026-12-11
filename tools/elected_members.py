@@ -5,7 +5,7 @@ states/elected_2026.json's party totals; a chamber whose count doesn't match is 
 election lists the winners; the page adds the senators who weren't up. Congress is states/us/elected.py's. South Dakota's
 are its Legislature's own list of the 2027 session's members (sdlegislature.gov's API); Vermont's the Secretary of State's
 official results (static.electionresults.vermont.gov, which the results site reads); DC's are written here.
-Illinois's and Rhode Island's are MultiState's result pages (multistate.us/elections/results/, whose robots.txt bars
+Illinois's, Rhode Island's and Utah's are MultiState's result pages (multistate.us/elections/results/, whose robots.txt bars
 nothing): Illinois's elections board bars programs, Rhode Island's refuses them, and Wikipedia's pages have no winners yet.
 
 Usage: python3 tools/elected_members.py CACHE_DIR   (pages are kept in CACHE_DIR; a page there isn't read again)
@@ -17,9 +17,13 @@ from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "states", "elected_members_2026.json")
-NAMES = dict(ak="Alaska", co="Colorado", ct="Connecticut", ga="Georgia", ia="Iowa", ks="Kansas", ky="Kentucky",
+NAMES = dict(**{"or": "Oregon"}, ak="Alaska", ar="Arkansas", az="Arizona", tx="Texas", wa="Washington", wy="Wyoming",
+             co="Colorado", ct="Connecticut", ga="Georgia", ia="Iowa", ks="Kansas", ky="Kentucky",
              ma="Massachusetts", md="Maryland", mi="Michigan", mn="Minnesota", nc="North Carolina", ne="Nebraska",
              nm="New Mexico", ny="New York", oh="Ohio", wi="Wisconsin")
+# Names misspelled or left out in Wikipedia's tables, as MultiState's have them (every state compared, 2026-12-11).
+FIX = {"Goose Gessaman": "Dennis Geesaman", "Angelita Meija": "Angelita Mejia", "Ukeme Awakessian Jetter": "Ukeme Awakessien Jeter"}
+ADD = {"tx": [["H", "61", "Keresa Richardson", "R"]]}
 # (Not up in 2026, so there's no page.)
 NOT_UP = {("ks", "S"), ("nm", "S")}
 LOWER = {"md": ["House of Delegates"], "wi": ["State Assembly"], "ny": ["State Assembly"]}
@@ -195,7 +199,7 @@ def multistate(slug):
         m = re.fullmatch(r"(?:\w+ )?([HS])D-(\d+)", x[0]) if x else None
         w = re.match(r"(?:(?:Rep|Sen)\. )?(.+?) \((\w+)\)", x[1]) if m else None
         if w:
-            rows[(m[1], m[2])] = [m[1], m[2], w[1].strip(), w[2]]
+            rows[(m[1], m[2])] = [m[1], m[2], w[1].strip(), "I" if w[2] == "Unaffiliated" else w[2]]
     return list(rows.values())
 
 
@@ -203,6 +207,7 @@ def multistate(slug):
 SOURCE = {"sd": ["the South Dakota Legislature", "https://sdlegislature.gov/Legislators"],
           "vt": ["the Vermont Secretary of State", "https://electionresults.vermont.gov/"],
           "il": ["MultiState", "https://www.multistate.us/elections/results/illinois-2026"],
+          "ut": ["MultiState", "https://www.multistate.us/elections/results/utah-2026"],
           "ri": ["MultiState", "https://www.multistate.us/elections/results/rhode-island-2026"]}
 
 # The Council of 2027: the winners of November 2026 (Wikipedia's page on the election) and the members whose seats
@@ -226,16 +231,19 @@ if __name__ == "__main__":
             titles = ([f"2026 {n} Legislature election"] if st == "ne" else [f"2026 {n} Senate election", f"2026 {n} State Senate election"] if c == "S"
                       else [f"2026 {n} {h} election" for h in LOWER.get(st, ["House of Representatives"])])
             w = winners(clean(page(titles, folder)))
+            # (Undecided: Texas's House District 93, whose winner was ruled ineligible; elected_2026.json.)
+            w = [x for x in w if (st, c, re.sub(r"\D", "", x[0])) != ("tx", "H", "93")]
             have = Counter(x[2] for x in w)
             total = sum(want.get(p, 0) for p in "DRIPG")
             # A chamber wholly up matches its totals (a seat or two short where one isn't called); one partly up has no more.
             ok = bool(w) and all(have[p] <= want.get(p, 0) for p in have if total) and (not total or len(w) >= total - 2 or len(w) <= total * 0.8)
             print(st, c, len(w), dict(have), "ok" if ok else f"LEFT OUT: {total} wanted")
             if ok:
-                got += [[c, re.sub(r" \(special\)$", "", d), nm, p] for d, nm, p in w]
+                got += [[c, re.sub(r" \(special\)$| sp\.?$", "", d), nm, p] for d, nm, p in w]
         if got:
-            out[st] = {"as_of": date.today().isoformat(), "members": got}
-    for st, rows in (("sd", south_dakota()), ("vt", vermont()), ("dc", DC), ("il", multistate("illinois")), ("ri", multistate("rhode-island"))):
+            out[st] = {"as_of": date.today().isoformat(), "members": [[h, d, FIX.get(nm, nm), p] for h, d, nm, p in got] + ADD.get(st, [])}
+    for st, rows in (("sd", south_dakota()), ("vt", vermont()), ("dc", DC), ("il", multistate("illinois")), ("ri", multistate("rhode-island")),
+                     ("ut", multistate("utah"))):
         print(st, {c: dict(Counter(r[3] for r in rows if r[0] == c)) for c in e26[st]["chambers"]}, "wanted",
               {c: {p: w[p] for p in "DRIP" if p in w} for c, w in e26[st]["chambers"].items()})
         if all(any(r[0] == c for r in rows) for c in e26[st]["chambers"]):  # (an empty list would show today's members as 2027's)

@@ -2033,7 +2033,8 @@ Nebraska's house is nonpartisan, Alaska's are coalitions.
   a link where they have a page here), closed until opened, with a box to find a name or place. next_session.py's
   member_lists(): the state's own contacts_2027.json once downloaded; this session's members where none were elected; else
   states/elected_members_2026.json, read by hand, 2026-12-11 (tools/elected_members.py, states/us/elected.py: Wikipedia; South Dakota's Legislature,
-  Vermont's Secretary of State, MultiState for Illinois and Rhode Island) and matched
+  Vermont's Secretary of State, MultiState for Illinois, Rhode Island and Utah, where Wikipedia's
+  table repeats two winners) and matched
   to elected_2026.json's party totals, plus the senators who weren't up. A list under 90% whole isn't shown.
   Independents' caucus: `caucus` in elected_2026.json's chambers (Congress's only).
 
