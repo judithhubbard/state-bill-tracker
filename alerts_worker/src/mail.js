@@ -62,7 +62,14 @@ function action(b) {
   if (meet && b.x && b.x[0] === "comm") return "Write to the committee";
   return { comm: "Write to the committee chair", floor: "Write to your legislator", gov: "Write to the governor", agree: "Write to your legislator" }[(b.x || [])[0]] || "";
 }
-export function alertMail(to, bills, key, today, added = []) {
+// What a person signed up for, as a sentence: "You signed up for emails about your starred bills and the list "Earth", up
+// to once a day." (the owner, 2026-12-10). who: {often, stars, lists: [titles]}.
+export function signedUp({ often = "d", stars = 1, lists = [] } = {}) {
+  const names = lists.length > 2 ? `${lists.length} lists` : lists.length ? `the list${lists.length > 1 ? "s" : ""} ${lists.map((t) => `“${t || "Untitled list"}”`).join(" and ")}` : "";
+  const what = [stars || !names ? "your starred bills" : "", names].filter(Boolean).join(" and ");
+  return `You signed up for emails about ${what}, ${often === "w" ? "once a week, on Mondays" : "up to once a day"}.`;
+}
+export function alertMail(to, bills, key, today, added = [], who = {}) {
   for (const b of bills) {
     // (The whole title, but for the few that run on past 400 characters: ended at a whole word.)
     if (b.t.length > 400) b.t = `${b.t.slice(0, 400).replace(/\s+\S*$/, "").replace(/[,;:]$/, "")}…`;
@@ -93,6 +100,6 @@ export function alertMail(to, bills, key, today, added = []) {
     // (The change leads, in the biggest words; the title is small under it; what to do is a plain link: the owner, 2026-12-10.)
     html: shell(items.map(({ b, first, also, next, stop }) => `<div style="padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid ${L}"><p style="margin:0 0 4px;font-size:17px;line-height:1.4"><a href="${esc(b.u)}" style="color:${T};font-weight:600;text-decoration:none;white-space:nowrap">${esc(placed(b))}</a> <b>${esc(first)}</b></p><p style="margin:0 0 4px;font-size:15px;color:${M}">${esc(b.t)}</p>${also ? `<p style="margin:0 0 4px;font-size:15px">${esc(also)}</p>` : ""}${next ? `<p style="margin:0 0 4px;font-size:15px">Next: ${esc(next)}</p>` : ""}${b.lists && b.lists.length ? `<p style="margin:0 0 4px;font-size:14px;color:${M}">On ${esc(b.lists.join(", "))}</p>` : ""}<p style="margin:8px 0 0;font-size:14px">${b.act ? `<a href="${esc(b.u)}" style="color:${T}">${esc(b.act)}</a><span style="color:${M}"> &nbsp;·&nbsp; </span>` : ""}<a href="${esc(stop)}" style="color:${M}">Stop emails about this bill</a></p></div>`).join("")
       + news.map((x) => line(`<b>Added to ${esc(x.title)}:</b> ${x.links.map(([t, u]) => `<a href="${esc(u)}" style="color:${T}">${esc(t)}</a>`).join(", ")}`)).join("")
-      + `<p style="margin:0 0 18px"><a href="${SITE}/your-bills/" style="color:${T}">See all your bills</a></p><p style="margin:0;color:${M};font-size:14px"><a href="${esc(set)}" style="color:${M}">Change how often you get these messages</a> · <a href="${esc(unsub)}" style="color:${M}">Unsubscribe</a><br><a href="${SITE}/" style="color:${M}">${SIGN}</a></p>`),
-    text: items.map(({ b, changed, next, stop }) => `${placed(b)}${b.lists && b.lists.length ? ` (on ${b.lists.join(", ")})` : ""}: ${b.t}\n${b.u}\nWhat changed: ${changed}\n${next ? `Next: ${next}\n` : ""}Stop emails about this bill: ${stop}\n`).join("\n") + news.map((x) => `Added to ${x.title}: ${x.links.map(([t]) => t).join(", ")}\n`).join("") + `\nAll your bills: ${SITE}/your-bills/\nChange how often you get these messages: ${set}\nUnsubscribe: ${unsub}\n${SIGN}: ${SITE}\n` };
+      + `<p style="margin:0 0 18px"><a href="${SITE}/your-bills/" style="color:${T}">See all your bills</a></p><p style="margin:0;color:${M};font-size:14px">${esc(signedUp(who))} <a href="${esc(set)}" style="color:${M};white-space:nowrap">Change the frequency</a></p><p style="margin:10px 0 0;color:${M};font-size:14px"><a href="${esc(unsub)}" style="color:${M}">Unsubscribe</a> · <a href="${SITE}/" style="color:${M}">${SIGN}</a></p>`),
+    text: items.map(({ b, changed, next, stop }) => `${placed(b)}${b.lists && b.lists.length ? ` (on ${b.lists.join(", ")})` : ""}: ${b.t}\n${b.u}\nWhat changed: ${changed}\n${next ? `Next: ${next}\n` : ""}Stop emails about this bill: ${stop}\n`).join("\n") + news.map((x) => `Added to ${x.title}: ${x.links.map(([t]) => t).join(", ")}\n`).join("") + `\nAll your bills: ${SITE}/your-bills/\n\n${signedUp(who)}\nChange the frequency: ${set}\nUnsubscribe: ${unsub}\n${SIGN}: ${SITE}\n` };
 }

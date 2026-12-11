@@ -253,7 +253,9 @@ async function mailFor(env, p, today) {
   // (Which lists a bill is on, for one that isn't starred.)
   const on = (await env.DB.prepare("SELECT x.bill, i.title FROM lists l JOIN list_bills x ON x.slug = l.slug JOIN list_info i ON i.slug = l.slug JOIN people p ON p.id = l.person WHERE l.person = ?1 AND NOT (p.stars = 1 AND EXISTS (SELECT 1 FROM bills b WHERE b.person = ?1 AND b.bill = x.bill))").bind(p.id).all()).results;
   for (const b of list) b.lists = [...new Set(on.filter((x) => b.keys.includes(x.bill)).map((x) => x.title).filter(Boolean))];
-  return list.length || added.length ? alertMail(p.email, list, await keyFor(env, p.id), today, added) : null;
+  if (!list.length && !added.length) return null;
+  const lists = (await env.DB.prepare("SELECT i.title FROM lists l LEFT JOIN list_info i ON i.slug = l.slug WHERE l.person = ? ORDER BY l.since").bind(p.id).all()).results.map((x) => x.title);
+  return alertMail(p.email, list, await keyFor(env, p.id), today, added, { often: p.often, stars: p.stars, lists });
 }
 export async function morning(env, now = Date.now()) {
   const today = isoDay(now), monday = eastern(now).getUTCDay() === 1;
