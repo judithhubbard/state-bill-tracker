@@ -198,7 +198,8 @@ def _votes(rec):
         if h not in HOUSE:
             continue
         passed = bool(re.match(r"pass", x.get("Action") or "", re.I))
-        opt = {"Y": "yes", "N": "no", "NV": "not voting", "E": "excused", "A": "absent", "P": "present"}
+        # ("V": a vacant seat, not a member who didn't vote: convert.py's code "vacant". 2026-12-11.)
+        opt = {"Y": "yes", "N": "no", "NV": "not voting", "E": "excused", "A": "absent", "P": "present", "V": "vacant"}
         out.append({"organization": {"classification": ORG[h]}, "motion_classification": ["passage"],
                     "motion_text": "Passed" if passed else "Failed", "result": "pass" if passed else "fail",
                     "start_date": full(x.get("ReportDate") or (heads.get(aid) or {}).get("ActionDate")),

@@ -1309,6 +1309,22 @@ def check(state):
         big = [r["nums"][0] for r in recs for v in r["votes"] if v[1] == "F" and seats.get(v[0]) and v[4] + v[5] > seats[v[0]]]
         if big:
             say(state, "FAIL", f"{s}: {len(big)} floor votes have more ayes and noes than their house has seats, e.g. {big[:4]}")
+        # A house's passage on a day when every floor vote that house took on the bill failed: a motion read as the
+        # passage (Arizona's HCR 2038 of 2024, "Passed the Senate" between its 14-15 and 15-14 failures, the motion to
+        # reconsider; 2026-12-11). keyDates[1] and [2]: the Senate's and the lower house's passage days. (A LOOK under 1%
+        # of the bills: Maine's 5 a session and Nebraska's LB 48A of 2025, first run, not read yet.)
+        lost_day = []
+        for r in recs:
+            kd = r.get("keyDates") or []
+            for h, k in (("S", 1), (getattr(P, "LOWER", "A"), 2)):
+                for d in (kd[k] if len(kd) > k and isinstance(kd[k], str) else "").split(";"):
+                    fv = [v for v in r["votes"] if v[1] == "F" and v[0] == h and str(v[3])[:10] == d[:10]] if d else []
+                    if fv and not any((v[7] if len(v) > 7 and v[7] else ("P" if v[4] > v[5] else "F")).endswith("P") for v in fv):
+                        lost_day.append(f"{r['nums'][0]} {h} {d[:10]}")
+        if lost_day:
+            say(state, "FAIL" if len(lost_day) > 0.01 * len(recs) else "LOOK",
+                f"{s}: {len(lost_day)} passages on a day when every floor vote in that house failed (a motion read as "
+                f"the passage?), e.g. {lost_day[:4]}")
         # Votes that never arrived: CO's download read committee votes first, and about 900 voice votes it couldn't save
         # took every run's time (2026-11-22), so the live site had 1,226 committee votes and no floor vote. A state with
         # roll calls should have a floor vote for most bills that passed a house.

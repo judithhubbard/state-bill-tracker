@@ -79,9 +79,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   of 2023 read "Override failed on all 11 line-item vetoes"; Mississippi's JR 201 and JR 1 (third 2026 special session)
   shown as adopted by both houses; Tennessee's HB 308 of 2025 no longer "Set aside"; AZ HB 2096 of 2024 "Voted down on the
   floor". Read the publish's data_check LOOK "at one house with both houses' passage and nothing saying the versions
-  differ" across states (new). Left from the checks: AZ's History counts vacant seats as "not voting" (HB 2096 of 2024: "3
-  not voting" for 1 and 2 vacant); AZ HCR 2038 of 2024's "Every action" (Open States' copy) lists "Passed the Senate"
-  between two failed votes (both 14-15 and 15-14 failed: 16 needed); NJ A1040 (veterans' rides paid from the Casino Revenue Fund) taken off sports betting 2026-12-11 (issues.py EXCLUDE).
+  differ" across states (new). Left from the checks: NJ A1040 (veterans' rides paid from the Casino Revenue Fund) taken
+  off sports betting 2026-12-11 (issues.py EXCLUDE). After Arizona's next publish: HB 2096 of 2024's February 13 vote
+  reads "29–28 (1 not voting, 2 seats empty)" and HCR 2038's June 15 line "Senate reconsidered the third reading".
 - Older years after 2026-12-12 08:03 UTC: FL, then WV, then VA light-history what=true runs, one at a time.
 - January, as each state's main page moves to its 2027 session: an outgoing member's old address (ny, us) says "No longer in
   office" and a new member's opens their full page (docs/features.md, "New and outgoing legislators' pages").
@@ -463,6 +463,9 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
 
+- 2026-12-11: Arizona's empty seats in roll calls (code "vacant", no longer "not voting") and Open States' lost votes and
+  reconsiderations read as passages (HCR 2038 of 2024; 50 bills of 2024, two no longer passed both houses): states/az/NOTES.md,
+  docs/data-traps.md.
 - 2026-12-11: the live-check backlog: the 2026-12-11 publishes (Your bills' folding, a list's top, the news box,
   Earthquakes without Balcones, Mississippi's maps, bills saved under both numbers, the police/child care/heat/minimum wage
   topics, History's last-action date, people in the front page's search, "Members in 2027" on /us/, /ny/, /pa/), the

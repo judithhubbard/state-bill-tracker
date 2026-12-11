@@ -1125,3 +1125,17 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   failed 29-28 and 27-31 (31 needed); its road said so, its label didn't. billfacts.js's `factsOf()` sets `floorDown` on
   an ended stage-1 bill whose last passage line is the converters' shared "FAILED", and `words()` says "Voted down on the
   floor".
+- **Empty seats as "not voting", and a reconsideration read as a passage (Arizona, live check 2026-12-11).** Open States'
+  Arizona roll calls list a vacant seat under its last member's name, option "other", outside the counts (HB 2096 of 2024,
+  February 13: "3 not voting" for Lydia Hernandez and the empty seats of Leezah Sun and Amish Shah; apps.azleg.gov's own
+  roll call says NV 1, Vacant 2, and codes them "V"). convert.py's `empty_seats()` makes the names beyond the counts code
+  "vacant" when exactly that many weren't seated that day (447 of 2024's 1,320 floor votes), and azleg_source.py maps "V" to
+  it. And HCR 2038 of 2024 read "Passed the Senate" between its 14-15 and 15-14 failures (16 needed): Open States marks 38
+  of 2024's lost votes "pass" (motion "failed to pass"), so the 15-14 vote counted as a passage, and the "PASSED" line
+  between them was the motion to reconsider ("RECON_3RD PASSED"). `lost()` now takes the motion's word; a "PASSED" with
+  no roll call after a failure that day reads "Senate reconsidered the third reading" (or "the final vote"), and one
+  before a failed final vote "House concurred in the Senate's amendments" (were "Committee of the Whole: passed" or a
+  passage: 50 bills of 2024; HB 2686 and SB 1290 no longer passed both houses, the Legislature's "Held in Senate" and
+  "Held in House"). data_check: a LOOK for unmatched empty seats and for floor votes shown as passed short of a majority
+  of members (Arizona's source checks), and, for every state, "passages on a day when every floor vote in that house
+  failed".

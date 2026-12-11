@@ -50,6 +50,20 @@ def source_checks(loaded):
         if bad:
             out.append(("LOOK", f"{s}: {len(bad)} bills whose stage or different-versions mark disagrees with apps.azleg.gov's "
                                f"final disposition: " + ", ".join(f"{n} {h} '{d}'" for n, h, d in bad[:6])))
+    for s, n in sorted(UNMARKED.items()):
+        if n:
+            out.append(("LOOK", f"{s}: {n} roll calls list more names than their counts (empty seats) without telling which"
+                                " names are the empty seats (shown as not voting)"))
+    # A floor vote shown as passed short of the majority of members a bill needs (16 or 31): Open States' result "pass"
+    # with the motion "failed to pass" (HCR 2038 of 2024, 15-14 in the Senate; 2026-12-11: lost()). A LOOK: Open States
+    # also files a recorded motion as a "Passed" roll call (SB 1148 of 2025, 15-10 on March 17, beside its failed reading).
+    need = {"S": 16, "H": 31}
+    for s, recs in sorted(loaded.items()):
+        short = [f"{r['nums'][0]} {v[0]} {v[3]} {v[4]}-{v[5]}" for r in recs for v in r["votes"]
+                 if v[1] == "F" and not (len(v) > 7 and v[7]) and v[4] > v[5] and v[4] < need[v[0]]]
+        if short:
+            out.append(("LOOK", f"{s}: {len(short)} floor votes shown as passed with fewer yes votes than a majority of "
+                                f"the house's members (a failed vote, or a motion?), e.g. {short[:4]}"))
     if A.UNKNOWN:
         out.append(("LOOK", "apps.azleg.gov action codes read only as their code: "
                     + ", ".join(f"{k} ({n})" for k, n in A.UNKNOWN.most_common(8))))
@@ -125,6 +139,8 @@ def disposition_kind(d, origin):
     return None
 
 
+# (session -> roll calls listing more names than their counts whose empty seats couldn't be told: empty_seats())
+UNMARKED = defaultdict(int)
 # (session -> [(bill, ours, the disposition)]) apps.azleg.gov's records whose differ/stage disagree with the Legislature's
 # own final disposition: source_checks() lists them.
 DISAGREE = defaultdict(list)
@@ -319,6 +335,7 @@ def roster(session):
     except (OSError, ValueError):
         none = lambda houses, name, day=None: None
         none.by_id = lambda pid, day=None: None
+        none.seated = lambda pid, h, day: True
         return none
     # A role ending in a session's first two weeks is the term before it (the old terms end on the opening day: Mitzi
     # Epstein's House seat, Alma Hernández's old district).
@@ -382,7 +399,19 @@ def roster(session):
         p, r = rs[-1]
         return {"id": p["id"], "name": p["name"], "party": party_of(p, day), "district": r["district"], "house": r["house"]}
     resolve.by_id = by_id
+
+    def seated(pid, h, day):
+        """Whether the person held a seat in house h on that day (Open States' people data)."""
+        return any(r["house"] == h and (not r["start"] or r["start"] <= day) and (not r["end"] or r["end"] > day)
+                   for p in everyone if p["id"] == pid for r in p["roles"] + ROLE_FIX.get(pid, []))
+    resolve.seated = seated
     return resolve
+
+
+def lost(v):
+    """An Open States roll call that failed: its result, or its motion when the two disagree (38 of 2024's: "failed to pass"
+    with the result "pass", short of the 31 or 16 a bill needs or of two-thirds: HB 2091 of 2024, 15-13 in the Senate)."""
+    return v.get("result") == "fail" or text(v.get("motion_text")).lower().startswith("fail")
 
 
 def veto_message(session, p, stage, day):
@@ -419,6 +448,33 @@ def load_session(session):
     parties = _PARTIES.setdefault(session, {})
     resolve = roster(session)
 
+    def empty_seats(h, v, day):
+        """A roll call's vacant seats, as the ids of its vote entries (2026-12-11). apps.azleg.gov's records mark them ("V",
+        azleg_source.py's option "vacant"). Open States' list them as "other" under the seat's last member's name, outside
+        the counts (HB 2096 of 2024, February 13: 29 yes, 28 no, 1 not voting, and three names "other": Lydia Hernandez,
+        who didn't vote, and Leezah Sun's and Amish Shah's empty seats). So the names beyond the counts are the empty seats,
+        known when exactly that many of the non-voters weren't seated that day; else (Open States' people data too vague
+        to tell which: 10 roll calls of January 2024) none is marked."""
+        listed = v.get("votes") or []
+        marked = {id(x) for x in listed if x.get("option") == "vacant"}
+        if marked:
+            return marked
+        extra = len(listed) - sum(c["value"] for c in v.get("counts") or [])
+        if extra <= 0:
+            return set()
+        gone = set()
+        UNMARKED[session] += 1  # (until found below)
+        for x in listed:
+            if x.get("option") in ("yes", "no"):
+                continue
+            pid = (x.get("voter") or {}).get("id") or (resolve(h, text(x.get("voter_name")), day) or {}).get("id")
+            if pid and not resolve.seated(pid, h, day):
+                gone.add(id(x))
+        if len(gone) == extra:
+            UNMARKED[session] -= 1
+            return gone
+        return set()
+
     def voter(h, x, day):
         """A roll-call name as a seat ("H:12a") when the voter holds one now, as the API's years do; else "H?Name"."""
         pid = (x.get("voter") or {}).get("id")
@@ -437,6 +493,7 @@ def load_session(session):
     listed = {} if azleg(session) else chapters(session)
     finals = {} if azleg(session) else dispositions(session)
     DISAGREE.pop(session, None)
+    UNMARKED.pop(session, None)
     # "What it does": the research staffs' yearly Summary of Legislation (states/az/books.py), on every measure that
     # passed the Legislature.
     book = books.summaries(os.path.join(P.DATA, "azleg", "books"), session)
@@ -490,11 +547,27 @@ def load_session(session):
         # line and no roll call has a final disposition saying it didn't pass that house. And a vote that failed and then
         # passed the same day, reconsidered, did pass (HB 2378 of 2023, 28-31 and then 49-11).
         carried = {((v.get("start_date") or "")[:10], ORG.get((v.get("organization") or {}).get("classification")))
-                   for v in b.get("votes") or [] if v.get("result") == "pass" and any(c["value"] for c in v.get("counts") or [])}
+                   for v in b.get("votes") or [] if not lost(v) and any(c["value"] for c in v.get("counts") or [])}
 
+        # A "PASSED" after a failed third reading the same day is the motion to reconsider it (2026-12-11, apps.azleg.gov's
+        # "RECON_3RD PASSED" on HB 2044 and HB 2713 of 2024, and on HCR 2038 of 2024 between its 14-15 and 15-14 failures:
+        # the Legislature's "Failed in Senate on Third Reading on Reconsideration").
         def passage(i, d, h, t):
             if not t.startswith("PASSED") or b.get("_azleg") or (d, h) in carried or (session < 2023 and (d, h) not in failed_days):
                 return t
+            # In a house that passed it before the other did, a vote is the final vote on the other's amendments (passages
+            # with their roll call only: SB 1047 of 2024's House "PASSED" of February 26 is a motion).
+            them = "S" if h == "H" else "H"
+            mine = [j for j, s in enumerate(steps[:i]) if s[1] == h and s[2] == f"PASSED {HOUSE[h].upper()}" and (s[0], h) in carried]
+            final = bool(mine) and any(s[1] == them and s[2] == f"PASSED {HOUSE[them].upper()}" and (s[0], them) in carried
+                                       for s in steps[mine[0]:i])
+            if any(s[0] == d and s[1] == h and s[2] == "FAILED" for s in steps[:i]):
+                # (SB 1216 of 2024: "FINAL FAILED" 13-17, then "RECON_FNL PASSED", the final vote reconsidered.)
+                return f"{HOUSE[h]} reconsidered the {'final vote' if final else 'third reading'}"
+            # Before a failed final vote: the motion to concur in the other's amendments (HB 2022 and HB 2060 of 2024,
+            # "CONCUR PASSED" and then "FINAL FAILED" 29-28).
+            if (d, h) in failed_days and final:
+                return f"{HOUSE[h]} concurred in the {HOUSE[them]}'s amendments"
             if (d, h) in failed_days or not any(s[1] == h and s[2] in ("FAILED", "PASSED SENATE", "PASSED HOUSE") for s in steps[:i]):
                 return "Committee of the Whole: passed"
             return "A motion passed"
@@ -634,10 +707,13 @@ def load_session(session):
             if not any(counts.values()) or text(v.get("motion_text")).lower() == "do pass":
                 continue  # the Committee of the Whole's unrecorded "do pass"
             day = (v.get("start_date") or "")[:10]
-            names_ = [[voter(h, x, day), "N" if x.get("option") == "no" else "A"] for x in v.get("votes") or [] if x.get("option") != "yes"]
+            empty = empty_seats(h, v, day)
+            names_ = [[f"{h}#vacant {i + 1}", "vacant"] for i in range(len(empty))] + \
+                [[voter(h, x, day), "N" if x.get("option") == "no" else "A"] for x in v.get("votes") or [] if x.get("option") != "yes" and id(x) not in empty]
             votes.append([h, "F", None, (v.get("start_date") or "")[:10], counts.get("yes", 0), counts.get("no", 0), names_]
-                         # (Short of the 31 or 16 a bill needs, or of two-thirds: HB 2096 of 2024, 29-28.)
-                         + (["F"] if v.get("result") == "fail" and counts.get("yes", 0) > counts.get("no", 0) else []))
+                         # (Short of the 31 or 16 a bill needs, or of two-thirds: HB 2096 of 2024, 29-28; HCR 2038 of 2024,
+                         # 15-14 in the Senate, which Open States marks "pass" with the motion "failed to pass".)
+                         + (["F"] if lost(v) and counts.get("yes", 0) > counts.get("no", 0) else []))
         # Committee roll calls (apps.azleg.gov's records, 2026-12-02: azleg_source.py's _committee_votes()): each committee's
         # vote on the bill, with its result; members named when the roll call was read (a tally alone until then).
         for h, cname, day, yes, no, result, marks in b.get("_cvotes") or []:

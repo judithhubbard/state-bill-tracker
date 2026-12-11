@@ -333,6 +333,18 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   DP 14-0 and HB 2168's House Government DPA/SE 7-0 and Senate Government DPA 4-2), all matching; SB 1001 of 2023 as the
   survey recorded it (Senate Education DPA 4-3, Rules PFC 4-3, House Appropriations DP 9-6, Rules C&P 5-3; House
   Education's W/D not a vote).
+- **Empty seats and lost votes in Open States' roll calls (2026-12-11, the live checks):** a vacant seat is listed under
+  its last member's name as "other", outside the counts (HB 2096 of 2024, February 13: 29-28, NV 1, and Sun's and Shah's
+  empty seats; apps.azleg.gov's roll call agrees: NV 1, Vacant 2, each "V"). convert.py's `empty_seats()` marks the names
+  beyond the counts code "vacant" ("29-28 (1 not voting, 2 seats empty)") when exactly that many of the non-voters weren't
+  seated that day by people.json; else none (6 roll calls of January 2024, when Open States' dates for Shah, Salman, Sun and
+  Longdon can't tell which seat was empty: a LOOK). apps.azleg.gov's "V" is option "vacant" (azleg_source.py). Open States
+  also marks lost votes "pass" with the motion "failed to pass" (38 in 2024: HCR 2038's 15-14 in the Senate, 16 needed;
+  SB 1410's 39-18, short of two-thirds): `lost()` takes the motion's word. A "PASSED" without a roll call after a failed
+  vote that day is the motion to reconsider (apps.azleg.gov's "RECON_3RD"/"RECON_FNL" on HB 2044, HB 2713, HB 2096,
+  HCR 2038, HB 2686, SB 1290, SB 1216 of 2024), worded as the official records' are; one before a failed final vote is
+  the concurrence ("CONCUR PASSED" on HB 2022, HB 2060, SCR 1023, SB 1677 of 2024). Checked against apps.azleg.gov's bill
+  status for those eleven bills (one request each, 10 seconds apart).
 
 ## Amendments shown as going to the voters (2026-12-02 audit)
 
