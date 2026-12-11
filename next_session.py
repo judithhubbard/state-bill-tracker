@@ -95,7 +95,7 @@ def _seats_html(ch):
     else:
         main = f"{_score(ch)} tie" if len(p) > 1 and p[0][1] == p[1][1] else f"{balance.badge(p[0][0])} {_score(ch)}"
         # (Which party the independents meet and vote for leaders with, where elected_2026.json's `caucus` says.)
-        small += [f"{n} {SMALL[k][n > 1]}" + (f", caucusing with {PLURAL[ch['caucus']]}" if k == "I" and ch.get("caucus") else "") for k, n in p[2:]]
+        small += [f"{n} {SMALL[k][n > 1]}" + (f" (with {PLURAL[ch['caucus']]})" if k == "I" and ch.get("caucus") else "") for k, n in p[2:]]
     small += [f"{n} {word}" for word, n in (("vacant", ch.get("vacant")), ("undecided", ch.get("uncalled"))) if n]
     return f'<span class="nx-s">{main}</span>' + (f'<small>{", ".join(small)}</small>' if small else "")
 
@@ -170,7 +170,7 @@ def member_lists(state, P, session, legs, not_elected):
             # (Someone moving from the other house keeps their page: only on a whole name, which must be one person's.)
             moved = [L for L in legs if L["house"] != h and name_key(L["name"]) == name_key(name)]
             out.setdefault(h, []).append({"name": name, "party": party, "seat": seat_of(h, n) if n else f"District {d}" if lead and len(d) < 5 else d,
-                                          "sort": ("" if n or len(d) < 5 else re.sub(r"^\d+(st|nd|rd|th) ", "", d), n or (int(lead.group()) if lead else 0), name if n else d),
+                                          "sort": ("" if n or len(d) < 5 else re.sub(r"^\d+(st|nd|rd|th) |-\d+$", "", d), n or int((re.search(r"^\d+|\d+$", d) or [0])[0]), name if n else d),
                                           "href": page(same[0] if same else moved[0] if len(moved) == 1 else None), "new": not same, "note": ""})
         # The senators who weren't up for election, by the districts with no winner here.
         partly = {h for h, n in balance.table()[state]["seats"].items() if len(out.get(h, [])) < n * 0.9}
@@ -294,7 +294,9 @@ def page_main(state, P, session, current, opens, today, legs=()):
     out.append(f'    <table class="nx-t{"" if before else " nx-one"}">{head}<tbody>{"".join(rows)}</tbody></table>')
     what = meaning(state, after, lower)
     if what:
-        out.append(f"    <p>{html.escape(what)}</p>")
+        # (Each part on its own line, its opening words in bold: "To override a veto:".)
+        for line in re.split(r" (?=To override a veto: )", what):
+            out.append("    <p>" + re.sub(r"^((?:Divided government|Split legislature|To override a veto):)", r"<b>\1</b>", html.escape(line, quote=False)) + "</p>")
     if reg:
         out.append(f"    <p>{registered}</p>")
     if note:
@@ -305,6 +307,10 @@ def page_main(state, P, session, current, opens, today, legs=()):
         print(f"   LOOK: no list of {session}'s members: {type(e).__name__}: {e}")
         lists = {}
     members = _members_html(state, P, lists, years)
+    with open(os.path.join(HERE, "states", "elected_members_2026.json"), encoding="utf-8") as f:
+        src = (json.load(f).get(state) or {}).get("source")
+    if members and src and not os.path.exists(os.path.join(P.DATA, f"contacts_{session}.json")):
+        members = members.replace("  </section>\n", f'    <p class="nx-note nx-src">Members from <a href="{html.escape(src[1])}">{html.escape(src[0])}</a>.</p>\n  </section>\n', 1)
     out.append(f'  </section>\n{members}  <section aria-labelledby="nxb">\n    <h2 id="nxb">Bills</h2>\n    <p>No {years} bills yet. They appear here once '
                f'lawmakers file them. <a href="./">See {years_of(current)} bills</a></p>\n  </section>\n  </main>')
     return "\n".join(out)
@@ -317,6 +323,7 @@ STYLE = """.nx { gap: 26px; padding-top: 18px; border-top: 2px solid var(--ink);
 .nx .nx-note { color: var(--ink-2); font-size: 13px; }
 .nx-q { width: 100%; max-width: 320px; }
 .nx-d { max-width: 720px; border-top: 1px solid var(--rule); }
+.nx .nx-src { margin-top: 10px; }
 .nx-d:last-of-type { border-bottom: 1px solid var(--rule); }
 .nx-d summary { padding: 11px 0; cursor: pointer; font-size: 16px; }
 .nx-d summary span { color: var(--ink-2); font-size: 14px; margin-left: 6px; }

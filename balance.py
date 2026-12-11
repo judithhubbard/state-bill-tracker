@@ -182,6 +182,7 @@ def summary_html(state, lower_name="House", sep=" · ", buttons=False):
 
 
 ADJ = {"D": "Democratic", "R": "Republican"}
+A_MEMBER = {"D": "a Democrat", "R": "a Republican"}
 NOUN = {"D": "Democrats", "R": "Republicans"}
 
 
@@ -207,21 +208,22 @@ def meaning_of(b, lower_name="House", executive="Governor"):
     noun = NOUN.get(party, party)
     over = {c: ch["canOverride"] for c, ch in chambers.items()}
     simple = all(ch["override"] == "majority" for ch in chambers.values())
-    if gov == party:
-        return f"{noun} hold both houses and the {'presidency' if exe == 'president' else exe + "'s office"}" + (
-            ". A majority of each house can override a veto." if simple else
-            ", with enough seats to override a veto." if all(over.values()) else ".")
+    # (In two sentences, who holds what and what a veto override takes: 2026-12-11, the owner.)
+    who = f"the {exe} is {A_MEMBER.get(gov, 'an independent')}"
+    start = (f"{noun} hold both houses and the {'presidency' if exe == 'president' else exe + "'s office"}." if gov == party
+             else f"Divided government: {noun} hold both houses, and {who}.")
     if simple:
-        return f"Divided government: a {ADJ.get(gov, gov)} {exe}, but a majority of each house can override a veto, and {noun} hold both."
+        return start + f" To override a veto: a majority of each house{'' if gov == party else f', which {noun} have'}."
     if all(over.values()):
-        return f"Divided government: a {ADJ.get(gov, gov)} {exe}, but {noun} hold enough seats in both houses to override a veto."
-    short = []
-    for c, ch in chambers.items():
-        if not ch["canOverride"]:
-            gap = ch["overrideSeats"] - ch["parties"].get(party, 0)
-            short.append(f"{gap} vote{'s' if gap != 1 else ''} short in the {names[c]}")
-    return (f"Divided government: a {ADJ.get(gov, gov)} {exe}; overriding a veto takes {noun} plus help from other members "
-            f"({' and '.join(short)}).")
+        return start + f" To override a veto: {noun} have enough seats in both houses."
+    if gov == party:
+        return start
+    short = [(ch["overrideSeats"] - ch["parties"].get(party, 0), names[c]) for c, ch in chambers.items() if not ch["canOverride"]]
+    enough = [names[c] for c, ch in chambers.items() if ch["canOverride"]]
+    votes = lambda n: f"{n} more vote{'s' if n != 1 else ''}"
+    have = f"{noun} have enough seats in the {enough[0]} but need" if enough else f"{noun} need"
+    return start + f" To override a veto: {have} " + " and ".join(
+        f"{votes(n) if i == 0 else f'{n} more'} in the {c}" for i, (n, c) in enumerate(short)) + "."
 
 
 if __name__ == "__main__":

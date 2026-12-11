@@ -2031,8 +2031,10 @@ Nebraska's house is nonpartisan, Alaska's are coalitions.
   **Members (2026-12-11, the owner):** under the balance, "Members in 2027" lists each house's members (party, seat, "New",
   a link where they have a page here), closed until opened, with a box to find a name or place. next_session.py's
   member_lists(): the state's own contacts_2027.json once downloaded; this session's members where none were elected; else
-  states/elected_members_2026.json, read by hand from Wikipedia (tools/elected_members.py, states/us/elected.py) and matched
+  states/elected_members_2026.json, read by hand, 2026-12-11 (tools/elected_members.py, states/us/elected.py: Wikipedia; South Dakota's Legislature,
+  Vermont's Secretary of State, MultiState for Illinois and Rhode Island) and matched
   to elected_2026.json's party totals, plus the senators who weren't up. A list under 90% whole isn't shown.
+  Independents' caucus: `caucus` in elected_2026.json's chambers (Congress's only).
 
 **Mistakes on a person's page (2026-12-10, the owner):** each legislator's and governor's page ends its card with "See a
 mistake? Tell us", an email to statebilltracker@gmail.com with the name and page filled in (`mistakeLine()`).

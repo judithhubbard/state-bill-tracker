@@ -72,8 +72,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 ### In progress (2026-12-11)
 - **After the next publish (2026-12-11):** the front page's search finds legislators and governors; "Members in 2027" on the
   pages with no bills yet (Congress and 17 states from Wikipedia, and the states whose own 2027 list is downloaded). Look at
-  /us/2027, /ny/2027 and /pa/2027. Left: members-elect for DC, Illinois, Rhode Island, South Dakota and Vermont (Wikipedia
-  has no finished tables); Massachusetts's 2nd Plymouth; Louisiana's two House runoffs (python3 states/us/elected.py after Dec 12).
+  /us/2027, /ny/2027 and /pa/2027. Left: Massachusetts's 2nd Plymouth; Louisiana's two House runoffs (python3 states/us/elected.py after Dec 12).
 - **Publishing:** police, child care, heat and minimum wage topics, and History's "last action" date (run 48780862362):
   check live, with the items under "After the publish of 2026-12-11".
 - "What changed in this version" for North Carolina, Michigan and Ohio: built, filling in over about 8 runs each.

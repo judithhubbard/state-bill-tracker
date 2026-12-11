@@ -53,5 +53,5 @@ if __name__ == "__main__":
     out = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {}
     out["us"] = {"as_of": date.today().isoformat(), "members": rows}
     with open(OUT, "w", encoding="utf-8") as f:
-        f.write("{" + ",\n".join(json.dumps(k) + ': {"as_of": ' + json.dumps(v["as_of"]) + ', "members": [\n'
+        f.write("{" + ",\n".join(json.dumps(k) + ": " + json.dumps({a: b for a, b in v.items() if a != "members"}, ensure_ascii=False)[:-1] + ', "members": [\n'
                 + ",\n".join("  " + json.dumps(m, ensure_ascii=False) for m in v["members"]) + "\n]}" for k, v in sorted(out.items())) + "}\n")

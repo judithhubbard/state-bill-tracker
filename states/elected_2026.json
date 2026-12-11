@@ -2003,10 +2003,12 @@
    "chambers": {
     "S": {
      "D": 54,
+     "caucus": "D",
      "R": 44,
      "I": 2,
      "before": {
       "R": 53,
+      "caucus": "D",
       "D": 45,
       "I": 2
      },
@@ -2018,6 +2020,7 @@
      "uncalled": 2,
      "before": {
       "R": 218,
+      "caucus": "R",
       "D": 214,
       "I": 1,
       "vacant": 2

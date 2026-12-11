@@ -2,10 +2,15 @@
 the members-elect yet (2026-12-11, the owner; next_session.py's member_lists()): read by hand from Wikipedia's page on
 each chamber's election (its "summary by district" table), one request every 1.2 seconds, and checked against
 states/elected_2026.json's party totals; a chamber whose count doesn't match is left out. A chamber only partly up for
-election lists the winners; the page adds the senators who weren't up. Congress is states/us/elected.py's.
+election lists the winners; the page adds the senators who weren't up. Congress is states/us/elected.py's. South Dakota's
+are its Legislature's own list of the 2027 session's members (sdlegislature.gov's API); Vermont's the Secretary of State's
+official results (static.electionresults.vermont.gov, which the results site reads); DC's are written here.
+Illinois's and Rhode Island's are MultiState's result pages (multistate.us/elections/results/, whose robots.txt bars
+nothing): Illinois's elections board bars programs, Rhode Island's refuses them, and Wikipedia's pages have no winners yet.
 
 Usage: python3 tools/elected_members.py CACHE_DIR   (pages are kept in CACHE_DIR; a page there isn't read again)
 """
+import gzip
 import html, json, os, re, sys, time, urllib.parse, urllib.request
 from collections import Counter
 from datetime import date
@@ -141,6 +146,73 @@ def page(titles, folder):
     return ""
 
 
+def get_json(url):
+    time.sleep(1.2)
+    return json.load(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "statebilltracker.org"}), timeout=60))
+
+
+def south_dakota():
+    year = next(s for s in get_json("https://sdlegislature.gov/api/Sessions") if s["Year"] == "2027" and not s.get("SpecialSession"))
+    ms = get_json(f"https://sdlegislature.gov/api/SessionMembers/Session/{year['SessionId']}")
+    return [[m["MemberType"], m["District"], f"{m['FirstName']} {m['LastName']}", m["Politics"]] for m in ms if not m.get("InactiveDate")]
+
+
+def vermont():
+    """Each district's winners: the most votes over its towns, as many as it elects (`vf`). A candidate on two parties'
+    lines is the first one's."""
+    base = "https://static.electionresults.vermont.gov/"
+    e = next(x for x in get_json(base + "elections/elections.json") if x["electionName"] == "2026 GENERAL ELECTION")
+    d = get_json(f"{base}elections/{e['electionGuid']}.json")
+    def cased(s):
+        s = re.sub(r"[A-Za-z\u00c0-\u00ff]+", lambda m: m[0].capitalize(), s)
+        s = re.sub(r"\bMc([a-z])", lambda m: "Mc" + m[1].upper(), s)
+        return re.sub(r"(?<=['\u2019])S\b", "s", s)
+    rows = []
+    for h, k in (("S", "senate"), ("H", "house")):
+        p = d[k]["path"].replace("\\", "/")
+        for part in get_json(base + p + ("" if p.endswith(".json") else ".json"))["d"]:
+            for o in part["o"]:
+                votes, party_of, names = Counter(), {}, {}
+                for town in o["cs"]:
+                    for c in town["rc"]:
+                        if not c["isWriteIn"]:
+                            votes[c["cid"]] += c["vc"]
+                            names[c["cid"]], party_of[c["cid"]] = c["cn"], c["pn"]
+                for cid, _ in votes.most_common(o["vf"]):
+                    rows.append([h, cased(o["dn"].strip("_ ")).replace(" ", "-") if h == "H" else cased(o["dn"].strip("_ ")).replace("-", " "), cased(names[cid]), party(party_of[cid]) or party_of[cid]])
+    return rows
+
+
+def multistate(slug):
+    """A row a race: its district ("HD-104"), then the winner ("Mary Catherine Roberson (D)")."""
+    time.sleep(1.2)
+    s = urllib.request.urlopen(urllib.request.Request(f"https://www.multistate.us/elections/results/{slug}-2026", headers={"User-Agent": "statebilltracker.org", "Accept-Encoding": "gzip"}), timeout=60).read()
+    # (It answers compressed whatever is asked for.)
+    s = (gzip.decompress(s) if s[:2] == b"\x1f\x8b" else s).decode("utf-8")
+    rows = {}
+    for r in re.findall(r"<tr.*?</tr>", s, re.S):
+        x = [cl(c) for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", r, re.S)]
+        m = re.fullmatch(r"(?:\w+ )?([HS])D-(\d+)", x[0]) if x else None
+        w = re.match(r"(?:(?:Rep|Sen)\. )?(.+?) \((\w+)\)", x[1]) if m else None
+        if w:
+            rows[(m[1], m[2])] = [m[1], m[2], w[1].strip(), w[2]]
+    return list(rows.values())
+
+
+# Where a state's members come from when it isn't Wikipedia, as its page says.
+SOURCE = {"sd": ["the South Dakota Legislature", "https://sdlegislature.gov/Legislators"],
+          "vt": ["the Vermont Secretary of State", "https://electionresults.vermont.gov/"],
+          "il": ["MultiState", "https://www.multistate.us/elections/results/illinois-2026"],
+          "ri": ["MultiState", "https://www.multistate.us/elections/results/rhode-island-2026"]}
+
+# The Council of 2027: the winners of November 2026 (Wikipedia's page on the election) and the members whose seats
+# weren't up. Ward 4 is vacant from January 2, when Janeese Lewis George becomes Mayor (special election April 6, 2027).
+DC = [["B", "Chairman", "Phil Mendelson", "D"], ["B", "At large", "Christina Henderson", "I"], ["B", "At large", "Jamal Holtz", "D"],
+      ["B", "At large", "Oye Owolewa", "D"], ["B", "At large", "Elissa Silverman", "I"], ["B", "Ward 1", "Aparna Raj", "D"],
+      ["B", "Ward 2", "Brooke Pinto", "D"], ["B", "Ward 3", "Matthew Frumin", "D"], ["B", "Ward 5", "Zachary Parker", "D"],
+      ["B", "Ward 6", "Charles Allen", "D"], ["B", "Ward 7", "Wendell Felder", "D"], ["B", "Ward 8", "Trayon White, Sr.", "D"]]
+
+
 if __name__ == "__main__":
     folder = sys.argv[1]
     os.makedirs(folder, exist_ok=True)
@@ -163,6 +235,11 @@ if __name__ == "__main__":
                 got += [[c, re.sub(r" \(special\)$", "", d), nm, p] for d, nm, p in w]
         if got:
             out[st] = {"as_of": date.today().isoformat(), "members": got}
+    for st, rows in (("sd", south_dakota()), ("vt", vermont()), ("dc", DC), ("il", multistate("illinois")), ("ri", multistate("rhode-island"))):
+        print(st, {c: dict(Counter(r[3] for r in rows if r[0] == c)) for c in e26[st]["chambers"]}, "wanted",
+              {c: {p: w[p] for p in "DRIP" if p in w} for c, w in e26[st]["chambers"].items()})
+        if all(any(r[0] == c for r in rows) for c in e26[st]["chambers"]):  # (an empty list would show today's members as 2027's)
+            out[st] = {"as_of": date.today().isoformat(), "members": rows, **({"source": SOURCE[st]} if st in SOURCE else {})}
     with open(OUT, "w", encoding="utf-8") as f:
         f.write("{" + ",\n".join(json.dumps(k) + ": " + json.dumps({a: b for a, b in v.items() if a != "members"}, ensure_ascii=False)[:-1] + ', "members": [\n'
                 + ",\n".join("  " + json.dumps(m, ensure_ascii=False) for m in v["members"]) + "\n]}" for k, v in sorted(out.items())) + "}\n")
