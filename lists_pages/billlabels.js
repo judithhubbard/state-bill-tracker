@@ -6,7 +6,7 @@
 // vers [{p, committee, statusDesc, actions}], dates {passS, passA, ...}, earlier [[session, numbers, stage]]]};
 // stdin may also carry odds ({steps, odds, waiting}: the session's statistics, a live session's) and omni (the committees,
 // "H · Name", whose bills go into omnibus bills); stdout [[words, flags, newsDay, news, odds], ...] in the same order (odds:
-// the step's odds as the opened bill says them, or "") (news: that day's news in plain words, as the state's
+// the step's odds as the opened bill says them, or ""; moves: the bill emails', [[[kind, day, words]...], [next step, words], the governor's deadline], or 0) (news: that day's news in plain words, as the state's
 // Watchlist tab says it after "New:", BillFacts.make().latestNews()). flags: "e" ended before the session did, "a" a constitutional
 // amendment that doesn't go to the governor, "2" its second (or only) passage, "d" the voters have decided it, "r" a
 // veto the Legislature can still override, "x" a first passage the next Legislature let die (billfacts.js's lapsedOf()),
@@ -18,9 +18,9 @@ const vm = require("vm");
 
 // (In a context of its own, as in a page: the profile's regular expressions are that context's.)
 const ctx = vm.createContext({ console });
-vm.runInContext(["watchrules.js", "billfacts.js"].map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n")
-  + "\n;globalThis.WatchRules = WatchRules; globalThis.BillFacts = BillFacts;", ctx);
-const { WatchRules, BillFacts } = ctx;
+vm.runInContext(["watchrules.js", "billfacts.js", "moves.js"].map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n")
+  + "\n;globalThis.WatchRules = WatchRules; globalThis.BillFacts = BillFacts; globalThis.BillMoves = BillMoves;", ctx);
+const { WatchRules, BillFacts, BillMoves } = ctx;
 
 const input = JSON.parse(fs.readFileSync(0, "utf8"));
 const f = input.facts || {};
@@ -32,6 +32,10 @@ const WR = WatchRules.make(S, () => F, { today });
 const fmtDate = (d) => (d ? new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "");
 const BF = BillFacts.make(S, { WR, facts: () => F, today, fmtDate });
 const routine = S.routine || BillFacts.ROUTINE;
+// (The bill emails' steps of the last MOVE_DAYS days and what comes next, moves.js; a live or upcoming session's bills only.)
+const MOVE_DAYS = 14;
+const since = new Date(Date.parse(`${today()}T12:00:00Z`) - MOVE_DAYS * 864e5).toISOString().slice(0, 10);
+const BM = F.current || F.upcoming ? BillMoves.make(S, { BF, WR, BillFacts, today }) : null;
 const out = input.bills.map((b) => {
   b.dates = b.dates || {};
   b.topics = b.topics || [];
@@ -60,6 +64,15 @@ const out = input.bills.map((b) => {
       if (now && !omni) odds = BillFacts.oddsLine(S, input.odds, b, now, { narrow: !!b.narrow, amend: BF.isAmendment(b), voters: BF.toVoters(b) });
     }
   } catch (e) { odds = ""; }
-  return [BillFacts.words(S, x), flags, BillFacts.newsDay((b.vers || []).flatMap((v) => v.actions || []), routine, b), news, odds];
+  let moves = 0;
+  try {
+    if (BM) {
+      const m = BM.of(b, since), up = (b.vers || []).length ? BM.next(b, play) : null;
+      let due = "";
+      try { due = b.stage === 4 && x.current ? S.govDeadline(b.dates.deliv, +input.session, !!BillFacts.specialOf(S.code, b.vers[0].p)) || "" : ""; } catch (e) {}
+      if (m.length || up) moves = [m, up, due];
+    }
+  } catch (e) { moves = 0; }
+  return [BillFacts.words(S, x), flags, BillFacts.newsDay((b.vers || []).flatMap((v) => v.actions || []), routine, b), news, odds, moves];
 });
 process.stdout.write(JSON.stringify(out));

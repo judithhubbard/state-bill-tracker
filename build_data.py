@@ -545,7 +545,7 @@ def github_page(html, meta=""):
     # tracker.html's listButton(); watchrules.js, billfacts.js, watchrows.js; sankey.js) as one file, and the main script
     # after it as another. Both are ordinary (blocking) scripts where the inline ones were, so everything runs in the same
     # order; the head preloads them, so they download alongside the page.
-    named = open(os.path.join(HERE, "lists_pages", "named.js")).read()
+    named = "\n".join(open(os.path.join(HERE, "lists_pages", f)).read() for f in ("named.js", "emails.js"))
     r0 = html.index('<script id="watch-rules">\n')
     p0 = html.index('<script id="state-profile">\n', r0)
     libs = [named] + [m.group(1) for m in re.finditer(r'<script id="(?:watch-rules|sankey)">\n(.*?)</script>', html[r0:p0], re.S)]
@@ -2805,7 +2805,7 @@ def bill_labels(session, bills, profile_js, facts, odds=None):
     (label_inputs()). The answers are kept (cached_json()), keyed by all it reads, today's date included (the rules read
     it), so an unchanged state isn't run through Node again."""
     import subprocess
-    js = [os.path.join(HERE, "lists_pages", f) for f in ("billlabels.js", "billfacts.js", "watchrules.js")]
+    js = [os.path.join(HERE, "lists_pages", f) for f in ("billlabels.js", "billfacts.js", "moves.js", "watchrules.js")]
     # (A finished session's words don't change with the date: its key leaves the date out, so a new day doesn't run it
     # through Node again. test/cache_same.sh's next-day check compares with a build that works everything out. Its year
     # stays in: a first passage the next Legislature didn't pass reads as died from the year after that Legislature ends,
@@ -2956,6 +2956,37 @@ def seo_record(r, text=None):
         steps.append([first(k[5]), "Became law" + (f" (chapter {ch})" if ch else "")])
     steps = sorted([x for x in steps if x[0]], key=lambda x: x[0])
     return [r["title"] if len(r["title"]) > 140 else "", "\n".join(out), spons[:4], r.get("cosp") or 0, steps]
+
+
+def write_moves(session, inputs, page, labels):
+    """What the bill emails read (alerts_worker/; notes/email-alerts.md): data/moves.json, {session: {"p": page, "bills":
+    {number: {"n": number shown, "t": title, "m": [[kind, day, words], ...] (lists_pages/moves.js: the last two weeks'
+    steps that count), "a": [[when, committee], ...] (meetings to come), "x": [next step, words], "d": the governor's
+    deadline, "o": its other numbers}}}} of a live or upcoming session: only the bills with a recent step or a meeting to come.
+    No one's data is in it: which bills moved, nothing else."""
+    import html
+    from datetime import date
+    today = date.today().isoformat()
+    other = defaultdict(list)
+    for n, lead in inputs["alias"].items():
+        other[lead].append(n)
+    bills = {}
+    for i, lead, row, deliv, meets, *_ in inputs["rows"]:
+        mv = labels[i][5] if len(labels[i]) > 5 and labels[i][5] else [[], None, ""]
+        ahead = [m for m in meets if m[0][:10] >= today]
+        if not mv[0] and not ahead:
+            continue
+        bills[lead] = {"n": row[0], "t": html.unescape(row[1]), "m": mv[0],
+                       **({"a": ahead} if ahead else {}), **({"x": mv[1]} if mv[1] else {}), **({"d": mv[2]} if mv[2] else {}),
+                       **({"o": other[lead]} if other.get(lead) else {})}
+    path = os.path.join(GITHUB, "data", "moves.json")
+    try:
+        out = json.load(open(path))
+    except (OSError, ValueError):
+        out = {}
+    out[str(session)] = {"p": page, "bills": bills}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
 
 
 def status_sponsors(cells, legs):
@@ -4528,6 +4559,8 @@ def finish(session, core, current, urls):
         write_issues(session, core["issues"], urls.get(str(session)) or "./", current, labels)
         write_status(session, core["status"], urls.get(str(session)) or "./", session >= current, facts, labels, current,
                      core.get("legislators") if session == current else None)
+        if session >= current:
+            write_moves(session, core["status"], urls.get(str(session)) or "./", labels)
     # The template is written with New York's names (title, header and the script that updates them).
     template = open(TEMPLATE).read().replace("Albany Bill Tracker", P.SITE_NAME).replace("New York State Legislature", P.LEGISLATURE)
     template = template.replace("How a bill becomes law in New York", f"How a bill becomes law in {getattr(P, 'STATE_NAME_IN', P.STATE_NAME)}")

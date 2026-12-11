@@ -1,0 +1,92 @@
+// The bill emails' Worker (alerts_worker/), run here on a database in memory, with the email service and the site's
+// data made up: nothing is sent. Usage: node test/alerts_check.mjs [--show]   (needs Node 22.5 or later; skipped otherwise)
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+let sqlite;
+try { sqlite = await import("node:sqlite"); } catch (e) { console.log("alerts_check: skipped (this Node has no sqlite)"); process.exit(0); }
+const root = path.dirname(path.dirname(new URL(import.meta.url).pathname));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "alerts"));
+fs.writeFileSync(path.join(tmp, "package.json"), '{"type":"module"}');
+for (const f of ["index.js", "mail.js"]) fs.copyFileSync(path.join(root, "alerts_worker/src", f), path.join(tmp, f));
+const W = await import(path.join(tmp, "index.js"));
+const db = new sqlite.DatabaseSync(":memory:");
+db.exec(fs.readFileSync(path.join(root, "alerts_worker/schema.sql"), "utf8"));
+const stmt = (sql, args = []) => ({ sql, args, bind: (...a) => stmt(sql, a),
+  all: async () => ({ results: go(sql, args) }), first: async () => go(sql, args)[0] || null, run: async () => go(sql, args) });
+function go(sql, args) {
+  // (D1's ?1 may be used twice: sqlite takes them by name.)
+  const p = db.prepare(sql);
+  if (/\?\d/.test(sql)) return p.all(Object.fromEntries(args.map((a, i) => [`?${i + 1}`, a])));
+  return p.all(...args);
+}
+const env = { LINK_SECRET: "test", ALLOW: "ann@example.com", DAILY_CAP: "95", DB: { prepare: (s) => stmt(s), batch: async (a) => { for (const x of a) await x.run(); } } };
+let sent = [], files = {};
+globalThis.fetch = async (u, o) => {
+  if (String(u).includes("resend")) { sent.push(...JSON.parse(o.body)); return new Response("{}"); }
+  const st = String(u).match(/org\/(..)\/data/)[1];
+  return files[st] ? new Response(JSON.stringify(files[st])) : new Response("", { status: 404 });
+};
+const call = (p, body, o = {}) => W.default.fetch(new Request(`https://statebilltracker.org${p}`, { method: body === undefined ? "GET" : "POST", headers: { "CF-Connecting-IP": o.ip || "1" }, body: typeof body === "object" && !(body instanceof FormData) ? JSON.stringify(body) : body }), env);
+let bad = 0;
+const ok = (x, what) => { if (!x) { bad++; console.log("FAIL", what); } };
+const D = 864e5, iso = (t) => new Date(t).toISOString().slice(0, 10);
+
+// Sign up, only an allowed address, then confirm.
+ok((await call("/emails/signup", { email: "nobody@example.com", bills: [] })).status === 200 && !sent.length, "an address not on the test's list gets nothing");
+ok((await call("/emails/signup", { email: "not an address", bills: [] })).status === 400, "a bad address");
+await call("/emails/signup", { email: "Ann@Example.com", bills: ["ny:2025:S120", "us:2025:HR1", "bad"] });
+ok(sent.length === 1 && sent[0].to[0] === "ann@example.com" && sent[0].html.includes("2 starred bills"), "the confirming email");
+const t = /t=([0-9a-f]+)/.exec(sent[0].text)[1];
+ok(db.prepare("SELECT COUNT(*) n FROM people").get().n === 0, "nobody is signed up before confirming");
+ok((await call(`/emails/confirm?t=${t}`)).status === 200 && db.prepare("SELECT COUNT(*) n FROM people").get().n === 0, "opening the link alone changes nothing");
+const c = await (await call("/emails/confirm", { t })).json();
+ok(c.key && c.bills.length === 2, "confirmed");
+ok((await call("/emails/confirm", { t: "x" })).status === 404, "a made-up link");
+// The morning after tomorrow.
+const t0 = Date.now(), day = (k) => Date.parse(`${iso(t0 + k * D)}T11:00:00Z`);
+const run = async (k) => { for (let i = 0; i < 4; i++) await W.morning(env, day(k) + i * 3e5); };
+files.ny = { 2025: { p: "./", bills: { S120: { n: "S120B", t: "Prohibits ending heat service & power in extreme weather", m: [["pass", iso(t0 - 5 * D), "Passed the Senate"]], x: ["floor", "A vote of the full Assembly"] } } } };
+sent = [];
+await run(1);
+ok(!sent.length, "a step from before the bill was starred isn't sent");
+files.ny[2025].bills.S120 = { n: "S120B", t: "Prohibits ending heat service & power in extreme weather", m: [["gov", iso(t0 + D), "Sent to the governor"]], x: ["gov", "The governor signs or vetoes it"], d: iso(t0 + 12 * D) };
+files.us = { 2025: { p: "./", bills: { HR1: { n: "HR1", t: "A bill", m: [], x: ["comm", "A vote in the House Rules Committee"], a: [[`${iso(t0 + 9 * D)}T10:30`, "House Rules"]] } } } };
+await run(2);
+ok(sent.length === 1, `one email for two bills (${sent.length})`);
+const m = sent[0] || { subject: "", text: "", html: "", headers: {} };
+if (process.argv.includes("--show")) console.log(m.subject + "\n\n" + m.text);
+const out = process.argv.find((a) => a.startsWith("--html="));
+if (out) fs.writeFileSync(out.slice(7), m.html);
+ok(m.subject === "NY S 120B is on the governor’s desk, and 1 more", `subject: ${m.subject}`);
+ok(m.html.includes("heat service &amp; power") && m.html.includes("Write to the governor") && m.html.includes("Rules Committee agenda") && m.headers["List-Unsubscribe"], "the email's parts");
+await run(2); await run(3);
+ok(sent.length === 1, "no step is sent twice");
+// A bad data day.
+files.ny[2025].bills.S120.m.push(["veto", iso(t0 + 3 * D), "The governor vetoed it"]);
+for (let i = 1; i < 700; i++) files.ny[2025].bills[`A${i}`] = { n: `A${i}`, t: "x", m: [["pass", iso(t0 + 3 * D), "Passed the Assembly"]] };
+await run(4);
+ok(sent.length === 1, "a state with far more news than usual is held a day");
+await run(5);
+ok(sent.length === 2, "and let through once it's the usual");
+// Unstarring, stopping, settings, unsubscribing.
+await call("/emails/sync", { key: c.key, add: ["nj:2026:A5"], remove: ["us:2025:HR1"] });
+ok(db.prepare("SELECT group_concat(bill) b FROM (SELECT bill FROM bills ORDER BY bill)").get().b === "nj:2026:A5,ny:2025:S120", "a browser's stars");
+ok((await call("/emails/sync", { key: `${c.key.slice(0, -1)}${c.key.endsWith("0") ? 1 : 0}`, add: [] })).status === 404, "a made-up key");
+const k = encodeURIComponent(c.key);
+ok((await (await call(`/emails/stop?k=${k}&b=ny:2025:S120`)).text()).includes("Stop emails about NY S120") && db.prepare("SELECT SUM(muted) n FROM bills").get().n === 0, "stop: the page alone changes nothing");
+await call(`/emails/stop?k=${k}&b=ny:2025:S120`, "");
+ok(db.prepare("SELECT SUM(muted) n FROM bills").get().n === 1, "stop");
+const f = new FormData(); f.set("often", "w");
+ok((await (await call(`/emails/settings?k=${k}`, f)).text()).includes("Saved") && db.prepare("SELECT often FROM people").get().often === "w", "weekly");
+await call(`/emails/unsubscribe?k=${k}`);
+ok(db.prepare("SELECT COUNT(*) n FROM people").get().n === 1, "unsubscribe: opening it alone changes nothing");
+await call(`/emails/unsubscribe?k=${k}`, "List-Unsubscribe=One-Click");
+ok(["people", "bills", "asks"].every((x) => db.prepare(`SELECT COUNT(*) n FROM ${x}`).get().n === 0), "unsubscribed: everything deleted");
+ok((await call(`/emails/settings?k=${k}`)).status === 404, "an old link");
+// Too many tries.
+for (let i = 0; i < 4; i++) await call("/emails/signup", { email: "ann@example.com", bills: [] }, { ip: "9" });
+ok((await call("/emails/signup", { email: "ann@example.com", bills: [] }, { ip: "8" })).status === 429, "too many tries");
+fs.rmSync(tmp, { recursive: true });
+console.log(bad ? `alerts_check: ${bad} FAILED` : "alerts_check: OK");
+process.exit(bad ? 1 : 0);

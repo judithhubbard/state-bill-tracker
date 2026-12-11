@@ -1,0 +1,28 @@
+# The bill emails (notes/email-alerts.md): sign-up, settings and the morning's send. Not public yet: while the secret
+# ALLOW is set, only the addresses in it are ever stored or written to.
+name = "state-alerts"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = false
+routes = [
+  { pattern = "statebilltracker.org/emails/*", zone_name = "statebilltracker.org" },
+]
+
+# Every 5 minutes from 11:00 to 13:55 UTC (6 to 9 in the morning, Eastern): each run takes a few states, then a few emails.
+[triggers]
+crons = ["*/5 11-13 * * *"]
+
+# (Nothing about the people signed up goes in logs.)
+[observability]
+enabled = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "state-alerts"
+database_id = "226734d8-11f8-42ce-81b7-ca7423701c61"
+
+[vars]
+DAILY_CAP = "95"  # Resend's free plan sends 100 a day; the rest are kept for confirmations
+
+# Secrets, set once with `wrangler secret put`, never stored here: RESEND_KEY, LINK_SECRET (signs the links in emails),
+# ALLOW (the test: addresses separated by spaces; "*" opens it to everyone).

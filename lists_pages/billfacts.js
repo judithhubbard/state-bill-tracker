@@ -397,23 +397,24 @@ const BillFacts = (() => {
     function inHouse(words, h) {
       const names = Object.values(S.houses || {});
       if (!h || !words || names.some((n) => new RegExp(`\\b${n}\\b`).test(words))) return words;
+      const aH = `${/^[AEIOU]/.test(h) ? "an" : "a"} ${h}`;
       const bare = "[Cc]ommittee(?!\\s+(?:on|of|for)\\b|\\s+[A-Z]|\\s+-\\s|:\\s+the\\b|\\(s\\) on\\b)\\b";
       const rules = [
-        [/^Committee Hearings Held\.?$/, `Hearing in a ${h} committee`],
+        [/^Committee Hearings Held\.?$/, `Hearing in ${aH} committee`],
         [/^Committee (voted)\b/, `The ${h} committee $1`],
         [/^Committee [Rr]eport\b/, `${h} committee report`],
         [new RegExp(`^${bare}`), `${h} committee`],
-        [/^Approved (with changes|as a rewritten bill)$/, `Approved $1 by a ${h} committee`],
-        [new RegExp(`\\b([Bb]y|[Ii]n|[Ff]rom|[Oo]ut of|[Tt]o) (?:the )?${bare}`), `$1 a ${h} committee`],
+        [/^Approved (with changes|as a rewritten bill)$/, `Approved $1 by ${aH} committee`],
+        [new RegExp(`\\b([Bb]y|[Ii]n|[Ff]rom|[Oo]ut of|[Tt]o) (?:the )?${bare}`), `$1 ${aH} committee`],
         // (Michigan's "Discharge committee approved", Pennsylvania's "Resolution to discharge committee ...", Delaware's
         // "On the committee's agenda, but not taken up" and "Not released: too few committee members signed", Wyoming's
         // "No committee report by the deadline".)
-        [/^Discharge committee approved$/, `Taken out of a ${h} committee`],
-        [/\bdischarge committee\b/, `discharge a ${h} committee`],
-        [/\bthe committee's\b/, `a ${h} committee's`],
+        [/^Discharge committee approved$/, `Taken out of ${aH} committee`],
+        [/\bdischarge committee\b/, `discharge ${aH} committee`],
+        [/\bthe committee's\b/, `${aH} committee's`],
         [/\b(No|no|few) committee\b/, `$1 ${h} committee`],
         [/^Public hearing held$/, `Public hearing held in the ${h}`],
-        [/^Considered in public hearing$/, `Considered in a ${h} public hearing`],
+        [/^Considered in public hearing$/, `Considered in ${aH} public hearing`],
         [/\b(on|to) (?:the )?floor\b/, `$1 the ${h} floor`],
       ];
       for (const [re, w] of rules) if (re.test(words)) return words.replace(re, w);

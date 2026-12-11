@@ -124,7 +124,7 @@ desc = re.search(r'<meta name="description" content="([^"]*)">\n', page)
 page = page.replace(desc.group(0), desc.group(0) + site_meta.tags("State Bill Tracker", html.unescape(desc.group(1)), site_meta.root()) + site_meta.analytics(), 1)
 page = page.replace("SUPPORT_URL", site_meta.SUPPORT)
 # The named lists' button and menu beside each star (lists_pages/named.js), saving to the lists Worker (LISTS_API).
-page = page.replace("/*named.js*/", open("lists_pages/named.js").read(), 1)
+page = page.replace("/*named.js*/", open("lists_pages/named.js").read() + open("lists_pages/emails.js").read(), 1)
 # The status words and "New" (billfacts.js), starred bills and where each bill is (status.js): the same copies as the list pages'.
 page = page.replace("/*billfacts.js*/", open("lists_pages/billfacts.js").read(), 1).replace("/*status.js*/", open("lists_pages/status.js").read(), 1)
 # Following an issue from the panel (its Follow button): the same follows as the issue pages' (lists_pages/issuefollow.js).
@@ -232,7 +232,7 @@ PY
 # contributions link and, for the editor's search, the states with "Find a bill" data (search/<st>.json, written above).
 python3 - "$OUT" <<'PY'
 import os, sys, site_fonts, site_meta
-css, js, named, embed, rules, one = (open(f"lists_pages/{f}").read() for f in ("common.css", "common.js", "named.js", "embed.js", "watchrules.js", "onelist.js"))
+css, js, named, emails, embed, rules, one = (open(f"lists_pages/{f}").read() for f in ("common.css", "common.js", "named.js", "emails.js", "embed.js", "watchrules.js", "onelist.js"))
 # The watchlist's rows (watchrows.js, rows.css: the same as each state's Watchlist tab) go with the shared script and styles,
 # after the status words and "New" (billfacts.js) and the starred bills and status reader (status.js), shared with the front page.
 css += "\n" + open("lists_pages/rows.css").read()
@@ -247,7 +247,7 @@ for src, path, title, desc in (("yourbills.html", "your-bills", "Your bills · S
                                ("edit.html", "lists/edit", "Edit a list · State Bill Tracker", "Make a list of bills from any state or Congress and share it.")):
     page = site_fonts.swap_google(open(os.path.join("lists_pages", src)).read())
     meta = site_meta.tags(title, desc, site_meta.root() + path + "/", canonical=False) + site_meta.analytics()
-    page = (page.replace("<!--meta-->\n", meta, 1).replace("/*common.css*/", css, 1).replace("/*common.js*/", js, 1).replace("/*named.js*/", named, 1)
+    page = (page.replace("<!--meta-->\n", meta, 1).replace("/*common.css*/", css, 1).replace("/*common.js*/", js, 1).replace("/*named.js*/", named + emails, 1)
             .replace("/*embed.js*/", embed, 1).replace("/*watchrules.js*/", rules, 1).replace("/*onelist.js*/", one, 1).replace("/*listview.js*/", open("lists_pages/listview.js").read(), 1).replace("/*issuefollow.js*/", open("lists_pages/issuefollow.js").read(), 1).replace("LISTS_API_URL", api).replace("SUPPORT_URL", site_meta.SUPPORT).replace("SEARCH_STATES", searchable))
     page = page.replace("/*suggest.js*/", suggest, 1)
     os.makedirs(os.path.join(sys.argv[1], path), exist_ok=True)

@@ -1,4 +1,20 @@
-# Email alerts: the design (2026-12-10). Not built, not to be put out yet.
+# Email alerts (2026-12-10). Being built, hidden: not to be put out until the owner says so.
+
+## Built so far
+- `alerts_worker/` (Worker `state-alerts`, at statebilltracker.org/emails/*, its data in the D1 database `state-alerts`):
+  sign-up, confirming, settings, stopping, unsubscribing, and the morning's send. Uploaded by hand from that folder
+  (`npx -y wrangler@4.152.0 deploy`), not by workers.yml. Its secrets: RESEND_KEY (also ~/.resend_key; it can only send),
+  LINK_SECRET, and **ALLOW**, the test's addresses: anyone else's sign-up is answered but not stored or written to. "*"
+  opens it to everyone: only when the owner says so. Test: `node test/alerts_check.mjs` (in check.sh; nothing is sent).
+- `lists_pages/moves.js` says which steps count, in the build; build_data.py's write_moves() writes each state's
+  data/moves.json (the last two weeks' steps, meetings to come, what's next; nothing about anyone).
+- `lists_pages/emails.js`: the link on /your-bills/ and keeping stars in step. Hidden unless the browser has opened
+  /your-bills/?emails=test.
+- Where it differs from the plan below: the "Next:" words are worked out more simply than the bill's own panel (billfacts.js's
+  stepNow()), and left out where that can't say.
+- **Not built yet:** the link in an opened bill; opening the bill's contact box from the email's button; meetings moved
+  or canceled; a sign-in link for a new device (signing up again with the same address does it now); stopping an address
+  that bounces; bills that die when a session ends; text of the privacy section.
 
 The owner, 2026-12-10: yes to the site holding people's emails and the bills they follow; "let's design it but not put it
 out yet." The screens: claude.ai/artifact/NqZckttWvbTaA4VaRxASHX (private to the owner).

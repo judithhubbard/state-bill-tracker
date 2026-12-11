@@ -1,0 +1,218 @@
+// State Bill Tracker: the bill emails (notes/email-alerts.md). At most one email a day, only when a starred bill moved.
+//   POST /emails/signup {email, bills}      asks for a confirming email; the answer is the same whoever asks
+//   GET  /emails/confirm?t=                 that email's button: the page then POSTs the token, and keeps a key in the browser
+//   POST /emails/sync {key, add, remove}    a signed-up browser's changes to its stars
+//   GET, POST /emails/settings?k=           daily or weekly
+//   GET, POST /emails/stop?k=&b=            stop emails about one bill
+//   GET, POST /emails/unsubscribe?k=        delete the address and its list (also the mail app's one-click button)
+// A bill is "ny:2025:S120". Opening a link alone changes nothing (mail scanners open links): each page has a button, or
+// POSTs from its script.
+import { confirmMail, alertMail, page, esc } from "./mail.js";
+
+const SITE = "https://statebilltracker.org";
+const DAY = 864e5;
+const BILL = /^[a-z]{2}:\d{4}:[A-Z]{1,7}\d{1,6}$/;
+const EMAIL = /^[^\s@<>"',;:\\()[\]]{1,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
+const MAX_BILLS = 300;
+
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+const random = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
+const sha = async (s) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
+async function sign(env, s) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.LINK_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return hex(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(s))).slice(0, 32);
+}
+const keyFor = async (env, id) => `${id}.${await sign(env, id)}`;
+// The person a link's key belongs to, or null (they unsubscribed, or it's not a real key).
+async function personOf(env, key) {
+  const [id, sig] = String(key || "").split(".");
+  if (!/^[0-9a-f]{20}$/.test(id || "") || !sig) return null;
+  const want = await sign(env, id);
+  let diff = sig.length ^ want.length;
+  for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ (sig.charCodeAt(i) || 0);
+  return diff ? null : env.DB.prepare("SELECT * FROM people WHERE id = ?").bind(id).first();
+}
+const allowed = (env, email) => { const a = (env.ALLOW || "").toLowerCase().split(/\s+/).filter(Boolean); return a.includes("*") || a.includes(email); };
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+const html = (title, body, status = 200) => new Response(page(title, body), { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex",
+  "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'" } });
+const billList = (x) => [...new Set((Array.isArray(x) ? x : []).filter((b) => typeof b === "string" && BILL.test(b)))].slice(0, MAX_BILLS);
+// Counts a use of k and says whether it's over its limit for the hours given.
+async function over(env, k, limit, hours) {
+  const r = await env.DB.prepare("INSERT INTO hits (k, n, expires) VALUES (?1, 1, ?2) ON CONFLICT (k) DO UPDATE SET n = CASE WHEN expires < ?3 THEN 1 ELSE n + 1 END, expires = CASE WHEN expires < ?3 THEN ?2 ELSE expires END RETURNING n")
+    .bind(k, Date.now() + hours * 36e5, Date.now()).first();
+  return r.n > limit;
+}
+async function send(env, mails, idem) {
+  const r = await fetch("https://api.resend.com/emails/batch", { method: "POST", body: JSON.stringify(mails),
+    headers: { Authorization: `Bearer ${env.RESEND_KEY}`, "Content-Type": "application/json", ...(idem ? { "Idempotency-Key": idem } : {}) } });
+  if (!r.ok) throw new Error(`Resend answered ${r.status}`);
+}
+const addBills = (env, id, bills, since) => bills.map((b) => env.DB.prepare("INSERT OR IGNORE INTO bills (person, bill, since) SELECT ?1, ?2, ?3 WHERE (SELECT COUNT(*) FROM bills WHERE person = ?1) < ?4").bind(id, b, since, MAX_BILLS));
+const gone = () => html("Link expired", "<h1>This link has expired</h1><p>If you unsubscribed, you’re all set: we no longer have your address.</p>", 404);
+
+async function handle(req, env) {
+  const url = new URL(req.url), path = url.pathname.replace(/\/$/, ""), post = req.method === "POST", now = Date.now();
+  if (post && req.headers.get("Origin") && req.headers.get("Origin") !== SITE && path !== "/emails/unsubscribe") return json({ error: "Not allowed." }, 403);
+
+  if (path === "/emails/signup" && post) {
+    const b = await req.json().catch(() => ({})), email = String(b.email || "").trim().toLowerCase(), bills = billList(b.bills);
+    if (email.length > 200 || !EMAIL.test(email)) return json({ error: "That doesn’t look like an email address." }, 400);
+    const ip = await sha(`${env.LINK_SECRET}${req.headers.get("CF-Connecting-IP") || ""}`), who = await sha(`${env.LINK_SECRET}${email}`);
+    if (await over(env, `i${ip}`, 10, 24) || await over(env, `e${who}`, 3, 24)) return json({ error: "Too many tries today. Please try again tomorrow." }, 429);
+    if (!allowed(env, email)) return json({ ok: true });
+    const t = random(20);
+    await env.DB.prepare("INSERT INTO asks (hash, email, bills, expires) VALUES (?, ?, ?, ?)").bind(await sha(t), email, JSON.stringify(bills), now + 7 * DAY).run();
+    await send(env, [confirmMail(email, bills.length, `${SITE}/emails/confirm?t=${t}`)]);
+    return json({ ok: true });
+  }
+
+  if (path === "/emails/confirm") {
+    if (!post) return html("Your bill emails", `<h1>Your bill emails</h1><p id="m">One moment…</p><script>
+const say = (t) => { document.getElementById("m").textContent = t; };
+fetch("/emails/confirm", { method: "POST", body: JSON.stringify({ t: new URLSearchParams(location.search).get("t") }) }).then((r) => r.json()).then((d) => {
+  if (!d.key) return say("This link has expired. You can ask for a new one on Your bills.");
+  // (Its bills join this browser's stars, so they're the same on every device.)
+  const have = [];
+  for (const b of d.bills) {
+    const [st, s, n] = b.split(":"), k = "abt:" + st + ":watch";
+    let o = {}; try { o = JSON.parse(localStorage.getItem(k)) || {}; } catch (e) {}
+    if (!(s + ":" + n in o)) { o[s + ":" + n] = { seen: new Date().toISOString().slice(0, 10), stance: null }; try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
+    have.push(b);
+  }
+  try { localStorage.setItem("abt-emails", JSON.stringify({ key: d.key, sent: have })); } catch (e) {}
+  history.replaceState(null, "", "/emails/confirm");
+  document.getElementById("m").innerHTML = "You’re signed up. We’ll email you when one of your bills moves.<br><br><a class='b' href='/your-bills/'>See your bills</a>";
+}).catch(() => say("Something went wrong. Please try the link again."));
+</script><noscript>Please turn on JavaScript and reload this page.</noscript>`);
+    const b = await req.json().catch(() => ({}));
+    const ask = await env.DB.prepare("SELECT * FROM asks WHERE hash = ? AND expires > ?").bind(await sha(String(b.t || "")), now).first();
+    if (!ask || !allowed(env, ask.email)) return json({ error: "expired" }, 404);
+    await env.DB.prepare("INSERT OR IGNORE INTO people (id, email, created, last_sent) VALUES (?, ?, ?, ?)").bind(random(10), ask.email, now, now).run();
+    const p = await env.DB.prepare("SELECT * FROM people WHERE email = ?").bind(ask.email).first();
+    // (The link works for an hour after it's first opened, so a mail scanner that opens it first doesn't use it up.)
+    await env.DB.batch([...addBills(env, p.id, JSON.parse(ask.bills), now), env.DB.prepare("UPDATE asks SET expires = MIN(expires, ?) WHERE hash = ?").bind(now + 36e5, ask.hash)]);
+    const rows = await env.DB.prepare("SELECT bill FROM bills WHERE person = ?").bind(p.id).all();
+    return json({ key: await keyFor(env, p.id), bills: rows.results.map((x) => x.bill) });
+  }
+
+  if (path === "/emails/sync" && post) {
+    const b = await req.json().catch(() => ({})), p = await personOf(env, b.key);
+    if (!p) return json({ error: "gone" }, 404);
+    const todo = [...addBills(env, p.id, billList(b.add), now), ...billList(b.remove).map((x) => env.DB.prepare("DELETE FROM bills WHERE person = ? AND bill = ?").bind(p.id, x))];
+    if (todo.length) await env.DB.batch(todo);
+    return json({ ok: true });
+  }
+
+  const k = url.searchParams.get("k") || "";
+  if (["/emails/settings", "/emails/stop", "/emails/unsubscribe"].includes(path)) {
+    const p = await personOf(env, k);
+    if (!p) return post && path === "/emails/unsubscribe" ? new Response("OK") : gone();
+    const form = (action, inner) => `<form method="post" action="${esc(action)}">${inner}</form>`, q = encodeURIComponent(k);
+    if (path === "/emails/unsubscribe") {
+      if (!post) return html("Unsubscribe", `<h1>Unsubscribe?</h1><p>We’ll stop emailing <b>${esc(p.email)}</b> and delete the address. Your stars stay in your browser.</p>${form(`/emails/unsubscribe?k=${q}`, "<button>Unsubscribe and delete my email</button>")}`);
+      await env.DB.batch([env.DB.prepare("DELETE FROM bills WHERE person = ?").bind(p.id), env.DB.prepare("DELETE FROM asks WHERE email = ?").bind(p.email), env.DB.prepare("DELETE FROM people WHERE id = ?").bind(p.id)]);
+      return html("Unsubscribed", "<h1>You’re unsubscribed</h1><p>We’ve deleted your address.</p><p><a href='/your-bills/'>Your bills</a></p><script>try { localStorage.removeItem('abt-emails') } catch (e) {}</script>");
+    }
+    if (path === "/emails/stop") {
+      const bill = url.searchParams.get("b") || "";
+      if (!BILL.test(bill)) return gone();
+      const [st, , n] = bill.split(":"), name = esc(`${st.toUpperCase()} ${n}`);
+      if (!post) return html("Stop emails", `<h1>Stop emails about ${name}?</h1><p>It stays in your bills.</p>${form(`/emails/stop?k=${q}&b=${encodeURIComponent(bill)}`, "<button>Stop emails about this bill</button>")}`);
+      await env.DB.prepare("UPDATE bills SET muted = 1 WHERE person = ? AND bill = ?").bind(p.id, bill).run();
+      return html("Stopped", `<h1>No more emails about ${name}</h1><p><a href="/emails/settings?k=${q}">Your email settings</a></p>`);
+    }
+    let said = "";
+    if (post) {
+      const f = await req.formData(), o = f.get("often") === "w" ? "w" : "d";
+      await env.DB.prepare("UPDATE people SET often = ? WHERE id = ?").bind(o, p.id).run();
+      p.often = o; said = "<p><b>Saved.</b></p>";
+    }
+    const n = (await env.DB.prepare("SELECT COUNT(*) n FROM bills WHERE person = ? AND muted = 0").bind(p.id).first()).n;
+    const radio = (v, t, d) => `<label><input type="radio" name="often" value="${v}"${p.often === v ? " checked" : ""}> <span><b>${t}</b><br><small>${d}</small></span></label>`;
+    return html("Your bill emails", `<h1>Your bill emails</h1><p>Sent to <b>${esc(p.email)}</b></p>${said}${form(`/emails/settings?k=${q}`, `<fieldset><legend>How often</legend>${radio("d", "Daily", "Only on days a bill moves")}${radio("w", "Weekly", "Mondays. You could miss a hearing.")}</fieldset><button>Save</button>`)}
+<p>Following <b>${n} bill${n === 1 ? "" : "s"}</b> · <a href="/your-bills/">See or change them</a></p><p><a href="/emails/unsubscribe?k=${q}">Unsubscribe and delete my email</a></p>`);
+  }
+  return html("Not found", "<h1>Not found</h1>", 404);
+}
+
+// ---- The morning ----
+const eastern = (t) => new Date(t - 5 * 36e5);
+const isoDay = (t) => eastern(t).toISOString().slice(0, 10);
+const TERMINAL = { law: 1, veto: 1, gov: 1 };
+// One state's news for the bills people follow: new steps into the table, and each bill's facts for its email.
+async function readState(env, st, today, now) {
+  const want = (await env.DB.prepare("SELECT DISTINCT bill FROM bills WHERE bill LIKE ?").bind(`${st}:%`).all()).results.map((x) => x.bill);
+  const done = (n, held) => env.DB.prepare("INSERT INTO states (st, day, n, held) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (st) DO UPDATE SET day = ?2, n = ?3, held = ?4").bind(st, today, n, held);
+  const r = await fetch(`${SITE}/${st}/data/moves.json`, { headers: { "Cache-Control": "no-cache" } });
+  const was = await env.DB.prepare("SELECT * FROM states WHERE st = ?").bind(st).first();
+  if (!r.ok) return done(was ? was.n : 0, 0).run();
+  const all = await r.json();
+  let n = 0;
+  for (const s of Object.values(all)) for (const b of Object.values(s.bills)) n += b.m.length;
+  // (A bad data day: many times the usual news. Nothing is taken in until it settles or someone looks: the same file the
+  // next morning is let through, since its count is then the usual one.)
+  if (was && n > 400 && n > was.n * 3) return done(n, 1).run();
+  const steps = [], infos = [];
+  for (const key of want) {
+    const [, s, num] = key.split(":"), ses = all[s];
+    if (!ses) continue;
+    const x = ses.bills[num] || Object.values(ses.bills).find((b) => (b.o || []).includes(num));
+    if (!x) continue;
+    for (const [kind, day, words] of x.m) steps.push([`${key}|${kind}|${TERMINAL[kind] ? "" : day}${kind === "pass" ? words : ""}`, key, kind, day, words]);
+    for (const [when, comm] of x.a || []) steps.push([`${key}|agenda|${comm}|${when.slice(0, 10)}`, key, "agenda", when.slice(0, 10), comm]);
+    infos.push([key, JSON.stringify({ n: x.n, t: x.t, x: x.x || null, d: x.d || "", a: x.a || [], u: `${SITE}/${st}/bill/${ses.p === "./" ? "" : `${s}/`}${num}` })]);
+  }
+  await env.DB.batch([
+    env.DB.prepare("INSERT OR IGNORE INTO steps (key, bill, kind, day, words, seen) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]'), json_extract(value, '$[3]'), json_extract(value, '$[4]'), ?2 FROM json_each(?1)").bind(JSON.stringify(steps), now),
+    env.DB.prepare("INSERT OR REPLACE INTO info (bill, json) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?1)").bind(JSON.stringify(infos)),
+    done(n, 0),
+  ]);
+}
+// Each person's email for the morning, or null when none of their bills moved.
+async function mailFor(env, p, today) {
+  // (A step before the bill was starred isn't news to them; an agenda's day is ahead.)
+  const rows = (await env.DB.prepare("SELECT s.* FROM steps s JOIN bills b ON b.bill = s.bill WHERE b.person = ?1 AND b.muted = 0 AND s.seen > ?2 AND s.seen > b.since AND (s.kind <> 'agenda' OR s.day >= ?3) ORDER BY s.day").bind(p.id, p.last_sent, today).all()).results;
+  if (!rows.length) return null;
+  const since = Object.fromEntries((await env.DB.prepare("SELECT bill, since FROM bills WHERE person = ?").bind(p.id).all()).results.map((x) => [x.bill, isoDay(x.since)]));
+  const by = new Map();
+  for (const s of rows) if (s.kind === "agenda" || s.day >= since[s.bill]) by.set(s.bill, [...(by.get(s.bill) || []), s]);
+  if (!by.size) return null;
+  const keys = [...by.keys()], info = {};
+  for (let i = 0; i < keys.length; i += 90) {
+    const part = keys.slice(i, i + 90);
+    for (const x of (await env.DB.prepare(`SELECT * FROM info WHERE bill IN (${part.map(() => "?").join(",")})`).bind(...part).all()).results) info[x.bill] = JSON.parse(x.json);
+  }
+  const list = keys.filter((b) => info[b]).map((b) => ({ key: b, st: b.slice(0, 2), ...info[b], steps: by.get(b) }));
+  return list.length ? alertMail(p.email, list, await keyFor(env, p.id), today) : null;
+}
+export async function morning(env, now = Date.now()) {
+  const today = isoDay(now), monday = eastern(now).getUTCDay() === 1;
+  const sts = (await env.DB.prepare("SELECT DISTINCT substr(bill, 1, 2) st FROM bills WHERE substr(bill, 1, 2) NOT IN (SELECT st FROM states WHERE day = ?) LIMIT 8").bind(today).all()).results;
+  if (sts.length) { for (const { st } of sts) await readState(env, st, today, now).catch(() => {}); return; }
+  const start = Date.parse(`${today}T05:00:00Z`);
+  const key = `sent${today}`, used = (await env.DB.prepare("SELECT n FROM hits WHERE k = ?").bind(key).first())?.n || 0, room = Math.min(20, (+env.DAILY_CAP || 95) - used);
+  if (room <= 0) return;
+  // (Those with news, longest since their last email first. A state held today keeps its news for another day: none was taken in.)
+  const ready = (await env.DB.prepare("SELECT p.* FROM people p WHERE p.last_sent < ?1 AND (p.often = 'd' OR ?2 = 1) AND EXISTS (SELECT 1 FROM bills b JOIN steps s ON s.bill = b.bill WHERE b.person = p.id AND b.muted = 0 AND s.seen > p.last_sent AND s.seen > b.since) ORDER BY p.last_sent LIMIT ?3").bind(start, monday ? 1 : 0, room).all()).results;
+  const mails = [], ids = [];
+  for (const p of ready) {
+    if (!allowed(env, p.email)) continue;
+    const m = await mailFor(env, p, today);
+    ids.push(p.id);
+    if (m) mails.push(m);
+  }
+  if (mails.length) await send(env, mails, await sha(`${today}${ids.join()}`));
+  if (ids.length) await env.DB.batch([...ids.map((id) => env.DB.prepare("UPDATE people SET last_sent = ? WHERE id = ?").bind(now, id)),
+    env.DB.prepare("INSERT INTO hits (k, n, expires) VALUES (?1, ?2, ?3) ON CONFLICT (k) DO UPDATE SET n = n + ?2").bind(key, mails.length, now + 2 * DAY)]);
+  else await env.DB.batch([
+    env.DB.prepare("DELETE FROM asks WHERE expires < ?").bind(now), env.DB.prepare("DELETE FROM hits WHERE expires < ?").bind(now),
+    env.DB.prepare("DELETE FROM steps WHERE seen < ? AND day < ?").bind(now - 60 * DAY, isoDay(now - 30 * DAY)), env.DB.prepare("DELETE FROM info WHERE bill NOT IN (SELECT bill FROM bills)")]);
+}
+
+export default {
+  async fetch(req, env) {
+    try { return await handle(req, env); } catch (e) { return new URL(req.url).pathname.match(/signup|sync/) || req.method === "POST" ? json({ error: "Something went wrong. Please try again." }, 500) : html("Something went wrong", "<h1>Something went wrong</h1><p>Please try again.</p>", 500); }
+  },
+  async scheduled(event, env, ctx) { ctx.waitUntil(morning(env, event.scheduledTime)); },
+};

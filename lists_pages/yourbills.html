@@ -166,6 +166,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
         <section role="tabpanel" id="p-starred" data-tab="starred" aria-labelledby="t-starred">
           <div class="wr-wslot"></div>
           <div class="ytop"><p class="sub" id="sum">&nbsp;</p></div>
+          <div id="emailbox"></div>
           <p class="sub wcal" id="cal" hidden></p>
           <div id="bulkadd"></div>
           <div id="news"></div>
@@ -544,7 +545,7 @@ function starSum() {
   // (The bills with a follow-up, "3 to follow up on", in its place: their rows say what.)
   const fu = on.filter((x) => x.found && OneList.wrote(x)?.fu).length;
   const t0 = TABS.get("starred"), quiet = fu ? ` · ${fu} to follow up on` : t0?.rows && !t0.opened ? ` · Nothing new${VISITED ? ` since ${fmtDay(VISITED)}` : ""}` : "";
-  $("sum").innerHTML = n ? `${n} bill${n === 1 ? "" : "s"}${sts.size > 1 ? ` in ${sts.size} ${sts.has("us") ? "places" : "states"}` : ""}${quiet}` : "&nbsp;";
+  $("sum").innerHTML = n ? `${n} bill${n === 1 ? "" : "s"}${sts.size > 1 ? ` in ${sts.size} ${sts.has("us") ? "places" : "states"}` : ""}${quiet}${BillEmails.link() ? ` · ${BillEmails.link()}` : ""}` : "&nbsp;";
   $("sum").hidden = !n;
   const t = TABS.get("starred");
   if (t) { t.count = n; drawStrip(); }

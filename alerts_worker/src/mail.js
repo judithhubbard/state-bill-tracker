@@ -1,0 +1,81 @@
+// The emails' and pages' words and looks (notes/email-alerts.md). Plain tables-free HTML that mail apps keep, and the same
+// as plain text. No pictures, no tracking.
+const SITE = "https://statebilltracker.org";
+const FROM = "State Bill Tracker <bills@statebilltracker.org>", REPLY = "statebilltracker@gmail.com";
+const T = "#00777e", I = "#132a2e", M = "#46575c", L = "#dde4e7";
+export const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+export const page = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} · State Bill Tracker</title><style>
+:root{color-scheme:light dark;--p:#f5f7f8;--s:#fff;--i:${I};--m:${M};--l:${L};--t:${T};--b:#fff}
+@media(prefers-color-scheme:dark){:root{--p:#0f1a1c;--s:#162427;--i:#e6eef0;--m:#a5b5b9;--l:#2c3d41;--t:#5cc5cb;--b:#0f1a1c}}
+body{margin:0;background:var(--p);color:var(--i);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:520px;margin:48px auto;padding:28px;background:var(--s);border:1px solid var(--l);border-radius:12px}
+@media(max-width:560px){main{margin:0;border:0;border-radius:0}}
+.site{font-weight:700;text-decoration:none;font-size:15px}h1{font-size:26px;line-height:1.2;margin:16px 0}a{color:var(--t)}small{color:var(--m)}
+button,.b{display:inline-block;font:600 16px system-ui,sans-serif;min-height:44px;padding:10px 20px;box-sizing:border-box;border:0;border-radius:8px;background:var(--t);color:var(--b);text-decoration:none;cursor:pointer}
+fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:700;padding:0 0 6px}label{display:flex;gap:12px;padding:8px 0;align-items:flex-start}input{width:20px;height:20px;margin:2px 0;accent-color:var(--t)}
+</style></head><body><main><a class="site" href="/">State Bill Tracker</a>${body}</main></body></html>`;
+
+const shell = (body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;padding:24px 16px;background:#ffffff;color:${I};font:16px/1.5 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif"><div style="max-width:560px;margin:0 auto">${body}</div></body></html>`;
+const button = (url, t) => `<a href="${esc(url)}" style="display:inline-block;padding:11px 20px;border-radius:8px;background:${T};color:#ffffff;font-weight:600;text-decoration:none">${esc(t)}</a>`;
+const SIGN = "State Bill Tracker, a free, nonpartisan bill tracker";
+
+export function confirmMail(to, n, url) {
+  const ask = n ? `You asked for an email when your ${n === 1 ? "starred bill moves" : `${n} starred bills move`}.` : "You asked for an email when your starred bills move.";
+  const no = "Didn’t ask for this? Ignore it, and you won’t hear from us again.";
+  return { from: FROM, to: [to], reply_to: REPLY, subject: "Confirm your bill emails",
+    html: shell(`<p style="margin:0 0 20px">${ask}</p><p style="margin:0 0 24px">${button(url, "Yes, email me")}</p><p style="margin:0;color:${M};font-size:14px">${no}</p>`),
+    text: `${ask}\n\nYes, email me: ${url}\n\n${no}\n` };
+}
+
+const date = (d, long) => new Date(`${d.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", ...(long ? { weekday: "long" } : {}) });
+const clock = (w) => { const m = /T(\d\d):(\d\d)/.exec(w || ""); if (!m || m[1] + m[2] === "0000") return ""; const h = +m[1]; return ` at ${h % 12 || 12}${m[2] === "00" ? "" : `:${m[2]}`} ${h < 12 ? "a.m." : "p.m."}`; };
+const committee = (c) => (/\bfloor\b|committee|calendar/i.test(c) ? c : `${c} Committee`);
+// Which step is the biggest news (the smallest number), for the subject and a bill's order.
+const RANK = { law: 0, veto: 1, override: 2, voters: 3, gov: 4, pass: 5, fail: 6, agree: 7, died: 8, agenda: 9, comm: 10, amend: 11 };
+const rank = (s) => RANK[s.kind] ?? 12;
+const NAMES = { us: "Congress", dc: "DC" };
+const spaced = (n) => n.replace(/^([A-Z]+)(\d)/, "$1 $2");
+const placed = (b) => `${NAMES[b.st] || b.st.toUpperCase()} ${spaced(b.n)}`;
+const mid = (w) => w.charAt(0).toLowerCase() + w.slice(1);
+// A step as a sentence: "Passed the Senate, Dec 8." A meeting: "It's on the Senate Health Committee's agenda for Tuesday, Dec 15 at 10 a.m."
+function sentence(s, b) {
+  if (s.kind !== "agenda") return `${s.words.replace(/[.…]+$/, "")}, ${date(s.day)}.`;
+  const m = (b.a || []).find(([w, c]) => c === s.words && w.slice(0, 10) === s.day);
+  const when = `${date(s.day, true)}${m ? clock(m[0]) : ""}`;
+  if (/floor/i.test(s.words)) return `It’s on the ${s.words} calendar for ${when}.`.replace(/\.\.$/, ".");
+  return `It’s on the ${committee(s.words)} agenda for ${when}.`.replace(/\.\.$/, ".");
+}
+const SUBJECT = { law: "became law", veto: "was vetoed", gov: "is on the governor’s desk", voters: "was decided by the voters", fail: "failed a vote", agree: "has a new final version", died: "died",
+  agenda: "has a date", comm: "had a committee vote", amend: "was changed", override: "had a veto override vote" };
+const about = (s) => (s.kind === "pass" ? mid(s.words) : s.kind === "gov" && /president|mayor/i.test(s.words) ? `went to ${/president/i.test(s.words) ? "the president" : "the mayor"}` : s.kind === "override" && /fail/i.test(s.words) ? "had a veto override fail" : SUBJECT[s.kind] || "moved");
+// The one thing to do, on the bill's page: none once the bill is decided.
+function action(b) {
+  const meet = (b.a || []).find(([w, c]) => !/floor/i.test(c));
+  if (meet && b.x && b.x[0] === "comm") return "Write to the committee";
+  return { comm: "Write to the committee chair", floor: "Write to your legislator", gov: "Write to the governor", agree: "Write to your legislator" }[(b.x || [])[0]] || "";
+}
+export function alertMail(to, bills, key, today) {
+  for (const b of bills) {
+    b.steps.sort((x, y) => rank(x) - rank(y) || y.day.localeCompare(x.day));
+    b.over = b.steps.some((s) => ["law", "veto", "died", "voters"].includes(s.kind)) && !(b.x && b.x[0]);
+    b.act = b.over ? "" : action(b);
+    if (b.st === "us") b.act = b.act.replace("the governor", "the president").replace("your legislator", "your member of Congress");
+    if (b.st === "dc") b.act = b.act.replace("the governor", "the mayor").replace("your legislator", "your councilmember");
+  }
+  // (What a person can act on first, then the biggest news.)
+  bills.sort((a, b) => !a.act - !b.act || rank(a.steps[0]) - rank(b.steps[0]) || a.key.localeCompare(b.key));
+  const big = [...bills].sort((a, b) => rank(a.steps[0]) - rank(b.steps[0]))[0], more = bills.length - 1;
+  const k = encodeURIComponent(key), set = `${SITE}/emails/settings?k=${k}`, unsub = `${SITE}/emails/unsubscribe?k=${k}`;
+  const items = bills.map((b) => {
+    const changed = b.steps.map((s) => sentence(s, b)).filter((x, i, a) => a.indexOf(x) === i).slice(0, 4).join(" ");
+    const next = b.over || !b.x ? "" : `${b.x[1]}${b.x[0] === "gov" && b.d >= today ? `, by about ${date(b.d)}` : ""}.`;
+    return { b, changed, next, stop: `${SITE}/emails/stop?k=${k}&b=${encodeURIComponent(b.key)}` };
+  });
+  const line = (x) => `<p style="margin:0 0 10px">${x}</p>`;
+  return { from: FROM, to: [to], reply_to: REPLY, subject: `${placed(big)} ${about(big.steps[0])}${more ? `, and ${more} more` : ""}`,
+    headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+    html: shell(items.map(({ b, changed, next, stop }) => `<div style="padding:0 0 22px;margin:0 0 22px;border-bottom:1px solid ${L}"><div style="color:${M};font-size:14px">${esc(placed(b))}</div><p style="margin:0 0 10px;font-size:18px;line-height:1.35;font-weight:700"><a href="${esc(b.u)}" style="color:${T}">${esc(b.t)}</a></p>${line(`<b>What changed:</b> ${esc(changed)}`)}${next ? line(`<b>Next:</b> ${esc(next)}`) : ""}${b.act ? `<p style="margin:14px 0">${button(b.u, b.act)}</p>` : ""}<a href="${esc(stop)}" style="color:${M};font-size:14px">Stop emails about this bill</a></div>`).join("")
+      + `<p style="margin:0 0 18px"><a href="${SITE}/your-bills/" style="color:${T}">See all your bills</a></p><p style="margin:0;color:${M};font-size:14px"><a href="${esc(set)}" style="color:${M}">Change how often</a> · <a href="${esc(unsub)}" style="color:${M}">Unsubscribe</a><br>${SIGN}</p>`),
+    text: items.map(({ b, changed, next, stop }) => `${placed(b)}: ${b.t}\n${b.u}\nWhat changed: ${changed}\n${next ? `Next: ${next}\n` : ""}Stop emails about this bill: ${stop}\n`).join("\n") + `\nAll your bills: ${SITE}/your-bills/\nChange how often: ${set}\nUnsubscribe: ${unsub}\n${SIGN}\n` };
+}
