@@ -97,6 +97,9 @@ const STATE = {
   // Set aside without a vote: the sponsor took it off notice, the House put it behind the budget, the Senate committee sent
   // it to its general subcommittee or to summer study, or tabled it.
   heldAction: /^(Taken off notice|Assigned to General Subcommittee|Deferred to Summer Study|Lay on the Table|Tabled)/i,
+  // ... unless a committee took it up on a later day, in either version (back on its calendar, voted on, reported):
+  // HB 308 of 2025, off notice in February, voted down in April (2026-12-11).
+  heldUndone: /^(?:Placed on (?:s\/c )?cal|Failed|Approved by|REPORTED|Rec\.? for|Recommended)/i,
   heldLabel: "Set aside",
   heldTip: "Set aside without a vote: the sponsor took it off notice, or a Senate committee sent it to its general subcommittee or to summer study, where bills usually stay.",
   heldNote: "the sponsor took it off notice, or a Senate committee sent it to its general subcommittee or to summer study, where bills usually stay.",

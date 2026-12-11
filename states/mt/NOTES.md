@@ -73,6 +73,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   legislators overrode the veto by mail poll (House ..., Senate ...)"); without the file, the old lines. The row and
   History read "Override failed: House 44–44, Senate 16–23" (billfacts.js's `overrideWords()`). The old line "fell short
   of two-thirds of each house" was loose: HB 33 of 2023 had 34-12 in the Senate (two-thirds) and 55-30 in the House.
+  A line-item veto is polled item by item (2026-12-11): HB 5 of 2023 has 11 files "HB0005-<item>-Section-56-VetoResults.pdf",
+  kept as polls/HB5.json `{"items": [{name, url, house, senate}, ...]}`; its line reads "The legislators' poll failed to
+  override any of the 11 line-item vetoes (each fell short of two-thirds)" (row: "Override failed on all 11 line-item
+  vetoes").
 - **What it does (2026-11-22): the bill's full title.** No plain summary exists: the Bill Explorer has the short title,
   and fiscal notes ("Description of Proposed Legislation") are scans, on about half the bills (769 of 1,641 flagged in
   2025), and describe cost. The full title the Legislative Services Division's drafters put at the top of every bill

@@ -338,7 +338,8 @@ def decode(session, h, a):
     if re.match(r"Title Suff (?:Do Pass|Do Be Adopted|Adopted)|Do Pass", a, re.I):
         return "REPORTED", ("reported", None)
     if re.match(r"(?:Passed|Adopted)(?: As Amended)?$", a, re.I):
-        return f"PASSED {H.upper()}", ("passed", None)
+        # ("amended": the second house's changes send it back; a plain passage there is the first house's version.)
+        return f"PASSED {H.upper()}", ("passed", "amended" if re.search(r"Amended", a, re.I) else None)
     if re.match(r"Failed$", a, re.I):
         return f"Failed in the {H}", ("failed", None)
     if re.match(r"Reconsidered$", a, re.I):
@@ -711,7 +712,7 @@ def load_session(session):
         # Each house's last decisive vote (a passage, a concurrence, adopting a conference report), which "Reconsidered"
         # undoes; a motion to reconsider entered and never decided holds the vote: when the bill then dies (HB 1602 of
         # 2026, held in the House on a motion to reconsider until the deadline), the vote never took effect.
-        passed, last_vote, mtr = set(), {}, set()
+        passed, last_vote, mtr, plain = set(), {}, set(), {}
         concurred = enrolled = False
         signed_by, conf = set(), set()
         law = veto = partial = died = False
@@ -730,6 +731,7 @@ def load_session(session):
         for d, h, t, k, extra in steps:
             if k == "passed":
                 passed.add(h)
+                plain[h] = extra != "amended"
             elif k == "concurred":
                 concurred = True
             elif k == "confadopted":
@@ -763,6 +765,12 @@ def load_session(session):
             for h in mtr:
                 undo(h)
         both = concurred or enrolled or conf >= {"S", "H"} or bool(signed_by)
+        # The second house passed it as the first did, its vote standing (no motion to reconsider pending): passed both
+        # houses before "Returned For Enrolling" is posted (JR 201 of the 2026 third special session, adopted by the House
+        # Dec 11 with its amendment failed, shown "Passed the Senate" for a day; 2024-26: every such passage was then
+        # enrolled, never returned for concurrence).
+        if not both and passed >= {"S", "H"} and plain.get(other) and other not in mtr and not died:
+            both = True
         chapter = x["chapter"].strip()
         if veto and overrides >= {"S", "H"}:
             law = True

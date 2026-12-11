@@ -60,31 +60,30 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   limits are filled in and supporters and opponents are on record.
 - **Not now (the owner, 2026-12-11: "a bit premature"; look again once people have logged actions):** no badges; instead one line atop "Your actions", "This year you
   contacted legislators about 6 bills. 2 became law, 1 was vetoed, 3 are still moving."
-- **After the publish of 2026-12-11 (ff2137a8):** Your bills' column folding and its issues, a list's top, the news box,
-  the Earthquakes page without Texas's Balcones bills, Mississippi's maps with the House on top, bills saved under both
-  numbers. (Legislators' pages with their details: checked live 2026-12-11.)
 - **Issue pages' wrong matches (2026-12-11):** about 3% of some 500 matches read; eight topics fixed. Left: bills that name
   a subject in passing (California AB 1895, a list of hazards; budget and appropriations bills).
 - **California SB 27 (2027):** the site's "What it does" shows only its trade-secret part; AB 1's note on the AI list
   leaves out its other main parts.
-- **The site check:** "Check the published site" last ran 2026-12-11 04:36 UTC; see that it runs after the next publishes.
+- **The site check:** "Check the published site" ran 2026-12-11 14:54 UTC (passed); see that it runs after the next publishes.
+  "Check who is in office" failed 2026-12-11 18:22 UTC: four Arkansas/Colorado names not in Wikipedia's tables, and
+  states/office_known.json's tn Helton-Haynes and nv Marzola entries to take out.
 
 ### In progress (2026-12-11)
-- **After the next publish (2026-12-11):** the front page's search finds legislators and governors; "Members in 2027" on the
-  pages with no bills yet (Congress and 17 states from Wikipedia, and the states whose own 2027 list is downloaded). Look at
-  /us/2027, /ny/2027 and /pa/2027. Left: Massachusetts's 2nd Plymouth; Louisiana's two House runoffs (python3 states/us/elected.py after Dec 12).
-- **Publishing:** police, child care, heat and minimum wage topics, and History's "last action" date (run 48780862362):
-  check live, with the items under "After the publish of 2026-12-11".
+- **Members in 2027, left:** Massachusetts's 2nd Plymouth; Louisiana's two House runoffs (python3 states/us/elected.py after Dec 12).
 - "What changed in this version" for North Carolina, Michigan and Ohio: built, filling in over about 8 runs each.
 - **Home page in Google** (the owner, 2026-12-10): new icon, site name, title and description; after Google reads the page
   again (Search Console, "Request indexing"), look about Dec 15.
 - Downloading: New Hampshire's and Wisconsin's older "What it does" (item 1); Arizona's 2025-26 measures sent to voters
   (item 18c); Connecticut's committee vote sheets (2-3 days) and Florida's House's (about half a day); Connecticut's
   photos (185 of 187, from the caucuses' sites: states short of photos may have such sites too). Open States' last special sessions (item 9a): its daily limit reset 2026-12-11 00:00 UTC, not resumed yet.
-- **Look at live (2026-12-10's work):** Texas's budget line on laws; the 2026 ballot results; North Dakota's emails; the
-  cost headlines in DE, MD, MI, SC, ND; Kansas's and Missouri's bills folded into larger laws; the old special sessions;
-  Mississippi's photos; the vote fixes (AZ, MA, HI, TN, WY and others); bills a house voted down no longer "never voted on"
-  (AZ HCR 2038 of 2024); Alabama's SB 377 of 2018 and SB 323 of 2022 as vetoed. Kansas 2025-26's stages were checked (286 laws). Then a publish with checks=true.
+- **After the live checks' publish (2026-12-11):** Montana's next download should log "2023: veto polls: 1 of 1" and HB 5
+  of 2023 read "Override failed on all 11 line-item vetoes"; Mississippi's JR 201 and JR 1 (third 2026 special session)
+  shown as adopted by both houses; Tennessee's HB 308 of 2025 no longer "Set aside"; AZ HB 2096 of 2024 "Voted down on the
+  floor". Read the publish's data_check LOOK "at one house with both houses' passage and nothing saying the versions
+  differ" across states (new). Left from the checks: AZ's History counts vacant seats as "not voting" (HB 2096 of 2024: "3
+  not voting" for 1 and 2 vacant); AZ HCR 2038 of 2024's "Every action" (Open States' copy) lists "Passed the Senate"
+  between two failed votes (both 14-15 and 15-14 failed: 16 needed); NJ A1040 on the sports betting issue only for naming
+  the Casino Revenue Fund (with the issue pages' wrong matches).
 - Older years after 2026-12-12 08:03 UTC: FL, then WV, then VA light-history what=true runs, one at a time.
 - January, as each state's main page moves to its 2027 session: an outgoing member's old address (ny, us) says "No longer in
   office" and a new member's opens their full page (docs/features.md, "New and outgoing legislators' pages").
@@ -102,9 +101,6 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   (826c41a2).
 
 ### Small carried-over fixes
-- After the small fixes of 2026-12-09 are live: Montana's next download reads HB 5 of 2023's line-item poll (fetch.py's
-  POLL_DONE), then its line reads "(House 33-47, Senate 19-24)"; Illinois's next download rewrites texts_<year>.json
-  ("As changed by ..." first: HB 3773 of 2023).
 
 ### Calendar files and hearing video (2026-12-03, live; notes/hearing-video-survey.md)
 - Each reader's LOOK count ("hearing videos for ... bills": Congress, Louisiana, Maryland, the Minnesota Senate, New
@@ -188,9 +184,7 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
     under a crawl delay, look for an API, web service or bulk files, and ask the legislature when one is barred.
 12. **The odds chart's headline** can drop its "In 2023-24" qualifier for Nebraska, Virginia and Michigan once the third
     ending reads light sessions' `partOf` (build_data.py's outcomes() already counts it).
-13. **Live checks left from 2026-12-02's publishes** (not done as a list): Virginia's "left in committee" bills and its
-    list part's size (111 KB before); Missouri's committee votes; Michigan's journals; New Mexico 2019's three laws and
-    New Mexico's Trends section; the money step and testimony rows on a few bills.
+13. (Live checks of 2026-12-02's publishes: done 2026-12-11, "Done recently".)
 14. **From the review of New York's LRS** (2026-12-02; "the owner doesn't use it"): (2) does nyassembly.gov publish the
     Assembly's floor calendars openly (better than the Rules-agenda estimate)?; (3) statutes: later, "bills that change
     this law" (links on the site since 2026-12-03, notes/statute-links.md); (4) speed of the Senate API vs. LRS, only if
@@ -470,6 +464,19 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
   notes/statute-links.md section 5 (the "also changed by N other bills" line was dropped by the owner 2026-12-03).
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
+
+- 2026-12-11: the live-check backlog: the 2026-12-11 publishes (Your bills' folding, a list's top, the news box,
+  Earthquakes without Balcones, Mississippi's maps, bills saved under both numbers, the police/child care/heat/minimum wage
+  topics, History's last-action date, people in the front page's search, "Members in 2027" on /us/, /ny/, /pa/), the
+  2026-12-10 work (TX budget line, 2026 ballot results, ND emails, cost headlines in DE MD MI SC ND, KS and MO bills in
+  larger laws, old special sessions, Mississippi's photos, the vote fixes, AZ HCR 2038 of 2024, Alabama's SB 377 of 2018
+  and SB 323 of 2022), IL HB 3773's "As changed by", and item 13 (VA's "left in committee" and its 87 KB list part, MO's
+  committee votes, MI's journals, NM 2019's three laws, money and testimony rows): all OK. Fixed: the front page's search
+  says "governor"/"people" for a governor or president; Mississippi counts a second house's plain passage as passing both
+  (JR 201 and JR 1 of the third special session); Montana's HB 5 of 2023 polls (11 files, one per item: fetch.py);
+  Tennessee's "Set aside" after a later committee vote (`heldUndone`, 76 bills); a floor vote lost reads "Voted down on the
+  floor" (AZ HB 2096 of 2024); Trends' "Peaked at" names the share where another year had more bills (NM teachers); "In the
+  X Committee since" dates from the last referral (NJ A1040). docs/data-traps.md has each.
 
 - 2026-12-10: the owner's six (cost notes in DE, MD, MI, SC, ND; Missouri's contacts; special sessions 2015-22 in 17
   states and CA, TX; votes that look wrong; KS and MO bills in larger laws); Kansas's passages read again (urgent);

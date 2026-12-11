@@ -19,7 +19,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   report), and a "Motion to Reconsider Entered" never decided holds it: when the bill then dies, the vote never took effect
   (HB 1602 of 2026, shown as died on the House calendar). Passed both houses: "Concurred in Amend From ...", "Returned For
   Enrolling", a conference report adopted by both houses (since the last "Recommitted For Further Conf"), or a presiding
-  officer's "Enrolled Bill Signed"; sent to the governor once both have signed (the history never shows the delivery).
+  officer's "Enrolled Bill Signed"; or, since 2026-12-11, the second house's plain "Passed"/"Adopted" (not "As Amended",
+  no motion to reconsider pending), before "Returned For Enrolling" is posted (JR 201 and JR 1 of the third 2026 special
+  session showed "Passed the Senate" for a day after both houses adopted them; in 2024-26 every such passage was then
+  enrolled, none returned for concurrence; no regular-session record changed); sent to the governor once both have signed (the history never shows the delivery).
   "Approved by Governor", "Law W/out Governor's Signature", "Partially Vetoed By Governor" (a law), "Vetoed", "Veto
   Overridden" in both houses; the chapter number (CHAPNUM) is the law's number, and a vetoed bill whose override passed
   only the House (HB 1648 of 2026: DISPOSITION says "Law", no chapter) stays vetoed. Concurrent resolutions whose short

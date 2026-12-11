@@ -482,26 +482,32 @@ def veto_letters(s, minutes=10):
     print(f"{s['year']}: veto letters: {got} of {len(todo)} read now", flush=True)
 
 
-# (Also a line-item veto's poll: HB 5 of 2023, "Line-item Veto Override Failed", its poll House 33-47, Senate 19-24; 2026-12-09.)
+# (Also a line-item veto's polls: HB 5 of 2023, "Line-item Veto Override Failed": one poll for each of its 11 items,
+# files "HB0005-<item>-Section-56-VetoResults.pdf", the first House 33-47, Senate 19-24; read 2026-12-11.)
 POLL_DONE = re.compile(r"Veto Overridden by Legislature|Veto Override Failed in Legislature|Line-item Veto Override Failed|VETO_(?:NOT_)?OVERRIDDEN")
 POLL_TOTALS = {"house": re.compile(r"HOUSE TOTALS\s+(\d+)\s+(\d+)"), "senate": re.compile(r"SENATE TOTALS\s+(\d+)\s+(\d+)")}
+# (Before 2026-12-11 poll_of() missed 2023's line-item files and set those bills aside for a week: they're asked again.)
+POLL_ASKED_SINCE = "2026-12-11"
 
 
 def poll_of(docs):
-    """The Secretary of State's veto poll among a bill's other documents (getBillOther): DocumentType "PollingResult"
-    (2025 on), or a file name like "HB0033VetoPoll.pdf" (2023's have no type)."""
+    """The Secretary of State's veto polls among a bill's other documents (getBillOther), as [(file name, link)]:
+    DocumentType "PollingResult" (2025 on), or a file name like "HB0033VetoPoll.pdf" or, a line-item veto's one poll
+    per item, "HB0005-<item>-Section-56-VetoResults.pdf" (2023's have no type)."""
     def attr(d, name):
         return next((a.get("stringValue") for a in d.get("attributes") or [] if a.get("name") == name), None)
+    out = []
     for d in docs if isinstance(docs, list) else []:
         kind, name = attr(d, "DocumentType") or "", d.get("fileName") or ""
-        if (kind == "PollingResult" or (not kind and re.search(r"veto.?poll", name, re.I))) and attr(d, "DocumentLink"):
-            return attr(d, "DocumentLink")
-    return None
+        if (kind == "PollingResult" or (not kind and re.search(r"veto.?(?:poll|results)", name, re.I))) and attr(d, "DocumentLink"):
+            out.append((name, attr(d, "DocumentLink")))
+    return out
 
 
 def veto_polls(s, minutes=10):
     """Each mail poll on overriding a veto (after adjournment, the Secretary of State polls the legislators), its House
-    and Senate totals into polls/<HB182>.json: {"url", "house": [for, against], "senate": [for, against]} (2026-12-08,
+    and Senate totals into polls/<HB182>.json: {"url", "house": [for, against], "senate": [for, against]}, or a
+    line-item veto's poll on each item: {"items": [{"name", "url", "house", "senate"}, ...]} (2026-12-08,
     the owner: a failed poll reads "Override failed" with its tally). The poll's PDF has a text layer: "HOUSE TOTALS 44
     44 SENATE TOTALS 16 23". Only bills whose history shows the poll decided; two requests each at the crawl delay; a
     bill with no poll document (an override voted in session) is asked again a week later. At most `minutes` a run."""
@@ -514,7 +520,8 @@ def veto_polls(s, minutes=10):
     asked = load(asked_path, {})
     week = (TODAY - timedelta(days=7)).isoformat()
     todo = [k for k, b in bills_on_disk(folder).items()
-            if POLL_DONE.search(json.dumps(b)) and not os.path.exists(os.path.join(out, f"{k}.json")) and asked.get(k, "") < week]
+            if POLL_DONE.search(json.dumps(b)) and not os.path.exists(os.path.join(out, f"{k}.json"))
+            and (asked.get(k, "") < week or asked.get(k, "") < POLL_ASKED_SINCE)]
     got = 0
     for k in todo:
         if time.time() > stop_at or out_of_time():
@@ -522,21 +529,32 @@ def veto_polls(s, minutes=10):
         m = re.fullmatch(r"([A-Z]+)(\d+)", k)
         q = urllib.parse.urlencode({"legislatureOrdinal": 69 + (s["year"] - 2025) // 2, "sessionOrdinal": f"{s['year']}1",
                                     "billType": m.group(1), "billNumber": m.group(2)})
-        url = poll_of(request(f"{API}/docs/v1/documents/getBillOther?{q}", f"{s['year']} {k} documents"))
-        body = get_pdf(url) if url else None
-        text_ = L.pdf_text(body) if body and body.startswith(b"%PDF") else ""
-        rec = {"url": url} if url else None
-        for h, rx in POLL_TOTALS.items():
-            t = rx.search(text_)
-            if t and rec is not None:
-                rec[h] = [int(t.group(1)), int(t.group(2))]
+        polls = poll_of(request(f"{API}/docs/v1/documents/getBillOther?{q}", f"{s['year']} {k} documents"))
+        # Each poll's totals; a line-item veto's several polls as "items" ({"name", "url", "house", "senate"} each).
+        items, failed = [], False
+        for name, url in polls:
+            body = get_pdf(url)
+            if body is None:
+                failed = True
+                break
+            text_ = L.pdf_text(body) if body.startswith(b"%PDF") else ""
+            it = {"name": re.sub(r"^[A-Z]+\d+[-_]|[-_]?Section-?\w+|[-_]?VetoResults|\.pdf$", "", name).replace("-", " ").strip(),
+                  "url": url}
+            for h, rx in POLL_TOTALS.items():
+                t = rx.search(text_)
+                if t:
+                    it[h] = [int(t.group(1)), int(t.group(2))]
+            items.append(it)
         os.makedirs(out, exist_ok=True)
-        if not rec or "house" not in rec or "senate" not in rec:
-            if url and body is None:
-                continue  # (the download failed: tried again next run)
+        if failed:
+            continue  # (a download failed: tried again next run)
+        whole = [it for it in items if "house" in it and "senate" in it]
+        if not whole or len(whole) < len(items):
             asked[k] = TODAY.isoformat()
             save(asked, asked_path)
             continue
+        rec = ({"url": whole[0]["url"], "house": whole[0]["house"], "senate": whole[0]["senate"]} if len(whole) == 1
+               else {"items": whole})
         save(rec, os.path.join(out, f"{k}.json"))
         got += 1
     print(f"{s['year']}: veto polls: {got} of {len(todo)} read now", flush=True)

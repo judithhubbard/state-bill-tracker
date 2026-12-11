@@ -793,12 +793,20 @@ def record(session, k, b):
                 continue
             # (The poll's House and Senate totals, from its PDF: fetch.py's veto_polls(). 2026-12-08, the owner: a
             # failed poll reads "Override failed: House 44–44, Senate 16–23". A line-item veto's poll too, HB 5 of 2023:
-            # House 33-47, Senate 19-24; 2026-12-09.)
+            # one poll for each of its 11 items, each short of two-thirds of each house (the first House 33-47, Senate
+            # 19-24); 2026-12-09, all 11 from 2026-12-11.)
             poll = per_bill(session, "polls", k)
             tl = (f"House {poll['house'][0]}-{poll['house'][1]}, Senate {poll['senate'][0]}-{poll['senate'][1]}"
                   if isinstance(poll, dict) and poll.get("house") and poll.get("senate") else "")
+            items = poll.get("items") if isinstance(poll, dict) else None
             if "Line-item" in s["name"]:
-                out.append((d, "G", "The legislators' poll failed to override the line-item vetoes" + (f" ({tl})" if tl else ""), "override"))
+                # (Two-thirds of the members of each house, 67 of 100 and 34 of 50: Mont. Const. art. VI, sec. 10.)
+                won = sum(1 for it in items or [] if it["house"][0] >= 67 and it["senate"][0] >= 34)
+                out.append((d, "G", (f"The legislators' poll failed to override any of the {len(items)} line-item vetoes "
+                                     "(each fell short of two-thirds)" if items and not won
+                                     else f"The legislators' poll overrode {won} of the {len(items)} line-item vetoes" if items
+                                     else "The legislators' poll failed to override the line-item vetoes" + (f" ({tl})" if tl else "")),
+                            "override"))
                 continue
             overridden = overridden or ok
             out.append((d, "G", (f"The legislators overrode the veto by mail poll ({tl})" if tl else

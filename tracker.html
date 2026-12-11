@@ -6616,7 +6616,10 @@ function nextSteps(b, bare = false) {
   if (R.now?.step === "comm" && !plan.via && !viaHead) {
     const m = /<p class="rwnote stand">Introduced in the [^<]*? and sent to the ([^<]+?)\.<\/p>/.exec(road);
     if (m) {
-      const day = /Introduced in the [^<]*? on ([A-Z][a-z]{2} \d{1,2}, \d{4})/.exec(m[0])?.[1];
+      // (Since it was sent to this committee: the last referral, else the day it was introduced. New Jersey's A1040 of
+      // 2026, in Appropriations since May 7, not since Jan 13 when it went to its first committee: 2026-12-11.)
+      const ref = b.vers.flatMap((v) => v.actions || []).filter((a) => /\bREFERRED TO\b/i.test(a[1] || "")).map((a) => a[0]).sort().pop();
+      const day = ref ? fmtDate(ref) : /Introduced in the [^<]*? on ([A-Z][a-z]{2} \d{1,2}, \d{4})/.exec(m[0])?.[1];
       const plain = !why.length && ods ? ods.replace(/<\/?p[^>]*>/g, " ").replace(/\s+/g, " ").trim() : "";
       road = road.replace(m[0], `<p class="rwnote stand">In the ${m[1]}${day ? ` since ${day}` : ""}.${plain ? ` ${plain}` : ""}</p>`);
       if (plain) ods = "";
@@ -7098,7 +7101,11 @@ function renderTrends() {
     const p = x.per, hi = Math.max(...p), at = p.indexOf(hi);
     // In bills (x.n, each session's count); the sparkline is per 1,000, so sessions of different sizes compare.
     const n = x.n, here = trendLive ? "this session" : `in ${lastS}`;
-    const story = n ? (x.kind === "spike"
+    // (The peak is the share's: where another session had more bills, the share is named. New Mexico's teachers, 2026-12-11:
+    // "Peaked at 16 bills in 2018" though 2015 had 26.)
+    const story = n ? (x.kind === "spike" && Math.max(...n) > n[at]
+      ? `Peaked in ${span(S[at])} at <b>${hi}</b> per 1,000 bills (${num(n[at])} bills); <b>${num(n[n.length - 1])}</b> ${here}.`
+      : x.kind === "spike"
       ? `Peaked at <b>${num(n[at])}</b> bills in ${span(S[at])}; <b>${num(n[n.length - 1])}</b> ${here}.`
       : `<b>${num(n[n.length - 1])}</b> bills ${here}; ${num(n[0])} in ${first}.`)
       : x.kind === "spike"

@@ -709,6 +709,15 @@ def check(state):
             say(state, "FAIL" if len(failed_after) > 0.002 * len(recs) else "LOOK",
                 f"{s}: {len(failed_after)} bills shown as passed by both houses whose history then says a vote failed to pass "
                 f"(a passage undone?), e.g. {failed_after[:4]}")
+        # Both houses' passage flags at stage 2 with nothing saying they differ (no "differ", rewrite or engrossed pair):
+        # passed both houses, waiting for a later line (Mississippi's "Returned For Enrolling", 2026-12-11: JR 201 of the
+        # third special session, adopted by both houses, read "Passed the Senate" for a day; docs/data-traps.md).
+        both_unmarked = [r["nums"][0] for r in recs if r["stage"] == 2 and r.get("passedS") and r.get("passedA")
+                         and not r.get("differ") and not r.get("rewrite") and not r.get("stalledPair")
+                         and not any(re.search(r"\bfail|reconsider|engross", t or "", re.I) for v in r["vers"] for _, t in v["actions"][-3:])]
+        if both_unmarked:
+            say(state, "LOOK", f"{s}: {len(both_unmarked)} bills at one house with both houses' passage and nothing saying the "
+                               f"versions differ (passed both, read late?), e.g. {both_unmarked[:4]}")
         # Passed both houses in different versions (2026-11-29, Congress's HR 2347 of 2025: the House passed it, the Senate
         # passed it with its own text, and it showed as passed by the Senate alone, with senators asked for a floor vote they'd
         # taken). A converter that can tell sets "differ" (the house whose changes the other must agree to) on a stage-2
@@ -1210,6 +1219,24 @@ def check(state):
             say(state, "FAIL" if len(held_bad) > 0.002 * max(1, nvotes) else "LOOK",
                 f"{s}: {len(held_bad)} committee votes that carried on a day the committee held the bill, with no result "
                 f"saying so (read as approval?), e.g. {held_bad[:4]}")
+        # A bill set aside (the profile's heldAction: "Set aside", "Sent to study") that a committee voted on afterwards
+        # (2026-12-11, docs/data-traps.md): Tennessee's HB 308 of 2025, off notice in February and voted down in April,
+        # read "Set aside, Feb 12". billfacts.js's endedOf() leaves the label off when the profile's heldUndone matches a
+        # later line; a state without one shows these as set aside.
+        set_aside = re.compile(r"^(?:taken off notice|assigned to general subcommittee|deferred to summer study|tabled|"
+                               r"sent to study|interim study|deferred by the|withdrawn from further)", re.I)
+        undone = []
+        for r in recs:
+            if r.get("stage") != 0:
+                continue
+            hits = [str(d)[:10] for x in r["vers"] for d, t in x["actions"] if set_aside.search(t or "")]
+            if hits and any(v[1] == "C" and str(v[3])[:10] > max(hits) for v in r["votes"]):
+                undone.append(r["nums"][0])
+        if undone:
+            prof = os.path.join(HERE, "states", state, "profile.js")
+            has = os.path.exists(prof) and "heldUndone" in open(prof, encoding="utf-8").read()
+            say(state, "LOOK", f"{s}: {len(undone)} bills set aside and then voted on in committee "
+                               f"({'heldUndone set' if has else 'no heldUndone: shown as set aside?'}), e.g. {undone[:4]}")
         # A floor vote of no ayes and no noes is a voice vote recorded "0-0-75" (Utah's, 2026-12-06: "House floor: 0-0"):
         # its result says so ("VP"/"VF", tracker.html's voteVoice()).
         zero = [r["nums"][0] for r in recs for v in r["votes"] if v[1] in ("F", "C") and v[4] == 0 and v[5] == 0

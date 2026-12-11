@@ -1053,6 +1053,13 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
 - **A line-item veto's poll without its tally (Montana, 2026-12-09).** HB 5 of 2023's status "Line-item Veto Override
   Failed" wasn't among fetch.py's POLL_DONE words, so its poll (House 33-47, Senate 19-24) was never read and the line
   said only that the poll failed. Added; convert.py writes the tally on the line-item line as on the others.
+  **Still not read (live check, 2026-12-11):** HB 5 has no "VetoPoll" file but one poll per vetoed item, 11 files named
+  "HB0005-<item>-Section-56-VetoResults.pdf" (27 to 48 House members for, 18 to 28 senators: all short of two-thirds), so
+  `poll_of()` found nothing and the bill was set aside a week ("0 of 1 read now"); 33-47/19-24 was only the first
+  item's tally. `poll_of()` now lists every poll file (also "VetoResults"), `veto_polls()` keeps one poll as before and
+  several as `items`, and convert.py says "failed to override any of the 11 line-item vetoes (each fell short of
+  two-thirds)" (billfacts.js: "Override failed on all 11 line-item vetoes"). Bills set aside before 2026-12-11 are
+  asked again (`POLL_ASKED_SINCE`). The check: the download's "veto polls: N of M" line, M left above 0 run after run.
 - **"What it does" from the bill as filed when an amendment replaced it with changes (Illinois, 2026-12-09).** HB 3773 of
   2023 (Public Act 103-0804) led with its synopsis as filed (predictive analytics in hiring and credit) and only then
   "Then changed by Senate Floor Amendment No. 3: Reinserts the provisions of the engrossed bill with the following
@@ -1100,3 +1107,21 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
 - **A husband or wife in the same seat (photos, 2026-12-10).** Brenden Kelley was elected to Ann Kelley's Missouri seat, and
   the photo match (surname and district) would have shown hers; Jane Sauter and Mark Sauter (Idaho), Joe and Jill Cohenour
   (Montana) the same. photos.py's `NOT_SAME` names them: look for others after each election.
+- **"Set aside" after a later committee vote (Tennessee, live check 2026-12-11).** HB 308 of 2025 was taken off notice in
+  its subcommittee on February 12, came back, was approved there and voted down in the full committee on April 8 (7-13),
+  yet its label read "Set aside, Feb 12, 2025": billfacts.js's `endedOf()` took the last `heldAction` line whatever came
+  after. A profile's `heldUndone` (Tennessee's: back on a calendar, voted on, reported) now drops the label when such a
+  line follows in either version: 40 bills of 2025-26 and 36 of 2023-24 (also a Senate version sent to the general
+  subcommittee whose House twin was then voted down). data_check's LOOK "set aside and then voted on in committee" lists
+  such bills in every state and says whether the profile has `heldUndone`.
+- **Passed both houses, read only when enrolled (Mississippi, live check 2026-12-11).** JR 201 and JR 1 of the third
+  2026 special session (the redistricting resolutions) were adopted by both houses on Dec 10-11, yet read "Passed the
+  Senate" with "Next: a vote of the full Senate": convert.py counted both houses only from "Returned For Enrolling",
+  a concurrence, a conference report or a signature, and the enrolling line comes a day or more later. The second house's
+  plain "Passed"/"Adopted" (not "As Amended", no motion to reconsider pending) now counts (2024-26: every such passage was
+  then enrolled, none returned for concurrence; no regular-session record changed). data_check's LOOK "at one house with
+  both houses' passage and nothing saying the versions differ" lists such records in every state.
+- **Voted down on the floor, labeled "Died awaiting a floor vote" (Arizona, live check 2026-12-11).** HB 2096 of 2024
+  failed 29-28 and 27-31 (31 needed); its road said so, its label didn't. billfacts.js's `factsOf()` sets `floorDown` on
+  an ended stage-1 bill whose last passage line is the converters' shared "FAILED", and `words()` says "Voted down on the
+  floor".

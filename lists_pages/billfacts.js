@@ -130,6 +130,9 @@ const BillFacts = (() => {
       const held = (x) => (S.heldAction instanceof RegExp ? S.heldAction.test(x) : x === S.heldAction);
       const hit = acts(b).filter(([, x]) => held(x)).pop();
       if (!hit) return null;
+      // (Taken up again after it: S.heldUndone, a committee's vote or its calendar on a later day, in either version.
+      // Tennessee's HB 308 of 2025, off notice in February, voted down in committee in April, read "Set aside". 2026-12-11.)
+      if (S.heldUndone && acts(b).some(([d, x]) => d > hit[0] && S.heldUndone.test(x || ""))) return null;
       const where = b.comm ? ` by the ${commPlain(b.comm)} Committee` : "";
       return { status: `${S.heldLabel}${where}`, when: `${S.heldLabel}${where}, ${fmtDate(hit[0])}.`, tail: S.heldTip || "" };
     }
@@ -207,6 +210,9 @@ const BillFacts = (() => {
       const held = b.stage === 0 && !x.ended ? tryIt(() => heldOf(b), null) : null;
       x.held = held ? (held.rules ? "rules" : "floor") : "";
       x.heldVoted = !!held?.voted;
+      // (Its full house voted it down: its last passage vote, in the converters' shared words, "FAILED". Arizona's HB 2096
+      // of 2024, 29-28 and 27-31, both short of the 31 it needed, read "Died awaiting a floor vote". 2026-12-11.)
+      x.floorDown = b.stage === 1 && !x.alive && !x.ended && acts(b).filter(([, t]) => /^(?:PASSED\b|FAILED$)/.test(t || "")).pop()?.[1] === "FAILED";
       // (Maine: both houses passed it to be engrossed, not both enacted it: S.engrossedBoth, 2026-12-06.)
       const D = b.dates || {};
       x.engrossed = !!S.engrossedBoth && b.stage === 2 && !b.differ && !!D.passS && !!D.passA && ![D.passS, D.passA].some((d) => D.died && d <= D.died);
@@ -553,7 +559,7 @@ const BillFacts = (() => {
       if (f.gate) return f.alive ? `Sent back to ${f.comm}` : `Died in the ${f.comm} Committee`;
       return `${f.alive ? "In" : "Died in"} ${f.comm ? commThe(f.comm) : "committee"}`;
     }
-    if (k === 1) return long(1);
+    if (k === 1) return f.floorDown ? "Voted down on the floor" : long(1);
     if (k === 2 && f.engrossed) return f.alive ? S.engrossedBoth.live : S.engrossedBoth.final;
     // Both houses passed it, in different versions (b.differ, 2026-11-29): one has to agree to the other's, or a
     // conference committee writes one both pass.
@@ -706,6 +712,9 @@ const BillFacts = (() => {
   // History ("Override failed in the Senate, 15–20"); need: what it needed, where the line says.
   function overrideWords(t, d, b, long) {
     // (Both houses' totals, Montana's mail poll: "Override failed: House 44–44, Senate 16–23".)
+    // (Montana's line-item veto, one poll an item: "Override failed on all 11 line-item vetoes", HB 5 of 2023.)
+    const items = /override any of the (\d+) line-item vetoes/i.exec(t || "");
+    if (items) return `Override failed on all ${items[1]} line-item vetoes`;
     const both = [...(t || "").matchAll(/\b(House|Senate|Assembly) (\d+)-(\d+)\b/g)];
     if (both.length > 1) return `Override failed: ${both.map(([, h, y, n]) => `${h} ${y}–${n}`).join(", ")}`;
     const m = /(\d+)-Y\s+(\d+)-N/.exec(t) || /\bAyes:?\s*(\d+),?\s*Nays:?\s*(\d+)/i.exec(t) || /\bYeas\s*=\s*(\d+),\s*Nays\s*=\s*(\d+)/i.exec(t)
