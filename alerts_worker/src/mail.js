@@ -36,11 +36,18 @@ const RANK = { law: 0, veto: 1, override: 2, voters: 3, gov: 4, pass: 5, fail: 6
 const rank = (s) => RANK[s.kind] ?? 12;
 const NAMES = { us: "Congress", dc: "DC" };
 const spaced = (n) => n.replace(/^([A-Z]+)(\d)/, "$1 $2");
-const placed = (b) => `${NAMES[b.st] || b.st.toUpperCase()} ${spaced(b.n)}`;
+// (As the site writes it, lists_pages/billfacts.js's numText(): Maine's "HLD307" is LD 307, Vermont's "SPR3" PR 3, and a
+// special session's "SJRXC201" JR 201.)
+const shown = (st, n) => {
+  const m = /^([A-Z]{2,})X[A-I](\d+)$/.exec(n);
+  if (m) return `${st === "ms" ? m[1].replace(/^[HS](?=JR$)/, "") : m[1].replace(/^([HS])\1$/, "$1")} ${m[2]}`;
+  return st === "me" ? spaced(n).replace(/^[HS]LD /, "LD ") : st === "vt" ? spaced(n).replace(/^SPR /, "PR ") : spaced(n);
+};
+const placed = (b) => `${NAMES[b.st] || b.st.toUpperCase()} ${shown(b.st, b.n)}`;
 const mid = (w) => w.charAt(0).toLowerCase() + w.slice(1);
 // A step as a sentence: "Passed the Senate, Dec 8." A meeting: "It's on the Senate Health Committee's agenda for Tuesday, Dec 15 at 10 a.m."
 function sentence(s, b) {
-  if (s.kind !== "agenda") return `${s.words.replace(/[.…]+$/, "")}, ${date(s.day)}.`;
+  if (s.kind !== "agenda") return `${s.words.replace(/[.…]+$/, "").replace(/^Approved with changes$/, "Approved by committee with changes")}, ${date(s.day)}.`;
   const m = (b.a || []).find(([w, c]) => c === s.words && w.slice(0, 10) === s.day);
   const when = `${date(s.day, true)}${m ? clock(m[0]) : ""}`;
   if (/floor/i.test(s.words)) return `It’s on the ${s.words} calendar for ${when}.`.replace(/\.\.$/, ".");
@@ -57,6 +64,8 @@ function action(b) {
 }
 export function alertMail(to, bills, key, today, added = []) {
   for (const b of bills) {
+    // (The data cuts a long title at about 140 characters: ended at a whole word.)
+    if (b.t.length >= 136 && !/[.…"”)]$/.test(b.t)) b.t = `${b.t.replace(/\s+\S*$/, "").replace(/(\s+(and|or|of|the|to|for|in|on|a|an|by|with))+$/i, "").replace(/[,;:]$/, "")}…`;
     b.steps.sort((x, y) => rank(x) - rank(y) || y.day.localeCompare(x.day));
     b.over = b.steps.some((s) => ["law", "veto", "died", "voters"].includes(s.kind)) && !(b.x && b.x[0]);
     b.act = b.over ? "" : action(b);
