@@ -391,7 +391,7 @@ ISSUES = [
      # Relief for homeowners and residents: homestead exemptions, caps on assessments and levies, circuit breakers,
      # freezes and deferrals for seniors, exemptions for veterans and people with disabilities. Not business property,
      # one organization's exemption, or tax administration (appeals, collection, sales).
-     "rules": [[r"\bhomestead\w*\b", r"\b(?:exempt\w*|credits?|tax\w*|assess\w*|valuation|rebates?|deferr\w*|freez\w*)\b",
+     "rules": [[r"\bhomestead\w*\b", r"\b(?:exempt\w*|credits?|tax\w*|assess\w*|valuation|rebates?|deferr\w*|freez\w*|exclusions?)\b",
                 r"!\b(?:creditors?|bankruptcy|execution|judgments?|probate|surviving spouse's allowance|homestead resorts?|cash value)\b"],
                [r"\bproperty tax(?:es)? (?:relief|rebates?|freez\w*|circuit breakers?|deferr\w*|refunds?|reductions?|caps?|limits?|limitations?|credits?|assistance)\b",
                 # Not funds or acts named for relief that pay for school aid ("Property Tax Relief Fund to DOE"), levy-cap
@@ -409,14 +409,23 @@ ISSUES = [
                # homeowners, seniors, veterans or people with disabilities, and not for businesses or organizations.
                [r"\b(?:real )?(?:property|ad valorem) tax(?:es|ation)?\W+(?:\w+\W+){0,3}?(?:exempt\w*|credits?|relief|rebates?|refunds?|deduct\w*|deferr\w*|freez\w*|reduc\w*|caps?|limit\w*|abat\w*)|"
                 r"\b(?:exempt\w*|credits?|relief|rebates?|refunds?|deduct\w*|deferr\w*|freez\w*|reduc\w*|caps?|limit\w*)\W+(?:\w+\W+){0,5}?(?:real )?(?:property|ad valorem) tax",
-                r"\b(?:homestead|homeowners?|residential|residences?|dwellings?|owner[- ]occupied|seniors?|elderly|older|aged|65 years|veterans?|disabilit\w*|disabled|surviving spouses?|widow\w*|low[- ]income|fixed[- ]income|primary residence|principal residence)\b",
+                r"\b(?:homestead|homeowners?|residential|residences?|dwellings?|owner[- ]occupied|seniors?|elderly|older|aged|65 years|veterans?|military service members?|members of the (?:National Guard|military)|disabilit\w*|disabled|surviving spouses?|widow\w*|low[- ]income|fixed[- ]income|primary residence|principal residence)\b",
                 r"!\b(?:business|commercial|industrial|manufactur\w*|equipment|machinery|data cent\w*|aircraft|pipelines?|tangible personal property|church\w*|clergy|nonprofit|charitable|religious|hospitals?|economic development|enterprise zones?|housing (?:accommodations|projects?|developments?|compan\w+|authorit\w+)|levy caps?|payments? in lieu of taxes|development projects?|hotels?)\b"],
+               # (2026-12-11, missed until then: "Elimination of property tax", "Cap the amount by which a senior's property
+               # tax can increase", "limit the annual growth in ... property taxes levied", Minnesota's "market value exclusion".)
+               [r"\b(?:(?:phased )?elimination|abolition|abolishment) of (?:all |the |school |residential )*(?:property|ad valorem) tax(?:es|ation)?\b|\bproperty tax (?:elimination|freedom act)\b|\beliminat\w* (?:all |the )?school property taxes\b"],
+               [r"\b(?:cap|caps|capping|limit|limits|limiting)\b[^.;]{0,60}\b(?:property|ad valorem) tax(?:es)?\b (?:that may be |can )?(?:increases?|growth|levied)\b|"
+                r"\b(?:cap|caps|capping|limit|limits|limiting) (?:on )?(?:the )?(?:annual )?(?:growth|increases?) (?:in|of) (?:the )?(?:amount of )?property tax|\bmaximum appraised value\b",
+                r"!\b(?:exclusions?|exceptions?|exceed\w*|overrid\w*|waiv\w*|business(?:es)?|commercial|vehicles?|boats)\b"],
+               [r"\bmarket value exclusions?\b"],
                [r"\brenters?'? (?:credits?|rebates?|refunds?)\b"],
                [r"\b(?:eliminat\w*|abolish\w*|repeal\w*) (?:the |all )?(?:residential |real )?(?:property|ad valorem) tax(?:es|ation)?\b(?! (?:exemptions?|credits?|code|laws?|provisions|abatements?))"]],
      # New Jersey's Energy Tax Receipts Property Tax Relief aid goes to municipalities, not households.
      "none": [r"\benergy tax receipts\b"]},
     {"id": "transgender", "group": "Rights", "name": "Transgender people", "words": ["trans", "gender identity", "gender-affirming care", "lgbtq"],
-     "rules": [[r"\btransgender\b"],
+     "rules": [[r"\btransgender\b"], [r"\btrans[- ](?:kids?|people|persons?|youth|students?|women|girls|inclusive|rights|adults?|individuals?)\b"],
+               # (Bills for LGBTQ people's rights cover transgender people; not every commission or grant that names them.)
+               [r"\bLGBT\w*", r"\b(?:discriminat\w*|hate|rights|conversion therapy|non-?discrimination)\b", r"!\b(?:race|racial|minorit\w*|women-owned|veterans?)\b"],
                # "Gender identity" in a list of protected classes or data fields (parole factors, data brokers, demographic
                # forms) isn't about transgender people; a bill adding it to such a list is.
                [r"\bgender identity\b", r"!\b(?:race|racial|ethnicity|religion|national origin|ancestry|color|creed)\b",
@@ -426,7 +435,7 @@ ISSUES = [
                [r"\bbiological(?:ly)? (?:sex|males?|females?|wom[ae]n|m[ae]n|boys?|girls?)\b"], [r"\bsex (?:assigned |designated |observed )?at birth\b"],
                [r"\bsex designations?\b"], [r"\bwomen'?s bill of rights\b"], [r"\b(?:women|girls)'?s? sports\b", r"!\bprofessional women'?s sports\b"],
                [r"\b(?:athletic|sports?|interscholastic|intercollegiate) (?:teams?|events?|competitions?)\b", r"\b(?:designated for|based on|according to|of the opposite) (?:biological )?(?:sex|females?|males?|girls|boys|women|men)\b"],
-               [r"\b(?:restrooms?|bathrooms?|locker rooms?|changing (?:rooms?|facilities)|showers?)\b", r"\b(?:single[- ]sex|multiple[- ]occupancy|opposite sex|biological|sex)\b",
+               [r"\b(?:restrooms?|bathrooms?|locker rooms?|changing (?:rooms?|facilities)|showers?)\b", r"\b(?:single[- ]sex|multiple[- ]occupancy|opposite sex|biological|sex|among sexes)\b",
                 r"!\b(?:baby|diaper|infant)"],
                [r"\bpronouns?\b", r"!\b(?:replac\w* (?:certain |the )?pronouns|nonsubstantive changes,? (?:\w+ ){0,3}?eliminat\w* gendered pronouns)\b"],
                # Only restrooms: not Kentucky's "gender-neutral language" clean-up bills.
@@ -1005,8 +1014,10 @@ ISSUES = [
     {"id": "homeless", "group": "Housing", "name": "Homelessness and camping bans", "words": ["homeless", "encampments", "camping ban", "unhoused", "housing first"], "body": 0,
      # Public camping and sleeping bans, encampment sweeps, housing first, homeless services and their funding, students
      # experiencing homelessness. Not homeless animals.
-     "rules": [[r"\bhomeless\w*\b", r"\b(?:homelessness|homeless (?:shelters?|services|programs?|persons|individuals|people|population|youth|veterans|families|response|assistance|prevention|housing|encampments?|camps?|coordinat\w*|count|bill of rights|students|children)|shelters?|encampments?|unhoused|housing (?:first|assistance|programs?|vouchers?|grants?|stability))\b",
-                r"!\bhomeless (?:animals?|pets?|dogs?|cats?)\b", r"!\b(?:foster care|disabilit\w*|residential care),? (?:\w+ ){0,2}?(?:or|and) (?:are |who are )?homeless\b", r"!\b(?:hospitals|jails|nursing homes|correctional facilities|group homes),? (?:\w+ ){0,3}?(?:and|or) homeless shelters\b"], [r"\bunhoused\b"], [r"(?-i:\b[Hh]ousing [Ff]irst\b)"],
+     "rules": [[r"\bhomeless\w*\b", r"\b(?:homelessness|homeless (?:shelters?|services|programs?|persons|individuals|people|population|youth|veterans|families|response|assistance|prevention|housing|encampments?|camps?|coordinat\w*|count|bill of rights|students|pupils|minors|and foster|children|service zones|study)|(?:for|of) the homeless|council (?:on|for) (?:the )?homeless|shelters?|encampments?|unhoused|housing (?:first|assistance|programs?|vouchers?|grants?|stability))\b",
+                r"!\bhomeless (?:animals?|pets?|dogs?|cats?)\b", r"!\b(?:foster care|disabilit\w*|residential care),? (?:\w+ ){0,2}?(?:or|and) (?:are |who are )?homeless\b", r"!\b(?:hospitals|jails|nursing homes|correctional facilities|group homes),? (?:\w+ ){0,3}?(?:and|or) homeless shelters\b"], [r"\bunhoused\b|\bunsheltered (?:individuals|people|persons|population)\b|\bencampment (?:removal|clearing|cleanup)\b"],
+               [r"\bemergency (?:family )?shelters?\b|\bemergency assistance shelter\b|\bshelter provider\b", r"!\b(?:animals?|pets?|dogs?|cats?|storms?|hurricanes?|tornado\w*|disasters?|evacuat\w*|domestic|sexual|bomb|cooling|youth shelter care|child(?:ren)? in need|emergency management)\b"],
+               [r"(?-i:\b[Hh]ousing [Ff]irst\b)"],
                [r"\b(?:encampments?|(?:unauthori[sz]ed |unpermitted |public |unlawful |illegal )?camping)\b", r"\b(?:public (?:property|land|spaces?)|rights?-of-way|shelters?|housing|unauthori[sz]ed|prohibit\w*|ban|bans|sleeping|homeless\w*|unhoused|sidewalks?|underpass\w*|clear\w*|sweeps?)\b",
                 r"!\b(?:campgrounds?|campsites?|state parks?|recreation\w*|hunting|fishing|RV parks?|camping (?:fees?|permits?|season)|day camps?|summer camps?|expressive activit\w*|protests?|demonstrat\w*|institutions? of higher education|higher education institutions?|universit\w*|colleges?|tents?|sleeping bags?|flame\w*)\b"],
                [r"\b(?:sleeping|sleep) (?:in|on) (?:public|streets?|sidewalks?)\b|\bpublic sleeping\b|\bsit[- ]lie\b"], [r"\b(?:unlawful|unauthori[sz]ed|unpermitted|illegal) camping\b|\bcamping bans?\b", r"!\b(?:campgrounds?|state parks?|wildlife|hunting)\b"]],
@@ -1018,7 +1029,15 @@ ISSUES = [
      # the rate; and higher rates, new top brackets, surtaxes on high incomes (named "Income tax cuts" until 2026-12-04,
      # when the owner widened it to increases; the id stays). Not a credit, deduction or exemption for one kind of income
      # or person, and not corporate rates alone.
-     "rules": [[r"\b(?:income tax(?:es)? (?:rates?|brackets?)|rates? of (?:the )?(?:\w+ )?income tax|tax rates? (?:on|for|of) (?:individual|personal|taxable) income|rates? of tax (?:on|for|imposed on) (?:individuals|residents|taxable income))\b",
+     # (2026-12-11: the first two rules, for titles that name the rates or brackets and not which way they go, "Change
+     # individual income tax rates", "Income tax; rates", were missed until then.)
+     "rules": [[r"\b(?:personal|individual|gross) income tax(?:es)?[;:,]? (?:marginal )?(?:rates?|brackets?)\b|\b(?:income )?tax brackets?\b[^.]{0,50}\b(?:personal |individual |gross )?income tax\b|"
+                r"\bmarginal rates?\b[^.]{0,20}\b(?:personal|individual) income tax\b|\b(?:graduated|progressive) (?:personal |individual )?(?:state )?income (?:tax|brackets)\b|"
+                r"\btaxable income brackets\b|\b(?:reduc\w+|rescind\w*)\b[^.;]{0,25}\bstate income tax\b(?! credits?)|\bincome tax rate decreases\b|\bphase-?down\b[^.;]{0,25}\bincome tax\b",
+                r"!\b(?:corporat\w* income tax (?:act|rates?)|pass-through|business income|wagering|lottery|standard deductions? only)\b", NOT_TAXITEM],
+               [r"^(?:(?:Revenue and taxation|Taxation|Constitutional amendment)[;:] (?:taxations?; rates; )?)?(?:state |individual |personal )?Income tax(?:es)?(?: -|[;:,])?(?: (?!credit|deduct)[\w-]+){0,4}?;? (?:rates?|brackets?)\b",
+                r"!\b(?:corporat\w*|credits?|pass-through|business income|wagering|lottery|withholding|interest rate)\b", NOT_TAXITEM],
+               [r"\b(?:income tax(?:es)? (?:rates?|brackets?)|rates? of (?:the )?(?:\w+ )?income tax|tax rates? (?:on|for|of) (?:individual|personal|taxable) income|rates? of tax (?:on|for|imposed on) (?:individuals|residents|taxable income))\b",
                 r"\b(?:reduc\w*|cut|cuts|lower\w*|decreas\w*|phas\w*[- ](?:out|down)|eliminat\w*|repeal\w*|abolish\w*|flat|single rate|triggers?|accelerat\w*)\b",
                 r"!\b(?:corporat\w* (?:net )?(?:income |franchise )?tax rates?|pass-through|incentiv\w*|investment accounts?|foreign jurisdictions?|reincorporat\w*|carried interest|outsourc\w*|inversions?|foreign subsidiar\w*|(?:electrical|public utility|utility) corporations?)\b", NOT_TAXITEM],
                # Increases: a higher rate or a new top bracket, surtaxes and surcharges on high incomes (Massachusetts's
@@ -1163,7 +1182,7 @@ ISSUES = [
                [r"\b(?:assisted outpatient treatment|civil commitment|emergency (?:custody|detention|evaluation|hold) (?:order|of|for)|Baker Act|Kendra's Law)\b", r"!\bsexually violent\b"],
                [r"\bparity\b", r"\b(?:mental health|behavioral health|substance use disorder|psychiatric)\b"],
                [r"\b(?:(?:school|student|pupil)s?'? (?:mental|behavioral) health|school-based (?:mental|behavioral) health|mental health days?|(?:mental|behavioral) health (?:\w+ ){0,3}?(?:in|for|at|of|to) (?:public )?(?:schools?|students?|pupils?)|(?:schools?|school districts?|students?|pupils?)'? (?:\w+ ){0,3}?(?:mental|behavioral) health (?:services|supports?|resources|screenings?|assessments?|programs?|professionals?|counselors?|days?|education|instruction|awareness|first aid|needs|absences?))\b", r"!\b(?:nursing|medical|social work|graduate) (?:schools?|students?)\b", r"!\b(?:careers?|degrees?|workforce|loan (?:repayment|forgiveness)|scholarships?|mobile devices?|cell ?phones?|bus drivers?|educator preparation|athletes?)\b"],
-               [r"\bsuicide prevention\b", r"\b(?:schools?|students?|hotline|crisis|lifeline|veterans?|youth|plans?|training)\b"]],
+               [r"\bsuicide prevention\b|\b(?:veterans?|youth|teen|military|first responders?) suicides?\b", r"!\bassisted suicide\b"]],
      "filters": {"988 and crisis response": [r"\b988\b", r"\bcrisis\b", r"\bmobile (?:crisis|response)\b"],
                  "Involuntary treatment": [r"\binvoluntar", r"\bcivil commitment\b", r"\bassisted outpatient\b", r"\bemergency (?:custody|detention|evaluation|hold)\b", r"\bBaker Act\b", r"\bKendra's Law\b"],
                  "Schools": [r"\bstudents?\b", r"\bschools?\b", r"\bpupils?\b"],
@@ -1431,6 +1450,17 @@ EXCLUDE = {
     "tx:2025:HB1831": {"firearms": "who may enter drug court"},
     "va:2026:HB165": {"voting": "contractors' tests in the languages voting materials come in"},
     "va:2026:HB1002": {"voting": "utility notices in the languages voting materials come in"},
+    "ny:2025:A10006": {"homeless": "a budget bill"},
+    "ny:2025:S3008": {"mentalhealth": "a budget bill"},
+    "il:2025:HB2755": {"mentalhealth": "a tax bill"},
+    "il:2025:HB4913": {"homeless": "where dental hygienists may work"},
+    "il:2025:SB3265": {"homeless": "where dental hygienists may work"},
+    "ny:2025:S6911": {"transgender": "a day honoring Edie Windsor"},
+    "ny:2025:S10005": {"transgender": "a day honoring Edie Windsor"},
+    "ct:2026:HB5185": {"incometax": "a surcharge on capital gains and dividends"},
+    "mn:2025:HF633": {"proptax": "child care providers' buildings"},
+    "mn:2025:HF3277": {"proptax": "railroad land"},
+    "nh:2026:SB418": {"proptax": "homestead foods, not homes"},
     "us:2023:HR4366": {"assault": "Sec. 213: DOJ grant matching waivers for offender reentry programs"},
 }
 

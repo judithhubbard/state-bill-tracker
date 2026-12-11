@@ -8304,7 +8304,10 @@ function officialMore(b) {
 function verBlock(v, b) {
   if (!v) return "";
   // (Another bill an action names, "Substituted by S1234", links that bill: billLinks().)
-  const acts = v.actions.slice().reverse().map((a) => `<li><time>${fmtDate(a[0])}</time><span>${billLinks(esc(plainAction(a[1], a[0], v.actions)), b)}</span></li>`).join("");
+  // (A step in the second house says so, on a bill with one number: "Approved by a Senate committee", not "Approved by
+  // committee" under "Passed the House". 2026-12-11.)
+  const words = (a) => { const w = plainAction(a[1], a[0], v.actions); return b && b.vers.length === 1 && !BF.lawStep(a[1], w) ? BF.inHouse(w, BF.stepHouse(b, a[0])) : w; };
+  const acts = v.actions.slice().reverse().map((a) => `<li><time>${fmtDate(a[0])}</time><span>${billLinks(esc(words(a)), b)}</span></li>`).join("");
   // A bill that can't move any more says so here too, in the same words as its status at the top ("Died on the House
   // calendar", not the record's "On the House floor").
   // (The committee links this session's bills in it, the Bills list's own Committee filter, where the filter has it:
@@ -10207,12 +10210,17 @@ function pfold(name, hint, body) {
     + `<div class="pfb">${body.replace(/<h4>[^<]*<\/h4>/, "")}</div></details>`;
 }
 const clipText = (s, n) => { const t = String(s).replace(/\s+/g, " ").trim(); return t.length > n ? `${t.slice(0, n).replace(/\s+\S*$/, "")}…` : t; };
-// "8 steps, last Jun 30" (the History list's lines and its last date).
-function histHint(html) {
+// "8 steps, last action Jun 30" (the History list's lines; its newest action's date: the steps are only the main ones, and
+// Mississippi's JR 1 of 2026 read "last Dec 9" over a list of actions to Dec 10. 2026-12-11, the owner). A scheduled
+// hearing isn't an action yet: nothing after today.
+function histHint(html, b) {
   // (Lines only for a hearing's video, <li data-v>, aren't steps.)
   const steps = html.match(/<li><time>[^<]*<\/time>/g) || [], n = steps.length, times = steps.map((x) => x.replace(/^<li>/, ""));
-  const last = times.length ? times[times.length - 1].replace(/<\/?time>/g, "") : "";
-  return n ? `${n} step${n === 1 ? "" : "s"}${last ? `, last ${last}` : ""}` : "";
+  const day = b.vers.flatMap((v) => (v.actions || []).map((a) => a[0])).filter((d) => d && d <= isoToday()).sort().pop();
+  const step = times.length ? times[times.length - 1].replace(/<\/?time>/g, "") : "";
+  // (A roll call can reach the record before the action does.)
+  const last = day && !(step && Date.parse(step) > Date.parse(fmtDate(day))) ? fmtDate(day) : step;
+  return n ? `${n} step${n === 1 ? "" : "s"}${last ? `, last action ${last}` : ""}` : "";
 }
 // "Robert Wittke and 29 others · 30 Republicans". A joined record (identical House and Senate bills) names each bill's
 // sponsor and counts everyone on either, as the party count does: "David Tikoian, Gregory Costantino and 14 others · 14
@@ -10305,7 +10313,7 @@ function fillDetail(el) {
   const html = `${inCard || EMBED ? "" : followNudge(b)}${slot ? "" : wb}${sisterLine(b)}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${refiledLine(b)}${nsF}
     ${fiscalNote(b)}
     ${fin ? pfold(b.stage === 5 ? "Bills that became law inside it" : "Bills now part of it", fin.hint, fin.html) : ""}
-    ${pfold("History", histHint(hist), hearingTerm(hist + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`))}
+    ${pfold("History", histHint(hist, b), hearingTerm(hist + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`))}
     ${vdiffFold(b)}
     ${lawsFold(b)}
     ${pfold("Who sponsors it", sponsHint(b), spons + panelTags(b, folded))}

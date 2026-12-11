@@ -1137,3 +1137,8 @@ Rent and tenants, Firearms, Voting and elections, and Sexual assault and domesti
 topic with its neighbors' words ("renters", "silencer", "sample ballots", "criminal sexual conduct"). The second half
 found more than the first: look for what's missing, not only what's wrong. Private images shared without consent are
 under Sexual assault since then.
+
+The same day, for missing bills, every topic's own search words were looked for in titles not on it: income tax rates
+(titles naming rates or brackets and not which way they go), transgender people ("trans kids", LGBTQ people's rights),
+mental health (suicide prevention), homelessness (emergency shelters, "for the homeless"), and property tax relief (caps,
+proposals to end the tax, market value exclusions) were widened.
