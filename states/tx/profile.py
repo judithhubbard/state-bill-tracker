@@ -138,3 +138,8 @@ TRENDS = [
 WORDING = []
 # The fiscal notes' headlines (states/tx/fiscal.py): on since 2026-12-10, 20 read against the LBB's own notes.
 FISCAL_HEADLINES = True
+
+
+# Seats whose member died or resigned, until the official list drops them (balance.in_office()). Comptroller-elect and Attorney General-elect. Checked 2026-12-11 (tools/office_check.py).
+VACANT = {"S:14": "2026-12-07", "S:16": "2026-12-07"}
+VACANT_WHO = {"S:14": "Sarah Eckhardt", "S:16": "Nathan Johnson"}

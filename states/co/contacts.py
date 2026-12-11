@@ -19,7 +19,13 @@ PARTY = {"Democrat": "Democratic", "Republican": "Republican"}
 def build(year):
     folder = os.path.join(P.DATA, str(year))
     people = {}
-    for m in json.load(open(os.path.join(folder, "members.json")))["members"]:
+    # The list keeps members who left, with a note ("Senator Michaelson Jenet resigned as of 2/13/26"), in their seat
+    # beside the successor, whom they replaced here until 2026-12-11. They go first, so a successor takes the seat; this
+    # year's, with none, leave it vacant.
+    left = lambda m: bool(re.search(r"resign|died|death|deceased|passed away|expelled", m.get("note") or "", re.I))
+    listed = json.load(open(os.path.join(folder, "members.json")))["members"]
+    this_year = year >= datetime.now(ZoneInfo(P.TIMEZONE)).year
+    for m in sorted((m for m in listed if not (this_year and left(m))), key=lambda m: not left(m)):
         page = m.get("page") or {}
         h = {"Senator": "S", "Representative": "H"}.get(m.get("title"))
         district = str(m.get("district") or page.get("district") or "")

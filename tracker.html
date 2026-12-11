@@ -3225,7 +3225,7 @@ function vacantReps() {
   const c = chosenReps();
   if (!c || !DATA.vacant?.length) return [];
   return DATA.vacant.filter(([h, d]) => +c[h] === d && !LEGS.some((L) => L.house === h && L.district === d))
-    .map(([h, d]) => `${HOUSE[h] || ""} District ${d}: vacant`);
+    .map(([h, d]) => `${distPhrase(h, d).replace(/^the /, "").replace(/^./, (x) => x.toUpperCase())}: vacant`);
 }
 function renderMyReps() {
   const box = $("myReps");

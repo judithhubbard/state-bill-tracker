@@ -145,3 +145,8 @@ def part_of_cited(session):
     contents of SB 234 into HB 2313"): states/ks/folded.py (2026-12-03), read by states/part_of.py's fixed_for()."""
     from states.ks import folded
     return folded.part_of_cited(os.path.join(DATA, str(session)))
+
+
+# Seats whose member died or resigned, until the official list drops them (balance.in_office()). Checked 2026-12-11 (tools/office_check.py).
+VACANT = {"H:7": "2026-10-29"}
+VACANT_WHO = {"H:7": "Dan Goddard"}

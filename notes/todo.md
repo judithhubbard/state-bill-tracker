@@ -9,6 +9,7 @@ in docs/hosting.md's launch checklist.
 Each item says what's left, who it waits on, and when to look again. Detail lives in the notes each names.
 
 ### Overdue (found 2026-12-09)
+- **Who's in office (2026-12-11):** Mondays' "Check who is in office" run (tools/office_check.py) lists differences with Wikipedia. Arkansas Senate 18's special election is December 15 and Kara Armas's House 8 term ends January 11; Maryland's Jen Terrasa isn't confirmed. After January's swearings-in, clear the profiles' VACANT, VACANT_WHO and SEATED, and states/office_known.json.
 - **Special sessions (the owner, 2026-12-10: included, labeled, out of the statistics):** 2023-26 done and live, but the
   LegiScan states (TN, OK, ME, RI: after 2026-12-12) and Alabama (blocked); Vermont, DC and Congress have none. 2015-22: 27 states done, four marked (item 9a).
 - **LegiScan datasets: nothing before 2026-12-12 08:03 UTC (the suspension, the third, lifts 2026-12-11 20:03 UTC); cause found and fixed 2026-12-09** (states/LEGISCAN.md,

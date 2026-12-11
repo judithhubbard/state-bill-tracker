@@ -147,3 +147,14 @@ TRENDS = [
     ("rise", "Artificial intelligence", r"(?i:artificial intelligence|deepfake|\bgenerative|chatbot|synthetic media|algorithmic)|\bAI\b", False),
 ]
 WORDING = []
+
+
+# Seats whose member died or resigned, until the official list drops them (balance.in_office()). Senate 18 votes December 15, 2026; Kara Armas holds House 8 until January 11, 2027. Checked 2026-12-11 (tools/office_check.py).
+VACANT = {"S:1": "2026-06-30", "S:18": "2026-09-15", "H:8": "2026-08-05"}
+VACANT_WHO = {"S:1": "Ben Gilmore", "S:18": "Jonathan Dismang", "H:8": "Austin McCollum"}
+# Successors sworn in whom the list doesn't have yet.
+SEATED = {
+    "S:1": {"name": "Harrell Wilson", "party": "Republican", "url": "https://senate.arkansas.gov/senators/"},
+    "H:8": {"name": "Kara Armas", "party": "Republican", "url": "https://www.arkansashouse.org/district/8",
+            "phone": "(501) 682-7771", "phones": [["House main line", "(501) 682-7771"]]},
+}

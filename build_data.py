@@ -786,11 +786,11 @@ def photo_address(name):
 
 
 def vacate(seats):
-    """The contacts file's seats without those the profile's VACANT lists ({"S:35": "2026-11-27"}: a member who died or
-    resigned, before the legislature's own list drops them). Votes and sponsorships keep their names; only the current
+    """The contacts file's seats without the members the profile's VACANT lists ({"S:35": "2026-11-27"}: a member who died
+    or resigned, before the legislature's own list drops them), and with its SEATED successors (balance.in_office()). Votes and sponsorships keep their names; only the current
     members (legislator pages, "Find your legislators", whom to write to, leaders) leave them out."""
-    gone = getattr(P, "VACANT", {}) or {}
-    return {k: v for k, v in seats.items() if k not in gone}
+    import balance
+    return balance.in_office(P, seats)
 
 
 def seated(session):

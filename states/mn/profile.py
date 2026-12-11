@@ -189,3 +189,8 @@ def part_of_cited(session):
         except (OSError, ValueError):
             return {}
     return folded.part_of_cited(folder)
+
+
+# Seats whose member died or resigned, until the official list drops them (balance.in_office()). House 21A is seat 41. Checked 2026-12-11 (tools/office_check.py).
+VACANT = {"H:41": "2026-06-21"}
+VACANT_WHO = {"H:41": "Joe Schomacker"}

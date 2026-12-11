@@ -2041,6 +2041,16 @@ Nebraska's house is nonpartisan, Alaska's are coalitions.
 **Mistakes on a person's page (2026-12-10, the owner):** each legislator's and governor's page ends its card with "See a
 mistake? Tell us", an email to statebilltracker@gmail.com with the name and page filled in (`mistakeLine()`).
 
+**Who's in office (2026-12-11, the owner: "is there a scheduled periodic sweep?"):** every Monday
+`tools/office_check.py` (.github/workflows/office-check.yml) compares each house's members and leaders and every governor
+on the site with Wikipedia's articles (ordinary pages, one every 1.2 s), which catch a death, a resignation or a new
+Speaker before the legislature's own list does. It changes nothing: a difference fails the run until it's checked against
+an official source and fixed (the profile's `VACANT` and `VACANT_WHO`, `LEADERS`) or put in states/office_known.json.
+Houses changing over after an election, and Congress's members (its own list is current), aren't compared.
+`test/vacant_check.py` (check.sh, and data_check every day) fails when someone who left a seat marked vacant is listed as
+a member-elect or leader. A successor sworn in whom the official list doesn't have yet goes in the profile's `SEATED`
+(balance.in_office()); each stops counting once the list has someone else in the seat. The daily contacts audit still watches each state's own list.
+
 **New and outgoing legislators' pages (2026-12-11, the owner):** a member elected in 2026 gets a small page ("Sen.-elect
 Abdul El-Sayed", party, seat, when the session opens; build_data.py's `incoming_page()`), linked from the 2027 page's
 members and found by the front page's search, at the address their full page takes in January (`next_session._new_pages()`:

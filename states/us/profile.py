@@ -229,3 +229,8 @@ TRENDS = [
     ("spike", "Opioids", r"opioid|opiate|naloxone", True),
 ]
 WORDING = []
+
+
+# Seats whose member died or resigned, until the official list drops them (balance.in_office()). California's 34th; the winner's term starts January 3, 2027 (the Clerk's list). Checked 2026-12-11 (tools/office_check.py).
+VACANT = {"H:634": "2026-12-03"}
+VACANT_WHO = {"H:634": "Jimmy Gomez"}

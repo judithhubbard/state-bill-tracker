@@ -2090,6 +2090,16 @@ def check_name_suffix(state, loaded):
             say(state, "FAIL", f"{s}: {len(bad)} names start with their suffix (write it last: \"Donald S. Beyer Jr.\"), e.g. {sorted(bad)[:4]}")
 
 
+def check_vacant(state):
+    """Nobody in a seat marked vacant is listed as a member (test/vacant_check.py; 2026-12-11)."""
+    import importlib, importlib.util
+    spec = importlib.util.spec_from_file_location("vacant_check", os.path.join(HERE, "test", "vacant_check.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    for m in mod.problems(state, importlib.import_module(f"states.{state}.profile")):
+        say(state, "FAIL", m)
+
+
 def check_balance(state):
     """The balance of power (balance.py): every built state has its legislature in states/legislatures.json and a member
     list, and each chamber's party counts and vacancies add up to its seats."""
@@ -2501,6 +2511,7 @@ def recorded(recs, h, k):
 def main():
     for state in (sys.argv[1:] or STATES):
         check(state)
+        check_vacant(state)
         check_balance(state)
         check_light(state)
     print(f"\n{len(fails)} problem(s)" + ("".join(f"\n- {f}" for f in fails) if fails else ""))

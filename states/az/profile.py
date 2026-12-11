@@ -56,6 +56,7 @@ LEADERS_NEXT = {
 # no reason given, per azleg.gov's House member roster and the Legislature's MembersBySessionID; Consuelo Hernandez is
 # H:21a). Checked 2026-12-05: no successor appointed yet (Pima County's Board of Supervisors picks a Democrat).
 VACANT = {"H:21b": "2026-11-28"}
+VACANT_WHO = {"H:21b": "Stephanie Stahl Hamilton"}  # (test/vacant_check.py)
 
 
 def delegation(session):

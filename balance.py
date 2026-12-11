@@ -79,6 +79,22 @@ def contacts_path(state, today=None, folder=None):
     return max(begun or paths, key=year) if paths else None
 
 
+def in_office(P, seats):
+    """A contacts file's seats with what the legislature's own list hasn't caught up with: without the members the
+    profile's VACANT_WHO names ({"S:35": "Andrea Stewart-Cousins"}, who died or resigned on VACANT's day), and with the
+    successors its SEATED names ({"S:1": {"name", "party", "email"...}}, sworn in) in a seat nobody else is listed for.
+    By name, so a successor the list does have, or next session's member, isn't hidden."""
+    from states.seated import same_member
+    from fetch_contacts import name_key
+    vacant, who = getattr(P, "VACANT", None) or {}, getattr(P, "VACANT_WHO", None) or {}
+    out = {k: p for k, p in seats.items() if k not in vacant or (who.get(k) and not same_member(p.get("name") or "", who[k]))}
+    for k, p in (getattr(P, "SEATED", None) or {}).items():
+        if k not in out:
+            out[k] = {"key": name_key(p["name"]), "id": "", "form": None, "email": None, "phone": None, "phones": [], "url": None,
+                      "image": None, "office": "", "position": None, "places": "", "dataName": p["name"], **p}
+    return out
+
+
 def current(state):
     """{"chambers": {letter: {seats, parties {D: n, R: n, ...}, vacant, majority, share, overrideSeats, canOverride}},
     "governor": [name, party], "unified": party or None, "note": ..., "asOf": session} or None."""
@@ -86,7 +102,8 @@ def current(state):
     path = contacts_path(state)
     if not facts or not path:
         return None
-    people = json.load(open(path)).get("people", {})
+    import importlib
+    people = in_office(importlib.import_module(f"states.{state}.profile"), json.load(open(path)).get("people", {}))
     import governors
     out = {"chambers": {}, "governor": governors.facts_governor(facts), "note": facts.get("note", ""),
            "asOf": int(re.search(r"(\d{4})", os.path.basename(path)).group(1))}

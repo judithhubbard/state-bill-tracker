@@ -63,6 +63,7 @@ LEADERS_NEXT = {"S": ("Shelley Mayer", "Senate Majority Leader", "them", "2027-0
 # Seats whose member died or resigned, until the Senate's or Assembly's own list drops them (build_data.py's vacate()):
 # Senate District 35, Andrea Stewart-Cousins (died 2026-11-27).
 VACANT = {"S:35": "2026-11-27"}
+VACANT_WHO = {"S:35": "Andrea Stewart-Cousins"}  # (test/vacant_check.py: never listed as a member again)
 
 
 # Senators the contacts file doesn't list get an address on nysenate.gov, made from their name.

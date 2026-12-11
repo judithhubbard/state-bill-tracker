@@ -170,3 +170,8 @@ TRENDS = [
     ("spike", "Concealed carry", r"concealed (?:handgun|carry|weapon|firearm)|concealed carrying|carry (?:a )?concealed", True),
 ]
 WORDING = []
+
+
+# Seats whose member died or resigned, until the official list drops them (balance.in_office()). Checked 2026-12-11 (tools/office_check.py).
+VACANT = {"H:103": "2026-11-11"}
+VACANT_WHO = {"H:103": "Mike Bayham"}

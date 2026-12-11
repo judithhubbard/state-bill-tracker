@@ -51,8 +51,10 @@ DELEGATION_NAMES = set()
 # The Speaker leads the Assembly; the Lieutenant Governor presides over the Senate (not a senator), and the Majority
 # Leader runs it. From the 83rd session's member list (members.json, "post"), 2026-11-09. The 84th session's leaders are
 # chosen when it organizes (the members-elect's list still shows 2025's posts): update this then.
-LEADERS = {"S": ("Nicole J. Cannizzaro", "Senate Majority Leader", "her"),
-           "A": ("Steve Yeager", "Speaker of the Assembly", "him")}
+# Cannizzaro resigned November 20, 2026 (Attorney General-elect), and Speaker Yeager's term ended with the election: the
+# Legislature's own lists (leg.state.nv.us) now show Flores as leader and Marzola as "Speaker - Designate".
+LEADERS = {"S": ("Edgar Flores", "Senate Majority Leader", "them"),
+           "A": ("Elaine Marzola", "Speaker-designate of the Assembly", "them")}
 # Leaders already chosen for the next legislature, each in place from the day they take the post (governors.py's
 # apply_leaders()); pronouns only where their own official biography gives them, else "them". Checked 2026-11-19.
 LEADERS_NEXT = {

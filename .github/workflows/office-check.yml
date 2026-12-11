@@ -1,0 +1,21 @@
+# Once a week: who's in office, against Wikipedia's lists of each house's members, its leaders and the governors
+# (tools/office_check.py; 2026-12-11, the owner). It changes nothing: a difference fails the run, so GitHub emails the
+# owner, until it's checked against an official source and fixed, or put in states/office_known.json.
+# Run by hand: gh workflow run office-check.yml
+name: Check who is in office
+on:
+  schedule:
+    - cron: "40 13 * * 1"                           # Mondays
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python3 tools/office_check.py

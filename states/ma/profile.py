@@ -115,3 +115,13 @@ TRENDS = [
     ("spike", "Civil service exemptions and exams", r"civil service", True),
 ]
 WORDING = []
+
+
+# Seats whose member died or resigned, until the official list drops them (balance.in_office()). Vanna Howard moved to the Senate. Checked 2026-12-11 (tools/office_check.py).
+VACANT = {"H:42": "2026-01-19", "H:74": "2026-08-01", "H:75": "2026-03-18"}
+VACANT_WHO = {"H:42": "Natalie Blais", "H:74": "Rodney Elliott", "H:75": "Vanna Howard"}
+# Successors sworn in whom the list doesn't have yet.
+SEATED = {
+    "S:11": {"name": "Vanna Howard", "party": "Democratic", "email": "Vanna.Howard@masenate.gov", "phone": "(617) 722-1630",
+             "phones": [["Boston", "(617) 722-1630"]], "url": "https://malegislature.gov/Legislators/Members/Senate"},
+}
