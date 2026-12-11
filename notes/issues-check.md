@@ -1142,3 +1142,6 @@ The same day, for missing bills, every topic's own search words were looked for 
 (titles naming rates or brackets and not which way they go), transgender people ("trans kids", LGBTQ people's rights),
 mental health (suicide prevention), homelessness (emergency shelters, "for the homeless"), and property tax relief (caps,
 proposals to end the tax, market value exclusions) were widened.
+
+Police, child care, heat and minimum wage too. Child care now takes early childhood education, early learning centers and
+Head Start (still not schools' pre-K). Heat stays about workers: general heat-emergency bills aren't on it.

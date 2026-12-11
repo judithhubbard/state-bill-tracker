@@ -229,7 +229,11 @@ ISSUES = [
                [r"\b(?:increas\w*|rais\w*|establish\w*|sets?|eliminat\w*|repeal\w*|exempt\w*|modif\w*|chang\w*|adjust\w*|"
                 r"index\w*|decreas\w*|reduc\w*|local|state|preempt\w*|regulat\w*|tipped)\W+(?:\w+\W+){0,6}?minimum (?:hourly )?wages?\b"],
                [r"\bsubminimum wages?\b"], [r"\btipped (?:minimum )?(?:wages?|employees?|workers?)\b"],
-               [r"\btip credits?\b"], [r"\btraining wages?\b"]],
+               [r"\btip credits?\b"], [r"\btraining wages?\b"],
+               # (2026-12-11, missed until then: bills titled just "Minimum wage", and a minimum wage for a kind of worker.)
+               [r"^(?:Constitutional amendment: )?(?:the |an? )?(?:enhanced )?(?:state )?(?:minimum|living) wages?\s*(?:[.;:]|$)"],
+               [r"\bminimum (?:hourly )?wages? (?:for|of|requirements|standards|applicable|and (?:overtime|maximum)|for (?:certain )?\w+)\b(?! the purpose)", r"!\b(?:salary|teachers?|prevailing)\b"],
+               [r"\b(?:care worker|split shifts?|for a|support professional|nursing home)\b[^.;]{0,20}\b(?:minimum|living) wage\b"]],
      "none": [r"\btimes the (?:state |federal |applicable )?minimum (?:hourly )?wage\b", r"\bjur(?:y|ors?)\b",
               r"\b(?:state funds?|operating costs?|costs? associated|reimburse\w*|tax credits?|grants?|grant programs?|"
               r"income tax|sales and use tax|sales tax|taxable income)\b"]},
@@ -529,10 +533,13 @@ ISSUES = [
     {"id": "childcare", "group": "Social services", "name": "Child care", "words": ["daycare", "day care", "early childhood"],
      # Child care for working families: subsidies, licensing, workforce, tax credits. Not K-12, pre-K or foster care,
      # and not lists of places near which something is banned (sex offenders, tobacco shops).
-     "rules": [[r"\b(?:child|day)[- ]?care\b",
-                r"!\b(?:adult day|sex offenders?|registrants?|within (?:\d|one|two|five)[\w,]* (?:feet|yards)|tobacco|nicotine|vap(?:e|or|ing)|firearms?|cannabis|marijuana|alcohol\w*|liquor)\b",
+     "rules": [[r"(?<!senior )\b(?:child[- ]?care|day[- ]?cares?)\b",
+                r"!\b(?:adult day|sex offenders?|registrants?|within (?:[\w,-]+ ){1,4}(?:feet|yards)|encampments?|knives|controlled substances? within|tobacco|nicotine|vap(?:e|or|ing)|firearms?|cannabis|marijuana|alcohol\w*|liquor)\b",
                 r"!\b(?:child[- ]?care institutions?|child[- ]placing|residential child[- ]?care|host homes?|nontraditional child[- ]?care)\b"],
-               [r"\bearly (?:care and education|learning (?:programs?|providers?|centers?))\b"], [r"\bearly childhood (?:care|services)\b"], [r"\bchild and dependent care\b"]],
+               [r"\bearly (?:care and education|learning (?:programs?|providers?|centers?))\b"], [r"\bearly childhood (?:care|services|workforce)\b(?! department)|\brecommendations of the office of early childhood\b|\bearly childhood integrated data"],
+               # (2026-12-11, the owner: preschool teachers' and early learning centers' bills, not schools' pre-K.)
+               [r"\bearly childhood (?:education(?! department| and care dep)|educators?|leaders)\b|\bearly learning (?:facilities|collaboratives?|scholarships?)\b|\bearly learning council\b(?!,? in consultation)|\bHead Start (?:Act|programs?|funding)\b",
+                r"!\b(?:through (?:grade|12|twelfth)|K-12|special education|mental health|home visiting|eye exam\w*|special needs|juvenile|court|high-need|PK[-–]3|credential\w*|elementary and secondary|Imagination Library|developmental delays|English learners|wells?)\b"], [r"\bchild and dependent care\b"]],
      "none": [r"\bfoster care\b(?!.{0,40}child ?care)"]},
     {"id": "ivf", "group": "Health", "name": "IVF and fertility", "words": ["in vitro", "infertility", "surrogacy", "embryos"],
      "rules": [[r"\bin vitro\b", r"!\b(?:cell[- ]cultivated|cultured|cultivated meat|animal cells?)\b"], [r"(?-i)\bIVF\b"], [r"\binfertility\b"], [r"\bfertility[- ](?:treatments?|preservation|services|care|coverage|benefits?|clinics?|patients?|fraud|health|related)\b"],
@@ -783,7 +790,11 @@ ISSUES = [
      # Use of force, body cameras, misconduct records, decertification, qualified immunity, civilian oversight. Not
      # police funding or pay alone.
      "rules": [[r"\buse of (?:deadly |physical |excessive )?force\b", r"\b(?:police|law enforcement|peace officers?|officers?)\b", r"!\b(?:self[- ]defense|security (?:guards?|officers?))\b"],
-               [r"\bbody[- ](?:worn )?cameras?\b"], [r"\bchoke ?holds?\b", r"\b(?:police|law enforcement|peace officers?|officers?)\b"], [r"\bno[- ]knock\b"], [r"\bqualified immunity\b", r"\b(?:police|law enforcement|peace officers?|officers?|government\w*|public (?:officials?|employees?)|civil rights)\b"],
+               [r"\bbody[- ](?:worn )?cameras?\b"], [r"\bchoke ?holds?\b", r"\b(?:police|law enforcement|peace officers?|officers?)\b"], [r"\bno[- ]knock\b"], [r"\bqualified immunity\b", r"!\b(?:teachers?|school (?:employees?|personnel)|health care providers?|volunteers?|child welfare)\b"],
+               # (2026-12-11, missed until then.)
+               [r"\bpolice reform\b", r"!\bPostal Police\b"], [r"\bpolice oversight\b"], [r"\bbody-?worn (?:recording|or stationary)\b"],
+               [r"\buse of force (?:investigations?|transparency|equipment)\b"],
+               [r"\b(?:revocation|suspension|revok\w*|suspend\w*)\b[^.;]{0,50}\b(?:law enforcement|police|peace) officers?\b[^.;]{0,30}\b(?:licens\w*|certif\w*)|\b(?:revocation|suspension) (?:or suspension |or revocation )?of (?:law enforcement|police|peace) officers?\b"],
                [r"\bdecertif\w*\b", r"\b(?:police|law enforcement|peace officers?|officers?)\b"],
                [r"\bcivilian (?:review|oversight|complaint)"], [r"\b(?:police|officer|law enforcement) (?:misconduct|accountability|discipline|disciplinary)\b"],
                [r"\bexcessive force\b"], [r"\bduty to intervene\b"], [r"\bBrady (?:lists?|disclosures?|material)\b"],
@@ -1227,7 +1238,7 @@ ISSUES = [
      "rules": [[r"\bheat(?:[- ]related)? (?:illness\w*|stress|exposure|safety|standards?|injur\w*|protections?|strokes?|exhaustion|index|hazards?|plans?)\b", r"\b(?:workers?|employ\w*|workplaces?|occupational|outdoor work|laborers?|OSHA)\b", r"!\b(?:students?|athlet\w*|interscholastic|school sports)\b"],
                [r"\b(?:extreme|excessive|high|indoor) (?:heat|temperatures?)\b", r"\b(?:workers?|employees?|workplaces?|occupational|outdoor work|laborers?)\b", r"!\b(?:students?|athlet\w*|tenants?|rental|dwelling|cooling centers?)\b"],
                [r"\b(?:water|rest|shade|cool-?down) (?:and rest )?breaks?\b", r"\b(?:heat|temperatures?|hot)\b", r"\b(?:workers?|employ\w*|workplaces?)\b"],
-               [r"\bworking conditions\W+(?:\w+\W+){0,3}?temperatures?\b"]]},
+               [r"\bworking conditions\W+(?:\w+\W+){0,3}?(?:temperatures?|heat illness)\b"]]},
     {"id": "samesex", "group": "Rights", "name": "Same-sex marriage", "words": ["gay marriage", "marriage equality", "obergefell", "respect for marriage"],
      # Bills that protect marriage equality in state law or repeal old bans, and bills against it (marriage as between a man
      # and a woman, nullifying Obergefell). Resolutions urging the Supreme Court to reverse Obergefell aren't in the
@@ -1461,6 +1472,18 @@ EXCLUDE = {
     "mn:2025:HF633": {"proptax": "child care providers' buildings"},
     "mn:2025:HF3277": {"proptax": "railroad land"},
     "nh:2026:SB418": {"proptax": "homestead foods, not homes"},
+    "az:2026:HB2880": {"childcare": "immigration enforcement in places including daycares"},
+    "az:2026:SB1375": {"childcare": "immigration enforcement in places including daycares"},
+    "ky:2026:HB914": {"police": "social workers' body cameras"},
+    "us:2025:HR5334": {"childcare": "sanctions; Ukraine's children"},
+    "us:2025:HR7099": {"childcare": "public transit to colleges"},
+    "us:2025:S3661": {"childcare": "public transit to colleges"},
+    "nm:2026:HB176": {"childcare": "a home down payment fund"},
+    "us:2025:HR3605": {"childcare": "school integration"},
+    "us:2025:S4535": {"childcare": "school integration"},
+    "wa:2025:HB1791": {"childcare": "a real estate tax"},
+    "wa:2025:HB1795": {"childcare": "restraining students in schools"},
+    "nv:2025:SB259": {"childcare": "a tax bill"},
     "us:2023:HR4366": {"assault": "Sec. 213: DOJ grant matching waivers for offender reentry programs"},
 }
 
