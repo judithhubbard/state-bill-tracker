@@ -1021,10 +1021,10 @@ def next_page(session, current, template):
     # Keep the head, the title block and the footer; the bill app's markup and scripts go.
     page = re.sub(r'<link rel="preload" href="[^"]*" as="script">\n', "", page)
     a, b = page.index('<div class="hdrrow">'), page.index("</main>") + len("</main>")
-    main = next_session.page_main(STATE, P, session, current, opens, today_here())
+    main = next_session.page_main(STATE, P, session, current, opens, today_here(), legislators(current))
     page = page[:a] + "</header>\n  " + main + page[b:]
     c = page.index("<script", page.index("</footer>"))
-    page = page[:c] + ("<script>document.querySelector('.sessmenu')?.addEventListener('change', (e) => { if (e.target.value) location.href = e.target.value; });</script>\n"
+    page = page[:c] + ("<script>document.querySelector('.sessmenu')?.addEventListener('change', (e) => { if (e.target.value) location.href = e.target.value; });\n" + next_session.SCRIPT + "</script>\n"
                        "</body>\n</html>\n")
     page = page.replace('<html lang="en">', '<html lang="en" class="ready">', 1).replace('id="siteFoot" hidden', 'id="siteFoot"', 1)
     page = page.replace("</head>", f"<style>\n{next_session.STYLE}\n</style>\n</head>", 1)

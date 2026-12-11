@@ -620,7 +620,7 @@ footer { margin-top: 18px; color: var(--ink-2); font-size: 12.5px; opacity: .85;
   <p class="tagline">Most bills are decided before anyone hears about them, and most die without a vote.</p>
   <ul class="points"><li>Find bills you care about</li><li>Track where they stand</li><li>Weigh in at the moments that matter</li></ul>
   <div class="onebox">
-    <span class="find"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l4 4"/></svg><span class="sr" id="foundStatus" role="status"></span><input type="search" id="q" placeholder="Search a state, an issue or a bill" aria-label="Search a state, an issue, or a bill by its number or words in its title, in any state or Congress" autocomplete="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-controls="found" aria-expanded="false"></span>
+    <span class="find"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l4 4"/></svg><span class="sr" id="foundStatus" role="status"></span><input type="search" id="q" placeholder="State, issue, bill or legislator" aria-label="Search a state, an issue, a legislator, or a bill by its number or words in its title, in any state or Congress" autocomplete="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-controls="found" aria-expanded="false"></span>
     <div class="found" id="found" role="region" aria-label="Bills found" hidden></div>
   </div>
   <p class="goback" id="goBack" hidden><a id="goLast" href="./"></a></p>
@@ -1770,6 +1770,32 @@ drawMine();
       for (const f of topicsWait.splice(0)) f();
     });
   }
+  // Legislators and governors by name (search/people.json; 2026-12-11, the owner): [state, page, name with title, seat].
+  let PEOPLE = null, NICK = [], peopleAsked = false;
+  const TITLED = /^(?:rep|representative|sen|senator|asm|assembly(?:man|woman|member)|del|delegate|congress(?:man|woman)|council(?:man|woman|member)|gov|governor|president)$/;
+  const nameWords = (s) => fold(s).replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter((w) => w && !TITLED.test(w));
+  function loadPeople() {
+    if (peopleAsked) return;
+    peopleAsked = true;
+    fetch("search/people.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((d) => {
+      NICK = (d.nick || []).map((g) => g.split(" "));
+      PEOPLE = (d.p || []).map(([st, slug, who, seat]) => ({ st, slug, who, seat, ws: nameWords(who) }));
+      schedule(0);
+    });
+  }
+  // Everyone whose name has every word typed: whole words, but the last may be the start of one ("bernie sand"). One word
+  // that only starts a name counts when few bills have it ("water" isn't Rep. Waters, "scha" is Sen. Schatz).
+  function peopleFor(p, raw, bills) {
+    if (!PEOPLE || p.nums.length) return [];
+    const st = only === "all" ? "" : only || p.st, typed = nameWords(raw);
+    const find = (ws, where) => (!ws.length || !ws.some((w) => w.length >= 3) ? [] : PEOPLE.filter((x) => (!where || x.st === where)
+      && ws.every((w, i) => x.ws.includes(w) || (i === 0 && ws.length > 1 && NICK.some((g) => g.includes(w) && g.includes(x.ws[0]))) || (i === ws.length - 1 && (ws.length > 1 || (w.length >= 4 && bills < 20)) && x.ws.some((n) => n.startsWith(w))))));
+    // (The words without a state's name, in that state; and, as a state's name can be a person's, "Virginia Foxx", all of them.)
+    const left = nameWords(p.rest || ""), out = new Set(find(left, st));
+    if (p.st && left.length && !only) for (const x of find(typed, "")) out.add(x);
+    const last = (left.length ? left : typed).at(-1), order = byPeople();
+    return [...out].sort((a, b) => (b.ws.at(-1) === last) - (a.ws.at(-1) === last) || order.indexOf(a.st) - order.indexOf(b.st) || a.who.localeCompare(b.who));
+  }
   TOPIC_HOOK.get = () => TOPICS;
   TOPIC_HOOK.load = loadTopics;
   // named: the query is an issue's word or starts one ("voting", "data cen"); otherwise also issues whose word is inside a
@@ -1847,13 +1873,14 @@ drawMine();
     // Only numbers typed: words are searched only if no bill has the number ("covid 19").
     const allNumbers = !!nums.length && !rest.trim();
     const words = [...new Set(fold(text).replace(/[^a-z0-9]+/g, " ").split(" ").filter((w) => w && !STOP.has(w)))];
-    return { st, nums, words, allNumbers };
+    return { st, nums, words, allNumbers, rest: text };
   }
   function run() {
     const raw = q.value.trim();
     if (!raw) { only = ""; close(); return; }
     const p = parse(raw);
     loadTopics();
+    loadPeople();
     const want = p.st ? [p.st] : codes();
     const missing = want.filter((st) => !ready[st]);
     for (const st of missing) load(st);
@@ -1926,7 +1953,7 @@ drawMine();
     shown = hits.slice(0, limit).map(keyOf);
     draw(hits, p, pending, pastPending);
   }
-  let shown = [], shownKey = "", reRank = false;
+  let shown = [], shownKey = "", reRank = false, allPeople = "";
   found.addEventListener("mouseleave", () => { if (reRank) { reRank = false; shown = []; run(); } });
   // States whose name the query is (or starts: "new", "caro"), offered as links to their pages above the bills.
   function goTo(p) {
@@ -1943,9 +1970,12 @@ drawMine();
     if (stageF === "play") hits = hits.filter((h) => (h.s.pset ||= new Set((h.s.p || []).map((i) => h.s.b[i]))).has(h.r));
     const most = hits.length && hits.every((h) => h.tier === 1);
     const where = p.st ? ` in ${esc(stateName(p.st))}` : "";
-    const go = goTo(p);
+    const go = goTo(p), raw = q.value.trim(), who = peopleFor(p, raw, hits.length), few = who.length > 4 && allPeople !== raw ? 3 : who.length;
+    const people = who.slice(0, few).map(({ st, slug, who: n, seat }) => `<li><a class="fper" href="${st}/${slug}/"><span class="fn">${esc(stateName(st))} <b>${esc(n)}</b></span><span class="tt">${esc(seat)}</span></a></li>`).join("")
+      + (few < who.length ? `<li><button type="button" class="more" data-allpeople>Show all ${who.length} legislators</button></li>` : "");
     let count;
-    if (!hits.length && go.length && !p.words.length && !p.nums.length) count = `Type a bill number or words to search ${esc(stateName(go[0]))}&rsquo;s bills`;
+    if (who.length && (!hits.length || most)) count = `<b>${who.length}</b> legislator${who.length === 1 ? "" : "s"} found`;
+    else if (!hits.length && go.length && !p.words.length && !p.nums.length) count = `Type a bill number or words to search ${esc(stateName(go[0]))}&rsquo;s bills`;
     else if (!hits.length) count = loading || pastLoading ? "Searching…" : `No bills found${where}. Try other words, or a number such as HB 1234.`;
     else if (p.nums.length && hits.every((h) => h.tier > 5)) count = `<b>${hits.length.toLocaleString()}</b> bill${hits.length === 1 ? "" : "s"} with that number${where}`;
     else if (most) count = `No exact match${where}. Closest:`;
@@ -1956,7 +1986,7 @@ drawMine();
     const opts = [["", "All states"], ...codes().map((c) => [c, stateName(c)]).sort((a, b) => (a[0] === "us" ? -1 : b[0] === "us" ? 1 : a[1].localeCompare(b[1])))];
     const stagePick = `<select id="fstage" aria-label="Which bills">${[["", "All bills"], ["play", "Still in play"], ["law", "Became law"]].map(([v, t]) => `<option value="${v}"${v === stageF ? " selected" : ""}>${t}</option>`).join("")}</select>`;
     const pick = `<select id="fstate" aria-label="Search one state, or all">${opts.map(([c, n]) => `<option value="${c}"${c === (only === "all" ? "" : only || p.st || "") ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
-    const rows = hits.slice(0, limit).map(({ st, name, s, r, shown }, i, xs) => {
+    const rows = (who.length && most ? [] : hits.slice(0, limit)).map(({ st, name, s, r, shown }, i, xs) => {
       const [num, title, stage, w] = r, label = s.w[w] || "";
       const page = s.page ? s.page : "";
       const same = shown !== num ? ` <span>(same bill as ${esc(numText(st, num))})</span>` : "";
@@ -1978,13 +2008,13 @@ drawMine();
       + `${iss.map((i) => `<li><button type="button" class="goiss" data-goissue="${esc(i.id)}">${esc(i.name)} on the map &rarr;</button></li>`).join("")}</ul>` : "";
     if (!busy) document.getElementById("foundStatus").textContent = count.replace(/<[^>]+>/g, "").replace(/&rsquo;/g, "’");
     found.innerHTML = `<div class="fhead"><span class="cnt">${count}</span>${mapIt && !busy ? '<button type="button" class="onmap">Show on the map</button>' : ""}${stagePick}${pick}`
-      + `<label class="fpast" title="Also bills from the sessions before this one"><input type="checkbox" id="fpast"${pastOn ? " checked" : ""}> Earlier sessions</label></div>` + goHtml + (rows ? `<ul>${rows}${more}</ul>` : "");
+      + `<label class="fpast" title="Also bills from the sessions before this one"><input type="checkbox" id="fpast"${pastOn ? " checked" : ""}> Earlier sessions</label></div>` + goHtml + (rows || people ? `<ul>${people ? `<li class="fsess">Legislators</li>${people}` : ""}${people && rows ? `<li class="fsess">Bills</li>` : ""}${rows}${who.length && most ? "" : more}</ul>` : "");
     found.hidden = false;
     q.setAttribute("aria-expanded", "true");
     if (!busy) {
       clearTimeout(countTimer);
       const key = q.value.trim().toLowerCase();
-      countTimer = setTimeout(() => { if (key !== countedKey) { countedKey = key; countUse(hits.length ? "home/search/found bills" : "home/search/found nothing"); } }, 1500);
+      countTimer = setTimeout(() => { if (key !== countedKey) { countedKey = key; countUse(hits.length || who.length ? "home/search/found bills" : "home/search/found nothing"); } }, 1500);
     }
   }
   let countTimer = 0, countedKey = "";
@@ -2009,6 +2039,7 @@ drawMine();
     if (warmed) return;
     warmed = true;
     loadTopics();
+    loadPeople();
     enqueue(byPeople().map((st) => () => load(st)));
     if (pastOn) warmPast();
   });
@@ -2065,6 +2096,7 @@ drawMine();
       close(); render(); remember();
       return;
     }
+    if (e.target.closest("[data-allpeople]")) { allPeople = q.value.trim(); run(); return; }
     const more = e.target.closest(".more");
     if (more) {
       const i = links().indexOf(more);
@@ -2072,6 +2104,7 @@ drawMine();
       links()[i]?.focus();
       return;
     }
+    if (e.target.closest("li a.fper")) { countUse("home/search/opened a legislator"); return; }
     if (e.target.closest("li a")) { countUse("home/search/opened a bill"); return; }
     const b = e.target.closest("button[data-star]");
     if (!b) return;

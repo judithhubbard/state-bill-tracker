@@ -487,6 +487,9 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   session's label, linking to that session's page (#<num>) with a star for that session's watchlist; "Show on the map"
   then counts every session, and the panel groups a state's bills by session, newest first. Sizes (5 states, brotli):
   past 1.8 MB vs. current 0.7 MB; all states' past files should be about 7 MB, about 60 files.
+  **Legislators (2026-12-11, the owner):** the same box finds legislators and governors by name (search/people.json, all
+  states in one file, about 130 KB gzipped, from each state's data/people.json): listed above the bills, three until
+  "Show all", nicknames included ("bernie sanders"), in one state when the search names it ("rivera ny").
 - **How the states compare (built 2026-11-19, approved by the owner):** each state's build writes data/compare.json
   (`write_compare()` in build_data.py): every finished session's odds chart numbers (`reached()`, as `insights()` counts
   them) one session at a time, without shells, narrow bills and constitutional amendments; as a check, the same counts with
@@ -2025,6 +2028,11 @@ current members. The seats are states/elected_2026.json's, before and after (its
 a seat's own source where `sourceAlso` names one), which the
 front page's "From January" map reads too; correct a number there. Vacant and undecided seats are shown as such;
 Nebraska's house is nonpartisan, Alaska's are coalitions.
+  **Members (2026-12-11, the owner):** under the balance, "Members in 2027" lists each house's members (party, seat, "New",
+  a link where they have a page here), closed until opened, with a box to find a name or place. next_session.py's
+  member_lists(): the state's own contacts_2027.json once downloaded; this session's members where none were elected; else
+  states/elected_members_2026.json, read by hand from Wikipedia (tools/elected_members.py, states/us/elected.py) and matched
+  to elected_2026.json's party totals, plus the senators who weren't up. A list under 90% whole isn't shown.
 
 **Mistakes on a person's page (2026-12-10, the owner):** each legislator's and governor's page ends its card with "See a
 mistake? Tell us", an email to statebilltracker@gmail.com with the name and page filled in (`mistakeLine()`).

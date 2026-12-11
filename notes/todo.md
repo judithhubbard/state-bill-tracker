@@ -58,7 +58,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 - **Her lists (2026-12-11):** SB 27 and SB 13 (California) are on the AI list with no side, New Jersey A5042 on the Earth
   list with support. Texas HB 1201: add if it gets a hearing. SB 27's and SB 13's sides: look again once their texts'
   limits are filled in and supporters and opponents are on record.
-- **Idea put to the owner, no answer yet (2026-12-11):** no badges; instead one line atop "Your actions", "This year you
+- **Not now (the owner, 2026-12-11: "a bit premature"; look again once people have logged actions):** no badges; instead one line atop "Your actions", "This year you
   contacted legislators about 6 bills. 2 became law, 1 was vetoed, 3 are still moving."
 - **After the publish of 2026-12-11 (ff2137a8):** Your bills' column folding and its issues, a list's top, the news box,
   the Earthquakes page without Texas's Balcones bills, Mississippi's maps with the House on top, bills saved under both
@@ -70,10 +70,10 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 - **The site check:** "Check the published site" last ran 2026-12-11 04:36 UTC; see that it runs after the next publishes.
 
 ### In progress (2026-12-11)
-- **Being built (the owner asked 2026-12-11):** the front page's search finds legislators and governors (built, tested on
-  live data; not pushed); a list of members on each state's 2027 page with no bills yet (Congress written, its first build
-  running; then the states whose own 2027 list is downloaded). Left after that: the other states' members-elect (New York
-  first), which need a source.
+- **After the next publish (2026-12-11):** the front page's search finds legislators and governors; "Members in 2027" on the
+  pages with no bills yet (Congress and 17 states from Wikipedia, and the states whose own 2027 list is downloaded). Look at
+  /us/2027, /ny/2027 and /pa/2027. Left: members-elect for DC, Illinois, Rhode Island, South Dakota and Vermont (Wikipedia
+  has no finished tables); Massachusetts's 2nd Plymouth; Louisiana's two House runoffs (python3 states/us/elected.py after Dec 12).
 - **Publishing:** police, child care, heat and minimum wage topics, and History's "last action" date (run 48780862362):
   check live, with the items under "After the publish of 2026-12-11".
 - "What changed in this version" for North Carolina, Michigan and Ohio: built, filling in over about 8 runs each.

@@ -47,7 +47,7 @@ def _chamber(counts, seats, override, coalition, uncalled=0):
     # Democrats of 151, whose Speaker was one. A tie is split: Minnesota's House, 67-67.)
     ahead = n > seats / 2 or (n >= seats // 2 and (len(vals) < 2 or n > vals[1]))
     return {"seats": seats, "parties": parties, "vacant": counts.get("vacant", 0), "uncalled": uncalled,
-            "majority": "C" if coalition else top if ahead else None,
+            "majority": "C" if coalition else top if ahead else None, "caucus": counts.get("caucus"),
             "overrideSeats": need, "override": override, "canOverride": not coalition and n >= need}
 
 
@@ -94,7 +94,8 @@ def _seats_html(ch):
         small.append(", ".join(f"{n}&nbsp;{k}" for k, n in p))
     else:
         main = f"{_score(ch)} tie" if len(p) > 1 and p[0][1] == p[1][1] else f"{balance.badge(p[0][0])} {_score(ch)}"
-        small += [f"{n} {SMALL[k][n > 1]}" for k, n in p[2:]]
+        # (Which party the independents meet and vote for leaders with, where elected_2026.json's `caucus` says.)
+        small += [f"{n} {SMALL[k][n > 1]}" + (f", caucusing with {PLURAL[ch['caucus']]}" if k == "I" and ch.get("caucus") else "") for k, n in p[2:]]
     small += [f"{n} {word}" for word, n in (("vacant", ch.get("vacant")), ("undecided", ch.get("uncalled"))) if n]
     return f'<span class="nx-s">{main}</span>' + (f'<small>{", ".join(small)}</small>' if small else "")
 
@@ -127,7 +128,124 @@ def day_text(iso):
     return f"{d:%B} {d.day}" + (f", {d.year}" if d.year != YEAR else "")
 
 
-def page_main(state, P, session, current, opens, today):
+def member_lists(state, P, session, legs, not_elected):
+    """Who will be in the session, {"S": [{"name", "party", "seat", "sort", "href", "new", "note"}, ...], ...}: the state's own list of the session's members once a download has it
+    (contacts_<session>.json), the members now where none were elected in 2026, or elected_members_2026.json (Congress;
+    states/us/elected.py). legs: build_data.py's legislators(), the members in office, with pages on this site. {} when
+    there's no list, or one too short to be whole."""
+    from fetch_contacts import name_key
+    from states import seated
+    path = os.path.join(P.DATA, f"contacts_{session}.json")
+    with open(os.path.join(HERE, "states", "elected_members_2026.json"), encoding="utf-8") as f:
+        known = json.load(f).get(state)
+    out = {}
+    names = {}
+    if getattr(P, "DISTRICT_NAMES_PATH", "") and os.path.exists(P.DISTRICT_NAMES_PATH):
+        names = json.load(open(P.DISTRICT_NAMES_PATH, encoding="utf-8"))
+
+    def seat_of(h, d):
+        if hasattr(P, "seat_name"):
+            return P.seat_name(h, d)
+        n = (names.get(h) or {}).get(str(d))
+        return f"District {d}" if not n else f"District {n}" if re.fullmatch(r"\d*[A-Z]?", n) else n
+    page = lambda L: f"{L['slug']}/" if L and L.get("slug") else ""
+    if known and state == "us":
+        by_state = {name: f for name, f in P.STATES.values()}
+        for h, st, n, name, party, note in known["members"]:
+            d = by_state[st] if h == "S" else by_state[st] * 100 + n
+            mine = [L for L in legs if seated.same_member(L["name"], name)
+                    and (L["district"] if L["house"] == "S" else L["district"] // 100) == by_state[st]]
+            same = [L for L in mine if L["house"] == h]
+            out.setdefault(h, []).append({"name": name, "party": party, "seat": P.seat_name(h, d), "sort": (st, n, name),
+                                          "href": page((same or mine or [None])[0]), "new": not same, "note": note, "caucus": elected("us")[0]["chambers"][h].get("caucus") if party == "I" else ""})
+    elif known and not os.path.exists(path):
+        number = lambda h, d: ord(d) - 64 if re.fullmatch("[A-Z]", d) else int(re.search(r"\d+", d).group()) if re.search(r"^(District )?\d+(st|nd|rd|th)?$", d) else None
+        up = {}
+        for h, d, name, party in known["members"]:
+            n = number(h, d)
+            up.setdefault(h, set()).add(n)
+            lead = re.match(r"\d+", d)
+            same = [L for L in legs if L["house"] == h and seated.same_member(L["name"], name)]
+            same = [L for L in same if L["district"] == n] or same
+            # (Someone moving from the other house keeps their page: only on a whole name, which must be one person's.)
+            moved = [L for L in legs if L["house"] != h and name_key(L["name"]) == name_key(name)]
+            out.setdefault(h, []).append({"name": name, "party": party, "seat": seat_of(h, n) if n else f"District {d}" if lead and len(d) < 5 else d,
+                                          "sort": ("" if n or len(d) < 5 else re.sub(r"^\d+(st|nd|rd|th) ", "", d), n or (int(lead.group()) if lead else 0), name if n else d),
+                                          "href": page(same[0] if same else moved[0] if len(moved) == 1 else None), "new": not same, "note": ""})
+        # The senators who weren't up for election, by the districts with no winner here.
+        partly = {h for h, n in balance.table()[state]["seats"].items() if len(out.get(h, [])) < n * 0.9}
+        for L in legs:
+            h = L["house"]
+            if h in partly and None not in up.get(h, set()) and L["district"] not in up.get(h, set()):
+                out.setdefault(h, []).append({"name": L["name"], "party": (L.get("party") or "")[:1], "seat": seat_of(h, L["district"]), "sort": ("", L["district"], L["name"]),
+                                              "href": page(L), "new": False, "note": "", "old": True})
+    elif os.path.exists(path) or not_elected:
+        if os.path.exists(path):
+            people = json.load(open(path, encoding="utf-8")).get("people", {})
+            rows = [(seat[0], int(re.match(r"\d+", seat[2:]).group()), p["name"], p.get("party"), p["key"]) for seat, p in people.items() if p.get("name")]
+        else:
+            rows = [(L["house"], L["district"], L["name"], L.get("party"), name_key(L["name"])) for L in legs]
+        # ("New": not a member of that house this session, as the session's own file had it.)
+        own = os.path.join(P.DATA, f"contacts_{P.session_of(date.today().year)}.json")
+        before = {(s[0], p["key"]) for s, p in json.load(open(own, encoding="utf-8")).get("people", {}).items()} if os.path.exists(own) else None
+        here = {(L["house"], name_key(L["name"])): L for L in legs}
+        any_house = {}
+        for L in legs:
+            any_house.setdefault(name_key(L["name"]), L)
+        for h, d, name, party, key in rows:
+            L = here.get((h, key)) or here.get((h, name_key(name))) or any_house.get(name_key(name))
+            out.setdefault(h, []).append({"name": name, "party": (party or "")[:1], "seat": seat_of(h, d), "sort": ("", d, name), "href": page(L),
+                                          "new": bool(before) and not not_elected and (h, key) not in before, "note": ""})
+    facts = balance.table()[state]["seats"]
+    for h, xs in out.items():
+        # (An unfinished list isn't shown: fewer than 9 in 10 seats.)
+        if h in facts and len(xs) < facts[h] * 0.9:
+            return {}
+        xs.sort(key=lambda x: x["sort"])
+    return out if set(facts) <= set(out) else {}
+
+
+def _members_html(state, P, lists, years):
+    """Each house's members, behind a line to open, with one box that finds a name or a place."""
+    if not lists:
+        return ""
+    lower = getattr(P, "LOWER_NAME", "Assembly")
+    out = [f'  <section aria-labelledby="nxm">\n    <h2 id="nxm">Members in {years}</h2>']
+    out.append('    <p><input type="search" id="nxQ" class="nx-q" placeholder="Name or ' + ("state" if state == "us" else "district")
+               + '" aria-label="Find a member by name or district" autocomplete="off"></p>')
+    for h, xs in sorted(lists.items(), key=lambda x: x[0] != "S"):
+        rows = []
+        for x in xs:
+            name = html.escape(x["name"])
+            name = f'<a href="{html.escape(x["href"])}">{name}</a>' if x["href"] else name
+            tags = ("<small>New</small>" if x["new"] else "") + ("<small>Leaving for another office</small>" if x["note"] == "outgoing" else "") + (f"<small>Caucuses with {PLURAL[x['caucus']]}</small>" if x.get("caucus") else "")
+            party = "" if balance.table()[state].get("nonpartisan") or x["party"] not in PARTIES else balance.badge(x["party"])
+            rows.append(f'<tr><td>{party}</td><td>{name}{tags}</td><td>{html.escape(x["seat"])}</td></tr>')
+        new = sum(x["new"] for x in xs)
+        out.append(f'    <details class="nx-d"><summary><b>{"Council" if state == "dc" else name_of(h, lower)}</b> <span>{len(xs)} members'
+                   + (f", {new} new" if new else "") + '</span></summary><table class="nx-m"><tbody>' + "".join(rows) + "</tbody></table></details>")
+    out.append("  </section>\n")
+    return "\n".join(out)
+
+
+# The box's script: the rows with the words typed, in either house.
+SCRIPT = """(() => {
+  const q = document.getElementById('nxQ');
+  if (!q) return;
+  const fold = (s) => s.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+  q.addEventListener('input', () => {
+    const w = fold(q.value.trim());
+    for (const d of document.querySelectorAll('.nx-d')) {
+      let n = 0;
+      for (const r of d.querySelectorAll('tr')) { r.hidden = !!w && !fold(r.textContent).includes(w); n += !r.hidden; }
+      d.open = !!w && n > 0;
+      d.hidden = !!w && !n;
+    }
+  });
+})();"""
+
+
+def page_main(state, P, session, current, opens, today, legs=()):
     """The page's contents below the header: the balance of power, what it means, and that there are no bills yet.
     opens: the session's first day ("2027-01-05") or None."""
     e, as_of = elected(state)
@@ -181,7 +299,13 @@ def page_main(state, P, session, current, opens, today):
         out.append(f"    <p>{registered}</p>")
     if note:
         out.append(f'    <p class="nx-note">{note}</p>')
-    out.append(f'  </section>\n  <section aria-labelledby="nxb">\n    <h2 id="nxb">Bills</h2>\n    <p>No {years} bills yet. They appear here once '
+    try:
+        lists = member_lists(state, P, session, legs, not before)
+    except Exception as e:  # (A list it can't make leaves the page without one, rather than the state without a build.)
+        print(f"   LOOK: no list of {session}'s members: {type(e).__name__}: {e}")
+        lists = {}
+    members = _members_html(state, P, lists, years)
+    out.append(f'  </section>\n{members}  <section aria-labelledby="nxb">\n    <h2 id="nxb">Bills</h2>\n    <p>No {years} bills yet. They appear here once '
                f'lawmakers file them. <a href="./">See {years_of(current)} bills</a></p>\n  </section>\n  </main>')
     return "\n".join(out)
 
@@ -191,6 +315,16 @@ STYLE = """.nx { gap: 26px; padding-top: 18px; border-top: 2px solid var(--ink);
 .nx p { margin: 0 0 10px; max-width: 62ch; }
 .nx a { color: var(--navy); white-space: nowrap; }
 .nx .nx-note { color: var(--ink-2); font-size: 13px; }
+.nx-q { width: 100%; max-width: 320px; }
+.nx-d { max-width: 720px; border-top: 1px solid var(--rule); }
+.nx-d:last-of-type { border-bottom: 1px solid var(--rule); }
+.nx-d summary { padding: 11px 0; cursor: pointer; font-size: 16px; }
+.nx-d summary span { color: var(--ink-2); font-size: 14px; margin-left: 6px; }
+.nx-m { border-collapse: collapse; width: 100%; margin: 0 0 14px; }
+.nx-m td { padding: 6px 12px 6px 0; border-top: 1px solid var(--rule); vertical-align: top; }
+.nx-m td:first-child { width: 34px; }
+.nx-m td:last-child { width: 40%; color: var(--ink-2); }
+.nx-m small { color: var(--ink-2); font-size: 12px; margin-left: 7px; }
 .nx-t { border-collapse: collapse; width: 100%; max-width: 720px; margin: 14px 0 16px; font-variant-numeric: tabular-nums; }
 .nx-t.nx-one { max-width: 360px; }
 .nx-t th, .nx-t td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--rule); }

@@ -17,10 +17,11 @@ bill_labels())], "b": [[number, title, stage, its status words' index in "w", [o
 search for "kratom" also finds "Prohibits the sale of 7-hydroxymitragynine products". search/topics.json gives each issue
 the words that call it up: its name, short name and issues.py's "words".
 Titles are cut at about 110 characters (at a word).
+search/people.json is every state's legislators and governor, by name (people()).
 
 Usage: python3 search_site.py SITE_DIR
 """
-import glob, gzip, importlib, json, os, re, sys
+import glob, gzip, html, importlib, json, os, re, sys
 
 CUT = 110
 # A state's earlier sessions are one file unless it would be bigger than this gzipped; then one file a session.
@@ -74,12 +75,40 @@ def dump(path, d):
         f.write(text_of(d))
 
 
+def people(folder, st):
+    """The state's legislators and governor, [[st, page's folder, "Sen. Jane Doe", "Democratic · Senate District 5"], ...],
+    from its data/people.json (person_pages.py): the words about each in their own page."""
+    rows = []
+    try:
+        members = json.load(open(os.path.join(folder, "data", "people.json"), encoding="utf-8")).get("m", {})
+    except (OSError, ValueError):
+        members = {}
+    for slug, e in members.items():
+        for v in (e["v"] if isinstance(e, dict) else e):
+            m = re.match(r"<h1>(.*?)</h1><p>(.*?)</p>", v)
+            if m:
+                rows.append([st, slug, html.unescape(m[1]), html.unescape(m[2])])
+                break
+    for slug in ("governor", "president"):
+        try:
+            with open(os.path.join(folder, slug, "index.html"), encoding="utf-8") as f:
+                m = re.search(r"<title>(.*?) · ", f.read(20000))
+        except OSError:
+            continue
+        # (Only with a name after the office.)
+        if m and " " in m[1].strip():
+            rows.append([st, slug, html.unescape(m[1]), ""])
+    return rows
+
+
 def main(out):
     os.makedirs(os.path.join(out, "search"), exist_ok=True)
     total = past_total = 0
+    everyone = []
     for st in sorted(os.listdir(out)):
         if len(st) != 2 or not os.path.exists(os.path.join(out, st, "index.html")):
             continue
+        everyone += people(os.path.join(out, st), st)
         files = []
         for f in glob.glob(os.path.join(out, st, "data", "status_*.json")):
             try:
@@ -111,12 +140,15 @@ def main(out):
             whole = {"st": st, "name": name, "s": past[:1], "more": [s["session"] for s in past[1:]]}
         dump(os.path.join(out, "search", f"{st}.past.json"), whole)
         past_total += sum(len(s["b"]) for s in past)
+    # (With the given names that are one name, "Bill" and "William", for the search.)
+    from states.seated import NICKNAMES
+    dump(os.path.join(out, "search", "people.json"), {"nick": NICKNAMES, "p": everyone})
     import issues, issues_site
     with open(os.path.join(out, "search", "topics.json"), "w", encoding="utf-8") as f:
         json.dump({i["id"]: sorted({i["name"].lower(), issues_site.SHORT.get(i["id"], i["name"]).lower(),
                                     *(w.lower() for w in i.get("words", []))}) for i in issues.ISSUES},
                   f, separators=(",", ":"), ensure_ascii=False)
-    print(f"search: {total} bills; {past_total} more in earlier sessions")
+    print(f"search: {total} bills; {past_total} more in earlier sessions; {len(everyone)} legislators and governors")
 
 
 if __name__ == "__main__":
