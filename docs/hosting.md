@@ -177,7 +177,10 @@ Moved from CLAUDE.md (2026-12-02), word for word.
 - **Crawlers and the daily limit (2026-12-11):** Cloudflare warned at 75,000 of the 100,000 Function runs a day (30,000 to
   36,000 the two days before). A 78-second sample of the live Function (`wrangler pages deployment tail <id>`): 103
   requests, 77 from Claude-SearchBot and 19 from DataForSeoBot, nearly all bill pages. robots.txt now asks the first
-  to slow down (Crawl-delay; build_site.sh) and tells DataForSeoBot (links for marketers) to stay out, the owner's choice. If they don't: a rate-limiting rule in Cloudflare, or Workers Paid.
+  to slow down (Crawl-delay; build_site.sh) and tells DataForSeoBot (links for marketers) to stay out, the owner's choice. It kept coming (19 requests a minute four hours
+  later), so the owner added a Cloudflare custom rule the same evening (Security rules: "Block DataForSEO", User Agent
+  contains DataForSeoBot, Block): blocked there, it never reaches the Function or counts. Cloudflare's preview: 189,000
+  of its requests in four days, 38% of the site's traffic over 30 days. If they don't: a rate-limiting rule in Cloudflare, or Workers Paid.
 - **`artifact_urls.json` is empty.** Never publish to the NY Claude copies from here.
 
 The notes below are ny-bill-tracker's, copied as they were. They describe the code as it stands.
