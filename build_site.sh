@@ -276,7 +276,11 @@ if [ "${LAUNCHED:-0}" = 1 ]; then
   # (New York was kept out of search engines until it moved here from albanybilltracker.org, 2026-11-22.)
   # The sitemap (tools/sitemap.py): every page search engines should find, at the public address.
   python3 tools/sitemap.py "$OUT" "${SITE_BASE:-https://statebilltracker.org/}"
-  printf 'User-agent: *\nAllow: /\nSitemap: %ssitemap.xml\n' "${SITE_BASE:-https://statebilltracker.org/}" > "$OUT/robots.txt"
+  # (Crawl-delay for the crawlers that read bill pages about once a second: 2026-12-11 they took the account past 75,000 of
+  # its 100,000 Function runs a day; docs/hosting.md. DataForSeoBot, which lists links for marketers, is told
+  # to stay out: the owner, 2026-12-11.)
+  printf 'User-agent: Claude-SearchBot\nCrawl-delay: 10\nAllow: /\n\nUser-agent: KeenableBot\nCrawl-delay: 30\nAllow: /\n\nUser-agent: DataForSeoBot\nDisallow: /\n\n' > "$OUT/robots.txt"
+  printf 'User-agent: *\nAllow: /\nSitemap: %ssitemap.xml\n' "${SITE_BASE:-https://statebilltracker.org/}" >> "$OUT/robots.txt"
 else
   printf 'User-agent: *\nDisallow: /\n' > "$OUT/robots.txt"
   printf '/*\n  X-Robots-Tag: noindex\n' >> "$OUT/_headers"
