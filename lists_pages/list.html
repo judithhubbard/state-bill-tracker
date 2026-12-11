@@ -144,7 +144,7 @@ async function load() {
   if (sgKey) Suggest.inbox($("suggest"), LIST, sgKey); else Suggest.drawLink($("suggest"), LIST);
   if (!bills.length) { $("bills").innerHTML = '<p class="muted">No bills on this list yet.</p>'; return; }
   const kept = OneList.cached(bills);
-  if (kept.length === bills.length) drawRows(kept);
+  if (kept.whole === bills.length) drawRows(kept);
   ROWS = await OneList.items(bills);
   drawRows(ROWS);
   drawButtons();

@@ -244,7 +244,7 @@ function syncTabs() {
     const t = TABS.get(id) || { fresh: 0 };
     if (id === "starred") t.label = "Starred";
     else if (id === "issues") t.label = "Issues";
-    else if (id.startsWith("list:")) { const l = named[slugOf(id)]; t.label = l.title || "Untitled list"; t.count = (l.bills || []).length; }
+    else if (id.startsWith("list:")) { const l = named[slugOf(id)]; t.label = l.title || "Untitled list"; t.count = OneList.count((l.bills || []).map((c) => c.replace(/^[-+]/, ""))); }
     else { const w = f[slugOf(id)] || {}; t.label = w.title || "A shared list"; t.maker ??= w.group || ""; if (t.count == null && w.known) t.count = w.known.length; }
     TABS.set(id, t);
     if (!panelOf(id)) {
@@ -656,12 +656,12 @@ async function draw() {
   const starred = allStarred().map((b) => ({ ...b, key: crossKey(b.st, b.session, b.num), stance: ["oppose", "support"].includes(b.entry.stance) ? b.entry.stance : "" }));
   const keys = new Set(starred.map((b) => b.key));
   // (A bill taken off in its card, or on another page, while this page is open: greyed here too, to undo.)
-  for (const x of ITEMS) if (x.on !== false && !keys.has(x.key)) REMOVED.set(x.key, x);
+  for (const x of ITEMS) if (x.on !== false && ![x, ...(x.twins || [])].some((y) => keys.has(y.key))) REMOVED.set(x.key, x);
   for (const [k, b] of REMOVED) if (!keys.has(k)) starred.push(b); else REMOVED.delete(k);
   // At once from what this browser kept last time; then from the bills' statuses.
   if (!ITEMS.length && starred.length) {
     const kept = OneList.cached(starred);
-    if (kept.length === starred.length) drawStarred(kept);
+    if (kept.whole === starred.length) drawStarred(kept);
   }
   const rows = await OneList.items(starred);
   ITEMS = rows.map((x) => ({ ...x, on: !REMOVED.has(x.key) }));
@@ -815,8 +815,8 @@ function toggleStar(st, session, num) {
   const x = ITEMS.find((i) => i.key === key), w = readWatch(st), k = `${session}:${num}`;
   const on = !(k in w);
   // (Also by bill, as the state pages and the front page count them, for a "Most watched" list later: 2026-11-30.)
-  if (!on) { delete w[k]; if (x) REMOVED.set(key, x); countUse("your-bills/unstarred"); countUse(`unstarred/${st}/${baseNum(num)}`); }
-  else { w[k] = { ...(x?.entry || {}), seen: x?.entry?.seen || x?.last || today(), stance: x?.entry?.stance ?? null }; REMOVED.delete(key); countUse("your-bills/starred"); countUse(`starred/${st}/${baseNum(num)}`); }
+  if (!on) { delete w[k]; for (const y of x?.twins || []) { const k2 = `${y.session}:${y.num}`; y.entry = w[k2]; delete w[k2]; } if (x) REMOVED.set(key, x); countUse("your-bills/unstarred"); countUse(`unstarred/${st}/${baseNum(num)}`); }
+  else { w[k] = { ...(x?.entry || {}), seen: x?.entry?.seen || x?.last || today(), stance: x?.entry?.stance ?? null }; for (const y of x?.twins || []) if (y.entry) w[`${y.session}:${y.num}`] = y.entry; REMOVED.delete(key); countUse("your-bills/starred"); countUse(`starred/${st}/${baseNum(num)}`); }
   writeWatch(st, w);
   if (x) x.on = on;
   // (Only the star changes; a bill starred that wasn't on the tab joins it.)
@@ -1017,7 +1017,7 @@ async function drawList(l) {
   if (!bills.length) { if (t) t.items = null; sb.innerHTML = NO_BILLS; return loaded(id, [], []); }
   // (A bill taken off the list while this page is open, here or in its card: still shown, greyed, to undo.)
   const off = LREM.get(l.slug) || new Map(), prev = LPREV.get(l.slug);
-  if (prev) prev.forEach((c, i) => { const k = c.replace(/^[-+]/, ""); if (!l.bills.some((y) => y.replace(/^[-+]/, "") === k) && !off.has(k)) off.set(k, { c, i }); });
+  if (prev) prev.forEach((c, i) => { const k = c.replace(/^[-+]/, ""); if (!l.bills.some((y) => y.replace(/^[-+]/, "") === k) && !off.has(k) && ![...off.values()].some((r) => (r.twins || []).some((y) => y.c === c))) off.set(k, { c, i }); });
   for (const k of [...off.keys()]) if (l.bills.some((y) => y.replace(/^[-+]/, "") === k)) off.delete(k);
   LREM.set(l.slug, off); LPREV.set(l.slug, [...l.bills]);
   const all = [...bills, ...[...off.values()].map((r) => parseCross(r.c)).filter(Boolean).map((b) => ({ ...b, stance: sideOf(l, b.sign) }))];
@@ -1031,12 +1031,15 @@ async function drawList(l) {
     rm: (x) => rmLink(isOff(x), rowName(x), `data-lrm="${esc(l.slug)}|${esc(x.key)}"`), after: (x) => rmGone(isOff(x), rowName(x), `data-lundo="${esc(l.slug)}|${esc(x.key)}"`),
     onOpen: (oid, x) => seenIn(id, x) };
   const kept = OneList.cached(all);
-  if (kept.length === all.length && !t?.items) OneList.draw(sb, kept, opt);
+  if (kept.whole === all.length && !t?.items) OneList.draw(sb, kept, opt);
   const rows = await OneList.items(all);
   if (t) Object.assign(t, { items: rows, opt });
   OneList.draw(sb, rows, opt);
   listNews(id);
   loaded(id, rows.map((x) => ({ key: x.key, last: x.last })), rows.filter(opt.isNew).map((x) => x.key));
+  // (Some of its entries turned out to be one bill: onelist.js's merge().)
+  const nBills = OneList.count(bills.map((x) => x.key));
+  if (nBills < bills.length) { p.querySelector(".lmeta").innerHTML = ListView.factsHtml(l, nBills); if (t) { t.count = nBills; drawStrip(); } }
   if (id === CUR) { drawGbar(); drawStrip(); }
 }
 const LREM = new Map(), LPREV = new Map();   // slug -> bills taken off this visit {key: {c (as kept), i (its place)}}; its bills as last drawn
@@ -1051,12 +1054,20 @@ document.addEventListener("click", (e) => {
   if (b.dataset.lrm != null) {
     const i = l.bills.findIndex((c) => c.replace(/^[-+]/, "") === key);
     if (i < 0) return;
-    off.set(key, { c: l.bills[i], i });
+    // (Both its numbers', where the list has both as one row.)
+    const row = TABS.get(`list:${slug}`)?.items?.find((x) => x.key === key), twins = [];
+    off.set(key, { c: l.bills[i], i, twins });
     NamedLists.edit(slug, key, null);
+    for (const y of row?.twins || []) {
+      const j = readNamed()[slug].bills.findIndex((c) => c.replace(/^[-+]/, "") === y.key);
+      if (j >= 0) { twins.push({ c: readNamed()[slug].bills[j], i: j }); NamedLists.edit(slug, y.key, null); }
+    }
     countUse("your-bills/removed from a list");
   } else {
     const r = off.get(key);
-    if (!r || !NamedLists.insert(slug, r.c, r.i)) return;
+    if (!r) return;
+    for (const y of [...(r.twins || [])].reverse()) NamedLists.insert(slug, y.c, y.i);
+    if (!NamedLists.insert(slug, r.c, r.i)) return;
     off.delete(key);
     countUse("your-bills/undo remove from a list");
   }
@@ -1152,7 +1163,7 @@ async function drawFollow(slug) {
   const opt = { tab: `f${domId(slug)}`, sideWho: "list", view: (rows) => ListView.rowOpt(FOLLOWSIDES[slug] || l, rows), stance: true, noteOf: (x) => noteOf(l, x),
     isNew: (x) => added(x) || WatchRows.news.isNew(x), onOpen: (oid, x) => seenIn(id, x), rowOdds: true, listName: l.title || "" };
   const kept = OneList.cached(bills);
-  if (kept.length === bills.length && !t?.items) OneList.draw(sb, kept, opt);
+  if (kept.whole === bills.length && !t?.items) OneList.draw(sb, kept, opt);
   const rows = await OneList.items(bills);
   if (t) Object.assign(t, { items: rows, opt });
   FOLLOWED[slug] = rows; FOLLOWSIDES[slug] = l;
@@ -1481,7 +1492,7 @@ async function drawActs() {
   const logs = readLogs();
   const bills = [...new Map(logs.map((x) => [crossKey(x.st, x.session, x.num), x])).values()]
     .map((x) => ({ st: x.st, session: x.session, num: x.num, stance: entryOf(readWatch(x.st)[`${x.session}:${x.num}`]).stance === "oppose" ? "oppose" : "" }));
-  const by = new Map((bills.length ? await OneList.items(bills) : []).map((x) => [x.key, x]));
+  const by = new Map((bills.length ? await OneList.items(bills, true) : []).map((x) => [x.key, x]));
   ACTS = logs.map(({ st, session, num, e }) => {
     const x = by.get(crossKey(st, session, num));
     return { id: `act-${st}-${e.id}`, st, session, bill: crossKey(st, session, num), d: e.d, eid: e.id || 0, how: e.how || "", who: e.who || "", note: e.note || "",

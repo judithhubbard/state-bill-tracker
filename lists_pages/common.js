@@ -84,7 +84,9 @@ function sectionsOf(l, xs) {
   const heads = new Map((Array.isArray(l.sections) ? l.sections : []).filter((s) => s && s.first).map((s) => [s.first, String(s.title || "")]));
   const out = [];
   for (const x of xs) {
-    if (heads.has(x.key) || !out.length) out.push({ title: heads.get(x.key) || "", xs: [] });
+    // (x.heads: entries just before it that joined another row, the same bill; onelist.js's merge().)
+    const at = [x.key, ...(x.heads || [])].find((k) => heads.has(k));
+    if (at || !out.length) out.push({ title: heads.get(at) || "", xs: [] });
     out[out.length - 1].xs.push(x);
   }
   return out;
@@ -112,7 +114,7 @@ function parted(g) {
 // A list's sections as Sort by's groups draw them ([{name, xs, parts?}]): the author's order where they arranged the
 // bills by hand (order: "author"), else the order above, with the small grey labels.
 const sectionGroups = (l, rows) => sectionsOf(l, rows).map((s) => (l.order === "author" ? { name: s.title, xs: s.xs } : parted({ name: s.title, xs: [...s.xs].sort(progress) })));
-const noteOf = (l, b) => (l.notes || {})[l.state === "all" ? b.key : b.num] || "";
+const noteOf = (l, b) => [b, ...(b.twins || [])].map((x) => (l.notes || {})[l.state === "all" ? x.key : x.num]).find(Boolean) || "";
 
 // ---- Where each bill is (status.js) ----
 statusIndex();  // at once: the pages preload it

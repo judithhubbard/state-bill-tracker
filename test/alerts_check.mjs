@@ -70,19 +70,31 @@ await run(4);
 ok(sent.length === 1, "a state with far more news than usual is held a day");
 await run(5);
 ok(sent.length === 2, "and let through once it's the usual");
+// Two bills matched as one: one entry, and the other number's older steps aren't news.
+await call("/emails/sync", { key: c.key, add: ["ny:2025:S700", "ny:2025:A700"], remove: [] });
+db.prepare("UPDATE bills SET since = ? WHERE bill LIKE '%700'").run(t0 - 9 * D);
+const B = files.ny[2025].bills, step7 = ["pass", iso(t0 + 1 * D), "Passed the Senate"];
+B.S700 = { n: "S700", t: "Twin", m: [step7], x: ["floor", "x"] }; B.A700 = { n: "A700", t: "Twin", m: [], x: ["floor", "x"] };
+await run(6);
+sent = sent.slice(0, 2);
+delete B.A700; B.S700 = { n: "S700", t: "Twin", m: [step7, ["comm", iso(t0 + 6 * D), "Approved by committee"]], x: ["floor", "x"], o: ["A700"] };
+await run(7);
+ok(sent.length === 3 && (sent[2].html.match(/Twin/g) || []).length === 1 && !sent[2].text.includes("Passed the Senate"), `matched bills are one entry: ${sent[2]?.text}`);
+await call("/emails/sync", { key: c.key, add: [], remove: ["ny:2025:S700", "ny:2025:A700"] });
+sent = sent.slice(0, 2); delete B.S700;
 // Unstarring, stopping, settings, unsubscribing.
 // A list: on, a step on one of its bills (named for the list), a bill added to it, off.
 ok((await (await call("/emails/list", { key: c.key, slug: "earth", on: true })).json()).lists.join() === "earth", "a list on");
 await call("/emails/list", { key: c.key, slug: "ohio", on: true });
 ok(db.prepare("SELECT COUNT(*) n FROM list_bills WHERE bill = 'oh:2025:HB7'").get().n === 1, "a one-state list's bills");
-files.ny[2025].bills.S500 = { n: "S500", t: "A list's bill", m: [["comm", iso(t0 + 6 * D), "Approved by committee"]], x: ["floor", "A vote of the full Senate"] };
-await run(6);
+files.ny[2025].bills.S500 = { n: "S500", t: "A list's bill", m: [["comm", iso(t0 + 9 * D), "Approved by committee"]], x: ["floor", "A vote of the full Senate"] };
+await run(9);
 ok(sent.length === 3 && sent[2].text.includes("NY S 500 (on Earth list)"), "a list's bill moved");
 ok(!/oppos/i.test(sent[2]?.text), "no side in it");
 lists.earth.bills.push("ny:2025:S501");
-await run(7);
+await run(10);
 ok(sent.length === 4 && sent[3].subject === "A bill was added to Earth list" && sent[3].html.includes("NY S 501"), `a bill added to a list (${sent[3]?.subject})`);
-await run(8);
+await run(11);
 ok(sent.length === 4, "said once");
 ok((await (await call(`/emails/settings?k=${encodeURIComponent(c.key)}`)).text()).includes("Earth list"), "settings name the list");
 const off = new FormData(); off.set("off", "earth");

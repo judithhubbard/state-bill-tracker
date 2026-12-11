@@ -165,6 +165,8 @@ fetch("/emails/confirm", { method: "POST", body: JSON.stringify({ t: new URLSear
       const [st, , n] = bill.split(":"), name = esc(`${st.toUpperCase()} ${n}`);
       if (!post) return html("Stop emails", `<h1>Stop emails about ${name}?</h1><p>It stays on your list.</p>${form(`/emails/stop?k=${q}&b=${encodeURIComponent(bill)}`, "<button>Stop emails about this bill</button>")}`);
       await env.DB.prepare("INSERT OR IGNORE INTO mutes (person, bill) VALUES (?, ?)").bind(p.id, bill).run();
+      // (And under its other number, where it has two.)
+      await env.DB.prepare("INSERT OR IGNORE INTO mutes (person, bill) SELECT ?1, b.bill FROM info a JOIN info b ON substr(b.bill, 1, 8) = substr(a.bill, 1, 8) AND json_extract(b.json, '$.n') = json_extract(a.json, '$.n') WHERE a.bill = ?2").bind(p.id, bill).run();
       return html("Stopped", `<h1>No more emails about ${name}</h1><p><a href="/emails/settings?k=${q}">Your email settings</a></p>`);
     }
     let said = "";
@@ -205,18 +207,22 @@ async function readState(env, st, today, now) {
   // (A bad data day: many times the usual news. Nothing is taken in until it settles or someone looks: the same file the
   // next morning is let through, since its count is then the usual one.)
   if (was && n > 400 && n > was.n * 3) return done(n, 1).run();
-  const steps = [], infos = [];
+  const steps = [], infos = [], old = [], had = {};
+  for (const x of (await env.DB.prepare("SELECT * FROM info WHERE bill LIKE ?").bind(`${st}:%`).all()).results) had[x.bill] = JSON.parse(x.json);
   for (const key of want) {
     const [, s, num] = key.split(":"), ses = all[s];
     if (!ses) continue;
     const x = ses.bills[num] || Object.values(ses.bills).find((b) => (b.o || []).includes(num));
     if (!x) continue;
-    for (const [kind, day, words] of x.m) steps.push([`${key}|${kind}|${TERMINAL[kind] ? "" : day}${kind === "pass" ? words : ""}`, key, kind, day, words]);
+    // (Just matched with its other house's bill: that bill's older steps aren't news.)
+    const fresh = had[key] && !(had[key].o || []).length && (x.o || []).length;
+    for (const [kind, day, words] of x.m) (fresh && day < isoDay(now - 2 * DAY) ? old : steps).push([`${key}|${kind}|${TERMINAL[kind] ? "" : day}${kind === "pass" ? words : ""}`, key, kind, day, words]);
     for (const [when, comm] of x.a || []) steps.push([`${key}|agenda|${comm}|${when.slice(0, 10)}`, key, "agenda", when.slice(0, 10), comm]);
-    infos.push([key, JSON.stringify({ n: x.n, t: x.t, x: x.x || null, d: x.d || "", a: x.a || [], u: `${SITE}/${st}/bill/${ses.p === "./" ? "" : `${s}/`}${num}` })]);
+    infos.push([key, JSON.stringify({ o: x.o || [], n: x.n, t: x.t, x: x.x || null, d: x.d || "", a: x.a || [], u: `${SITE}/${st}/bill/${ses.p === "./" ? "" : `${s}/`}${num}` })]);
   }
+  const put = (list, seen) => env.DB.prepare("INSERT OR IGNORE INTO steps (key, bill, kind, day, words, seen) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]'), json_extract(value, '$[3]'), json_extract(value, '$[4]'), ?2 FROM json_each(?1)").bind(JSON.stringify(list), seen);
   await env.DB.batch([
-    env.DB.prepare("INSERT OR IGNORE INTO steps (key, bill, kind, day, words, seen) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]'), json_extract(value, '$[3]'), json_extract(value, '$[4]'), ?2 FROM json_each(?1)").bind(JSON.stringify(steps), now),
+    put(old, 1), put(steps, now),
     env.DB.prepare("INSERT OR REPLACE INTO info (bill, json) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?1)").bind(JSON.stringify(infos)),
     done(n, 0),
   ]);
@@ -237,10 +243,16 @@ async function mailFor(env, p, today) {
     const part = keys.slice(i, i + 90);
     for (const x of (await env.DB.prepare(`SELECT * FROM info WHERE bill IN (${part.map(() => "?").join(",")})`).bind(...part).all()).results) info[x.bill] = JSON.parse(x.json);
   }
-  const list = keys.filter((b) => info[b]).map((b) => ({ key: b, st: b.slice(0, 2), ...info[b], steps: by.get(b) }));
+  const list = [];
+  for (const b of keys.filter((b) => info[b])) {
+    // (A bill followed under both its numbers is one.)
+    const [st, s] = b.split(":"), same = list.find((x) => x.st === st && x.s === s && x.n === info[b].n);
+    if (same) { same.keys.push(b); same.steps.push(...by.get(b).filter((y) => !same.steps.some((z) => z.kind === y.kind && z.day === y.day && z.words === y.words))); }
+    else list.push({ key: b, keys: [b], st, s, ...info[b], steps: by.get(b) });
+  }
   // (Which lists a bill is on, for one that isn't starred.)
   const on = (await env.DB.prepare("SELECT x.bill, i.title FROM lists l JOIN list_bills x ON x.slug = l.slug JOIN list_info i ON i.slug = l.slug JOIN people p ON p.id = l.person WHERE l.person = ?1 AND NOT (p.stars = 1 AND EXISTS (SELECT 1 FROM bills b WHERE b.person = ?1 AND b.bill = x.bill))").bind(p.id).all()).results;
-  for (const b of list) b.lists = on.filter((x) => x.bill === b.key).map((x) => x.title).filter(Boolean);
+  for (const b of list) b.lists = [...new Set(on.filter((x) => b.keys.includes(x.bill)).map((x) => x.title).filter(Boolean))];
   return list.length || added.length ? alertMail(p.email, list, await keyFor(env, p.id), today, added) : null;
 }
 export async function morning(env, now = Date.now()) {

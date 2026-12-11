@@ -109,11 +109,34 @@ const OneList = (() => {
     } catch (e) { x.group = "later"; }
     return x;
   }
-  async function items(bills) {
+  async function items(bills, apart = false) {
     const out = await Promise.all(bills.map(itemOf));
     keep(out);
+    return apart ? out : merge(out);
+  }
+  // A bill on the list under both its numbers (its House and Senate bills, since matched as one: 2026-12-10, the owner) is
+  // one row, where the first was: x.twins, the other entries. Two different sides: none shown. Nothing saved changes.
+  const SAME = new Map();   // an entry's key -> the key of the row it's in
+  function merge(rows) {
+    const by = new Map(), out = [];
+    let heads = [];   // (a section's heading placed at an entry that joined another row goes to the next row)
+    for (const x of rows) {
+      const id = x.found ? `${x.st}|${x.session}|${x.full}` : x.key, first = by.get(id);
+      SAME.set(x.key, first ? first.key : x.key);
+      if (!first) { const y = { ...x, ...(heads.length ? { heads } : {}) }; heads = []; by.set(id, y); out.push(y); continue; }
+      if (x.key === first.key) continue;
+      (first.twins ||= []).push(x);
+      heads.push(x.key);
+    }
+    for (const y of out) if (y.twins) {
+      const sides = new Set([y, ...y.twins].map((x) => x.stance).filter(Boolean));
+      y.stance = sides.size === 1 ? [...sides][0] : "";
+    }
+    out.whole = rows.length;
     return out;
   }
+  // How many bills these are, as far as this page has learned.
+  const count = (keys) => new Set(keys.map((k) => SAME.get(k) || k)).size;
   // ---- Kept in this browser, to show the rows at once next time ----
   const FIELDS = ["key", "st", "session", "num", "found", "gone", "full", "title", "stage", "label", "last", "action", "group", "date", "due", "out", "later", "sessionLabel", "old", "upcoming", "href", "billHref", "sp", "ext", "page", "yearGroup", "news", "other", "lapsed", "via", "party", "odds"];
   function keep(list) {
@@ -130,8 +153,8 @@ const OneList = (() => {
   function cached(bills) {
     try {
       const o = JSON.parse(localStorage.getItem(CACHE) || "{}");
-      return bills.map((b) => { const c = o[crossKey(b.st, b.session, b.num)]; return c && { ...c, ...b, key: c.key, num: c.num }; }).filter(Boolean);
-    } catch (e) { return []; }
+      return merge(bills.map((b) => { const c = o[crossKey(b.st, b.session, b.num)]; return c && { ...c, ...b, key: c.key, num: c.num }; }).filter(Boolean));
+    } catch (e) { return merge([]); }
   }
   // ---- Drawing: watchrows.js's rows (the same as each state's Watchlist tab), each opening its card in place ----
   const shown = (x) => WatchRows.numText(x.st, x.full || x.num);
@@ -235,5 +258,5 @@ const OneList = (() => {
   }
   // The bills in the order the list shows them.
   const ordered = (list) => WatchRows.ordered(list, stName);
-  return { items, cached, draw, rulesFor, ordered, wrote };
+  return { count, items, cached, draw, rulesFor, ordered, wrote };
 })();

@@ -5369,8 +5369,6 @@ function roadOf(b, dead = false) {
 }
 function roadPic(b, dead = false) {
   const R = roadOf(b, dead), D = b.dates;
-  // (Where the second house's vote ends it, the house it starts in is on top: the picture reads down to the last step.)
-  if (STATE.noGovernor?.(b) && R.lanes.length === 2 && R.lanes[0].h !== b.vers[0]?.p[0]) R.lanes.reverse();
   const short = (h) => { const n = HOUSE[h] || ""; return n.length > 10 ? n.split(" ")[0] : n; };
   const pill = (state, label, tip, area, cls = "") => `<span class="rp ${state || "ahead"}${cls}" style="grid-area:${area}"${tip ? ` title="${esc(tip)}"` : ""}>${state === "done" ? "✓ " : state === "stop" ? "✕ " : ""}${esc(label)}${state === "skip" ? " skipped" : ""}</span>`;
   const out = [];
@@ -8706,7 +8704,8 @@ function loadWatch() {
 function saveWatch() { try { localStorage.setItem(WATCH_STORE, JSON.stringify(Object.fromEntries(WATCH))); } catch (e) {} schedulePub(); }
 const watchEntry = (b) => { for (const k of keysOf(b)) if (WATCH.has(k)) return WATCH.get(k); return null; };
 const isWatched = (b) => !!watchEntry(b);
-const watchStance = (b) => watchEntry(b)?.stance || null;
+// (Starred under both its numbers with two different sides, from before they were matched as one bill: none, 2026-12-10.)
+const watchStance = (b) => { const s = new Set(keysOf(b).map((k) => WATCH.get(k)?.stance).filter(Boolean)); return s.size === 1 ? [...s][0] : null; };
 const WATCH_COUNT = () => BILLS.filter(isWatched).length;
 // What's happened to a watched bill since its owner last opened it. Paperwork that comes with a
 // real step (a new print number, the "sent to the other house" after a pass) doesn't count.
