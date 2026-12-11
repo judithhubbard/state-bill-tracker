@@ -92,7 +92,9 @@ Scope decided here (the names are the subject, never a side):
   foreign land ownership, or "regardless of immigration status" in passing.
 - Rent and tenants: renting a home, including mobile home lots, rent stabilization, eviction and its records, security
   deposits and fees, habitability, squatters' removal, rental assistance and housing vouchers, source-of-income
-  discrimination. Not commercial leases, farm tenancies, short-term rentals, or building rental housing.
+  discrimination. Not commercial leases, farm tenancies, short-term rentals, or building rental housing. (2026-12-11:
+  also mobile home parks, rent subsidies, and renters' tax credits, which the rules missed; not storage units, hunting
+  by "landowners and tenants," co-op shareholders, or federal agencies as tenants.)
 - Property tax relief: homestead exemptions, credits, rebates and refunds (renters' too), freezes and deferrals,
   assessment caps, levy limits, exemptions for seniors, veterans and people with disabilities, and repealing property
   tax. Not exemptions for businesses, organizations or development projects, school-aid formulas, or administration.
@@ -1129,3 +1131,9 @@ characters either side (WINDOW), so before adding one: is it wrong for every bil
 bill in issues.py's EXCLUDE. A real pattern (the Insurrection Act, filed every Congress; perfluorocarbons): the narrowest
 words that catch it, a look-behind or look-ahead on the match itself where that will do ("Balcones Fault Zone"). Then
 compare old and new rules over the cached bills, and write a right bill the exclusion might hit and see that it stays.
+
+Rent and tenants, Firearms, Voting and elections, and Sexual assault and domestic violence were gone through this way on
+2026-12-11, over the cached bills' current sessions: what each rule caught, read in samples, and the bills outside the
+topic with its neighbors' words ("renters", "silencer", "sample ballots", "criminal sexual conduct"). The second half
+found more than the first: look for what's missing, not only what's wrong. Private images shared without consent are
+under Sexual assault since then.

@@ -26,6 +26,10 @@ SHORT = 1500
 # Shared exclusions for the second ten's rules.
 # Tenants of shops, offices and farms, and "tenant improvements" (a construction term): not renting a home.
 NOT_HOMES = r"!\b(?:commercial (?:tenants?|leases?|landlords?|propert\w*|space|courts?|rental\w*)|tenant improvements?|storefronts?|agricultural (?:land|leases?|tenants?|assets?)|farm(?:land| leases?| tenants?)|beginning farmers?|third-party tenants?|owners and any tenants)\b"
+# Renting a storage unit, not a home.
+NOT_STORAGE = r"!\b(?:self-?(?:service )?[- \u2011]?storage|(?:individual )?storage space rentals?|rental agreements? for individual storage spaces?)\b"
+# "A landowner, tenant or guest" who may hunt, or take wildlife damaging crops.
+NOT_WILD = r"!\b(?:wildlife (?:code|removal)|depredat\w*|hunting dogs?|damaging wildlife|take or trap wildlife|cormorants?)\b"
 # Hunting seasons and licenses: firearms bills, but not about gun laws.
 HUNTING = r"!\b(?:deer|turkeys?|bears?|antlerless|archery|crossbows?|muzzleloaders?|hunting seasons?|firearms? seasons?|game animals?|trapping|wildlife code|hunter (?:safety|education)|hunting licen\w*|rod and gun clubs?)\b"
 
@@ -259,12 +263,17 @@ ISSUES = [
                  "Ballot measures": [r"\bconstitution", r"\bballot\b", r"\breferendum\b", r"\bvoters\b"]}},
     {"id": "firearms", "group": "Public safety and courts", "name": "Firearms", "words": ["guns", "gun control", "concealed carry", "red flag", "ghost gun", "second amendment"],
      "rules": [# "Other than by the discharge of a firearm" is the criminal code's way of setting firearms aside.
-               [r"\bfirearms?\b", r"!\balcohol,? tobacco,? (?:and )?firearms\b", r"!\bother than (?:by )?(?:the )?discharg\w* of a firearm\b", HUNTING], [r"\bhandguns?\b"], [r"\b(?:rifles?|shotguns?|pistols?)\b", HUNTING],
+               [r"\bfirearms?\b", r"!\balcohol,? tobacco,? (?:and )?firearms\b", r"!\bother than (?:by )?(?:the )?discharg\w* of a firearm\b",
+                # (New York's bills making someone a peace officer all end: "doesn't authorize such officer to carry, possess,
+                # repair or dispose of a firearm unless the appropriate license ...". 2026-12-11.)
+                r"!\bcarry(?:ing)?,? possess(?:ion|ing)?,? repair(?:ing)?,?(?: and| or)? dispos\w+ of (?:a |any )?firearms?\b", HUNTING], [r"\bhandguns?\b"], [r"\b(?:rifles?|shotguns?|pistols?)\b", HUNTING],
                [r"\bguns?\b", r"!\b(?:nail|staple|spray|radar|glue|heat|paint|tattoo|speed|caulk|grease|stun) guns?\b|\bgun clubs?\b"],
                [r"\bammunition\b"], [r"\bconcealed (?:carry|weapons?|handguns?)\b"], [r"\bextreme risk protecti"], [r"\bred flag\b"],
-               [r"\bbump[- ]stocks?\b"], [r"\bmachine ?guns?\b"], [r"\bassault weapons?\b"], [r"\bsecond amendment\b"], [r"\bgunfire\b"], [r"\bshooting ranges?\b"],
+               [r"\bbump[- ]stocks?\b"], [r"\bmachine ?guns?\b"], [r"\bassault weapons?\b"], [r"(?<!twenty-)(?<!twenty )\b(?:second|2nd) amendment\b(?! to (?:the|a) )"], [r"\bgunfire\b"],
+               [r"\bsilencers?\b"], [r"\b(?:misconduct involving|unlawful (?:use|possession|acquisition|purchase|transfer)s?(?:,? \w+)*? of (?:certain )?|juvenile\w* [^.]{0,60}|certain )weapons?(?: offenses?)?\b", r"!\b(?:biological|chemical|nuclear|mass destruction|military|hypersonic)\b"],
+               [r"\b(?:dangerous|deadly) weapons?\b(?=[^.]{0,50}\b(?:librar|school|premises|restricted persons?|propert|building))"], [r"\bshooting ranges?\b"],
                [r"\b(?:carry|carrying|carries|concealed|possession of|possessing|possess) (?:a |of )?(?:concealed |deadly |dangerous )?weapons?\b"],
-               [r"\b(?:permitless|constitutional) carry\b|\bright to carry\b|\bpermits? to carry\b"]],
+               [r"\b(?:permitless|constitutional) carry\b|\bright to carry\b(?! out)|\bpermits? to carry\b"]],
      "filters": {"Carry permits": [r"\bcarry", r"\bconcealed\b"],
                  "Background checks and purchase rules": [r"\bbackground checks?\b", r"\bwaiting periods?\b", r"\bpurchas", r"\btransfers?\b", r"\bdealers?\b"],
                  "Red flag laws": [r"\bextreme risk", r"\bred flag\b", r"\brisk protection orders?\b"],
@@ -304,15 +313,26 @@ ISSUES = [
                [r"\bvoting materials?\b"], [r"\bvoter (?:registrars?|guides?|assistance|education|qualifications?|verification|signatures?)\b"],
                [r"\bqualifications? (?:of|for) (?:voters|electors)\b"], [r"\brecounts?\b", r"\b(?:elections?|ballots?|votes?|candidates?)\b"],
                [r"\btabulat\w*\b", r"\b(?:ballots?|votes?|elections?)\b"], [r"\bcast vote records?\b"], [r"\brun-?off elections?\b"],
-               [r"\b(?:voters?|vote|voting)\b", r"\b(?:incarcerat\w*|jail\w*|prison\w*|detained|felon\w*|convicted)\b"],
+               [r"\b(?:voters?|vote|voting)\b", r"\b(?:incarcerat\w*|jail\w*|prison\w*|detained|felon\w*|convicted)\b",
+                # Not amendments about crime sent "to the voters", nor a parole board's or jury's vote. (2026-12-11.)
+                r"!\b(?:submission of (?:the )?(?:proposed )?amendment to the voters|if approved by (?:the )?voters|enacted by the voters|jury verdicts?|jurors?|parole (?:board|commission)|majority of (?:the )?commissioners)\b"],
                [r"\bpolling (?:places?|locations?|sites?|hours)\b"], [r"\bpoll (?:watchers?|workers?|books?|challengers?|observers?)\b"],
                [r"\belection (?:officials?|workers?|judges?|administrat\w*|security|integrity|audits?|results?|equipment|machines?|crimes?|offenses?|fraud|interference|observers?|clerks?|inspectors?)\b"],
-               [r"\bvoting (?:machines?|systems?|equipment|rights?|centers?|age|methods?|process)\b"], [r"\bright to vote\b"],
+               [r"\bvoting (?:machines?|systems?|equipment|centers?|age|methods?|process)\b"],
+               # Not a board's, association's or shareholders' voting rights, nor districts drawn "to comply with ... the
+               # Voting Rights Act". (2026-12-11.)
+               [r"\bvoting rights?\b", r"!\b(?:shareholders?|stockholders?|trustees|student members?|medical staff|property owners['’]? associations?|athletic|comply with the Constitution or enforce the Voting Rights Act)\b"], [r"\bright to vote\b"],
                [r"\branked[- ]choice\b"], [r"\binstant[- ]runoff\b"], [r"\bapproval voting\b"], [r"\brisk[- ]limiting\b"],
                [r"\bprovisional ballots?\b"], [r"\b(?:overseas|military) voters?\b"], [r"(?-i)\bUOCAVA\b"],
                [r"\b(?:open|closed|semi-closed|top[- ]two|nonpartisan|partisan) primar(?:y|ies)\b"], [r"\bprimary elections?\b", r"!\b(?:contributions?|campaign finance|political action committees?|expenditures?)\b"],
                [r"\bcanvass\w*\b", r"\b(?:elections?|ballots?|votes?)\b"], [r"\bballot initiatives?\b|\binitiative petitions?\b"],
                [r"\bsuffrage\b"], [r"\bdisenfranchis"],
+               # (2026-12-11, missed until then: bills titled just "Elections", and ballots and voting in other words.)
+               [r"^Elections?(?: and primaries)?[;.:]", r"!\b(?:campaign|contributions?|committees?|redistrict\w*|dates? (?:of|on which)|even-numbered|retirement)\b"],
+               [r"\bmodif\w+ provisions (?:for|relating to|regarding) elections\b"], [r"\bsample ballots?\b"], [r"\bvalidity of ballots?\b"],
+               [r"\bsecret ballot\b", r"!\b(?:union\w*|labor|employe\w+|associations?|lawyers)\b"], [r"\bdiscrimination in voting\b"],
+               [r"\bState Election Board\b"], [r"\belection (?:officers|materials|supplies|records|denial|deniers?)\b"],
+               [r"\b(?:photo|photographic) identification\b[^.]{0,40}\belections?\b"], [r"\b(?:armed|troops|ICE|military)\b[^.]{0,60}\b(?:polls|elections?)\b", r"!\b(?:candidates?|retirement|campaign|tax\w*)\b"],
                # How presidential electors are chosen and vote (2026-11-17): the National Popular Vote compact, winner-take-all
                # or by congressional district, faithless and false electors.
                [r"\bpresidential electors?\b"], [r"\belectoral (?:college|votes?|count)\b"], [r"\belectors? (?:for|of) (?:the )?President\b"],
@@ -348,13 +368,24 @@ ISSUES = [
      # and "nonresident alien" is a tax term.
      "none": [r"\bcoercive control\b", r"\bnonresident aliens?\b"]},
     {"id": "tenants", "group": "Housing", "name": "Rent and tenants", "words": ["rent", "renters", "eviction", "landlord", "rent control"],
-     "rules": [[r"\btenan(?:ts?|cy|cies)\b", r"!\b(?:tenants? in common|tenancy in common|tenancy by the entiret\w*|joint tenan\w*|life tenan\w*|tenancy at sufferance)\b", NOT_HOMES],
-               [r"\blandlords?\b", r"!\b(?:employers|lenders|journalists),? (?:\w+,? )?(?:and )?landlords\b", NOT_HOMES], [r"\bevict\w*\b"], [r"\brent (?:control|stabiliz\w*|increases?|caps?|gouging|regulat\w*|limits?|hikes?|escrow|withholding)\b"],
+     # (2026-12-11, every kind of match read: storage units' rental agreements, "landowner or tenant" in hunting laws, farm
+     # tenancies, shop tenants and federal agencies as tenants aren't renting a home; co-ops' tenant-shareholders own.)
+     "rules": [[r"(?<!farm )(?<!retail )(?<!federal )\btenan(?:ts?|cy|cies)\b(?![- ](?:stock|share)holders?)(?![- ]in[- ]common)", NOT_STORAGE, NOT_WILD, r"!\b(?:tenants? in common|tenancy in common|tenancy by the entiret\w*|joint tenan\w*|life tenan\w*|tenancy at sufferance)\b", NOT_HOMES],
+               [r"\blandlords?\b", r"!\b(?:employers|lenders|journalists),? (?:\w+,? )?(?:and )?landlords\b", NOT_HOMES],
+               [r"\bevict\w*\b(?! of (?:small )?commercial tenants)", NOT_STORAGE], [r"(?<!small business )\brent (?:control|stabiliz\w*|increases?|caps?|gouging|regulat\w*|limits?|hikes?|escrow|withholding)\b"],
                [r"\brental (?:housing|units?|propert\w*|agreements?|applications?|assistance|dwellings?|apartments?)\b",
-                r"!\b(?:short[- ]term|vacation|construct\w*|develop\w*|housing tax credits?|low[- ]income housing tax|financ\w*|loans?|solar|valuation|property tax\w*|vehicles?|cars?)\b", NOT_HOMES],
+                r"!\b(?:short[- ]term|vacation|construct\w*|develop\w*|housing tax credits?|low[- ]income housing tax|financ\w*|loans?|solar|valuation|property tax\w*|vehicles?|cars?)\b", NOT_HOMES, NOT_STORAGE],
+               # Renters as the subject, not "homeowners and renters" in passing, a car's renter or renter's insurance.
+               [r"\brenter(?:s?['’ꞌ]s?|s)? (?:\w+ )?(?:(?:income |property )?tax(?:es)? (?:credit|relief|deduction)|credits?|relief|rights|assistance|protections?|resource|bill of rights)|"
+                r"\b(?:for|rights of|protect\w*|allowing|including|restoring|low-income|rural) (?:certain |rural |homestead |low-income )?renters\b(?!['’]? ?insurance)",
+                r"!\b(?:general excise tax|vehicles?|cars?|trucks?|equipment|helmets?|mopeds?|paddleboards?|boats?|watercraft|short-term rentals?|legacy earnings fund)\b"],
+               # Mobile home parks, whose residents rent their lots; not in a list of campgrounds and swimming pools.
+               [r"\b(?:mobile|manufactured)[- ]?(?:home|housing)s? (?:parks?|communit(?:y|ies)|lots?)\b",
+                r"!\b(?:campgrounds?|recreation camps?|swimming pools?|mutual water companies|event venues?|self-(?:service )?storage|nonconforming|cannabis)\b"],
+               [r"\brent (?:subsid(?:y|ies)|supplements?|relief|reporting)\b"], [r"\bcrime-free lease\b"], [r"\bcredits? for (?:\w+ )?rent (?:paid|payments)\b"],
                [r"\bsecurity deposits?\b", r"\b(?:rent\w*|leases?|tenants?|landlords?|residential|dwellings?|apartments?)\b"],
                [r"\b(?:residential|apartment|dwelling) leases?\b"], [r"\bforcible entry and detainer\b"], [r"\bunlawful detainer\b"],
-               [r"\bsummary (?:possession|ejectment)\b"], [r"\bwarranty of habitability\b"], [r"\bsquatt\w*\b", r"\b(?:remov\w*|evict\w*|unlawful\w*|occup\w*)\b"], [r"\blot rent\b"],
+               [r"\bsummary (?:possession|ejectment)\b"], [r"\b(?:warranty|covenant) (?:\w+ ){0,3}?of habitability\b"], [r"\bsquatt\w*\b", r"\b(?:remov\w*|evict\w*|unlawful\w*|occup\w*)\b"], [r"\blot rent\b"],
                [r"\bhousing choice vouchers?\b"], [r"\bsource of income\b", r"\b(?:housing|rent\w*|landlords?|tenants?)\b"]]},
     {"id": "proptax", "group": "Taxes", "name": "Property tax relief", "words": ["property tax", "homestead", "assessment cap"],
      # Relief for homeowners and residents: homestead exemptions, caps on assessments and levies, circuit breakers,
@@ -940,8 +971,14 @@ ISSUES = [
      # Not the sex offender registry's administration, or bills that name domestic violence in a list of reasons
      # (custody, divorce, leave).
      "rules": [[r"\bsexual(?:ly)? (?:assault\w*|abuse[ds]?|abusing|batter\w*|violence|misconduct|exploit\w*|predators?|offen[cs]es?|crimes?|contact|conduct) (?:with |of |against )?(?:an? )?(?:minors?|child\w*|victims?|survivors?|students?|patients?|persons?|individuals?|adults?|vulnerable)\b", NOT_REGISTRY, NOT_CRIMELIST],
-               [r"\bsexual(?:ly)? (?:assault\w*|abuse[ds]?|battery|violence|misconduct|exploitation)\b", NOT_REGISTRY, NOT_CRIMELIST],
-               [r"\brap(?:e|es|ed|ist|ists)\b", r"!\b(?:canola|seed|oilseed|abortions?|pregnancy (?:resulted|resulting))\b", NOT_CRIMELIST], [r"\b(?:rape|sexual assault|forensic|evidence) kits?\b"], [r"\bsexual assault (?:nurse )?examin\w*\b"],
+               [r"(?<!animal )\bsexual(?:ly)? (?:assault\w*|abuse[ds]?|battery|violence|misconduct|exploitation)\b", NOT_REGISTRY, NOT_CRIMELIST],
+               [r"\brap(?:e|es|ed|ist|ists)\b", r"!\b(?:canola|seed|oilseed|abortions?|pregnancy (?:resulted|resulting))\b", NOT_CRIMELIST], [r"\b(?:rape|sexual assault|forensic|evidence) kits?\b"],
+               # (2026-12-11, missed until then: Michigan's and Minnesota's name for rape; private sexual images shared without
+               # consent; sex with students or prisoners by those in charge of them.)
+               [r"\b(?:criminal sexual conduct|sexual torture|stealthing)\b", NOT_REGISTRY, NOT_CRIMELIST],
+               [r"\b(?:nonconsensual|non-consensual|unauthorized|disclos\w*|disseminat\w*|distribut\w*)\b[^.]{0,60}\bintimate (?:\w+ )?(?:images?|depictions?)\b|\bintimate (?:\w+ )?(?:images?|depictions?)\b[^.]{0,60}\b(?:nonconsensual|non-consensual|without consent|disclos\w*|clearinghouse)\b|\bnonconsensual pornography\b|\bsexual image abuse\b"],
+               [r"\bsexual acti?(?:vity|s|ons) (?:with|between) (?:students|minors|incarcerated)\b"], [r"\bsex and labor trafficking\b"],
+               [r"\bsurvivors? of abuse\b"], [r"\bsexual assault (?:nurse )?examin\w*\b"],
                [r"\b(?:child (?:molest\w*|sexual|sex abuse)|molestation|incest(?! (?:or|and) rape)(?!,? (?:in|to)? ?(?:which|the) (?:pregnancy|abortion))|indecent liberties|lewd (?:or lascivious|acts?|conduct) (?:with|upon|on|in the presence of) (?:a )?(?:child|minor))\b", r"!\babortions?\b"],
                [r"\b(?:child|children|minors?) (?:sexual abuse|sex abuse|pornography) material\b|\bchild pornography\b|(?-i:\bCSAM\b)"],
                [r"\bdomestic (?:violence|abuse|batter\w*|assault)\b", r"!\b(?:suppress|quell)\w* (?:\w+ ){0,4}?(?:insurrections?|rebellions?|domestic violence)\b", NOT_PASSING], [r"\b(?:intimate partner|dating|family|teen dating) (?:violence|abuse)\b", NOT_PASSING],
@@ -1357,6 +1394,43 @@ EXCLUDE = {
     "wa:2025:SB5391": {"ccs": "farm grants: carbon kept in soil"},
     "nj:2026:S664": {"homeinsurance": "warranties for commercial buildings' solar roofs"},
     "ny:2025:S5343": {"protest": "insurance claims: \"shall riot preclude\", a misprint for not"},
+    # (2026-12-11, Rent and tenants read for the owner: named in passing.)
+    "tx:2025:HB5057": {"tenants": "waste haulers \"evicted\" from a contract"},
+    "ca:2025:AB1869": {"tenants": "real estate trusts' \"tenant service income\""},
+    "nj:2026:A4669": {"tenants": "advertising based on obituaries"},
+    "ny:2025:A8407": {"tenants": "records checks in custody cases"},
+    "de:2025:SB343": {"tenants": "first-home savings accounts"},
+    "tx:2025:HB1916": {"tenants": "former spouses as owners of property"},
+    "la:2026:HB630": {"tenants": "\"eviction\" in the law of sales"},
+    "wi:2025:SB848": {"tenants": "sewer pipes across a lot"},
+    "wi:2025:AB871": {"tenants": "sewer pipes across a lot"},
+    "nj:2026:A802": {"tenants": "liquor licenses for redevelopers"},
+    "dc:2025:B445": {"tenants": "shops' property tax credit"},
+    "ca:2025:AB804": {"tenants": "Medi-Cal housing support services"},
+    "ny:2025:S4350": {"tenants": "New York City's review of new facilities"},
+    "ny:2025:S10204": {"tenants": "business assets"},
+    "ny:2025:A7875": {"tenants": "camping tents"},
+    "tx:2025:HB1035": {"tenants": "child care centers' leases"},
+    "us:2025:HR6481": {"tenants": "threats to federal buildings"},
+    "us:2025:HR3424": {"tenants": "federal offices' shared space"},
+    "us:2025:HR1428": {"tenants": "the poverty line"},
+    "nj:2026:A5647": {"tenants": "prevailing wage on public works"},
+    "nj:2026:S3997": {"tenants": "vandalism with hate symbols"},
+    "md:2026:SB209": {"tenants": "a hotel surcharge at a state park"},
+    "md:2026:HB1193": {"tenants": "a hotel surcharge at a state park"},
+    "fl:2026:HB1537": {"tenants": "brewers sharing a brewery"},
+    "wa:2025:HB1805": {"tenants": "a children's services tax"},
+    "ny:2025:A1648": {"tenants": "animals left on vacant property"},
+    "va:2026:SB471": {"tenants": "hunting dogs"},
+    "ky:2026:HB142": {"tenants": "taking wildlife that damages crops"},
+    "ny:2025:S3331": {"tenants": "financial literacy classes"},
+    "ny:2025:S6089": {"tenants": "police precinct commanders"},
+    "mn:2025:HF3304": {"tenants": "a tax bill"},
+    "mn:2025:HF385": {"tenants": "income tax on forgiven debts"},
+    "ny:2025:S9938": {"firearms": "crimes on public transportation"},
+    "tx:2025:HB1831": {"firearms": "who may enter drug court"},
+    "va:2026:HB165": {"voting": "contractors' tests in the languages voting materials come in"},
+    "va:2026:HB1002": {"voting": "utility notices in the languages voting materials come in"},
     "us:2023:HR4366": {"assault": "Sec. 213: DOJ grant matching waivers for offender reentry programs"},
 }
 
