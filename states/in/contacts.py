@@ -77,7 +77,10 @@ def build(year):
         slug = (m.get("link") or "").rstrip("/").split("/")[-1]
         people[sid] = {
             "name": name, "key": name_key(name), "id": slug, "party": party,
-            "email": (o or {}).get("email") or None, "form": None,
+            # (The House's and Senate's mailboxes go with the seat, h18@iga.in.gov and s26@: all 150 members of 2026 had theirs,
+            # and the advocacy guides give it as the General Assembly's standard address. A new member whom Open States
+            # doesn't list yet gets the seat's: 2026-12-11, 37 of 150 had none.)
+            "email": (o or {}).get("email") or f"{h.lower()}{int(d.group(1))}@iga.in.gov", "form": None,
             "phone": (PHONES.get((h, party[:1])) or [[None, None]])[0][1], "phones": PHONES.get((h, party[:1]), []),
             "url": links[-1] if links else f"https://iga.in.gov/legislative/{year}/legislators/legislator_{slug}",
             "image": None, "office": "200 W. Washington St., Indianapolis", "position": P.POSITIONS.get((h, name)) if now else None,

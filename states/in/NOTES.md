@@ -91,7 +91,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Const. art. 4, sec. 3). The API already lists the 2027 members (data/in/2027/legislators.json: House 46 D, 54 R; Senate
   15 D, 35 R; 36 new), so states.json's run now also writes `contacts.py 2027`, which build_data.py's `seated()` makes the
   current members on the 2026 page (2026's bills keep contacts_2026.json). Emails come from Open States, which still lists
-  the outgoing members on 2026-12-02: 113 of 150 have one until it catches up; phones are the caucuses' lines. No
+  the outgoing members on 2026-12-02; a member it doesn't list gets the seat's mailbox (h18@iga.in.gov, s26@: every
+  member of 2026 had their seat's, and advocacy guides give it as the standard; 2026-12-11, 37 of 150 were missing); phones are the caucuses' lines. No
   committees until the API names 2027's. 36 pages for members who left.
 - **Photos (2026-12-03):** the General Assembly's API gives every legislator's official portrait ("jpegDownloadLink",
   /2027/legislators/nick_neal_1?format=jpeg: a 1800x2700 PNG as base64, about 2 MB), with the key: photos.py's
