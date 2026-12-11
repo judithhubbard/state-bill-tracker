@@ -300,3 +300,5 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 
 The Legislative Reference Library's pages (chapters.py): its robots.txt bars Claude/Anthropic's own bots by name, not our
 downloader's. The owner said on 2026-12-10 to keep the downloader reading them; don't read them by hand from Claude.
+- **house.texas.gov (the owner, 2026-12-11: yes):** its robots.txt allows every agent but AI crawlers; our fetcher names
+  itself statebilltracker.org and isn't one, so it reads the House's pages as it does the other Texas sites.

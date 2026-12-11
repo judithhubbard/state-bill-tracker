@@ -113,8 +113,6 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   1,287 meetings with a recording in 2023 and 2025) are filled in (run log 2026-12-09). In January: Kansas's and
   Maryland's "Livestream" on upcoming meetings, Nevada's "View", Arizona's "50 shown are all new" log line, Michigan's and
   Arizona's committee links once agendas pass.
-- The owner: house.texas.gov's robots.txt allows every agent but AI crawlers; our fetcher names itself
-  statebilltracker.org, as for the other Texas pages: say if that's not all right.
 - **Wisconsin video: left out (the owner, 2026-12-03: "leave it out"):** WisconsinEye asks viewers to make an account and
   may close after 2026. Look again in spring 2027.
 - Next: Florida in January 2027 (the Senate's video list once committees meet); Texas House committees meeting twice a
