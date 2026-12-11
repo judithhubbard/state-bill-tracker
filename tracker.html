@@ -89,6 +89,7 @@ body {
    loading box as tall as a screen in place of the list. Everything else fills in at once when the list is drawn,
    so nothing visible jumps down the page, and no one can tap a control that isn't ready. */
 .frameload { display: none; }
+.pw h1 { margin: 0 0 6px; font-size: 24px; line-height: 1.25; } .pw h2 { margin: 16px 0 4px; font-size: 16px; } .pw p { margin: 0 0 4px; } .pw ul { margin: 0; padding: 0; list-style: none; } .pw li { padding: 2px 0; }
 html:not(.ready) .frameload { display: block; min-height: 80vh; padding: 40px 4px; color: var(--ink-2); }
 html:not(.ready) .wrap > :not(.mast):not(.views):not(main), html:not(.ready) main > :not(.frameload),
 html:not(.ready) .mast > :not(.mast-top):not(.hdrrow), html:not(.ready) #sessions, html:not(.ready) #whereBox { visibility: hidden; }
@@ -3401,6 +3402,7 @@ function renderGovCard() {
       <p class="reach">${GOV_REACH}</p>
       ${govNext() ? `<p>${govNext()}</p>` : ""}
       <p><a href="${esc(ROOT || BASE || "./")}">← All bills in ${BODY}</a></p>
+      ${mistakeLine(name)}
     </div>`;
   $("person").hidden = false;
 }
@@ -12293,6 +12295,8 @@ function openOne() {
   if (el) { el.open = true; fillDetail(el); el.scrollIntoView({ block: "start" }); }
 }
 
+// A person's page ends its card with a way to report a mistake (2026-12-10, the owner: legislators will find their pages).
+const mistakeLine = (who) => ROOT ? `<p>See a mistake? <a href="mailto:statebilltracker@gmail.com?subject=${encodeURIComponent(`Mistake on State Bill Tracker: ${who}`)}&amp;body=${encodeURIComponent(`${location.origin}${location.pathname}\n\n`)}">Tell us</a></p>` : "";
 function renderPerson(L, past) {
   if (!L) return;
   const house = HOUSE[L.house];
@@ -12315,6 +12319,7 @@ function renderPerson(L, past) {
       <p>${reach}</p>
       <nav class="sessions psessions" id="personSessions" aria-label="Their sessions"></nav>
       <p>${past && ROOT && L.slug ? `<a href="${esc(ROOT + L.slug)}/">Their current page</a> · <a href="${esc(location.pathname)}">All bills in ${span(DATA.session)}</a> · ` : ""}<a href="${esc(ROOT || BASE || "./")}">← All bills in ${BODY}</a></p>
+      ${mistakeLine(L.label)}
     </div>`;
   $("person").hidden = false;
 }

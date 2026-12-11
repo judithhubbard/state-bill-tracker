@@ -3005,6 +3005,58 @@ def status_sponsors(cells, legs):
     return out
 
 
+def person_words(leg, inputs, legs, session, each=5):
+    """The words about a legislator in their page itself, shown while it loads and read by search engines (2026-12-10, the
+    owner; as the bill pages have): name, party, seat, committees, and their latest bills. Short: every member's are in one
+    file, people.json, which the Pages Function reads (its 10 ms a request)."""
+    from html import escape, unescape
+    house = leg["house"]
+    if STATE == "dc":
+        seat = "Council of the District of Columbia"
+    elif hasattr(P, "seat_name"):
+        seat = f'{"Senate" if house == "S" else getattr(P, "LOWER_NAME", "Assembly")}, {P.seat_name(house, leg["district"])}'
+    else:
+        # (Districts with names, Massachusetts's "8th Middlesex": as tracker.html's DNAME().)
+        path, n = getattr(P, "DISTRICT_NAMES_PATH", ""), None
+        if path and os.path.exists(path):
+            n = json.load(open(path)).get(house, {}).get(str(leg["district"]))
+        chamber = "Senate" if house == "S" else getattr(P, "LOWER_NAME", "Assembly")
+        seat = f"{chamber}, {n} district" if n and len(n) > 1 and not re.fullmatch(r"\d+[A-Z]", n) else f'{chamber} District {n or leg["district"]}'
+    comms = leg.get("committees") or []
+    chairs, sits = [c["name"] for c in comms if c["chair"]], [c["name"] for c in comms if not c["chair"]]
+    out = [f'<h1>{escape(leg["title"])} {escape(leg["name"])}</h1>', f'<p>{escape(" · ".join(x for x in (leg.get("party"), seat) if x))}</p>']
+    if chairs:
+        out.append(f'<p>Chairs: {escape(", ".join(chairs))}</p>')
+    if sits:
+        out.append(f'<p>Committees: {escape(", ".join(sits))}</p>')
+    bills = inputs["by_member"].get(leg["id"], [])[:each] if inputs else []
+    if bills:
+        rows = []
+        for lead, row in bills:
+            title = unescape(row[1])
+            title = title if len(title) <= 100 else title[:100].rsplit(" ", 1)[0].rstrip(" ,;:") + "…"
+            rows.append(f'<li><a href="../bill/{session}/{lead}">{escape(row[0])}</a> {escape(title)}</li>')
+        out.append(f'<h2>Latest bills</h2><ul>{"".join(rows)}</ul>')
+    return "".join(out)
+
+
+def bills_by_member(inputs, legs):
+    """{member's id: [(number, status row), ...]}, newest action first: the bills each sitting member sponsors."""
+    slugs = {f'{l["slug"]}/': l["id"] for l in legs if l.get("slug")}
+    cache, out = {}, defaultdict(list)
+    for i, lead, row, *rest in inputs["rows"]:
+        for cell in (rest[-1] or []):
+            k = tuple(cell)
+            if k not in cache:
+                cache[k] = slugs.get(status_sponsors([cell], legs)[0][2])
+            m = cache[k]
+            if m and (lead, row) not in out[m][-1:]:
+                out[m].append((lead, row))
+    for m in out:
+        out[m].sort(key=lambda x: x[1][3], reverse=True)
+    return out
+
+
 def write_status(session, inputs, page, live, facts=None, labels=None, current=None, legs=None):
     """Where each bill is, for the front page's "Your bills" (home.html) and /your-bills/, which show the bills a visitor
     starred on any state's page or on the front page: data/status_<session>.json, {"page", "live" (the session isn't
@@ -4745,11 +4797,20 @@ def finish(session, core, current, urls):
             # byte (person_pages.py, lists_pages/bill_worker.js's personPage(); 2026-12-09, Cloudflare's 20,000 files).
             # members: {slug: (who, id)}, whole: {slug: html}; a later page at the same address replaces an earlier one,
             # as the files did. A folder the build writes itself (governor/, watchlist/) keeps its file.
+            import person_pages
             person_base = frame_tabs(person_template, "person").replace(marker, data_tag("../", ' data-base="../"'))
+            # (The words about them where the page says "Loading": person_words().)
+            opened = re.search(r'<div class="frameload" id="frameLoad">[^<]*</div>', person_base)
+            assert opened, "template is missing the loading frame"
+            person_base = person_base.replace(opened.group(0), '<div class="frameload" id="frameLoad"><article class="pw">' + person_pages.STANDIN["b"] + "</article></div>", 1)
+            about = {"by_member": bills_by_member(core["status"], core["legislators"])} if core.get("status") else None
+            n_legs = len(core["legislators"])
+            words = {leg["slug"]: person_words(leg, about, core["legislators"], session, 5 if n_legs <= 260 else 3) for leg in core["legislators"]}
             def person_page(who, id_, slug):
                 preset = json.dumps({"who": id_}).replace('"', "&quot;")
                 page = person_base.replace(f"<title>{P.SITE_NAME}</title>",
                                            f'<title>{who} · {P.SITE_NAME}</title>\n<meta name="abt-preset" content="{preset}">', 1)
+                page = page.replace(person_pages.STANDIN["b"], person_pages.STANDIN["b"] if slug == person_pages.STANDIN["s"] else words.get(slug, ""), 1)
                 return github_page(page, preload("../") + page_meta(f'{who} · {state_words()} · State Bill Tracker',
                                                                     f'{who} in the {P.LEGISLATURE}: bills, committees and how to get in touch.',
                                                                     f'{slug}/'))
@@ -4822,7 +4883,6 @@ def finish(session, core, current, urls):
                     put(slug, former_page(p, seat, session, gone[p["key"]], now))
                     wrote += 1
                 print(f"   {wrote} pages for members no longer in office")
-            import person_pages
             # (A folder the build writes or the Function's routes leave out, _routes.json: a file there, as before.)
             own = lambda s: os.path.isdir(os.path.join(GITHUB, s)) or s in (GOV_SLUG, "watchlist", "data", "assets", "bill")
             packed, left = person_pages.pack(person_page, {s: v for s, v in members.items() if not own(s)},

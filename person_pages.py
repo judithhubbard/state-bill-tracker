@@ -5,9 +5,9 @@ index.html each, and the site's Pages Function (lists_pages/bill_worker.js's per
 address, byte for byte the page the file was. tools/sitemap.py reads the same file (expand()) to list them.
 
 The file: {"t": [chunks], "i": "0123...", "m": {slug: [values] | {"v": [values], "i": "..."}}, "x": {slug: html}}.
-A member's page is t[0] + values[i[0]] + t[1] + values[i[1]] + ... + t[n]: the page with three things left out, the
+A member's page is t[0] + values[i[0]] + t[1] + values[i[1]] + ... + t[n]: the page with four things left out, the
 member's name with title ("Rep. Nicholas Bridle", as each place writes it), their id (in the page's preset) and their
-slug (in its address). Each member keeps only their distinct values; "i" says which value goes in each gap ("i" on the
+slug (in its address) and the words about them in the page for search engines (build_data.py's person_words()). Each member keeps only their distinct values; "i" says which value goes in each gap ("i" on the
 member when theirs differs from the state's usual one). "x" holds the pages kept whole (the small ones that aren't a
 member's own). build_data.py checks every page put together this way equals the page it rendered, and writes a page it
 can't pack as a file, as before."""
@@ -15,7 +15,7 @@ import json
 import re
 
 # Stand-ins that every escape the page uses leaves as they are (html_escape, site_meta.attr, json.dumps).
-STANDIN = {"w": "QZXWHOQZX", "d": "QZXIDQZX", "s": "QZXSLUGQZX"}
+STANDIN = {"w": "QZXWHOQZX", "d": "QZXIDQZX", "s": "QZXSLUGQZX", "b": "QZXBODYQZX"}
 _SPLIT = re.compile("|".join(STANDIN.values()))
 
 

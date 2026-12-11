@@ -2016,3 +2016,11 @@ current members. The seats are states/elected_2026.json's, before and after (its
 a seat's own source where `sourceAlso` names one), which the
 front page's "From January" map reads too; correct a number there. Vacant and undecided seats are shown as such;
 Nebraska's house is nonpartisan, Alaska's are coalitions.
+
+**Mistakes on a person's page (2026-12-10, the owner):** each legislator's and governor's page ends its card with "See a
+mistake? Tell us", an email to statebilltracker@gmail.com with the name and page filled in (`mistakeLine()`).
+
+**A legislator's page, for search engines (2026-12-10, the owner):** each member's page holds their name, party, seat,
+committees and latest bills (five, or three where a state has over 260 members) in the page itself, where it said
+"Loading bills…" (build_data.py's `person_words()`); tracker.html's card replaces it. Kept short: a state's members are all
+in one people.json, which the Pages Function reads.
