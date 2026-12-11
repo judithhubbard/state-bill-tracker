@@ -1654,6 +1654,9 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   page) has "no side yet" until the person picks one in its card. "Add all to my watchlist" (/list/, a followed list on
   Your bills, a shared watchlist link) copies the list's own side only where the list states sides (a group's list, or
   one with a bill opposed: `showStance()`); otherwise no side yet.
+- **Your bills' column folds (2026-12-11, the owner):** a click on the name of the list in view folds its sections away and
+  back (▾ / ▸ after the name; `SHUT`, not kept); the Issues tab lists the issues followed under it the same way, each
+  opening its row. The small "Sections" heading above them is gone there (the list's own page keeps it).
 - **A list's top, calmer (2026-12-11, the owner: "a lot to look at"):** on Your bills a list's actions are all links
   ("Rename list or add bills", "Following ✓", Share ▾, Email me updates), and "Write to your legislators ..." is the one
   button, right under them; a line; then the news, Sort by and the bills. In the news box every row reads the same way:

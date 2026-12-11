@@ -91,6 +91,11 @@ body.on-issues .bystate { display: none; }
 .yl-dot[hidden] { display: block; visibility: hidden; }
 /* (The handle sits in the row's left margin, so the names and counts line up with or without one.) */
 .yl { position: relative; }
+/* (▾ after the name of the list in view when its sections are under it; ▸ folded. In the text, so it wraps with it.) */
+.yl-car::after { content: "\00a0▾"; font-weight: 400; font-size: 17px; line-height: 1; color: var(--ink-2); }
+[aria-expanded="false"] > .yl-nm > .yl-car::after { content: "\00a0▸"; }
+.yl-sec small { font-size: 12px; opacity: .85; }
+@media (max-width: 899.98px) { .yl-car { display: none; } }
 /* "3 new suggestions" under a list made here (suggest.js). */
 .yl-sgl { display: block; margin: -2px 0 4px 10px; padding: 1px 8px 3px 0; border: 0; background: none; font: 600 13px/1.3 var(--body); color: var(--new-ink); text-align: left; cursor: pointer; }
 .yl-sgl:hover { text-decoration: underline; }
@@ -272,13 +277,17 @@ const makerText = (t) => `Followed list${t.maker ? ` from ${t.maker}` : ""}`;
 // One row of the column: its name (two lines at most, the whole name on hover), an amber dot when something is new, its
 // count; a list's has a handle to drag it by. (A followed list has no mark: hovering says whose it is, as its panel does.)
 function tabHtml(id) {
-  const t = TABS.get(id), on = id === CUR, follow = id.startsWith("follow:");
-  return `<button type="button" class="yl" role="tab" id="t-${domId(id)}" data-tab="${esc(id)}" aria-controls="p-${domId(id)}" aria-selected="${on}" tabindex="${on ? 0 : -1}"`
+  const t = TABS.get(id), on = id === CUR, follow = id.startsWith("follow:"), car = on && hasSecs(id);
+  return `<button type="button" class="yl" role="tab" id="t-${domId(id)}" data-tab="${esc(id)}" aria-controls="p-${domId(id)}" aria-selected="${on}"${car ? ` aria-expanded="${!SHUT}"` : ""} tabindex="${on ? 0 : -1}"`
     + ` title="${esc(follow ? `${t.label}\n${makerText(t)}` : t.label)}"${isList(id) ? ' aria-describedby="moveHow" data-list' : ""}>`
-    + `<span class="yl-nm">${id === "starred" ? '<span aria-hidden="true">★</span> ' : ""}${esc(t.label)}${follow ? `<span class="vh">, ${esc(makerText(t).toLowerCase())}</span>` : ""}</span>`
+    + `<span class="yl-nm">${id === "starred" ? '<span aria-hidden="true">★</span> ' : ""}${esc(t.label)}${follow ? `<span class="vh">, ${esc(makerText(t).toLowerCase())}</span>` : ""}${car ? '<span class="yl-car" aria-hidden="true"></span>' : ""}</span>`
     + `<span class="yl-dot" aria-hidden="true"${t.fresh ? "" : " hidden"}></span><span class="yl-n">${t.count ?? ""}${t.fresh ? `<span class="vh">, ${t.fresh} new</span>` : ""}</span>`
     + (isList(id) ? '<span class="yl-hd" aria-hidden="true">⋮⋮</span>' : "") + "</button>";
 }
+// The list in view's sections (the Issues tab's issues) under its name: a click on the name folds them away, another
+// brings them back (2026-12-11, the owner); going to another list shows its own.
+let SHUT = false;
+const hasSecs = (id) => (id === "issues" ? !!issueLinks() : secNames(id).length > 0);
 let REDRAW = false;  // (a change while a list is being dragged: drawn when it's dropped)
 function drawStrip() {
   if (DRAG?.on) { REDRAW = true; return; }
@@ -309,6 +318,7 @@ $("ycol").addEventListener("keydown", (e) => { if (e.key === "Escape" && documen
 WIDE.addEventListener?.("change", () => openPick(false));
 function select(id, how = {}) {
   if (!TABS.has(id)) id = "starred";
+  if (id !== CUR) SHUT = false;
   CUR = id;
   try { localStorage.setItem(TAB_KEY, id); } catch (e) {}
   const t0 = TABS.get(id);
@@ -373,6 +383,7 @@ $("tablist").addEventListener("click", (e) => {
   const b = e.target.closest('[role="tab"]');
   if (SWALLOW) { SWALLOW = false; return; }
   if (!b) return;
+  if (WIDE.matches && b.dataset.tab === CUR && b.hasAttribute("aria-expanded")) { SHUT = !SHUT; b.focus(); drawStrip(); return; }
   select(b.dataset.tab, { user: true });
   if (!WIDE.matches) { openPick(false); $("pickBtn").focus(); }
 });
@@ -728,10 +739,27 @@ const navWhat = (id) => (listOf(id) ? ListView.what(ListView.sortWay(listOf(id))
 let NAV = [], NAV_SIG = "";
 function secLinks(id) {
   NAV = secNames(id); NAV_SIG = SecNav.sig(NAV);
-  // (A list's groups under its name with the same heading as on the list's page: "Sections", "States", "Stages".)
-  const l = listOf(id);
-  return SecNav.links(NAV, l ? ListView.heading(ListView.sortWay(l)) : "");
+  // (No such heading here since 2026-12-11: the list's own name, with its ▾, is the heading. A click on it folds them.)
+  return SHUT ? "" : id === "issues" ? issueLinks() : SecNav.links(NAV, "");
 }
+// The Issues tab's lines in the column: the issues followed, each opening its row (2026-12-11, the owner).
+function issueLinks() {
+  const fs = IssueFollow.read(), ids = [...document.querySelectorAll("#fiList > .fi")].map((li) => li.dataset.fi).filter((id) => fs[id]);
+  if (!ids.length) return "";
+  return `<div class="yl-secs" role="none"><div class="yl-secl" role="none">${ids.map((id) => {
+    const n = FI[id]?.news, k = n && !FI[id].seen ? n.fresh.length + n.laws.length : 0;
+    return `<button type="button" class="yl-sec" data-jumpfi="${esc(id)}"><span class="yl-st">${esc(fs[id].name)}${fs[id].st ? ` <small>${esc(placeName(fs[id].st))}</small>` : ""}</span>${k ? `<span class="yl-sn">${k} new</span>` : ""}</button>`;
+  }).join("")}</div></div>`;
+}
+$("tablist").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-jumpfi]"), li = b && document.querySelector(`#fiList > .fi[data-fi="${CSS.escape(b.dataset.jumpfi)}"]`);
+  if (!li) return;
+  e.stopPropagation();
+  const h = li.querySelector(".fi-head");
+  if (h.getAttribute("aria-expanded") !== "true") h.click();
+  scrollTo({ top: li.getBoundingClientRect().top + scrollY - 8 });
+  countUse("your-bills/jumped to an issue");
+}, true);
 function drawSecSel() {
   const el = $("secSel");
   if (!el) return;
@@ -745,9 +773,7 @@ function navAgain() {
   NAV_RAF = 0;
   const xs = secNames(CUR);
   if (SecNav.sig(xs) === NAV_SIG && xs.every((x, i) => x.head === NAV[i]?.head)) return;
-  const old = $("tablist").querySelector(".yl-secs"), html = secLinks(CUR);
-  if (old) { if (html) old.outerHTML = html; else old.remove(); } else if (html) $(`t-${domId(CUR)}`)?.insertAdjacentHTML("afterend", html);
-  drawSecSel();
+  drawStrip();
 }
 let NAV_RAF = 0;
 new MutationObserver((ms) => { if (!NAV_RAF && ms.some((m) => m.target.matches?.("#bills, .sbills"))) NAV_RAF = requestAnimationFrame(navAgain); })

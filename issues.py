@@ -135,7 +135,7 @@ NOT_STORMWATER = (r"!\b(?:permit\w*|MS4s?|NPDES|pollut\w*|pollutants?|water qual
                   r"diversion of funds|surplus|abat\w* (?:the )?storm ?water (?:user'?s? )?(?:fees?|charges?)|farms?|contaminat\w*|construction sites?|construction activit\w*|tax characteri[sz]ation|algae|algal|septic|onsite sewage|taxiways?|runways?|pipelines?|solar|(?:sewer|wastewater|drinking water) infrastructure|subject to (?:the )?(?:\w+ )?(?:charges?|fees?)|clean energy|C-?PACE)\b")
 
 # Carbon kept in soil, forests, wetlands and farms (natural carbon sequestration): not carbon capture and storage.
-NOT_NATURE = (r"!\b(?:soils?|forests?|forestry|trees|timber\w*|vegetation|agricultur\w*|farm\w*|crops?|wetlands?|blue carbon|teal carbon|"
+NOT_NATURE = (r"!\b(?:soils?|composts?|sustainable farms?|forests?|forestry|trees|timber\w*|vegetation|agricultur\w*|farm\w*|crops?|wetlands?|blue carbon|teal carbon|"
               r"natural (?:and|&) working lands|natural carbon|nature-based|grasslands?|rangelands?|biochar|regenerative|land management|"
               r"carbon smart|carbon offsets?|conservation (?:programs?|use|easements?)|enrolled|solar)\b")
 # Not right after "artificial intelligence", "AI" or "machine learning" (AI's algorithm rules: one mention, not two).
@@ -152,7 +152,7 @@ ISSUES = [
      "none": [r"\bstate data cent(?:er|re)", r"\b(?:criminal justice|juvenile justice|health|education) data cent(?:er|re)", r"\bconsolidat\w*\b.{0,60}\bdata cent", r"\bdata cent(?:er|re)s? (?:services|consolidation)\b",
               r"\bcall (?:or|and|centers? (?:or|and)) data cent", r"\b(?:international|overseas|offshore|foreign) data cent"]},
     {"id": "pfas", "group": "Environment and energy", "name": "PFAS (“forever chemicals”)", "words": ["forever chemicals", "pfoa", "pfos", "firefighting foam", "sludge", "biosolids"],
-     "rules": [[r"\bPFAS\b"], [r"perfluoro"], [r"polyfluoro"], [r"perfluorinated"], [r"\bforever chemicals?\b"],
+     "rules": [[r"\bPFAS\b"], [r"perfluoro(?!carbons?\b)"], [r"polyfluoro"], [r"perfluorinated"], [r"\bforever chemicals?\b"],
                [r"\bPFOA\b"], [r"\bPFOS\b"], [r"\bfire[- ]?fighting foams?\b"], [r"(?-i)\bAFFF\b"],
                [r"\baqueous film[- ]forming foam"],
                [r"\b(?:turnout gear|firefighters?'? (?:personal )?protective (?:equipment|clothing))\b", r"\b(?:chemicals?|toxic|substances?)\b"],
@@ -202,7 +202,7 @@ ISSUES = [
      "rules": [[r"\b(?:cell(?:ular)? ?(?:tele)?phones?|smart ?phones?|wireless (?:communication|telecommunication)s? devices?|personal (?:electronic|communication|telecommunications?) devices?|(?:mobile|wireless|portable electronic|internet[- ]enabled|electronic|electronic telecommunications?) devices?|phone[- ]free)\b",
                 r"\b(?:schools?|students?|classrooms?|instructional (?:time|day))\b",
                 r"\b(?:use|uses|using|possess\w*|prohibit\w*|ban|bans|banned|polic(?:y|ies)|restrict\w*|free|limit\w*|access)\b",
-                r"!\b(?:recycl\w*|e-?waste|audits?)\b"]],
+                r"!\b(?:recycl\w*|e-?waste|audits?|phone records)\b"]],
      "none": [r"\b(?:stopped|passing a) school bus", r"\bdistrict[- ]owned\b", r"\bwhile driving\b", r"\boperat\w* a (?:motor )?vehicle\b", r"\bbus drivers?\b", r"\bschool zones?\b",
               # School-issued devices and lessons about device use, unless the same passage restricts phones (2026-11-18:
               # California SB 1128 of 2025-26, kindergartners taking school devices home; Virginia HB 1486 and SB 568 of
@@ -230,7 +230,7 @@ ISSUES = [
               r"\b(?:state funds?|operating costs?|costs? associated|reimburse\w*|tax credits?|grants?|grant programs?|"
               r"income tax|sales and use tax|sales tax|taxable income)\b"]},
     {"id": "repair", "group": "Technology", "name": "Right to repair", "words": ["right to repair", "fair repair"],
-     "rules": [[r"\bright[- ]to[- ]repair\b"], [r"\bdevices? repair\b"], [r"\bfair repair\b"], [r"\bdigital electronic (?:equipment|products?)\b", r"\brepair"],
+     "rules": [[r"\bright[- ]to[- ]repair\b(?! or replace)", r"!\b(?:construction (?:defects?|liability)|septic)\b"], [r"\bdevices? repair\b"], [r"\bfair repair\b"], [r"\bdigital electronic (?:equipment|products?)\b", r"\brepair"],
                [r"\bindependent repair\b", r"\b(?:parts|tools|documentation|diagnostic)"],
                [r"\brepair", r"\b(?:powered wheelchairs?|wheelchairs?|agricultural equipment|farm equipment)\b"]],
      "none": [r"\bbody shops?\b", r"\bmotor vehicle repair\b", r"\bauto(?:mobile|motive)? repair\b"]},
@@ -397,7 +397,7 @@ ISSUES = [
                [r"\b(?:athletic|sports?|interscholastic|intercollegiate) (?:teams?|events?|competitions?)\b", r"\b(?:designated for|based on|according to|of the opposite) (?:biological )?(?:sex|females?|males?|girls|boys|women|men)\b"],
                [r"\b(?:restrooms?|bathrooms?|locker rooms?|changing (?:rooms?|facilities)|showers?)\b", r"\b(?:single[- ]sex|multiple[- ]occupancy|opposite sex|biological|sex)\b",
                 r"!\b(?:baby|diaper|infant)"],
-               [r"\bpronouns?\b", r"!\breplac\w* (?:certain |the )?pronouns\b"],
+               [r"\bpronouns?\b", r"!\b(?:replac\w* (?:certain |the )?|eliminat\w* (?:the )?gendered )pronouns\b"],
                # Only restrooms: not Kentucky's "gender-neutral language" clean-up bills.
                [r"\b(?:all-gender|gender-neutral|gender-inclusive) (?:restrooms?|bathrooms?|facilities|toilets?|changing|locker)"], [r"\b(?:preferred|chosen) names?\b", r"\b(?:students?|schools?|employees?|gender)\b"]],
      "filters": {"Sports": [r"\bsports?\b", r"\bathlet", r"\bteams?\b"],
@@ -543,7 +543,7 @@ ISSUES = [
      # migrants, sanctions, aid); a fund named for earthquakes that pays for every disaster (California's Earthquake
      # Emergency Investigations Account); a quake left out of an insurance rule; the seismic principles on an engineers'
      # exam; "non-seismic" work; vibration from mines and kilns.
-     "none": [r"\bSan Jos[eé] Earthquakes\b", r"(?-i)\b(?:Haiti\w*|Syria\w*|Turkey|T\u00fcrkiye|Nepal\w*|Morocc\w*)\b", r"\bEarthquake Emergency Investigations Account\b",
+     "none": [r"\bEarthquake Authority,? as the Wildfire Fund Administrator\b", r"\bSan Jos[eé] Earthquakes\b", r"(?-i)\b(?:Haiti\w*|Syria\w*|Turkey|T\u00fcrkiye|Nepal\w*|Morocc\w*)\b", r"\bEarthquake Emergency Investigations Account\b",
               r"\bother than (?:a |an )?loss(?:es)? (?:due to|caused by|from) (?:an? )?earthquakes?\b", r"\bseismic principles\b", r"\bnon-?seismic\b", r"\bseismic or vibrational\b"],
      "filters": {"Buildings and retrofits": [r"\bretrofit", r"\bbuilding codes?\b", r"\bunreinforced masonry\b", r"\bsoft[- ]stor", r"\bnon-?ductile\b", r"\bbrace (?:and|&) bolt\b",
                                              r"\bseismic (?:safety|standards?|design|upgrades?|strengthening|evaluations?|requirements?|performance|improvements?|rehabilitation|mitigation|resilien\w*|retrofit\w*)\b",
@@ -742,7 +742,7 @@ ISSUES = [
     {"id": "police", "group": "Public safety and courts", "name": "Police accountability", "words": ["police reform", "body cameras", "use of force", "qualified immunity"],
      # Use of force, body cameras, misconduct records, decertification, qualified immunity, civilian oversight. Not
      # police funding or pay alone.
-     "rules": [[r"\buse of (?:deadly |physical |excessive )?force\b", r"\b(?:police|law enforcement|peace officers?|officers?)\b", r"!\b(?:self[- ]defense|security (?:guards?|officers?))\b"],
+     "rules": [[r"\buse of (?:deadly |physical |excessive )?force\b", r"\b(?:police|law enforcement|peace officers?|officers?)\b", r"!\b(?:self[- ]defense|security (?:guards?|officers?)|presumption that the person reasonably believed)\b"],
                [r"\bbody[- ](?:worn )?cameras?\b"], [r"\bchoke ?holds?\b", r"\b(?:police|law enforcement|peace officers?|officers?)\b"], [r"\bno[- ]knock\b"], [r"\bqualified immunity\b", r"\b(?:police|law enforcement|peace officers?|officers?|government\w*|public (?:officials?|employees?)|civil rights)\b"],
                [r"\bdecertif\w*\b", r"\b(?:police|law enforcement|peace officers?|officers?)\b"],
                [r"\bcivilian (?:review|oversight|complaint)"], [r"\b(?:police|officer|law enforcement) (?:misconduct|accountability|discipline|disciplinary)\b"],
@@ -944,7 +944,7 @@ ISSUES = [
                [r"\brap(?:e|es|ed|ist|ists)\b", r"!\b(?:canola|seed|oilseed|abortions?|pregnancy (?:resulted|resulting))\b", NOT_CRIMELIST], [r"\b(?:rape|sexual assault|forensic|evidence) kits?\b"], [r"\bsexual assault (?:nurse )?examin\w*\b"],
                [r"\b(?:child (?:molest\w*|sexual|sex abuse)|molestation|incest(?! (?:or|and) rape)(?!,? (?:in|to)? ?(?:which|the) (?:pregnancy|abortion))|indecent liberties|lewd (?:or lascivious|acts?|conduct) (?:with|upon|on|in the presence of) (?:a )?(?:child|minor))\b", r"!\babortions?\b"],
                [r"\b(?:child|children|minors?) (?:sexual abuse|sex abuse|pornography) material\b|\bchild pornography\b|(?-i:\bCSAM\b)"],
-               [r"\bdomestic (?:violence|abuse|batter\w*|assault)\b", NOT_PASSING], [r"\b(?:intimate partner|dating|family|teen dating) (?:violence|abuse)\b", NOT_PASSING],
+               [r"\bdomestic (?:violence|abuse|batter\w*|assault)\b", r"!\b(?:insurrections?|rebellion)\b", NOT_PASSING], [r"\b(?:intimate partner|dating|family|teen dating) (?:violence|abuse)\b", NOT_PASSING],
                [r"\bstalk(?:ing|ers?|ed)?\b", r"!\b(?:corn|celery|plant|stalk cutting|(?:bodily injury|death|property damage),? or stalking)\b", NOT_PASSING],
                [r"\b(?:protective orders?|orders? (?:of|for) protection|protection (?:from abuse|orders?)|restraining orders?|no[- ]contact orders?)\b",
                 r"\b(?:abus\w*|violence|stalk\w*|harass\w*|victims?|assault\w*|threat\w*)\b", r"!\b(?:Election Code|extreme risk|red flag|risk protection|gun violence|workplace violence|firearms? (?:restraining|protective)|discovery|trade secrets?|confidential (?:business|commercial)|subpoena)\b", NOT_PASSING],
@@ -1082,7 +1082,7 @@ ISSUES = [
      "rules": [[r"\b(?:homeowners?'?s?|homeowner's|residential property|property|dwelling|hazard|windstorm|wind(?:storm)? and hail|condominium|renters'?|flood) insurance\b(?! (?:valuation|taxes?) )", r"!\b(?:title insurance|property and casualty insurance|casualty insurance|auto(?:mobile)? insurance|liability and property insurance|commercial property insurance|credit property insurance|floodplain (?:management|regulations?|ordinances?))\b"],
                [r"\b(?:homeowners?'?s?|residential property|dwelling|property insurance) (?:polic(?:y|ies)|coverage|insurers?|premiums?|claims?)\b"],
                [r"\bFAIR plans?\b|\bFair Access to Insurance Requirements\b"], [r"\bCitizens Property Insurance\b"], [r"\binsurers? of last resort\b|\bresidual (?:property )?market\b"],
-               [r"\b(?:fortif\w*|mitigation|hardening|wind-?resistant|roof)\b", r"\b(?:insurance|premiums?|insurers?)\b", r"\b(?:homes?|roofs?|wildfire|hurricane|windstorm|dwellings?|residential)\b", r"!\b(?:health|auto(?:mobile)?|motor vehicles?|crop)\b"],
+               [r"\b(?:fortif\w*|mitigation|hardening|wind-?resistant|roof)\b", r"\b(?:insurance|premiums?|insurers?)\b", r"\b(?:homes?|roofs?|wildfire|hurricane|windstorm|dwellings?|residential)\b", r"!\b(?:solar roofs?|health|auto(?:mobile)?|motor vehicles?|crop)\b"],
                [r"\bwindstorm insurance\b|\bTexas Windstorm Insurance Association\b|\bwind pool\b"]]},
     {"id": "bail", "group": "Public safety and courts", "name": "Bail and pretrial release", "words": ["bail", "cash bail", "pretrial detention", "bail reform", "bond"],
      # Cash bail and bail reform, pretrial detention and release conditions, bail bond agents.
