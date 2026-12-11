@@ -70,6 +70,12 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 - **The site check:** "Check the published site" last ran 2026-12-11 04:36 UTC; see that it runs after the next publishes.
 
 ### In progress (2026-12-11)
+- **Being built (the owner asked 2026-12-11):** the front page's search finds legislators and governors (built, tested on
+  live data; not pushed); a list of members on each state's 2027 page with no bills yet (Congress written, its first build
+  running; then the states whose own 2027 list is downloaded). Left after that: the other states' members-elect (New York
+  first), which need a source.
+- **Publishing:** police, child care, heat and minimum wage topics, and History's "last action" date (run 48780862362):
+  check live, with the items under "After the publish of 2026-12-11".
 - "What changed in this version" for North Carolina, Michigan and Ohio: built, filling in over about 8 runs each.
 - **Home page in Google** (the owner, 2026-12-10): new icon, site name, title and description; after Google reads the page
   again (Search Console, "Request indexing"), look about Dec 15.
@@ -252,6 +258,8 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
 - **About 2026-12-15: Search Console again.** The owner resubmitted the sitemap 2026-12-10 ("Couldn't fetch" since Nov 28); 403
   validation had started (4 pages), Google crawled 7 pages on Dec 9. If it still can't fetch, look for another cause. Also
   that /by/judith-hubbard/ai is indexed (public lists since 2026-12-10).
+- **About 2026-12-14: Bing Webmaster Tools.** The owner imported the site from Search Console 2026-12-11 (up to 48 hours to
+  update): are its sitemap and pages read? Offered, not built: IndexNow (telling Bing which bill pages changed).
 - **About 2026-12-13:** Utah's data request (no answer recorded; the owner chose no follow-up through the form).
 - **2026-12-15:** New York's scheduled last day into data/session_calendar.json (the Assembly calendar; again Jan 6); US
   Congress, a law moving Jan 3; Hawaii's session calendar (again Jan 20) (notes/sessions-2027.md). Ballot results again
