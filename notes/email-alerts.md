@@ -101,7 +101,7 @@ Unsubscribing deletes the address and its list at once; the stars in the browser
 - A test by the owner alone (2026-12-11: no other testers for now), then everyone, when she says so.
 - Later, maybe: followed lists and issues in the same email; text messages (they cost money for each one).
 
-## Proposed privacy wording (2026-12-11; for the owner to approve, not yet on the site)
+## Privacy wording (the owner approved 2026-12-11, with "everything on it is public"; live on about.html and tracker.html)
 About page, "Your privacy" (about.html), in place of its paragraph; her own words kept where they still hold:
 
 > Your watchlist and settings stay in your own browser. If you share a list, its bills, its title and any notes you add
