@@ -1139,3 +1139,15 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   "Held in House"). data_check: a LOOK for unmatched empty seats and for floor votes shown as passed short of a majority
   of members (Arizona's source checks), and, for every state, "passages on a day when every floor vote in that house
   failed".
+- **Next year's bills on this year's hearing schedule (2026-12-11, Maryland).** The General Assembly's Meetings page,
+  asked for 2026's session, listed December's meetings with 2027's bills (links "?ys=2027rs"), among them the IT
+  office's test bills (HB 2001, SB 2000, SB 2001: "ITO Testing for 2027 Legislative Session"); their videos were filed
+  as 2026's. states/md/fetch.py's `parse_meetings()` now keeps a session's own bills (each link's ys) and no test bill.
+  The data check's existing FAIL caught it: "bills with hearing videos aren't records' numbers".
+- **Pages read in the wrong character set (2026-12-11, South Carolina).** scstatehouse.gov's pages are UTF-8 and were
+  read as cp1252, unseen while every title was ASCII; the 2027 prefiled titles' curly quotes and non-breaking hyphens
+  became "â€œ" and "â€‘" in 78 texts. states/sc/fetch.py's `request()` reads UTF-8 first. Caught by the existing "wrongly
+  decoded characters" FAIL.
+- **Photo addresses linked before they were checked (2026-12-11, New Hampshire).** Linked while gc.nh.gov didn't answer
+  GitHub ("net"), then checked a day later: members the General Court has no photo of (their pages show nophoto.jpg) lose
+  the link, a few dozen over several runs, and the contacts audit reports them as lost photos. Expected; nothing to restore.

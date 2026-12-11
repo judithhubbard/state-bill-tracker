@@ -159,7 +159,12 @@ def request(path, label, must=None, binary=False):
                 else:
                     return body
             else:
-                page = body.decode("cp1252", "replace")
+                # (The pages say UTF-8, and the 127th's prefiled titles hold "\u2011" and curly quotes in it: read as
+                # cp1252 they became "15â€‘51â€‘10", 2026-12-11. A page that isn't UTF-8 is read as cp1252.)
+                try:
+                    page = body.decode("utf-8")
+                except UnicodeDecodeError:
+                    page = body.decode("cp1252", "replace")
                 if must and must not in page:
                     FAILS["unexpected page"] += 1
                 else:
@@ -182,7 +187,8 @@ def request(path, label, must=None, binary=False):
 
 def text(fragment):
     t = re.sub(r"<br\s*/?>", "\n", fragment, flags=re.I)
-    t = html.unescape(re.sub(r"<[^>]+>", " ", t)).replace("\xa0", " ")
+    # (A non-breaking hyphen in a section number, "15\u201151\u201110", is a plain one, so searches find it.)
+    t = html.unescape(re.sub(r"<[^>]+>", " ", t)).replace("\xa0", " ").replace("\u2011", "-")
     return "\n".join(re.sub(r"[ \t\r]+", " ", line).strip() for line in t.split("\n")).strip()
 
 
@@ -982,7 +988,8 @@ def house_calendar(page):
     """(day, [[section, [bills]]]) or None."""
     t = re.sub(r"(?is)<script.*?</script>|<style.*?</style>", "", page or "")
     t = re.sub(r"(?i)<(br|/p|/div|/h\d|/li|/tr|/td|/center)[^>]*>", "\n", t)
-    t = html.unescape(re.sub(r"<[^>]+>", " ", t)).replace("\xa0", " ")
+    # (A non-breaking hyphen in a section number, "15\u201151\u201110", is a plain one, so searches find it.)
+    t = html.unescape(re.sub(r"<[^>]+>", " ", t)).replace("\xa0", " ").replace("\u2011", "-")
     t = re.sub(r"[ \t]+", " ", t)
     m = re.search(r"House Calendar for (\d{1,2})/(\d{1,2})/(\d{4})", t)
     if not m:

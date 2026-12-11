@@ -288,7 +288,11 @@ def governor(y, bills, vetoes_only=False):
               f"{y}: governor's actions read for {done} bills")
 
 
-def parse_meetings(page):
+# The IT office's test bills' titles (convert.py's TEST_BILL).
+TEST_BILL = re.compile(r"^ITO Test", re.I)
+
+
+def parse_meetings(page, year=None):
     """The Meetings page (/mgawebsite/Meetings/Day/<MMDDYYYY><MMDDYYYY>?ys=2026rs) -> [(committee, "2026-02-17T13:00:00",
     [bill numbers], room, video)]. Each committee's banner (class "senate", "house" or "other") is followed by its meetings, each a
     hearsched-hearing-header ("Canceled" first when it is) with the day, "Education, Energy, and the Environment
@@ -296,7 +300,8 @@ def parse_meetings(page):
     (links to /mgawebsite/Legislation/Details/SB0325; struck-through rows, class hearsched-strike, were removed) and a
     footer that may say "Withdrawn bills: HB46, HB 296, ...". Canceled meetings are left out. The room is the line after
     the time ("West Miller Senate Building, Room 3", without ", Annapolis, MD"); the video, the heading's "Stream Recording"
-    link (/mgawebsite/Committees/Media/false?cmte=b%26t&clip=BAT_1_28_2026_meeting_1&ys=2026rs), or ""."""
+    link (/mgawebsite/Committees/Media/false?cmte=b%26t&clip=BAT_1_28_2026_meeting_1&ys=2026rs), or "". With a year,
+    only that session's bills (each link's "ys=")."""
     out = []
     banners = re.split(r'<div class="hearsched-committee-banner (senate|house|other)\b[^"]*">', page)
     for i in range(1, len(banners) - 1, 2):
@@ -335,8 +340,16 @@ def parse_meetings(page):
             if foot:
                 gone = {f"{a}{int(b)}" for a, b in re.findall(r"\b([HS][BJ])\s*0*(\d+)", foot.group(1))}
             bills = []
-            for strike, a, b in re.findall(r'<div class="col-sm-2( hearsched-strike)?"><a href="/mgawebsite/Legislation/Details/([HS][BJ])0*(\d+)\?', meet):
+            # Each bill's link names its session ("?ys=2027rs": in December the schedule holds next year's prefiled
+            # bills under this year's address), and the IT office's test bills ("ITO Testing for 2027 Legislative
+            # Session Bill 7", heard at test meetings on 2026-12-10) are left out, as load() leaves them out of the list.
+            for strike, a, b, ys, rest in re.findall(r'<div class="col-sm-2( hearsched-strike)?"><a href="/mgawebsite/Legislation/Details/([HS][BJ])0*(\d+)\?(?:[^"]*?\bys=(\d{4}))?[^"]*"(?=(.{0,600}))', meet, re.S):
                 k = f"{a}{int(b)}"
+                title = re.search(r'<div class="col-sm-7">([^<]*)', rest)
+                if title and TEST_BILL.search(html.unescape(title.group(1)).strip()):
+                    continue
+                if year and ys and int(ys) != year:
+                    continue
                 if not strike and k not in gone and k not in bills:
                     bills.append(k)
             room = re.search(r">\s*\d+:\d\d [AP]M - ([^<]+?)\s*<", head)
@@ -358,13 +371,24 @@ def agendas(year):
     if not page or "hearsched" not in page:
         print(f"{year}: no hearing schedule; kept the last agendas")
         return
+    # Next year's session's bills (prefiled, heard in December) go to its own files once its bill list is here.
+    for y in (year, year + 1):
+        if y == year or os.path.exists(os.path.join(DATA, f"legislation_{y}RS.json")):
+            agendas_of(y, page, first, last)
+
+
+def agendas_of(year, page, first, last):
+    """agendas()'s files for one session, from the schedule page."""
     out, n = {}, 0
     vpath = os.path.join(DATA, f"videos_{year}.json")
     try:
         vids = json.load(open(vpath))
     except (OSError, ValueError):
         vids = {}
-    for name, stamp, bills, room, media in parse_meetings(page):
+    # (A video of another session's meeting, filed here before 2026-12-11, is dropped: its link says "ys=2027rs".)
+    other = re.compile(rf"[?&]ys=(?!{year})\d{{4}}", re.I)
+    vids = {b: kept for b, es in vids.items() if (kept := [e for e in es if not other.search(e[2])])}
+    for name, stamp, bills, room, media in parse_meetings(page, year):
         if not first.isoformat() <= stamp[:10] <= last.isoformat():
             continue
         n += 1

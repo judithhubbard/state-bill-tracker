@@ -97,6 +97,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   runner for the PDFs (without it, title links only). In session a first run may read 50-100 agenda PDFs (about a second
   each), later runs only changed ones.
 - **The next session's bills (2026-11-22):** the bill search's session list offers the next General Assembly (127, 2027-28) once it has prefiled bills (not yet on 2026-11-22: session=127 answers "An error has occurred loading the bill results"); `sessions()` reads it daily. A session offered before it has a bill gets no folder (`read_bills()` writes no empty bills.json, and `main()` reads nothing else of it: agendas, members' pages and roll calls go to the newest session with bills), and one not convened (`begun()`) never holds South Carolina off the site.
+  **Characters (2026-12-11):** the pages are UTF-8 (the header says so), but `request()` read them as cp1252, harmless while
+  every title was plain ASCII; the 127th's prefiled titles hold curly quotes and non-breaking hyphens in section numbers
+  ("SECTION 15‑51‑10"), so 78 texts of 2027 read "15â€‘51â€‘10" and "â€œHALO" (data_check's "wrongly decoded
+  characters" FAIL). It now reads UTF-8 (cp1252 only for a page that isn't), and `text()` writes a non-breaking hyphen as
+  "-", so section numbers search as elsewhere. Every bill is read again each run, so the saved titles mend themselves.
 - **Veto messages (2026-11-22, read by OCR, the owner's decision):** `veto_letters()` in fetch.py reads the governor's list,
   governor.sc.gov/executive-branch/veto-messages, once a day into veto_letters.json (a link's text names the year and the bill,
   "2024- S. 112 Fraudulent Check Expungement", which puts it in a General Assembly), and each letter once, 2 s apart, at most

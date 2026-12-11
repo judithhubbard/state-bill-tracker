@@ -183,7 +183,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   their Question 3 figures match). elections.maryland.gov is behind a Cloudflare challenge, so the Board's own certified
   page wasn't read. The 2024 ballot's
   Question 1 (reproductive freedom) came from the 2023 session, which the site doesn't show.
-**Hearing video (2026-12-03; notes/hearing-video-survey.md):** the hearing schedule's "Stream Recording" link per meeting (agendas entries' "live"; past meetings' into videos_<year>.json) and the room.
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** the hearing schedule's "Stream Recording" link per meeting (agendas entries' "live"; past meetings' into videos_<year>.json) and the room. The schedule's address names this year's session, but in December it lists next year's prefiled bills too (each bill's link says "?ys=2027rs"), and the IT office held test meetings on 2026-12-10 for its test bills (HB 2000-2003, SB 2000-2003, "ITO Testing for 2027 ..."): `parse_meetings(page, year)` keeps a session's own bills and no test bill, and `agendas()` files next year's into its own files once its bill list exists (2026-12-11: HB2001, SB2000 and SB2001 had been filed as 2026's videos; a video whose link names another session is dropped from the file).
 
 - **Fiscal notes (2026-12-03):** states/md/fiscal.py links each bill's Fiscal and Policy Note from the Department of
   Legislative Services, https://mgaleg.maryland.gov/<year>RS/fnotes/bil_000<last digit>/hb0484.pdf (no robots.txt: 404).
