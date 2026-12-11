@@ -23,6 +23,8 @@ NAMES = dict(**{"or": "Oregon"}, ak="Alaska", ar="Arkansas", az="Arizona", tx="T
              nm="New Mexico", ny="New York", oh="Ohio", wi="Wisconsin")
 # Names misspelled or left out in Wikipedia's tables, as MultiState's have them (every state compared, 2026-12-11).
 FIX = {"Goose Gessaman": "Dennis Geesaman", "Angelita Meija": "Angelita Mejia", "Ukeme Awakessian Jetter": "Ukeme Awakessien Jeter"}
+# Winners who died before taking office: never a "Sen.-elect" (New York's Andrea Stewart-Cousins, November 27, 2026).
+GONE = {("ny", "S", "Andrea Stewart-Cousins")}
 ADD = {"tx": [["H", "61", "Keresa Richardson", "R"]]}
 # (Not up in 2026, so there's no page.)
 NOT_UP = {("ks", "S"), ("nm", "S")}
@@ -241,7 +243,7 @@ if __name__ == "__main__":
             if ok:
                 got += [[c, re.sub(r" \(special\)$| sp\.?$", "", d), nm, p] for d, nm, p in w]
         if got:
-            out[st] = {"as_of": date.today().isoformat(), "members": [[h, d, FIX.get(nm, nm), p] for h, d, nm, p in got] + ADD.get(st, [])}
+            out[st] = {"as_of": date.today().isoformat(), "members": [[h, d, FIX.get(nm, nm), p] for h, d, nm, p in got if (st, h, nm) not in GONE] + ADD.get(st, [])}
     for st, rows in (("sd", south_dakota()), ("vt", vermont()), ("dc", DC), ("il", multistate("illinois")), ("ri", multistate("rhode-island")),
                      ("ut", multistate("utah"))):
         print(st, {c: dict(Counter(r[3] for r in rows if r[0] == c)) for c in e26[st]["chambers"]}, "wanted",

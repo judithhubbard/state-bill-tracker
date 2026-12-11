@@ -1059,7 +1059,7 @@ def moved_page(slug):
 """
 
 
-def former_page(p, seat, session, until, now, current=None, where=""):
+def former_page(p, seat, session, until, now, current=None, where="", said=""):
     """The page at the address of a member of the session who no longer holds a seat (turnover(): North Dakota's 27
     members whose terms ended November 30, 2026): who they were, the day they left, their bills in the session (the main
     page's ?who= view) and who holds the seat now (`now`, legislators() rows). Not indexed. until: None where the day
@@ -1069,7 +1069,7 @@ def former_page(p, seat, session, until, now, current=None, where=""):
     house, district = seat[0], re.match(r"\d+", seat[2:]).group()
     where = where or (P.seat_name(house, int(district)) if hasattr(P, "seat_name") else
                       f'{"Senate" if house == "S" else getattr(P, "LOWER_NAME", "Assembly")} District {district}')
-    ended = "."
+    ended = "."  # (said: what to say instead, "Died November 27, 2026.")
     if until:
         day = date.fromisoformat(until)
         ended = f": their term ended {day.strftime('%B')} {day.day}, {day.year}."
@@ -1090,7 +1090,7 @@ ul {{ list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 8px; }
 </style></head><body><main>
 <h1>{html_escape(title)}</h1>
 <p class="muted">{html_escape(p.get("party") or "")}{" · " if p.get("party") else ""}{html_escape(where)}</p>
-<p>No longer in office{ended}</p>
+<p>{html_escape(said) or f"No longer in office{ended}"}</p>
 <p><a href="{html_escape(who)}">Their bills in {span}</a></p>
 {f'<h2>{html_escape(where)} now</h2><ul>{succ}</ul>' if succ else ""}
 <p><a href="../">All bills</a></p>
@@ -1161,7 +1161,7 @@ def kept_pages(legs, session):
     if any(sum(l["house"] == h for l in legs) < n * 0.9 for h, n in facts.items()):
         return {}
     out, slugs, then = {}, {l["slug"]: l for l in legs}, next_session.kept_members(STATE)
-    for slug, (seat, name, party, where) in then.items():
+    for slug, (seat, name, party, where, *said) in then.items():
         house, district = seat[0], re.match(r"\d+", seat[2:]).group()
         mine = [l for l in legs if l["house"] == house and S.same_member(l["name"], name)]
         mine = [l for l in mine if str(l["district"]) == district] or mine or [l for l in legs if name_key(l["name"]) == name_key(name)]
@@ -1172,7 +1172,7 @@ def kept_pages(legs, session):
         if mine:
             continue  # (two it could be: say nothing)
         now = [l for l in legs if l["house"] == house and str(l["district"]) == district]
-        page = former_page({"name": name, "party": party}, seat, P.session_of(2026), None, now if len(now) == 1 else [], session, where)
+        page = former_page({"name": name, "party": party}, seat, P.session_of(2026), None, now if len(now) == 1 else [], session, where, said[0] if said else "")
         # (Where the address is a new member's of the same last name, first-last.)
         key = name_key(name)
         out.setdefault(slug if slug not in slugs else key.replace(" ", "-"), page)

@@ -17,6 +17,9 @@ def split(line):
     return (a, b) if b else ("", a) if not re.fullmatch(PARTY, a) else (a, "")
 
 
+# Members who died in office this fall, off the lists already: their page says so.
+EXTRA = {"ny": {"stewart-cousins": ["S:35", "Andrea Stewart-Cousins", "Democratic", "Senate District 35", "Died November 27, 2026."]}}
+
 out = {}
 root = sys.argv[1]
 for st in sorted(os.listdir(root)):
@@ -38,7 +41,7 @@ for st in sorted(os.listdir(root)):
         w = re.search(r"\?who=([^&\"]+)&amp;h=([A-Z])&amp;d=(\d+)", page)
         if m and w:
             rows[slug] = [f"{w[2]}:{w[3]}", unquote(w[1]), *split(m[2])]
-    out[st] = rows
+    out[st] = {**EXTRA.get(st, {}), **rows}
 with open(OUT, "w", encoding="utf-8") as f:
     f.write("{" + ",\n".join(json.dumps(st) + ": {\n" + ",\n".join(" " + json.dumps(s) + ": " + json.dumps(r, ensure_ascii=False) for s, r in sorted(rows.items())) + "}" for st, rows in out.items()) + "}\n")
 print(len(out), "states,", sum(len(r) for r in out.values()), "members")

@@ -1306,13 +1306,14 @@
   "ny": {
    "chambers": {
     "S": {
-     "D": 48,
+     "D": 47,
+     "vacant": 1,
      "R": 15,
      "before": {
       "D": 41,
       "R": 22
      },
-     "note": "November 14: Uncalled: SD-43, where Devin Lander (D) narrowly led Sen. Jake Ashby (R) in later counts (Ashby led on election night); Wikipedia counts it D, 48-15. Democrats unseated six Republicans (SD-1, 9, 17, 38, 39, 44). Was D 41-22. Regains 2/3 (42)."
+     "note": "SD-35 (D) is vacant since Andrea Stewart-Cousins died November 27; a special election is expected in early 2027. November 14: Uncalled: SD-43, where Devin Lander (D) narrowly led Sen. Jake Ashby (R) in later counts (Ashby led on election night); Wikipedia counts it D, 48-15. Democrats unseated six Republicans (SD-1, 9, 17, 38, 39, 44). Was D 41-22. Regains 2/3 (42)."
     },
     "A": {
      "D": 111,
