@@ -152,12 +152,14 @@ const STATE = {
     const before = ["S", "A"].filter((h) => passes[h].some((d) => d < reset));
     if (!before.length) return "";
     const since = ["S", "A"].map((h) => [h, passes[h].filter((d) => d > reset)]).filter(([, ds]) => ds.length).sort((x, y) => (x[1][0] < y[1][0] ? -1 : 1));
+    // (Every house whose vote lapsed has passed it again: the old vote no longer matters, and the line under the road says
+    // what does. The History lists it. 2026-12-11, the owner.)
+    if (before.every((h) => since.some((x) => x[0] === h))) return "";
     const y = +reset.slice(0, 4);
     // (2026-12-06, the wording review: "that vote was reset in January" said what the rules do in their own words.)
     const was = `The ${before.map((h) => H[h]).join(" and the ")} passed it in ${y - 1}`;
     const lapsed = `${was}, but under the rules ${before.length > 1 ? "those votes" : "that vote"} stopped counting in January ${y}.`;
     if (!since.length) return `${lapsed} It hasn't passed either house since.`;
-    if (since.length === 1 && before.length === 1 && since[0][0] === before[0]) return `${was} and, as the rules require in the second year, again on ${fmtDate(since[0][1][0])}.`;
     return `${lapsed} Since then it has passed ${since.map(([h, ds]) => `the ${H[h]}${before.includes(h) ? " again" : ""} on ${fmtDate(ds[0])}`).join(" and ")}.`;
   },
   // What happens to a bill that passed both houses: the line under "Next:", and the asks (support, oppose).

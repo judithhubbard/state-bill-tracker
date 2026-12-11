@@ -1022,7 +1022,13 @@ def next_page(session, current, template):
     page = re.sub(r'<link rel="preload" href="[^"]*" as="script">\n', "", page)
     a, b = page.index('<div class="hdrrow">'), page.index("</main>") + len("</main>")
     main = next_session.page_main(STATE, P, session, current, opens, today_here(), legislators(current))
-    page = page[:a] + "</header>\n  " + main + page[b:]
+    # (The tabs, as on the other sessions' pages (2026-12-11, the owner): Watchlist and How laws are made open on the
+    # current session's page. Statistics needs bills, so it's left out, as on a page of prefiled bills.)
+    long_how = re.search(r'<span class="tab-long">.*?(?=</button>)', page, re.S).group()
+    tabs = ('<nav class="views" aria-label="Page sections">\n    <a class="view-tab" href="" aria-current="page">Bills</a>\n'
+            '    <a class="view-tab" href="./#watch">★ Watchlist</a>\n'
+            f'    <a class="view-tab view-tab-end" href="./#how">{long_how}</a>\n  </nav>\n  ')
+    page = page[:a] + "</header>\n  " + tabs + main + page[b:]
     c = page.index("<script", page.index("</footer>"))
     page = page[:c] + ("<script>document.querySelector('.sessmenu')?.addEventListener('change', (e) => { if (e.target.value) location.href = e.target.value; });\n" + next_session.SCRIPT + "</script>\n"
                        "</body>\n</html>\n")

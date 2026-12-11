@@ -5579,6 +5579,19 @@ function votesLine(b, ps, named = ps.length > 1) {
   const t = lines.map((l) => { const who = each.filter(([, x]) => x === l).map(([p]) => p); return `${named ? `${titledList(who)} ` : ""}${l}`; }).join(". ");
   return `${t.charAt(0).toUpperCase()}${t.slice(1)}.`;
 }
+// The same for a row that asks your own legislators for something, short (2026-12-11, the owner: "do we need all this
+// information here?"): each one's latest vote, no date: "Both voted yes.", "Voted yes.", "Sen. Webb voted yes; Asm. Kelles
+// voted no." (`both`: the row's own label names exactly these people. The dates are in the bill's History.)
+function votesShort(b, ps, both) {
+  const each = ps.map((p) => [p, repVotes(b, p).pop()]).filter(([, x]) => x)
+    .map(([p, x]) => [p, x.line.replace(/, [A-Z][a-z]{2} \d{1,2}, \d{4}$/, "").replace(/ when the .+? passed it$/, "").replace(/ in the .+$/, x.kind === "C" ? " in committee" : "$&"), x]);
+  if (!each.length) return "";
+  const lines = [...new Set(each.map(([, l]) => l))];
+  const alike = both && each.length === ps.length && lines.length === 1;
+  const t = alike && ps.length === 1 ? lines[0] : alike && each.every(([, , x]) => x.how) ? `${ps.length === 2 ? "both" : "all"} ${lines[0]}`
+    : lines.map((l) => `${titledList(each.filter(([, x]) => x === l).map(([p]) => p))} ${l}`).join("; ");
+  return `${t.charAt(0).toUpperCase()}${t.slice(1)}.`;
+}
 // The draft's sentence about it, for one person (or several who all voted alike): "You voted for it when the House passed
 // it in April." Not voting isn't brought up in a letter.
 function votesSentence(b, ps) {
@@ -5965,8 +5978,8 @@ function taGroupsOf(b, stance) {
     const spons = mineRow ? g.people.filter((p) => sponsorsIt(b, p)) : [];
     const cosp = mineRow ? g.people.filter((p) => cosponsorsIt(b, p)) : [];
     const rest = mineRow ? g.people.filter((p) => !spons.includes(p) && !cosp.includes(p)) : [];
-    const vl = rest.length ? votesLine(b, rest, g.people.length > 1) : "";
-    // At the executive's step: the override row's own words (and its draft's sentence), or why they're asked to urge.
+    const vl = rest.length ? votesShort(b, rest, rest.length === g.people.length && !neutral && rest.every((p) => (g.label || "").includes(shortName(p.name)))) : "";
+    // At the executive's step: the override row's own words (and its draft's sentence).
     const notes = [...new Set(g.people.map((p) => EXEC_ASK.get(`${p.house}:${lastName(p.name)}`)?.note).filter(Boolean))];
     const facts = [...new Set(g.people.map((p) => EXEC_ASK.get(`${p.house}:${lastName(p.name)}`)?.fact).filter(Boolean))];
     const ea = !neutral && plan.gov ? execAsk(g) || (notes.length ? { note: notes.join(" "), fact: facts.join(" ") } : null) : null;
@@ -5988,7 +6001,6 @@ function taGroupsOf(b, stance) {
       const after = neutral && all ? "" : ` ${them ? g.desc.replace(/\bAsk .+? to /, "Ask them to ") : g.desc}`;
       g.desc = `${said.charAt(0).toUpperCase()}${said.slice(1)}${after}`;
     }
-    if (ea?.note && spons.length + cosp.length < g.people.length) g.desc = `${g.desc} ${ea.note}`;
     if (ea?.fact && !factSaid.has(ea.fact)) { g.desc = `${g.desc} ${ea.fact}`; factSaid.add(ea.fact); }
   }
   if (stance && EXEC_SKIP && plan.actionable && plan.gov) rows.push({ k: "note", kind: "note", label: "", desc: EXEC_SKIP, people: [] });
@@ -6016,7 +6028,7 @@ function taGroupsOf(b, stance) {
 // insights.override (override_rates.py's rates(): rule [share, base: "e" members, "p" those voting, "j" both houses
 // together], seats, and [vetoes, overridden] for vetoes it could still vote on whose passage cleared the line, with the
 // executive's party holding the legislature (same), the other party (opp), and all).
-// Why a legislator is asked what they're asked, keyed "house:last name": {note} (a reason after the ask) or {desc, please}
+// Why a legislator is asked what they're asked, keyed "house:last name": {note} (a reason, no longer shown) or {desc, please}
 // (the override row's own words and its draft's sentence); taGroups() reads it.
 const EXEC_ASK = new Map();
 // Your legislators not asked anything at the executive's step, and why (one quiet line under the rows).
@@ -6362,7 +6374,7 @@ function taList(b, stance) {
     // Your own legislators' rows say where they came from can be changed (2026-12-01, the owner: someone who picked the
     // wrong place should see how to fix it where they look at their legislators): "change" opens the same lookup in place.
     const mine = /^(mine|yours)/.test(g.k);
-    const change = mine ? ` <button type="button" class="linkish" data-findreps="${b.idx}" data-closed="Not yours? Change where you live">Not yours? Change where you live</button>` : "";
+    const change = mine ? ` <button type="button" class="linkish" data-findreps="${b.idx}" data-closed="Not yours?" title="Change where you live">Not yours?</button>` : "";
     const isNear = g === nearG;
     const sd = rowWords(g);
     const nearD = isNear ? `<b>${esc(near.lead)}</b>${near.rest ? ` ${esc(near.rest)}` : ""}` : esc(sd.desc);

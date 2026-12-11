@@ -316,7 +316,8 @@ def page_main(state, P, session, current, opens, today, legs=()):
     return "\n".join(out)
 
 
-STYLE = """.nx { gap: 26px; padding-top: 18px; border-top: 2px solid var(--ink); }
+STYLE = """a.view-tab { display: flex; align-items: center; text-decoration: none; }
+.nx { gap: 26px; padding-top: 18px; }
 .nx h2 { margin: 0 0 6px; font: 700 21px/1.25 var(--display); }
 .nx p { margin: 0 0 10px; max-width: 62ch; }
 .nx a { color: var(--navy); white-space: nowrap; }

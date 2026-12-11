@@ -930,7 +930,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   in committee: as before.
 - **Your legislators at the executive's step, override odds and thank-yous (2026-12-02, the owner; notes/override-odds.md):**
   once a bill has passed both houses and waits on the governor (or President, or DC's Mayor), a legislator in the executive's
-  party is asked to urge the executive to sign it (veto it), with "A Democrat, like the governor."; any other legislator only
+  party is asked to urge the executive to sign it (veto it), (the row dropped "A Democrat, like the governor." and the votes' dates on 2026-12-11, the owner: "Both voted yes. Ask
+  them to urge the governor to sign it. Not yours?", votesShort()); any other legislator only
   where an override could happen: "If the governor vetoes it, ask Rep. Hall (not) to vote to override. An override takes
   two-thirds of each house; it passed the Senate 36–0 and the House 98–4." (or "It passed the House 78–40, two short of the
   80 an override takes."; the rule's words from the state's own rule, overrideRule()), else no row and one grey line ("An

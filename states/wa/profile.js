@@ -106,6 +106,8 @@ const STATE = {
     const before = ["S", "A"].filter((h) => passes[h].some((d) => d < reset));
     if (!before.length) return "";
     const since = ["S", "A"].map((h) => [h, passes[h].filter((d) => d > reset)]).filter(([, ds]) => ds.length).sort((x, y) => (x[1][0] < y[1][0] ? -1 : 1));
+    // (Every house whose vote lapsed has passed it again: nothing to explain, as New York's. 2026-12-11, the owner.)
+    if (before.every((h) => since.some((x) => x[0] === h))) return "";
     const was = `Passed the ${before.map((h) => H[h]).join(" and the ")} in ${reset.slice(0, 4)}; when that year's session ended it went back to the ${H[b.nums[0][0] === "S" ? "S" : "A"]} to pass again`;
     if (!since.length) return `${was}, and it hasn't passed either house since.`;
     return `${was}. Since then it has passed ${since.map(([h, ds]) => `the ${H[h]}${before.includes(h) ? " again" : ""} on ${fmtDate(ds[0])}`).join(" and ")}.`;
