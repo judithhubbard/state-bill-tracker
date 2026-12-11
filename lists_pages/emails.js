@@ -31,10 +31,11 @@ const BillEmails = (() => {
     }).catch(() => {});
   }
   // The link, for a line of small text (Starred, or with slug that list's): "" where it isn't shown; "Email settings" where
-  // its emails are on.
-  function link(slug = "") {
+  // its emails are on (quiet: nothing then, as in a starred bill's own panel, where every bill would say it again).
+  function link(slug = "", quiet = false) {
     if (!shown()) return "";
     const r = rec(), on = r && (slug ? (r.lists || []).includes(slug) : r.stars !== false);
+    if (on && quiet) return "";
     return on ? `<a href="/emails/settings?k=${encodeURIComponent(r.key)}">Email settings</a>` : `<button type="button" class="linkish" data-emailme="${String(slug).replace(/[^a-z0-9-]/g, "")}" aria-expanded="false">Email me updates</button>`;
   }
   // Already signed up: the list (or the starred bills) turned on, no form.
@@ -52,7 +53,7 @@ const BillEmails = (() => {
     } catch (e) { btn.disabled = false; btn.textContent = "Couldn’t turn on emails. Try again."; }
   }
   function form(box, slug) {
-    box.innerHTML = `<form class="emailme" style="max-width:460px;margin:8px 0 16px"><label style="display:block;font-size:14px;margin:0 0 6px" for="emailmeto">At most one email a day, only when ${slug ? "a bill on this list" : "a bill"} moves</label><span style="display:flex;flex-wrap:wrap;gap:8px"><input id="emailmeto" type="email" required autocomplete="email" placeholder="Your email" style="flex:1 1 220px;min-width:0;min-height:40px;box-sizing:border-box;padding:0 12px;font:inherit;font-size:16px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px"><button class="btn">Email me</button></span><p role="status" style="margin:8px 0 0"></p></form>`;
+    box.innerHTML = `<form class="emailme" style="max-width:460px;margin:8px 0 16px"><label style="display:block;font-size:14px;margin:0 0 6px" for="emailmeto">At most one email a day, only when ${slug ? "a bill on this list" : "a starred bill"} moves</label><span style="display:flex;flex-wrap:wrap;gap:8px"><input id="emailmeto" type="email" required autocomplete="email" placeholder="Your email" style="flex:1 1 220px;min-width:0;min-height:40px;box-sizing:border-box;padding:0 12px;font:inherit;font-size:16px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px"><button class="btn act-btn" style="min-height:40px">Email me</button></span><p role="status" style="margin:8px 0 0"></p></form>`;
     const f = box.firstChild, say = f.querySelector("[role=status]");
     f.addEventListener("submit", async (e) => {
       e.preventDefault();

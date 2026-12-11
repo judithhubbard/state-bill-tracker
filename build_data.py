@@ -3057,23 +3057,34 @@ def seo_record(r, text=None):
     return [r["title"] if len(r["title"]) > 140 else "", "\n".join(out), spons[:4], r.get("cosp") or 0, steps]
 
 
-def write_moves(session, inputs, page, labels):
+def write_moves(session, inputs, page, labels, keep=True):
     """What the bill emails read (alerts_worker/; notes/email-alerts.md): data/moves.json, {session: {"p": page, "bills":
     {number: {"n": number shown, "t": title, "m": [[kind, day, words], ...] (lists_pages/moves.js: the last two weeks'
     steps that count), "a": [[when, committee], ...] (meetings to come), "x": [next step, words], "d": the governor's
     deadline, "o": its other numbers}}}} of a live or upcoming session: only the bills with a recent step or a meeting to come.
-    No one's data is in it: which bills moved, nothing else."""
+    No one's data is in it: which bills moved, nothing else. An earlier session (keep False) is in it only while it has
+    bills: those that died when it ended, for some weeks after (lists_pages/billlabels.js)."""
     import html
-    from datetime import date
+    from datetime import date, timedelta
     today = date.today().isoformat()
     other = defaultdict(list)
     for n, lead in inputs["alias"].items():
         other[lead].append(n)
-    bills = {}
+    bills, ended, end_day = {}, [], ""
     for i, lead, row, deliv, meets, *_ in inputs["rows"]:
         mv = labels[i][5] if len(labels[i]) > 5 and labels[i][5] else [[], None, ""]
         ahead = [m for m in meets if m[0][:10] >= today]
         if not mv[0] and not ahead:
+            continue
+        # (A bill whose only step is dying with its session, "ended", is only a number in "e": [day, "S1 S2 A5786 ..."],
+        # its other numbers too: when a session ends, most of its bills die at once, and their titles would make the file
+        # megabytes. The emails take its title from what they already have.)
+        # (A finished session's labels are kept for the year, so the window is checked here too: billlabels.js's ENDED_DAYS.)
+        if not ahead and not mv[1] and len(mv[0]) == 1 and mv[0][0][0] == "ended":
+            if mv[0][0][1] < (date.today() - timedelta(days=45)).isoformat():
+                continue
+            ended += [lead, *other.get(lead, [])]
+            end_day = mv[0][0][1]
             continue
         # (The whole title: the row's is cut at 140 characters, the bill page's record has the rest; the owner, 2026-12-10.)
         full = ((inputs.get("seo") or {}).get(lead) or [""])[0] or row[1]
@@ -3085,7 +3096,12 @@ def write_moves(session, inputs, page, labels):
         out = json.load(open(path))
     except (OSError, ValueError):
         out = {}
-    out[str(session)] = {"p": page, "bills": bills}
+    if bills or ended or keep:
+        out[str(session)] = {"p": page, "bills": bills, **({"e": [end_day, " ".join(ended)]} if ended else {})}
+    elif str(session) not in out:
+        return
+    else:
+        del out[str(session)]
     with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
 
@@ -4712,8 +4728,8 @@ def finish(session, core, current, urls):
         write_issues(session, core["issues"], urls.get(str(session)) or "./", current, labels)
         write_status(session, core["status"], urls.get(str(session)) or "./", session >= current, facts, labels, current,
                      core.get("legislators") if session == current else None)
-        if session >= current:
-            write_moves(session, core["status"], urls.get(str(session)) or "./", labels)
+        # (An earlier session too, for the weeks after it ended: its bills that died with it, billlabels.js's endOn.)
+        write_moves(session, core["status"], urls.get(str(session)) or "./", labels, keep=session >= current)
     # The template is written with New York's names (title, header and the script that updates them).
     template = open(TEMPLATE).read().replace("Albany Bill Tracker", P.SITE_NAME).replace("New York State Legislature", P.LEGISLATURE)
     template = template.replace("How a bill becomes law in New York", f"How a bill becomes law in {getattr(P, 'STATE_NAME_IN', P.STATE_NAME)}")

@@ -6,6 +6,9 @@
 //   GET, POST /emails/settings?k=           daily or weekly
 //   GET, POST /emails/stop?k=&b=            stop emails about one bill
 //   GET, POST /emails/unsubscribe?k=        delete the address and its list (also the mail app's one-click button)
+//   POST /emails/signin {k}                 the settings page's "Sign in on this browser"
+//   POST /emails/resend                     Resend's webhook: bounces, spam complaints and suppressed addresses stop at once
+// (Signing up again with an address already signed up sends a sign-in email instead of a confirming one.)
 // A bill is "ny:2025:S120". Opening a link alone changes nothing (mail scanners open links): each page has a button, or
 // POSTs from its script.
 import { confirmMail, alertMail, page, esc } from "./mail.js";
@@ -31,9 +34,28 @@ async function personOf(env, key) {
   const [id, sig] = String(key || "").split(".");
   if (!/^[0-9a-f]{20}$/.test(id || "") || !sig) return null;
   const want = await sign(env, id);
-  let diff = sig.length ^ want.length;
-  for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ (sig.charCodeAt(i) || 0);
-  return diff ? null : env.DB.prepare("SELECT * FROM people WHERE id = ?").bind(id).first();
+  return same(sig, want) ? env.DB.prepare("SELECT * FROM people WHERE id = ?").bind(id).first() : null;
+}
+// Two strings compared in the same time whatever they hold.
+function same(a, b) {
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < b.length; i++) diff |= b.charCodeAt(i) ^ (a.charCodeAt(i) || 0);
+  return !diff;
+}
+// An address and everything about it deleted (unsubscribing, or Resend's word that it bounced or called an email spam).
+async function forget(env, email) {
+  const p = await env.DB.prepare("SELECT id FROM people WHERE email = ?").bind(email).first();
+  await env.DB.batch([...(p ? ["bills", "lists", "mutes"].map((x) => env.DB.prepare(`DELETE FROM ${x} WHERE person = ?`).bind(p.id)) : []),
+    env.DB.prepare("DELETE FROM asks WHERE email = ?").bind(email), env.DB.prepare("DELETE FROM people WHERE email = ?").bind(email)]);
+}
+// Whether a webhook call is Resend's: signed as Svix signs ("svix-id.svix-timestamp.body", HMAC-SHA256 with the secret
+// RESEND_WEBHOOK, "whsec_" and base64; svix-signature "v1,<base64> ..."), within five minutes.
+async function fromResend(env, h, body, now) {
+  const secret = env.RESEND_WEBHOOK || "", id = h.get("svix-id") || "", ts = h.get("svix-timestamp") || "", sigs = h.get("svix-signature") || "";
+  if (!/^whsec_[A-Za-z0-9+/=]+$/.test(secret) || !id || !/^\d{9,11}$/.test(ts) || Math.abs(now / 1000 - +ts) > 300) return false;
+  const k = await crypto.subtle.importKey("raw", Uint8Array.from(atob(secret.slice(6)), (c) => c.charCodeAt(0)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const want = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(`${id}.${ts}.${body}`)))));
+  return sigs.split(" ").some((x) => x.startsWith("v1,") && same(x.slice(3), want));
 }
 const allowed = (env, email) => { const a = (env.ALLOW || "").toLowerCase().split(/\s+/).filter(Boolean); return a.includes("*") || a.includes(email); };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -69,6 +91,24 @@ async function readList(env, slug, day, now) {
     env.DB.prepare("INSERT INTO list_info (slug, title, day) VALUES (?1, ?2, ?3) ON CONFLICT (slug) DO UPDATE SET title = CASE WHEN ?2 = '' THEN title ELSE ?2 END, day = ?3").bind(slug, l.title || "", day),
   ]);
 }
+// A page's script that signs this browser in (the confirming link, or the settings page's button): POSTs body to url, keeps
+// the key, and adds the emails' starred bills to this browser's stars, so they're the same on every device. (This
+// browser's own stars join the emails on the site's next sync: lists_pages/emails.js.)
+const joinJs = (url, body) => `
+const say = (t) => { document.getElementById("m").textContent = t; };
+fetch(${JSON.stringify(url)}, { method: "POST", body: JSON.stringify(${body}) }).then((r) => r.json()).then((d) => {
+  if (!d.key) return say("This link has expired. You can ask for a new one on Your bills.");
+  const have = [];
+  for (const b of d.stars ? d.bills : []) {
+    const [st, s, n] = b.split(":"), k = "abt:" + st + ":watch";
+    let o = {}; try { o = JSON.parse(localStorage.getItem(k)) || {}; } catch (e) {}
+    if (!(s + ":" + n in o)) { o[s + ":" + n] = { seen: new Date().toISOString().slice(0, 10), stance: null }; try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
+    have.push(b);
+  }
+  try { localStorage.setItem("abt-emails", JSON.stringify({ key: d.key, sent: d.stars ? have : [], stars: d.stars, lists: d.lists })); } catch (e) {}
+  if (location.pathname === "/emails/confirm") history.replaceState(null, "", "/emails/confirm");
+  document.getElementById("m").innerHTML = (d.again ? "You’re signed in on this browser. Its starred bills are in your emails now." : "You’re signed up. We’ll email you when a bill moves.") + "<br><br><a class='b' href='/your-bills/'>See your bills</a>";
+}).catch(() => say("Something went wrong. Please try again."));`;
 const gone = () => html("Link expired", "<h1>This link has expired</h1><p>If you unsubscribed, you’re all set: we no longer have your address.</p>", 404);
 
 // Emails about a list (or, with no slug, the starred bills) turned on or off.
@@ -87,36 +127,41 @@ async function handle(req, env) {
   const url = new URL(req.url), path = url.pathname.replace(/\/$/, ""), post = req.method === "POST", now = Date.now();
   if (post && req.headers.get("Origin") && req.headers.get("Origin") !== SITE && path !== "/emails/unsubscribe") return json({ error: "Not allowed." }, 403);
 
+  // Resend's webhook: an address that bounced for good, called an email spam, or that Resend won't send to (suppressed) is
+  // stopped at once: deleted as unsubscribing does, and kept out of sign-ups by a hash of it (blocked), not the address.
+  if (path === "/emails/resend" && post) {
+    const body = await req.text();
+    if (!(await fromResend(env, req.headers, body, now))) return json({ error: "Not allowed." }, 401);
+    let ev = {};
+    try { ev = JSON.parse(body); } catch (e) {}
+    const d = ev.data || {}, stop = ev.type === "email.complained" || ev.type === "email.suppressed" || (ev.type === "email.bounced" && (d.bounce?.type || "Permanent") === "Permanent");
+    if (stop) for (const to of Array.isArray(d.to) ? d.to : []) {
+      const email = (/<([^>]+)>/.exec(String(to)) || [, String(to)])[1].trim().toLowerCase();
+      if (!EMAIL.test(email)) continue;
+      await forget(env, email);
+      await env.DB.prepare("INSERT OR IGNORE INTO blocked (who, why, day) VALUES (?, ?, ?)").bind(await sha(`${env.LINK_SECRET}${email}`), ev.type.slice(6), isoDay(now)).run();
+    }
+    return json({ ok: true });
+  }
+
   if (path === "/emails/signup" && post) {
     const b = await req.json().catch(() => ({})), email = String(b.email || "").trim().toLowerCase(), bills = billList(b.bills), lists = slugList(b.lists);
     if (email.length > 200 || !EMAIL.test(email)) return json({ error: "That doesn’t look like an email address." }, 400);
     const ip = await sha(`${env.LINK_SECRET}${req.headers.get("CF-Connecting-IP") || ""}`), who = await sha(`${env.LINK_SECRET}${email}`);
     if (await over(env, `i${ip}`, 10, 24) || await over(env, `e${who}`, 3, 24)) return json({ error: "Too many tries today. Please try again tomorrow." }, 429);
-    if (!allowed(env, email)) return json({ ok: true });
+    // (An address that bounced or called an email spam gets nothing again; the answer is the same.)
+    if (!allowed(env, email) || await env.DB.prepare("SELECT 1 x FROM blocked WHERE who = ?").bind(who).first()) return json({ ok: true });
+    // (An address already signed up, from another browser: a sign-in email. Its click joins this browser's stars, so a
+    // stranger can't add bills to someone's list.)
+    const again = !!(await env.DB.prepare("SELECT 1 x FROM people WHERE email = ?").bind(email).first());
     const t = random(20);
-    await env.DB.prepare("INSERT INTO asks (hash, email, bills, expires) VALUES (?, ?, ?, ?)").bind(await sha(t), email, JSON.stringify({ bills, lists, stars: !lists.length }), now + 7 * DAY).run();
-    await send(env, [confirmMail(email, lists.length ? -1 : bills.length, `${SITE}/emails/confirm?t=${t}`)]);
+    await env.DB.prepare("INSERT INTO asks (hash, email, bills, expires) VALUES (?, ?, ?, ?)").bind(await sha(t), email, JSON.stringify({ bills, lists, stars: !lists.length, again }), now + 7 * DAY).run();
+    await send(env, [confirmMail(email, lists.length ? -1 : bills.length, `${SITE}/emails/confirm?t=${t}`, again)]);
     return json({ ok: true });
   }
 
   if (path === "/emails/confirm") {
-    if (!post) return html("Your bill emails", `<h1>Your bill emails</h1><p id="m">One moment…</p><script>
-const say = (t) => { document.getElementById("m").textContent = t; };
-fetch("/emails/confirm", { method: "POST", body: JSON.stringify({ t: new URLSearchParams(location.search).get("t") }) }).then((r) => r.json()).then((d) => {
-  if (!d.key) return say("This link has expired. You can ask for a new one on Your bills.");
-  // (Its bills join this browser's stars, so they're the same on every device.)
-  const have = [];
-  for (const b of d.stars ? d.bills : []) {
-    const [st, s, n] = b.split(":"), k = "abt:" + st + ":watch";
-    let o = {}; try { o = JSON.parse(localStorage.getItem(k)) || {}; } catch (e) {}
-    if (!(s + ":" + n in o)) { o[s + ":" + n] = { seen: new Date().toISOString().slice(0, 10), stance: null }; try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
-    have.push(b);
-  }
-  try { localStorage.setItem("abt-emails", JSON.stringify({ key: d.key, sent: d.stars ? have : [], stars: d.stars, lists: d.lists })); } catch (e) {}
-  history.replaceState(null, "", "/emails/confirm");
-  document.getElementById("m").innerHTML = "You’re signed up. We’ll email you when a bill moves.<br><br><a class='b' href='/your-bills/'>See your bills</a>";
-}).catch(() => say("Something went wrong. Please try the link again."));
-</script><noscript>Please turn on JavaScript and reload this page.</noscript>`);
+    if (!post) return html("Your bill emails", `<h1>Your bill emails</h1><p id="m">One moment…</p><script>${joinJs("/emails/confirm", "{ t: new URLSearchParams(location.search).get('t') }")}</script><noscript>Please turn on JavaScript and reload this page.</noscript>`);
     const b = await req.json().catch(() => ({}));
     const ask = await env.DB.prepare("SELECT * FROM asks WHERE hash = ? AND expires > ?").bind(await sha(String(b.t || "")), now).first();
     if (!ask || !allowed(env, ask.email)) return json({ error: "expired" }, 404);
@@ -128,7 +173,15 @@ fetch("/emails/confirm", { method: "POST", body: JSON.stringify({ t: new URLSear
     const rows = await env.DB.prepare("SELECT bill FROM bills WHERE person = ?").bind(p.id).all();
     for (const s of what.lists) await readList(env, s, isoDay(now), now).catch(() => {});
     if (what.stars) p.stars = 1;
-    return json({ key: await keyFor(env, p.id), ...(await covers(env, p)), bills: rows.results.map((x) => x.bill) });
+    return json({ key: await keyFor(env, p.id), ...(await covers(env, p)), bills: rows.results.map((x) => x.bill), again: !!what.again });
+  }
+
+  // The settings page's "Sign in on this browser": its private link is the proof, as for its other buttons.
+  if (path === "/emails/signin" && post) {
+    const b = await req.json().catch(() => ({})), p = await personOf(env, b.k);
+    if (!p) return json({ error: "expired" }, 404);
+    const rows = await env.DB.prepare("SELECT bill FROM bills WHERE person = ?").bind(p.id).all();
+    return json({ key: await keyFor(env, p.id), ...(await covers(env, p)), bills: rows.results.map((x) => x.bill), again: true });
   }
 
   if (path === "/emails/sync" && post) {
@@ -156,7 +209,7 @@ fetch("/emails/confirm", { method: "POST", body: JSON.stringify({ t: new URLSear
     const form = (action, inner) => `<form method="post" action="${esc(action)}">${inner}</form>`, q = encodeURIComponent(k);
     if (path === "/emails/unsubscribe") {
       if (!post) return html("Unsubscribe", `<h1>Unsubscribe?</h1><p>We’ll stop emailing <b>${esc(p.email)}</b> and delete the address. Your stars stay in your browser.</p>${form(`/emails/unsubscribe?k=${q}`, "<button>Unsubscribe and delete my email</button>")}`);
-      await env.DB.batch([...["bills", "lists", "mutes"].map((x) => env.DB.prepare(`DELETE FROM ${x} WHERE person = ?`).bind(p.id)), env.DB.prepare("DELETE FROM asks WHERE email = ?").bind(p.email), env.DB.prepare("DELETE FROM people WHERE id = ?").bind(p.id)]);
+      await forget(env, p.email);
       return html("Unsubscribed", "<h1>You’re unsubscribed</h1><p>We’ve deleted your address.</p><p><a href='/your-bills/'>Your bills</a></p><script>try { localStorage.removeItem('abt-emails') } catch (e) {}</script>");
     }
     if (path === "/emails/stop") {
@@ -185,7 +238,14 @@ fetch("/emails/confirm", { method: "POST", body: JSON.stringify({ t: new URLSear
     const about = (p.stars ? offRow("", `Your starred bills (${n})`) : "") + ls.map((l) => offRow(l.slug, `<a href="/list/${esc(l.slug)}/">${esc(l.title || "A list")}</a>`)).join("");
     const radio = (v, t, d) => `<label><input type="radio" name="often" value="${v}"${p.often === v ? " checked" : ""}> <span><b>${t}</b><br><small>${d}</small></span></label>`;
     return html("Your bill emails", `<h1>Your bill emails</h1><p>Sent to <b>${esc(p.email)}</b></p>${said}${form(`/emails/settings?k=${q}`, `<fieldset><legend>How often</legend>${radio("d", "Daily", "Only on days a bill moves")}${radio("w", "Weekly", "Mondays. You could miss a hearing.")}</fieldset><button>Save</button>`)}
-<h2>Emails about</h2>${about || "<p>Nothing now.</p>"}<p><a href="/your-bills/">See your bills</a></p><p><a href="/emails/unsubscribe?k=${q}">Unsubscribe and delete my email</a></p>`);
+<h2>Emails about</h2>${about || "<p>Nothing now.</p>"}
+<p id="m" hidden><button class="quiet" type="button" id="si">Sign in on this browser</button><br><small>Its starred bills join your emails, and your emails’ bills are starred here.</small></p><script>(() => {
+  const k = new URLSearchParams(location.search).get("k"), m = document.getElementById("m");
+  let here = ""; try { here = (JSON.parse(localStorage.getItem("abt-emails")) || {}).key || ""; } catch (e) {}
+  if (here === k) return;
+  m.hidden = false;
+  document.getElementById("si").addEventListener("click", () => { ${joinJs("/emails/signin", "{ k }")} });
+})();</script><p><a href="/your-bills/">See your bills</a></p><p><a href="/emails/unsubscribe?k=${q}">Unsubscribe and delete my email</a></p>`);
   }
   return html("Not found", "<h1>Not found</h1>", 404);
 }
@@ -193,7 +253,7 @@ fetch("/emails/confirm", { method: "POST", body: JSON.stringify({ t: new URLSear
 // ---- The morning ----
 const eastern = (t) => new Date(t - 5 * 36e5);
 const isoDay = (t) => eastern(t).toISOString().slice(0, 10);
-const TERMINAL = { law: 1, veto: 1, gov: 1 };
+const TERMINAL = { law: 1, veto: 1, gov: 1, ended: 1 };
 // One state's news for the bills people follow: new steps into the table, and each bill's facts for its email.
 async function readState(env, st, today, now) {
   const want = (await env.DB.prepare("SELECT DISTINCT bill FROM follows WHERE bill LIKE ?").bind(`${st}:%`).all()).results.map((x) => x.bill);
@@ -207,13 +267,37 @@ async function readState(env, st, today, now) {
   // (A bad data day: many times the usual news. Nothing is taken in until it settles or someone looks: the same file the
   // next morning is let through, since its count is then the usual one.)
   if (was && n > 400 && n > was.n * 3) return done(n, 1).run();
-  const steps = [], infos = [], old = [], had = {};
+  const steps = [], infos = [], old = [], had = {}, moved = [], offs = [];
   for (const x of (await env.DB.prepare("SELECT * FROM info WHERE bill LIKE ?").bind(`${st}:%`).all()).results) had[x.bill] = JSON.parse(x.json);
+  // (The meetings already taken in that are still ahead: [committee, day] by bill. A moved one's words are "committee|old day";
+  // the day it moved from is done with.)
+  const ahead = {}, known = (await env.DB.prepare("SELECT bill, kind, day, words FROM steps WHERE bill LIKE ? AND kind IN ('agenda', 'moved') AND day > ?").bind(`${st}:%`, today).all()).results;
+  const left = new Set(known.filter((r) => r.kind === "moved").map((r) => `${r.bill}|${r.words}`));
+  for (const r of known) if (!left.has(`${r.bill}|${r.words}|${r.day}`)) (ahead[r.bill] ||= []).push([r.kind === "moved" ? r.words.slice(0, r.words.lastIndexOf("|")) : r.words, r.day]);
   for (const key of want) {
     const [, s, num] = key.split(":"), ses = all[s];
     if (!ses) continue;
     const x = ses.bills[num] || Object.values(ses.bills).find((b) => (b.o || []).includes(num));
-    if (!x) continue;
+    // A meeting told of that's gone from the bill's agendas before its day: the same committee on another day is "moved";
+    // else it's "off". (A canceled meeting drops out of the agendas, and so does a bill taken off one: the data can't tell
+    // which, so the email says only that it's no longer on that agenda. A bill with no meetings ahead and no recent steps
+    // isn't in moves.json at all: write_moves().) Another entry on the same day is the same meeting under a new name.
+    const now_ = ((x && x.a) || []).map(([w, c]) => [c, w.slice(0, 10)]);
+    for (const [comm, day] of ahead[key] || []) {
+      if (now_.some(([, d]) => d === day)) continue;
+      const to = now_.filter(([c, d]) => c === comm && d > today).map(([, d]) => d).sort()[0];
+      if (to) moved.push([`${key}|agenda|${comm}|${to}`, key, "moved", to, `${comm}|${day}`]);
+      else offs.push([`${key}|off|${comm}|${day}`, key, "off", day, comm]);
+    }
+    if (!x) {
+      // (Died with its session: only its number is in the file, "e": [day, "S1 S2 ..."]; its title is the one already had.)
+      if (ses.e && ` ${ses.e[1]} `.includes(` ${num} `)) {
+        const h = had[key] || {};
+        steps.push([`${key}|ended|`, key, "ended", ses.e[0], "Died when the session ended"]);
+        infos.push([key, JSON.stringify({ o: h.o || [], n: h.n || num, t: h.t || "", x: null, d: "", a: [], u: `${SITE}/${st}/bill/${ses.p === "./" ? "" : `${s}/`}${num}` })]);
+      }
+      continue;
+    }
     // (Just matched with its other house's bill: that bill's older steps aren't news.)
     const fresh = had[key] && !(had[key].o || []).length && (x.o || []).length;
     for (const [kind, day, words] of x.m) (fresh && day < isoDay(now - 2 * DAY) ? old : steps).push([`${key}|${kind}|${TERMINAL[kind] ? "" : day}${kind === "pass" ? words : ""}`, key, kind, day, words]);
@@ -221,16 +305,25 @@ async function readState(env, st, today, now) {
     infos.push([key, JSON.stringify({ o: x.o || [], n: x.n, t: x.t, x: x.x || null, d: x.d || "", a: x.a || [], u: `${SITE}/${st}/bill/${ses.p === "./" ? "" : `${s}/`}${num}` })]);
   }
   const put = (list, seen) => env.DB.prepare("INSERT OR IGNORE INTO steps (key, bill, kind, day, words, seen) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]'), json_extract(value, '$[3]'), json_extract(value, '$[4]'), ?2 FROM json_each(?1)").bind(JSON.stringify(list), seen);
+  // (Many meetings gone at once is more likely a failed agenda download than cancelations: none are said, and they're looked
+  // at again the next morning. A moved meeting goes in before the plain new one, which has the same key.)
+  const told = Object.values(ahead).reduce((n, x) => n + x.length, 0);
+  if (offs.length >= 10 && offs.length * 2 > told) offs.length = 0;
   await env.DB.batch([
-    put(old, 1), put(steps, now),
+    put(old, 1), put(moved, now), put(offs, now), put(steps, now),
     env.DB.prepare("INSERT OR REPLACE INTO info (bill, json) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?1)").bind(JSON.stringify(infos)),
     done(n, 0),
   ]);
 }
 // Each person's email for the morning, or null when none of their bills moved.
 async function mailFor(env, p, today) {
-  // (A step before the bill was starred isn't news to them; an agenda's day is ahead.)
-  const rows = (await env.DB.prepare("SELECT s.* FROM steps s JOIN follows b ON b.bill = s.bill WHERE b.person = ?1 AND s.seen > ?2 AND s.seen > b.since AND (s.kind <> 'agenda' OR s.day >= ?3) ORDER BY s.day").bind(p.id, p.last_sent, today).all()).results;
+  // (A step before the bill was starred isn't news to them; a meeting's day is ahead, and one since gone from the agenda
+  // isn't said; a meeting gone ("off") is said only to those told of it.)
+  const rows = (await env.DB.prepare(`SELECT s.* FROM steps s JOIN follows b ON b.bill = s.bill WHERE b.person = ?1 AND s.seen > ?2 AND s.seen > b.since
+    AND (s.kind NOT IN ('agenda', 'moved', 'off') OR s.day >= ?3)
+    AND (s.kind NOT IN ('agenda', 'moved') OR NOT EXISTS (SELECT 1 FROM steps o WHERE o.kind = 'off' AND o.bill = s.bill AND o.day = s.day AND (o.words = s.words OR substr(s.words, 1, length(o.words) + 1) = o.words || '|')))
+    AND (s.kind <> 'off' OR EXISTS (SELECT 1 FROM steps g WHERE g.bill = s.bill AND g.kind IN ('agenda', 'moved') AND g.day = s.day AND (g.words = s.words OR substr(g.words, 1, length(s.words) + 1) = s.words || '|') AND g.seen <= ?2 AND g.seen > b.since))
+    ORDER BY s.day`).bind(p.id, p.last_sent, today).all()).results;
   // (Bills their lists' authors added since the last email, and not already followed some other way.)
   const added = (await env.DB.prepare("SELECT x.bill, i.title FROM lists l JOIN list_bills x ON x.slug = l.slug JOIN list_info i ON i.slug = l.slug JOIN people p ON p.id = l.person WHERE l.person = ?1 AND x.added > ?2 AND x.added > l.since AND NOT EXISTS (SELECT 1 FROM bills b WHERE b.person = ?1 AND b.bill = x.bill) ORDER BY i.title, x.bill").bind(p.id, p.last_sent).all()).results;
   if (!rows.length && !added.length) return null;

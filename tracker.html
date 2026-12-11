@@ -2530,6 +2530,9 @@ function openFromHash() {
   const solo = SOLO_RE.test(location.hash);
   if (solo) soloOn();
   const ok = openNum(m[1]);
+  // (?contact, the bill emails' "Write to the governor" button: the bill opens with "Contact lawmakers about this bill"
+  // open, taList(); the address bar's link then leaves it out, soloAddress().)
+  if (ok && /[?&]contact\b/.test(location.search)) { const b = BILLS[ONE]; TA_STATE.set(billKey(b), { ...(TA_STATE.get(billKey(b)) || {}), fold: true }); }
   if (ok && solo) soloAddress(BILLS[ONE]);
   if (ok && m[2]) readIssue(m[2].toLowerCase(), BILLS[ONE]);
   return ok;
@@ -9415,9 +9418,12 @@ function logBlock(x, reps = "", acts = true, card = true) {
   for (const p of x.plan?.book?.entries() || []) { const tt = `${TITLE[p.house]} ${p.name}`; if (!who.some((w) => lastName(w) === lastName(tt))) who.push(tt); }
   if (!who.includes(EXEC.office)) who.push(EXEC.office);
   who.push("Someone else");
-  return `<div class="log">
+  // (A starred bill's own panel ends the row with "Email me updates", on the public site while the emails are tested:
+  // lists_pages/emails.js, notes/email-alerts.md. Its address field opens in the .emailbox under the row.)
+  const mail = !card && isWatched(b) && typeof BillEmails !== "undefined" ? BillEmails.link("", true) : "";
+  return `<div class="log"${mail ? " data-emailarea" : ""}>
     ${acts ? billActs(b, true) : ""}
-    <div class="billfoot"><button class="linkish" type="button" data-logopen="${b.idx}">+ Log an action</button>${copyLinks(b, card)}${reps}</div>
+    <div class="billfoot"><button class="linkish" type="button" data-logopen="${b.idx}">+ Log an action</button>${copyLinks(b, card)}${reps}${mail}</div>${mail ? '<div class="emailbox"></div>' : ""}
     <form class="logform" data-logform="${b.idx}" hidden>
       <label>Date <input type="date" name="d" value="${isoToday()}" required></label>
       <label>Who <select name="who">${who.map((w) => `<option>${esc(w)}</option>`).join("")}</select></label>

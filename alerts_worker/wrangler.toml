@@ -30,4 +30,5 @@ service = "state-lists"
 DAILY_CAP = "95"  # Resend's free plan sends 100 a day; the rest are kept for confirmations
 
 # Secrets, set once with `wrangler secret put`, never stored here: RESEND_KEY, LINK_SECRET (signs the links in emails),
-# ALLOW (the test: addresses separated by spaces; "*" opens it to everyone).
+# ALLOW (the test: addresses separated by spaces; "*" opens it to everyone), RESEND_WEBHOOK (the signing secret of
+# Resend's webhook to statebilltracker.org/emails/resend, "whsec_..."; until it's set, the webhook's calls are refused).

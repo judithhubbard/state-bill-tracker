@@ -18,3 +18,5 @@ CREATE VIEW IF NOT EXISTS follows AS SELECT person, bill, MIN(since) since FROM 
   SELECT b.person, b.bill, b.since FROM bills b JOIN people p ON p.id = b.person WHERE p.stars = 1
   UNION ALL SELECT l.person, x.bill, MAX(l.since, x.added) FROM lists l JOIN list_bills x ON x.slug = l.slug) f
   WHERE NOT EXISTS (SELECT 1 FROM mutes m WHERE m.person = f.person AND m.bill = f.bill) GROUP BY person, bill;
+-- Addresses stopped by Resend's webhook (a hard bounce, a spam complaint, suppressed): a hash of each (as the sign-up limit's), never the address.
+CREATE TABLE IF NOT EXISTS blocked (who TEXT PRIMARY KEY, why TEXT NOT NULL, day TEXT NOT NULL);

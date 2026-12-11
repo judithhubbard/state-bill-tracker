@@ -20,19 +20,22 @@ const shell = (body) => `<!doctype html><html lang="en"><head><meta charset="utf
 const button = (url, t) => `<a href="${esc(url)}" style="display:inline-block;padding:11px 20px;border-radius:8px;background:${T};color:#ffffff;font-weight:600;text-decoration:none">${esc(t)}</a>`;
 const SIGN = "State Bill Tracker";
 
-export function confirmMail(to, n, url) {
-  const ask = n < 0 ? "You asked for an email when a bill on a list moves." : n ? `You asked for an email when your ${n === 1 ? "starred bill moves" : `${n} starred bills move`}.` : "You asked for an email when your starred bills move.";
-  const no = "Didn’t ask for this? Ignore it, and you won’t hear from us again.";
-  return { from: FROM, to: [to], reply_to: REPLY, subject: "Confirm your bill emails",
-    html: shell(`<p style="margin:0 0 20px">${ask}</p><p style="margin:0 0 24px">${button(url, "Yes, email me")}</p><p style="margin:0;color:${M};font-size:14px">${no}</p>`),
-    text: `${ask}\n\nYes, email me: ${url}\n\n${no}\n` };
+// again: the address is signed up already, so this is signing in another browser (its stars join only after the click).
+export function confirmMail(to, n, url, again = false) {
+  const ask = again ? (n < 0 ? "You asked for emails about a list, on a browser where you hadn’t signed in." : `You asked to sign in on another browser${n > 0 ? ` and add its ${n === 1 ? "starred bill" : `${n} starred bills`} to your emails` : ""}.`)
+    : n < 0 ? "You asked for an email when a bill on a list moves." : n ? `You asked for an email when your ${n === 1 ? "starred bill moves" : `${n} starred bills move`}.` : "You asked for an email when your starred bills move.";
+  const no = again ? "Didn’t ask for this? Ignore it, and nothing changes." : "Didn’t ask for this? Ignore it, and you won’t hear from us again.";
+  const yes = again ? "Yes, sign me in" : "Yes, email me";
+  return { from: FROM, to: [to], reply_to: REPLY, subject: again ? "Sign in to your bill emails" : "Confirm your bill emails",
+    html: shell(`<p style="margin:0 0 20px">${ask}</p><p style="margin:0 0 24px">${button(url, yes)}</p><p style="margin:0;color:${M};font-size:14px">${no}</p>`),
+    text: `${ask}\n\n${yes}: ${url}\n\n${no}\n` };
 }
 
 const date = (d, long) => new Date(`${d.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", ...(long ? { weekday: "long" } : {}) });
 const clock = (w) => { const m = /T(\d\d):(\d\d)/.exec(w || ""); if (!m || m[1] + m[2] === "0000") return ""; const h = +m[1]; return ` at ${h % 12 || 12}${m[2] === "00" ? "" : `:${m[2]}`} ${h < 12 ? "a.m." : "p.m."}`; };
 const committee = (c) => (/\bfloor\b|committee|calendar/i.test(c) ? c : `${c} Committee`);
 // Which step is the biggest news (the smallest number), for the subject and a bill's order.
-const RANK = { law: 0, veto: 1, override: 2, voters: 3, gov: 4, pass: 5, fail: 6, agree: 7, died: 8, agenda: 9, comm: 10, amend: 11 };
+const RANK = { law: 0, veto: 1, override: 2, voters: 3, gov: 4, pass: 5, fail: 6, agree: 7, died: 8, ended: 8, agenda: 9, moved: 9, off: 9, comm: 10, amend: 11 };
 const rank = (s) => RANK[s.kind] ?? 12;
 const NAMES = { us: "Congress", dc: "DC" };
 const spaced = (n) => n.replace(/^([A-Z]+)(\d)/, "$1 $2");
@@ -47,6 +50,15 @@ const placed = (b) => `${NAMES[b.st] || b.st.toUpperCase()} ${shown(b.st, b.n)}`
 const mid = (w) => w.charAt(0).toLowerCase() + w.slice(1);
 // A step as a sentence: "Passed the Senate, Dec 8." A meeting: "It's on the Senate Health Committee's agenda for Tuesday, Dec 15 at 10 a.m."
 function sentence(s, b) {
+  // (A meeting moved: "It’s now on the Senate Health Committee's agenda for Thursday, Dec 17, not Dec 15." One gone from
+  // the agenda before its day: "It’s no longer on the ... agenda for Tuesday, Dec 15." The data can't tell a canceled
+  // meeting from a bill taken off one, so neither is said.)
+  if (s.kind === "moved" || s.kind === "off") {
+    const [c, was] = s.kind === "moved" ? [s.words.slice(0, s.words.lastIndexOf("|")), s.words.slice(s.words.lastIndexOf("|") + 1)] : [s.words, ""];
+    const m = s.kind === "moved" && (b.a || []).find(([w, x]) => x === c && w.slice(0, 10) === s.day);
+    const where = /floor/i.test(c) ? `${c} calendar` : `${committee(c)} agenda`;
+    return s.kind === "moved" ? `It’s now on the ${where} for ${date(s.day, true)}${m ? clock(m[0]) : ""}, not ${date(was)}.` : `It’s no longer on the ${where} for ${date(s.day, true)}.`;
+  }
   if (s.kind !== "agenda") return `${s.words.replace(/[.…]+$/, "").replace(/^Approved with changes$/, "Approved by committee with changes")}, ${date(s.day)}.`;
   const m = (b.a || []).find(([w, c]) => c === s.words && w.slice(0, 10) === s.day);
   const when = `${date(s.day, true)}${m ? clock(m[0]) : ""}`;
@@ -54,7 +66,7 @@ function sentence(s, b) {
   return `It’s on the ${committee(s.words)} agenda for ${when}.`.replace(/\.\.$/, ".");
 }
 const SUBJECT = { law: "became law", veto: "was vetoed", gov: "is on the governor’s desk", voters: "was decided by the voters", fail: "failed a vote", agree: "has a new final version", died: "died",
-  agenda: "has a date", comm: "had a committee vote", amend: "was changed", override: "had a veto override vote" };
+  agenda: "has a date", moved: "has a new date", off: "is no longer on an agenda", ended: "died when the session ended", comm: "had a committee vote", amend: "was changed", override: "had a veto override vote" };
 const about = (s) => (s.kind === "pass" ? mid(s.words) : s.kind === "gov" && /president|mayor/i.test(s.words) ? `went to ${/president/i.test(s.words) ? "the president" : "the mayor"}` : s.kind === "override" && /fail/i.test(s.words) ? "had a veto override fail" : SUBJECT[s.kind] || "moved");
 // The one thing to do, on the bill's page: none once the bill is decided.
 function action(b) {
@@ -74,7 +86,7 @@ export function alertMail(to, bills, key, today, added = [], who = {}) {
     // (The whole title, but for the few that run on past 400 characters: ended at a whole word.)
     if (b.t.length > 400) b.t = `${b.t.slice(0, 400).replace(/\s+\S*$/, "").replace(/[,;:]$/, "")}…`;
     b.steps.sort((x, y) => rank(x) - rank(y) || y.day.localeCompare(x.day));
-    b.over = b.steps.some((s) => ["law", "veto", "died", "voters"].includes(s.kind)) && !(b.x && b.x[0]);
+    b.over = b.steps.some((s) => ["law", "veto", "died", "ended", "voters"].includes(s.kind)) && !(b.x && b.x[0]);
     b.act = b.over ? "" : action(b);
     if (b.st === "us") b.act = b.act.replace("the governor", "the president").replace("your legislator", "your member of Congress");
     if (b.st === "dc") b.act = b.act.replace("the governor", "the mayor").replace("your legislator", "your councilmember");
@@ -98,9 +110,9 @@ export function alertMail(to, bills, key, today, added = [], who = {}) {
   return { from: FROM, to: [to], reply_to: REPLY, subject: big ? `${placed(big)} ${about(big.steps[0])}${more ? `, and ${more} more` : ""}` : `${added.length === 1 ? "A bill was" : `${added.length} bills were`} added to ${new Set(added.map((x) => x.title)).size === 1 ? added[0].title : "your lists"}`,
     headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
     // (The change leads, in the biggest words; the title is small under it; what to do is a plain link: the owner, 2026-12-10.)
-    html: shell(items.map(({ b, first, also, next, stop }) => `<div style="padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid ${L}"><p style="margin:0 0 4px;font-size:17px;line-height:1.4"><a href="${esc(b.u)}" style="color:${T};font-weight:600;text-decoration:none;white-space:nowrap">${esc(placed(b))}</a> <b>${esc(first)}</b></p><p style="margin:0 0 4px;font-size:15px;color:${M}">${esc(b.t)}</p>${also ? `<p style="margin:0 0 4px;font-size:15px">${esc(also)}</p>` : ""}${next ? `<p style="margin:0 0 4px;font-size:15px">Next: ${esc(next)}</p>` : ""}${b.lists && b.lists.length ? `<p style="margin:0 0 4px;font-size:14px;color:${M}">On ${esc(b.lists.join(", "))}</p>` : ""}<p style="margin:8px 0 0;font-size:14px">${b.act ? `<a href="${esc(b.u)}" style="color:${T}">${esc(b.act)}</a><span style="color:${M}"> &nbsp;·&nbsp; </span>` : ""}<a href="${esc(stop)}" style="color:${M}">Stop emails about this bill</a></p></div>`).join("")
+    html: shell(items.map(({ b, first, also, next, stop }) => `<div style="padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid ${L}"><p style="margin:0 0 4px;font-size:17px;line-height:1.4"><a href="${esc(b.u)}" style="color:${T};font-weight:600;text-decoration:none;white-space:nowrap">${esc(placed(b))}</a> <b>${esc(first)}</b></p>${b.t ? `<p style="margin:0 0 4px;font-size:15px;color:${M}">${esc(b.t)}</p>` : ""}${also ? `<p style="margin:0 0 4px;font-size:15px">${esc(also)}</p>` : ""}${next ? `<p style="margin:0 0 4px;font-size:15px">Next: ${esc(next)}</p>` : ""}${b.lists && b.lists.length ? `<p style="margin:0 0 4px;font-size:14px;color:${M}">On ${esc(b.lists.join(", "))}</p>` : ""}<p style="margin:8px 0 0;font-size:14px">${b.act ? `<a href="${esc(`${b.u}?contact`)}" style="color:${T}">${esc(b.act)}</a><span style="color:${M}"> &nbsp;·&nbsp; </span>` : ""}<a href="${esc(stop)}" style="color:${M}">Stop emails about this bill</a></p></div>`).join("")
       + news.map((x) => line(`<b>Added to ${esc(x.title)}:</b> ${x.links.map(([t, u]) => `<a href="${esc(u)}" style="color:${T}">${esc(t)}</a>`).join(", ")}`)).join("")
       // (Two groups: the site, then these emails and what can be done about them; the owner, 2026-12-10.)
       + `<p style="margin:0 0 20px;font-size:15px"><a href="${SITE}/your-bills/" style="color:${T}">See all your bills</a> on <a href="${SITE}/" style="color:${T}">${SIGN}</a></p><p style="margin:0;color:${M};font-size:14px">${esc(signedUp(who))}<br><a href="${esc(set)}" style="color:${M}">Change the frequency</a> &nbsp;·&nbsp; <a href="${esc(unsub)}" style="color:${M}">Unsubscribe</a></p>`),
-    text: items.map(({ b, changed, next, stop }) => `${placed(b)}${b.lists && b.lists.length ? ` (on ${b.lists.join(", ")})` : ""}: ${b.t}\n${b.u}\nWhat changed: ${changed}\n${next ? `Next: ${next}\n` : ""}Stop emails about this bill: ${stop}\n`).join("\n") + news.map((x) => `Added to ${x.title}: ${x.links.map(([t]) => t).join(", ")}\n`).join("") + `\nAll your bills: ${SITE}/your-bills/\n\n${signedUp(who)}\nChange the frequency: ${set}\nUnsubscribe: ${unsub}\n${SIGN}: ${SITE}\n` };
+    text: items.map(({ b, changed, next, stop }) => `${placed(b)}${b.lists && b.lists.length ? ` (on ${b.lists.join(", ")})` : ""}${b.t ? `: ${b.t}` : ""}\n${b.u}\nWhat changed: ${changed}\n${next ? `Next: ${next}\n` : ""}${b.act ? `${b.act}: ${b.u}?contact\n` : ""}Stop emails about this bill: ${stop}\n`).join("\n") + news.map((x) => `Added to ${x.title}: ${x.links.map(([t]) => t).join(", ")}\n`).join("") + `\nAll your bills: ${SITE}/your-bills/\n\n${signedUp(who)}\nChange the frequency: ${set}\nUnsubscribe: ${unsub}\n${SIGN}: ${SITE}\n` };
 }

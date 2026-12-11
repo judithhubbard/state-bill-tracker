@@ -28,7 +28,7 @@ globalThis.fetch = async (u, o) => {
   const st = String(u).match(/org\/(..)\/data/)[1];
   return files[st] ? new Response(JSON.stringify(files[st])) : new Response("", { status: 404 });
 };
-const call = (p, body, o = {}) => W.default.fetch(new Request(`https://statebilltracker.org${p}`, { method: body === undefined ? "GET" : "POST", headers: { "CF-Connecting-IP": o.ip || "1" }, body: typeof body === "object" && !(body instanceof FormData) ? JSON.stringify(body) : body }), env);
+const call = (p, body, o = {}) => W.default.fetch(new Request(`https://statebilltracker.org${p}`, { method: body === undefined ? "GET" : "POST", headers: { "CF-Connecting-IP": o.ip || "1", ...(o.headers || {}) }, body: typeof body === "object" && !(body instanceof FormData) ? JSON.stringify(body) : body }), env);
 let bad = 0;
 const ok = (x, what) => { if (!x) { bad++; console.log("FAIL", what); } };
 const D = 864e5, iso = (t) => new Date(t).toISOString().slice(0, 10);
@@ -60,7 +60,7 @@ if (process.argv.includes("--show")) console.log(m.subject + "\n\n" + m.text);
 const out = process.argv.find((a) => a.startsWith("--html="));
 if (out) fs.writeFileSync(out.slice(7), m.html);
 ok(m.subject === "NY S 120B is on the governor’s desk, and 1 more", `subject: ${m.subject}`);
-ok(m.html.includes("heat service &amp; power") && m.html.includes("Write to the governor") && m.html.includes("Rules Committee agenda") && m.headers["List-Unsubscribe"], "the email's parts");
+ok(m.html.includes("heat service &amp; power") && m.html.includes("Write to the governor") && m.html.includes("/ny/bill/S120?contact") && m.html.includes("Rules Committee agenda") && m.headers["List-Unsubscribe"], "the email's parts");
 await run(2); await run(3);
 ok(sent.length === 1, "no step is sent twice");
 // A bad data day.
@@ -122,6 +122,83 @@ await call("/emails/sync", { key: c2.key, add: ["ny:2025:S1"] });
 ok(db.prepare("SELECT COUNT(*) n FROM bills").get().n === 0, "its stars aren't sent");
 await call("/emails/list", { key: c2.key, slug: "", on: true }); await call("/emails/sync", { key: c2.key, add: ["ny:2025:S1"] });
 ok(db.prepare("SELECT COUNT(*) n FROM bills").get().n === 1, "until they're turned on");
+// Signing in on another browser: the same address again gets a sign-in email; its click joins that browser's stars.
+env.ALLOW = "ann@example.com bob@example.com";
+const tok = () => /t=([0-9a-f]+)/.exec(sent[sent.length - 1].text)[1];
+const bobBills = () => db.prepare("SELECT group_concat(bill) b FROM (SELECT b.bill FROM bills b JOIN people p ON p.id = b.person WHERE p.email = 'bob@example.com' ORDER BY b.bill)").get().b || "";
+await call("/emails/signup", { email: "bob@example.com", bills: ["ny:2025:S900"] }, { ip: "20" });
+ok(sent[sent.length - 1].subject === "Confirm your bill emails", "a new address: the confirming email");
+const cb = await (await call("/emails/confirm", { t: tok() })).json();
+await call("/emails/signup", { email: "bob@example.com", bills: ["ny:2025:S901"] }, { ip: "21" });
+const si1 = sent[sent.length - 1];
+ok(si1.subject === "Sign in to your bill emails" && si1.text.includes("its starred bill to your emails") && si1.text.includes("Yes, sign me in"), `an address signed up already: a sign-in email (${si1.subject})`);
+ok(bobBills() === "ny:2025:S900", "the other browser's bill waits for the click");
+const cs = await (await call("/emails/confirm", { t: tok() })).json();
+ok(cs.again && cs.key === cb.key && bobBills() === "ny:2025:S900,ny:2025:S901", "signed in: both browsers' bills");
+ok((await (await call(`/emails/confirm?t=${tok()}`)).text()).includes("You’re signed in on this browser"), "the page's words for signing in");
+const kb = encodeURIComponent(cb.key);
+ok((await (await call(`/emails/settings?k=${kb}`)).text()).includes("Sign in on this browser"), "settings: sign in on this browser");
+const sb = await (await call("/emails/signin", { k: cb.key })).json();
+ok(sb.key === cb.key && sb.bills.length === 2 && sb.again, "settings' sign-in");
+ok((await call("/emails/signin", { k: "0123456789abcdef0123.x" })).status === 404, "settings' sign-in with a made-up key");
+// A meeting moved, then gone from the agenda: said once each, to those told of it.
+const N = files.ny[2025].bills, bobSent = () => sent.filter((x) => x.to[0] === "bob@example.com" && /S 90\d/.test(x.subject));
+N.S900 = { n: "S900", t: "A hearing bill", m: [], x: ["comm", "A vote in the Senate Health Committee"], a: [[`${iso(t0 + 25 * D)}T10:00`, "Senate Health"]] };
+await run(20);
+ok(bobSent().length === 1 && bobSent()[0].text.includes("Senate Health Committee agenda"), "a meeting");
+N.S900.a = [[`${iso(t0 + 27 * D)}T14:00`, "Senate Health"]];
+await run(21);
+const mv = bobSent()[1] || { subject: "", text: "" };
+ok(/S 900 has a new date/.test(mv.subject) && mv.text.includes("It’s now on the Senate Health Committee agenda for") && mv.text.includes(" at 2 p.m., not "), `moved: ${mv.subject} ${mv.text.split("\n")[2]}`);
+// (Ann stars it only now: she wasn't told of the meeting, so its going isn't news to her.)
+await call("/emails/sync", { key: c2.key, add: ["ny:2025:S900"] });
+db.prepare("UPDATE bills SET since = ? WHERE bill = 'ny:2025:S900' AND person = (SELECT id FROM people WHERE email = 'ann@example.com')").run(day(21) + 36e5 * 4);
+delete N.S900;
+await run(22);
+const gn = bobSent()[2] || { subject: "", text: "" };
+ok(/S 900 is no longer on an agenda/.test(gn.subject) && (gn.text.match(/no longer/g) || []).length === 1 && gn.text.includes("It’s no longer on the Senate Health Committee agenda for"), `off: ${gn.subject}`);
+ok(!sent.some((x) => x.to[0] === "ann@example.com" && x.text.includes("NY S 900")), "not to someone who wasn't told of it");
+await run(23);
+ok(bobSent().length === 3, "said once");
+// Many meetings gone at once in a state: held, not said.
+N.S903 = { n: "S903", t: "x", m: [], a: [] };
+for (let i = 0; i < 12; i++) N[`S95${i}`] = { n: `S95${i}`, t: "x", m: [], a: [[`${iso(t0 + 40 * D)}T10:00`, `Committee ${i}`]] };
+await call("/emails/sync", { key: cb.key, add: Object.keys(N).filter((k) => /^S95/.test(k)).map((k) => `ny:2025:${k}`) });
+await run(24);
+const before = sent.length;
+for (let i = 0; i < 12; i++) delete N[`S95${i}`];
+await run(25);
+ok(sent.length === before, "a state's meetings all gone at once aren't said");
+await call("/emails/sync", { key: cb.key, remove: Array.from({ length: 12 }, (_, i) => `ny:2025:S95${i}`) });
+// Died when the session ended: the number alone in "e", said once.
+await call("/emails/sync", { key: cb.key, add: ["ny:2025:S902"] });
+files.ny[2025].e = [iso(t0 + 26 * D), "S902 A902"];
+await run(26);
+const died = sent[sent.length - 1];
+ok(died.to[0] === "bob@example.com" && died.subject === "NY S 902 died when the session ended" && died.text.includes("Died when the session ended,") && !died.html.includes("Write to"), `died with the session: ${died.subject}`);
+const n0 = sent.length;
+await run(27);
+ok(sent.length === n0, "said once");
+delete files.ny[2025].e;
+// Resend's webhook: only signed calls; a hard bounce deletes the address and keeps it out of sign-ups.
+const crypto = await import("node:crypto");
+env.RESEND_WEBHOOK = `whsec_${Buffer.from("a test secret").toString("base64")}`;
+const hook = (ev, o = {}) => {
+  const body = JSON.stringify(ev), id = "msg_1", ts = String(o.ts || Math.floor(Date.now() / 1000));
+  const sig = crypto.createHmac("sha256", Buffer.from("a test secret")).update(`${id}.${ts}.${body}`).digest("base64");
+  return call("/emails/resend", body, { headers: { "svix-id": id, "svix-timestamp": ts, "svix-signature": `v1,${o.bad ? "x" : ""}${sig}` } });
+};
+const bounce = (type) => ({ type: "email.bounced", data: { to: ["bob@example.com"], bounce: { type } } });
+ok((await hook(bounce("Permanent"), { bad: true })).status === 401 && bobBills(), "a webhook call not signed by Resend");
+ok((await hook(bounce("Permanent"), { ts: Math.floor(Date.now() / 1000) - 3600 })).status === 401, "an old webhook call");
+ok((await hook(bounce("Transient"))).status === 200 && bobBills(), "a bounce that may pass changes nothing");
+ok((await hook(bounce("Permanent"))).status === 200 && !db.prepare("SELECT COUNT(*) n FROM people WHERE email = 'bob@example.com'").get().n, "a hard bounce deletes the address");
+ok(!JSON.stringify(db.prepare("SELECT * FROM blocked").all()).includes("bob@"), "the block keeps a hash, not the address");
+const n1 = sent.length;
+ok((await call("/emails/signup", { email: "bob@example.com", bills: [] }, { ip: "22" })).status === 200 && sent.length === n1, "a bounced address gets nothing again");
+await hook({ type: "email.complained", data: { to: ["Ann <ann@example.com>"] } });
+ok(!db.prepare("SELECT COUNT(*) n FROM people WHERE email = 'ann@example.com'").get().n, "a spam complaint deletes the address");
+env.ALLOW = "ann@example.com";
 // Too many tries.
 for (let i = 0; i < 4; i++) await call("/emails/signup", { email: "ann@example.com", bills: [] }, { ip: "9" });
 ok((await call("/emails/signup", { email: "ann@example.com", bills: [] }, { ip: "8" })).status === 429, "too many tries");

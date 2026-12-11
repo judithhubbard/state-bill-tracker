@@ -4,6 +4,7 @@
 //   BillMoves.make(S, {BF, WR, BillFacts, today}).of(b, since) -> [[kind, day, words], ...], oldest first: the steps from
 //     the day `since` on. kind: "law", "veto", "gov", "override", "pass", "voters", "fail", "comm" (a committee's vote), "agree" (the houses settling their versions),
 //     "amend" (its text changed), "died".
+//   .ended(b, x, day) -> ["ended", day, words] for a bill that died when its session ended (billlabels.js says when), or null.
 //   .next(b) -> [step, words] for what comes next ("gov", "floor", "comm", "agree", "voters"), or null when the bill can't
 //     move or the record doesn't say.
 // Never: introduction, referrals, readings, calendars, the other house receiving it, sponsors, fiscal notes, law numbers,
@@ -89,7 +90,13 @@ const BillMoves = (() => {
       const n = BillFacts.commPlain(c), own = uni || new RegExp(`^(?:${keys.map((h) => hs[h]).join("|")}|Joint)\\b`, "i").test(n);
       return ["comm", `A vote in the ${own ? "" : `${hs[now.h]} `}${/^Committee\b/.test(n) ? n : `${n} Committee`}`];
     }
-    return { of, next };
+    // A bill that died with its session, as the site reads it (factsOf()'s x: no longer alive; not ended before it, carried
+    // over, passed inside another bill or a special session's): ["ended", day (the session's end), words], else null.
+    function ended(b, x, day) {
+      if (!day || x.alive || x.up || b.stage > 2 || x.stops || x.carried || x.partOf || WR.special(b)) return null;
+      return ["ended", day, "Died when the session ended"];
+    }
+    return { of, next, ended };
   }
   return { make };
 })();

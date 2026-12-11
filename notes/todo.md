@@ -213,9 +213,11 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
     results (2026-11-30), not yet looked at: "Delaware's explainer says 'the Legislature'; CT and HI's alternative routes
     drawn as one passage."
 16a. **Email alerts: built, hidden, tested by the owner only** (notes/email-alerts.md; not to be public until she says so).
-    She approved the email's look 2026-12-10. Left: the link in an opened bill; the button opening the contact box; meetings
-    moved or canceled; signing in on a new device; bounced addresses; bills that die when a session ends; the privacy
-    section's wording (hers to approve); a test with a few people in early January. See that the first real morning email came.
+    She approved the email's look 2026-12-10. Built 2026-12-11 (hidden as before): the link in an opened bill; the
+    button opening the contact box; meetings moved or gone from an agenda (the data can't say "canceled"); signing in on
+    another browser; bounces and complaints; bills that died when their session ended. Left for her: set up Resend's
+    webhook and its secret (notes/email-alerts.md, "Bounces and complaints"); approve the privacy wording (proposed there);
+    then a test with a few people in early January (add their addresses to ALLOW). See that the first real morning email came.
 17. **From the review of other trackers (2026-12-02), left:** (c) email alerts: 16a. (e) **Watchlist on
     more than one device** (none by design; the shared-list path covers part). (f) **Public tallies of positions** where
     a legislature publishes them (NV's Opinion Poll reports, the NY Senate's aye/nay, VA House and TX House comment

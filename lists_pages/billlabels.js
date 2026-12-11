@@ -35,7 +35,22 @@ const routine = S.routine || BillFacts.ROUTINE;
 // (The bill emails' steps of the last MOVE_DAYS days and what comes next, moves.js; a live or upcoming session's bills only.)
 const MOVE_DAYS = 14;
 const since = new Date(Date.parse(`${today()}T12:00:00Z`) - MOVE_DAYS * 864e5).toISOString().slice(0, 10);
-const BM = F.current || F.upcoming ? BillMoves.make(S, { BF, WR, BillFacts, today }) : null;
+const BMX = BillMoves.make(S, { BF, WR, BillFacts, today }), BM = F.current || F.upcoming ? BMX : null;
+// (And the day the session ended, when that's in the last ENDED_DAYS days, for its bills that died with it, as the site
+// reads it: once BillFacts' billsDied() says so, at the session's end (the profile's sessionEnds()) or else its last floor
+// vote; a session no longer current whose bills were still alive on December 31 of its last year (New York's), that day.)
+const ENDED_DAYS = 45;
+let endOn = "";
+try {
+  const ses = +input.session, end = S.sessionEnds ? S.sessionEnds(ses) : "", y2end = `${WR.lastYear(ses)}-12-31`;
+  const died = (Fx, t) => {
+    const WRx = WatchRules.make(S, () => Fx, { today: () => t }), BFx = BillFacts.make(S, { WR: WRx, facts: () => Fx, today: () => t, fmtDate });
+    return BFx.billsDied() ? (S.floorVotesEnd === false || (end && t > end) ? end : Fx.lastVote) : "";
+  };
+  const day = F.upcoming ? "" : F.current ? died(F, today()) : died({ ...F, current: true }, y2end) || y2end;
+  const from = new Date(Date.parse(`${today()}T12:00:00Z`) - ENDED_DAYS * 864e5).toISOString().slice(0, 10);
+  if (/^\d{4}-\d\d-\d\d$/.test(day || "") && day <= today() && day >= from) endOn = day;
+} catch (e) { endOn = ""; }
 const out = input.bills.map((b) => {
   b.dates = b.dates || {};
   b.topics = b.topics || [];
@@ -66,8 +81,10 @@ const out = input.bills.map((b) => {
   } catch (e) { odds = ""; }
   let moves = 0;
   try {
-    if (BM) {
-      const m = BM.of(b, since), up = (b.vers || []).length ? BM.next(b, play) : null;
+    if (BM || endOn) {
+      const m = BM ? BM.of(b, since) : [], up = BM && (b.vers || []).length ? BM.next(b, play) : null;
+      const e = endOn ? BMX.ended(b, x, endOn) : null;
+      if (e && !m.some((s) => s[0] === "died")) m.push(e);
       let due = "";
       try { due = b.stage === 4 && x.current ? S.govDeadline(b.dates.deliv, +input.session, !!BillFacts.specialOf(S.code, b.vers[0].p)) || "" : ""; } catch (e) {}
       if (m.length || up) moves = [m, up, due];

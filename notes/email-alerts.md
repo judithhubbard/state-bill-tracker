@@ -16,9 +16,38 @@
   following alone sends nothing. One email still; a list's bill says "On Earth list", a bill its author adds gets one
   line, a bill taken off stops. No sides in the email; the author can't see who gets emails. Read each morning from the lists
   Worker. Settings shows each list with a Stop. Signing up from a list covers that list, not the stars. Issues: not now.
-- **Not built yet:** the link in an opened bill; opening the bill's contact box from the email's button; meetings moved
-  or canceled; a sign-in link for a new device (signing up again with the same address does it now); stopping an address
-  that bounces; bills that die when a session ends; text of the privacy section.
+- **Built 2026-12-11 (still hidden the same way):**
+  - **In an opened bill:** "Email me updates" last in a starred bill's quiet row (tracker.html's logBlock(), the bill
+    panel only, not the watchlist's cards); the address field opens under the row. Once the starred bills' emails are on,
+    the panel says nothing (`BillEmails.link("", true)`): every bill would repeat it. It covers all the starred bills.
+  - **The email's button** ("Write to the governor") goes to the bill's page with `?contact`: the bill opens with
+    "Contact lawmakers about this bill" open (openFromHash(), TA_STATE's fold). The address bar then drops it.
+  - **A meeting moved or gone:** the Worker remembers the meetings it took in. One that's no longer in the bill's agendas
+    before its day: the same committee on another day says "It's now on the Senate Health Committee agenda for Thursday,
+    Dec 17, not Dec 15." (to everyone following); else "It's no longer on the Senate Health Committee agenda for Tuesday,
+    Dec 15." (only to those told of the meeting). **The data can't say "canceled":** a canceled meeting drops out of the
+    agendas, and so does a bill taken off one (or a meeting moved to another committee), and moves.json can't tell them
+    apart, so the email says only what's known. Ten or more of a state's meetings gone at once, over half of those known,
+    is taken for a failed agenda download and not said.
+  - **Signing in on another browser:** signing up with an address already signed up sends "Sign in to your bill emails"
+    in place of the confirming email; its click adds that browser's stars and stars the emails' bills there. The
+    settings page has "Sign in on this browser" (its private link is the proof), hidden where the browser is signed in.
+    The sign-up's answer is the same either way, so it doesn't tell anyone whether an address is signed up.
+  - **Bounces and complaints:** `/emails/resend`, Resend's webhook, checked by its signature (Svix's scheme, five
+    minutes' leeway). A hard bounce ("Permanent"), a spam complaint or a suppressed address is deleted at once as
+    unsubscribing does, and a hash of it (table `blocked`, never the address) keeps sign-ups from emailing it again.
+    **Needs the owner:** in Resend's dashboard, Webhooks, add `https://statebilltracker.org/emails/resend` with the events
+    email.bounced, email.complained and email.suppressed; then from alerts_worker/, `npx -y wrangler@4.152.0 secret put
+    RESEND_WEBHOOK` and paste its signing secret (whsec_...). Until then every call to it is refused (the sending key
+    can't make webhooks).
+  - **Died when the session ended:** "Died when the session ended, Dec 31." once, by the site's own reading (billfacts.js's
+    factsOf(): no longer alive; not ended before it, carried over, passed inside another bill or a special session's;
+    stage 2 or less), within 45 days of the end: once billsDied() says so, at its sessionEnds() or else its last floor
+    vote (Texas: June 2, 2025); a session no longer current whose bills were still alive on December 31 of its last year,
+    that day (New York's 2025-26, January 2027) (lists_pages/billlabels.js's endOn, moves.js's ended(); checked with a
+    made-up today for both). Bills whose only news is this are only numbers in moves.json ("e": [day, "S1 S2 ..."]: a whole
+    session's titles would be megabytes), so the email has the title only where the Worker already had it.
+- **Not built yet:** the privacy section's text (proposed below, for the owner).
 
 The owner, 2026-12-10: yes to the site holding people's emails and the bills they follow; "let's design it but not put it
 out yet." The screens: claude.ai/artifact/NqZckttWvbTaA4VaRxASHX (private to the owner).
@@ -71,3 +100,21 @@ Unsubscribing deletes the address and its list at once; the stars in the browser
   browser unless you publish it") also needs changing.
 - A test with the owner and a few people they choose, then everyone.
 - Later, maybe: followed lists and issues in the same email; text messages (they cost money for each one).
+
+## Proposed privacy wording (2026-12-11; for the owner to approve, not yet on the site)
+About page, "Your privacy" (about.html), in place of its paragraph; her own words kept where they still hold:
+
+> Your watchlist and settings stay in your own browser. If you share a list, its bills, its title and any notes you add
+> are stored so others can see them. If you sign up for emails, we keep your email address and which bills and lists you
+> get emails about, and nothing else: not your sides, notes or actions, and the emails have no tracking. They're sent
+> through Resend, which handles your address only to deliver them. Unsubscribing deletes your address at once; an
+> address that isn't confirmed is deleted after a week, and one that bounces or marks an email as spam is deleted too.
+> The site doesn't sell or share anything about you. We do count visits with GoatCounter, which doesn't track
+> individuals.
+
+(Dropped from hers: "The site doesn't ask for your name or email", no longer true once emails are open.)
+
+tracker.html's line under each state's page (line "Privacy: this site counts visits ..."):
+
+> Privacy: this site counts visits and which features get used, without cookies and without tracking anyone. Your
+> watchlist stays in your browser unless you publish it or sign up for emails about it.
