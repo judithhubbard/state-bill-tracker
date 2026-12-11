@@ -86,6 +86,8 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   Mississippi's photos; the vote fixes (AZ, MA, HI, TN, WY and others); bills a house voted down no longer "never voted on"
   (AZ HCR 2038 of 2024); Alabama's SB 377 of 2018 and SB 323 of 2022 as vetoed. Kansas 2025-26's stages were checked (286 laws). Then a publish with checks=true.
 - Older years after 2026-12-12 08:03 UTC: FL, then WV, then VA light-history what=true runs, one at a time.
+- January, as each state's main page moves to its 2027 session: an outgoing member's old address (ny, us) says "No longer in
+  office" and a new member's opens their full page (docs/features.md, "New and outgoing legislators' pages").
 - January: cf_usage.py's daily count (legislators' pages now come from the Function).
 - "What changed in this version" beyond New York: Illinois is filling (the job's "1,912 files left" at one request every
   10 seconds; 0 of 970 amended bills worked out on 2026-12-09): read a few bills once in. North Carolina built

@@ -80,7 +80,13 @@ def people(folder, st):
     from its data/people.json (person_pages.py): the words about each in their own page."""
     rows = []
     try:
-        members = json.load(open(os.path.join(folder, "data", "people.json"), encoding="utf-8")).get("m", {})
+        data = json.load(open(os.path.join(folder, "data", "people.json"), encoding="utf-8"))
+        members = data.get("m", {})
+        # (Members-elect, build_data.py's incoming_page().)
+        for slug, page in data.get("x", {}).items():
+            m = re.search(r'<main class="incoming">.*?<h1>(.*?)</h1>\n<p class="muted">(.*?)</p>', page, re.S)
+            if m:
+                rows.append([st, slug, html.unescape(m[1]), html.unescape(m[2])])
     except (OSError, ValueError):
         members = {}
     for slug, e in members.items():

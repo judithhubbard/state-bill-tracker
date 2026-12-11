@@ -1001,17 +1001,22 @@ li span {{ color: var(--muted); font-size: 14px; margin-left: 8px; }}
 """
 
 
-def next_page(session, current, template):
-    """The page of the next session before it has any bills (/<st>/2027, 2026-12-10, the owner): the state's header and
-    session buttons over the balance of power after the election (next_session.py), with none of the bill app. The
-    session's ordinary page takes its place, at the same address, once it has bills: each build writes the folder afresh.
-    template: the main page's, with the session buttons written in."""
+def session_opens(session):
+    """The session's first day ("2027-01-05"), from the state's profile.js, or None."""
     import subprocess
     run = subprocess.run(["node", os.path.join(HERE, "lists_pages", "profilefacts.js"), os.path.join(os.path.dirname(P.__file__), "profile.js"), str(session)],
                          capture_output=True, text=True)
     if run.returncode:
         raise SystemExit(f"lists_pages/profilefacts.js failed: {run.stderr[-2000:]}")
-    opens = json.loads(run.stdout)["opens"][str(session)] or next_session.OPENS.get(STATE)
+    return json.loads(run.stdout)["opens"][str(session)] or next_session.OPENS.get(STATE)
+
+
+def next_page(session, current, template):
+    """The page of the next session before it has any bills (/<st>/2027, 2026-12-10, the owner): the state's header and
+    session buttons over the balance of power after the election (next_session.py), with none of the bill app. The
+    session's ordinary page takes its place, at the same address, once it has bills: each build writes the folder afresh.
+    template: the main page's, with the session buttons written in."""
+    opens = session_opens(session)
     label = P.session_label(session)
     title = f"{P.SITE_NAME} {label}"
     template = re.sub(r"<title>.*?</title>", lambda m: f"<title>{html_escape(title)}</title>", template, count=1)
@@ -1054,20 +1059,22 @@ def moved_page(slug):
 """
 
 
-def former_page(p, seat, session, until, now):
+def former_page(p, seat, session, until, now, current=None, where=""):
     """The page at the address of a member of the session who no longer holds a seat (turnover(): North Dakota's 27
     members whose terms ended November 30, 2026): who they were, the day they left, their bills in the session (the main
-    page's ?who= view) and who holds the seat now (`now`, legislators() rows). Not indexed: it lasts until the session's
-    page is no longer the main one."""
+    page's ?who= view) and who holds the seat now (`now`, legislators() rows). Not indexed. until: None where the day
+    isn't known. current: the main page's session, when it isn't `session`: their bills are on the session's own page."""
     from urllib.parse import quote
     from datetime import date
     house, district = seat[0], re.match(r"\d+", seat[2:]).group()
-    where = P.seat_name(house, int(district)) if hasattr(P, "seat_name") else \
-        f'{"Senate" if house == "S" else getattr(P, "LOWER_NAME", "Assembly")} District {district}'
-    day = date.fromisoformat(until)
-    when = f"{day.strftime('%B')} {day.day}, {day.year}"
+    where = where or (P.seat_name(house, int(district)) if hasattr(P, "seat_name") else
+                      f'{"Senate" if house == "S" else getattr(P, "LOWER_NAME", "Assembly")} District {district}')
+    ended = "."
+    if until:
+        day = date.fromisoformat(until)
+        ended = f": their term ended {day.strftime('%B')} {day.day}, {day.year}."
     span = P.session_label(session)
-    who = f'../?who={quote(p["name"])}&h={house}&d={district}'
+    who = f'../{f"{session}.html" if current and current != session else ""}?who={quote(p["name"])}&h={house}&d={district}'
     succ = "".join(f'<li><a href="../{l["slug"]}/">{l["title"]} {html_escape(l["name"])}</a></li>' for l in now)
     title = f'{TITLES[house]} {p["name"]}'
     return f"""<!doctype html>
@@ -1083,12 +1090,98 @@ ul {{ list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 8px; }
 </style></head><body><main>
 <h1>{html_escape(title)}</h1>
 <p class="muted">{html_escape(p.get("party") or "")}{" · " if p.get("party") else ""}{html_escape(where)}</p>
-<p>No longer in office: their term ended {when}.</p>
+<p>No longer in office{ended}</p>
 <p><a href="{html_escape(who)}">Their bills in {span}</a></p>
 {f'<h2>{html_escape(where)} now</h2><ul>{succ}</ul>' if succ else ""}
 <p><a href="../">All bills</a></p>
 </main></body></html>
 """
+
+
+def incoming_page(x, house, session, opens, listed, slug):
+    """The page of a member elected in 2026 who isn't in office yet (2026-12-11, the owner): who they are, their seat and
+    when they start, at the address their full page takes over once the state's own member list has them. x: a row of
+    next_session.member_lists(). listed: whether the session's page has the list of members. Small (each is kept whole in
+    people.json, which the Pages Function reads), and not indexed: the full page is."""
+    title = f"{TITLES[house]}-elect {x['name']}"
+    party = {"D": "Democratic", "R": "Republican", "I": "Independent", "P": "Progressive"}.get(x["party"], "")
+    chamber = "Council" if STATE == "dc" else next_session.name_of(house, getattr(P, "LOWER_NAME", "Assembly"))
+    line = f"{chamber}, {x['seat']}" if chamber != "Legislature" else x["seat"]
+    years = re.match(r"[\d\u2013]+", P.session_label(session)).group()
+    when = f" The session opens {next_session.day_text(opens)}." if opens and opens > today_here() else ""
+    c = x.get("contact") or {}
+    reach = [f'<a href="mailto:{html_escape(c["email"])}">{html_escape(c["email"])}</a>' if c.get("email") else "",
+             html_escape(c.get("phone") or ""),
+             f'<a href="{html_escape(c["url"])}">Official page</a>' if str(c.get("url") or "").startswith("https://") else ""]
+    reach = " · ".join(filter(None, reach))
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>{html_escape(title)} · {P.SITE_NAME}</title>
+<style>
+:root {{ --bg: #f5f7f8; --fg: #132a2e; --muted: #46575c; --link: #00777e; color-scheme: light; }}
+@media (prefers-color-scheme: dark) {{ :root {{ --bg: #0f1515; --fg: #e4eded; --muted: #a2b3b5; --link: #4cc3be; color-scheme: dark; }} }}
+body {{ margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; padding: 40px 16px; }}
+main {{ max-width: 560px; margin: 0 auto; }} h1 {{ font-size: 26px; line-height: 1.25; margin: 20px 0 6px; }}
+p {{ margin: 0 0 12px; }} .muted {{ color: var(--muted); }} a {{ color: var(--link); font-weight: 600; overflow-wrap: anywhere; }}
+</style></head><body><main class="incoming">
+<a href="../">&larr; {P.SITE_NAME}</a>
+<h1>{html_escape(title)}</h1>
+<p class="muted">{party}{" · " if party else ""}{html_escape(line)}</p>
+<p>New in {years}.{when} Their bills will be listed here.</p>
+{f"<p>{reach}</p>" if reach else ""}{f'<p><a href="../{session}.html">All members in {years}</a></p>' if listed else ""}
+</main></body></html>
+"""
+
+
+def incoming_pages(session):
+    """{slug: html}: a page for each new member of the 2027 session (incoming_page()), until that session is the main one."""
+    then = P.session_of(next_session.YEAR)
+    if then <= session:
+        return {}
+    try:
+        lists = next_session.member_lists(STATE, P, then, legislators(session), False)
+    except Exception as e:  # (As on the session's own page: no list rather than no build.)
+        print(f"   LOOK: no pages for {then}'s new members: {type(e).__name__}: {e}")
+        return {}
+    rows = [(h, x) for h, xs in lists.items() for x in xs if x.get("page")]
+    if not rows:
+        return {}
+    opens, listed = session_opens(then), bool(next_session.empty_session(STATE, P, SESSIONS, session))
+    return {x["page"]: incoming_page(x, h, then, opens, listed, x["page"]) for h, x in rows}
+
+
+def kept_pages(legs, session):
+    """{slug: html}: the address of every member who had a page at the end of 2026 (states/members_2026.json) and no
+    longer has that one: "No longer in office" with their bills and their successor (2026-12-11, the owner: "what will
+    happen to the pages of outgoing ones?"), or on to their new address. Nothing while the member list is short of whole:
+    a bad download isn't an election."""
+    import balance
+    from states import seated as S
+    facts = balance.table()[STATE]["seats"]
+    if any(sum(l["house"] == h for l in legs) < n * 0.9 for h, n in facts.items()):
+        return {}
+    out, slugs, then = {}, {l["slug"]: l for l in legs}, next_session.kept_members(STATE)
+    for slug, (seat, name, party, where) in then.items():
+        house, district = seat[0], re.match(r"\d+", seat[2:]).group()
+        mine = [l for l in legs if l["house"] == house and S.same_member(l["name"], name)]
+        mine = [l for l in mine if str(l["district"]) == district] or mine or [l for l in legs if name_key(l["name"]) == name_key(name)]
+        if len(mine) == 1:
+            if mine[0]["slug"] != slug:
+                out.setdefault(slug, moved_page(mine[0]["slug"]))
+            continue
+        if mine:
+            continue  # (two it could be: say nothing)
+        now = [l for l in legs if l["house"] == house and str(l["district"]) == district]
+        page = former_page({"name": name, "party": party}, seat, P.session_of(2026), None, now if len(now) == 1 else [], session, where)
+        # (Where the address is a new member's of the same last name, first-last.)
+        key = name_key(name)
+        out.setdefault(slug if slug not in slugs else key.replace(" ", "-"), page)
+    # (A new member whose page was at first-last before, the last name's address being someone else's: incoming_page().)
+    for l in legs:
+        key = name_key(l["name"])
+        if l["slug"] in then and l["slug"] == key.split()[-1] and name_key(then[l["slug"]][1]) != key:
+            out.setdefault(key.replace(" ", "-"), moved_page(l["slug"]))
+    return out
 
 
 def html_escape(x):
@@ -4889,6 +4982,15 @@ def finish(session, core, current, urls):
                     put(slug, former_page(p, seat, session, gone[p["key"]], now))
                     wrote += 1
                 print(f"   {wrote} pages for members no longer in office")
+            # Every other member of 2026's old address, and the new members' pages until they take office (2026-12-11).
+            kept = {s: h for s, h in kept_pages(core["legislators"], session).items() if not taken(s)}
+            for s, h in kept.items():
+                put(s, h)
+            coming = {s: h for s, h in incoming_pages(session).items() if not taken(s)}
+            for s, h in coming.items():
+                put(s, h)
+            if kept or coming:
+                print(f"   {len(kept)} pages kept for members no longer in office or moved, {len(coming)} for members-elect")
             # (A folder the build writes or the Function's routes leave out, _routes.json: a file there, as before.)
             own = lambda s: os.path.isdir(os.path.join(GITHUB, s)) or s in (GOV_SLUG, "watchlist", "data", "assets", "bill")
             packed, left = person_pages.pack(person_page, {s: v for s, v in members.items() if not own(s)},

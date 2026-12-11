@@ -182,9 +182,9 @@ def member_lists(state, P, session, legs, not_elected):
     elif os.path.exists(path) or not_elected:
         if os.path.exists(path):
             people = json.load(open(path, encoding="utf-8")).get("people", {})
-            rows = [(seat[0], int(re.match(r"\d+", seat[2:]).group()), p["name"], p.get("party"), p["key"]) for seat, p in people.items() if p.get("name")]
+            rows = [(seat[0], int(re.match(r"\d+", seat[2:]).group()), p["name"], p.get("party"), p["key"], p) for seat, p in people.items() if p.get("name")]
         else:
-            rows = [(L["house"], L["district"], L["name"], L.get("party"), name_key(L["name"])) for L in legs]
+            rows = [(L["house"], L["district"], L["name"], L.get("party"), name_key(L["name"]), {}) for L in legs]
         # ("New": not a member of that house this session, as the session's own file had it.)
         own = os.path.join(P.DATA, f"contacts_{P.session_of(date.today().year)}.json")
         before = {(s[0], p["key"]) for s, p in json.load(open(own, encoding="utf-8")).get("people", {}).items()} if os.path.exists(own) else None
@@ -192,17 +192,53 @@ def member_lists(state, P, session, legs, not_elected):
         any_house = {}
         for L in legs:
             any_house.setdefault(name_key(L["name"]), L)
-        for h, d, name, party, key in rows:
+        for h, d, name, party, key, p in rows:
             L = here.get((h, key)) or here.get((h, name_key(name))) or any_house.get(name_key(name))
             out.setdefault(h, []).append({"name": name, "party": (party or "")[:1], "seat": seat_of(h, d), "sort": ("", d, name), "href": page(L),
-                                          "new": bool(before) and not not_elected and (h, key) not in before, "note": ""})
+                                          "new": bool(before) and not not_elected and (h, key) not in before, "note": "",
+                                          "contact": {k: p.get(k) for k in ("email", "phone", "url")}})
     facts = balance.table()[state]["seats"]
     for h, xs in out.items():
         # (An unfinished list isn't shown: fewer than 9 in 10 seats.)
         if h in facts and len(xs) < facts[h] * 0.9:
             return {}
         xs.sort(key=lambda x: x["sort"])
-    return out if set(facts) <= set(out) else {}
+    if not set(facts) <= set(out):
+        return {}
+    _new_pages(state, P, out, legs)
+    return out
+
+
+def kept_members(state):
+    """{slug: [seat id, name, party, where]}: the state's members at the end of 2026 (tools/members_snapshot.py)."""
+    with open(os.path.join(HERE, "states", "members_2026.json"), encoding="utf-8") as f:
+        return json.load(f).get(state) or {}
+
+
+def _new_pages(state, P, lists, legs):
+    """Each new member's own page (build_data.py's incoming_page(), 2026-12-11, the owner): x["page"], its address, and
+    x["href"] to it. The address legislators() gives them in January, the last name, or first-last where two share it;
+    first-last too where the last name's address is someone else's today. None where both are taken."""
+    from fetch_contacts import name_key
+    lasts = [name_key(x["name"]).split()[-1:] for xs in lists.values() for x in xs]
+    count = {}
+    for w in lasts:
+        for k in w:
+            count[k] = count.get(k, 0) + 1
+    then = kept_members(state)
+    taken = {L.get("slug") for L in legs} | set(then) | set(getattr(P, "MOVED_PAGES", None) or {}) | {"governor", "president", "watchlist", "data", "assets", "bill", "bills"}
+    taken |= {k for n in [L["name"] for L in legs] + [r[1] for r in then.values()] for k in name_key(n).split()[-1:]}
+    for xs in lists.values():
+        for x in xs:
+            key = name_key(x["name"])
+            if not x["new"] or x["href"] or not key:
+                continue
+            last = key.split()[-1]
+            slug = next((s for s in ([last] if count[last] == 1 else []) + [key.replace(" ", "-")]
+                         if s not in taken and re.fullmatch(r"[a-z][a-z0-9-]+", s)), None)
+            if slug:
+                taken.add(slug)
+                x["page"], x["href"] = slug, f"{slug}/"
 
 
 def _members_html(state, P, lists, years):

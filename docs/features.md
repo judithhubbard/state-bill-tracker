@@ -2040,6 +2040,14 @@ Nebraska's house is nonpartisan, Alaska's are coalitions.
 **Mistakes on a person's page (2026-12-10, the owner):** each legislator's and governor's page ends its card with "See a
 mistake? Tell us", an email to statebilltracker@gmail.com with the name and page filled in (`mistakeLine()`).
 
+**New and outgoing legislators' pages (2026-12-11, the owner):** a member elected in 2026 gets a small page ("Sen.-elect
+Abdul El-Sayed", party, seat, when the session opens; build_data.py's `incoming_page()`), linked from the 2027 page's
+members and found by the front page's search, at the address their full page takes in January (`next_session._new_pages()`:
+the last name, or first-last while another member has that address). Every member of 2026's address keeps working after they
+leave (`kept_pages()`, from the snapshot states/members_2026.json, tools/members_snapshot.py): "No longer in office", their
+bills in the last session and who holds the seat now, or on to their new address. Not done while a member list is under 90%
+whole. The next snapshot: December 2028.
+
 **A legislator's page, for search engines (2026-12-10, the owner):** each member's page holds their name, party, seat,
 committees and latest bills (five, or three where a state has over 260 members) in the page itself, where it said
 "Loading bills…" (build_data.py's `person_words()`); tracker.html's card replaces it. Kept short: a state's members are all
