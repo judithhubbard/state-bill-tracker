@@ -1,7 +1,8 @@
 // State Bill Tracker: the bill emails (notes/email-alerts.md). At most one email a day, only when a starred bill moved.
 //   POST /emails/signup {email, bills}      asks for a confirming email; the answer is the same whoever asks
 //   GET  /emails/confirm?t=                 that email's button: the page then POSTs the token, and keeps a key in the browser
-//   POST /emails/sync {key, add, remove}    a signed-up browser's changes to its stars; answers what its emails cover
+//   POST /emails/sync {key, add, remove, madd, mremove}  a signed-up browser's changes to its stars (and to the
+//                                           legislators it follows); answers what its emails cover
 //   POST /emails/list {key, slug, on}       emails about a list, or with no slug about the starred bills
 //   GET, POST /emails/settings?k=           daily or weekly
 //   GET, POST /emails/stop?k=&b=            stop emails about one bill
@@ -19,6 +20,10 @@ const BILL = /^[a-z]{2}:\d{4}:[A-Z]{1,7}\d{1,6}$/;
 const EMAIL = /^[^\s@<>"',;:\\()[\]]{1,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
 const MAX_BILLS = 300, MAX_LISTS = 30;
 const SLUG = /^[a-z0-9][a-z0-9-]{0,60}$/;
+// A legislator followed (lists_pages/memberfollow.js's forEmails()): "st|house|slug|name", "ny|S|myrie|Zellnor Myrie".
+const MEMBER = /^[a-z]{2}\|[A-Z]\|[a-z0-9][a-z0-9-]{0,60}\|[^|<>"]{1,80}$/;
+const MAX_MEMBERS = 50;
+const memberList = (x) => [...new Set((Array.isArray(x) ? x : []).filter((m) => typeof m === "string" && MEMBER.test(m)))].slice(0, MAX_MEMBERS);
 const slugList = (x) => [...new Set((Array.isArray(x) ? x : []).filter((s) => typeof s === "string" && SLUG.test(s)))].slice(0, MAX_LISTS);
 
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -45,7 +50,7 @@ function same(a, b) {
 // An address and everything about it deleted (unsubscribing, or Resend's word that it bounced or called an email spam).
 async function forget(env, email) {
   const p = await env.DB.prepare("SELECT id FROM people WHERE email = ?").bind(email).first();
-  await env.DB.batch([...(p ? ["bills", "lists", "mutes"].map((x) => env.DB.prepare(`DELETE FROM ${x} WHERE person = ?`).bind(p.id)) : []),
+  await env.DB.batch([...(p ? ["bills", "lists", "mutes", "members"].map((x) => env.DB.prepare(`DELETE FROM ${x} WHERE person = ?`).bind(p.id)) : []),
     env.DB.prepare("DELETE FROM asks WHERE email = ?").bind(email), env.DB.prepare("DELETE FROM people WHERE email = ?").bind(email)]);
 }
 // Whether a webhook call is Resend's: signed as Svix signs ("svix-id.svix-timestamp.body", HMAC-SHA256 with the secret
@@ -74,6 +79,7 @@ async function send(env, mails, idem) {
   if (!r.ok) throw new Error(`Resend answered ${r.status}`);
 }
 const addBills = (env, id, bills, since) => bills.map((b) => env.DB.prepare("INSERT OR IGNORE INTO bills (person, bill, since) SELECT ?1, ?2, ?3 WHERE (SELECT COUNT(*) FROM bills WHERE person = ?1) < ?4").bind(id, b, since, MAX_BILLS));
+const addMembers = (env, id, ms, since) => ms.map((m) => env.DB.prepare("INSERT OR IGNORE INTO members (person, member, since) SELECT ?1, ?2, ?3 WHERE (SELECT COUNT(*) FROM members WHERE person = ?1) < ?4").bind(id, m, since, MAX_MEMBERS));
 const addLists = (env, id, slugs, since) => slugs.map((s) => env.DB.prepare("INSERT OR IGNORE INTO lists (person, slug, since) SELECT ?1, ?2, ?3 WHERE (SELECT COUNT(*) FROM lists WHERE person = ?1) < ?4").bind(id, s, since, MAX_LISTS));
 // What a person's emails cover: their starred bills or not, and which lists.
 const covers = async (env, p) => ({ stars: !!p.stars, lists: (await env.DB.prepare("SELECT slug FROM lists WHERE person = ?").bind(p.id).all()).results.map((x) => x.slug) });
@@ -89,6 +95,39 @@ async function readList(env, slug, day, now) {
     env.DB.prepare("INSERT OR IGNORE INTO list_bills (slug, bill, added) SELECT ?1, value, ?3 FROM json_each(?2)").bind(slug, JSON.stringify(bills), first ? 0 : now),
     env.DB.prepare("DELETE FROM list_bills WHERE slug = ?1 AND bill NOT IN (SELECT value FROM json_each(?2))").bind(slug, JSON.stringify(bills)),
     env.DB.prepare("INSERT INTO list_info (slug, title, day) VALUES (?1, ?2, ?3) ON CONFLICT (slug) DO UPDATE SET title = CASE WHEN ?2 = '' THEN title ELSE ?2 END, day = ?3").bind(slug, l.title || "", day),
+  ]);
+}
+// A legislator's bills in their state's live sessions, read from the site's member files (build_data.py's write_members(),
+// found as lists_pages/memberfollow.js finds them: by last name, then the same name, else the same page), into the tables.
+// Files that can't be read keep what it had; a member not found (out of office) has no bills. Bills theirs the first time
+// aren't "added". got: this run's files, so a state's index is read once.
+const fold = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const lastKey = (name) => fold(name).split(/\s+/).map((w) => w.replace(/[^a-z]/g, "")).filter((w) => w && !["jr", "sr", "ii", "iii", "iv"].includes(w)).pop() || "";
+const whole = (name) => fold(name).replace(/[^a-z]/g, "");
+const fnv = (s) => { let h = 0x811c9dc5; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0; return h; };
+async function readMember(env, member, day, now, got = new Map()) {
+  const [st, house, slug, name] = member.split("|");
+  const file = (u) => { if (!got.has(u)) got.set(u, fetch(`${SITE}/${st}/data/${u}`, { headers: { "Cache-Control": "no-cache" } }).then((r) => (r.ok ? r.json() : null)).catch(() => null)); return got.get(u); };
+  const ix = await file("status.json");
+  if (!ix) return;
+  const k = lastKey(name), bills = [];
+  let who = "";
+  for (const [session, x] of Object.entries(ix).sort()) {
+    if (!x || !x.l || !x.m) continue;
+    const n = x.m.length / 8, i = fnv(k) % n, p = await file(`v/${session}.${x.m.slice(8 * i, 8 * i + 8)}.m${i}.json`);
+    if (!p) return;
+    const xs = p[k] || [];
+    const e = xs.find((y) => whole(y[2]) === whole(name) && y[1] === house) || xs.find((y) => whole(y[2]) === whole(name)) || xs.find((y) => y[0] === slug && fold(y[2])[0] === fold(name)[0]);
+    if (!e) continue;
+    who = `${e[3] ? `${e[3]} ` : ""}${e[2]}`;
+    for (const [num] of e[4]) bills.push(`${st}:${session}:${num}`);
+  }
+  const list = billList(bills, 2000);
+  const first = !(await env.DB.prepare("SELECT 1 x FROM member_info WHERE member = ?").bind(member).first());
+  await env.DB.batch([
+    env.DB.prepare("INSERT OR IGNORE INTO member_bills (member, bill, added) SELECT ?1, value, ?3 FROM json_each(?2)").bind(member, JSON.stringify(list), first ? 0 : now),
+    env.DB.prepare("DELETE FROM member_bills WHERE member = ?1 AND bill NOT IN (SELECT value FROM json_each(?2))").bind(member, JSON.stringify(list)),
+    env.DB.prepare("INSERT INTO member_info (member, name, day) VALUES (?1, ?2, ?3) ON CONFLICT (member) DO UPDATE SET name = CASE WHEN ?2 = '' THEN name ELSE ?2 END, day = ?3").bind(member, who || name, day),
   ]);
 }
 // A page's script that signs this browser in (the confirming link, or the settings page's button): POSTs body to url, keeps
@@ -155,7 +194,7 @@ async function handle(req, env) {
     // stranger can't add bills to someone's list.)
     const again = !!(await env.DB.prepare("SELECT 1 x FROM people WHERE email = ?").bind(email).first());
     const t = random(20);
-    await env.DB.prepare("INSERT INTO asks (hash, email, bills, expires) VALUES (?, ?, ?, ?)").bind(await sha(t), email, JSON.stringify({ bills, lists, stars: !lists.length, again }), now + 7 * DAY).run();
+    await env.DB.prepare("INSERT INTO asks (hash, email, bills, expires) VALUES (?, ?, ?, ?)").bind(await sha(t), email, JSON.stringify({ bills, lists, stars: !lists.length, again, members: lists.length ? [] : memberList(b.members) }), now + 7 * DAY).run();
     await send(env, [confirmMail(email, lists.length ? -1 : bills.length, `${SITE}/emails/confirm?t=${t}`, again)]);
     return json({ ok: true });
   }
@@ -169,7 +208,7 @@ async function handle(req, env) {
     const p = await env.DB.prepare("SELECT * FROM people WHERE email = ?").bind(ask.email).first();
     // (The link works for an hour after it's first opened, so a mail scanner that opens it first doesn't use it up.)
     const what = JSON.parse(ask.bills);
-    await env.DB.batch([...(what.stars ? [env.DB.prepare("UPDATE people SET stars = 1 WHERE id = ?").bind(p.id), ...addBills(env, p.id, what.bills, now)] : []), ...addLists(env, p.id, what.lists, now), env.DB.prepare("UPDATE asks SET expires = MIN(expires, ?) WHERE hash = ?").bind(now + 36e5, ask.hash)]);
+    await env.DB.batch([...(what.stars ? [env.DB.prepare("UPDATE people SET stars = 1 WHERE id = ?").bind(p.id), ...addBills(env, p.id, what.bills, now)] : []), ...addLists(env, p.id, what.lists, now), ...(what.stars ? addMembers(env, p.id, memberList(what.members), now) : []), env.DB.prepare("UPDATE asks SET expires = MIN(expires, ?) WHERE hash = ?").bind(now + 36e5, ask.hash)]);
     const rows = await env.DB.prepare("SELECT bill FROM bills WHERE person = ?").bind(p.id).all();
     for (const s of what.lists) await readList(env, s, isoDay(now), now).catch(() => {});
     if (what.stars) p.stars = 1;
@@ -189,7 +228,9 @@ async function handle(req, env) {
     if (!p) return json({ error: "gone" }, 404);
     const add = p.stars ? billList(b.add) : [];
     // (Starred again: its emails start again too.)
-    const todo = [...addBills(env, p.id, add, now), ...add.map((x) => env.DB.prepare("DELETE FROM mutes WHERE person = ? AND bill = ?").bind(p.id, x)), ...billList(b.remove).map((x) => env.DB.prepare("DELETE FROM bills WHERE person = ? AND bill = ?").bind(p.id, x))];
+    const todo = [...addBills(env, p.id, add, now), ...add.map((x) => env.DB.prepare("DELETE FROM mutes WHERE person = ? AND bill = ?").bind(p.id, x)), ...billList(b.remove).map((x) => env.DB.prepare("DELETE FROM bills WHERE person = ? AND bill = ?").bind(p.id, x)),
+      // (Legislators followed in this browser, while its starred bills' emails are on: each one's bills join the emails.)
+      ...(p.stars ? addMembers(env, p.id, memberList(b.madd), now) : []), ...memberList(b.mremove).map((x) => env.DB.prepare("DELETE FROM members WHERE person = ? AND member = ?").bind(p.id, x))];
     if (todo.length) await env.DB.batch(todo);
     return json({ ok: true, ...(await covers(env, p)) });
   }
@@ -226,6 +267,7 @@ async function handle(req, env) {
     if (post) {
       const f = await req.formData();
       if (f.has("off")) { await turn(env, p, String(f.get("off")), false, now); said = "<p role='status'><b>Stopped.</b></p>"; }
+      else if (f.has("offm")) { await env.DB.prepare("DELETE FROM members WHERE person = ? AND member = ?").bind(p.id, String(f.get("offm"))).run(); said = "<p role='status'><b>Stopped.</b></p>"; }
       else {
       const o = f.get("often") === "w" ? "w" : "d";
       await env.DB.prepare("UPDATE people SET often = ? WHERE id = ?").bind(o, p.id).run();
@@ -234,8 +276,10 @@ async function handle(req, env) {
     }
     const n = (await env.DB.prepare("SELECT COUNT(*) n FROM bills WHERE person = ?").bind(p.id).first()).n;
     const ls = (await env.DB.prepare("SELECT l.slug, i.title FROM lists l LEFT JOIN list_info i ON i.slug = l.slug WHERE l.person = ? ORDER BY i.title").bind(p.id).all()).results;
-    const offRow = (slug, name) => form(`/emails/settings?k=${q}`, `<input type="hidden" name="off" value="${esc(slug)}"><p class="row"><span>${name}</span><button class="quiet" aria-label="Stop emails about ${esc(name.replace(/<[^>]+>/g, ""))}">Stop</button></p>`);
-    const about = (p.stars ? offRow("", `Your starred bills (${n})`) : "") + ls.map((l) => offRow(l.slug, `<a href="/list/${esc(l.slug)}/">${esc(l.title || "A list")}</a>`)).join("");
+    const ms = (await env.DB.prepare("SELECT m.member, i.name FROM members m LEFT JOIN member_info i ON i.member = m.member WHERE m.person = ? ORDER BY m.since").bind(p.id).all()).results;
+    const offRow = (slug, name, field = "off") => form(`/emails/settings?k=${q}`, `<input type="hidden" name="${field}" value="${esc(slug)}"><p class="row"><span>${name}</span><button class="quiet" aria-label="Stop emails about ${esc(name.replace(/<[^>]+>/g, ""))}">Stop</button></p>`);
+    const about = (p.stars ? offRow("", `Your starred bills (${n})`) : "") + ls.map((l) => offRow(l.slug, `<a href="/list/${esc(l.slug)}/">${esc(l.title || "A list")}</a>`)).join("")
+      + ms.map((m) => { const [st, , slug, name] = m.member.split("|"); return offRow(m.member, `<a href="/${esc(st)}/${esc(slug)}/">Bills by ${esc(m.name || name)}</a>`, "offm"); }).join("");
     const radio = (v, t, d) => `<label><input type="radio" name="often" value="${v}"${p.often === v ? " checked" : ""}> <span><b>${t}</b><br><small>${d}</small></span></label>`;
     return html("Your bill emails", `<h1>Your bill emails</h1><p>Sent to <b>${esc(p.email)}</b></p>${said}${form(`/emails/settings?k=${q}`, `<fieldset><legend>How often</legend>${radio("d", "Daily", "Only on days a bill moves")}${radio("w", "Weekly", "Mondays. You could miss a hearing.")}</fieldset><button>Save</button>`)}
 <h2>Emails about</h2>${about || "<p>Nothing now.</p>"}
@@ -325,7 +369,11 @@ async function mailFor(env, p, today) {
     AND (s.kind <> 'off' OR EXISTS (SELECT 1 FROM steps g WHERE g.bill = s.bill AND g.kind IN ('agenda', 'moved') AND g.day = s.day AND (g.words = s.words OR substr(g.words, 1, length(s.words) + 1) = s.words || '|') AND g.seen <= ?2 AND g.seen > b.since))
     ORDER BY s.day`).bind(p.id, p.last_sent, today).all()).results;
   // (Bills their lists' authors added since the last email, and not already followed some other way.)
-  const added = (await env.DB.prepare("SELECT x.bill, i.title FROM lists l JOIN list_bills x ON x.slug = l.slug JOIN list_info i ON i.slug = l.slug JOIN people p ON p.id = l.person WHERE l.person = ?1 AND x.added > ?2 AND x.added > l.since AND NOT EXISTS (SELECT 1 FROM bills b WHERE b.person = ?1 AND b.bill = x.bill) ORDER BY i.title, x.bill").bind(p.id, p.last_sent).all()).results;
+  let added = (await env.DB.prepare("SELECT x.bill, i.title FROM lists l JOIN list_bills x ON x.slug = l.slug JOIN list_info i ON i.slug = l.slug JOIN people p ON p.id = l.person WHERE l.person = ?1 AND x.added > ?2 AND x.added > l.since AND NOT EXISTS (SELECT 1 FROM bills b WHERE b.person = ?1 AND b.bill = x.bill) ORDER BY i.title, x.bill").bind(p.id, p.last_sent).all()).results;
+  // (Bills a legislator they follow introduced since the last email (or that became theirs), not already followed some
+  // other way: "New bills by Sen. Zellnor Myrie: NY S 120".)
+  const fresh = (await env.DB.prepare("SELECT x.bill, i.name title FROM members m JOIN member_bills x ON x.member = m.member JOIN member_info i ON i.member = m.member JOIN people q ON q.id = m.person WHERE m.person = ?1 AND x.added > ?2 AND x.added > m.since AND NOT (q.stars = 1 AND EXISTS (SELECT 1 FROM bills b WHERE b.person = ?1 AND b.bill = x.bill)) ORDER BY i.name, x.bill").bind(p.id, p.last_sent).all()).results;
+  added = [...added, ...fresh.map((x) => ({ ...x, by: 1 }))];
   if (!rows.length && !added.length) return null;
   const since = Object.fromEntries((await env.DB.prepare("SELECT bill, since FROM follows WHERE person = ?").bind(p.id).all()).results.map((x) => [x.bill, isoDay(x.since)]));
   const by = new Map();
@@ -346,22 +394,29 @@ async function mailFor(env, p, today) {
   // (Which lists a bill is on, for one that isn't starred.)
   const on = (await env.DB.prepare("SELECT x.bill, i.title FROM lists l JOIN list_bills x ON x.slug = l.slug JOIN list_info i ON i.slug = l.slug JOIN people p ON p.id = l.person WHERE l.person = ?1 AND NOT (p.stars = 1 AND EXISTS (SELECT 1 FROM bills b WHERE b.person = ?1 AND b.bill = x.bill))").bind(p.id).all()).results;
   for (const b of list) b.lists = [...new Set(on.filter((x) => b.keys.includes(x.bill)).map((x) => x.title).filter(Boolean))];
+  // (And whose bill it is, for a legislator's bill that isn't starred: "By Sen. Zellnor Myrie".)
+  const mine = (await env.DB.prepare("SELECT x.bill, i.name FROM members m JOIN member_bills x ON x.member = m.member JOIN member_info i ON i.member = m.member JOIN people p ON p.id = m.person WHERE m.person = ?1 AND NOT (p.stars = 1 AND EXISTS (SELECT 1 FROM bills b WHERE b.person = ?1 AND b.bill = x.bill))").bind(p.id).all()).results;
+  for (const b of list) b.by = [...new Set(mine.filter((x) => b.keys.includes(x.bill)).map((x) => x.name).filter(Boolean))];
   if (!list.length && !added.length) return null;
   const lists = (await env.DB.prepare("SELECT i.title FROM lists l LEFT JOIN list_info i ON i.slug = l.slug WHERE l.person = ? ORDER BY l.since").bind(p.id).all()).results.map((x) => x.title);
-  return alertMail(p.email, list, await keyFor(env, p.id), today, added, { often: p.often, stars: p.stars, lists });
+  const members = (await env.DB.prepare("SELECT i.name FROM members m LEFT JOIN member_info i ON i.member = m.member WHERE m.person = ? ORDER BY m.since").bind(p.id).all()).results.map((x) => x.name || "");
+  return alertMail(p.email, list, await keyFor(env, p.id), today, added, { often: p.often, stars: p.stars, lists, members });
 }
 export async function morning(env, now = Date.now()) {
   const today = isoDay(now), monday = eastern(now).getUTCDay() === 1;
   const stale = (await env.DB.prepare("SELECT DISTINCT l.slug FROM lists l LEFT JOIN list_info i ON i.slug = l.slug WHERE i.day IS NULL OR i.day <> ? LIMIT 15").bind(today).all()).results;
   // (A list that can't be read today is tried for the first half hour, then left as it was.)
   if (stale.length && new Date(now).getUTCHours() === 11 && new Date(now).getUTCMinutes() < 30) { for (const { slug } of stale) await readList(env, slug, today, now).catch(() => {}); return; }
+  // (Then the legislators followed, each one's bills, before their states' news is taken in: until 11:45.)
+  const staleM = (await env.DB.prepare("SELECT DISTINCT m.member FROM members m LEFT JOIN member_info i ON i.member = m.member WHERE i.day IS NULL OR i.day <> ? LIMIT 12").bind(today).all()).results;
+  if (staleM.length && new Date(now).getUTCHours() === 11 && new Date(now).getUTCMinutes() < 45) { const got = new Map(); for (const { member } of staleM) await readMember(env, member, today, now, got).catch(() => {}); return; }
   const sts = (await env.DB.prepare("SELECT DISTINCT substr(bill, 1, 2) st FROM follows WHERE substr(bill, 1, 2) NOT IN (SELECT st FROM states WHERE day = ?) LIMIT 8").bind(today).all()).results;
   if (sts.length) { for (const { st } of sts) await readState(env, st, today, now).catch(() => {}); return; }
   const start = Date.parse(`${today}T05:00:00Z`);
   const key = `sent${today}`, used = (await env.DB.prepare("SELECT n FROM hits WHERE k = ?").bind(key).first())?.n || 0, room = Math.min(20, (+env.DAILY_CAP || 95) - used);
   if (room <= 0) return;
   // (Those with news, longest since their last email first. A state held today keeps its news for another day: none was taken in.)
-  const ready = (await env.DB.prepare("SELECT p.* FROM people p WHERE p.last_sent < ?1 AND (p.often = 'd' OR ?2 = 1) AND (EXISTS (SELECT 1 FROM follows b JOIN steps s ON s.bill = b.bill WHERE b.person = p.id AND s.seen > p.last_sent AND s.seen > b.since) OR EXISTS (SELECT 1 FROM lists l JOIN list_bills x ON x.slug = l.slug WHERE l.person = p.id AND x.added > p.last_sent AND x.added > l.since)) ORDER BY p.last_sent LIMIT ?3").bind(start, monday ? 1 : 0, room).all()).results;
+  const ready = (await env.DB.prepare("SELECT p.* FROM people p WHERE p.last_sent < ?1 AND (p.often = 'd' OR ?2 = 1) AND (EXISTS (SELECT 1 FROM follows b JOIN steps s ON s.bill = b.bill WHERE b.person = p.id AND s.seen > p.last_sent AND s.seen > b.since) OR EXISTS (SELECT 1 FROM lists l JOIN list_bills x ON x.slug = l.slug WHERE l.person = p.id AND x.added > p.last_sent AND x.added > l.since) OR EXISTS (SELECT 1 FROM members m JOIN member_bills x ON x.member = m.member WHERE m.person = p.id AND x.added > p.last_sent AND x.added > m.since)) ORDER BY p.last_sent LIMIT ?3").bind(start, monday ? 1 : 0, room).all()).results;
   const mails = [], ids = [];
   for (const p of ready) {
     if (!allowed(env, p.email)) continue;
@@ -375,7 +430,8 @@ export async function morning(env, now = Date.now()) {
   else await env.DB.batch([
     env.DB.prepare("DELETE FROM asks WHERE expires < ?").bind(now), env.DB.prepare("DELETE FROM hits WHERE expires < ?").bind(now),
     env.DB.prepare("DELETE FROM steps WHERE seen < ? AND day < ?").bind(now - 60 * DAY, isoDay(now - 30 * DAY)), env.DB.prepare("DELETE FROM info WHERE bill NOT IN (SELECT bill FROM follows)"),
-    env.DB.prepare("DELETE FROM list_info WHERE slug NOT IN (SELECT slug FROM lists)"), env.DB.prepare("DELETE FROM list_bills WHERE slug NOT IN (SELECT slug FROM lists)")]);
+    env.DB.prepare("DELETE FROM list_info WHERE slug NOT IN (SELECT slug FROM lists)"), env.DB.prepare("DELETE FROM list_bills WHERE slug NOT IN (SELECT slug FROM lists)"),
+    env.DB.prepare("DELETE FROM member_info WHERE member NOT IN (SELECT member FROM members)"), env.DB.prepare("DELETE FROM member_bills WHERE member NOT IN (SELECT member FROM members)")]);
 }
 
 export default {

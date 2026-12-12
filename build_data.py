@@ -3172,6 +3172,56 @@ def bills_by_member(inputs, legs):
     return out
 
 
+def member_key(name):
+    """A member's last name as the member files key it ("José De La Cruz Jr." -> "cruz"): letters only, accents dropped,
+    a suffix left out. lists_pages/memberfollow.js's lastKey() is the same."""
+    import unicodedata
+    words = [re.sub(r"[^a-z]", "", unicodedata.normalize("NFD", w).encode("ascii", "ignore").decode().lower()) for w in str(name or "").split()]
+    words = [w for w in words if w and w not in ("jr", "sr", "ii", "iii", "iv")]
+    return words[-1] if words else ""
+
+
+MEMBERS_GZ = 12_000  # each member piece, gzipped (as the status pieces)
+
+
+def write_members(session, inputs, legs):
+    """The bills each sitting member sponsors in a live session, for following a legislator (2026-12-12, the owner): on
+    Your bills and in the bill emails (lists_pages/memberfollow.js, alerts_worker/). data/v/<session>.<hash>.m<k>.json,
+    {last name (member_key()): [[slug, house, name, title, [[number, last action's day, stage], ...]], ...]}, a member in
+    piece shard_of(member_key(name), n); every member is listed, with or without bills, so a member not found has left
+    office. Prime sponsors only (each version's, as the rows' sponsor line: bills_by_member()). The pieces' hashes go in
+    data/status.json as the session's "m" (8 characters each)."""
+    import hashlib
+    by = bills_by_member(inputs, legs) if legs else {}
+    entries = defaultdict(list)
+    for leg in legs or []:
+        if not leg.get("slug"):
+            continue
+        bills = [[lead, row[3] or "", row[2]] for lead, row in by.get(leg["id"], [])]
+        entries[member_key(leg["name"])].append([leg["slug"], leg["house"], leg["name"], leg["title"], bills])
+    if not entries:
+        return ""
+    def make(n):
+        out = [{} for _ in range(n)]
+        for k, xs in entries.items():
+            out[shard_of(k, n)][k] = xs
+        return [json.dumps(x, separators=(",", ":"), ensure_ascii=False) for x in out]
+    n = max(1, -(-len(gzip.compress(json.dumps(entries, ensure_ascii=False).encode(), 6)) // MEMBERS_GZ))
+    texts = make(n)
+    hashes = [hashlib.sha256(t.encode("utf-8")).hexdigest()[:8] for t in texts]
+    os.makedirs(os.path.join(GITHUB, "data", "v"), exist_ok=True)
+    for k, (h, t) in enumerate(zip(hashes, texts)):
+        with open(os.path.join(GITHUB, "data", "v", f"{session}.{h}.m{k}.json"), "w", encoding="utf-8") as f:
+            f.write(t)
+    path = os.path.join(GITHUB, "data", "status.json")
+    index = json.load(open(path))
+    if str(session) in index:
+        index[str(session)]["m"] = "".join(hashes)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(index, f, separators=(",", ":"), ensure_ascii=False)
+    return "".join(hashes)
+
+
 def write_status(session, inputs, page, live, facts=None, labels=None, current=None, legs=None):
     """Where each bill is, for the front page's "Your bills" (home.html) and /your-bills/, which show the bills a visitor
     starred on any state's page or on the front page: data/status_<session>.json, {"page", "live" (the session isn't
@@ -4728,6 +4778,9 @@ def finish(session, core, current, urls):
         write_issues(session, core["issues"], urls.get(str(session)) or "./", current, labels)
         write_status(session, core["status"], urls.get(str(session)) or "./", session >= current, facts, labels, current,
                      core.get("legislators") if session == current else None)
+        # (Each sitting member's bills in a live session, for following a legislator: write_members().)
+        if session >= current:
+            write_members(session, core["status"], core.get("legislators") or [])
         # (An earlier session too, for the weeks after it ended: its bills that died with it, billlabels.js's endOn.)
         write_moves(session, core["status"], urls.get(str(session)) or "./", labels, keep=session >= current)
     # The template is written with New York's names (title, header and the script that updates them).
@@ -4794,6 +4847,8 @@ def finish(session, core, current, urls):
     # other pages), and the watchlist's rows and groups (lists_pages/watchrows.js and rows.css, shared with /your-bills/).
     rules_js += "\n" + open(os.path.join(HERE, "lists_pages", "billfacts.js")).read()
     rules_js += "\n" + open(os.path.join(HERE, "lists_pages", "watchrows.js")).read()
+    # (Following a legislator: the Follow button on a member's page, the same follows as Your bills' Legislators.)
+    rules_js += "\n" + open(os.path.join(HERE, "lists_pages", "memberfollow.js")).read()
     assert "/*rows.css*/" in template, "tracker.html's styles lost the /*rows.css*/ marker"
     template = template.replace("/*rows.css*/", open(os.path.join(HERE, "lists_pages", "rows.css")).read(), 1)
     # The odds chart's styles (lists_pages/sankey.css, shared with /compare/, as its drawing, sankey.js, is).

@@ -2,7 +2,7 @@
 // signed-up browser's stars kept in step with its emails. Not public yet (2026-12-10): nothing shows, and nothing is
 // sent, in a browser that hasn't opened /your-bills/?emails=test.
 const BillEmails = (() => {
-  const KEY = "abt-emails", TEST = "abt-emails-test";   // KEY: {key, sent: [starred bills the Worker has], stars: emails cover them (missing: yes), lists: [slugs they cover]}
+  const KEY = "abt-emails", TEST = "abt-emails-test";   // KEY: {key, sent: [starred bills the Worker has], stars: emails cover them (missing: yes), lists: [slugs they cover], msent: [legislators followed the Worker has]}
   const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
   const rec = () => { try { const o = JSON.parse(get(KEY)); return o && o.key ? o : null; } catch (e) { return null; } };
@@ -20,13 +20,17 @@ const BillEmails = (() => {
     } catch (e) { return null; }
     return out;
   }
+  // The legislators followed in this browser (lists_pages/memberfollow.js, where the page has it; else null: not sent).
+  const members = () => (typeof MemberFollow === "undefined" ? null : MemberFollow.forEmails());
   function sync() {
     const r = rec(), now = site && r && r.stars !== false && stars();
     if (!now) return;
     const was = r.sent || [], add = now.filter((b) => !was.includes(b)), remove = was.filter((b) => !now.includes(b));
-    if (!add.length && !remove.length) return;
-    fetch("/emails/sync", { method: "POST", keepalive: true, body: JSON.stringify({ key: r.key, add, remove }) }).then((x) => {
-      if (x.ok) return x.json().then((d) => put(KEY, JSON.stringify({ key: r.key, sent: d.stars === false ? [] : now, stars: d.stars, lists: d.lists })));
+    // (Their bills go with the starred bills' emails, 2026-12-12: followed while those are on.)
+    const ms = members(), mwas = r.msent || [], madd = ms ? ms.filter((m) => !mwas.includes(m)) : [], mremove = ms ? mwas.filter((m) => !ms.includes(m)) : [];
+    if (!add.length && !remove.length && !madd.length && !mremove.length) return;
+    fetch("/emails/sync", { method: "POST", keepalive: true, body: JSON.stringify({ key: r.key, add, remove, madd, mremove }) }).then((x) => {
+      if (x.ok) return x.json().then((d) => put(KEY, JSON.stringify({ key: r.key, sent: d.stars === false ? [] : now, stars: d.stars, lists: d.lists, msent: d.stars === false ? [] : ms || mwas })));
       else if (x.status === 404) put(KEY, null);   // (unsubscribed, here or elsewhere)
     }).catch(() => {});
   }
@@ -46,7 +50,7 @@ const BillEmails = (() => {
       const x = await fetch("/emails/list", { method: "POST", body: JSON.stringify({ key: r.key, slug, on: true }) }), d = await x.json();
       if (x.status === 404) { put(KEY, null); btn.disabled = false; return; }   // (unsubscribed: the next click asks for an address)
       if (!d.ok) throw new Error();
-      put(KEY, JSON.stringify({ key: r.key, sent: r.sent && r.stars !== false ? r.sent : [], stars: d.stars, lists: d.lists }));
+      put(KEY, JSON.stringify({ key: r.key, sent: r.sent && r.stars !== false ? r.sent : [], stars: d.stars, lists: d.lists, msent: r.msent && r.stars !== false ? r.msent : [] }));
       sync();
       const s = document.createElement("span"); s.setAttribute("role", "status"); s.innerHTML = `Emails on · ${link(slug)}`;
       btn.replaceWith(s);
@@ -60,7 +64,7 @@ const BillEmails = (() => {
       const b = f.querySelector("button"), email = f.querySelector("input").value;
       b.disabled = true; say.textContent = "";
       try {
-        const r = await fetch("/emails/signup", { method: "POST", body: JSON.stringify(slug ? { email, lists: [slug] } : { email, bills: stars() || [] }) }), d = await r.json();
+        const r = await fetch("/emails/signup", { method: "POST", body: JSON.stringify(slug ? { email, lists: [slug] } : { email, bills: stars() || [], members: members() || [] }) }), d = await r.json();
         if (d.ok) { const p = document.createElement("p"); p.textContent = `Check your email: we sent ${email} a link to confirm.`; p.setAttribute("role", "status"); box.replaceChildren(p); return; }
         say.textContent = d.error || "Something went wrong. Please try again.";
       } catch (err) { say.textContent = "Something went wrong. Please try again."; }

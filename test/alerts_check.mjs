@@ -21,11 +21,14 @@ function go(sql, args) {
   return p.all(...args);
 }
 const env = { LINK_SECRET: "test", LISTS: { fetch: async (u) => { const l = lists[String(u).split("/").pop()]; return l ? new Response(JSON.stringify(l)) : new Response("", { status: 404 }); } }, ALLOW: "ann@example.com", DAILY_CAP: "95", DB: { prepare: (s) => stmt(s), batch: async (a) => { for (const x of a) await x.run(); } } };
-let sent = [], files = {};
+let sent = [], files = {}, mfiles = {};
 const lists = { earth: { title: "Earth list", state: "all", bills: ["-ny:2025:S500", "+us:2025:HR1"] }, ohio: { title: "Ohio", state: "oh", session: 2025, bills: ["HB7"] } };
 globalThis.fetch = async (u, o) => {
   if (String(u).includes("resend")) { sent.push(...JSON.parse(o.body)); return new Response("{}"); }
   const st = String(u).match(/org\/(..)\/data/)[1];
+  // (A state's status index and its member pieces, for the legislators followed: build_data.py's write_members().)
+  if (/\/data\/status\.json$/.test(u)) return mfiles[st] ? new Response(JSON.stringify(mfiles[st].index)) : new Response("", { status: 404 });
+  if (/\/data\/v\//.test(u)) { const x = mfiles[st]?.pieces[String(u).split("/").pop()]; return x ? new Response(JSON.stringify(x)) : new Response("", { status: 404 }); }
   return files[st] ? new Response(JSON.stringify(files[st])) : new Response("", { status: 404 });
 };
 const call = (p, body, o = {}) => W.default.fetch(new Request(`https://statebilltracker.org${p}`, { method: body === undefined ? "GET" : "POST", headers: { "CF-Connecting-IP": o.ip || "1", ...(o.headers || {}) }, body: typeof body === "object" && !(body instanceof FormData) ? JSON.stringify(body) : body }), env);
@@ -180,6 +183,29 @@ const n0 = sent.length;
 await run(27);
 ok(sent.length === n0, "said once");
 delete files.ny[2025].e;
+// A legislator followed (2026-12-12): their bills when first read aren't news; a new one is, and a step on one says whose.
+const myrie = (bills) => ({ index: { 2025: { l: true, m: "abcd1234" }, 2023: { l: false } }, pieces: { "2025.abcd1234.m0.json": { myrie: [["myrie", "S", "Zellnor Myrie", "Sen.", bills]] } } });
+mfiles.ny = myrie([["S800", iso(t0), 1]]);
+await call("/emails/sync", { key: cb.key, madd: ["ny|S|myrie|Zellnor Myrie", "bad|member"] });
+ok(db.prepare("SELECT group_concat(member) m FROM members").get().m === "ny|S|myrie|Zellnor Myrie", "a legislator followed");
+const m0 = sent.length;
+await run(28);
+ok(sent.length === m0 && db.prepare("SELECT COUNT(*) n FROM member_bills WHERE added = 0").get().n === 1, "their bills when first read aren't news");
+mfiles.ny = myrie([["S800", iso(t0 + 29 * D), 2], ["S801", iso(t0 + 29 * D), 1]]);
+N.S800 = { n: "S800", t: "A senator's bill", m: [["comm", iso(t0 + 29 * D), "Approved by committee"]], x: ["floor", "A vote of the full Senate"] };
+await run(29);
+const mm = sent[sent.length - 1] || { subject: "", text: "", html: "" };
+ok(sent.length === m0 + 1 && mm.text.includes("NY S 800 (by Sen. Zellnor Myrie)") && mm.text.includes("New bill by Sen. Zellnor Myrie: NY S 801") && mm.text.includes("bills by Sen. Zellnor Myrie"), `a legislator's bills: ${mm.subject}\n${mm.text}`);
+await run(30);
+ok(sent.length === m0 + 1, "said once");
+mfiles.ny = myrie([["S800", iso(t0 + 29 * D), 2], ["S801", iso(t0 + 29 * D), 1], ["S802", iso(t0 + 31 * D), 1]]);
+await run(31);
+const m2 = sent[sent.length - 1] || { subject: "" };
+ok(sent.length === m0 + 2 && m2.subject === "A new bill by Sen. Zellnor Myrie", `only a new bill: ${m2.subject}`);
+ok((await (await call(`/emails/settings?k=${encodeURIComponent(cb.key)}`)).text()).includes("Bills by Sen. Zellnor Myrie"), "settings name the legislator");
+await call("/emails/sync", { key: cb.key, mremove: ["ny|S|myrie|Zellnor Myrie"] });
+ok(!db.prepare("SELECT COUNT(*) n FROM members").get().n, "unfollowed");
+delete N.S800; delete mfiles.ny;
 // Resend's webhook: only signed calls; a hard bounce deletes the address and keeps it out of sign-ups.
 const crypto = await import("node:crypto");
 env.RESEND_WEBHOOK = `whsec_${Buffer.from("a test secret").toString("base64")}`;

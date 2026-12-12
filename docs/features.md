@@ -46,7 +46,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Your bills). `adoptShared()` takes a state's own bills, once, from the watchlist, log and stances saved under the plain
   names before this; New York's page moves its own once (`moveNewYork()`: odd-year A and S bills, odd-year sessions'
   settings). Every watchlist scan (`/^abt:([a-z]{2}):watch$/`) needs the state in the name. Site-wide names stay plain:
-  abt:follows, abt:lists, abt:all:published, abt:yourbills:*, abt:tabseen, abt:billseen, abt:groupby, abt:listmoving (a list's "Only bills still moving"), abt:listfold, abt:bulkwatch (Add all's Undo, below), abt:issueview, abt:supportnote, abt:laststate (the
+  abt:follows, abt:lists, abt:memberfollows (legislators followed), abt:all:published, abt:yourbills:*, abt:tabseen, abt:billseen, abt:groupby, abt:listmoving (a list's "Only bills still moving"), abt:listfold, abt:bulkwatch (Add all's Undo, below), abt:issueview, abt:supportnote, abt:laststate (the
   front page's "Your state" menu: the last state page visited, set by tracker.html and the front page's links),
   abt:signoff (Take action's "Your name and town", for every state), abt:nudge (the first-step prompts' state, below) and abt:sendwith (how its emails are sent: gmail,
   outlook, yahoo, app). Per state, STORE + "why": Take action's "Why it matters to you", one per bill; never published.
@@ -203,6 +203,25 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   (issues_site.py's `why_shown()`, written into recent.json as each row's 8th item; watchrows.js's `why`, a <p
   class="wr-why"> outside the row's button; 2026-12-06: HR 1849 "Disaster Mitigation and Tax Parity Act of 2025" shows
   its passage, "Earthquake Resilience Act" nothing). Only there: the person's own lists hold bills they chose.
+  **Following a legislator (2026-12-12, the owner: yes, built the same day):** "Follow" on each member's page, under their
+  contact details (tracker.html's `followHtml()` in `renderPerson()`, the current session's page only, public site only:
+  `ROOT`; "Following ✓" once followed, pressed again it unfollows; "Their new bills show in Your bills" beside it then), and
+  on Your bills a **Legislators** list in the column (/your-bills/#legislators, shown once someone is followed), drawn as the
+  Issues tab: a row per member ("Sen. Zellnor Myrie", the state, "3 new" as a badge until opened), each named under
+  "Legislators" in the column, opening in place to "N bills in the current session": the bills they sponsor (prime
+  sponsor: each version's sponsor, as the rows' sponsor line; not co-sponsors, not votes) in the state's live sessions
+  (current and prefiled), as Starred's rows (onelist.js, `mine`), Latest action (New first) or Furthest along, 10 at a time;
+  then "Sen. Myrie's page" and Unfollow. "New" = a bill introduced since the row was last opened (or newly theirs) or one
+  whose last action is newer than it was then. Every state, DC and Congress. Kept in localStorage `abt:memberfollows`
+  ({"st:slug": {st, slug, house, name, title, since, seen, known: {"st:session:num": last action's day}}}; site-wide).
+  Data: no Function calls: each live session's member pieces, data/v/<session>.<hash>.m<k>.json (build_data.py's
+  `write_members()`, about 12 KB gzipped each; their hashes in data/status.json's "m" for the session), {last name:
+  [[slug, house, name, title, [[number, last action's day, stage]]]]}, a member in piece FNV(last name) % n, every sitting
+  member listed with or without bills. A follow is found by last name, then the whole name (the same house first), else
+  the same page address with the same first letter (lists_pages/memberfollow.js's `lookUp()`), so it survives a new
+  member taking a shared last name's address or a member moving to the other house in January 2027; their address, house
+  and title are updated as found. A member found in no live session shows "Not in office now". Signed up for emails: their
+  bills are in the same email (notes/email-alerts.md).
   Each one's scope, the checks, the owner's answers
   and open questions are in notes/issues-check.md. `issues.py` holds each issue's rules (patterns that must appear within
   400 characters of each other, exclusions, filters such as AI's "Chatbots"); a match in the title or summary counts, one

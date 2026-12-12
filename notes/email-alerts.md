@@ -47,6 +47,18 @@
     that day (New York's 2025-26, January 2027) (lists_pages/billlabels.js's endOn, moves.js's ended(); checked with a
     made-up today for both). Bills whose only news is this are only numbers in moves.json ("e": [day, "S1 S2 ..."]: a whole
     session's titles would be megabytes), so the email has the title only where the Worker already had it.
+- **Legislators followed (2026-12-12, the owner: yes; docs/features.md, "Following a legislator"):** a signed-up browser
+  whose starred bills' emails are on sends the members it follows with its stars (lists_pages/emails.js's sync(): `madd`,
+  `mremove`, "st|house|slug|name"; sign-up sends them too; kept in step as `msent`), into the table `members`. Each morning,
+  11:00-11:45 UTC, before the states' news, the Worker reads each followed member's bills (`readMember()`: the state's
+  data/status.json and the member's piece in each live session, found as the page finds them) into `member_bills`
+  (bills theirs at the first read aren't "added"); the `follows` view takes them in, so their steps come as any bill's,
+  with "By Sen. Zellnor Myrie" under a bill that isn't starred, and a bill newly theirs is one line, "New bills by Sen.
+  Zellnor Myrie: NY S 120, NY S 121" (as a list's added bills). Introducing a bill still isn't a step. Settings lists each
+  ("Bills by Sen. ...") with a Stop. At most 50 a person; 12 members read a run. **Needs a manual step to go live**
+  (the Worker isn't deployed by workers.yml): from alerts_worker/, `npx -y wrangler@4.152.0 d1 execute state-alerts
+  --remote --file=schema.sql` (new tables; the `follows` view is made again), then `npx -y wrangler@4.152.0 deploy`.
+  Until then the site's syncs carry the extra fields and the old Worker ignores them.
 - **Not built yet:** the privacy section's text (proposed below, for the owner).
 
 The owner, 2026-12-10: yes to the site holding people's emails and the bills they follow; "let's design it but not put it
@@ -99,7 +111,7 @@ Unsubscribing deletes the address and its list at once; the stars in the browser
   privacy section (their own text: propose, don't rewrite). tracker.html's privacy line ("Your watchlist stays in your
   browser unless you publish it") also needs changing.
 - A test by the owner alone (2026-12-11: no other testers for now), then everyone, when she says so.
-- Later, maybe: followed lists and issues in the same email; text messages (they cost money for each one).
+- Later, maybe: followed issues in the same email (lists and legislators are in it); text messages (they cost money for each one).
 
 ## Privacy wording (the owner approved 2026-12-11, with "everything on it is public"; live on about.html and tracker.html)
 About page, "Your privacy" (about.html), in place of its paragraph; her own words kept where they still hold:

@@ -200,6 +200,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 /*listview.js*/
 /*named.js*/
 /*issuefollow.js*/
+/*memberfollow.js*/
 /*suggest.js*/
 </script>
 <script>
@@ -224,7 +225,7 @@ let CUR = "starred";
 const domId = (id) => id.replace(/[^\w-]/g, "_");
 const slugOf = (id) => id.replace(/^(?:list|follow):/, "");
 const panelOf = (id) => $(`p-${domId(id)}`);
-const isList = (id) => id !== "starred" && id !== "issues";
+const isList = (id) => id !== "starred" && id !== "issues" && id !== "members";
 // The column, or the button and its menu (narrower than 900px).
 const WIDE = matchMedia("(min-width: 900px)");
 // The lists this browser made never also show as followed.
@@ -239,7 +240,7 @@ function tabOrder() {
   const own = new Set(named), slugs = NamedLists.ordered([...named, ...Object.keys(readFollows()).filter((s) => !own.has(s) && !editKeyFor(s))]);
   // (Kept as it stands, so each list keeps its place: the first time, newest change first; lists gone drop out.)
   if (JSON.stringify(slugs) !== JSON.stringify(NamedLists.order())) NamedLists.setOrder(slugs);
-  return ["starred", ...(Object.keys(IssueFollow.read()).length ? ["issues"] : []), ...slugs.map((s) => (own.has(s) ? `list:${s}` : `follow:${s}`))];
+  return ["starred", ...(Object.keys(IssueFollow.read()).length ? ["issues"] : []), ...(Object.keys(MemberFollow.read()).length ? ["members"] : []), ...slugs.map((s) => (own.has(s) ? `list:${s}` : `follow:${s}`))];
 }
 // A list tab's panel, as the list's own page (2026-12-08, the owner): its name, introduction, line ("A list by ... · 61
 // bills · updated Dec 8") and actions (listview.js), its news, Sort by, its bills (each state's card, drawn by the state's
@@ -254,13 +255,14 @@ function syncTabs() {
     const t = TABS.get(id) || { fresh: 0 };
     if (id === "starred") t.label = "Starred";
     else if (id === "issues") t.label = "Issues";
+    else if (id === "members") t.label = "Legislators";
     else if (id.startsWith("list:")) { const l = named[slugOf(id)]; t.label = l.title || "Untitled list"; t.count = OneList.count((l.bills || []).map((c) => c.replace(/^[-+]/, ""))); }
     else { const w = f[slugOf(id)] || {}; t.label = w.title || "A shared list"; t.maker ??= w.group || ""; if (t.count == null && w.known) t.count = w.known.length; }
     TABS.set(id, t);
     if (!panelOf(id)) {
       const p = document.createElement("section");
       p.setAttribute("role", "tabpanel"); p.id = `p-${domId(id)}`; p.dataset.tab = id; p.setAttribute("aria-labelledby", `t-${domId(id)}`);
-      p.innerHTML = id === "issues" ? ISSUES_PANEL : LIST_PANEL;
+      p.innerHTML = id === "issues" ? ISSUES_PANEL : id === "members" ? MEMBERS_PANEL : LIST_PANEL;
       $("panels").append(p);
     }
   }
@@ -287,7 +289,7 @@ function tabHtml(id) {
 // The list in view's sections (the Issues tab's issues) under its name: a click on the name folds them away, another
 // brings them back (2026-12-11, the owner); going to another list shows its own.
 let SHUT = false;
-const hasSecs = (id) => (id === "issues" ? !!issueLinks() : secNames(id).length > 0);
+const hasSecs = (id) => (id === "issues" ? !!issueLinks() : id === "members" ? !!memberLinks() : secNames(id).length > 0);
 let REDRAW = false;  // (a change while a list is being dragged: drawn when it's dropped)
 function drawStrip() {
   if (DRAG?.on) { REDRAW = true; return; }
@@ -295,7 +297,7 @@ function drawStrip() {
   $("tablist").innerHTML = ids.map((id, i) => (i && isList(id) && !isList(ids[i - 1]) ? '<div class="yl-hr" role="none"></div>' : "") + tabHtml(id) + sgLine(id) + (id === CUR ? secLinks(id) : "")).join("");
   drawSecSel();
   for (const p of $("panels").children) p.hidden = p.dataset.tab !== CUR;
-  document.body.classList.toggle("on-issues", CUR === "issues");
+  document.body.classList.toggle("on-issues", CUR === "issues" || CUR === "members");
   drawPick();
   if (had && TABS.has(had)) $(`t-${domId(had)}`)?.focus();
 }
@@ -324,7 +326,7 @@ function select(id, how = {}) {
   const t0 = TABS.get(id);
   if (t0?.stale && t0.items && panelOf(id)) { t0.stale = false; OneList.draw(panelOf(id).querySelector(".sbills"), t0.items, t0.opt); listNews(id); }
   if (id === "starred" && ITEMS.length) { drawStarred(ITEMS); drawNews(); }
-  if (how.user) history.replaceState(null, "", id === "starred" || id === "issues" ? `#${id}` : `#tab=${encodeURIComponent(slugOf(id))}`);
+  if (how.user) history.replaceState(null, "", id === "starred" || id === "issues" ? `#${id}` : id === "members" ? "#legislators" : `#tab=${encodeURIComponent(slugOf(id))}`);
   drawStrip();
   const tab = $(`t-${domId(id)}`);
   if (how.focus) tab?.focus();
@@ -346,7 +348,7 @@ function markSeen(id) {
   // (Starred bills are new until they're opened, here or anywhere: their watch entries say so, not this tab.)
   if (id === "starred") { if (t && t.rows) t.fresh = ITEMS.filter(freshStar).length; return drawStrip(); }
   // (An issue's new bills are seen when its row is opened: drawIssues().)
-  if (id === "issues") return drawStrip();
+  if (id === "issues" || id === "members") return drawStrip();
   if (!t || !t.rows || document.visibilityState === "hidden") return drawStrip();
   // (A bill's news stays until the bill is opened or marked seen, in any list: WatchRows.news. Looking at a followed
   // list's tab only makes the bills added to it known.)
@@ -484,6 +486,7 @@ function tabFromHash() {
   const h = decodeURIComponent(location.hash.replace(/^#/, ""));
   if (h === "starred") return "starred";
   if (h === "issues") return TABS.has("issues") ? "issues" : "starred";
+  if (h === "legislators") return TABS.has("members") ? "members" : "starred";
   const m = /^tab=(.+)$/.exec(h);
   if (!m) return "";
   const slug = m[1].trim();
@@ -512,7 +515,7 @@ function drawGbar() {
   const g = $("gbar"), row = panelOf(CUR)?.querySelector(".ytop");
   if (row) { if (g.parentNode !== row) row.append(g); } else if (g.parentNode !== $("panels").parentNode) $("panels").before(g);
   g.classList.toggle("lsort", !!l);
-  g.innerHTML = CUR === "issues" || !xs.length ? "" : l ? ListView.sortBarHtml(l, xs) : WatchRows.groupBar(GROUP, { states: many });
+  g.innerHTML = CUR === "issues" || CUR === "members" || !xs.length ? "" : l ? ListView.sortBarHtml(l, xs) : WatchRows.groupBar(GROUP, { states: many });
   if (l) ListView.drawFoldAll(rowsBox(CUR), g);
 }
 // The list behind a list's tab (a list made here, or followed), else null.
@@ -740,7 +743,7 @@ let NAV = [], NAV_SIG = "";
 function secLinks(id) {
   NAV = secNames(id); NAV_SIG = SecNav.sig(NAV);
   // (No such heading here since 2026-12-11: the list's own name, with its ▾, is the heading. A click on it folds them.)
-  return SHUT ? "" : id === "issues" ? issueLinks() : SecNav.links(NAV, "");
+  return SHUT ? "" : id === "issues" ? issueLinks() : id === "members" ? memberLinks() : SecNav.links(NAV, "");
 }
 // The Issues tab's lines in the column: the issues followed, each opening its row (2026-12-11, the owner).
 function issueLinks() {
@@ -1357,7 +1360,7 @@ async function drawIssueBills(id, li) {
   if (left) more.firstElementChild.textContent = `Show ${Math.min(left, FI_PAGE)} more`;
 }
 document.addEventListener("change", (e) => {
-  const sel = e.target.closest?.(".fi-sort");
+  const sel = e.target.closest?.(".fi[data-fi] .fi-sort");
   if (!sel) return;
   const li = sel.closest(".fi"), s = FI[li.dataset.fi];
   s.sort = sel.value;
@@ -1365,7 +1368,7 @@ document.addEventListener("change", (e) => {
   drawIssueBills(li.dataset.fi, li);
 });
 document.addEventListener("click", async (e) => {
-  const h = e.target.closest(".fi-head");
+  const h = e.target.closest(".fi[data-fi] > .fi-head");
   if (h) {
     const li = h.closest(".fi"), on = h.getAttribute("aria-expanded") !== "true", body = li.querySelector(".fi-body");
     h.setAttribute("aria-expanded", String(on)); body.hidden = !on;
@@ -1378,6 +1381,108 @@ document.addEventListener("click", async (e) => {
   if (m) { const li = m.closest(".fi"); FI[li.dataset.fi].shown += FI_PAGE; m.disabled = true; await drawIssueBills(li.dataset.fi, li); m.disabled = false; return; }
   const u = e.target.closest("[data-unfi]");
   if (u) { IssueFollow.unfollow(u.dataset.unfi); countUse("your-bills/unfollowed an issue"); delete FI[u.dataset.unfi]; syncTabs(); if (TABS.has("issues")) drawIssues(); else select("starred", { user: true }); }
+});
+
+// ---- The Legislators tab: legislators followed (2026-12-12, the owner: "Follow" on each member's page; lists_pages/
+// memberfollow.js, whose member files say which bills each one sponsors) ----
+// As the Issues tab: one row per member, how many of their bills are new since it was last opened here (introduced, or a
+// newer last action); opening it shows the bills they sponsor in their state's live sessions as Starred's rows, in the order
+// picked (Latest action, the new ones first; Furthest along), FI_PAGE at a time. Opening it is looking.
+const MEMBERS_PANEL = '<ul class="fi-list" id="fmList"></ul>';
+const FM = {};   // follow id -> {news, seen, all, newKeys, sort, shown}
+const memberName = (f) => `${f.title ? `${f.title} ` : ""}${f.name}`;
+function fmHead(id, f) {
+  const n = FM[id]?.news, k = n ? n.fresh.length : 0;
+  const count = !n ? "" : n.who === null ? "Not in office now" : !k ? "Nothing new" : FM[id].seen ? `${k} new` : `<span class="new">${k} new</span>`;
+  return `<span class="fi-tw"><span class="fi-name">${esc(memberName(f))}</span><span class="fi-where">${esc(placeName(f.st))}</span></span><span class="fi-n">${count}</span>`;
+}
+async function drawMembers() {
+  const p = panelOf("members");
+  if (!p) return;
+  const fs = MemberFollow.read(), ids = Object.keys(fs);
+  await Promise.all(ids.map(async (id) => { if (!FM[id]) FM[id] = { news: await MemberFollow.news(id) }; }));
+  const now = MemberFollow.read(), k = (id) => FM[id]?.news?.fresh.length || 0;
+  const shown = ids.filter((id) => now[id]);
+  shown.sort((a, b) => (k(b) > 0) - (k(a) > 0) || placeName(now[a].st).localeCompare(placeName(now[b].st)) || now[a].name.localeCompare(now[b].name));
+  $("fmList").innerHTML = shown.map((id) => `<li class="fi" data-fm="${esc(id)}"><button type="button" class="fi-head" aria-expanded="false" aria-controls="fmb-${domId(id)}">${fmHead(id, now[id])}</button>`
+    + `<div class="fi-body" id="fmb-${domId(id)}" hidden></div></li>`).join("");
+  const t = TABS.get("members");
+  if (t) { t.fresh = shown.reduce((n, id) => n + (FM[id]?.seen ? 0 : k(id)), 0); drawStrip(); }
+}
+// The column's lines under "Legislators": each member followed, opening their row.
+function memberLinks() {
+  const fs = MemberFollow.read(), ids = [...document.querySelectorAll("#fmList > .fi")].map((li) => li.dataset.fm).filter((id) => fs[id]);
+  if (!ids.length) return "";
+  return `<div class="yl-secs" role="none"><div class="yl-secl" role="none">${ids.map((id) => {
+    const k = FM[id]?.news && !FM[id].seen ? FM[id].news.fresh.length : 0;
+    return `<button type="button" class="yl-sec" data-jumpfm="${esc(id)}"><span class="yl-st">${esc(memberName(fs[id]))} <small>${esc(placeName(fs[id].st))}</small></span>${k ? `<span class="yl-sn">${k} new</span>` : ""}</button>`;
+  }).join("")}</div></div>`;
+}
+$("tablist").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-jumpfm]"), li = b && [...document.querySelectorAll("#fmList > .fi")].find((x) => x.dataset.fm === b.dataset.jumpfm);
+  if (!li) return;
+  e.stopPropagation();
+  const h = li.querySelector(".fi-head");
+  if (h.getAttribute("aria-expanded") !== "true") h.click();
+  scrollTo({ top: li.getBoundingClientRect().top + scrollY - 8 });
+  countUse("your-bills/jumped to a legislator");
+}, true);
+const FM_SORTS = [["latest", "Latest action"], ["stage", "Furthest along"]];
+async function openMember(id, li) {
+  const f = MemberFollow.read()[id], n = FM[id]?.news, body = li.querySelector(".fi-body");
+  if (!f) return;
+  if (!n) { body.innerHTML = '<p class="muted">Couldn&rsquo;t load it just now.</p>'; return; }
+  countUse("your-bills/opened a legislator");
+  const since = new Date(`${f.seen}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const news = new Set(n.fresh.map((b) => crossKey(b.st, b.session, b.num)));
+  const all = n.bills.map((b) => ({ ...b, key: crossKey(b.st, b.session, b.num) }));
+  const who = memberName(f), page = `<a href="/${esc(f.st)}/${esc(f.slug)}/">${n.who === null ? "Their page" : `${esc(who)}’s page`}</a>`;
+  const sort = all.length > 1 ? `<select class="fi-sort" aria-label="Order">${FM_SORTS.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select>` : "";
+  const sessions = new Set(all.map((b) => b.session)).size;
+  body.innerHTML = (n.who === null ? `<p class="muted fi-quiet">${esc(who)} isn’t in office now.</p>` : !all.length ? `<p class="muted fi-quiet">No bills by ${esc(who)} in the current session yet.</p>` : news.size ? "" : `<p class="muted fi-quiet">Nothing new since ${since}.</p>`)
+    + (all.length ? `<div class="fi-bar"><h3 class="fi-h">${all.length} bill${all.length === 1 ? "" : "s"} in ${sessions > 1 ? "current sessions" : "the current session"}</h3>${sort}</div>`
+      + `<div class="fi-all"></div><p class="fi-show" hidden><button type="button" class="linkish" data-fmmore></button></p>` : "")
+    + `<p class="fi-foot">${page}<button type="button" class="linkish" data-unfm="${esc(id)}">Unfollow</button></p>`;
+  Object.assign(FM[id], { all, newKeys: news, sort: "latest", shown: Math.max(FI_PAGE, news.size), isNew: (x) => news.has(x.key) });
+  await drawMemberBills(id, li);
+  if (!FM[id].seen) { FM[id].seen = true; await MemberFollow.see(id); li.querySelector(".fi-head").innerHTML = fmHead(id, MemberFollow.read()[id] || f); }
+  const t = TABS.get("members");
+  if (t) { t.fresh = Math.max(0, (t.fresh || 0) - n.fresh.length); drawStrip(); }
+}
+// The first FM[id].shown of their bills in the order picked (issueOrder(): the same orders as an issue's).
+async function drawMemberBills(id, li) {
+  const s = FM[id], box = li.querySelector(".fi-all"), more = li.querySelector(".fi-show");
+  if (!box) return;
+  const all = issueOrder(s), part = all.slice(0, s.shown), draw = (s.drawn = {});
+  const rows = await OneList.items(part.map((b) => ({ st: b.st, session: b.session, num: b.num })));
+  if (s.drawn !== draw) return;   // (the order changed meanwhile)
+  const flat = rows.map((x, i) => ({ ...x, group: "flat", out: x.out || x.group === "done", date: String(i).padStart(5, "0") }));
+  box.innerHTML = "<div></div>";
+  OneList.draw(box.firstElementChild, flat, { tab: `m${id.replace(/[^\w-]/g, "_")}`, oneState: true, isNew: s.isNew, mine: true });
+  const left = all.length - part.length;
+  more.hidden = !left;
+  if (left) more.firstElementChild.textContent = `Show ${Math.min(left, FI_PAGE)} more`;
+}
+document.addEventListener("change", (e) => {
+  const sel = e.target.closest?.(".fi[data-fm] .fi-sort");
+  if (!sel) return;
+  const li = sel.closest(".fi");
+  FM[li.dataset.fm].sort = sel.value;
+  countUse(`your-bills/legislator order/${sel.value}`);
+  drawMemberBills(li.dataset.fm, li);
+});
+document.addEventListener("click", async (e) => {
+  const h = e.target.closest(".fi[data-fm] > .fi-head");
+  if (h) {
+    const li = h.closest(".fi"), on = h.getAttribute("aria-expanded") !== "true", body = li.querySelector(".fi-body");
+    h.setAttribute("aria-expanded", String(on)); body.hidden = !on;
+    if (on && !body.childElementCount) await openMember(li.dataset.fm, li);
+    return;
+  }
+  const m = e.target.closest("[data-fmmore]");
+  if (m) { const li = m.closest(".fi"); FM[li.dataset.fm].shown += FI_PAGE; m.disabled = true; await drawMemberBills(li.dataset.fm, li); m.disabled = false; return; }
+  const u = e.target.closest("[data-unfm]");
+  if (u) { MemberFollow.unfollow(u.dataset.unfm); countUse("your-bills/unfollowed a legislator"); delete FM[u.dataset.unfm]; syncTabs(); if (TABS.has("members")) drawMembers(); else select("starred", { user: true }); }
 });
 
 // ---- The lists' links and buttons ----
@@ -1565,6 +1670,7 @@ addEventListener("storage", (e) => {
   if (e.key === NAMED || e.key === PUB) { syncTabs(); drawLists(); }
   if (e.key === NamedLists.ORDER) syncTabs();
   if (e.key === IssueFollow.KEY) { for (const k of Object.keys(FI)) delete FI[k]; syncTabs(); drawIssues(); }
+  if (e.key === MemberFollow.KEY) { for (const k of Object.keys(FM)) if (!MemberFollow.read()[k]) delete FM[k]; syncTabs(); drawMembers(); }
   if (e.key === FOLLOWS) {
     const had = new Set([...TABS.keys()]);
     syncTabs();
@@ -1579,6 +1685,7 @@ drawLists();
 refreshLists();
 drawFollows();
 drawIssues();
+drawMembers();
 countOnce("your-bills/opened");
 </script>
 </body>

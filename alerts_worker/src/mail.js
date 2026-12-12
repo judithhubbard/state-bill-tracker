@@ -75,10 +75,12 @@ function action(b) {
   return { comm: "Write to the committee chair", floor: "Write to your legislator", gov: "Write to the governor", agree: "Write to your legislator" }[(b.x || [])[0]] || "";
 }
 // What a person signed up for, as a sentence: "You signed up for emails about your starred bills and the list "Earth", up
-// to once a day." (the owner, 2026-12-10). who: {often, stars, lists: [titles]}.
-export function signedUp({ often = "d", stars = 1, lists = [] } = {}) {
+// to once a day." (the owner, 2026-12-10). who: {often, stars, lists: [titles], members: [legislators' names with title]}.
+export function signedUp({ often = "d", stars = 1, lists = [], members = [] } = {}) {
   const names = lists.length > 2 ? `${lists.length} lists` : lists.length ? `the list${lists.length > 1 ? "s" : ""} ${lists.map((t) => `“${t || "Untitled list"}”`).join(" and ")}` : "";
-  const what = [stars || !names ? "your starred bills" : "", names].filter(Boolean).join(" and ");
+  const people = members.length > 2 ? `the bills of ${members.length} legislators` : members.length ? `bills by ${members.join(" and ")}` : "";
+  const parts = [stars || !(names || people) ? "your starred bills" : "", names, people].filter(Boolean);
+  const what = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
   return `You signed up for emails about ${what}, ${often === "w" ? "once a week, on Mondays" : "up to once a day"}.`;
 }
 export function alertMail(to, bills, key, today, added = [], who = {}) {
@@ -101,18 +103,24 @@ export function alertMail(to, bills, key, today, added = [], who = {}) {
     const next = b.over || !b.x ? "" : `${b.x[1]}${b.x[0] === "gov" && b.d >= today ? `, by about ${date(b.d)}` : ""}.`;
     return { b, changed, first, also, next, stop: `${SITE}/emails/stop?k=${k}&b=${encodeURIComponent(b.key)}` };
   });
-  // (The bills a list's author added: "Added to Earth list: NY S 120, NY A 5".)
-  const news = [...new Set(added.map((x) => x.title))].map((title) => ({ title: title || "a list", links: added.filter((x) => x.title === title).map((x) => {
-    const [st, s, n] = x.bill.split(":");
-    return [placed({ st, n }), `${SITE}/${st}/bill/${s}/${n}`];
-  }) }));
+  // (The bills a list's author added: "Added to Earth list: NY S 120, NY A 5"; a legislator followed's new bills: "New bills
+  // by Sen. Zellnor Myrie: NY S 120", 2026-12-12.)
+  const groups = [...new Set(added.map((x) => `${x.by ? 1 : 0}|${x.title}`))];
+  const news = groups.map((g) => {
+    const by = g[0] === "1", title = g.slice(2), xs = added.filter((x) => `${x.by ? 1 : 0}|${x.title}` === g);
+    return { head: by ? `New bill${xs.length === 1 ? "" : "s"} by ${title}` : `Added to ${title || "a list"}`, links: xs.map((x) => {
+      const [st, s, n] = x.bill.split(":");
+      return [placed({ st, n }), `${SITE}/${st}/bill/${s}/${n}`];
+    }) };
+  });
+  const byOnly = added.length && added.every((x) => x.by), heads = [...new Set(added.map((x) => x.title))];
   const line = (x) => `<p style="margin:0 0 10px">${x}</p>`;
-  return { from: FROM, to: [to], reply_to: REPLY, subject: big ? `${placed(big)} ${about(big.steps[0])}${more ? `, and ${more} more` : ""}` : `${added.length === 1 ? "A bill was" : `${added.length} bills were`} added to ${new Set(added.map((x) => x.title)).size === 1 ? added[0].title : "your lists"}`,
+  return { from: FROM, to: [to], reply_to: REPLY, subject: big ? `${placed(big)} ${about(big.steps[0])}${more ? `, and ${more} more` : ""}` : byOnly ? `${added.length === 1 ? "A new bill" : `${added.length} new bills`} by ${heads.length === 1 ? heads[0] : "legislators you follow"}` : `${added.length === 1 ? "A bill was" : `${added.length} bills were`} added to ${heads.length === 1 ? heads[0] : "your lists"}`,
     headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
     // (The change leads, in the biggest words; the title is small under it; what to do is a plain link: the owner, 2026-12-10.)
-    html: shell(items.map(({ b, first, also, next, stop }) => `<div style="padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid ${L}"><p style="margin:0 0 4px;font-size:17px;line-height:1.4"><a href="${esc(b.u)}" style="color:${T};font-weight:600;text-decoration:none;white-space:nowrap">${esc(placed(b))}</a> <b>${esc(first)}</b></p>${b.t ? `<p style="margin:0 0 4px;font-size:15px;color:${M}">${esc(b.t)}</p>` : ""}${also ? `<p style="margin:0 0 4px;font-size:15px">${esc(also)}</p>` : ""}${next ? `<p style="margin:0 0 4px;font-size:15px">Next: ${esc(next)}</p>` : ""}${b.lists && b.lists.length ? `<p style="margin:0 0 4px;font-size:14px;color:${M}">On ${esc(b.lists.join(", "))}</p>` : ""}<p style="margin:8px 0 0;font-size:14px">${b.act ? `<a href="${esc(`${b.u}?contact`)}" style="color:${T}">${esc(b.act)}</a><span style="color:${M}"> &nbsp;·&nbsp; </span>` : ""}<a href="${esc(stop)}" style="color:${M}">Stop emails about this bill</a></p></div>`).join("")
-      + news.map((x) => line(`<b>Added to ${esc(x.title)}:</b> ${x.links.map(([t, u]) => `<a href="${esc(u)}" style="color:${T}">${esc(t)}</a>`).join(", ")}`)).join("")
+    html: shell(items.map(({ b, first, also, next, stop }) => `<div style="padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid ${L}"><p style="margin:0 0 4px;font-size:17px;line-height:1.4"><a href="${esc(b.u)}" style="color:${T};font-weight:600;text-decoration:none;white-space:nowrap">${esc(placed(b))}</a> <b>${esc(first)}</b></p>${b.t ? `<p style="margin:0 0 4px;font-size:15px;color:${M}">${esc(b.t)}</p>` : ""}${also ? `<p style="margin:0 0 4px;font-size:15px">${esc(also)}</p>` : ""}${next ? `<p style="margin:0 0 4px;font-size:15px">Next: ${esc(next)}</p>` : ""}${b.lists && b.lists.length ? `<p style="margin:0 0 4px;font-size:14px;color:${M}">On ${esc(b.lists.join(", "))}</p>` : ""}${b.by && b.by.length ? `<p style="margin:0 0 4px;font-size:14px;color:${M}">By ${esc(b.by.join(" and "))}</p>` : ""}<p style="margin:8px 0 0;font-size:14px">${b.act ? `<a href="${esc(`${b.u}?contact`)}" style="color:${T}">${esc(b.act)}</a><span style="color:${M}"> &nbsp;·&nbsp; </span>` : ""}<a href="${esc(stop)}" style="color:${M}">Stop emails about this bill</a></p></div>`).join("")
+      + news.map((x) => line(`<b>${esc(x.head)}:</b> ${x.links.map(([t, u]) => `<a href="${esc(u)}" style="color:${T}">${esc(t)}</a>`).join(", ")}`)).join("")
       // (Two groups: the site, then these emails and what can be done about them; the owner, 2026-12-10.)
       + `<p style="margin:0 0 20px;font-size:15px"><a href="${SITE}/your-bills/" style="color:${T}">See all your bills</a> on <a href="${SITE}/" style="color:${T}">${SIGN}</a></p><p style="margin:0;color:${M};font-size:14px">${esc(signedUp(who))}<br><a href="${esc(set)}" style="color:${M}">Change the frequency</a> &nbsp;·&nbsp; <a href="${esc(unsub)}" style="color:${M}">Unsubscribe</a></p>`),
-    text: items.map(({ b, changed, next, stop }) => `${placed(b)}${b.lists && b.lists.length ? ` (on ${b.lists.join(", ")})` : ""}${b.t ? `: ${b.t}` : ""}\n${b.u}\nWhat changed: ${changed}\n${next ? `Next: ${next}\n` : ""}${b.act ? `${b.act}: ${b.u}?contact\n` : ""}Stop emails about this bill: ${stop}\n`).join("\n") + news.map((x) => `Added to ${x.title}: ${x.links.map(([t]) => t).join(", ")}\n`).join("") + `\nAll your bills: ${SITE}/your-bills/\n\n${signedUp(who)}\nChange the frequency: ${set}\nUnsubscribe: ${unsub}\n${SIGN}: ${SITE}\n` };
+    text: items.map(({ b, changed, next, stop }) => `${placed(b)}${b.lists && b.lists.length ? ` (on ${b.lists.join(", ")})` : ""}${b.by && b.by.length ? ` (by ${b.by.join(" and ")})` : ""}${b.t ? `: ${b.t}` : ""}\n${b.u}\nWhat changed: ${changed}\n${next ? `Next: ${next}\n` : ""}${b.act ? `${b.act}: ${b.u}?contact\n` : ""}Stop emails about this bill: ${stop}\n`).join("\n") + news.map((x) => `${x.head}: ${x.links.map(([t]) => t).join(", ")}\n`).join("") + `\nAll your bills: ${SITE}/your-bills/\n\n${signedUp(who)}\nChange the frequency: ${set}\nUnsubscribe: ${unsub}\n${SIGN}: ${SITE}\n` };
 }

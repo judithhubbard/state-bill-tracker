@@ -657,6 +657,11 @@ main { display: grid; gap: 16px; min-width: 0; }
 .person :is(h1, h2) { margin: 0 0 2px; font: 700 22px var(--display); font-stretch: 85%; letter-spacing: normal; }
 .person p { margin: 0; font-size: 13.5px; color: var(--ink-2); max-width: 90ch; }
 .person p b { color: var(--ink); font-weight: 600; }
+.person .pfollow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 6px 0 2px; }
+.person .pfollow .fb { font: 600 14px/1 var(--body); color: var(--navy); background: var(--sheet); border: 1.5px solid var(--navy); border-radius: 999px; padding: 7px 16px; cursor: pointer; }
+.person .pfollow .fb:hover, .person .pfollow .fb[aria-pressed="true"] { background: var(--navy); color: var(--sheet); }
+.person .pfollow .fb[aria-pressed="true"]:hover { background: var(--sheet); color: var(--navy); }
+.person .pfollow .where { font-size: 13px; }
 .person .phone { font-family: var(--body); font-variant-numeric: tabular-nums; font-size: 13px; color: var(--ink); }
 .results { min-width: 0; display: grid; gap: 10px; align-content: start; }
 .sortby { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
@@ -10527,6 +10532,18 @@ function syncControls() {
 
 function wire() {
   wireNudges();
+  // A legislator's page's Follow (renderPerson(), followHtml()); pressed again, it unfollows.
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest?.("#pFollow .fb"), box = b && b.parentNode, L = box && LEGS.find((x) => x.slug === box.dataset.slug);
+    if (!L) return;
+    const id = MemberFollow.find(STATE.code || "ny", L.slug);
+    b.disabled = true;
+    if (id) { MemberFollow.unfollow(id); countUse("legislator/unfollowed"); }
+    else { await MemberFollow.follow({ st: STATE.code || "ny", slug: L.slug, house: L.house, name: L.name, title: L.title }); countUse("legislator/followed"); }
+    box.innerHTML = followHtml(L);
+    if (e.detail === 0) box.querySelector(".fb").focus();
+  });
+  addEventListener("storage", (e) => { const box = $("pFollow"), L = box && LEGS.find((x) => x.slug === box.dataset.slug); if (e.key === MemberFollow.KEY && L) box.innerHTML = followHtml(L); });
   // (Not "if (ROOT)": wire() runs before the data tag sets ROOT. loadIssues() does nothing on Claude copies, and the
   // menu stays hidden there: syncIssue().)
   {
@@ -12357,6 +12374,13 @@ function openOne() {
 
 // A person's page ends its card with a way to report a mistake (2026-12-10, the owner: legislators will find their pages).
 const mistakeLine = (who) => ROOT ? `<p>See a mistake? <a href="mailto:statebilltracker@gmail.com?subject=${encodeURIComponent(`Mistake on State Bill Tracker: ${who}`)}&amp;body=${encodeURIComponent(`${location.origin}${location.pathname}\n\n`)}">Tell us</a></p>` : "";
+// Following a legislator (2026-12-12, the owner): "Follow" on their page; their bills, new ones marked, on Your bills
+// (lists_pages/memberfollow.js, the same follows). Public site only (ROOT): Your bills isn't on the Claude copies.
+function followHtml(L) {
+  const on = !!MemberFollow.find(STATE.code || "ny", L.slug);
+  return `<button type="button" class="fb" aria-pressed="${on}">${on ? "Following ✓" : "Follow"}</button>`
+    + `<span class="where"${on ? "" : " hidden"}>Their new bills show in <a href="/your-bills/#legislators">Your bills</a></span>`;
+}
 function renderPerson(L, past) {
   if (!L) return;
   const house = HOUSE[L.house];
@@ -12377,6 +12401,7 @@ function renderPerson(L, past) {
       ${!past && L.took && !mine.length ? `<p>Took office ${esc(fmtDate(L.took))}, after the ${span(DATA.session)} session's bills.</p>`
         : `<p>Sponsored ${num(mine.length)} bill${mine.length === 1 ? "" : "s"} ${past ? `in ${span(DATA.session)}` : "this session"}; ${num(signed)} ${STATE.signedWords || "signed into law"}.</p>`}
       <p>${reach}</p>
+      ${!past && ROOT && L.slug ? `<p class="pfollow" id="pFollow" data-slug="${esc(L.slug)}">${followHtml(L)}</p>` : ""}
       <nav class="sessions psessions" id="personSessions" aria-label="Their sessions"></nav>
       <p>${past && ROOT && L.slug ? `<a href="${esc(ROOT + L.slug)}/">Their current page</a> · <a href="${esc(location.pathname)}">All bills in ${span(DATA.session)}</a> · ` : ""}<a href="${esc(ROOT || BASE || "./")}">← All bills in ${BODY}</a></p>
       ${mistakeLine(L.label)}
