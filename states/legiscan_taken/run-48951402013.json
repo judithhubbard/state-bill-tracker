@@ -7,6 +7,14 @@
     "hash": "5dcf06307e30bf33a2fd68a07087777d",
     "taken": "2026-12-12T08:17:28Z"
    }
+  ],
+  "1602": [
+   {
+    "by": "light-history.yml run 48951402013 (fl 2019)",
+    "date": "2021-12-31",
+    "hash": "65e400fdc32cac2cf775aa4ad1eba781",
+    "taken": "2026-12-12T08:17:38Z"
+   }
   ]
  }
 }
