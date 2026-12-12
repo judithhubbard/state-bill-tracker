@@ -15,6 +15,14 @@
     "hash": "65e400fdc32cac2cf775aa4ad1eba781",
     "taken": "2026-12-12T08:17:38Z"
    }
+  ],
+  "1709": [
+   {
+    "by": "light-history.yml run 48951402013 (fl 2020)",
+    "date": "2021-12-31",
+    "hash": "d2c8c7de762ca3887003cbbfb6de0543",
+    "taken": "2026-12-12T08:17:43Z"
+   }
   ]
  }
 }
