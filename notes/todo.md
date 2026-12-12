@@ -139,12 +139,10 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
   read 2026-12-10): look again in January.
 
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
-1. **Older years' "What it does" on GitHub:** Kentucky, Wisconsin 2017 and New Hampshire 2016-19 done. New Hampshire 2020 done
-   2026-12-10; started again 2026-12-11: New Hampshire 2021-22 and Wisconsin 2019, each a few more runs (`gh workflow run
-   light-history.yml -f state=nh -f what=true -f sessions="2021 2022"`). Then Wisconsin 2021 (no light file yet).
-   Then `python3 test/issues/light_recall.py <.issues-cache> --write`, commit issues_recall.json, and, if the older years'
-   recall is near the recent years', add 2019-2022 to the /issues/ overview's year row (the owner, 2026-12-03), marked as
-   partly counted where a state is. Also `redo` for Indiana's and Kentucky's twins; after Dec 12, `-f overrides=true` for me,
+1. **Older years' "What it does" on GitHub:** all done 2026-12-12 (Kentucky, Wisconsin 2017-21, New Hampshire 2016-22,
+   Florida and West Virginia 2018-22, Virginia 2017). Issue recall in the light years measured again: 87% (was 85%;
+   issues_recall.json, c62fce78). The /issues/ index no longer has a year row (the 2026-12-03 redesign: plain links with
+   this year's counts); each issue's All years view already runs from 2015 with its notes, so nothing more to add there. Also `redo` for Indiana's and Kentucky's twins; after Dec 12, `-f overrides=true` for me,
    tn, ri, ok, vt, dc; Kansas 2015-16 still has 217 laws against the official 219.
 2. **Fiscal headlines in other states:** TX, UT, NC, MO, LA and VA checked 2026-12-10 (notes/fiscal-notes-survey.md).
 3. **Second-round fiscal notes:** checked 2026-12-10 (Delaware, Maryland, Michigan, South Carolina, North Dakota: coverage,
