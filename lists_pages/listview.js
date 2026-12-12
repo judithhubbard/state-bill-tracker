@@ -40,7 +40,9 @@ const ListView = (() => {
   // lasts while the page is open, not kept in the browser (abt:listsort, kept per list until then, is cleared); "Coming
   // up", the watchlist's groups, is no longer a list's sort: the watchlist keeps them.) ----
   const hasSections = (l) => Array.isArray(l?.sections) && l.sections.some((s) => s && s.title);
-  const ways = (l) => [...(hasSections(l) ? [["sections", "Sections"]] : []), ...(l.state === "all" ? [["state", "State"]] : []), ["stage", "How far along"]];
+  // (2026-12-12, the owner: "Latest action" too, after How far along, as on Starred: newest first, under Today, This week and
+  // Earlier, watchrows.js's latestGroupOf(). Not Deadline or Your side: those are the watchlist's.)
+  const ways = (l) => [...(hasSections(l) ? [["sections", "Sections"]] : []), ...(l.state === "all" ? [["state", "State"]] : []), ["stage", "How far along"], ["latest", "Latest action"]];
   try { localStorage.removeItem("abt:listsort"); } catch (e) {}
   const SORT_NOW = new Map();
   // (The folds kept, the last 200 lists, newest last.)
@@ -60,7 +62,7 @@ const ListView = (() => {
   }
   const setSortWay = (l, v) => SORT_NOW.set(l.slug, v);
   // What the groups are called, for the column's heading (the same on both pages) and "Jump to a …".
-  const heading = (way) => ({ sections: "Sections", state: "States", stage: "Stages" })[way] || "";
+  const heading = (way) => ({ sections: "Sections", state: "States", stage: "Stages", latest: "Latest action" })[way] || "";
   const what = (way) => ({ sections: "section", state: "state" })[way] || "group";
   // ---- "Only bills still moving (N)" (2026-12-09, mock): a box beside Sort by that leaves out the laws and the bills that
   // didn't pass, in every sort; a section with no moving bills goes too, and the column's groups follow. "Still moving" is
@@ -113,6 +115,9 @@ const ListView = (() => {
     if (way === "sections") return sectionGroups(l, rows);
     // (State groups by state alone, sections or not: under a list's sections it looked the same as Sections.)
     if (way === "state") return byStates(rows);
+    // (Latest action: the newest first in each group, the day of the step the row names, as on Starred.)
+    if (way === "latest") return WatchRows.LATEST_GROUPS.map(([k, name]) => ({ name,
+      xs: rows.filter((x) => WatchRows.latestGroupOf(x) === k).sort((a, b) => WatchRows.lastOf(b).localeCompare(WatchRows.lastOf(a)) || progress(a, b)) })).filter((g) => g.xs.length);
     return STEP_GROUPS.map(([, steps, name]) => {
       const xs = rows.filter((x) => steps.includes(stepOf(x))).sort(progress);
       return { name: xs.length ? name(xs) : "", xs };
@@ -130,8 +135,9 @@ const ListView = (() => {
       const kept = (JSON.parse(localStorage.getItem(FOLD_KEY) || "{}") || {})[foldKey(l, way)];
       if (Array.isArray(kept)) return new Set(kept);
     } catch (e) {}
+    // (Latest action opens with its groups open: its point is the newest at the top.)
     const named = (groups || []).filter((g) => g.name);
-    return new Set(named.length >= 3 ? named.map((g) => g.name) : []);
+    return new Set(named.length >= 3 && way !== "latest" ? named.map((g) => g.name) : []);
   }
   const setFolded = (l, set) => keep(FOLD_KEY, foldKey(l, sortWay(l)), [...set]);
   // The groups folded as the box shows them now.

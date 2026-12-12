@@ -9603,8 +9603,9 @@ function renderWatchView() {
     // here is starred), but Remove under each row's number (2026-12-09). A bill removed stays, greyed, to undo.
     const gb = ["side", "latest"].includes(WatchRows.groupBy()) ? WatchRows.groupBy() : "deadline";
     const nOn = rows.filter((r) => isWatched(r.b)).length;
-    // (The button to write to one's legislators above Sort by, apart from it, as on Your bills' Starred: 2026-12-09, the owner.)
-    const wr = SHARED ? "" : WatchRows.writeHtml(writeMine(here));
+    // ("Write one message to:" and its pills above Sort by, apart from it, as on Your bills' Starred: 2026-12-09 and
+    // 2026-12-12, the owner. A draft open stays open when the tab is drawn again.)
+    const wr = SHARED ? "" : WatchRows.writeHtml(writeMine(here), WatchRows.writeOpen($("wlList")));
     $("wlList").innerHTML = !list.length ? "" : `${wr ? `<div class="wr-wslot"><div class="wr-writes">${wr}</div></div>` : ""}${WatchRows.groupBar(gb, { states: false, count: `${num(nOn)} bill${nOn === 1 ? "" : "s"}` })}${newsBox(rows.filter((r) => isWatched(r.b)))}<div class="wrows" id="wlRows"></div>${acts ? acts.html : actionRecord(here)}`;
     if (!list.length) { $("wlList")._rows = rowMap; return; }
     if (acts) { for (const [id, r] of acts.map) rowMap.set(id, r); $("wlList")._acts = acts.rows; }
@@ -9642,31 +9643,57 @@ function renderWatchView() {
 // One message to the reader's own legislators about the bills they took a side on (2026-12-06, the owner: in place of
 // "2 of these need Sen. Thune. Copy one message about all 2" above each group, which named leaders and chairs who aren't
 // the reader's, mixed sides and cluttered the list; leaders and chairs stay in each bill's card). bills: the list's bills
-// of this page's session; their sides are the reader's own (the star's, else the card's "Your side"). Null when the
-// reader hasn't set their legislators (myReps()) or took no side on any of them. Else watchrows.js's writeHtml()'s
-// {n, place, whom, who, to, subject, text}.
+// of this page's session; their sides are the reader's own (the star's, else the card's "Your side").
+// (2026-12-12, the owner: only bills someone can still act on. Her New York line said 33 bills after the session had
+// ended, counting laws, vetoes, dead bills and bills on the governor's desk. The legislators' draft now has the bills
+// still before the Legislature (planFor()'s actionable: not out of time or ended; not passed both houses; not folded into
+// another bill), or a veto they can still override (Nevada). The bills waiting for the governor (on the desk, or passed
+// both and on their way, where the card asks the governor: plan.gov) get a second draft, to the governor: "I urge you to
+// sign" / "I urge you to veto". That one needs no legislators set (the governor is everyone's) and has no email (governors
+// take messages by form): GOV_REACH beside Copy.)
+// A list of drafts for watchrows.js's writeHtml(), the legislators' first: {k, label, n, gov, who: [names], to: [emails],
+// subject, text, reach}; [] when no bill qualifies.
 function writeMine(bills) {
-  const reps = myReps();
+  const reps = myReps(), out = [];
   const xs = bills.map((b) => ({ b, s: watchStance(b) || panelStances()[billKey(b)] || null })).filter((x) => x.s === "support" || x.s === "oppose");
-  if (!reps.length || !xs.length) return null;
-  const people = DATA.contacts?.people || {};
-  const info = (r) => people[r.name] || Object.entries(people).find(([nm]) => lastName(nm) === r.last && (LEGS.find((L) => L.name === nm)?.house || r.house) === r.house)?.[1] || {};
-  const greet = `Dear ${andList(reps.map((r) => `${GREET[r.house] || r.title} ${shortName(r.name)}`))},`;
+  if (!xs.length || !DATA.current) return out;
+  const legs = [], gov = [];
+  for (const x of xs) {
+    const { b } = x;
+    if (b.stage === 5 || BF.foldOf(b) || viaOf(b, x.s)) continue;
+    const plan = planFor(b, x.s);
+    if (!plan || !plan.actionable || (b.stage >= 3 && (isAmendment(b) || toVoters(b)))) continue;
+    if ((b.stage === 3 || b.stage === 4) && plan.gov) gov.push(x);
+    else if (b.stage <= 3 || b.stage === 6) legs.push(x);
+  }
   const line = (x) => `- ${x.b.nums.map(SN).join(" / ")}, ${x.b.title}`;
-  const body = [["support", "I support"], ["oppose", "I oppose"]].map(([k, w]) => [w, xs.filter((x) => x.s === k)]).filter(([, ys]) => ys.length)
-    .map(([w, ys]) => `${w} ${ys.length === 1 ? "this bill" : "these bills"}:\n\n${ys.map(line).join("\n")}`).join("\n\n");
-  const one = xs.length === 1 ? xs[0] : null;
-  // (verb: "support", "oppose", or "support or oppose" when the reader's sides are mixed: "the 3 bills you support", not
-  // "you support or oppose" when all three are supported. 2026-12-07, the owner.)
-  const verb = xs.every((x) => x.s === xs[0].s) ? xs[0].s : "support or oppose";
-  return { n: xs.length, verb, place: STATE.code === "us" ? "Congress" : STATE.name || "state",
-    whom: STATE.code === "us" ? "your senators and representative" : STATE.repsWord ? `your ${REPS_WORD}` : "your state legislators",
-    who: reps.map((r) => `${r.title} ${r.name}`.trim()), to: reps.map((r) => info(r).email).filter(Boolean),
-    subject: one ? `${SN(one.b.nums[0])}: I ${one.s} it` : `Bills I ${verb}`,
-    text: `${greet}\n\nAs your constituent, I'm writing about ${one ? "a bill" : "bills"} now before you.\n\n${body}\n\nThank you,\n[Your name]\n[Your address]` };
+  const body = (ys, words) => words.map(([k, w]) => [w, ys.filter((x) => x.s === k)]).filter(([, zs]) => zs.length)
+    .map(([w, zs]) => `${w} ${zs.length === 1 ? "this bill" : "these bills"}:\n\n${zs.map(line).join("\n")}`).join("\n\n");
+  if (reps.length && legs.length) {
+    const people = DATA.contacts?.people || {};
+    const info = (r) => people[r.name] || Object.entries(people).find(([nm]) => lastName(nm) === r.last && (LEGS.find((L) => L.name === nm)?.house || r.house) === r.house)?.[1] || {};
+    const one = legs.length === 1 ? legs[0] : null;
+    // (verb: "support", "oppose", or "support or oppose" when the reader's sides are mixed. 2026-12-07, the owner.)
+    const verb = legs.every((x) => x.s === legs[0].s) ? legs[0].s : "support or oppose";
+    out.push({ k: `${STATE.code}:leg`, n: legs.length, gov: false,
+      label: STATE.code === "us" ? "Your members of Congress" : STATE.repsWord ? `Your ${REPS_WORD}` : `${STATE.name || "State"} legislators`,
+      who: reps.map((r) => `${r.title} ${r.name}`.trim()), to: reps.map((r) => info(r).email).filter(Boolean),
+      subject: one ? `${SN(one.b.nums[0])}: I ${one.s} it` : `Bills I ${verb}`,
+      text: `Dear ${andList(reps.map((r) => `${GREET[r.house] || r.title} ${shortName(r.name)}`))},\n\nAs your constituent, I'm writing about ${one ? "a bill" : "bills"} now before you.\n\n${body(legs, [["support", "I support"], ["oppose", "I oppose"]])}\n\nThank you,\n[Your name]\n[Your address]` });
+  }
+  if (gov.length) {
+    // ("Dear Governor Hochul,"; the President, or no name on file: EXEC.dear, "Dear Mr. President,".)
+    const who = DATA.governor ? `${EXEC.title} ${DATA.governor}` : EXEC.office;
+    const one = gov.length === 1 ? gov[0] : null;
+    const verb = gov.every((x) => x.s === gov[0].s) ? (gov[0].s === "support" ? "sign" : "veto") : "sign or veto";
+    out.push({ k: `${STATE.code}:gov`, n: gov.length, gov: true, label: who, who: [who], to: [], reach: GOV_REACH || "",
+      subject: one ? `${SN(one.b.nums[0])}: please ${verb} it` : `Bills to ${verb}`,
+      text: `${DATA.governor && EXEC.title !== "President" ? `Dear ${who},` : EXEC.dear}\n\nI'm writing about ${one ? "a bill" : "bills"} awaiting your decision.\n\n${body(gov, [["support", "I urge you to sign"], ["oppose", "I urge you to veto"]])}\n\nThank you,\n[Your name]\n[Your address]` });
+  }
+  return out;
 }
-// The list pages ask a state's frame for that line ({sbtWrite: id, nums: [the list's bills of this session]}): it answers
-// {sbtWriteAns: id, w (writeMine()'s, or null)}.
+// The list pages ask a state's frame for those drafts ({sbtWrite: id, nums: [the list's bills of this session]}): it
+// answers {sbtWriteAns: id, w (writeMine()'s list, or null)}.
 async function embedWrite(id, nums) {
   while (!DATA) await new Promise((r) => setTimeout(r, 200));
   const answer = (w) => { try { parent.postMessage({ sbtWriteAns: id, w }, location.origin); } catch (err) {} };

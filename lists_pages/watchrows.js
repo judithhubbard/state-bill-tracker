@@ -595,34 +595,42 @@ const WatchRows = (() => {
   // ---- One message to your own legislators (2026-12-06, the owner, in place of "2 of these need Sen. Thune. Copy one
   // message about all 2" above each group, which named leaders and chairs who aren't the reader's, mixed sides and
   // cluttered the list; leaders and chairs stay in each bill's card) ----
-  // A quiet line at the top of a list, one per state (and Congress) where the reader has set their legislators and taken
-  // a side on some of its bills: "Write to your senators and representative about the 3 Congress bills you support or
-  // oppose ›", opening the drafted message below it: To, the text, "Email them" and "Copy". w: the state's page's
-  // answer (tracker.html's writeMine()): {n, verb ("support", "oppose" or "support or oppose"), place, whom, who: [names],
-  // to: [emails], subject, text}. The page's own click
-  // listener calls writeClick(e).
-  function writeHtml(w) {
-    if (!w || !w.n) return "";
-    const href = w.to?.length ? `mailto:${w.to.map(encodeURIComponent).join(",")}?subject=${encodeURIComponent(w.subject || "")}&body=${encodeURIComponent(w.text)}` : "";
-    // ("Write to your legislators about 8 New York bills ›", an outlined button; who exactly is on the draft's "To" line.
-    // 2026-12-09, the owner: shorter, and an action, not a link like Sort by's.)
-    return `<div class="wr-write"><button type="button" class="btn wr-wbtn" data-wwrite aria-expanded="false">Write to your ${w.place === "Congress" ? "members of Congress" : "legislators"} about ${w.n} ${h(w.place)} bill${w.n === 1 ? "" : "s"}&nbsp;›</button>`
-      + `<div class="wr-wbox" hidden><p class="wr-wto">To ${h((w.who || []).join(", "))}</p><textarea class="draft" rows="9" readonly aria-label="The message">${h(w.text)}</textarea>`
-      + `<p class="wr-wgo">${href ? `<a class="btn small" href="${h(href)}">Email them</a>` : ""}<button type="button" class="btn small quiet" data-wcopy>Copy</button></p></div></div>`;
+  // One quiet row at the top of a list: "Write one message to: [New Jersey legislators · 3] [New York legislators · 5]
+  // [Governor Hochul · 12]", a small pill for each draft; a pill opens its draft below the row (To, the text, and "Email
+  // them" and "Copy", or the governor's contact links beside Copy), one at a time. (2026-12-12, the owner: the stack of long
+  // outlined buttons, one per state, was heavy and obtrusive, and the governors were left out. Pills still read as an
+  // action, not a link like Sort by's (2026-12-09), and sit apart from Sort by.) ws: the drafts, in order (tracker.html's
+  // writeMine(), each state's): [{k, label, n, gov, who: [names], to: [emails], subject, text, reach (the governor's
+  // links)}]; open: the key of the draft to show open. The page's own click listener calls writeClick(e).
+  let WID = 0;
+  function writeHtml(ws, open = "") {
+    ws = (ws || []).filter((w) => w && w.n);
+    if (!ws.length) return "";
+    const id = `wbox${++WID}`;
+    const pill = (w, i) => `<button type="button" class="wr-wpill" data-wwrite="${h(w.k)}" aria-expanded="${w.k === open}" aria-controls="${id}-${i}">${h(w.label)}<span class="wr-wn"> · ${w.n}</span></button>`;
+    const box = (w, i) => {
+      const href = w.to?.length ? `mailto:${w.to.map(encodeURIComponent).join(",")}?subject=${encodeURIComponent(w.subject || "")}&body=${encodeURIComponent(w.text)}` : "";
+      return `<div class="wr-wbox" id="${id}-${i}" data-wk="${h(w.k)}"${w.k === open ? "" : " hidden"}><p class="wr-wto">To ${h((w.who || []).join(", "))}</p><textarea class="draft" rows="9" readonly aria-label="${h(`The message to ${w.label}`)}">${h(w.text)}</textarea>`
+        + `<p class="wr-wgo">${href ? `<a class="btn small" href="${h(href)}">Email them</a>` : ""}<button type="button" class="btn small quiet" data-wcopy>Copy</button>${w.gov && w.reach ? `<span class="wr-wreach">${w.reach}</span>` : ""}</p></div>`;
+    };
+    return `<div class="wr-write"><p class="wr-wrow"><span class="wr-wlab">Write one message to:</span> ${ws.map(pill).join(" ")}</p>${ws.map(box).join("")}</div>`;
   }
+  // The key of the draft open in a box of drafts ("" for none), to draw it open again.
+  const writeOpen = (el) => el?.querySelector(".wr-wpill[aria-expanded=true]")?.dataset.wwrite || "";
   function writeClick(e) {
     const b = e.target.closest?.("[data-wwrite], [data-wcopy]");
     if (!b) return false;
     const box = b.closest(".wr-write");
     if (b.matches("[data-wwrite]")) {
-      const p = box.querySelector(".wr-wbox"), open = p.hidden;
-      p.hidden = !open; b.setAttribute("aria-expanded", String(open));
+      const on = b.getAttribute("aria-expanded") !== "true";
+      for (const p of box.querySelectorAll("[data-wwrite]")) p.setAttribute("aria-expanded", String(on && p === b));
+      for (const d of box.querySelectorAll(".wr-wbox")) d.hidden = !(on && d.dataset.wk === b.dataset.wwrite);
       return true;
     }
-    const t = box.querySelector("textarea").value;
-    (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => { const w = b.textContent; b.textContent = "Copied"; setTimeout(() => { b.textContent = w; }, 2000); }, () => box.querySelector("textarea").select());
+    const t = b.closest(".wr-wbox").querySelector("textarea").value;
+    (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => { const w = b.textContent; b.textContent = "Copied"; setTimeout(() => { b.textContent = w; }, 2000); }, () => b.closest(".wr-wbox").querySelector("textarea").select());
     return true;
   }
-  return { writeHtml, writeClick, ORDER, NAMES, place, ordered, sortIn, rowHtml, draw, howLink, pinScroll, newsHtml, numText, day, fullDay, idOf, follow, seenOf, setSeen, actionsHtml, actionsText,
+  return { writeHtml, writeClick, writeOpen, LATEST_GROUPS, latestGroupOf, lastOf, ORDER, NAMES, place, ordered, sortIn, rowHtml, draw, howLink, pinScroll, newsHtml, numText, day, fullDay, idOf, follow, seenOf, setSeen, actionsHtml, actionsText,
     groupBy, setGroupBy, groupBar, news };
 })();

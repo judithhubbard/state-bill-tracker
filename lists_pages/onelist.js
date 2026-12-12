@@ -211,26 +211,28 @@ const OneList = (() => {
     Opener.reopen(open);
     writeLines(box, list);
   }
-  // At the top of the list, one quiet line per state (and Congress) where the reader has set their legislators and took a
-  // side on some of its bills: "Write to your senators and representative about the 3 Congress bills you support or oppose
-  // ›", opening one drafted message to them (watchrows.js's writeHtml(); the state's page drafts it in a frame:
-  // embed.js's Opener.write(), tracker.html's writeMine()). 2026-12-06, the owner: in place of "2 of these need Sen.
-  // Thune. Copy one message about all 2" above each group (leaders and chairs stay in each bill's card). Asked of each
-  // state's current session with bills on the list; nothing shows where the reader hasn't set their legislators.
+  // At the top of the list, one quiet row of pills, "Write one message to: [New York legislators · 5] [Governor Hochul ·
+  // 12]", each opening one drafted message (watchrows.js's writeHtml(); each state's page drafts its own in a frame:
+  // embed.js's Opener.write(), tracker.html's writeMine(), which keeps only the bills someone can still act on: the
+  // legislators' while still before the Legislature, the governor's once on the desk). 2026-12-06, the owner: in place of
+  // "2 of these need Sen. Thune. Copy one message about all 2" above each group (leaders and chairs stay in each bill's
+  // card); 2026-12-12, the owner: pills in one row in place of a stack of long buttons, and the governors too. Asked of
+  // each state's current session with bills on the list.
   // (Where: above Sort by, apart from it, in the page's .wr-wslot beside the bills' box (list.html, Your bills' Starred and
-  // lists' tabs), as an outlined button: under Sort by in the same link style it read like another sort choice, 2026-12-09,
-  // the owner. Else at the top of the box.)
+  // lists' tabs): under Sort by in the same link style it read like another sort choice, 2026-12-09, the owner. Else at
+  // the top of the box.)
   function writeLines(box, list) {
     const host = box.parentElement?.querySelector(":scope > .wr-wslot") || box;
     const by = new Map();
-    // (Asked only where it can answer: the reader set their legislators in that state (abt:<st>:reps, or its county) and
-    // took a side on the bill (its star's, abt:<st>:watch, or its card's, abt:<st>:stance), so no state's page loads for
-    // nothing.)
+    // (Asked only where it can answer: the reader took a side on the bill (its star's, abt:<st>:watch, or its card's,
+    // abt:<st>:stance), it hasn't ended or become law, and either the reader set their legislators in that state
+    // (abt:<st>:reps, or its county) or it passed both houses (the governor's draft needs no legislators), so no state's
+    // page loads for nothing.)
     const readJ = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null") || {}; } catch (e) { return {}; } };
     const hasReps = (st) => { try { return !!localStorage.getItem(`abt:${st}:reps`) || !!localStorage.getItem(`abt:${st}:county`); } catch (e) { return false; } };
     const sided = (x) => { const k = `${x.session}:${baseNum(x.full || x.num)}`, w = readJ(`abt:${x.st}:watch`)[k]; return /^(support|oppose)$/.test((w && w.stance) || readJ(`abt:${x.st}:stance`)[k] || ""); };
     for (const x of list) {
-      if (!x.found || !x.page || !x.current || x.on === false || !hasReps(x.st) || !sided(x)) continue;
+      if (!x.found || !x.page || !x.current || x.on === false || x.stage === 5 || ENDED(x) || !(hasReps(x.st) || x.stage >= 3) || !sided(x)) continue;
       const k = `${x.st}|${x.session}`;
       (by.get(k) || by.set(k, []).get(k)).push(x);
     }
@@ -242,13 +244,14 @@ const OneList = (() => {
       const xs = by.get(k);
       Opener.write(xs[0], xs.map((x) => baseNum(x.full || x.num))).then((w) => {
         if (box._drawn !== draw) return;   // (drawn again since)
-        got.set(k, w);
+        got.set(k, Array.isArray(w) ? w : []);
         let el = host.querySelector(":scope > .wr-writes");
         if (!el) { host.insertAdjacentHTML("afterbegin", '<div class="wr-writes"></div>'); el = host.querySelector(":scope > .wr-writes"); }
-        // (In the same order whichever frame answers first; an open draft stays open.)
-        const open = new Set([...el.querySelectorAll(".wr-write")].filter((d) => !d.querySelector(".wr-wbox").hidden).map((d) => d.dataset.k));
-        el.innerHTML = order.filter((o) => got.get(o)).map((o) => WatchRows.writeHtml(got.get(o)).replace('<div class="wr-write">', `<div class="wr-write" data-k="${esc(o)}">`)).join("");
-        for (const o of open) { const d = el.querySelector(`.wr-write[data-k="${CSS.escape(o)}"]`); if (d) { d.querySelector(".wr-wbox").hidden = false; d.querySelector("[data-wwrite]").setAttribute("aria-expanded", "true"); } }
+        // (In the same order whichever frame answers first: the legislators' drafts, Congress then the states A to Z, then
+        // the governors' in the same order; an open draft stays open.)
+        const ws = order.flatMap((o) => got.get(o) || []), all = [...ws.filter((d) => !d.gov), ...ws.filter((d) => d.gov)];
+        const html = WatchRows.writeHtml(all, WatchRows.writeOpen(el));
+        if (html) el.innerHTML = html; else el.remove();
       });
     }
     if (!host._writeWired) {

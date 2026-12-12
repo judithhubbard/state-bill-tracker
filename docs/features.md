@@ -1415,6 +1415,11 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   along. (2026-12-09, the owner: every list opens in its author's Sections, else State, else How far along; a choice lasts
   while the page is open and isn't kept (`abt:listsort`, per list until then, is cleared on load); "Coming up", the
   watchlist's groups, is no longer a list's sort: the state Watchlist tab and Your bills' Starred keep their own groups.)
+  **Latest action** (2026-12-12, the owner) comes after How far along, as on Starred: the newest action first (the day
+  of the step the row names, `stepDay`), under Today, This week and Earlier (watchrows.js's `LATEST_GROUPS`,
+  `latestGroupOf()`, `lastOf()`; listview.js's `groupsOf()`), with the groups column, "Jump to" and Collapse all as for
+  the other sorts; its groups open unfolded (the newest at the top is the point). Deadline and Your side stay the
+  watchlist's.
   Under State each state's name in its heading links to the state's tracker (/ca/, Congress /us/, DC /dc/), looking like
   the heading, underlined on hover or focus; the heading's chevron is its fold button and a click elsewhere on the heading
   folds it too (watchrows.js's `g.href`, `.wr-sec-a`). **"Only bills still moving (N)"** (2026-12-09, the owner), a
@@ -1636,7 +1641,22 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Sort by in the same link style it read like another sort choice, so it is an outlined button, one per state, stacked,
   above Sort by with space under it (the page's `.wr-wslot`: list.html, Your bills' Starred and lists' tabs, the state's
   Watchlist tab), and shorter: "Write to your legislators about 8 New York bills ›" ("your members of Congress" for
-  Congress); who exactly is on the draft's "To" line. A list's tab on Your bills shows the same rows as its page: a list
+  Congress); who exactly is on the draft's "To" line. **Pills, only live bills, and the governor (2026-12-12, the owner):**
+  the stacked buttons were heavy and obtrusive, and her New York button said 33 bills after the session had ended: it
+  counted every bill she took a side on, laws, vetoes, dead bills and bills on the governor's desk too. Now one quiet row,
+  "Write one message to:" and a small pill per draft (13px, rounded, thin navy border; wraps on a phone; filled while its
+  draft is open; aria-expanded), e.g. "New Jersey legislators · 3", "New York legislators · 5", "Governor Hochul · 12"
+  ("Your members of Congress · 2"; DC "Your Councilmembers"); legislators' pills first (Congress, then the states A to Z),
+  then the governors'. A pill opens its draft below the row, one at a time. `writeMine()` returns a list of drafts: the
+  legislators' has only bills still before the legislature (`planFor()`'s actionable: not out of time or ended, not passed
+  both houses, not folded into another bill; or a veto still open to override, Nevada); the bills waiting for the
+  governor (on the desk, or passed both houses where the card asks the governor, `plan.gov`) get a second draft, "Dear
+  Governor Hochul," ("Dear Mr. President," for Congress: `EXEC.dear`), "I urge you to sign" / "I urge you to veto"
+  grouped as the legislators' draft. It needs no legislators set (the governor is everyone's), has no email (governors
+  take messages by form) and shows the governor's contact links (`GOV_REACH`) beside Copy. Laws, vetoes, dead and
+  out-of-time bills and amendments past the floor are in neither; nothing shows when no bill with a side qualifies. The
+  list pages ask a state's frame only for sided bills not ended or law, where the reader set legislators or the bill
+  passed both houses. A list's tab on Your bills shows the same rows as its page: a list
   made in this browser is read as a list of several states' bills (its copy here has no `state`), so its notes show and
   Sort by offers State (2026-12-09: the owner's own lists showed no notes on Your bills).
   **No side unless the reader chose one** (2026-12-06): a watchlist entry that is just a date (from before sides were

@@ -182,17 +182,26 @@
   .wrows .wr-icons > .nlbtn { min-height: 32px; margin-top: -6px; padding-left: 6px; }
   .wrows .wr-btns .wr-stance { margin: 2px 0 0 6px; }
 }
-/* One message to your own legislators about the bills you took a side on (watchrows.js's writeHtml(), 2026-12-06): one
-   quiet line at the top of a list, opening the draft below it. */
+/* One message to your own legislators, or to the governor, about the bills you took a side on (watchrows.js's
+   writeHtml(), 2026-12-06; pills since 2026-12-12, the owner): one quiet row at the top of a list, "Write one message to:"
+   and a small pill per draft, wrapping on a phone; a pill opens its draft below the row. Outlined pills read as an action,
+   not a link like Sort by's (2026-12-09). Styled here whole: the state's Watchlist tab has no .btn of its own. */
 .wr-write { margin: 0 0 12px; font-size: 14px; }
-/* The button to write to one's legislators (watchrows.js's writeHtml()): outlined, as the site's secondary buttons, on
-   every page that shows it (the state's Watchlist tab has no .btn of its own). */
-.wr-write .wr-wbtn { font: 600 14px/1.3 var(--body); color: var(--navy); background: var(--sheet); border: 1px solid var(--navy); border-radius: 8px; padding: 6px 14px; text-align: left; cursor: pointer; }
-.wr-write .wr-wbtn:hover { border-color: var(--hover, var(--navy)); }
-.wr-write .wr-wbtn:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
-/* Above Sort by, apart from it (onelist.js's writeLines()): one button per state, stacked. */
+.wr-write .wr-wrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; }
+.wr-write .wr-wlab { font-size: 13.5px; color: var(--ink-2); margin-right: 2px; }
+.wr-write .wr-wpill { font: 600 13px/1.3 var(--body); color: var(--navy); background: var(--sheet); border: 1px solid var(--navy); border-radius: 999px; padding: 4px 12px; cursor: pointer; white-space: nowrap; }
+.wr-write .wr-wpill .wr-wn { font-weight: 400; color: var(--ink-2); }
+.wr-write .wr-wpill:hover { border-color: var(--hover, var(--navy)); }
+.wr-write .wr-wpill:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.wr-write .wr-wpill[aria-expanded="true"] { background: var(--navy); color: var(--sheet); }
+.wr-write .wr-wpill[aria-expanded="true"] .wr-wn { color: inherit; }
+.wr-write .wr-wgo .btn { font: 600 13px/1.3 var(--body); color: var(--navy); background: var(--sheet); border: 1px solid var(--navy); border-radius: 8px; padding: 3px 11px; cursor: pointer; text-decoration: none; }
+.wr-write .wr-wgo .btn.quiet { border-color: var(--rule); color: var(--ink-2); font-weight: 400; }
+.wr-write .wr-wgo { align-items: center; }
+.wr-write .wr-wreach { font-size: 13.5px; }
+/* Above Sort by, apart from it (onelist.js's writeLines()). */
 .wr-wslot .wr-writes { margin: 0 0 18px; }
-.wr-wslot .wr-write { margin: 0 0 8px; }
+.wr-wslot .wr-write { margin: 0; }
 .wr-write .wr-wbox { margin: 8px 0 0; padding: 10px 12px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
 .wr-write .wr-wbox[hidden] { display: none; }
 .wr-write .wr-wto { margin: 0 0 6px; font-size: 13.5px; color: var(--ink-2); }

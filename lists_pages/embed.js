@@ -303,10 +303,11 @@ const Opener = (() => {
     return ids;
   }
   function reopen(ids) { for (const id of ids) if (btnOf(id) && ROWS.get(id)) open(id); }
-  // One message to the reader's own legislators about the bills of one state's session they took a side on: the state's
-  // page drafts it (tracker.html's embedWrite(), writeMine(); 2026-12-06, in place of the per-person lines). x: {st,
-  // session, page}; nums: the list's bills of that session. Answers writeMine()'s {n, place, whom, who, to, subject, text}
-  // or null (none after 60 seconds); asked again each time (the reader's sides and legislators can change).
+  // The messages about the bills of one state's session the reader took a side on, one to their own legislators and one
+  // to the governor (2026-12-12): the state's page drafts them (tracker.html's embedWrite(), writeMine(); 2026-12-06, in
+  // place of the per-person lines). x: {st, session, page}; nums: the list's bills of that session. Answers writeMine()'s
+  // list of drafts [{k, label, n, gov, who, to, subject, text, reach}] or null (none after 60 seconds); asked again each
+  // time (the reader's sides and legislators can change).
   const ASKED = new Map();
   function write(x, nums) {
     const id = `w${N++}`;
