@@ -1726,6 +1726,12 @@ details.morefilters #moreCount { margin-left: 6px; color: var(--gold); text-tran
 .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 5px; overflow: hidden; vertical-align: middle; margin: 0 3px; }
 .seg button { font: inherit; font-size: 12.5px; padding: 3px 10px; min-height: 28px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+/* A legislator's page: their own bills, or all they sponsor or co-sponsor (one choice for Bills and Coming up; 2026-12-13,
+   the owner, instead of "their own bills are listed first"). Only on their page. */
+.whoseg { display: none; margin: 0; }
+html.whopage .whoseg:not(:empty) { display: inline-flex; }
+.whoseg button b { font-weight: 600; margin-left: 5px; color: inherit; }
+.whobar { margin: 2px 0 14px; }
 .textlink { margin: 6px 0; font-size: 13.5px; }
 .cosp { display: inline; }
 .cosp summary { display: inline; cursor: pointer; text-decoration: underline dotted; }
@@ -1935,6 +1941,7 @@ html.embed #notice { display: none !important; }
         <span class="qbox"><input type="search" id="q" class="q" placeholder="Search bills: number, words, sponsor" autocomplete="off" aria-label="Search bills">
         <button type="button" class="tip" aria-label="How to search" data-tip="Bills must have every word you type. Use OR for either (climate OR energy), a minus to leave out a word (wage -farm), and quote marks for words together (&quot;paid sick leave&quot;).">i</button></span>
         <span id="count" role="status"></span>
+        <span class="seg whoseg" id="whoSeg"></span>
         <button type="button" class="act-btn fbtn" id="fbtn" aria-controls="side" aria-expanded="false">Filters<span class="fcount" id="fbtnCount"></span></button>
         <details class="sharemenu" id="shareMenu"><summary class="act-btn">Share this list</summary>
           <div class="smenu"><button type="button" id="viewLinkBtn" hidden>Copy a link to this list</button><button type="button" id="csv">Download as a spreadsheet</button></div></details>
@@ -6835,15 +6842,14 @@ function renderOpenNow() {
   if (later("act", "openNow", renderOpenNow, "openNow", () => ({ parts: PRESET?.who ? ["rows", "cos"] : ["rows"] }))) return;
   // On a legislator's page, only bills they sponsor or co-sponsor.
   const L = PRESET?.who && LEG_BY_ID[PRESET.who];
-  const mine = (b) => !L || sponsoredBy(b, L, true);
-  // Their own bills first, then ones they co-sponsor.
-  const own = (b) => (L && sponsoredBy(b, L, false) ? 0 : 1);
-  const desk = BILLS.filter((b) => b.stage === 4 && mine(b)).sort((a, b) => own(a) - own(b) || (a.due || "").localeCompare(b.due || "") || a.sortKey - b.sortKey);
-  const waiting = BILLS.filter((b) => b.stage === 3 && !isAmendment(b) && !toVoters(b) && mine(b)).sort((a, b) => own(a) - own(b) || (b.last || "").localeCompare(a.last || ""));
-  const all = [...desk, ...waiting], nOwn = all.filter((b) => !own(b)).length;
+  // (Their own, or all they sponsor or co-sponsor: the same Sponsored · All switch as their Bills tab, whoSegHtml().)
+  const mine = (b) => !L || sponsoredBy(b, L, state.whoCos);
+  const desk = BILLS.filter((b) => b.stage === 4 && mine(b)).sort((a, b) => (a.due || "").localeCompare(b.due || "") || a.sortKey - b.sortKey);
+  const waiting = BILLS.filter((b) => b.stage === 3 && !isAmendment(b) && !toVoters(b) && mine(b)).sort((a, b) => (b.last || "").localeCompare(a.last || ""));
   const more = waiting.length - openShown;
+  const seg = L ? whoSegHtml() : "";
   $("openNow").innerHTML = `<h2>Coming up</h2>
-    ${L ? `<p class="muted">${num(nOwn)} they sponsor and ${num(all.length - nOwn)} they co-sponsor; their own bills are listed first.</p>` : ""}
+    ${seg ? `<p class="whobar"><span class="seg whoseg">${seg}</span></p>` : ""}
     ${comingUp(mine)}
     <h3>On ${EXEC.the}'s desk (${num(desk.length)}), soonest deadline first</h3>
     <div class="list">${desk.map(billRow).join("") || `<div class="empty">None right now.</div>`}</div>
@@ -8640,6 +8646,15 @@ function lineage(b) {
   }).join("")}</ol></div>`;
 }
 
+// The Sponsored · All switch on a legislator's page (PRESET.who), with each count; "" elsewhere and on an earlier
+// session's ?who= view.
+function whoSegHtml() {
+  const L = PRESET?.who && LEG_BY_ID[PRESET.who];
+  if (!L || PAST_WHO) return "";
+  const own = BILLS.filter((b) => sponsoredBy(b, L, false)).length, all = BILLS.filter((b) => sponsoredBy(b, L, true)).length;
+  if (all === own) return "";
+  return [[false, "Sponsored", own], [true, "All", all]].map(([v, w, c]) => `<button type="button" data-whocos="${v ? 1 : 0}" aria-pressed="${state.whoCos === v}">${w}<b>${num(c)}</b></button>`).join("");
+}
 let STAR_UNDO = null; // bills just added by "Add all to watchlist", until the view changes
 let STAR_ASK = false; // "Add 258 bills to your watchlist?" waiting for its Add or Cancel, until the view changes
 let LIST_LATER = false;
@@ -8648,7 +8663,10 @@ function renderList() {
   // On a legislator's page, count against their own bills, not the whole Legislature's.
   const page = (PRESET?.who && LEG_BY_ID[PRESET.who]) || PAST_WHO;
   const total = PAST_WHO ? BILLS.filter(pastWhoTest).length : page ? BILLS.filter((b) => sponsoredBy(b, page, state.whoCos)).length : BILLS.length;
-  $("count").innerHTML = page && rows.length === total ? `<b>${num(total)}</b> bills` : `<b>${num(rows.length)}</b> of ${num(total)} bills`;
+  const seg = whoSegHtml();
+  // (With the Sponsored · All switch, which carries the counts, the count only says what a search left: "7 of 126 bills".)
+  $("count").innerHTML = page && rows.length === total ? (seg ? "" : `<b>${num(total)}</b> bills`) : `<b>${num(rows.length)}</b> of ${num(total)} bills`;
+  $("whoSeg").innerHTML = seg;
   $("viewLinkBtn").hidden = !viewParams();
   $("viewLinkBtn").textContent = "Copy a link to this list";
   $("shareMenu").hidden = $("viewLinkBtn").hidden && $("csv").hidden;
@@ -10833,6 +10851,13 @@ function wire() {
     const tab = e.target.closest(".view-tab"); if (tab) showView(tab.dataset.view);
   });
   $("more").addEventListener("click", () => { state.shown += PAGE; renderList(); });
+  // A legislator's page: Sponsored · All, for Bills and Coming up alike.
+  document.addEventListener("click", (e) => {
+    const w = e.target.closest("[data-whocos]");
+    if (!w) return;
+    state.whoCos = w.dataset.whocos === "1"; state.shown = PAGE;
+    render(); renderOpenNow();
+  });
   for (const id of ["list", "openNow", "wlList", "govRec"]) $(id).addEventListener("click", (e) => {
     const ps = e.target.closest("[data-panelstance]");
     if (ps) {
