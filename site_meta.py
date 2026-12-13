@@ -52,10 +52,11 @@ def state_root(public_url, site_url):
     return public_url if launched() else site_url
 
 
-def tags(title, desc, url, canonical=True):
-    """The head tags for one page. title and desc are plain text (escaped here)."""
+def tags(title, desc, url, canonical=True, image="", alt=""):
+    """The head tags for one page. title and desc are plain text (escaped here). image: a 1200x630 card's address
+    (a state's /cards/<st>.png), else the site's."""
     t, d, u = attr(title), attr(desc), attr(url)
-    img = attr(root() + "og-image.png")
+    img = attr(image or root() + "og-image.png")
     out = (f'<meta property="og:type" content="website">\n'
            f'<meta property="og:site_name" content="{SITE_NAME}">\n'
            f'<meta property="og:title" content="{t}">\n'
@@ -64,7 +65,7 @@ def tags(title, desc, url, canonical=True):
            f'<meta property="og:image" content="{img}">\n'
            f'<meta property="og:image:width" content="1200">\n'
            f'<meta property="og:image:height" content="630">\n'
-           f'<meta property="og:image:alt" content="{SITE_NAME}">\n'
+           f'<meta property="og:image:alt" content="{attr(alt) if image and alt else SITE_NAME}">\n'
            f'<meta name="twitter:card" content="summary_large_image">\n'
            f'<meta name="twitter:title" content="{t}">\n'
            f'<meta name="twitter:description" content="{d}">\n'

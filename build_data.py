@@ -488,8 +488,12 @@ def page_meta(title, desc, path=""):
     """A public page's description, link preview tags and canonical link (site_meta.py); path is the page's address
     within the state's folder ("", "2023.html", "watchlist/")."""
     import site_meta
+    # (The state's own card, /cards/<st>.png (tools/state_cards.sh), not the site's: a legislator's or a state's page shared
+    # on social media shows which state it is; 2026-12-12, the owner's Bluesky post of a member's page.)
+    card = site_meta.root() + f"cards/{STATE}.png"
     return (f'<meta name="description" content="{site_meta.attr(desc)}">\n'
-            + site_meta.tags(title, desc, site_meta.state_root(P.PUBLIC_URL, P.SITE_URL) + path))
+            + site_meta.tags(title, desc, site_meta.state_root(P.PUBLIC_URL, P.SITE_URL) + path, image=card,
+                             alt=P.SITE_NAME))
 
 
 def state_words():
