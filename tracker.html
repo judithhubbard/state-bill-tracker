@@ -662,6 +662,9 @@ main { display: grid; gap: 16px; min-width: 0; }
 .person .pfollow .fb:hover, .person .pfollow .fb[aria-pressed="true"] { background: var(--navy); color: var(--sheet); }
 .person .pfollow .fb[aria-pressed="true"]:hover { background: var(--sheet); color: var(--navy); }
 .person .pfollow .where { font-size: 13px; }
+/* The page's links (a past session: their current page, the session's bills, all bills): spaced apart, no dots (2026-12-12,
+   the owner: "a little squeezy"). */
+.person .plinks { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 6px 0 4px; }
 .person .phone { font-family: var(--body); font-variant-numeric: tabular-nums; font-size: 13px; color: var(--ink); }
 .results { min-width: 0; display: grid; gap: 10px; align-content: start; }
 .sortby { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
@@ -12403,7 +12406,7 @@ function renderPerson(L, past) {
       <p>${reach}</p>
       ${!past && ROOT && L.slug ? `<p class="pfollow" id="pFollow" data-slug="${esc(L.slug)}">${followHtml(L)}</p>` : ""}
       <nav class="sessions psessions" id="personSessions" aria-label="Their sessions"></nav>
-      <p>${past && ROOT && L.slug ? `<a href="${esc(ROOT + L.slug)}/">Their current page</a> · <a href="${esc(location.pathname)}">All bills in ${span(DATA.session)}</a> · ` : ""}<a href="${esc(ROOT || BASE || "./")}">← All bills in ${BODY}</a></p>
+      <p class="plinks">${past && ROOT && L.slug ? `<a href="${esc(ROOT + L.slug)}/">Their current page</a><a href="${esc(location.pathname)}">All bills in ${span(DATA.session)}</a>` : ""}<a href="${esc(ROOT || BASE || "./")}">← All bills in ${BODY}</a></p>
       ${mistakeLine(L.label)}
     </div>`;
   $("person").hidden = false;
