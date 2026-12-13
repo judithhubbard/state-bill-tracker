@@ -62,6 +62,8 @@ monthly instead of weekly.
   only when the title is plainly their portrait (`portrait_titled()`: the name, the state, the office, a year, nothing
   else: "Colorado State Senator Marc Catlin 2025 (cropped).jpg"; a title without the state's name only when the file's
   description names it).
+  Then (2026-12-12) the members elected in 2026 who aren't in office yet, for their pages (`add_incoming()`, photos.json's
+  "incoming", answers a month in photos_incoming.json).
 
 Matching: each contacts file's members, by house, name and district (`match()`); a member the state's files give a photo
 keeps it. Each address is asked once a week whether it answers with an image (`head()`, a HEAD request, two a second,
@@ -1242,11 +1244,22 @@ def refresh(folder, force=False):
     except Exception as e:  # (the photos found so far still count)
         print(f"{st}: Wikidata fallback failed ({str(e)[:120]})")
         credits = {}
+    # The members elected in 2026 not in office yet (2026-12-12): their pages' photos, the same way (add_incoming()).
+    coming = {}
+    try:
+        coming, more = add_incoming(folder, st, images, max(0, min(60, began + RUN_SECONDS - time.time())))
+        credits.update(more)
+    except Exception as e:
+        print(f"{st}: members-elect's photos not looked for ({str(e)[:120]})")
+        coming = _read(folder).get("incoming", {})  # (the last ones found)
+        credits.update({u: c for u, c in _read(folder).get("credits", {}).items() if u in coming.values()})
     path = os.path.join(folder, "photos.json")
     out = {"source": "unitedstates/images" if st == "us" else "Open States people", "fetched": src.get("fetched"),
            "images": dict(sorted(images.items()))}
     if names:
         out["small"] = dict(sorted(names.items()))
+    if coming:
+        out["incoming"] = dict(sorted(coming.items()))
     if credits:
         out["credits"] = dict(sorted(credits.items()))
     try:
@@ -1540,8 +1553,8 @@ def same_person(p, names):
 class Wiki:
     """The fallback's answers, data/<state>/photos_wikidata.json: {"t", "holders", "names": {name: [t, [candidates]]},
     "files": {file: [t, info]}}, each asked again after a month; a failed request keeps the last copy."""
-    def __init__(self, folder, st, budget=WD_SECONDS):
-        self.st, self.path = st, os.path.join(folder, "photos_wikidata.json")
+    def __init__(self, folder, st, budget=WD_SECONDS, file="photos_wikidata.json"):
+        self.st, self.path = st, os.path.join(folder, file)
         try:
             self.d = json.load(open(self.path))
         except (OSError, ValueError):
@@ -1563,14 +1576,16 @@ class Wiki:
                 print(f"{self.st}: Wikidata's members didn't load ({str(e)[:100]}); kept the last copy")
         return self.d.get("holders") or {}
 
-    def names(self, wanted):
+    def names(self, wanted, ask_=None):
+        """ask_: the lookup (by_names(); elect_names() for the members-elect)."""
+        ask_ = ask_ or by_names
         cache = self.d.setdefault("names", {})
         ask = sorted(n for n in wanted if n not in cache or time.time() - cache[n][0] > MONTH)
         for i in range(0, len(ask), 20):
             if self.busy():
                 break
             try:
-                got = by_names(ask[i:i + 20])
+                got = ask_(ask[i:i + 20])
             except Exception as e:
                 print(f"{self.st}: Wikidata's names didn't load ({str(e)[:100]})")
                 break
@@ -1770,6 +1785,158 @@ def add_wikidata(folder, st, images, budget=WD_SECONDS):
     if wanted:
         print(f"{st}: {len(credits)} of {len(wanted)} members without a photo found on Wikidata")
     return credits
+
+
+# ---- Members elected in 2026 who aren't in office yet (2026-12-12, the owner) ----
+#
+# Their small pages (build_data.py's incoming_page()) show a photo too: the one the state's own list of the new session's
+# members gives (contacts_<next year>.json, matched above like everyone else's), else Wikidata's portrait (P18), as a
+# Commons thumbnail with its credit. Wikidata rarely has the member's seat yet, so the person is found by name: a human
+# with exactly that name (or a form of it, names_of()) who is tied to the seat's state and office (`elect_fits()`): a
+# 2026 election in the state for that house (P3602, "2026 United States Senate election in Michigan"), the state
+# legislature's member position (P39), or, for state legislators, a description naming the state as a politician
+# ("Michigan politician"). Two such people of one name: neither (INCOMING_PICK settles it by hand). Kept in
+# photos.json's "incoming" until the member is in the state's own list; answers in photos_incoming.json, a month.
+
+# (state, name as the list writes it): the Wikidata id of the right person, checked by eye; None for no photo.
+INCOMING_PICK = {}
+
+
+def elect_names(names):
+    """{name: [[qid, description, image file, politician (0/1), [2026+ election labels], [[position qid, start]]], ...]}:
+    humans with that English label or alias, with what ties them to a seat."""
+    values = " ".join(json.dumps(n) + lang for n in names for lang in ("@en", "@mul"))
+    q = """
+SELECT ?name ?person ?desc ?img ?pol (GROUP_CONCAT(DISTINCT ?eL; separator="|") AS ?els)
+       (GROUP_CONCAT(DISTINCT CONCAT(STR(?pos), "@", STR(?start)); separator="|") AS ?held) WHERE {
+  VALUES ?name { %s }
+  { ?person rdfs:label ?name } UNION { ?person skos:altLabel ?name }
+  ?person wdt:P31 wd:Q5.
+  OPTIONAL { ?person schema:description ?desc. FILTER(LANG(?desc) = "en") }
+  OPTIONAL { ?person wdt:P18 ?img }
+  OPTIONAL { ?person wdt:P3602 ?e. ?e rdfs:label ?eL. FILTER(LANG(?eL) = "en" && CONTAINS(?eL, "202")) }
+  OPTIONAL { ?person p:P39 ?s. ?s ps:P39 ?pos. OPTIONAL { ?s pq:P580 ?start } }
+  BIND(EXISTS { ?person wdt:P106 wd:Q82955 } AS ?pol)
+} GROUP BY ?name ?person ?desc ?img ?pol""" % values
+    out = {n: {} for n in names}
+    for b in sparql(q):
+        r = {k: v["value"] for k, v in b.items()}
+        same = out.setdefault(r["name"], {})
+        q_ = qid(r["person"])
+        old = same.get(q_, [q_, "", "", 0, [], []])
+        els = sorted(set(old[4]) | {e for e in (r.get("els") or "").split("|") if e})
+        held = [[qid(a), b_[:10]] for a, _, b_ in (h.partition("@") for h in (r.get("held") or "").split("|") if h)]
+        same[q_] = [q_, old[1] or r.get("desc", ""), old[2] or file_name(r.get("img")),
+                    int(old[3] or r.get("pol") == "true"), els, old[5] + [h for h in held if h not in old[5]]]
+    return {n: list(v.values()) for n, v in out.items()}
+
+
+def state_named(text, where):
+    """Whether the text names the state ("Virginia", not "West Virginia"; "Kansas", not "Arkansas")."""
+    return bool(where) and bool(re.search(r"(?<!West )\b" + re.escape(where) + r"\b", text or ""))
+
+
+def elect_fits(st, house, where, c):
+    """Whether Wikidata's person c (elect_names()) is tied to this seat: where, the state's name (the member's state, for
+    Congress)."""
+    q, desc, img, pol, els, held = c
+    if re.search(r"\b1[89]\d\d\s*[-–]\s*(19|20)\d\d\b|\bdied\b", desc or ""):
+        return False  # (someone of that name who died)
+    us = st == "us"
+    chamber = r"\bSenate\b" if house == "S" else r"\b(House|Assembly|Delegates|Legislature|Council)\b"
+    ran = [e for e in els if re.search(r"\b202[6-9]\b", e) and state_named(e, where) and re.search(chamber, e)
+           and bool(re.search(r"United States|U\.S\.", e)) == us]
+    if ran:
+        return True
+    if us:
+        return False  # (Congress's positions don't name the state: the election must)
+    positions = set(POSITIONS.get(st, ())) | ({ONE_HOUSE[st][1]} if st in ONE_HOUSE else set())
+    if any(p in positions for p, _ in held):
+        return True
+    return (state_named(desc, where) and not re.search(r"(?i)\b(united states|u\.s\.|congress)", desc)
+            and (pol or re.search(r"(?i)politician|legislator|senator|representative|delegate|assembly", desc)) and True)
+
+
+def incoming_members(folder, st):
+    """[(house letter, name, name key, state's name)]: the members elected in 2026 for the next session who aren't in the
+    state's newest list of today's members: states/elected_members_2026.json's, and those of a contacts file for a later
+    session (contacts_2027.json) not in today's."""
+    from fetch_contacts import name_key
+    year = datetime.now(timezone.utc).year
+    files = contacts_files(folder)
+    year_of = lambda path: int(re.search(r"(\d{4})", os.path.basename(path)).group(1))
+    now = [f for f in files if year_of(f) <= year]
+    from states.seated import same_member
+    today = [p.get("name") or "" for p in (json.load(open(now[-1])).get("people", {}).values() if now else [])]
+    out, seen = [], set()
+
+    def add(h, name, key, where):
+        if key and (h, key) not in seen and not any(same_member(t, name) for t in today):
+            seen.add((h, key))
+            out.append((h, name, key, where))
+    for path in files:
+        if year_of(path) > year:
+            for seat, p in sorted(json.load(open(path)).get("people", {}).items()):
+                if not p.get("image"):
+                    add(seat[0], p.get("name") or "", p.get("key"), STATE_NAMES.get(st, ""))
+    try:
+        with open(os.path.join(HERE, "states", "elected_members_2026.json"), encoding="utf-8") as f:
+            rows = (json.load(f).get(st) or {}).get("members") or []
+    except (OSError, ValueError):
+        rows = []
+    for r in rows:
+        h, name, where = (r[0], r[3], r[1]) if st == "us" else (r[0], r[2], STATE_NAMES.get(st, ""))
+        add(h, name, name_key(name), where)
+    return out
+
+
+def add_incoming(folder, st, images, budget=60):
+    """({"<house>|<name key>": url}, {url: credit}): Commons photos for the members-elect (incoming_members()) that have
+    none, found by name (elect_fits()). Prints the ones two people could be."""
+    members = [m for m in incoming_members(folder, st) if f"{m[0]}|{m[2]}" not in images]
+    w = Wiki(folder, st, budget, "photos_incoming.json")
+    asked = {m: names_of({"name": m[1]}) for m in members}
+    answers = w.names(sorted({n for v in asked.values() for n in v}), elect_names) if members else {}
+    found, unsure = {}, []
+    for m, ns in asked.items():
+        h, name, key, where = m
+        if not all(n in answers for n in ns):
+            continue
+        c = {x[0]: x for n in ns for x in answers[n]}
+        fit = [x for x in c.values() if elect_fits(st, h, where, x)]
+        if (st, name) in INCOMING_PICK:
+            fit = [x for x in c.values() if x[0] == INCOMING_PICK[(st, name)]]
+        if len(fit) > 1:
+            unsure.append(f"{h} {name}: " + ", ".join(f"{x[0]} ({x[1]})" for x in fit))
+            continue
+        if fit and fit[0][2] and not NOT_PORTRAIT.search(fit[0][2]):
+            found[f"{h}|{key}"] = fit[0][2]
+    info = w.files(sorted(set(found.values())))
+    out, credits = {}, {}
+    for k, f in found.items():
+        i = info.get(f)
+        if i and i.get("src", "").startswith(("https://upload.wikimedia.org/", "https://thumb.wikimedia.org/")):
+            out[k] = i["src"]
+            credits[i["src"]] = {"file": f, "page": i["page"], "author": i["author"], "license": i["license"]}
+    w.save({n for v in asked.values() for n in v}, set(found.values()))
+    if members:
+        print(f"{st}: {len(out)} of {len(members)} members-elect without a photo found on Wikidata")
+    for u in unsure:
+        print(f"{st}: member-elect left without a photo, two people of that name fit (INCOMING_PICK): {u}")
+    return out, credits
+
+
+def incoming(folder):
+    return _read(folder).get("incoming", {})
+
+
+def incoming_image(folder, house, key, own=None, local=None):
+    """A member-elect's photo (build_data.py's incoming_page()): the state's own list's, else photos.json's for that
+    list, else the Wikidata one (add_incoming())."""
+    k = f"{house}|{key}"
+    url = own or load(folder).get(k) or incoming(folder).get(k)
+    name = _read(folder).get("small", {}).get(url)
+    return local(name) if local and name and name in small_copies(folder) else url
 
 
 def credit_of(folder, url):

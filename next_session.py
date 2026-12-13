@@ -157,7 +157,7 @@ def member_lists(state, P, session, legs, not_elected):
                     and (L["district"] if L["house"] == "S" else L["district"] // 100) == by_state[st]]
             same = [L for L in mine if L["house"] == h]
             out.setdefault(h, []).append({"name": name, "party": party, "seat": P.seat_name(h, d), "sort": (st, n, name),
-                                          "href": page((same or mine or [None])[0]), "new": not same, "note": note, "caucus": elected("us")[0]["chambers"][h].get("caucus") if party == "I" else ""})
+                                          "href": page((same or mine or [None])[0]), "new": not same, "note": note, "key": name_key(name), "caucus": elected("us")[0]["chambers"][h].get("caucus") if party == "I" else ""})
     elif known and not os.path.exists(path):
         number = lambda h, d: ord(d) - 64 if re.fullmatch("[A-Z]", d) else int(re.search(r"\d+", d).group()) if re.search(r"^(District )?\d+(st|nd|rd|th)?$", d) else None
         up = {}
@@ -171,7 +171,8 @@ def member_lists(state, P, session, legs, not_elected):
             moved = [L for L in legs if L["house"] != h and name_key(L["name"]) == name_key(name)]
             out.setdefault(h, []).append({"name": name, "party": party, "seat": seat_of(h, n) if n else f"District {d}" if lead and len(d) < 5 else d,
                                           "sort": ("" if n or len(d) < 5 else re.sub(r"^\d+(st|nd|rd|th) |-\d+$", "", d), n or int((re.search(r"^\d+|\d+$", d) or [0])[0]), name if n else d),
-                                          "href": page(same[0] if same else moved[0] if len(moved) == 1 else None), "new": not same, "note": ""})
+                                          "href": page(same[0] if same else moved[0] if len(moved) == 1 else None), "new": not same, "note": "",
+                                          "key": name_key(name)})
         # The senators who weren't up for election, by the districts with no winner here.
         partly = {h for h, n in balance.table()[state]["seats"].items() if len(out.get(h, [])) < n * 0.9}
         for L in legs:
@@ -196,7 +197,7 @@ def member_lists(state, P, session, legs, not_elected):
             L = here.get((h, key)) or here.get((h, name_key(name))) or any_house.get(name_key(name))
             out.setdefault(h, []).append({"name": name, "party": (party or "")[:1], "seat": seat_of(h, d), "sort": ("", d, name), "href": page(L),
                                           "new": bool(before) and not not_elected and (h, key) not in before, "note": "",
-                                          "contact": {k: p.get(k) for k in ("email", "phone", "url")}})
+                                          "key": key, "contact": {k: p.get(k) for k in ("email", "phone", "url", "image")}})
     facts = balance.table()[state]["seats"]
     for h, xs in out.items():
         # (An unfinished list isn't shown: fewer than 9 in 10 seats.)

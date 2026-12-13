@@ -1118,19 +1118,31 @@ def incoming_page(x, house, session, opens, listed, slug):
              html_escape(c.get("phone") or ""),
              f'<a href="{html_escape(c["url"])}">Official page</a>' if str(c.get("url") or "").startswith("https://") else ""]
     reach = " · ".join(filter(None, reach))
+    # The photo (2026-12-12, the owner): the state's own list's, else Wikidata's (photos.py's add_incoming()), as on a full
+    # member's page: 96x120, rounded, the Commons credit on it. An address, never the image itself (people.json stays small).
+    url = photos.incoming_image(P.DATA, house, x.get("key") or "", c.get("image"), photo_address if GITHUB else None)
+    by = photos.credit_of(P.DATA, photos.incoming_image(P.DATA, house, x.get("key") or "", c.get("image"))) if url else ""
+    tip = f' title="{html_escape(by)}"' if by else ""
+    photo = (f'<div class="ph"{tip}><img src="{html_escape(url)}" alt="" width="96" height="120" '
+             'onerror="this.parentNode.remove()"></div>') if url else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><title>{html_escape(title)} · {P.SITE_NAME}</title>
 <style>
-:root {{ --bg: #f5f7f8; --fg: #132a2e; --muted: #46575c; --link: #00777e; color-scheme: light; }}
-@media (prefers-color-scheme: dark) {{ :root {{ --bg: #0f1515; --fg: #e4eded; --muted: #a2b3b5; --link: #4cc3be; color-scheme: dark; }} }}
+:root {{ --bg: #f5f7f8; --fg: #132a2e; --muted: #46575c; --link: #00777e; --chip: #eaf0f2; color-scheme: light; }}
+@media (prefers-color-scheme: dark) {{ :root {{ --bg: #0f1515; --fg: #e4eded; --muted: #a2b3b5; --link: #4cc3be; --chip: #1d2829; color-scheme: dark; }} }}
 body {{ margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; padding: 40px 16px; }}
-main {{ max-width: 560px; margin: 0 auto; }} h1 {{ font-size: 26px; line-height: 1.25; margin: 20px 0 6px; }}
+main {{ max-width: 560px; margin: 0 auto; }} h1 {{ font-size: 26px; line-height: 1.25; margin: 0 0 6px; }}
 p {{ margin: 0 0 12px; }} .muted {{ color: var(--muted); }} a {{ color: var(--link); font-weight: 600; overflow-wrap: anywhere; }}
+.who {{ display: flex; gap: 16px; align-items: center; margin: 20px 0 12px; }} .who > div:last-child {{ min-width: 0; }} .who p {{ margin: 0; }}
+.ph {{ width: 96px; height: 120px; border-radius: 4px; overflow: hidden; flex: none; background: var(--chip); }}
+.ph img {{ display: block; width: 100%; height: 100%; object-fit: cover; }}
 </style></head><body><main class="incoming">
 <a href="../">&larr; {P.SITE_NAME}</a>
+<div class="who">{photo}<div>
 <h1>{html_escape(title)}</h1>
 <p class="muted">{party}{" · " if party else ""}{html_escape(line)}</p>
+</div></div>
 <p>New in {years}.{when} Their bills will be listed here.</p>
 {f"<p>{reach}</p>" if reach else ""}{f'<p><a href="../{session}.html">All members in {years}</a></p>' if listed else ""}
 </main></body></html>
@@ -4804,7 +4816,7 @@ def finish(session, core, current, urls):
         template = template[:start] + text + template[end:]
     # Where the legislators' photos come from, when photos.py found some (one shared sentence, at the end of "About this
     # data"'s notes: the second-to-last </div> of the section).
-    if photos.load(P.DATA) and 'id="howData"' in template:
+    if (photos.load(P.DATA) or photos.incoming(P.DATA)) and 'id="howData"' in template:
         commons = (" Some are from <a href=\"https://commons.wikimedia.org/\" target=\"_blank\" rel=\"noopener\">Wikimedia "
                    "Commons</a>, through Wikidata, under their authors' licenses (named on each photo)."
                    if photos.uses_commons(P.DATA) else "")

@@ -20,7 +20,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
 - **Wikidata and Commons (the owner's decision, 2026-11-22):** query.wikidata.org's robots.txt disallows /sparql and
   commons.wikimedia.org's /w/ (the API), but Wikimedia's User-Agent policy and API rules welcome identified programs; the
   owner chose to use them, gently (one request a second, maxlag, a User-Agent naming statebilltracker.org, no email), for
-  governors' photos (tools/governor_photos.py) and legislators' photos missing elsewhere (photos.py's Wikidata fallback;
+  governors' photos (tools/governor_photos.py) and legislators' and members-elect's photos missing elsewhere (photos.py's Wikidata fallback;
   credits in photos.json, shown on each photo and in How's "About this data"). The photos themselves (upload.wikimedia.org)
   are allowed. Every other host's robots.txt is still obeyed.
 - **Governors' photos (2026-11-22):** states/governor_photos.json, from Wikidata (P18) and Wikimedia Commons thumbnails, by
@@ -2100,6 +2100,22 @@ the last name, or first-last while another member has that address). Every membe
 leave (`kept_pages()`, from the snapshot states/members_2026.json, tools/members_snapshot.py): "No longer in office", their
 bills in the last session and who holds the seat now, or on to their new address. Not done while a member list is under 90%
 whole. The next snapshot: December 2028.
+  **Their photos (2026-12-12, the owner, on /us/'s "Sen.-elect Abdul El-Sayed"):** a member-elect's page shows a photo
+  the way a full member's page does (96×120, rounded, the Commons credit as its tooltip, How's "About this data" naming
+  Commons): first the one the state's own list of the new session's members gives (contacts_2027.json's `image`, or
+  photos.json's match for it), else Wikidata's portrait as a Commons thumbnail, under the Wikidata/Commons permission
+  above. photos.py's `add_incoming()` runs in each state's "Add photos" step on GitHub (not in the build, not on the
+  owner's computer): the members-elect not in today's list (`incoming_members()`: elected_members_2026.json and any
+  later session's contacts file) are looked up by name, 20 names a request, answers (none too) kept a month in
+  photos_incoming.json; found photos go in photos.json's "incoming". A person counts only when exactly one human of that
+  name is tied to the seat (`elect_fits()`): a 2026 election for that house in that state (P3602, which Congress's
+  members-elect nearly all have), the state legislature's member position (P39), or a description naming the state as a
+  politician ("Michigan politician"); for Congress the election must name the state. Two who fit: no photo, printed in
+  the step's log, settled by eye in `INCOMING_PICK`. No photo is fine (most new state legislators have none on
+  Wikidata): the page shows none. The page holds the photo's address only (people.json stays small). In January the
+  member's full page takes the address and its photo comes from the usual places; "incoming" empties as the state's
+  list names them. A test of 12 Congress and 7 Michigan names: 6 and 1 found, no wrong person (Ben McAdams and the
+  Michigan namesakes left out).
 
 **A legislator's page, for search engines (2026-12-10, the owner):** each member's page holds their name, party, seat,
 committees and latest bills (five, or three where a state has over 260 members) in the page itself, where it said
