@@ -1359,6 +1359,9 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
     (`commLink()`, only where `DATA.commList` has it).
   - **The legislature's site** only as a small ↗ (the opened bill's top line, "This bill in other sessions"), never the
     main click.
+- **State and legislator pages' previews (2026-12-12):** their og:image is the state's card (/cards/<st>.png, build_data.py's
+  `page_meta()`), not the site's og-image.png, so a member's page shared on social media shows its state (the owner's
+  Bluesky post of /us/ocasio-cortez/). A card per member (name, photo) would need ~7,400 images: not done.
 - **Bill links with their own previews (2026-11-24, approved by the owner):** "Copy link to share this bill" (`billLink()`)
   copies /<st>/bill/<NUM> (another session: /<st>/bill/<session>/<NUM>). Link previews ignore what follows "#", so a Pages
   Function (advanced mode: tools/bill_worker.py writes lists_pages/bill_worker.js to _site/_worker.js; `_routes.json` sends
