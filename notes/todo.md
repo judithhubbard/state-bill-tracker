@@ -139,6 +139,10 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
   read 2026-12-10): look again in January.
 
 ### Can be done now (ranked by value: people affected, then how soon sessions need it)
+0. **Members-elect photos (2026-12-12, 5955757e):** after the next download runs, read each state's "Add photos" log for
+   "two people of that name fit" lines and settle them in photos.py's `INCOMING_PICK`; New York is skipped (photos.py's
+   data/ path for ny) — fix so its members-elect get photos too. Also: the alerts Worker reads 12 followed legislators a
+   run (members follow, c735c2a4): raise before emails open to everyone.
 1. **Older years' "What it does" on GitHub:** all done 2026-12-12 (Kentucky, Wisconsin 2017-21, New Hampshire 2016-22,
    Florida and West Virginia 2018-22, Virginia 2017). Issue recall in the light years measured again: 87% (was 85%;
    issues_recall.json, c62fce78). The /issues/ index no longer has a year row (the 2026-12-03 redesign: plain links with
