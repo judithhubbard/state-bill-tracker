@@ -458,6 +458,7 @@ footer p { margin: 0; max-width: 90ch; }
 /* The end of an opened bill: "Copy link to share this bill", then its pages on the legislature's site. */
 .blinks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 13px; color: var(--ink-2); }
 .blinks br { display: none; }
+.blinks .bdot { margin: 0 6px; color: var(--ink-2); }
 /* The legislature's pages are a reference, not the next step: small and grey, underlined only on hover. */
 .blinks a { color: var(--ink-2); text-decoration: none; }
 .blinks a:hover, .blinks a:focus-visible { color: var(--navy); text-decoration: underline; }
@@ -8327,7 +8328,7 @@ function officialMore(b) {
   const seen = new Set(b.vers.map((v) => officialLinks(b, v).main));
   const parts = b.vers.map((v) => {
     const links = officialLinks(b, v).more.filter((a) => { const h = a.match(/href="([^"]*)"/)?.[1]; return h && !seen.has(h) && seen.add(h); });
-    return links.length ? `<span>${b.vers.length > 1 ? `<b>${esc(SN(v.p))}</b> ` : ""}${links.join(" · ")}</span>` : "";
+    return links.length ? `<span>${b.vers.length > 1 ? `<b>${esc(SN(v.p))}</b> ` : ""}${links.join('<span class="bdot">·</span>')}</span>` : "";
   }).filter(Boolean);
   return parts.length ? `<p class="blinks">${parts.join("")}</p>` : "";
 }
