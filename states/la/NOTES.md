@@ -49,7 +49,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   is the summary line and gives topics (`KEYWORD_TOPICS`), with committees (`COMMITTEE_TOPICS`). Local and special bills (a
   "Public Notice" document, not retirement bills) are narrow "place"; APPROPRIATIONS/JUDGMENT bills "person". Earlier years
   linked by the same short title and primary author, never laws or budget bills. Contacts: members' pages (district office
-  and phones, email, parishes, party), committees with chairs and vice chairs (ex officio members left out). Leaders: Senate
+  and phones, email, parishes, party), committees with chairs and vice chairs (ex officio members left out). The House and Senate redesigned the member and House
+  committee pages about 2026-12-11 (labels on their own line, the value on the next); fetch.py reads both layouts, and a
+  run that reads no phone at all keeps the last copy (2026-12-13: one run had saved 0 phones and no House chairs). Leaders: Senate
   President Cameron Henry (members' pages); the House's pages name no posts, so the Speaker, Phillip DeVillier, is the member
   ex officio on all 16 House committees (Mike Johnson, on 14, is presumably the Speaker Pro Tempore; not shown). Governor
   Jeff Landry (R, since January 8, 2024; John Bel Edwards before): 10 days in session, else 20 after delivery; item vetoes
