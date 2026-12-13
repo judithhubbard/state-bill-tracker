@@ -222,6 +222,41 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   member taking a shared last name's address or a member moving to the other house in January 2027; their address, house
   and title are updated as found. A member found in no live session shows "Not in office now". Signed up for emails: their
   bills are in the same email (notes/email-alerts.md).
+  **Your legislators (2026-12-13, the owner: "one that shows both state and federal", "will need to be able to handle
+  different years"):** the Legislators tab on Your bills is always there and opens with a "Your legislators" box: the
+  visitor's state (the governor, their state senator and lower-house member, several where a district elects several),
+  then Congress (their two senators and representative), "Sen. Lea Webb (D)", each a link to their page; "Tompkins County,
+  New York · change". "Your legislators" is in the site links at the top of every page (tracker.html's `#siteNav`,
+  build_data.py's `github_page()`, home.html, the bill pages' bill_worker.js), going to /your-bills/#legislators. Where
+  the visitor lives: one address, looked up there or in any state page's "Find your legislators", fills both the state
+  and Congress (lists_pages/home.js, in both page scripts; localStorage `abt:home`: the state, its FIPS code, the county's
+  name and each map's districts as the Census names them, never the address; looking one up clears districts picked by
+  hand earlier on that state's page and Congress's, `abt:<st>:reps`, and a pick made afterwards on a page wins there).
+  Without an address, a state page's own choice (its county, town or districts) and Congress's are read as before;
+  Congress's choice of a state alone gives the senators ("Your representative: look up your address"). Names: each
+  state's data/seats.json (build_data.py's `write_seats()`, the current session's members by district, the governor, the
+  counties' largest districts, the district names, members-elect), not people.json (that is page templates). **Years:**
+  the lookup asks the Census geocoder for four vintages at once, each a set of maps (checked 2026-12-13): Current_Current
+  (the 2026 state legislative districts and the 120th Congress's), ACS2025 (2024's, the 119th's), ACS2023 (2022's, the
+  118th's), ACS2021 (2018's, the 116th's, which the 117th kept), kept as `d` by the first session elected on them
+  (`Home.period()`: 2027, 2025, 2023, 2019). Each session's page uses its own maps (`homeReps()` in `myReps()`), so a past
+  session's header reads "Your legislators in 2023–24: …" (an earlier session has no member list: each sponsor's district
+  comes from the bill records, build_data.py's `sponsorDistricts`, so only where the records carry it, New York's do;
+  checked for an Ithaca address: 2019–20 Sen. Thomas F. O'Mara and Asm. Barbara Lifton on the 2018 maps, 2023–24 Sen.
+  Lea Webb and Asm. Anna Kelles), the people who held the visitor's districts then, each a link
+  to that session's page with only their bills (`?who=`, `repA()`), and opening it says where to change the place. Until
+  2026-12-13 the lookup used only Current_Current, so the current session's page already read the 2026 maps (wrong
+  wherever a district's lines changed for 2026, as several states' congressional maps did); it now uses ACS2025 for the
+  2025–26 sessions. **Members-elect** (until the next session's first day, `seats.json`'s "e" from
+  next_session.py's `member_lists()`, whose rows now carry the district, "d"): the seats that change hands, in the next
+  maps' districts, "From Jan 6, 2027: Sen.-elect Jane Doe (D)", on Your bills and after the state page header's names
+  (`electLine()`); a governor-elect too, on Your bills. What it can't do: a county alone keeps the county's largest
+  district in every year (no per-year county maps); New Hampshire's floterial districts and at-large members (DC's
+  Council) aren't in seats.json's districts, so Your bills shows the base district's members only (the state's page still
+  shows them); sessions before 2019 (New Jersey's 2018) use the 2018 maps; a members-elect row with no district number
+  (a named district the list doesn't number) is left out. Also fixed the same day: "Find your legislators" vanished from
+  the header after it was moved into a bill's row ("Find yours ›") and the bill was closed or drawn again (the owner's
+  Congress page): the box is now kept (`WHERE_EL`) and goes back when its bill closes or its row is gone (`lostWhere()`).
   Each one's scope, the checks, the owner's answers
   and open questions are in notes/issues-check.md. `issues.py` holds each issue's rules (patterns that must appear within
   400 characters of each other, exclusions, filters such as AI's "Chatbots"); a match in the title or summary counts, one

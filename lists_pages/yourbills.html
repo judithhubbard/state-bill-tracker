@@ -50,6 +50,29 @@
 .ytop > .bystate .wr-bar-top { margin: 0; }
 @media (max-width: 640px) { .ytop > .bystate { margin-left: 0; flex: 1 1 100%; } }
 /* The Issues tab (issues followed, lists_pages/issuefollow.js): one row per issue followed, opening in place to its new bills (the same rows as Starred). */
+.yrs { margin: 0 0 22px; padding: 14px 16px 16px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
+.yrs:empty { display: none; }
+.yrs-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 0 0 8px; }
+.yrs-h { font: 700 19px/1.25 var(--display); color: var(--ink); margin: 0; }
+.yrs-where { font-size: 14px; color: var(--ink-2); }
+.yrs-l { margin: 0; }
+.yrs-r { display: grid; grid-template-columns: 92px 1fr; gap: 2px 14px; padding: 8px 0; border-top: 1px solid var(--rule); }
+.yrs-r dt { font-size: 13.5px; font-weight: 600; color: var(--ink-2); padding-top: 1px; }
+.yrs-r dd { margin: 0; font-size: 15px; line-height: 1.55; }
+.yrs-p { white-space: nowrap; }
+.yrs-p a { color: var(--navy); }
+.yrs-pty { color: var(--ink-2); font-size: 13.5px; }
+.yrs-dot { color: var(--ink-2); margin: 0 7px; }
+.yrs-next { margin: 3px 0 0; font-size: 13.5px; color: var(--ink-2); }
+.yrs-next .yrs-p a { font-size: 14px; }
+.yrs-find { margin: 10px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 14.5px; }
+.yrs-find label { display: block; font-weight: 600; margin: 0 0 6px; }
+.yrs-in { display: flex; gap: 8px; max-width: 520px; }
+.yrs-in input { flex: 1 1 auto; min-width: 0; font: inherit; padding: 6px 9px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); color: var(--ink); }
+.yrs-msg, .yrs-or { margin: 6px 0 0; font-size: 13.5px; }
+.yrs-or select { font: inherit; font-size: 13.5px; max-width: 100%; padding: 2px 4px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 5px; }
+.yrs-fh { margin: 0 0 8px; }
+@media (max-width: 520px) { .yrs-r { grid-template-columns: 1fr; } }
 .fi-list { list-style: none; margin: 0; padding: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
 .fi { border-bottom: 1px solid var(--rule); }
 .fi:last-child { border-bottom: 0; }
@@ -201,6 +224,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 /*named.js*/
 /*issuefollow.js*/
 /*memberfollow.js*/
+/*home.js*/
 /*suggest.js*/
 </script>
 <script>
@@ -240,7 +264,7 @@ function tabOrder() {
   const own = new Set(named), slugs = NamedLists.ordered([...named, ...Object.keys(readFollows()).filter((s) => !own.has(s) && !editKeyFor(s))]);
   // (Kept as it stands, so each list keeps its place: the first time, newest change first; lists gone drop out.)
   if (JSON.stringify(slugs) !== JSON.stringify(NamedLists.order())) NamedLists.setOrder(slugs);
-  return ["starred", ...(Object.keys(IssueFollow.read()).length ? ["issues"] : []), ...(Object.keys(MemberFollow.read()).length ? ["members"] : []), ...slugs.map((s) => (own.has(s) ? `list:${s}` : `follow:${s}`))];
+  return ["starred", ...(Object.keys(IssueFollow.read()).length ? ["issues"] : []), "members", ...slugs.map((s) => (own.has(s) ? `list:${s}` : `follow:${s}`))];
 }
 // A list tab's panel, as the list's own page (2026-12-08, the owner): its name, introduction, line ("A list by ... · 61
 // bills · updated Dec 8") and actions (listview.js), its news, Sort by, its bills (each state's card, drawn by the state's
@@ -486,7 +510,7 @@ function tabFromHash() {
   const h = decodeURIComponent(location.hash.replace(/^#/, ""));
   if (h === "starred") return "starred";
   if (h === "issues") return TABS.has("issues") ? "issues" : "starred";
-  if (h === "legislators") return TABS.has("members") ? "members" : "starred";
+  if (h === "legislators") return "members";
   const m = /^tab=(.+)$/.exec(h);
   if (!m) return "";
   const slug = m[1].trim();
@@ -1383,12 +1407,141 @@ document.addEventListener("click", async (e) => {
   if (u) { IssueFollow.unfollow(u.dataset.unfi); countUse("your-bills/unfollowed an issue"); delete FI[u.dataset.unfi]; syncTabs(); if (TABS.has("issues")) drawIssues(); else select("starred", { user: true }); }
 });
 
+// ---- Your legislators (2026-12-13, the owner: "one that shows both state and federal", which handles different years) ----
+// At the top of the Legislators tab: the governor and the legislators of the visitor's state, then their senators and
+// representative in Congress, each a link to their page, with the seats that change hands at the next session (members-
+// elect, until the day they take office). From the districts of an address looked up here or on any state's page
+// (lists_pages/home.js: never the address), in the maps the current session was elected on; else what a state's page has
+// chosen (its county, town or districts: abt:<st>:reps, abt:<st>:county) and Congress's (abt:us:reps). Names come from each
+// one's data/seats.json (build_data.py's write_seats()).
+const SEATS = {};
+const seatsOf = (st) => (SEATS[st] ||= fetch(`/${st}/data/seats.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+const readJson = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+let YRS_OPEN = false, YRS_MSG = "";
+// The visitor's state: the address's, else the first state page with a place chosen, else Congress's senators' state.
+async function homeState() {
+  const h = Home.read();
+  if (h?.st && NAMES[h.st]) return h.st;
+  for (let i = 0; i < localStorage.length; i++) {
+    const m = /^abt:([a-z]{2}):(reps|county)$/.exec(localStorage.key(i) || "");
+    if (m && m[1] !== "us" && NAMES[m[1]] && localStorage.getItem(m[0])) return m[1];
+  }
+  const u = readJson("abt:us:reps"), us = u?.S && (await seatsOf("us"));
+  return (us && stOfName(us.n?.S?.[u.S])) || "";
+}
+const stOfName = (name) => Object.keys(NAMES).find((k) => k !== "us" && NAMES[k] === name) || "";
+// The visitor's districts in a state's maps for a session: {S, [low]}, or null. (tracker.html's homeReps() and myReps().)
+function stateDistricts(st, seats, session) {
+  const h = Home.read(), x = h?.st === st ? h.d?.[Home.period(session)] : null, low = seats.low;
+  if (x) {
+    const s = Home.number(seats.n?.S, x.u), a = seats.one ? s : Home.number(seats.n?.[low], x.l);
+    if (s && a) return { S: s, [low]: a };
+  }
+  const r = readJson(`abt:${st}:reps`);
+  if (r?.S && (r[low] || r.A)) return { S: +r.S, [low]: +(r[low] || r.A) };
+  const c = seats.c?.[localStorage.getItem(`abt:${st}:county`) || ""];
+  return c && c[0] && c[1] ? { S: c[0], [low]: c[1] } : null;
+}
+function usDistricts(st, us, session) {
+  const h = Home.read(), x = h?.d?.[Home.period(session)];
+  if (x?.cd) return { S: +x.cd.slice(0, 2), H: Home.cdNumber(x.cd) };
+  const r = readJson("abt:us:reps");
+  if (r?.S) return { S: +r.S, H: +r.H || 0 };
+  // (Only the state: its senators; the representative waits for an address.)
+  const f = Object.keys(us.n?.S || {}).find((k) => us.n.S[k] === NAMES[st]);
+  return f ? { S: +f, H: 0 } : null;
+}
+// "Sen. Lea Webb (D)", a link to their page.
+const seatA = (st, title, [slug, name, party]) => {
+  const n = `${esc(title)} ${esc(name)}`;
+  return `<span class="yrs-p">${slug ? `<a href="/${esc(st)}/${esc(slug)}/">${n}</a>` : n}${party ? `&nbsp;<span class="yrs-pty">(${esc(party)})</span>` : ""}</span>`;
+};
+// Each house's people in the visitor's districts (several where a district elects several), and the members-elect who
+// aren't among them, in the districts of the maps the next session was elected on.
+function seatPeople(st, seats, d, houses) {
+  return houses.flatMap((h) => (seats.m?.[h]?.[String(d[h])] || []).map((p) => seatA(st, seats.t?.[h] || "", p)));
+}
+function electPeople(st, seats, d, houses) {
+  const e = seats.e;
+  if (!e?.m || !e.opens || e.opens <= new Date().toISOString().slice(0, 10) || !d) return "";
+  const last = (n) => MemberFollow.lastKey(n);
+  const out = houses.flatMap((h) => {
+    const now = new Set((seats.m?.[h]?.[String(d.now[h])] || []).map(([, n]) => last(n)));
+    return (e.m[h]?.[String(d.next[h])] || []).filter(([, n]) => !now.has(last(n))).map(([page, name, party]) => seatA(st, `${seats.t?.[h] || ""}-elect`, [page, name, party]));
+  });
+  const gn = seats.gn && seats.gn[2] > new Date().toISOString().slice(0, 10) && st !== "us" ? [`<span class="yrs-p">Gov.-elect ${esc(seats.gn[0])}${seats.gn[1] ? `&nbsp;<span class="yrs-pty">(${esc(seats.gn[1])})</span>` : ""}</span>`] : [];
+  const all = gn.concat(out);
+  if (!all.length) return "";
+  const day = new Date(`${e.opens}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return `<p class="yrs-next">From ${esc(day)}: ${all.join('<span class="yrs-dot">·</span>')}</p>`;
+}
+async function drawYours() {
+  const box = $("yrs");
+  if (!box) return;
+  const st = await homeState();
+  const [seats, us] = await Promise.all([st ? seatsOf(st) : null, seatsOf("us")]);
+  const rows = [];
+  if (st && seats) {
+    const d = stateDistricts(st, seats, seats.s), low = seats.low;
+    const gov = seats.g ? [`<span class="yrs-p"><a href="/${esc(st)}/${esc(seats.g[2])}">${esc(st === "dc" ? "Mayor" : "Gov.")} ${esc(seats.g[0])}</a>${seats.g[1] ? `&nbsp;<span class="yrs-pty">(${esc(seats.g[1])})</span>` : ""}</span>`] : [];
+    const houses = d ? ["S", low].filter((h, i, a) => a.indexOf(h) === i) : [];
+    const people = gov.concat(d ? seatPeople(st, seats, d, houses) : []);
+    const next = d && seats.e ? electPeople(st, seats, { now: d, next: stateDistricts(st, seats, seats.e.s) || d }, houses) : "";
+    rows.push([stName(st), people.join('<span class="yrs-dot">·</span>') + (d ? "" : ` <span class="muted">Your legislators: <a href="/${esc(st)}/">choose your place on ${esc(stName(st))}'s page</a> or look up your address.</span>`), next]);
+  }
+  if (us && st && st !== "us") {
+    const d = usDistricts(st, us, us.s);
+    if (d) {
+      const houses = d.H ? ["S", "H"] : ["S"];
+      const next = us.e ? electPeople("us", us, { now: d, next: usDistricts(st, us, us.e.s) || d }, houses) : "";
+      rows.push(["Congress", seatPeople("us", us, d, houses).join('<span class="yrs-dot">·</span>') + (d.H ? "" : ' <span class="muted">Your representative: look up your address.</span>'), next]);
+    }
+  }
+  const h = Home.read();
+  const place = h?.st === st && h.county ? `${h.county}, ${stName(st)}` : st ? (localStorage.getItem(`abt:${st}:county`) ? `${localStorage.getItem(`abt:${st}:county`).replace(/ County$/, "")} County, ${stName(st)}` : stName(st)) : "";
+  const open = YRS_OPEN || !rows.length;
+  box.innerHTML = `<div class="yrs-top"><h2 class="yrs-h" id="yrsH">Your legislators</h2>${rows.length ? `<span class="yrs-where">${esc(place)} <span aria-hidden="true">·</span> <button type="button" class="linkish" data-yrschange aria-expanded="${open}">change</button></span>` : ""}</div>`
+    + (rows.length ? `<dl class="yrs-l">${rows.map(([k, v, next]) => `<div class="yrs-r"><dt>${esc(k)}</dt><dd>${v}${next}</dd></div>`).join("")}</dl>` : "")
+    + `<form class="yrs-find" id="yrsFind"${open ? "" : " hidden"}><label for="yrsAddr">${rows.length ? "Look up another address" : "Find yours by address"}</label>`
+    + `<span class="yrs-in"><input type="search" id="yrsAddr" placeholder="Street, town, state" autocomplete="street-address"><button class="btn" type="submit">Look up</button></span>`
+    + `<p class="muted yrs-msg" id="yrsMsg" aria-live="polite">${esc(YRS_MSG) || "We don't store your address; your districts are saved to this browser only."}</p>`
+    + `<p class="muted yrs-or">Or choose your place on your state's page: <select id="yrsSt" aria-label="Your state"><option value="">Choose your state</option>${Object.keys(NAMES).filter((k) => k !== "us").sort((a, b) => NAMES[a].localeCompare(NAMES[b])).map((k) => `<option value="${k}"${k === st ? " selected" : ""}>${esc(NAMES[k])}</option>`).join("")}</select></p></form>`;
+}
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("[data-yrschange]")) return;
+  YRS_OPEN = !YRS_OPEN; YRS_MSG = "";
+  drawYours().then(() => { if (YRS_OPEN) $("yrsAddr")?.focus(); });
+});
+document.addEventListener("change", (e) => {
+  if (e.target.id !== "yrsSt" || !e.target.value) return;
+  countUse("your-bills/legislators/state page");
+  location.href = `/${e.target.value}/`;
+});
+document.addEventListener("submit", async (e) => {
+  if (e.target.id !== "yrsFind") return;
+  e.preventDefault();
+  const a = $("yrsAddr").value.trim(), msg = $("yrsMsg");
+  if (!a) { msg.textContent = "Enter a street address, then Look up."; return; }
+  msg.textContent = "Looking up…";
+  const found = await Home.lookUp(a);
+  countUse(found && typeof found === "object" ? "your-bills/legislators/found" : "your-bills/legislators/not-found");
+  if (found === "unavailable") { msg.textContent = "The address lookup isn't answering. Try again later."; return; }
+  if (!found || !NAMES[found.st]) { msg.textContent = "That address wasn't found. Try adding the town and ZIP code."; return; }
+  Home.keep(found);
+  // (The state's page shows the county's nearby bills: its county too, as that page's own lookup keeps it.)
+  const seats = await seatsOf(found.st), c = found.county || {};
+  const county = seats?.c ? [c.NAME, (c.BASENAME || "").replace(/ County$/, "")].find((x) => x && x in seats.c) : "";
+  try { if (county) localStorage.setItem(`abt:${found.st}:county`, county); } catch (err) {}
+  YRS_OPEN = false; YRS_MSG = "";
+  drawYours();
+});
 // ---- The Legislators tab: legislators followed (2026-12-12, the owner: "Follow" on each member's page; lists_pages/
 // memberfollow.js, whose member files say which bills each one sponsors) ----
 // As the Issues tab: one row per member, how many of their bills are new since it was last opened here (introduced, or a
 // newer last action); opening it shows the bills they sponsor in their state's live sessions as Starred's rows, in the order
 // picked (Latest action, the new ones first; Furthest along), FI_PAGE at a time. Opening it is looking.
-const MEMBERS_PANEL = '<ul class="fi-list" id="fmList"></ul>';
+const MEMBERS_PANEL = '<section class="yrs" id="yrs" aria-labelledby="yrsH"></section><h3 class="fi-h yrs-fh" id="fmHead" hidden>Legislators you follow</h3><ul class="fi-list" id="fmList"></ul>'
+  + '<p class="fi-more muted" id="fmNone" hidden>Follow a legislator from their page to see their new bills here.</p>';
 const FM = {};   // follow id -> {news, seen, all, newKeys, sort, shown}
 const memberName = (f) => `${f.title ? `${f.title} ` : ""}${f.name}`;
 function fmHead(id, f) {
@@ -1404,6 +1557,9 @@ async function drawMembers() {
   const now = MemberFollow.read(), k = (id) => FM[id]?.news?.fresh.length || 0;
   const shown = ids.filter((id) => now[id]);
   shown.sort((a, b) => (k(b) > 0) - (k(a) > 0) || placeName(now[a].st).localeCompare(placeName(now[b].st)) || now[a].name.localeCompare(now[b].name));
+  drawYours();
+  $("fmHead").hidden = $("fmList").hidden = !shown.length;
+  $("fmNone").hidden = !!shown.length;
   $("fmList").innerHTML = shown.map((id) => `<li class="fi" data-fm="${esc(id)}"><button type="button" class="fi-head" aria-expanded="false" aria-controls="fmb-${domId(id)}">${fmHead(id, now[id])}</button>`
     + `<div class="fi-body" id="fmb-${domId(id)}" hidden></div></li>`).join("");
   const t = TABS.get("members");
@@ -1671,6 +1827,7 @@ addEventListener("storage", (e) => {
   if (e.key === NamedLists.ORDER) syncTabs();
   if (e.key === IssueFollow.KEY) { for (const k of Object.keys(FI)) delete FI[k]; syncTabs(); drawIssues(); }
   if (e.key === MemberFollow.KEY) { for (const k of Object.keys(FM)) if (!MemberFollow.read()[k]) delete FM[k]; syncTabs(); drawMembers(); }
+  if (e.key === Home.KEY || /^abt:[a-z]{2}:(reps|county)$/.test(e.key || "")) drawYours();
   if (e.key === FOLLOWS) {
     const had = new Set([...TABS.keys()]);
     syncTabs();

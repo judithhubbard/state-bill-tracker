@@ -528,10 +528,11 @@ def github_page(html, meta=""):
     # The links to the front page and About show from the start (the page would set them once loaded: they mustn't
     # push the title down).
     nav = ('<nav class="home-link" id="siteNav" aria-label="Site" hidden><a id="siteHome" href="../">&larr; State Bill Tracker</a>'
-           '<a id="siteYours" href="../your-bills/">Your bills</a><a id="siteAboutTop" href="../about/">About</a></nav>')
+           '<a id="siteYours" href="../your-bills/">Your bills</a><a id="siteReps" href="../your-bills/#legislators">Your legislators</a><a id="siteAboutTop" href="../about/">About</a></nav>')
     assert nav in html, "tracker.html's site links changed: update github_page()"
     html = html.replace(nav, f'<nav class="home-link" id="siteNav" aria-label="Site"><a id="siteHome" href="{html_escape(urljoin(P.SITE_URL, "../"))}">&larr; State Bill Tracker</a>'
                         f'<a id="siteYours" href="{html_escape(urljoin(P.SITE_URL, "../your-bills/"))}">Your bills</a>'
+                        f'<a id="siteReps" href="{html_escape(urljoin(P.SITE_URL, "../your-bills/#legislators"))}">Your legislators</a>'
                         f'<a id="siteAboutTop" href="{html_escape(urljoin(P.SITE_URL, "../about/"))}">About</a></nav>', 1)
     split = html.index('<div class="wrap">')
     # tracker.html's styles (with rows.css), in the head as before: a file now, render-blocking like the inline styles.
@@ -3200,6 +3201,72 @@ def member_key(name):
 MEMBERS_GZ = 12_000  # each member piece, gzipped (as the status pieces)
 
 
+def party_letter(party):
+    """"D", "R", "I" or "" for a member's party as the records name it (tracker.html's legParty())."""
+    p = party or ""
+    return "D" if "Democrat" in p else "R" if "Republican" in p else "I" if "Independent" in p else (p[:1].upper() if p else "")
+
+
+def write_seats(session, legs):
+    """Who holds each district, for "Your legislators" on Your bills (2026-12-13, the owner: one list of a visitor's state
+    and federal legislators, lists_pages/home.js): data/seats.json, {"s": the current session, "low": the lower house's
+    letter, "t": {house: title}, "m": {house: {district: [[slug, name, party letter], ...]}}, "g": [governor's name, party,
+    their page], "gn": [governor-elect, party, first day] or absent, "c": {county: [Senate district, lower-house district]}
+    (each county's largest, as a state page's county choice), "n": the district names (the Census geocoder names them),
+    "e": the next session's members once elected, {"s", "opens", "m": {house: {district: [[page, name, party letter]]}}},
+    until that session is the current one (next_session.member_lists()). Small: no bills, no contacts; a visitor's
+    districts (never their address) pick the names out of it in the browser."""
+    if not legs:
+        return
+    m = {}
+    for L in legs:
+        if not L.get("slug"):
+            continue
+        m.setdefault(L["house"], {}).setdefault(str(L["district"]), []).append([L["slug"], L["name"], party_letter(L.get("party"))])
+    out = {"s": session, "low": LOW, "t": TITLES, "m": m}
+    try:
+        facts = governors.facts_on(json.load(open(os.path.join(HERE, "states", "legislatures.json")))["states"].get(STATE) or {})
+        if facts.get("governor"):
+            g = governors.facts_governor(facts)
+            out["g"] = [g[0], g[1] or "", f"{GOV_SLUG}/"]
+            nxt = governors.facts_next(facts)
+            if nxt:
+                out["gn"] = [nxt[0], nxt[1] or "", nxt[2]]
+    except Exception as e:  # (No governor line rather than no build.)
+        print(f"   LOOK: seats.json has no governor: {type(e).__name__}: {e}")
+    path = getattr(P, "DISTRICTS_PATH", "")
+    if path and os.path.exists(path):
+        c = json.load(open(path, encoding="utf-8"))
+        out["c"] = {k: [v["S"][0][0] if v.get("S") else 0, (v.get(LOW) or v.get("A") or [[0]])[0][0]] for k, v in c.items()}
+    names = getattr(P, "DISTRICT_NAMES_PATH", "")
+    if names and os.path.exists(names):
+        out["n"] = json.load(open(names, encoding="utf-8"))
+    # (One district for both houses, as the towns list has it: New Jersey, the Dakotas; tracker.html's townsSplitByHouse().)
+    towns = getattr(P, "TOWNS_PATH", "")
+    if towns and os.path.exists(towns) and not out.get("c"):
+        first = (json.load(open(towns, encoding="utf-8")) or [[]])[0]
+        if len(first) <= 3:
+            out["one"] = True
+    then = P.session_of(next_session.YEAR)
+    if then > session:
+        try:
+            lists = next_session.member_lists(STATE, P, then, legs, False)
+        except Exception as e:
+            print(f"   LOOK: seats.json has no members-elect: {type(e).__name__}: {e}")
+            lists = {}
+        e = {}
+        for h, xs in lists.items():
+            for x in xs:
+                if x.get("d") is None:
+                    continue
+                e.setdefault(h, {}).setdefault(str(x["d"]), []).append([(x.get("href") or "").rstrip("/"), x["name"], x.get("party") or ""])
+        if e:
+            out["e"] = {"s": then, "opens": session_opens(then) or "", "m": e}
+    os.makedirs(os.path.join(GITHUB, "data"), exist_ok=True)
+    with open(os.path.join(GITHUB, "data", "seats.json"), "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+
+
 def write_members(session, inputs, legs):
     """The bills each sitting member sponsors in a live session, for following a legislator (2026-12-12, the owner): on
     Your bills and in the bill emails (lists_pages/memberfollow.js, alerts_worker/). data/v/<session>.<hash>.m<k>.json,
@@ -4548,6 +4615,13 @@ def compute(prev=None):
             for seat, rows in person_history(real_done, current, data["legislators"]).items():
                 if seat in data["profiles"]:
                     data["profiles"][seat]["history"] = rows
+        # An earlier session (no member list): each sponsor's district, as the records give it ({"house:name": district}),
+        # so "Your legislators in 2023–24" can name who held the visitor's districts then (tracker.html's myReps();
+        # 2026-12-13, the owner). Only where the records carry the sponsor's district (New York's do).
+        elif GITHUB:
+            seats = {f'{v["p"][0]}:{v["sponsor"]}': v["district"] for r in recs for v in r["vers"] if v.get("sponsor") and isinstance(v.get("district"), int)}
+            if seats:
+                data["sponsorDistricts"] = seats
         # What each bill does, in the legislature's own words (states/<code>/texts.py), kept apart from the
         # bill data and loaded when someone opens a bill.
         texts = bill_texts(session, recs)
@@ -4797,6 +4871,9 @@ def finish(session, core, current, urls):
         # (Each sitting member's bills in a live session, for following a legislator: write_members().)
         if session >= current:
             write_members(session, core["status"], core.get("legislators") or [])
+        # (Who holds each district, for "Your legislators" on Your bills: write_seats().)
+        if session == current:
+            write_seats(session, core.get("legislators") or [])
         # (An earlier session too, for the weeks after it ended: its bills that died with it, billlabels.js's endOn.)
         write_moves(session, core["status"], urls.get(str(session)) or "./", labels, keep=session >= current)
     # The template is written with New York's names (title, header and the script that updates them).
@@ -4865,6 +4942,8 @@ def finish(session, core, current, urls):
     rules_js += "\n" + open(os.path.join(HERE, "lists_pages", "watchrows.js")).read()
     # (Following a legislator: the Follow button on a member's page, the same follows as Your bills' Legislators.)
     rules_js += "\n" + open(os.path.join(HERE, "lists_pages", "memberfollow.js")).read()
+    # (Where the visitor lives, site-wide: the districts of an address looked up once, for every session's maps.)
+    rules_js += "\n" + open(os.path.join(HERE, "lists_pages", "home.js")).read()
     assert "/*rows.css*/" in template, "tracker.html's styles lost the /*rows.css*/ marker"
     template = template.replace("/*rows.css*/", open(os.path.join(HERE, "lists_pages", "rows.css")).read(), 1)
     # The odds chart's styles (lists_pages/sankey.css, shared with /compare/, as its drawing, sankey.js, is).

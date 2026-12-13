@@ -555,11 +555,13 @@ table.oc th { vertical-align: bottom; }
 .wrap { gap: 16px; }
 .mast { display: grid; gap: 10px; position: relative; }
 /* Back to statebilltracker.org's front page (the public site only), at the top right. */
-.home-link { position: absolute; top: 0; right: 0; display: flex; gap: 16px; font: 600 13px/1.2 var(--body); }
+.home-link { position: absolute; top: 0; right: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font: 600 13px/1.2 var(--body); }
 .home-link[hidden] { display: none; }
 .home-link a { color: var(--navy); text-decoration: none; }
 .home-link a:hover, .home-link a:focus-visible { text-decoration: underline; }
 @media (max-width: 820px) { .home-link { position: static; justify-self: start; } }
+/* (Four links on one line at phone width: tighter, and "About" is in the footer too. 2026-12-13.) */
+@media (max-width: 420px) { .home-link { gap: 4px 12px; font-size: 12.5px; } #siteAboutTop { display: none; } }
 /* Party control under the title (balance.py, written in by the build for the current session): the letter carries the meaning. */
 .power { margin: 6px 0 0; color: var(--ink-2); font-size: 13px; line-height: 1.6; }
 .power:empty { display: none; }
@@ -1780,7 +1782,7 @@ html.embed #notice { display: none !important; }
 
 <div class="wrap">
   <header class="mast">
-    <nav class="home-link" id="siteNav" aria-label="Site" hidden><a id="siteHome" href="../">&larr; State Bill Tracker</a><a id="siteYours" href="../your-bills/">Your bills</a><a id="siteAboutTop" href="../about/">About</a></nav>
+    <nav class="home-link" id="siteNav" aria-label="Site" hidden><a id="siteHome" href="../">&larr; State Bill Tracker</a><a id="siteYours" href="../your-bills/">Your bills</a><a id="siteReps" href="../your-bills/#legislators">Your legislators</a><a id="siteAboutTop" href="../about/">About</a></nav>
     <div class="mast-top">
       <div>
         <div class="eyebrow" id="sessionLabel">New York State Legislature</div>
@@ -3207,10 +3209,11 @@ function setCounty(county) {
   // Keep a chosen legislator who represents part of the new county; otherwise use its largest district.
   const d = countyDistricts(county), c = chosenReps();
   if (d && c) {
-    const next = { S: d.S.some(([x]) => x === c.S) ? c.S : d.S[0][0], A: d.A.some(([x]) => x === c.A) ? c.A : d.A[0][0] };
+    const dl = d[LOW] || d.A || [];
+    const next = { S: d.S.some(([x]) => x === c.S) ? c.S : d.S[0][0], [LOW]: dl.some(([x]) => x === c[LOW]) ? c[LOW] : dl[0]?.[0] };
     const auto = countyReps(county);
     try {
-      if (auto && next.S === auto.S && next.A === auto.A) localStorage.removeItem(REPS_STORE);
+      if (auto && next.S === auto.S && next[LOW] === auto[LOW]) localStorage.removeItem(REPS_STORE);
       else localStorage.setItem(REPS_STORE, JSON.stringify(next));
     } catch (e) {}
   }
@@ -3218,8 +3221,26 @@ function setCounty(county) {
 }
 // "A and B", "A, B and C".
 const andList = (xs) => (xs.length < 3 ? xs.join(" and ") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+// The districts of an address looked up on any of the site's pages (lists_pages/home.js), in the maps this session was
+// elected on, when the address is in this state (Congress: anywhere): {S, [LOW]}, or null. (2026-12-13, the owner: your
+// legislators across years; a past session shows who held your districts then, before or after redistricting.)
+function homeReps(session = DATA.session) {
+  const h = Home.read(), x = h?.d?.[Home.period(session)];
+  if (!x) return null;
+  if (STATE.lookupDistricts) {
+    const [s, a] = STATE.lookupDistricts({ "Congressional Districts": [{ GEOID: x.cd }] });
+    return s && a != null ? { S: s, [LOW]: a } : null;
+  }
+  if (h.st !== (STATE.code || "ny")) return null;
+  const s = censusDistrict("S", { BASENAME: x.u }), a = DATA.towns && !townsSplitByHouse() ? s : censusDistrict(LOW, { BASENAME: x.l });
+  return s && a ? { S: s, [LOW]: a } : null;
+}
 function myReps() {
-  const c = chosenReps() || countyReps(HOME);
+  // Districts picked here (a town, a district) are in today's maps, and come before an address looked up earlier (looking
+  // one up anywhere clears them: Home.keep()); a session elected on other maps takes the address's districts in those; a
+  // county alone gives way to an address.
+  const picked = chosenReps(), hr = homeReps();
+  const c = hr && (!picked || Home.period(DATA.session) !== Home.period(LATEST || DATA.session)) ? hr : picked || countyReps(HOME);
   // (Nothing chosen: none. The build's delegation, DATA.contacts.reps, was the Albany site's default, Tompkins County's.)
   if (!c || !LEGS.length) return [];
   // A district can have more than one Assembly member (New Jersey's have two). New Hampshire's towns vote in all their
@@ -3239,14 +3260,54 @@ function vacantReps() {
   return DATA.vacant.filter(([h, d]) => +c[h] === d && !LEGS.some((L) => L.house === h && L.district === d))
     .map(([h, d]) => `${distPhrase(h, d).replace(/^the /, "").replace(/^./, (x) => x.toUpperCase())}: vacant`);
 }
+// The header's "Your legislators: Sen. Lea Webb and Asm. Anna Kelles", each a link to their page (an earlier session's:
+// "Your legislators in 2023–24", to their bills then), with the seats that change hands at the next session after it.
+function drawWhereSum() {
+  if (lostWhere()) homeWhere();
+  if (!$("whereSum")) return;
+  const reps = PRESET?.who ? [] : votePeople(), vac = DATA.current ? vacantReps().map(esc) : [];
+  $("whereSum").innerHTML = reps.length || vac.length ? `Your ${REPS_WORD}${DATA.current ? "" : ` in ${esc(span(DATA.session))}`}: ${andList(reps.map(repA).concat(vac))}${electLine(reps)}` : `Find your ${REPS_WORD}`;
+}
+// Members-elect, between the election and the next session's first day (data/seats.json's "e": build_data.py's
+// write_seats()): " · From Jan 6, 2027: Sen.-elect Jane Doe" for each of the visitor's seats that changes hands, in the
+// districts of the maps that session was elected on (an address looked up: homeReps(); else today's). The public site's
+// current session only; read once, then the line is drawn again.
+let SEATS = null;
+function electLine(reps) {
+  if (!DATA.current || DATA.upcoming || !ROOT || EMBED || PRESET || !reps.length) return "";
+  if (!SEATS) {
+    SEATS = fetch(`${ROOT}data/seats.json`).then((r) => (r.ok ? r.json() : {}), () => ({})).then((s) => { SEATS = s || {}; drawWhereSum(); }, () => { SEATS = {}; });
+    return "";
+  }
+  const e = SEATS.e;
+  if (!e?.m || !e.opens || e.opens <= isoToday()) return "";
+  const d = homeReps(e.s) || chosenReps() || countyReps(HOME);
+  if (!d) return "";
+  const fold = (n) => lastName(n).toLowerCase();
+  const now = new Set(reps.map((L) => `${L.house}:${fold(L.name)}`));
+  const next = BOTH.flatMap((h) => (e.m[h]?.[String(d[h])] || []).filter(([, name]) => !now.has(`${h}:${fold(name)}`)).map(([page, name]) => {
+    const n = `${TITLE[h]}-elect ${name}`;
+    return page && ROOT ? `<a href="${esc(ROOT + page)}/">${esc(n)}</a>` : esc(n);
+  }));
+  return next.length ? ` · From ${esc(fmtDate(e.opens))}: ${andList(next)}` : "";
+}
 function renderMyReps() {
+  if (lostWhere()) return homeWhere();
   const box = $("myReps");
   if (!box) return;
-  // The state's "how to weigh in" text ("Write your senator ... (Find yours ›)") names them once they're chosen.
-  const chosen = chosenReps() && LEGS.length ? myReps() : [];
+  // The state's "how to weigh in" text ("Write your senator ... (Find yours ›)") names them once they're chosen, each a
+  // link to their page.
+  const chosen = LEGS.length ? myReps() : [];
   for (const el of document.querySelectorAll(".pickline")) {
     el.dataset.orig ||= el.innerHTML;
-    el.innerHTML = chosen.length ? `(yours: ${andList(chosen.map((r) => esc(`${r.title} ${r.name}`)))})` : el.dataset.orig;
+    el.innerHTML = chosen.length ? `(yours: ${andList(chosen.map((r) => repA(LEGS.find((L) => L.house === r.house && L.name === r.name) || r)))})` : el.dataset.orig;
+  }
+  // An earlier session: who held the visitor's districts then (homeReps(): the maps it was elected on), named in the
+  // header with links to their bills that session; the place is changed on the current session's page.
+  if (!DATA.current && !DATA.upcoming && LEGS.length && !PRESET && !PAST_WHO && !EMBED && chosen.length) {
+    $("whereBox").hidden = false;
+    if ($("whereBox").open) box.innerHTML = `<p class="muted">Who held your districts in ${esc(span(DATA.session))}. <a href="${esc(ROOT || BASE || "./")}">Change where you live</a> on the current session's page.</p>`;
+    return;
   }
   if (!DATA.current || !LEGS.length || PRESET?.who || PRESET?.gov || (EMBED && WHERE_AT == null)) { $("whereBox").hidden = true; return; }
   $("whereBox").hidden = false;
@@ -3487,11 +3548,14 @@ function setReps(s, a, more = {}) {
 // visitor picks a place without losing the bill (2026-11-29, the owner): hostWhere() moves it there, homeWhere() puts it
 // back, before anything redraws the row (rescueWhere()); whereChanged() keeps the bill open and the lookup in its row while
 // the choice is only partly made (Congress: a state gives the senators, a town the representative).
-let WHERE_AT = null, WHERE_MARK = null;
+// (WHERE_EL: the box itself, kept so it comes back even when the row holding it was drawn again or its bill closed without
+// homeWhere(), which once left the header with no "Find your legislators": 2026-12-13, the owner's Congress page.)
+let WHERE_AT = null, WHERE_MARK = null, WHERE_EL = null;
 function hostWhere(idx, slot) {
-  const wb = $("whereBox");
+  const wb = $("whereBox") || WHERE_EL;
   slot = slot || [...document.querySelectorAll(`[data-whereslot="${idx}"]`)].find((el) => el.parentElement.offsetParent !== null);
   if (!wb || !slot) return;
+  WHERE_EL = wb;
   if (!WHERE_MARK) { WHERE_MARK = document.createComment("whereBox"); wb.before(WHERE_MARK); }
   slot.append(wb);
   WHERE_AT = idx;
@@ -3502,7 +3566,7 @@ function hostWhere(idx, slot) {
   for (const btn of document.querySelectorAll(`[data-findreps="${idx}"]`)) { btn.textContent = "Close"; btn.setAttribute("aria-expanded", "true"); }
 }
 function homeWhere() {
-  const wb = $("whereBox");
+  const wb = WHERE_EL || $("whereBox");
   if (!wb || !WHERE_MARK) return;
   const idx = WHERE_AT;
   WHERE_MARK.replaceWith(wb);
@@ -3512,8 +3576,13 @@ function homeWhere() {
   renderMyReps();
   for (const btn of document.querySelectorAll(`[data-findreps="${idx}"]`)) { btn.textContent = btn.dataset.closed || "Find yours ›"; btn.setAttribute("aria-expanded", "false"); }
 }
-// Before a redraw that could remove the row holding it.
+// Before a redraw that could remove the row holding it; and when the row is gone or its bill closed (lostWhere()).
 const rescueWhere = () => { if (WHERE_AT != null) homeWhere(); };
+function lostWhere() {
+  if (WHERE_AT == null || !WHERE_EL) return false;
+  const d = WHERE_EL.closest("details.bill");
+  return !WHERE_EL.isConnected || (d && !d.open);
+}
 function whereChanged(fn) {
   if (WHERE_AT == null) return fn();
   const at = WHERE_AT, y = scrollY;
@@ -3647,16 +3716,15 @@ function floterials(sd, ad, sub) {
   const mine = inBase.filter((t) => name && distKey(t[0].replace(/ Ward \d+$/, "")) === name && t[2].some(([d]) => d === sd));
   return mine.length === 1 ? { town: townKey(mine[0]) } : { also };
 }
-// The Census geocoder answers in JSONP, so it works from a static page.
+// The Census geocoder (lists_pages/home.js's Home.lookUp(): each map's districts at once). This page uses the districts of
+// the maps its session was elected on (the current session's: 2024's and the 119th Congress's, not the 2026 maps that
+// the geocoder's current vintage already has); all of them are kept site-wide, for Your bills and every session's page.
 function lookUpReps(address) {
   const msg = $("repMsg");
   msg.textContent = "Looking up…";
-  const cb = `abtGeo${Date.now()}`, s = document.createElement("script");
-  const done = (text) => { msg.textContent = text; delete window[cb]; s.remove(); };
-  const timer = setTimeout(() => done("The lookup didn't answer. Choose your districts from the lists below."), 15000);
-  window[cb] = (data) => {
-    clearTimeout(timer);
-    const g = data?.result?.addressMatches?.[0]?.geographies || {};
+  Home.lookUp(address).then((found) => {
+    if (found === "unavailable") { msg.textContent = "The address lookup isn't available here. Choose your districts from the lists below."; return; }
+    const g = found?.geo?.[Home.period(DATA.session)] || {};
     const layer = (re) => { const k = Object.keys(g).find((x) => re.test(x)); return k && g[k][0] ? g[k][0] : null; };
     // A state's own districts (Congress: STATE.lookupDistricts reads the congressional district).
     const one = DATA.towns && !townsSplitByHouse();
@@ -3665,18 +3733,16 @@ function lookUpReps(address) {
     // Senate district's number (Maryland's and the Dakotas' House subdistricts, "4A", are part of it here).
     if (one && !STATE.lookupDistricts) ad = sd;
     // (An address in another state has that state's districts.)
-    if (!STATE.lookupDistricts && g.States?.[0]?.STUSAB && g.States[0].STUSAB !== (STATE.code || "ny").toUpperCase()) sd = ad = null;
+    if (!STATE.lookupDistricts && found && found.st !== (STATE.code || "ny")) sd = ad = null;
     // (New York's counties are listed as "Tompkins", other states' as the Census names them, "Alameda County".)
-    const cty = g.Counties?.[0] || {}, county = [cty.NAME, (cty.BASENAME || "").replace(/ County$/, "")].find((x) => x && (DATA.counties || []).includes(x)) || "";
+    const cty = found?.county || {}, county = [cty.NAME, (cty.BASENAME || "").replace(/ County$/, "")].find((x) => x && (DATA.counties || []).includes(x)) || "";
     countUse(sd && ad ? "lookup/found" : "lookup/not-found");
-    if (!sd || !ad) return done(`That address wasn't found in ${STATE.lookupWhere || STATE.name || "New York"}. Try adding the town and ZIP code, or choose from the lists below.`);
-    done("");
+    if (!sd || !ad) { msg.textContent = `That address wasn't found in ${STATE.lookupWhere || STATE.name || "New York"}. Try adding the town and ZIP code, or choose from the lists below.`; return; }
+    msg.textContent = "";
+    Home.keep(found);
     if (county) { HOME = county; HOMES = null; try { localStorage.setItem(STORE + "county", HOME); } catch (e) {} }
     setReps(sd, ad, { ...(region ? { region } : {}), ...floterials(sd, ad, layer(/County Subdivisions/)) });
-  };
-  s.src = `https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress?address=${encodeURIComponent(address)}&benchmark=Public_AR_Current&vintage=Current_Current&layers=all&format=jsonp&callback=${cb}`;
-  s.onerror = () => { clearTimeout(timer); done("The address lookup isn't available here. Choose your districts from the lists below."); };
-  document.head.appendChild(s);
+  });
 }
 
 // "Your legislators" where a bill's contacts are (the panel's "What's next and who to contact", a watchlist card's ask):
@@ -7702,6 +7768,13 @@ function renderOutcomes() {
 // A legislator (one of LEGS) as a link to their page here, with the words given ("Sen. Hoylman-Sigal"; 2026-12-09: your
 // own legislators in a vote's line); plain words where there's no page.
 const legA = (L, text) => (L && ROOT && L.slug ? `<a href="${esc(ROOT + L.slug)}/">${esc(text)}</a>` : esc(text));
+// One of the visitor's legislators ("Sen. Lea Webb") as a link: today's members to their page; an earlier session's to
+// this page with only their bills (?who=, as a member's page links its earlier sessions).
+function repA(L) {
+  const n = `${L.title || TITLE[L.house] || ""} ${L.name}`.trim();
+  if (DATA.current) return legA(L, n);
+  return `<a href="${esc(`${location.pathname}?who=${encodeURIComponent(L.name)}&h=${L.house}${L.slug ? `&slug=${encodeURIComponent(L.slug)}` : ""}`)}">${esc(n)}</a>`;
+}
 // A legislator's name as a link to their own page (GitHub Pages only), as bills spell it.
 function legLink(house, name) {
   const href = legHref(house, name);
@@ -9958,10 +10031,7 @@ const MORE_KEYS = ["party", "progress", "law", "comm", "house", "hist", "intro"]
 function fillSelects() {
   $("votedField").hidden = !DATA.current || !votePeople().length;
   $("votedLabel").textContent = PRESET?.who ? "How they voted" : `How your ${REPS_WORD} voted`;
-  const reps = PRESET?.who ? [] : votePeople();
-  // (Each name links to the legislator's page on the public site.)
-  const vac = vacantReps().map(esc);
-  $("whereSum").innerHTML = reps.length || vac.length ? `Your legislators: ${andList(reps.map((L) => { const n = esc(`${L.title || ""} ${L.name}`.trim()); return ROOT && L.slug && DATA.current ? `<a href="${esc(ROOT + L.slug)}/">${n}</a>` : n; }).concat(vac))}`.replace(/^Your legislators/, `Your ${REPS_WORD}`) : `Find your ${REPS_WORD}`;
+  drawWhereSum();
   for (const id of ["who", "law", "voted", "changed", ...MORE_KEYS]) $(id)?.classList.toggle("on", !!state[id]);
   // How many more bills each "hide" box takes out, given the other filters.
   // (Shown once the visitor's place is known: a county, or a town the build tied to its counties.)
@@ -11191,6 +11261,8 @@ function wire() {
   // Leaving with a save of the shared list still waiting sends it now.
   window.addEventListener("pagehide", flushPub);
   for (const id of ["list", "openNow", "wlList", "govRec"]) $(id).addEventListener("toggle", (e) => { if (e.target.open && e.target.matches(".bill")) fillDetail(e.target); }, true);
+  // (A bill closed with the header's "Find your legislators" in it, wherever it is: the box goes back to the header.)
+  document.addEventListener("toggle", (e) => { if (!e.target.open && e.target.matches?.("details.bill") && lostWhere()) homeWhere(); }, true);
   $("wlList").addEventListener("toggle", (e) => {
     if (e.target.matches(".wgroup")) W_GROUP_OPEN.set(e.target.dataset.wgroup, e.target.open);
     if (e.target.matches("details.wsec")) store("wsec", { ...W_SEC_OPEN(), [e.target.dataset.wsec]: e.target.open });
@@ -12357,7 +12429,8 @@ function setupLegislators(raw) {
     for (const b of BILLS) for (const v of b.vers) if (v.sponsor) seen[`${v.p[0]}:${v.sponsor}`] = v.p[0];
     LEGS = Object.entries(seen).map(([id, house]) => {
       const name = id.slice(2);
-      return { id, house, name, apiName: name, title: TITLE[house], label: `${TITLE[house]} ${name}` };
+      // (Their district where the records give it, build_data.py's sponsorDistricts: "Your legislators in 2023–24".)
+      return { id, house, name, apiName: name, title: TITLE[house], label: `${TITLE[house]} ${name}`, ...(raw.sponsorDistricts?.[id] ? { district: raw.sponsorDistricts[id] } : {}) };
     }).sort((a, b) => lastName(a.name).localeCompare(lastName(b.name)));
   }
   LEG_BY_ID = Object.fromEntries(LEGS.map((L) => [L.id, L]));
@@ -12682,7 +12755,7 @@ async function unpack(b64) {
     BASE = el.dataset.base || "";
     ROOT = el.dataset.root || "";
     // The public site's pages link back to the front page, the folder above the state's.
-    if (ROOT) { try { $("siteHome").href = new URL("../", ROOT).href; $("siteAboutTop").href = new URL("../about/", ROOT).href; $("siteYours").href = new URL("../your-bills/", ROOT).href; $("siteNav").hidden = false; } catch (e) {} }
+    if (ROOT) { try { $("siteHome").href = new URL("../", ROOT).href; $("siteAboutTop").href = new URL("../about/", ROOT).href; $("siteYours").href = new URL("../your-bills/", ROOT).href; $("siteReps").href = new URL("../your-bills/#legislators", ROOT).href; $("siteNav").hidden = false; } catch (e) {} }
     // And to the About page and the contribution link (site_meta.SUPPORT, in the page's head).
     if (ROOT) {
       try { $("siteAbout").href = new URL("../about/", ROOT).href; } catch (e) {}
