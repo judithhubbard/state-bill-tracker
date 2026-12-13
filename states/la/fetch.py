@@ -634,21 +634,24 @@ def member(page, house, district, name, url):
     lines = text(re.sub(r"<script\b.*?</script>|<style\b.*?</style>", "", page[a if a > 0 else 0:], flags=re.S)
                  ).split("\n")
     title = "State Representative" if house == "H" else "State Senator"
-    i = lines.index(title) if title in lines else 0
-    full = lines[i + 1] if i else ""
+    # (Since the pages' redesign, 2026-12-11, the title is their first line: index 0 is a real position.)
+    i = lines.index(title) if title in lines else None
+    full = lines[i + 1] if i is not None and i + 1 < len(lines) else ""
     # The name, then a post ("Senate President", "President Pro Tempore") when there is one, then the party.
-    after = lines[i + 2:i + 4] if i else []
+    after = lines[i + 2:i + 4] if i is not None else []
+    i = i or 0
     party = next((x for x in after if x in ("Republican", "Democrat", "Independent", "No Party")), "")
-    post = after[0] if after and after[0] != party and after[0] != "District" else ""
+    post = after[0] if after and after[0] != party and not after[0].startswith("District") else ""
     phone = re.compile(r"\(?\d{3}\)?[ -.]?\d{3}-\d{4}|\d{3}-\d\d[A-Z]{5} \(\d{3}-\d{4}\)")
     out = {"house": house, "district": district, "name": name, "full": full, "party": party, "post": post,
            "vacant": name.startswith("Vacant"), "address": [],
            "phones": [], "fax": [], "email": "", "assistant": "", "parishes": "", "elected": "", "page": url,
            "committees": ""}
-    j = next((n for n, x in enumerate(lines) if x.upper() == "DISTRICT INFORMATION"), None)
+    # The address block: "DISTRICT INFORMATION" (before 2026-12-11) or "District 62 Address" (since).
+    j = next((n for n, x in enumerate(lines) if x.upper() == "DISTRICT INFORMATION" or re.fullmatch(r"District \d+ Address", x)), None)
     if j is not None:
         for x in lines[j + 1:j + 20]:
-            if re.search(r"@|Legislative Assistant|Representing|Corresponding|BACKGROUND|About|Year Elected", x):
+            if re.search(r"@|Legislative Assistant|Representing|Corresponding|BACKGROUND|About|Year Elected|District\(s\)", x):
                 break
             if phone.search(x):
                 number = phone.search(x).group(0)
@@ -661,6 +664,13 @@ def member(page, house, district, name, url):
         m = re.search(r"[\w.\-]+@legis\.la\.gov", x)
         if m and not out["email"] and not re.match(r"web(sen|hse)", m.group(0)):
             out["email"] = m.group(0)
+    # Since 2026-12-11 the phones are labels with the number on the next line ("Phone:", "(225) 634-7470"; "Fax:").
+    for n, x in enumerate(lines[:-1]):
+        if x in ("Phone:", "Fax:") and phone.search(lines[n + 1]):
+            number = phone.search(lines[n + 1]).group(0)
+            kind = out["fax"] if x == "Fax:" else out["phones"]
+            if number not in kind:
+                kind.append(number)
     for n, x in enumerate(lines):
         if x.startswith("Legislative Assistant"):
             # (A page can have the heading with no colon, the name on the next line: 2026-12-12.)
@@ -668,10 +678,10 @@ def member(page, house, district, name, url):
             out["assistant"] = v or (lines[n + 1] if n + 1 < len(lines) else "")
         elif x.startswith("Representing Parishes:"):
             out["parishes"] = x.split(":", 1)[1].strip()
-        elif x == "(Representing)" and n + 1 < len(lines):
+        elif x in ("(Representing)", "Representing Parishes") and n + 1 < len(lines):
             out["parishes"] = lines[n + 1]
-        elif x.startswith("Year Elected:"):
-            out["elected"] = x.split(":", 1)[1].strip()
+        elif re.match(r"Year Elected\s*[:-]", x):
+            out["elected"] = re.split(r"[:-]", x, 1)[1].strip()
         elif x.upper() in ("COMMITTEE ASSIGNMENTS", "COMMITTEES") and i < n < len(lines) - 1 and not out["committees"]:
             out["committees"] = lines[n + 1]
     return out
@@ -681,7 +691,8 @@ def members():
     """The current members of both houses, weekly. A page that fails keeps its last copy."""
     path = os.path.join(DATA, "members.json")
     last = load(path) or {}
-    if days_ago(last.get("read")) < WEEKLY and not last.get("missing"):
+    # (A copy with no phones at all was read by a parser the pages had outgrown: read again now. 2026-12-13.)
+    if days_ago(last.get("read")) < WEEKLY and not last.get("missing") and any(m.get("phones") for m in last.get("members", [])):
         return
     folder = os.path.join(DATA, "members")
     os.makedirs(folder, exist_ok=True)
@@ -711,6 +722,10 @@ def members():
             out.append(before[(house, district)])
         else:
             missing.append(f"{house}{district}")
+    # A redesign the parser hasn't learned reads every page with no phones (2026-12-11): keep the last copy, say so.
+    if out and not any(m["phones"] for m in out) and any(m.get("phones") for m in before.values()):
+        print(f"members: {len(out)} pages read with no phone at all; the pages changed? kept the last copy", flush=True)
+        return
     save({"read": TODAY.isoformat(), "members": out, "missing": missing}, path)
     print(f"members: {sum(m['house'] == 'H' for m in out)} representatives, {sum(m['house'] == 'S' for m in out)} "
           f"senators, {sum(bool(m['email']) for m in out)} with emails, {sum(bool(m['phones']) for m in out)} with phones"
@@ -725,6 +740,11 @@ def committee(page):
         m = re.fullmatch(r"(.+?) \| Dist\. (\d+) \| ([A-Z]+)", x)
         if m:
             mems.append({"name": lines[n - 1], "role": m.group(1), "district": int(m.group(2)), "party": m.group(3)})
+        # Since the House's redesign (2026-12-11): "Butler, Rhonda Gaye ( R )", "Chair", "| Dist. 38", one per line.
+        m = re.fullmatch(r"\| Dist\. (\d+)", x)
+        p = re.fullmatch(r"(.+?) \( ?([A-Z]+) ?\)", lines[n - 2]) if m and n >= 2 else None
+        if p:
+            mems.append({"name": p.group(1), "role": lines[n - 1], "district": int(m.group(1)), "party": p.group(2)})
     title = re.search(r"<title>(.*?)</title>", page, re.S)
     head = next((x for x in lines if re.search(r"Committee$|^Committee on|Committee on ", x)
                  and not x.startswith(("Committee Members", "Committee Staff", "Committee Jurisdiction"))), "")
@@ -735,7 +755,9 @@ def committees():
     """The House's and Senate's standing committees, weekly. A committee that fails keeps its last copy."""
     path = os.path.join(DATA, "committees.json")
     last = load(path) or {}
-    if days_ago(last.get("read")) < WEEKLY and not last.get("missing"):
+    # (Likewise a copy whose House committees have no members.)
+    if days_ago(last.get("read")) < WEEKLY and not last.get("missing") and any(
+            c.get("members") for c in last.get("committees", []) if c.get("house") == "H"):
         return
     found = []
     for house, pat in (("H", r"https://house\.louisiana\.gov/H_Cmtes/[\w]+(?:\.aspx)?"),
