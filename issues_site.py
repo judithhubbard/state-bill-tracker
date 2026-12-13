@@ -1745,8 +1745,8 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
     # (The issue's feed, for browsers and feed readers that look for one in the page: feeds().)
     meta += (f'<link rel="alternate" type="application/rss+xml" title="{e(issue["name"])}: new bills in state legislatures" '
              f'href="{e(site_meta.root())}issues/{iid}/{one + ".xml" if one else "feed.xml"}">\n')
-    crumbs = (f'<p class="crumbs"><a href="{up}">State Bill Tracker</a> / <a href="../../">Issues</a> / <a href="../">{e(issue["name"])}</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-bills/#legislators">Your legislators</a><a href="/about/">About</a></span></p>' if one
-              else f'<p class="crumbs"><a href="{up}">State Bill Tracker</a> / <a href="../">Issues</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-bills/#legislators">Your legislators</a><a href="/about/">About</a></span></p>')
+    crumbs = (f'<p class="crumbs"><a href="{up}">State Bill Tracker</a> / <a href="../../">Issues</a> / <a href="../">{e(issue["name"])}</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>' if one
+              else f'<p class="crumbs"><a href="{up}">State Bill Tracker</a> / <a href="../">Issues</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>')
     others = ""
     if one:
         # The other places with bills on the issue, each its own page.
@@ -2330,7 +2330,7 @@ def main(site):
     index = HEAD.format(title=f"Issues across the states: bills on {len(summary)} subjects in every state · State Bill Tracker",
                         desc=e(f"{lede} {idx_facts}"), css=css(),
                         meta=site_meta.tags("Issues across the states · State Bill Tracker", f"{lede} {idx_facts}", site_meta.root() + "issues/") + site_meta.analytics()) + f"""
-<p class="crumbs"><a href="../">State Bill Tracker</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-bills/#legislators">Your legislators</a><a href="/about/">About</a></span></p>
+<p class="crumbs"><a href="../">State Bill Tracker</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>
 <h1>Issues across the states</h1>
 <p class="lede">{e(lede).replace("the same issue", iterm("the same issue", "Found by words in bills' titles and summaries. Congress is on each issue's page."), 1)}</p>
 <script>document.documentElement.classList.add("js")</script>

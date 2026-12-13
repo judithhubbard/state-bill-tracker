@@ -1782,7 +1782,7 @@ html.embed #notice { display: none !important; }
 
 <div class="wrap">
   <header class="mast">
-    <nav class="home-link" id="siteNav" aria-label="Site" hidden><a id="siteHome" href="../">&larr; State Bill Tracker</a><a id="siteYours" href="../your-bills/">Your bills</a><a id="siteReps" href="../your-bills/#legislators">Your legislators</a><a id="siteAboutTop" href="../about/">About</a></nav>
+    <nav class="home-link" id="siteNav" aria-label="Site" hidden><a id="siteHome" href="../">&larr; State Bill Tracker</a><a id="siteYours" href="../your-bills/">Your bills</a><a id="siteReps" href="../your-legislators/">Your legislators</a><a id="siteAboutTop" href="../about/">About</a></nav>
     <div class="mast-top">
       <div>
         <div class="eyebrow" id="sessionLabel">New York State Legislature</div>
@@ -3205,7 +3205,7 @@ function countyReps(county) {
 function setCounty(county) {
   HOME = county; HOMES = null;
   countUse(`county/${county}`);
-  try { localStorage.setItem(STORE + "county", HOME); } catch (e) {}
+  try { localStorage.setItem(STORE + "county", HOME); localStorage.setItem(STORE + "picked", String(Date.now())); } catch (e) {}
   // Keep a chosen legislator who represents part of the new county; otherwise use its largest district.
   const d = countyDistricts(county), c = chosenReps();
   if (d && c) {
@@ -3539,7 +3539,8 @@ function renderGov() {
 }
 function setReps(s, a, more = {}) {
   whereChanged(() => {
-    try { localStorage.setItem(REPS_STORE, JSON.stringify({ S: +s || 0, [LOW]: +a || 0, ...more })); } catch (e) {}
+    // (When it was picked: /your-legislators/ takes the most recent state's when nothing else says where home is.)
+    try { localStorage.setItem(REPS_STORE, JSON.stringify({ S: +s || 0, [LOW]: +a || 0, ...more })); localStorage.setItem(STORE + "picked", String(Date.now())); } catch (e) {}
     HOMES = null;
     renderMyReps(); renderOpenNow(); render();
   });
@@ -12758,7 +12759,7 @@ async function unpack(b64) {
     BASE = el.dataset.base || "";
     ROOT = el.dataset.root || "";
     // The public site's pages link back to the front page, the folder above the state's.
-    if (ROOT) { try { $("siteHome").href = new URL("../", ROOT).href; $("siteAboutTop").href = new URL("../about/", ROOT).href; $("siteYours").href = new URL("../your-bills/", ROOT).href; $("siteReps").href = new URL("../your-bills/#legislators", ROOT).href; $("siteNav").hidden = false; } catch (e) {} }
+    if (ROOT) { try { $("siteHome").href = new URL("../", ROOT).href; $("siteAboutTop").href = new URL("../about/", ROOT).href; $("siteYours").href = new URL("../your-bills/", ROOT).href; $("siteReps").href = new URL("../your-legislators/", ROOT).href; $("siteNav").hidden = false; } catch (e) {} }
     // And to the About page and the contribution link (site_meta.SUPPORT, in the page's head).
     if (ROOT) {
       try { $("siteAbout").href = new URL("../about/", ROOT).href; } catch (e) {}

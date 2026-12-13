@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<!-- "Your legislators" (/your-legislators/, 2026-12-13, the owner: "a clean page with my actual legislators"): the visitor's
+     governor and state legislators, then their senators and representative in Congress, a card each (photo, office,
+     party, phone, email, Follow), from the districts of an address looked up here or on any state's page (never the
+     address: lists_pages/home.js) or the place a state's page has chosen; one home state (yourlegs.js). build_site.sh
+     writes it to your-legislators/index.html, putting common.css, common.js, home.js, memberfollow.js and yourlegs.js in
+     place of their comments and the link preview tags in place of the meta comment. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your legislators · State Bill Tracker</title>
+<meta name="description" content="Your governor, state legislators and members of Congress, with how to reach them.">
+<meta name="robots" content="noindex">
+<!--meta-->
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Public+Sans:wght@400;600;700&display=swap">
+<style>
+/*common.css*/
+main { max-width: 1040px; margin: 0 auto; }
+.yl-h1 { margin: 0 0 6px; }
+.yl-where { margin: 0 0 28px; color: var(--ink-2); font-size: 15px; }
+.yl-where .linkish { font-size: inherit; }
+.yl-g { margin: 0 0 32px; }
+.yl-g h2 { font: 700 14px/1.2 var(--display); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 12px; }
+.yl-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+.yl-c { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: start; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; }
+/* The initials under the photo: they show while it loads, and where it can't be had. */
+.yl-ph { position: relative; overflow: hidden; width: 64px; height: 80px; border-radius: 8px; background: var(--rule); display: flex; align-items: center; justify-content: center; font: 700 20px/1 var(--display); color: var(--ink-2); }
+.yl-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.yl-b { min-width: 0; }
+.yl-nm { font: 700 17px/1.25 var(--display); margin: 0 0 3px; }
+.yl-nm a { color: var(--navy); text-decoration: none; }
+.yl-nm a:hover, .yl-nm a:focus-visible { text-decoration: underline; }
+.yl-of { margin: 0; font-size: 14px; color: var(--ink); }
+.yl-pt { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.yl-ct { margin: 8px 0 0; font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
+.yl-ct a { overflow-wrap: anywhere; text-decoration: none; }
+.yl-ct a:hover, .yl-ct a:focus-visible { text-decoration: underline; }
+.yl-el { display: inline-block; margin: 6px 0 0; font: 600 12.5px/1.2 var(--body); color: var(--ink-2); background: var(--paper); border: 1px solid var(--rule); border-radius: 999px; padding: 3px 10px; }
+.yl-fb { margin: 10px 0 0; font: 600 13px/1 var(--body); color: var(--navy); background: var(--sheet); border: 1.5px solid var(--navy); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.yl-fb:hover, .yl-fb[aria-pressed="true"] { background: var(--navy); color: var(--sheet); }
+.yl-fb[aria-pressed="true"]:hover { background: var(--sheet); color: var(--navy); }
+.yl-note { margin: 4px 0 0; color: var(--ink-2); font-size: 14px; }
+.yl-find { margin-top: 18px !important; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 18px; margin: 0 0 28px; max-width: 620px; }
+.yl-find label { display: block; font-weight: 600; margin: 0 0 8px; }
+.yl-in { display: flex; gap: 8px; }
+.yl-in input, .yl-find select { font: inherit; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink); min-width: 0; }
+.yl-in input { flex: 1; }
+.yl-find .btn { font: 600 14px/1 var(--body); padding: 9px 16px; border-radius: 8px; border: 0; background: var(--navy); color: var(--sheet); cursor: pointer; }
+.yl-find p { margin: 8px 0 0; font-size: 13.5px; }
+.yl-or { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px !important; }
+.yl-fol { margin: 8px 0 0; font-size: 14px; color: var(--ink-2); }
+@media (max-width: 520px) { .yl-cards { grid-template-columns: 1fr; } .yl-in { flex-wrap: wrap; } .yl-in input { flex-basis: 100%; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="/">&larr; State Bill Tracker</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/about/">About</a></span></p>
+  <h1 class="yl-h1">Your legislators</h1>
+  <div id="yl" aria-live="polite"></div>
+  <p class="yl-fol">Legislators you follow, and their new bills, are in <a href="/your-bills/#legislators">Your bills</a>.</p>
+</main>
+<script>
+/*common.js*/
+/*home.js*/
+/*memberfollow.js*/
+/*yourlegs.js*/
+let OPEN = false, MSG = "", DATA = null;
+const initials = (n) => n.replace(/\b(Jr|Sr|II|III|IV)\.?$/i, "").trim().split(/\s+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).filter((x, i, a) => i === 0 || i === a.length - 1).join("");
+const tel = (p) => `+1${String(p).replace(/\D/g, "").slice(-10)}`;
+function card(c) {
+  const ph = `<span class="yl-ph" aria-hidden="true">${esc(initials(c.name))}${c.photo ? `<img src="${esc(c.photo)}" alt="" onerror="this.remove()">` : ""}</span>`;
+  const nm = `${esc(c.title ? `${c.title}${c.elect ? "-elect" : ""} ` : "")}${esc(c.name)}`;
+  const office = [c.office, c.place].filter(Boolean).join(" · ");
+  const ct = [c.phone ? `<a href="tel:${esc(tel(c.phone))}">${esc(c.phone)}</a>` : "", c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : "",
+    !c.email && c.form ? `<a href="${esc(c.form)}" target="_blank" rel="noopener">${/contact|email|message/i.test(c.form) ? "Contact form" : "Website"} ↗</a>` : "",
+    c.gov ? `<a href="${esc(c.href)}">How to reach them ›</a>` : ""].filter(Boolean);
+  const on = c.slug && MemberFollow.find(c.st, c.slug);
+  const follow = c.slug ? `<button type="button" class="yl-fb" data-follow="${esc(c.st)}|${esc(c.slug)}|${esc(c.house)}|${esc(c.title)}|${esc(c.name)}" aria-pressed="${on ? "true" : "false"}">${on ? "Following" : "Follow"}</button>` : "";
+  return `<li class="yl-c">${ph}<div class="yl-b"><p class="yl-nm">${c.href ? `<a href="${esc(c.href)}">${nm}</a>` : nm}</p>`
+    + (office ? `<p class="yl-of">${esc(office)}</p>` : "") + (c.party ? `<p class="yl-pt">${esc(c.party)}</p>` : "")
+    + (c.elect ? `<span class="yl-el">Takes office ${esc(c.elect)}</span>` : "")
+    + (ct.length ? `<p class="yl-ct">${ct.join("")}</p>` : "") + follow + `</div></li>`;
+}
+function finder(st, seats) {
+  const counties = seats?.c ? Object.keys(seats.c).sort() : [];
+  const cur = st ? (localStorage.getItem(`abt:${st}:county`) || "") : "";
+  return `<form class="yl-find" id="ylFind"><label for="ylAddr">${st ? "Look up another address" : "Find your legislators by address"}</label>`
+    + `<span class="yl-in"><input type="search" id="ylAddr" placeholder="Street, town, state" autocomplete="street-address"><button class="btn" type="submit">Look up</button></span>`
+    + `<p class="muted" id="ylMsg">${esc(MSG) || "We don't store your address; your districts are saved to this browser only."}</p>`
+    + `<p class="muted yl-or">Or choose <select id="ylSt" aria-label="Your state"><option value="">your state</option>${Object.keys(NAMES).filter((k) => k !== "us").sort((a, b) => NAMES[a].localeCompare(NAMES[b])).map((k) => `<option value="${k}"${k === st ? " selected" : ""}>${esc(NAMES[k])}</option>`).join("")}</select>`
+    + (counties.length ? `<select id="ylCo" aria-label="Your county"><option value="">your county</option>${counties.map((c) => `<option${c === cur ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>` : "")
+    + `</p></form>`;
+}
+async function draw() {
+  DATA = await YourLegs.load();
+  const box = $("yl"), st = DATA.st;
+  if (!st) { box.innerHTML = finder("", null); return; }
+  box.innerHTML = `<p class="yl-where">${esc(DATA.place)} <span aria-hidden="true">·</span> <button type="button" class="linkish" id="ylChange" aria-expanded="${OPEN}">change</button></p>`
+    + (OPEN ? finder(st, DATA.seats) : "")
+    + DATA.groups.map((g) => `<section class="yl-g"><h2>${esc(g.label)}</h2>${g.cards.length ? `<ul class="yl-cards">${g.cards.map(card).join("")}</ul>` : ""}${g.note ? `<p class="yl-note">${esc(g.note)}</p>` : ""}</section>`).join("");
+}
+document.addEventListener("click", async (e) => {
+  if (e.target.closest("#ylChange")) { OPEN = !OPEN; MSG = ""; await draw(); if (OPEN) $("ylAddr")?.focus(); return; }
+  const f = e.target.closest("[data-follow]");
+  if (f) {
+    const [st, slug, house, title, name] = f.dataset.follow.split("|");
+    const id = MemberFollow.find(st, slug);
+    if (id) { MemberFollow.unfollow(id); countUse("your-legislators/unfollowed"); }
+    else { f.disabled = true; await MemberFollow.follow({ st, slug, house, title, name }); countUse("your-legislators/followed"); }
+    draw();
+  }
+});
+document.addEventListener("change", async (e) => {
+  if (e.target.id === "ylSt") {
+    const st = e.target.value;
+    if (!st) return;
+    YourLegs.choose(st, "");
+    countUse("your-legislators/chose a state");
+    OPEN = true; await draw();
+  } else if (e.target.id === "ylCo") {
+    const st = $("ylSt").value || DATA?.st, co = e.target.value;
+    if (!st || !co) return;
+    YourLegs.choose(st, co);
+    countUse("your-legislators/chose a county");
+    OPEN = false; await draw();
+  }
+});
+document.addEventListener("submit", async (e) => {
+  if (e.target.id !== "ylFind") return;
+  e.preventDefault();
+  const a = $("ylAddr").value.trim(), msg = $("ylMsg");
+  if (!a) { msg.textContent = "Enter a street address, then Look up."; return; }
+  msg.textContent = "Looking up…";
+  const found = await Home.lookUp(a);
+  countUse(found && typeof found === "object" ? "your-legislators/found" : "your-legislators/not-found");
+  if (found === "unavailable") { msg.textContent = "The address lookup isn't answering. Try again later."; return; }
+  if (!found || !NAMES[found.st] || found.st === "us") { msg.textContent = "That address wasn't found. Try adding the town and ZIP code."; return; }
+  Home.keep(found);
+  const seats = await YourLegs.seatsOf(found.st), c = found.county || {};
+  const county = seats?.c ? [c.NAME, (c.BASENAME || "").replace(/ County$/, "")].find((x) => x && x in seats.c) : "";
+  try { if (county) localStorage.setItem(`abt:${found.st}:county`, county); } catch (err) {}
+  OPEN = false; MSG = "";
+  draw();
+});
+addEventListener("storage", (e) => { if (e.key === Home.KEY || /^abt:([a-z]{2}):(reps|county)$|^abt:memberfollows$/.test(e.key || "")) draw(); });
+draw();
+</script>
+</body>
+</html>

@@ -244,11 +244,12 @@ api = os.environ.get("LISTS_API", "https://state-lists.lists-worker.workers.dev"
 searchable = " ".join(sorted(f[:-5] for f in os.listdir(os.path.join(sys.argv[1], "search")) if len(f) == 7 and f.endswith(".json"))) if os.path.isdir(os.path.join(sys.argv[1], "search")) else ""
 for src, path, title, desc in (("yourbills.html", "your-bills", "Your bills · State Bill Tracker", "The bills you follow in every state and Congress."),
                                ("list.html", "list", "Shared list · State Bill Tracker", "A list of bills shared on State Bill Tracker."),
-                               ("edit.html", "lists/edit", "Edit a list · State Bill Tracker", "Make a list of bills from any state or Congress and share it.")):
+                               ("edit.html", "lists/edit", "Edit a list · State Bill Tracker", "Make a list of bills from any state or Congress and share it."),
+                               ("yourlegislators.html", "your-legislators", "Your legislators · State Bill Tracker", "Your governor, state legislators and members of Congress, with how to reach them.")):
     page = site_fonts.swap_google(open(os.path.join("lists_pages", src)).read())
     meta = site_meta.tags(title, desc, site_meta.root() + path + "/", canonical=False) + site_meta.analytics()
     page = (page.replace("<!--meta-->\n", meta, 1).replace("/*common.css*/", css, 1).replace("/*common.js*/", js, 1).replace("/*named.js*/", named + emails, 1)
-            .replace("/*embed.js*/", embed, 1).replace("/*watchrules.js*/", rules, 1).replace("/*onelist.js*/", one, 1).replace("/*listview.js*/", open("lists_pages/listview.js").read(), 1).replace("/*issuefollow.js*/", open("lists_pages/issuefollow.js").read(), 1).replace("/*memberfollow.js*/", open("lists_pages/memberfollow.js").read(), 1).replace("/*home.js*/", open("lists_pages/home.js").read(), 1).replace("LISTS_API_URL", api).replace("SUPPORT_URL", site_meta.SUPPORT).replace("SEARCH_STATES", searchable))
+            .replace("/*embed.js*/", embed, 1).replace("/*watchrules.js*/", rules, 1).replace("/*onelist.js*/", one, 1).replace("/*listview.js*/", open("lists_pages/listview.js").read(), 1).replace("/*issuefollow.js*/", open("lists_pages/issuefollow.js").read(), 1).replace("/*memberfollow.js*/", open("lists_pages/memberfollow.js").read(), 1).replace("/*home.js*/", open("lists_pages/home.js").read(), 1).replace("/*yourlegs.js*/", open("lists_pages/yourlegs.js").read(), 1).replace("LISTS_API_URL", api).replace("SUPPORT_URL", site_meta.SUPPORT).replace("SEARCH_STATES", searchable))
     page = page.replace("/*suggest.js*/", suggest, 1)
     os.makedirs(os.path.join(sys.argv[1], path), exist_ok=True)
     open(os.path.join(sys.argv[1], path, "index.html"), "w").write(page)

@@ -257,6 +257,21 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   (a named district the list doesn't number) is left out. Also fixed the same day: "Find your legislators" vanished from
   the header after it was moved into a bill's row ("Find yours ›") and the bill was closed or drawn again (the owner's
   Congress page): the box is now kept (`WHERE_EL`) and goes back when its bill closes or its row is gone (`lostWhere()`).
+  **Its own page, /your-legislators/ (2026-12-13, the owner: "I thought this would take me to a clean page with my actual
+  legislators"; Your bills' box had shown New Jersey's, picked there once to try something, and its names ran off the
+  edge):** lists_pages/yourlegislators.html, built by build_site.sh with the list pages, out of the sitemap. A title, one
+  line "Tompkins County, New York · change" (change: an address lookup, or a state and county), then the home state's
+  cards (the governor, the state senator, the lower-house member) and Congress's (the two senators, the representative):
+  a photo or initials, the name linking to their page, the office in words and the district ("State Senator · District
+  52", "U.S. Representative · New York's 19th District"), the party in words, phone (tap to call) and email (else the
+  contact form), and Follow (memberfollow.js); members-elect as cards marked "Takes office Jan 6, 2027". Shared logic:
+  lists_pages/yourlegs.js (`YourLegs.load()`). seats.json's members now carry photo, phone, email, form and the
+  district's words, its "w" the offices in words and "g" the governor's photo (`office_words()`, `seat_label()`).
+  **One home state:** the last address looked up, or a place chosen on this page (`abt:home`); else the state of the
+  senators chosen on Congress's page (`abt:us:reps`); else the state whose page had a place chosen most recently
+  (`abt:<st>:picked`, written by the state pages' county and district picks). Congress's choice counts only when it is
+  the home state's. All "Your legislators" links go here; Your bills' Legislators tab keeps one line, "Your legislators:
+  Gov. Kathy Hochul, Sen. Lea Webb, … · See them all ›", above the legislators followed.
   Each one's scope, the checks, the owner's answers
   and open questions are in notes/issues-check.md. `issues.py` holds each issue's rules (patterns that must appear within
   400 characters of each other, exclusions, filters such as AI's "Chatbots"); a match in the title or summary counts, one

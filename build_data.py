@@ -528,11 +528,11 @@ def github_page(html, meta=""):
     # The links to the front page and About show from the start (the page would set them once loaded: they mustn't
     # push the title down).
     nav = ('<nav class="home-link" id="siteNav" aria-label="Site" hidden><a id="siteHome" href="../">&larr; State Bill Tracker</a>'
-           '<a id="siteYours" href="../your-bills/">Your bills</a><a id="siteReps" href="../your-bills/#legislators">Your legislators</a><a id="siteAboutTop" href="../about/">About</a></nav>')
+           '<a id="siteYours" href="../your-bills/">Your bills</a><a id="siteReps" href="../your-legislators/">Your legislators</a><a id="siteAboutTop" href="../about/">About</a></nav>')
     assert nav in html, "tracker.html's site links changed: update github_page()"
     html = html.replace(nav, f'<nav class="home-link" id="siteNav" aria-label="Site"><a id="siteHome" href="{html_escape(urljoin(P.SITE_URL, "../"))}">&larr; State Bill Tracker</a>'
                         f'<a id="siteYours" href="{html_escape(urljoin(P.SITE_URL, "../your-bills/"))}">Your bills</a>'
-                        f'<a id="siteReps" href="{html_escape(urljoin(P.SITE_URL, "../your-bills/#legislators"))}">Your legislators</a>'
+                        f'<a id="siteReps" href="{html_escape(urljoin(P.SITE_URL, "../your-legislators/"))}">Your legislators</a>'
                         f'<a id="siteAboutTop" href="{html_escape(urljoin(P.SITE_URL, "../about/"))}">About</a></nav>', 1)
     split = html.index('<div class="wrap">')
     # tracker.html's styles (with rows.css), in the head as before: a file now, render-blocking like the inline styles.
@@ -3262,6 +3262,34 @@ def party_letter(party):
     return "D" if "Democrat" in p else "R" if "Republican" in p else "I" if "Independent" in p else (p[:1].upper() if p else "")
 
 
+def office_words():
+    """Each house's members in words, for /your-legislators/'s cards: "State Senator", "Assembly Member", "U.S. Senator"."""
+    if STATE == "us":
+        return {"S": "U.S. Senator", "H": "U.S. Representative"}
+    if STATE == "dc":
+        return {h: "Councilmember" for h in TITLES}
+    low = getattr(P, "LOWER_NAME", "Assembly")
+    word = {"House": "State Representative", "House of Delegates": "Delegate", "Legislature": "State Senator"}.get(low, f"{low} Member")
+    return {"S": "State Senator", LOW: word}
+
+
+def seat_label(house, district):
+    """A district in words for a card: "District 52", "Belknap 1" (seat_name()), "New York's 19th District" (Congress)."""
+    if STATE == "us":
+        if house == "S":
+            return ""
+        n = P.seat_name(house, district)
+        return f"{n} District" if re.search(r"\d(st|nd|rd|th)$", n) else n
+    if STATE == "dc" and house == "B" and not district:
+        return "At large"
+    if hasattr(P, "seat_name"):
+        try:
+            return str(P.seat_name(house, district))
+        except Exception:
+            pass
+    return f"District {district}"
+
+
 def write_seats(session, legs):
     """Who holds each district, for "Your legislators" on Your bills (2026-12-13, the owner: one list of a visitor's state
     and federal legislators, lists_pages/home.js): data/seats.json, {"s": the current session, "low": the lower house's
@@ -3277,13 +3305,16 @@ def write_seats(session, legs):
     for L in legs:
         if not L.get("slug"):
             continue
-        m.setdefault(L["house"], {}).setdefault(str(L["district"]), []).append([L["slug"], L["name"], party_letter(L.get("party"))])
-    out = {"s": session, "low": LOW, "t": TITLES, "m": m}
+        # (Then, for the cards of /your-legislators/, 2026-12-13: photo, phone, email, contact form, the district in words.)
+        m.setdefault(L["house"], {}).setdefault(str(L["district"]), []).append(
+            [L["slug"], L["name"], party_letter(L.get("party")), L.get("image") or "", L.get("phone") or "", L.get("email") or "",
+             L.get("form") or "", seat_label(L["house"], L["district"])])
+    out = {"s": session, "low": LOW, "t": TITLES, "m": m, "w": office_words()}
     try:
         facts = governors.facts_on(json.load(open(os.path.join(HERE, "states", "legislatures.json")))["states"].get(STATE) or {})
         if facts.get("governor"):
             g = governors.facts_governor(facts)
-            out["g"] = [g[0], g[1] or "", f"{GOV_SLUG}/"]
+            out["g"] = [g[0], g[1] or "", f"{GOV_SLUG}/", gov_photo(g[0]).get("photo", "")]
             nxt = governors.facts_next(facts)
             if nxt:
                 out["gn"] = [nxt[0], nxt[1] or "", nxt[2]]
