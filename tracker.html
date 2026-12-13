@@ -3763,7 +3763,9 @@ function repsLine() {
     : `<select data-reppick="town">${townOptions(town)}</select>`;
   if (!reps.length) return `<p class="yourreps"><label>Your ${REPS_WORD}: ${picker}</label></p>`;
   const place = town ? townName(town) : c?.region || (!DATA.towns && HOME ? placeName(HOME) : "");
-  return `<p class="yourreps">Your ${REPS_WORD}: ${esc(reps.map((r) => `${TITLE[r.house]} ${r.name}`).concat(vacantReps()).join(", "))}${place ? ` (${esc(place)})` : ""}`
+  // (Each name links to their page, as sponsors and the header's names do: 2026-12-13, the owner.)
+  const named = reps.map((r) => legA(LEGS.find((L) => L.house === r.house && L.name === r.name), `${TITLE[r.house]} ${r.name}`));
+  return `<p class="yourreps">Your ${REPS_WORD}: ${named.concat(vacantReps().map(esc)).join(", ")}${place ? ` (${esc(place)})` : ""}`
     + ` · <button type="button" class="linkish" data-repchange>change</button><span class="reppick" hidden> ${picker}</span></p>`;
 }
 function refreshRepsLines() { for (const el of document.querySelectorAll(".yourreps")) el.outerHTML = repsLine(); }

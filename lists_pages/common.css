@@ -31,7 +31,9 @@ main { max-width: 760px; margin: 0 auto; }
 a { color: var(--navy); }
 a:hover { color: var(--hover); }
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--hover); outline-offset: 2px; border-radius: 2px; }
-.back { margin: 0 0 14px; font: 600 14px/1.2 var(--body); }
+.back { margin: 0 0 14px; font: 600 14px/1.2 var(--body); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+/* The site links at the right, as on the state pages and the front page (2026-12-13, the owner). */
+.back .sitenav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
 .back a { text-decoration: none; }
 .back a:hover { text-decoration: underline; }
 h1 { font: 800 clamp(28px, 7vw, 40px)/1.05 var(--display); font-stretch: 85%; margin: 0 0 8px; overflow-wrap: anywhere; }
