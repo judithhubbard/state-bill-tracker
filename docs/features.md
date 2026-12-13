@@ -2138,8 +2138,22 @@ Nebraska's house is nonpartisan, Alaska's are coalitions.
   to elected_2026.json's party totals, plus the senators who weren't up. A list under 90% whole isn't shown.
   Independents' caucus: `caucus` in elected_2026.json's chambers (Congress's only).
 
-**Mistakes on a person's page (2026-12-10, the owner):** each legislator's and governor's page ends its card with "See a
-mistake? Tell us", an email to statebilltracker@gmail.com with the name and page filled in (`mistakeLine()`).
+**Mistakes on a person's page (2026-12-10, the owner):** each legislator's and governor's page ends with "See a
+mistake? Tell us", an email to statebilltracker@gmail.com with the name and page filled in (`mistakeLine()`); since
+2026-12-13 a quiet line at the page's foot (`#pMistake`, `pcMistake()`), not in the card.
+
+**A person's card and their page's search (2026-12-13, the owner: the card was "text-heavy", and the full search "turns a
+nice clean page into just another version of the main search page"):** the card is two columns (`.pcard`): at the left
+the photo, name, one line (party · seat · "Since 2021"), where they represent and Follow, with their committees under it
+as chips, chaired ones first ("Rural Resources · Chair"), six then "+N more" (`pcComms()`); at the right a light box with
+the session's numbers as tiles (bills and laws; the governor's on the desk, signed or became law, vetoed, filled by
+`renderGov()`) and Contact (email, each office's phone with its town, the official page). One column on a phone: who, the
+box, the committees. The session buttons sit at the right of the tabs row (`#personSessions.ptabs`); "← All bills" is gone
+(the header's links cover it). Under a legislator's tabs there is only a search box, the count and their bills, newest
+step first: `html.whopage` hides the sidebar, sort, Share, the Sponsor chip, the session notice and "Hide bills about other
+places", and saved filters are reset so nothing hidden narrows the list. The governor's page has the same plain box
+(`#govQ`, `GOV_Q`, `govHit()`) above its lists: each heading counts "(14 of 320)", sections with no match go, and "No
+bills match" when none do.
 
 **Who's in office (2026-12-11, the owner: "is there a scheduled periodic sweep?"):** every Monday
 `tools/office_check.py` (.github/workflows/office-check.yml) compares each house's members and leaders and every governor

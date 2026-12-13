@@ -289,6 +289,12 @@ html.solo .mast { padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px 
 html.solo .mast h1 { font-size: 22px; }
 html.solo .mast .eyebrow { margin-bottom: 2px; }
 html.solo .layout { display: block; }
+/* A legislator's page: under the tabs only the search box, the count and their bills (2026-12-13, the owner). */
+html.whopage #side, html.whopage .resultbar .tip, html.whopage #fbtn, html.whopage #shareMenu, html.whopage #starAllBox,
+html.whopage .resultbar .sortby, html.whopage #active, html.whopage #notice { display: none !important; }
+html.whopage .layout { display: block; }
+html.whopage .resultbar { flex-wrap: wrap; }
+html.whopage .resultbar .qbox { flex: 1 1 320px; max-width: 560px; }
 html.solo .wrap { max-width: 860px; }
 html.solo .solofoot { margin: 22px 0 8px; font-weight: 600; }
 html.solo #list .bill > summary .title { font: 700 22px/1.25 var(--display); }
@@ -581,6 +587,9 @@ table.oc th { vertical-align: bottom; }
 .legs[hidden] { display: none; }
 .legs p { margin: 8px 0 0; }
 .govrec { display: grid; gap: 26px; min-width: 0; }
+/* The governor's page: one plain box that narrows its lists (2026-12-13, the owner), as a legislator's page has. */
+.govfind { margin: 4px 0 18px; max-width: 560px; }
+.govfind .q { width: 100%; }
 .govrec:empty, #personStats:empty { display: none; }
 .govrec section { display: grid; gap: 8px; min-width: 0; }
 .govrec .govscroll { overflow-x: auto; max-width: 640px; }
@@ -669,6 +678,42 @@ main { display: grid; gap: 16px; min-width: 0; }
    the owner: "a little squeezy"). */
 .person .plinks { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 6px 0 4px; }
 .person .phone { font-family: var(--body); font-variant-numeric: tabular-nums; font-size: 13px; color: var(--ink); }
+/* A legislator's or governor's card (2026-12-13, the owner: the stacked lines were "text-heavy"): who they are at the left
+   (photo, name, one identity line, where they represent, Follow; their committees as chips under it), and a light box at
+   the right with this session's numbers and how to reach them. One column on a phone: who, the box, the committees. */
+.person.pcard { grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto 1fr; grid-template-areas: "id side" "comms side"; gap: 14px 28px; padding: 18px; }
+.pcard .pc-id { grid-area: id; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: start; }
+.pcard .pc-id .photo { width: 88px; height: 110px; }
+.pcard .who-body { grid-column: auto; gap: 4px; }
+.pcard .who-body :is(h1, h2) { font-size: 26px; margin: 0; }
+.pcard .who-body p { font-size: 14px; }
+.pcard .pc-line { color: var(--ink); }
+.pcard .pfollow { margin: 8px 0 0; }
+.pcard .pc-comms { grid-area: comms; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; align-self: start; }
+.pcard .pc-comms li { font-size: 13px; line-height: 1.35; color: var(--ink); background: var(--chip); border-radius: 999px; padding: 4px 11px; margin: 0; }
+.pcard .pc-comms li.chair { background: var(--sheet); border: 1px solid var(--navy); color: var(--navy); font-weight: 600; padding: 3px 10px; }
+.pcard .pc-comms li.pc-more { background: none; padding: 0; }
+.pcard .pc-comms [data-pcmore] { appearance: none; border: 0; background: none; font: 600 13px var(--body); color: var(--navy); padding: 4px; cursor: pointer; }
+.pcard .pc-comms [data-pcmore]:hover { text-decoration: underline; }
+.pcard .pc-comms li[hidden] { display: none; }
+.pcard .pc-side { grid-area: side; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 12px; align-self: start; }
+.pcard .pc-cap { margin: 0; font: 600 12px/1.2 var(--body); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
+.pcard .pc-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.pcard .pc-tile { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 9px; min-width: 0; }
+.pcard .pc-tile b { display: block; font: 700 22px/1.1 var(--display); font-variant-numeric: tabular-nums; color: var(--ink); }
+.pcard .pc-tile span { font-size: 12.5px; line-height: 1.25; color: var(--ink-2); display: block; }
+.pcard .pc-reach { display: grid; gap: 4px; font-size: 13.5px; color: var(--ink-2); }
+.pcard .pc-reach a { overflow-wrap: anywhere; }
+.pcard .pc-reach .phone { font-size: 13.5px; }
+.pcard .pc-note { margin: 0; font-size: 13px; color: var(--ink-2); }
+.views .ptabs { margin: 0 0 4px auto; align-self: center; gap: 4px; }
+.views .ptabs a, .views .ptabs span { font-size: 12px; padding: 4px 7px; }
+.pmistake { margin: 28px 0 0; font-size: 13px; color: var(--ink-2); }
+@media (max-width: 760px) {
+  .person.pcard { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "id" "side" "comms"; padding: 14px; }
+  .pcard .pc-id .photo { width: 72px; height: 90px; }
+  .pcard .who-body :is(h1, h2) { font-size: 22px; }
+}
 .results { min-width: 0; display: grid; gap: 10px; align-content: start; }
 .sortby { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
 .sortby select { width: auto; padding: 4px 8px; font-size: 13px; }
@@ -1801,6 +1846,7 @@ html.embed #notice { display: none !important; }
     <button class="view-tab" type="button" data-view="act" hidden>Coming up</button>
     <button class="view-tab" type="button" data-view="stats">Statistics</button>
     <button class="view-tab" type="button" data-view="person" hidden>Record</button>
+    <nav class="sessions psessions ptabs" id="personSessions" aria-label="Their sessions" hidden></nav>
     <button class="view-tab view-tab-end" type="button" data-view="how"><span class="tab-long">How a bill becomes law in New York</span><span class="tab-short">How laws are made</span><span class="tab-tiny">How</span></button>
   </nav>
   <main id="main">
@@ -2007,7 +2053,7 @@ html.embed #notice { display: none !important; }
   </section>
 
   <!-- How it works -->
-  <section class="statsview" id="view-person" hidden><div id="personStats"></div><div class="govrec" id="govRec"></div></section>
+  <section class="statsview" id="view-person" hidden><div id="personStats"></div><div class="govfind" id="govFind" hidden><input type="search" id="govQ" class="q" autocomplete="off"></div><div class="govrec" id="govRec"></div></section>
 
   <section class="howview" id="view-how" hidden>
     <nav class="subtabs" id="howTabs" aria-label="Sections">
@@ -2066,6 +2112,7 @@ html.embed #notice { display: none !important; }
     </div>
   </section>
   </main>
+  <p class="pmistake" id="pMistake" hidden></p>
   <footer class="sitefoot" id="siteFoot" hidden><a id="siteAbout" href="../about/">About</a></footer>
 </div>
 
@@ -3462,22 +3509,37 @@ const GOV_KINDS = {
 };
 let GOV_KIND = "signed";
 const GOV_SHOWN = {};
+// What's typed in the governor's page's box (#govQ): its lists show only the bills that match, as the main search reads.
+let GOV_Q = "";
+const govHit = (b) => !GOV_Q || queryMatches(parsedQuery(GOV_Q), hayOf(b));
+// "(14 of 320)" while searching, "(320)" otherwise.
+const govCount = (hit, all) => (GOV_Q ? `${num(hit)} of ${num(all)}` : num(all));
 function renderGovCard() {
   const g = DATA.govNow || { name: DATA.governor || "" };
   const name = `${EXEC.title} ${g.name}`.trim();
   const since = g.since ? `In office since ${fmtDate(g.since)}` : "";
-  const initials = g.name.split(" ").filter((w) => /^[A-Z]/.test(w) && !/^(Jr|Sr|II|III)\.?$/.test(w)).map((w) => w[0]).filter((c, i, a) => i === 0 || i === a.length - 1).join("");
+  // (Its numbers wait for the record's parts: renderGov() fills them, govTiles().)
+  $("person").className = "person pcard";
   $("person").innerHTML = `
-    <div class="photo"${g.photoBy ? ` title="${esc(g.photoBy)}"` : ""}><span>${esc(initials)}</span>${g.photo ? `<img src="${esc(g.photo)}" alt="" onerror="this.remove()">` : ""}</div>
-    <div class="who-body">
-      <${PRESET ? "h1" : "h2"}>${esc(name)}</${PRESET ? "h1" : "h2"}>
-      <p>${[PARTY_WORD[g.party] || "", since].filter(Boolean).map(esc).join(" · ")}</p>
-      <p class="reach">${GOV_REACH}</p>
-      ${govNext() ? `<p>${govNext()}</p>` : ""}
-      <p><a href="${esc(ROOT || BASE || "./")}">← All bills in ${BODY}</a></p>
-      ${mistakeLine(name)}
-    </div>`;
+    <div class="pc-id">
+      ${pcPhoto(g.name, g.photo, g.photoBy)}
+      <div class="who-body">
+        <${PRESET ? "h1" : "h2"}>${esc(name)}</${PRESET ? "h1" : "h2"}>
+        <p class="pc-line">${[PARTY_WORD[g.party] || "", since].filter(Boolean).map(esc).join(" · ")}</p>
+        ${govNext() ? `<p>${govNext()}</p>` : ""}
+      </div>
+    </div>
+    <aside class="pc-side">
+      <p class="pc-cap">${esc(span(DATA.session))}</p>
+      ${pcTiles(govTileList(null))}
+      ${GOV_REACH ? `<div class="pc-reach"><p class="pc-cap">Contact</p>${GOV_REACH.split(" · ").map((x) => `<span>${x}</span>`).join("")}</div>` : ""}
+    </aside>`;
   $("person").hidden = false;
+  pcMistake(name);
+}
+// The governor's numbers for the session: on the desk, signed (or became law), vetoed. null: not known yet.
+function govTileList(c) {
+  return [[c ? c.desk : null, "on the desk"], [c ? c.law : null, c && c.lawWord ? c.lawWord : "signed"], [c ? c.vetoed : null, "vetoed"]];
 }
 // On a law or veto of the governor in office (this session's): their page.
 const govFrom = (b) => (govPageUrl() && DATA.current && byThisGov(b) ? ` <span class="govfrom">${govLink()}</span>` : "");
@@ -3491,15 +3553,22 @@ function renderGov() {
   if (later("person", "gov", renderGov, "govRec", () => ({ parts: ["rows", "stats"] }))) return;
   const since = govSince(), newest = (a, b) => decidedOn(b).localeCompare(decidedOn(a)) || a.sortKey - b.sortKey;
   // Waiting: soonest deadline first; and bills that passed both houses but haven't reached them yet.
-  const desk = BILLS.filter((b) => b.stage === 4).sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999") || a.sortKey - b.sortKey);
+  $("govFind").hidden = false;
+  if (!$("govQ").placeholder) { $("govQ").placeholder = `Search ${EXEC.the}'s bills`; $("govQ").setAttribute("aria-label", $("govQ").placeholder); }
+  const deskAll = BILLS.filter((b) => b.stage === 4), desk = deskAll.filter(govHit).sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999") || a.sortKey - b.sortKey);
   const coming = BILLS.filter((b) => b.stage === 3 && !isAmendment(b) && !toVoters(b)).length;
   // This session: what the governor in office decided.
   const mine = BILLS.filter(byThisGov);
-  // (Signed or Became law, whichever the records have, always shows; Vetoed too.)
-  const all = Object.entries(GOV_KINDS).map(([k, [label, test]]) => [k, label, mine.filter(test).sort(newest)]);
-  const lawKind = STATE.noSignatures || (!all[0][2].length && all[1][2].length) ? "law" : "signed";
-  const kinds = all.filter(([k, , l]) => l.length || k === lawKind || k === "vetoed");
-  if (!kinds.some(([k]) => k === GOV_KIND)) GOV_KIND = kinds[0][0];
+  // (Signed or Became law, whichever the records have, always shows; Vetoed too. While searching, each kind's matches,
+  // [3] its whole count; a kind with none is left out.)
+  const all = Object.entries(GOV_KINDS).map(([k, [label, test]]) => { const l = mine.filter(test); return [k, label, l.filter(govHit).sort(newest), l.length]; });
+  const lawKind = STATE.noSignatures || (!all[0][3] && all[1][3]) ? "law" : "signed";
+  const kinds = all.filter(([k, , l, whole]) => (GOV_Q ? l.length : whole || k === lawKind || k === "vetoed"));
+  const found = desk.length + kinds.reduce((s, [, , l]) => s + l.length, 0);
+  const lawAll = all.find(([k]) => k === lawKind), vetoAll = all.find(([k]) => k === "vetoed");
+  if ($("pcTiles")) $("pcTiles").outerHTML = pcTiles(govTileList({ desk: deskAll.length, law: lawAll ? lawAll[3] : 0, lawWord: lawKind === "law" ? "became law" : "signed", vetoed: vetoAll ? vetoAll[3] : 0 }));
+  if (GOV_Q && !found) { $("govRec").innerHTML = `<p class="muted">No bills match “${esc(GOV_Q)}”.</p>`; return; }
+  if (kinds.length && !kinds.some(([k]) => k === GOV_KIND)) GOV_KIND = kinds[0][0];
   const shown = kinds.find(([k]) => k === GOV_KIND);
   // Earlier sessions under the same governor.
   const past = (DATA.govRecord || []).filter((r) => r[2] === since && r[0] < DATA.session);
@@ -3515,27 +3584,27 @@ function renderGov() {
     return `<tr><td>${url(s) ? `<a href="${esc(url(s))}">${esc(span(s))}</a>` : esc(span(s))}${part}</td><td class="n">${num(reached)}</td>${hasSigned ? `<td class="n">${num(signed)}</td>` : ""}
       ${hasLaw ? `<td class="n">${num(law)}</td>` : ""}${noSig ? `<td class="n">${num(unsigned)}</td>` : ""}<td class="n">${num(vetoed)}${over ? ` <small>(${num(over)} overridden)</small>` : ""}</td><td class="n">${pctOf(vetoed, signed + law + vetoed + unsigned)}%</td></tr>`;
   }).join("");
-  const msgs = (DATA.vetoMsgs || []).map((i) => BILLS[i]).filter((b) => b && byThisGov(b)).sort(newest);
+  const msgsAll = (DATA.vetoMsgs || []).map((i) => BILLS[i]).filter((b) => b && byThisGov(b)), msgs = msgsAll.filter(govHit).sort(newest);
   $("govRec").innerHTML = `
-    <section>
-      <h2>On ${EXEC.the}'s desk (${num(desk.length)})</h2>
+    ${GOV_Q && !desk.length ? "" : `<section>
+      <h2>On ${EXEC.the}'s desk (${govCount(desk.length, deskAll.length)})</h2>
       ${desk.length > 1 ? `<p class="muted">Soonest deadline first.</p>` : ""}
       ${desk.length ? govList("desk", desk) : `<p class="muted">No bills are waiting for ${EXEC.the} right now.</p>`}
-      ${coming ? `<p class="muted">${num(coming)} more ${coming === 1 ? "bill has" : "bills have"} ${passedBothLc} and ${coming === 1 ? "hasn't" : "haven't"} reached ${EXEC.the} yet.</p>` : ""}
-    </section>
-    <section>
+      ${coming && !GOV_Q ? `<p class="muted">${num(coming)} more ${coming === 1 ? "bill has" : "bills have"} ${passedBothLc} and ${coming === 1 ? "hasn't" : "haven't"} reached ${EXEC.the} yet.</p>` : ""}
+    </section>`}
+    ${!shown ? "" : `<section>
       <h2>${esc(span(DATA.session))} session so far</h2>
-      <nav class="subtabs" aria-label="Decisions">${kinds.map(([k, label, l]) => `<button type="button" data-govkind="${k}" aria-pressed="${k === GOV_KIND}">${esc(label)} (${num(l.length)})</button>`).join("")}</nav>
+      <nav class="subtabs" aria-label="Decisions">${kinds.map(([k, label, l, whole]) => `<button type="button" data-govkind="${k}" aria-pressed="${k === GOV_KIND}">${esc(label)} (${govCount(l.length, whole)})</button>`).join("")}</nav>
       ${govList(GOV_KIND, shown[2])}
-    </section>
-    ${!DATA.sessions.some((x) => x.session < DATA.session) ? "" : `<section>
+    </section>`}
+    ${GOV_Q || !DATA.sessions.some((x) => x.session < DATA.session) ? "" : `<section>
       <h2>Earlier sessions</h2>
       ${past.length ? `<div class="govscroll"><table class="govtab"><thead><tr><th scope="col">Session</th><th scope="col" class="n" title="Bills that passed and went to ${esc(EXEC.the)}">Sent</th>
         ${hasSigned ? `<th scope="col" class="n">Signed</th>` : ""}${hasLaw ? `<th scope="col" class="n"${hasSigned ? ` title="Laws whose record shows neither ${esc(EXEC.the)}'s signature nor that it came without one"` : ""}>Became law</th>` : ""}${noSig ? `<th scope="col" class="n">Without signature</th>` : ""}<th scope="col" class="n">Vetoed</th><th scope="col" class="n">Share vetoed</th></tr></thead>
         <tbody>${pastRows}</tbody></table></div>`
         : `<p class="muted">The sessions on this site before ${esc(span(DATA.session))} were under an earlier ${EXEC.title.toLowerCase()}.</p>`}
     </section>`}
-    ${msgs.length ? `<section><h2>Vetoes with a message (${num(msgs.length)})</h2>${govList("msgs", msgs)}</section>` : ""}`;
+    ${msgs.length ? `<section><h2>Vetoes with a message (${govCount(msgs.length, msgsAll.length)})</h2>${govList("msgs", msgs)}</section>` : ""}`;
 }
 function setReps(s, a, more = {}) {
   whereChanged(() => {
@@ -8567,7 +8636,7 @@ function renderList() {
   // On a legislator's page, count against their own bills, not the whole Legislature's.
   const page = (PRESET?.who && LEG_BY_ID[PRESET.who]) || PAST_WHO;
   const total = PAST_WHO ? BILLS.filter(pastWhoTest).length : page ? BILLS.filter((b) => sponsoredBy(b, page, state.whoCos)).length : BILLS.length;
-  $("count").innerHTML = page && rows.length === total ? `<b>${num(total)}</b> bills` : `<b>${num(rows.length)}</b> of ${page ? "their " : ""}${num(total)} bills`;
+  $("count").innerHTML = page && rows.length === total ? `<b>${num(total)}</b> bills` : `<b>${num(rows.length)}</b> of ${num(total)} bills`;
   $("viewLinkBtn").hidden = !viewParams();
   $("viewLinkBtn").textContent = "Copy a link to this list";
   $("shareMenu").hidden = $("viewLinkBtn").hidden && $("csv").hidden;
@@ -10610,6 +10679,14 @@ function syncControls() {
 function wire() {
   wireNudges();
   // A legislator's page's Follow (renderPerson(), followHtml()); pressed again, it unfollows.
+  // The card's "+3 more" committees (pcComms()): the rest, and the button goes.
+  $("person").addEventListener("click", (e) => {
+    const m = e.target.closest("[data-pcmore]");
+    if (!m) return;
+    const ul = m.closest(".pc-comms");
+    for (const li of ul.querySelectorAll("li[hidden]")) li.hidden = false;
+    m.closest("li").remove();
+  });
   document.addEventListener("click", async (e) => {
     const b = e.target.closest?.("#pFollow .fb"), box = b && b.parentNode, L = box && LEGS.find((x) => x.slug === box.dataset.slug);
     if (!L) return;
@@ -11275,6 +11352,15 @@ function wire() {
     const btn = e.target.closest("[data-more]"); if (!btn) return;
     openShown += 25; renderOpenNow();
   });
+  let govTimer;
+  $("govQ").addEventListener("input", (e) => { clearTimeout(govTimer); govTimer = setTimeout(() => {
+    GOV_Q = e.target.value.trim();
+    for (const k in GOV_SHOWN) delete GOV_SHOWN[k];
+    renderGov();
+    // (The words of each bill's summary come with the search part: read again once it's here.)
+    if (GOV_Q && !partReady("search")) need("search").then(() => { if (GOV_Q) renderGov(); }, () => {});
+    if (GOV_Q.length >= 3) countOnce("governor/searched");
+  }, 180); });
   $("govRec").addEventListener("click", (e) => {
     const k = e.target.closest("[data-govkind]");
     if (k) { GOV_KIND = k.dataset.govkind; countOnce(`governor/${GOV_KIND}`); renderGov(); return; }
@@ -12469,25 +12555,57 @@ function renderPerson(L, past) {
   const signed = mine.filter((b) => b.stage === 5).length;
   const chairs = (L.committees || []).filter((c) => c.chair).map((c) => c.name);
   const member = (L.committees || []).filter((c) => !c.chair).map((c) => c.name);
-  const reach = [emailHtml(L.email, "legislator-page"), formHtml(L.form, "legislator-page"), phonesHtml(L, "legislator-page"),
-    L.url && `<a href="${esc(L.url)}" target="_blank" rel="noopener">Official page</a>`].filter(Boolean).join(" · ");
+  // (How to reach them: one line each, an office's phone with its town: "Ithaca 607-277-8030".)
+  const reach = [emailHtml(L.email, "legislator-page"), formHtml(L.form, "legislator-page"),
+    ...nearPhones(L).map(([town, nmb]) => `<span>${town ? `${esc(town)} ` : ""}<a class="phone" href="tel:${telOf(nmb)}" data-contact="call|legislator-page">${esc(nmb)}</a></span>`),
+    L.url && `<a href="${esc(L.url)}" target="_blank" rel="noopener">Official page ↗</a>`].filter(Boolean);
+  // "Since 2021": the house is in the seat's words already.
+  const sinceShort = L.since ? (L.since <= 2009 ? "Since 2009 or earlier" : `Since ${L.since}`) : "";
+  const seat = L.district == null ? "" : STATE.seatText ? STATE.seatText(L.house, L.district, DNAME(L.house, L.district)) : DNAME(L.house, L.district) ? `${house}, ${DNAME(L.house, L.district)} district` : `${house} District ${DNUM(L.house, L.district)}`;
+  const took = !past && L.took && !mine.length;
+  const tiles = took ? `<p class="pc-note">Took office ${esc(fmtDate(L.took))}, after the ${span(DATA.session)} session's bills.</p>`
+    : pcTiles([[mine.length, mine.length === 1 ? "bill" : "bills"], [signed, signed === 1 ? "law" : "laws"]]);
+  const comms = past ? [] : [...chairs.map((c) => [c, true]), ...member.map((c) => [c, false])];
+  $("person").className = "person pcard";
   $("person").innerHTML = `
-    <div class="photo"${L.photoBy ? ` title="${esc(L.photoBy)}"` : ""}><span>${esc(L.name.split(" ").filter((w) => /^[A-Z]/.test(w) && !/^(Jr|Sr|II|III)\.?$/.test(w)).map((w) => w[0]).filter((c, i, a) => i === 0 || i === a.length - 1).join(""))}</span>${L.image ? `<img src="${esc(L.image)}" alt="" onerror="this.remove()">` : ""}</div>
-    <div class="who-body">
-      <${PRESET ? "h1" : "h2"}>${esc(L.label)}</${PRESET ? "h1" : "h2"}>
-      <p>${[L.party, L.district == null ? "" : STATE.seatText ? STATE.seatText(L.house, L.district, DNAME(L.house, L.district)) : DNAME(L.house, L.district) ? `${house}, ${DNAME(L.house, L.district)} district` : `${house} District ${DNUM(L.house, L.district)}`, since].filter(Boolean).map(esc).join(" · ")}</p>
-      ${!past && L.places && !(STATE.code === "us" && L.house === "S") ? `<p class="pplaces">${esc(L.places)}</p>` : ""}
-      ${!past && chairs.length ? `<p><b>Chairs:</b> ${chairs.map(esc).join(", ")}</p>` : ""}
-      ${!past && member.length ? `<p><b>Committees:</b> ${member.map(esc).join(", ")}</p>` : ""}
-      ${!past && L.took && !mine.length ? `<p>Took office ${esc(fmtDate(L.took))}, after the ${span(DATA.session)} session's bills.</p>`
-        : `<p>Sponsored ${num(mine.length)} bill${mine.length === 1 ? "" : "s"} ${past ? `in ${span(DATA.session)}` : "this session"}; ${num(signed)} ${STATE.signedWords || "signed into law"}.</p>`}
-      <p>${reach}</p>
-      ${!past && ROOT && L.slug ? `<p class="pfollow" id="pFollow" data-slug="${esc(L.slug)}">${followHtml(L)}</p>` : ""}
-      <nav class="sessions psessions" id="personSessions" aria-label="Their sessions"></nav>
-      <p class="plinks">${past && ROOT && L.slug ? `<a href="${esc(ROOT + L.slug)}/">Their current page</a><a href="${esc(location.pathname)}">All bills in ${span(DATA.session)}</a>` : ""}<a href="${esc(ROOT || BASE || "./")}">← All bills in ${BODY}</a></p>
-      ${mistakeLine(L.label)}
-    </div>`;
+    <div class="pc-id">
+      ${pcPhoto(L.name, L.image, L.photoBy)}
+      <div class="who-body">
+        <${PRESET ? "h1" : "h2"}>${esc(L.label)}</${PRESET ? "h1" : "h2"}>
+        <p class="pc-line">${[L.party, seat, sinceShort].filter(Boolean).map(esc).join(" · ")}</p>
+        ${!past && L.places && !(STATE.code === "us" && L.house === "S") ? `<p class="pplaces">${esc(L.places)}</p>` : ""}
+        ${!past && ROOT && L.slug ? `<p class="pfollow" id="pFollow" data-slug="${esc(L.slug)}">${followHtml(L)}</p>` : ""}
+        ${past && ROOT && L.slug ? `<p class="plinks"><a href="${esc(ROOT + L.slug)}/">Their current page</a><a href="${esc(location.pathname)}">All bills in ${span(DATA.session)}</a></p>` : ""}
+      </div>
+    </div>
+    ${comms.length ? pcComms(comms) : ""}
+    <aside class="pc-side">
+      <p class="pc-cap">${esc(span(DATA.session))}</p>
+      ${tiles}
+      ${reach.length ? `<div class="pc-reach"><p class="pc-cap">Contact</p>${reach.join("")}</div>` : ""}
+    </aside>`;
   $("person").hidden = false;
+  pcMistake(L.label);
+}
+// The card's parts, shared by a legislator's and the governor's (renderPerson(), renderGovCard()).
+function pcPhoto(name, image, by) {
+  const ini = name.split(" ").filter((w) => /^[A-Z]/.test(w) && !/^(Jr|Sr|II|III)\.?$/.test(w)).map((w) => w[0]).filter((c, i, a) => i === 0 || i === a.length - 1).join("");
+  return `<div class="photo"${by ? ` title="${esc(by)}"` : ""}><span>${esc(ini)}</span>${image ? `<img src="${esc(image)}" alt="" onerror="this.remove()">` : ""}</div>`;
+}
+const pcTiles = (xs) => `<div class="pc-tiles" id="pcTiles">${xs.map(([n, label]) => `<div class="pc-tile"><b>${n == null ? "–" : num(n)}</b><span>${esc(label)}</span></div>`).join("")}</div>`;
+// Committees as chips, those they chair first ("Rural Resources · Chair"); past six, "+3 more" shows the rest.
+const PC_COMMS = 6;
+function pcComms(comms) {
+  const more = comms.length - PC_COMMS > 1 ? comms.length - PC_COMMS : 0;
+  return `<ul class="pc-comms" aria-label="Committees">${comms.map(([c, chair], i) => `<li${chair ? ` class="chair"` : ""}${more && i >= PC_COMMS ? " hidden" : ""}>${esc(c)}${chair ? " · Chair" : ""}</li>`).join("")}`
+    + `${more ? `<li class="pc-more"><button type="button" data-pcmore>+${num(more)} more</button></li>` : ""}</ul>`;
+}
+// "See a mistake? Tell us" at the page's foot, quiet (2026-12-13, the owner), not in the card.
+function pcMistake(who) {
+  const el = $("pMistake");
+  if (!el) return;
+  el.innerHTML = mistakeLine(who).replace(/^<p>|<\/p>$/g, "");
+  el.hidden = !el.innerHTML;
 }
 
 function renderSessions(raw) {
@@ -12519,7 +12637,7 @@ function renderSessions(raw) {
   }
   const html = btns.join("") + sessionMenu(opts);
   // With a legislator's card on the page, their sessions go in the card instead of the page header.
-  if (person && $("personSessions")) { $("personSessions").innerHTML = html; $("sessions").innerHTML = ""; }
+  if (person && $("personSessions")) { $("personSessions").innerHTML = html; $("personSessions").hidden = !html; $("sessions").innerHTML = ""; }
   else $("sessions").innerHTML = html;
 }
 
@@ -12645,8 +12763,12 @@ function hydrate(raw) {
   if (state.nearby && (document.querySelector(".field.you").hidden || $("nearby").closest(".hidebox").hidden)) { state.nearby = false; syncControls(); }
   if (PRESET?.who) {
     // A legislator's page: start from their bills, keeping only filters saved on this page.
-    if (!saved) Object.assign(state, blank());
+    // (Its tools are gone, html.whopage: nothing saved may filter what no control shows. Only the words searched stay.)
+    Object.assign(state, blank(), { sort: "recent", q: saved ? state.q : "" });
+    state.nearby = false;
     state.who = PRESET.who;
+    $("q").placeholder = `Search ${shortName(LEG_BY_ID[PRESET.who]?.name || "their")}'s bills`;
+    $("q").setAttribute("aria-label", $("q").placeholder);
     syncControls();
     $("who").hidden = true;
     $("who").previousElementSibling.hidden = true;
@@ -12769,6 +12891,9 @@ async function unpack(b64) {
     }
     const meta = document.querySelector('meta[name="abt-preset"]');
     if (meta) PRESET = JSON.parse(meta.content);
+    // A legislator's page keeps the main list's tools out (2026-12-13, the owner: "a simple search box that could filter
+    // the list", not another copy of the bill search): html.whopage hides them, before the frame shows.
+    if (PRESET?.who) document.documentElement.classList.add("whopage");
     // On the public site the data comes in parts (SPLIT: need(), needBills()), named by their contents: the list part
     // first (already on its way: the page's preload hint), then whatever the page needs.
     let raw;
