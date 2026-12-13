@@ -1120,7 +1120,7 @@ def moved_page(slug):
 def former_page(p, seat, session, until, now, current=None, where="", said=""):
     """The page at the address of a member of the session who no longer holds a seat (turnover(): North Dakota's 27
     members whose terms ended November 30, 2026): who they were, the day they left, their bills in the session (the main
-    page's ?who= view) and who holds the seat now (`now`, legislators() rows). Not indexed. until: None where the day
+    page's ?who= view) and who holds the seat now (`now`, legislators() rows). Indexed since 2026-12-13 (the owner). until: None where the day
     isn't known. current: the main page's session, when it isn't `session`: their bills are on the session's own page."""
     from urllib.parse import quote
     from datetime import date
@@ -1137,7 +1137,8 @@ def former_page(p, seat, session, until, now, current=None, where="", said=""):
     title = f'{TITLES[house]} {p["name"]}'
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231d3b78'/><path d='M32 10 52 23H12z' fill='%23fff'/><rect x='14' y='25' width='36' height='4' fill='%23fff'/><rect x='17' y='31' width='6' height='16' fill='%23fff'/><rect x='29' y='31' width='6' height='16' fill='%23fff'/><rect x='41' y='31' width='6' height='16' fill='%23fff'/><rect x='11' y='49' width='42' height='5' fill='%23e3b04b'/></svg>"><title>{html_escape(title)} · {P.SITE_NAME}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231d3b78'/><path d='M32 10 52 23H12z' fill='%23fff'/><rect x='14' y='25' width='36' height='4' fill='%23fff'/><rect x='17' y='31' width='6' height='16' fill='%23fff'/><rect x='29' y='31' width='6' height='16' fill='%23fff'/><rect x='41' y='31' width='6' height='16' fill='%23fff'/><rect x='11' y='49' width='42' height='5' fill='%23e3b04b'/></svg>"><title>{html_escape(title)} · {P.SITE_NAME}</title>
+<meta name="description" content="{html_escape(title)}: their bills in the {html_escape(P.session_label(session))} session, and who holds the seat now.">
 <style>
 :root {{ --bg: #f5f7f8; --fg: #132a2e; --muted: #46575c; --link: #00777e; color-scheme: light; }}
 @media (prefers-color-scheme: dark) {{ :root {{ --bg: #0f1515; --fg: #e4eded; --muted: #a2b3b5; --link: #4cc3be; color-scheme: dark; }} }}
@@ -1160,7 +1161,8 @@ def incoming_page(x, house, session, opens, listed, slug):
     """The page of a member elected in 2026 who isn't in office yet (2026-12-11, the owner): who they are, their seat and
     when they start, at the address their full page takes over once the state's own member list has them. x: a row of
     next_session.member_lists(). listed: whether the session's page has the list of members. Small (each is kept whole in
-    people.json, which the Pages Function reads), and not indexed: the full page is."""
+    people.json, which the Pages Function reads). Indexed since 2026-12-13 (the owner): people look up the newly elected,
+    and the full page that takes over the address keeps what this one earned."""
     title = f"{TITLES[house]}-elect {x['name']}"
     party = {"D": "Democratic", "R": "Republican", "I": "Independent", "P": "Progressive"}.get(x["party"], "")
     chamber = "Council" if STATE == "dc" else next_session.name_of(house, getattr(P, "LOWER_NAME", "Assembly"))
@@ -1181,7 +1183,8 @@ def incoming_page(x, house, session, opens, listed, slug):
              'onerror="this.parentNode.remove()"></div>') if url else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><title>{html_escape(title)} · {P.SITE_NAME}</title>
+<title>{html_escape(title)} · {P.SITE_NAME}</title>
+<meta name="description" content="{html_escape(title)}: {html_escape(line)}, elected in 2026. When they take office and how to reach them.">
 <style>
 :root {{ --bg: #f5f7f8; --fg: #132a2e; --muted: #46575c; --link: #00777e; --chip: #eaf0f2; color-scheme: light; }}
 @media (prefers-color-scheme: dark) {{ :root {{ --bg: #0f1515; --fg: #e4eded; --muted: #a2b3b5; --link: #4cc3be; --chip: #1d2829; color-scheme: dark; }} }}
