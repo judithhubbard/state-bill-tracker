@@ -11,4 +11,8 @@
 #ifollow select { font: 600 15px/1.2 var(--body); color: var(--ink); background: transparent; border: 0; border-bottom: 1.5px dotted var(--ink-2); padding: 2px; cursor: pointer; max-width: 12em; }
 #ifollow select option { color: initial; background: initial; }
 #ifollow .where { flex-basis: 100%; text-align: right; font-size: 13.5px; margin: 0; }
+/* Below a long title that leaves it no room beside (a state's own page, "... in New York"): flush left under it, not
+   floating mid-row (issuefollow.js sets "under"; 2026-12-13). */
+#ifollow.under { justify-content: flex-start; flex-basis: 100%; margin-top: -2px; }
+#ifollow.under .where { text-align: left; }
 @media (max-width: 640px) { .titlerow { display: block; } #ifollow { margin: 0 0 16px; justify-content: flex-start; } #ifollow .where { text-align: left; } }

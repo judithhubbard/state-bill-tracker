@@ -65,12 +65,18 @@ const IssueFollow = (() => {
   const id = box.dataset.issue, name = box.dataset.name;
   const count = (what) => { try { countUse(what); } catch (e) {} };
   // The places on the issue's map (the tiles of states on the site), Congress when the issue has its bills.
-  const places = [...document.querySelectorAll(".tiles a[data-st]")].map((a) => [a.dataset.st, a.dataset.name]).sort((a, b) => a[1].localeCompare(b[1]));
-  const congress = !!document.getElementById("us");
-  // Where to follow it, before following: the state picked on the map, else the state last visited, else every state.
+  // (A state's own page, /issues/<id>/<st>/, has no map to read: every place's name is in #idata's data-names, and the
+  // page's place, data-st, is where to follow it.)
+  const own = box.dataset.st || "";
+  let places = [...document.querySelectorAll(".tiles a[data-st]")].map((a) => [a.dataset.st, a.dataset.name]);
+  if (own) { try { places = Object.entries(JSON.parse(document.getElementById("idata")?.dataset.names || "{}")).filter(([st]) => st !== "us"); } catch (e) {} }
+  places.sort((a, b) => a[1].localeCompare(b[1]));
+  const congress = !!document.getElementById("us") || own === "us";
+  // Where to follow it, before following: the page's own state, the state picked on the map, else the state last
+  // visited, else every state.
   let last = "";
   try { last = localStorage.getItem("abt:laststate") || ""; } catch (e) {}
-  const guess = () => (typeof pinned === "string" && pinned) || (places.some((p) => p[0] === last) ? last : "");
+  const guess = () => own || (typeof pinned === "string" && pinned) || (places.some((p) => p[0] === last) ? last : "");
   function draw() {
     const f = IssueFollow.read()[id], st = f ? f.st : guess();
     const opts = [["", "every state"], ...(congress ? [["us", "Congress"]] : []), ...places].map(([v, t]) => `<option value="${v}"${v === st ? " selected" : ""}>${t}</option>`).join("");
@@ -96,4 +102,13 @@ const IssueFollow = (() => {
   // Followed or unfollowed in another tab.
   addEventListener("storage", (e) => { if (e.key === IssueFollow.KEY) draw(); });
   draw();
+  // Beside the title when it fits there, else flush left under it ("under", issuefollow.css).
+  const h1 = document.querySelector(".titlerow h1");
+  const place = () => {
+    if (!h1) return;
+    box.classList.remove("under");
+    box.classList.toggle("under", box.getBoundingClientRect().top > h1.getBoundingClientRect().top + h1.offsetHeight / 2);
+  };
+  place();
+  addEventListener("resize", place);
 })();

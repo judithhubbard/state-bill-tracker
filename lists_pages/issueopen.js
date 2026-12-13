@@ -39,7 +39,9 @@ const stName = (st) => (document.getElementById(st)?.firstChild?.textContent || 
   // (A big issue's facts are one file per state, light/<st>.json: issues_site.py's write_light(), #idata's data-light.)
   const FACTS = {};
   const split = document.getElementById("idata")?.dataset.light === "split";
-  const facts = (st) => (FACTS[split ? st : ""] ||= fetch(split ? `light/${st}.json` : "light.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+  // (A state's own page is a folder down: #idata's data-base, "../".)
+  const base = document.getElementById("idata")?.dataset.base || "";
+  const facts = (st) => (FACTS[split ? st : ""] ||= fetch(base + (split ? `light/${st}.json` : "light.json")).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const day = (d) => (d && /^\d{4}-\d\d-\d\d/.test(d) ? `${MON[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}, ${d.slice(0, 4)}` : "");
   // (Where the lower house is the Assembly.)

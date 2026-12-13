@@ -833,6 +833,58 @@ def turnover(session):
     return gone, new
 
 
+_PLACES = None
+
+
+def represents(house, district):
+    """Where a member's district is, in a sentence for their page and its description (2026-12-13, the owner: so a
+    search like "Ithaca legislators" finds them): "Represents Ithaca, Dryden and Cortland, in Tompkins and Cortland
+    counties." Its largest towns and their counties, from states/district_places.json (tools/district_places.py); a
+    district of no listed towns names its counties ("Represents a district in Alameda and Contra Costa counties.").
+    Congress: a senator "Represents New York.", an at-large or nonvoting seat its place. "" when unknown (the District's
+    wards, a district the file doesn't have)."""
+    global _PLACES
+    if STATE == "us":
+        name = P.seat_name(house, district)
+        if house == "S":
+            return f"Represents {name}."
+        if district % 100 == 0 or "(" in name:
+            # (An at-large seat: "all of Wyoming"; a delegate's or the Resident Commissioner's: "the District of
+            # Columbia", "Puerto Rico".)
+            place = re.sub(r" at large$| [(].*", "", name)
+            if "(" in name:
+                return f"Represents {'the ' if place.startswith('District') else ''}{place}."
+            return f"Represents all of {place}."
+    if _PLACES is None:
+        path = os.path.join(HERE, "states", "district_places.json")
+        _PLACES = json.load(open(path)) if os.path.exists(path) else {}
+    got = _PLACES.get(STATE, {}).get("S" if house == "S" else "L", {}).get(str(district))
+    if not got:
+        return ""
+    towns, counties = got
+    # (Congress's towns file names New York City as "New York": said plainly.)
+    towns = ["New York City" if STATE == "us" and t == "New York" and 3600 <= district < 3700 else t for t in towns]
+    and_ = lambda xs: xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+    cs = ""
+    if counties:
+        kind = {re.search(r" (County|Parish|Borough|Census Area|Municipality|City and Borough)$", c).group(1) if re.search(
+            r" (County|Parish|Borough|Census Area|Municipality|City and Borough)$", c) else "" for c in counties}
+        word = {"County": "counties", "Parish": "parishes"}.get(next(iter(kind)), "") if len(kind) == 1 else ""
+        short = [re.sub(r" (County|Parish)$", "", c) for c in counties] if word else counties
+        if len(counties) > 3:
+            cs = f"{', '.join(short[:3])} and other {word or 'counties'}" if word else f"{', '.join(short[:3])} and others"
+        elif len(counties) == 1:
+            cs = counties[0]
+        else:
+            cs = f"{and_(short)} {word}" if word else and_(short)
+    if towns:
+        # (A town that is also its county's name, "Manhattan" in New York County, doesn't need the county too.)
+        # (New York City's boroughs are their counties: "Represents Manhattan and Brooklyn.", the counties left out.)
+        nyc = STATE == "ny" and set(counties) <= {"New York County", "Kings County", "Queens County", "Bronx County", "Richmond County"}
+        return f"Represents {and_(towns)}" + (f", in {cs}." if cs and not nyc else ".")
+    return f"Represents a district in {cs}." if cs else ""
+
+
 def legislators(session):
     """Current legislators with a short page address each: last name, or first-last when shared. (Who holds each seat
     today: seated(); a member who took office after the session's bills carries "took", the day.)"""
@@ -872,6 +924,7 @@ def legislators(session):
                     "image": photos.image_of(P.DATA, seat, p, photo_address if GITHUB else None),
                     **({"photoBy": by} if (by := photos.credit_of(P.DATA, photos.image_of(P.DATA, seat, p))) else {}),
                     "since": since.get(seat), "committees": committees_of(seat, p),
+                    **({"places": w} if (w := represents(house, int(district))) else {}),
                     **({"took": joined_after[p["key"]]} if p["key"] in joined_after else {})})
     return out
 
@@ -3157,6 +3210,8 @@ def person_words(leg, inputs, legs, session, each=5):
     comms = leg.get("committees") or []
     chairs, sits = [c["name"] for c in comms if c["chair"]], [c["name"] for c in comms if not c["chair"]]
     out = [f'<h1>{escape(leg["title"])} {escape(leg["name"])}</h1>', f'<p>{escape(" · ".join(x for x in (leg.get("party"), seat) if x))}</p>']
+    if leg.get("places"):
+        out.append(f'<p>{escape(leg["places"])}</p>')
     if chairs:
         out.append(f'<p>Chairs: {escape(", ".join(chairs))}</p>')
     if sits:
@@ -5071,13 +5126,17 @@ def finish(session, core, current, urls):
             about = {"by_member": bills_by_member(core["status"], core["legislators"])} if core.get("status") else None
             n_legs = len(core["legislators"])
             words = {leg["slug"]: person_words(leg, about, core["legislators"], session, 5 if n_legs <= 260 else 3) for leg in core["legislators"]}
+            places = {leg["slug"]: leg["places"] for leg in core["legislators"] if leg.get("places")}
             def person_page(who, id_, slug):
                 preset = json.dumps({"who": id_}).replace('"', "&quot;")
                 page = person_base.replace(f"<title>{P.SITE_NAME}</title>",
                                            f'<title>{who} · {P.SITE_NAME}</title>\n<meta name="abt-preset" content="{preset}">', 1)
                 page = page.replace(person_pages.STANDIN["b"], person_pages.STANDIN["b"] if slug == person_pages.STANDIN["s"] else words.get(slug, ""), 1)
+                # (Where they represent, after it: "Represents Ithaca, Cortland and Dryden, in Tompkins and Cortland
+                # counties." A gap of its own in people.json, person_pages.STANDIN["p"].)
+                where = person_pages.STANDIN["p"] if slug == person_pages.STANDIN["s"] else (" " + places[slug] if places.get(slug) else "")
                 return github_page(page, preload("../") + page_meta(f'{who} · {state_words()} · State Bill Tracker',
-                                                                    f'{who} in the {P.LEGISLATURE}: bills, committees and how to get in touch.',
+                                                                    f'{who} in the {P.LEGISLATURE}: bills, committees and how to get in touch.{where}',
                                                                     f'{slug}/'))
             members, whole = {}, {}
             def put(slug, html):

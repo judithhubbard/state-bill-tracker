@@ -924,7 +924,7 @@ def current_spans(states, congress):
     return out
 
 
-def issue_bar(issue, year_menu, year, by, names, has_us):
+def issue_bar(issue, year_menu, year, by, names, has_us, one=None):
     """The bar under the issue's description (2026-12-04, the owner's structure), kept in view as the page scrolls: the
     three views (This session, Laws passed, All years), then one set of choices that every view follows (the year only
     in All years; the outcome, the state, the sponsors' party), and the issue's own topics as buttons with counts
@@ -947,8 +947,11 @@ def issue_bar(issue, year_menu, year, by, names, has_us):
             f'<nav class="ivw" aria-label="Views">{tabs}</nav>'
             f'<p class="fsent" id="ibsel"><span class="yrw">{year_menu}<span class="sep"> · </span></span>Showing '
             '<select id="outcome" aria-label="Outcome" autocomplete="off"><option value="">all bills</option><option value="law">bills that became law</option><option value="moving">bills that passed a committee</option></select>'
-            f' in <select id="stsel" aria-label="State" title="{every}" autocomplete="off"><option value="">All states</option>{states}</select>'
-            ' from <select id="party" aria-label="Sponsors&rsquo; party" autocomplete="off"><option value="">any party</option><option value="D">Democrats</option><option value="B">both parties</option>'
+            # (A state's own page, /issues/<id>/<st>/: the choice is kept for the scripts, out of sight.)
+            + (f'<span hidden>' if one else "")
+            + f' in <select id="stsel" aria-label="State" title="{every}" autocomplete="off"><option value="">All states</option>{states}</select>'
+            + ("</span>" if one else "")
+            + ' from <select id="party" aria-label="Sponsors&rsquo; party" autocomplete="off"><option value="">any party</option><option value="D">Democrats</option><option value="B">both parties</option>'
             '<option value="R">Republicans</option><option value="-">committees</option></select></p>'
             f'<button type="button" class="ibfol">Follow</button></div>\n{chips}</div>')
 
@@ -1295,6 +1298,32 @@ def facts_line(iid, by, names, ytext, upcoming, us_n=0, us_l=0, yin=None):
     return out
 
 
+def one_facts(iid, st, place, by, congress, yin):
+    """A state's own page's sentence of counts (2026-12-13): "Since 2015, New York considered 412 bills on sexual assault
+    and domestic violence; 61 became law (most recent: S 1270, November 2026)." Congress's page the same."""
+    short = {"popularvote": "the National Popular Vote compact", "assault": "sexual assault and domestic violence",
+             "heat": "heat protections for workers", "esg": "state investing and boycott rules"}.get(iid) or SHORT.get(iid, "this")
+    if st == "us":
+        by = year_view(iid, congress, EARLIEST, 9999)[0] if congress else {}
+    n, laws_n, rows = by.get(st, (0, 0, []))
+    nw = lambda k, w: f"{k:,} {w}{'' if k == 1 else 's'}"
+    if not n:
+        return f"{yin}, {place} considered no bills on {short}."
+    out = f"{yin}, {place} considered {nw(n, 'bill')} on {short}"
+    laws = [(b[8] or "", b) for f, b, new, passed in rows if passed and b[4] == 5]
+    if laws:
+        day_, b = max(laws, key=lambda x: x[0])
+        when = f", {MONTHS[int(day_[5:7]) - 1]} {day_[:4]}" if re.match(r"\d{4}-\d{2}", day_) else ""
+        return out + f"; {len(laws):,} became law (most recent: {shown(b[2], (), st)}{when})."
+    return out + "; none became law."
+
+
+def lower_name(name):
+    """An issue's name inside a sentence: "Sexual assault and domestic violence" -> "sexual assault and domestic
+    violence", leaving names that start with a capitalized word ("AI in elections", "ESG") as they are."""
+    return name if name[1:2].isupper() else name[0].lower() + name[1:]
+
+
 def badge(laws):
     return f'<span class="lawn" aria-hidden="true">{laws}</span>' if laws else ""
 
@@ -1348,7 +1377,9 @@ def tile_map(iid, by, names, open_, year, upcoming, nodata=(), spans=None):
         label += f" (data for {spans[st]})" if spans and st in spans else ""
         sp = split(by[st][2]) if st in by else [0, 0, 0, 0]
         said = f"; sponsors: {split_words(sp)}" if n else ""
-        href = f"#{st}" if st in by else "#bills"
+        # (Its own page, /issues/<id>/<st>/, for search engines and a click with a modifier key; a plain click picks the
+        # state on this page.)
+        href = f"{st}/" if st in by and by[st][0] + by[st][1] else "#bills"
         span = f' data-span="{e(spans[st])}"' if spans and st in spans else ""
         out.append(f'<a href="{href}" data-st="{st}" data-name="{e(names[st])}"{span} class="h{step(n)}" style="{style}" title="{e(label + said)}" aria-label="{e(code + ", " + label + said)}" role="button" aria-pressed="false" aria-controls="panel">{code}{badge(laws)}{pbar(sp)}</a>')
     return ('<div class="mapbox" id="mapbox"><div class="tiles">' + "".join(out) + "</div>"
@@ -1578,10 +1609,16 @@ def related_line(iid):
     return f'<span class="rel">Related: {" &middot; ".join(links)}</span>' if links else ""
 
 
-def issue_page(issue, states, year, years, default, upcoming, congress=None, thin=(), spans=None, feed=""):
+def issue_page(issue, states, year, years, default, upcoming, congress=None, thin=(), spans=None, feed="", one=None, all_names=None,
+               lazy=False, one_with=None):
     """One issue's page for a year, or for "all": every year the pages cover (2015 on), each bill once, the issue's main
     page (index.html). thin: the years most states have only from the older records (titles and short summaries);
-    spans: {state: "2017–2022, 2024–2027"} for the states with fewer years than that."""
+    spans: {state: "2017–2022, 2024–2027"} for the states with fewer years than that.
+    one: a state's own page, /issues/<id>/<st>/ (2026-12-13, the owner: "New York bills on sexual assault" has a page
+    of its own for search engines; its states and congress hold that state's alone, all_names every place's name); the
+    map, the chart and the table are left out of sight. lazy: the issue's main page, whose list of every bill by state is
+    a file of its own, list.html, read once the page is open (the biggest pages were 21 MB, past the 15 MB a search
+    engine reads): returned as the third item, else ""."""
     iid = issue["id"]
     names = {st: d["name"] for st, d in states.items()}
     spans = spans or {}
@@ -1606,10 +1643,11 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
         label, total = info.get(st, ("", 0))
         if year == "all":
             label = spans.get(st) or f"{years[0]}–{years[-1]}"
-        rows.append((n, f'<tr data-st="{st}"><th scope="row"><a href="#{st}">{e(names[st])}</a><span class="fl">{"&nbsp;" + flag if flag else ""}</span></th><td class="n">{n}</td>'
+        rows.append((n, f'<tr data-st="{st}"><th scope="row"><a href="{st}/">{e(names[st])}</a><span class="fl">{"&nbsp;" + flag if flag else ""}</span></th><td class="n">{n}</td>'
                         f'<td class="n">{laws}</td><td class="n">{n_moving}</td><td class="n">{f"{total:,}" if total else ""}</td>'
                         f'<td class="sess">{e(label)}</td></tr>'))
-        blocks_by.append((names[st], f'<section class="st" data-name="{e(names[st].lower())}"><h3 id="{st}">{e(names[st])} '
+        own = e(names[st]) if one else f'<a href="{st}/">{e(names[st])}</a>'
+        blocks_by.append((names[st], f'<section class="st" data-name="{e(names[st].lower())}"><h3 id="{st}">{own} '
                       f'<span class="note">(<span class="cnt">{n}</span><span class="fl">{flag}</span>)</span></h3><ul class="bills">{bill_items(iid, st, mine)}</ul></section>'))
     # Congress: its own line under the map and its own list after the states', never in the states' counts.
     us_n = us_l = 0
@@ -1618,7 +1656,7 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
         us_by, _, _ = year_view(iid, congress, *span)
         if "us" in us_by:
             us_n, us_l, mine = us_by["us"]
-            fed_block = (f'<section class="st fed" data-name="congress"><h3 id="us">Congress <small>(not in the states&rsquo; counts)</small> '
+            fed_block = (f'<section class="st fed" data-name="congress"><h3 id="us">{"Congress" if one else '<a href="us/">Congress</a>'}{"" if one else " <small>(not in the states&rsquo; counts)</small>"} '
                          f'<span class="note">(<span class="cnt">{us_n}</span>)</span></h3><ul class="bills">{bill_items(iid, "us", mine)}</ul></section>')
         fed_line = (f'<p class="note" id="fedLine">Congress, not counted above: <b id="usN">{us_n}</b> bill{"" if us_n == 1 else "s"}{" prefiled" if upcoming else ""} {yin.lower()}'
                     + ("" if upcoming else f', <b id="usL">{us_l}</b> became law')
@@ -1640,7 +1678,7 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
     year_menu = (f'<select id="yearSel" aria-label="Year" autocomplete="off"><option value="all"{sel("all")}>All years</option>'
                  + "".join(f'<option value="{y}"{sel(y)}>{y}{" (prefiled)" if y > default else ""}</option>' for y in reversed(years))
                  + "</select>")
-    up = "../../"
+    up = "../../../" if one else "../../"
     # All years: "Since 2015" explains the older years in its tip, briefly (2026-12-04, the owner: "a lot of words"):
     # what the records before the full years keep, about how many bills they miss, and the states with fewer years.
     ylab = yin
@@ -1692,24 +1730,52 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
     page_desc = f"{DESC.get(iid, '')} {facts}".strip()
     # (The default year's page is the issue's address: its title names no year.)
     page_title = f"{issue['name']}: bills in every state{'' if year == 'all' else ', ' + ytext}"
-    meta = site_meta.tags(f"{page_title} · State Bill Tracker", page_desc,
-                          site_meta.root() + f"issues/{iid}/" + ("" if year == "all" else f"{year}.html")) + site_meta.analytics()
+    if one:
+        place = "Congress" if one == "us" else names[one]
+        page_title = f"{place} bills on {lower_name(issue['name'])}"
+        facts = one_facts(iid, one, place, by, congress, yin)
+        page_desc = f"{DESC.get(iid, '')} {facts}".strip()
+        meta = site_meta.tags(f"{page_title} · State Bill Tracker", page_desc, site_meta.root() + f"issues/{iid}/{one}/",
+                              image=site_meta.root() + f"cards/{one}.png", alt=f"{place} · State Bill Tracker") + site_meta.analytics()
+    else:
+        meta = site_meta.tags(f"{page_title} · State Bill Tracker", page_desc,
+                              site_meta.root() + f"issues/{iid}/" + ("" if year == "all" else f"{year}.html")) + site_meta.analytics()
     # (The issue's feed, for browsers and feed readers that look for one in the page: feeds().)
     meta += (f'<link rel="alternate" type="application/rss+xml" title="{e(issue["name"])}: new bills in state legislatures" '
-             f'href="{e(site_meta.root())}issues/{iid}/feed.xml">\n')
+             f'href="{e(site_meta.root())}issues/{iid}/{one + ".xml" if one else "feed.xml"}">\n')
+    crumbs = (f'<p class="crumbs"><a href="{up}">State Bill Tracker</a> / <a href="../../">Issues</a> / <a href="../">{e(issue["name"])}</a></p>' if one
+              else f'<p class="crumbs"><a href="{up}">State Bill Tracker</a> / <a href="../">Issues</a></p>')
+    others = ""
+    if one:
+        # The other places with bills on the issue, each its own page.
+        rest = sorted((st for st in (all_names or {}) if st != one and st in (one_with or ())), key=lambda s: (s == "us", all_names[s]))
+        others = (f'<p class="note others" style="margin:28px 0 8px;line-height:1.7"><a href="../">&larr; All states</a>' + (" &middot; Other places: " + " &middot; ".join(
+            f'<a href="../{st}/">{e(all_names[st])}</a>' for st in rest) if rest else "") + "</p>")
+    # (The list of every bill by state comes in list.html, then the scripts run: lazy.)
+    late = '<script type="text/plain" class="ilate">' if lazy else "<script>"
+    loader = ("""<script>
+// The list of every bill by state (list.html, read once: the page itself stays small), then the page's scripts, in order.
+fetch("list.html").then((r) => (r.ok ? r.text() : Promise.reject(r.status))).then((h) => {
+  document.getElementById("iblocks").outerHTML = h;
+}, () => {
+  document.getElementById("iblocks").innerHTML = '<p class="note">The bills couldn&rsquo;t be loaded. <a href="">Try again</a>.</p>';
+}).finally(() => {
+  for (const s of document.querySelectorAll("script.ilate")) { const n = document.createElement("script"); n.textContent = s.textContent; s.replaceWith(n); }
+});
+</script>""" if lazy else "")
     body = HEAD.format(title=e(f"{page_title} · State Bill Tracker"), desc=e(page_desc), meta=meta, css=css() + FOLLOW_CSS) + f"""
-<p class="crumbs"><a href="{up}">State Bill Tracker</a> / <a href="../">Issues</a></p>
-<div class="titlerow"><h1>{e(issue['name'])}</h1><div id="ifollow" data-issue="{iid}" data-name="{e(issue['name'])}"></div></div>
-<div class="ihead"><p class="lede">{e(DESC.get(iid, ""))} <span class="facts">{e(facts)}</span>{related_line(iid)}</p><div class="ihr" id="ihr"></div></div>
-<div id="idata" hidden data-light="{LIGHT_MODE.get(iid, "")}" data-year="{year}" data-names="{e(json.dumps({**names, **({"us": "Congress"} if congress else {})}, separators=(",", ":")))}" data-spans="{e(json.dumps(current_spans(states, congress), separators=(",", ":"), ensure_ascii=False))}"></div>
+{crumbs}
+<div class="titlerow"><h1>{e(issue['name']) + (" in " + e(place) if one else "")}</h1><div id="ifollow" data-issue="{iid}" data-name="{e(issue['name'])}"{f' data-st="{one}"' if one else ""}></div></div>
+<div class="ihead"><p class="lede">{e(DESC.get(iid, ""))} <span class="facts">{e(facts)}</span>{related_line(iid) if not one else ""}</p><div class="ihr" id="ihr"></div></div>
+<div id="idata" hidden data-light="{LIGHT_MODE.get(iid, "")}" data-year="{year}" data-base="{"../" if one else ""}" data-names="{e(json.dumps(all_names or {**names, **({"us": "Congress"} if congress else {})}, separators=(",", ":")))}" data-spans="{e(json.dumps(current_spans(states, congress), separators=(",", ":"), ensure_ascii=False))}"></div>
 {ydata}
-{issue_bar(issue, year_menu, year, by, names, us_n > 0)}
+{issue_bar(issue, year_menu, year, by, names, us_n > 0, one)}
 <div id="v-session" class="iview" hidden></div>
 <div id="v-laws" class="iview" hidden></div>
 <div id="v-all" class="iview">
-<div class="views">
+<div class="views"{' hidden' if one else ''}>
 <div class="when" id="vsw" role="group" aria-label="Show as"><button type="button" data-v="map" aria-pressed="true">Map</button><button type="button" data-v="chart" aria-pressed="false">Chart</button></div></div>
-<div class="mapwrap">
+<div class="mapwrap"{' hidden' if one else ''}>
 <div class="mapcol">
 {tile_map(iid, by, names, open_, ytext, upcoming, nodata, spans if year == "all" else None)}
 <p class="legend" id="legend"><span class="kset mk">{"".join(keys)}</span><span class="kset ck">{"".join(ckeys)}</span></p>
@@ -1724,10 +1790,10 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
 <div id="pstate" aria-live="polite" hidden></div>
 </aside>
 </div>
-<h2 id="bills">Every bill, by state</h2>
+<h2 id="bills">{"Every bill" if one else "Every bill, by state"}</h2>
 <p class="note" id="count" aria-live="polite"></p>
-{"".join(blocks)}
-<details class="table"><summary>Show as a table</summary>
+{'<div id="iblocks"><p class="note">Loading the bills…</p></div>' if lazy else "".join(blocks)}
+<details class="table"{' hidden' if one else ''}><summary>Show as a table</summary>
 <div class="tablewrap"><table>
 <thead><tr><th scope="col">State</th><th scope="col" class="n" id="thB">{"Prefiled" if upcoming else "Bills"}</th><th scope="col" class="n">Became law</th><th scope="col" class="n">Passed a committee</th><th scope="col" class="n">All bills</th><th scope="col" id="thY">{"Years" if year == "all" else "Session"}</th></tr></thead>
 <tbody>{"".join(r for _, r in rows)}</tbody></table></div>
@@ -1735,9 +1801,10 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
 </details>
 {feed}
 </div>
+{others}
 <footer>Bills are found by the words in their titles and summaries, so a few are missed and a few are only partly about the issue. Bills for one city or county are left out. Open a bill for its status, votes and who to contact. &middot; <a href="/about/">About</a> &middot; <a href="{site_meta.SUPPORT}">Support this site</a></footer>
 </main>
-<script>
+{late}
 // Both menus filter the bills, and the map, the counts line and the table follow them (counted from the list's own
 // items: data-n, alive that year; data-l, became law that year; data-p, the sponsors' party). "Find a state" only
 // hides states' lists. Congress's list (section.fed) is filtered too, and counted on its own line.
@@ -2040,7 +2107,7 @@ document.addEventListener("click", (e) => {{
   const b = e.target.closest("ul.bills .rbtns button.star");
   if (b) toggleStar(b);
 }});
-addEventListener("DOMContentLoaded", rowButtons);
+if (document.readyState === "loading") addEventListener("DOMContentLoaded", rowButtons); else rowButtons();
 // The year menu shows that year in All years, on this page (#all-2025; "All years", #all), so Back goes to the year
 // before (lists_pages/issueyear.js draws it).
 document.getElementById("yearSel").addEventListener("change", (e) => {{ countOnce(`issue/year/${{e.target.value}}`); location.hash = e.target.value === "all" ? "all" : `all-${{e.target.value}}`; }});
@@ -2075,15 +2142,17 @@ document.getElementById("yearSel").value = "all";
 apply();
 setChart();
 </script>
-<script>{OPEN_JS}</script>
-<script>{NAMED_JS}</script>
-<script>{YEAR_JS}</script>
-<script>{VIEWS_JS}</script>
-<script>{FOLLOW_JS}</script>
+{late}{OPEN_JS}</script>
+{late}{NAMED_JS}</script>
+{late}{YEAR_JS}</script>
+{late}{VIEWS_JS}</script>
+{late}{FOLLOW_JS}</script>
+{loader}
 </body>
 </html>
 """
-    return body, {"bills": intro_n, "states": in_states, "laws": laws_n, "by": {st: by_entry(v, year == "all") for st, v in by.items()}}, open_
+    return body, {"bills": intro_n, "states": in_states, "laws": laws_n, "by": {st: by_entry(v, year == "all") for st, v in by.items()}}, open_, (
+        "".join(blocks) if lazy else "")
 
 
 # Following an issue (2026-12-01, the owner): "Follow this issue in [place]" beside the title, lists_pages/issuefollow.js
@@ -2163,7 +2232,7 @@ def main(site):
     # The states with fewer years than that ("All years": the panel's note and each tile's tip).
     spans = year_spans(states, years, default)
     os.makedirs(os.path.join(site, "issues"), exist_ok=True)
-    summary, opened, thin_y, feed_n = [], {}, {}, 0
+    summary, opened, thin_y, feed_n, state_pages = [], {}, {}, 0, 0
     # The legislatures that met each year but whose data for it isn't on the site (the front page's map marks them "no
     # data", apart from "no session").
     nodata = {str(y): sorted(no_data(states, y)) for y in years if y <= default}
@@ -2197,12 +2266,26 @@ def main(site):
             per_year[str(y)] = info
             opened[str(y)] = sorted(open_ | us_open)
         # "All years": every year above, each bill once: the issue's main page.
-        page, info, open_ = issue_page(issue, states, "all", years, default, False, congress, thin_years, spans, fbox)
+        # (Its list of every bill by state is list.html, read by the page once open: 2026-12-13, the biggest pages were
+        # 21 MB, past the 15 MB a search engine reads of a page.)
+        page, info, open_, listing = issue_page(issue, states, "all", years, default, False, congress, thin_years, spans, fbox, lazy=True)
         open(os.path.join(site, "issues", iid, "index.html"), "w", encoding="utf-8").write(page)
+        open(os.path.join(site, "issues", iid, "list.html"), "w", encoding="utf-8").write(listing)
         # (all.html, "All years" until 2026-11-29, and the years' pages, <year>.html, until 2026-12-05: _redirects sends
         # their addresses to this page, build_site.sh.)
         all_by, _, _ = year_view(iid, states, years[0], years[-1])
         us_by = year_view(iid, congress, years[0], years[-1])[0] if congress else {}
+        # Each state's own page on the issue, /issues/<id>/<st>/ (Congress's, us/), for the places with bills on it
+        # (2026-12-13, the owner: a search for "New York bills on sexual assault" finds a page about just that).
+        all_names = {**{st: d["name"] for st, d in states.items()}, **({"us": "Congress"} if congress else {})}
+        with_bills = {st for st, v in {**all_by, **us_by}.items() if v[0] or v[1]}
+        for st in sorted(with_bills):
+            sub = {st: states[st]} if st != "us" else {}
+            spage = issue_page(issue, sub, "all", years, default, False, congress if st == "us" else None, thin_years,
+                               {st: spans[st]} if st in spans else {}, "", one=st, all_names=all_names, one_with=with_bills)[0]
+            os.makedirs(os.path.join(site, "issues", iid, st), exist_ok=True)
+            open(os.path.join(site, "issues", iid, st, "index.html"), "w", encoding="utf-8").write(spage)
+        state_pages += len(with_bills)
         if us_by:
             info["by"]["us"] = by_entry(us_by["us"], True)
         per_year["all"] = info
@@ -2288,7 +2371,7 @@ def main(site):
     json.dump(thin_y, open(os.path.join(site, "issues", "summary-early.json"), "w"), ensure_ascii=False, separators=(",", ":"))
     print("issues:", ", ".join(f"{s['name']} {s['y'][str(default)]['bills']}" for s in summary), "; years", years,
           "; fewer states and titles only:", ", ".join(f"{y} ({cover[str(y)][0]} states, {cover[str(y)][1]} light)" for y in thin_years),
-          f"; {len(spans)} states with fewer years; feeds: {len(summary)} national, {feed_n} issue-state pairs with bills (made on request)")
+          f"; {len(spans)} states with fewer years; {state_pages} state pages; feeds: {len(summary)} national, {feed_n} issue-state pairs with bills (made on request)")
 
 
 if __name__ == "__main__":

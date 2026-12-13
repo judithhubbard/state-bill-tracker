@@ -12473,6 +12473,7 @@ function renderPerson(L, past) {
     <div class="who-body">
       <${PRESET ? "h1" : "h2"}>${esc(L.label)}</${PRESET ? "h1" : "h2"}>
       <p>${[L.party, L.district == null ? "" : STATE.seatText ? STATE.seatText(L.house, L.district, DNAME(L.house, L.district)) : DNAME(L.house, L.district) ? `${house}, ${DNAME(L.house, L.district)} district` : `${house} District ${DNUM(L.house, L.district)}`, since].filter(Boolean).map(esc).join(" · ")}</p>
+      ${!past && L.places && !(STATE.code === "us" && L.house === "S") ? `<p class="pplaces">${esc(L.places)}</p>` : ""}
       ${!past && chairs.length ? `<p><b>Chairs:</b> ${chairs.map(esc).join(", ")}</p>` : ""}
       ${!past && member.length ? `<p><b>Committees:</b> ${member.map(esc).join(", ")}</p>` : ""}
       ${!past && L.took && !mine.length ? `<p>Took office ${esc(fmtDate(L.took))}, after the ${span(DATA.session)} session's bills.</p>`

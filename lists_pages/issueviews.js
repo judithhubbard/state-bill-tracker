@@ -15,6 +15,8 @@ const IV = (() => {
   const bar = $("#ibar"), data = $("#idata");
   if (!bar || !data) return null;
   const ALLPAGE = data.dataset.year === "all";
+  // A state's own page, /issues/<id>/<st>/ (2026-12-13): its rows don't name the state, and nothing goes "by state".
+  const ONE = $("#ifollow")?.dataset.st || "";
   const FEW = 5;
   // (Every state on the site, DC and Congress, for the "your state first" choice; #idata's data-names.)
   let ALLN = {};
@@ -65,7 +67,7 @@ const IV = (() => {
   function list(lis, pre, label) {
     const ul = document.createElement("ul");
     ul.className = "bills";
-    for (const li of lis) ul.append(copy(li, pre, label));
+    for (const li of lis) ul.append(copy(li, pre, label && !ONE));
     return ul;
   }
   function byState(lis, pre, me) {
@@ -96,8 +98,8 @@ const IV = (() => {
       sec.id = `vg-${g}`;
       sec.innerHTML = `<h2>${head} <small>${these.length}</small></h2>`;
       const all = OPENED.has(g) || these.length <= FEW + 1;
-      sec.append(all && these.length > FEW + 1 ? byState(these, `s${g}`, me) : list(all ? these : these.slice(0, FEW), `s${g}`, true));
-      if (!all) sec.insertAdjacentHTML("beforeend", `<button type="button" class="vmore" data-g="${g}">Show all ${these.length}, by state</button>`);
+      sec.append(all && these.length > FEW + 1 && !ONE ? byState(these, `s${g}`, me) : list(all ? these : these.slice(0, FEW), `s${g}`, true));
+      if (!all) sec.insertAdjacentHTML("beforeend", `<button type="button" class="vmore" data-g="${g}">Show all ${these.length}${ONE ? "" : ", by state"}</button>`);
       box.append(sec);
     }
     const out = lis.filter((li) => li.dataset.g === "x").sort((a, b) => date(b).localeCompare(date(a)));
@@ -107,7 +109,7 @@ const IV = (() => {
       d.id = "vg-x";
       d.open = OPENED.has("x");
       d.innerHTML = `<summary><h2>Didn't pass <small>${out.length}</small></h2></summary>`;
-      d.append(out.length > FEW + 1 ? byState(out, "sx", me) : list(out, "sx", true));
+      d.append(out.length > FEW + 1 && !ONE ? byState(out, "sx", me) : list(out, "sx", true));
       d.addEventListener("toggle", () => { if (d.open) OPENED.add("x"); else OPENED.delete("x"); });
       box.append(d);
     }
@@ -121,7 +123,7 @@ const IV = (() => {
     box.append(firstLine(me, by.has(me)));
     if (!order.length) { box.insertAdjacentHTML("beforeend", `<p class="vnone">No laws ${filtered() ? "match these choices" : "on this issue yet"}.</p>`); return; }
     for (const st of order) {
-      box.insertAdjacentHTML("beforeend", `<h3 class="vst">${esc(name(st))} <small>${by.get(st).length}</small></h3>`);
+      if (!ONE) box.insertAdjacentHTML("beforeend", `<h3 class="vst">${esc(name(st))} <small>${by.get(st).length}</small></h3>`);
       box.append(list(by.get(st), "l", false));
     }
   }
@@ -129,7 +131,8 @@ const IV = (() => {
   // "Showing Oregon first · change", or, with no state known, a quiet offer to choose one.
   function firstLine(me, has) {
     const p = document.createElement("p");
-    if ($("#stsel").value) return p;
+    // (Nothing to put first on a state's own page, /issues/<id>/<st>/: #ifollow's data-st.)
+    if ($("#stsel").value || $("#ifollow")?.dataset.st) return p;
     p.className = "vfirst";
     const opts = Object.keys(NAMES).sort((a, b) => name(a).localeCompare(name(b)))
       .map((s) => `<option value="${s}"${s === me ? " selected" : ""}>${esc(name(s))}</option>`).join("");
@@ -156,6 +159,7 @@ const IV = (() => {
   const pl = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? "" : "s"}`;
   function where(lis) {
     const sts = new Set(lis.map((li) => li.dataset.st)), n = [...sts].filter((s) => s !== "us").length;
+    if (ONE) return ONE === "us" ? "in Congress" : `in ${name(ONE)}`;
     return `in ${pl(n, "state")}${sts.has("us") ? " and Congress" : ""}`;
   }
   // This session's bills by outcome as one bar (the owner's "Counts 1", 2026-12-04), its parts and key links to the groups.
@@ -174,7 +178,8 @@ const IV = (() => {
     const and = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0]);
     const tip = [...by.entries()].sort((a, b) => b[1].length - a[1].length)
       .map(([sp, sts]) => `${and(sts.sort((a, b) => (a === "us") - (b === "us") || name(a).localeCompare(name(b))).map(name))} ${sp}`.trim()).join(", ") + ".";
-    return `<span class="iterm" tabindex="0" aria-description="${esc(tip)}">Current sessions<span class="itip-t" aria-hidden="true">${esc(tip)}</span></span>`;
+    // (A state's own page: one place, one session.)
+    return `<span class="iterm" tabindex="0" aria-description="${esc(tip)}">${ONE ? "Current session" : "Current sessions"}<span class="itip-t" aria-hidden="true">${esc(tip)}</span></span>`;
   }
   function summary(lis, k) {
     let box = $("#isum");

@@ -53,8 +53,8 @@ def pages():
             rel = ""
         elif rel.endswith("/index.html"):
             rel = rel[: -len("index.html")]
-        elif rel in ("404.html",):
-            continue
+        elif rel in ("404.html",) or re.fullmatch(r"issues/[^/]+/list\.html", rel):
+            continue  # (an issue's list.html is a part of its page, read by the page: issues_site.py)
         else:  # Cloudflare Pages serves "ny/2023.html" at "ny/2023" and redirects the first (308): list the address it keeps
             rel = rel[: -len(".html")]
         yield BASE + rel

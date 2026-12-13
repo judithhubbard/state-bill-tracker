@@ -278,7 +278,15 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   that set or change one (the owner's decision). Each state's build writes data/issues_<session>.json
   (`write_issues()` in build_data.py; local and placeholder bills left out); `issues_site.py`, run by build_site.sh
   after the states, builds /issues/ and /issues/<id>/ (a table by state, every bill linked to its state's page, filters)
-  and issues/summary.json (each issue's counts by state). The front page's map has a "Show" menu: party control, or an
+  and issues/summary.json (each issue's counts by state). **Since 2026-12-13 (the owner):** an issue's page no longer
+  holds its list of every bill by state: that is /issues/<id>/list.html, which the page reads once open and then runs its
+  scripts (the voting page was 21 MB, firearms 20, sexual assault 17: past the 15 MB a search engine reads of a page; left
+  out of the sitemap); each map square, table row and state heading links that state's own page, /issues/<id>/<st>/
+  (Congress: us/), for the places with bills on the issue (about 3,760): "Sexual assault and domestic violence in New
+  York", titled "New York bills on sexual assault and domestic violence", the same bar and views (This session, Laws
+  passed, All years) with that state's bills in the page itself, its own sentence of counts (`one_facts()`), "Follow this
+  issue" set to it, the state's card in link previews, "← All states" and the other places with bills (issue_page()'s
+  `one`; the map, the chart and the table out of sight). The front page's map has a "Show" menu: party control, or an
   issue, which shades each state by its bills on it (none, 1-4, 5-14, 15 or more; a gold mark where one became law) and
   links each square to the state's bills on the issue page (the owner's choice 2026-11-15: no issue cards on the front
   page), with a Year menu: counts are by calendar year (last year, this year, and next year's prefiled bills once any
@@ -2156,3 +2164,18 @@ whole. The next snapshot: December 2028.
 committees and latest bills (five, or three where a state has over 260 members) in the page itself, where it said
 "Loading bills…" (build_data.py's `person_words()`); tracker.html's card replaces it. Kept short: a state's members are all
 in one people.json, which the Pages Function reads.
+
+**Where a legislator represents (2026-12-13, the owner: "Ithaca legislators" should find them, no page per county):** a
+line under the seat on a member's card (tracker.html's `renderPerson()`, `.pplaces`, current members only), in the words for
+search engines and at the end of the page's description: "Represents Ithaca, Cortland and Dryden, in Tompkins and Cortland
+counties." build_data.py's `represents()` writes it into each legislator's record (`places`) from
+states/district_places.json, made once by tools/district_places.py: each district's three largest towns by people living
+in the part inside it (the Census Bureau's 2024 city and town estimates, sub-est2024.csv, times the share of the town's land
+in the district, from each state's data/<st>/district_towns.json; New York, which has none, from the Census's 2024
+district-to-town relationship files, New York City's boroughs as their counties) and their counties (more than three: "and
+other counties"). A district whose towns file lists counties only (California, Texas, Virginia) or census-designated places
+only (Hawaii) says "Represents a district in Alameda and San Joaquin counties."; a town name two towns of a state share has no
+single population and is left out. Congress: a senator "Represents New York.", an at-large seat "Represents all of
+Wyoming.", a delegate "Represents the District of Columbia."; New York City's districts "Represents New York City.". The
+District's Council has none (its wards' neighborhoods have no populations). The description's place is its own gap in
+people.json (person_pages.STANDIN["p"]), so the pages stay packed.
