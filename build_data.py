@@ -4615,6 +4615,13 @@ def compute(prev=None):
             for seat, rows in person_history(real_done, current, data["legislators"]).items():
                 if seat in data["profiles"]:
                     data["profiles"][seat]["history"] = rows
+        # An earlier session (no member list): each sponsor's district, as the records give it ({"house:name": district}),
+        # so "Your legislators in 2023–24" can name who held the visitor's districts then (tracker.html's myReps();
+        # 2026-12-13, the owner). Only where the records carry the sponsor's district (New York's do).
+        elif GITHUB:
+            seats = {f'{v["p"][0]}:{v["sponsor"]}': v["district"] for r in recs for v in r["vers"] if v.get("sponsor") and isinstance(v.get("district"), int)}
+            if seats:
+                data["sponsorDistricts"] = seats
         # What each bill does, in the legislature's own words (states/<code>/texts.py), kept apart from the
         # bill data and loaded when someone opens a bill.
         texts = bill_texts(session, recs)

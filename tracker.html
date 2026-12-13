@@ -12427,7 +12427,8 @@ function setupLegislators(raw) {
     for (const b of BILLS) for (const v of b.vers) if (v.sponsor) seen[`${v.p[0]}:${v.sponsor}`] = v.p[0];
     LEGS = Object.entries(seen).map(([id, house]) => {
       const name = id.slice(2);
-      return { id, house, name, apiName: name, title: TITLE[house], label: `${TITLE[house]} ${name}` };
+      // (Their district where the records give it, build_data.py's sponsorDistricts: "Your legislators in 2023–24".)
+      return { id, house, name, apiName: name, title: TITLE[house], label: `${TITLE[house]} ${name}`, ...(raw.sponsorDistricts?.[id] ? { district: raw.sponsorDistricts[id] } : {}) };
     }).sort((a, b) => lastName(a.name).localeCompare(lastName(b.name)));
   }
   LEG_BY_ID = Object.fromEntries(LEGS.map((L) => [L.id, L]));
