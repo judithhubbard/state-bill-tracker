@@ -3314,7 +3314,17 @@ def write_seats(session, legs):
         facts = governors.facts_on(json.load(open(os.path.join(HERE, "states", "legislatures.json")))["states"].get(STATE) or {})
         if facts.get("governor"):
             g = governors.facts_governor(facts)
-            out["g"] = [g[0], g[1] or "", f"{GOV_SLUG}/", gov_photo(g[0]).get("photo", "")]
+            # (Then the office's phone and message form, from the profile's govReach, as the bill panel shows them: the card
+            # of /your-legislators/ reaches the governor as it reaches the legislators. 2026-12-13, the owner.)
+            # (Florida's is a getter whose form address changes with the new term: its phone is still read.)
+            js = open(os.path.join(os.path.dirname(P.__file__), "profile.js")).read()
+            k = js.find("govReach")
+            reach = js[k:k + 800] if k >= 0 else ""
+            gphone = re.search(r'href="tel:[^"]*"[^>]*>([^<]+)<', reach)
+            gform = re.search(r'href="(https?://[^"]+)"[^>]*data-contact="online\|governor"', reach)
+            gmail = re.search(r'href="mailto:([^"]+)"', reach)
+            out["g"] = [g[0], g[1] or "", f"{GOV_SLUG}/", gov_photo(g[0]).get("photo", ""),
+                        gphone.group(1) if gphone else "", gform.group(1) if gform else "", gmail.group(1) if gmail else ""]
             nxt = governors.facts_next(facts)
             if nxt:
                 out["gn"] = [nxt[0], nxt[1] or "", nxt[2]]

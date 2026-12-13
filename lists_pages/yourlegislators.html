@@ -9,9 +9,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Your legislators · State Bill Tracker</title>
-<meta name="description" content="Your governor, state legislators and members of Congress, with how to reach them.">
-<meta name="robots" content="noindex">
+<title>Find your legislators: state and Congress · State Bill Tracker</title>
+<meta name="description" content="Find your state senator, state representative, governor and members of Congress from your address, with their phone numbers, email and the bills they sponsor. Every state, free and nonpartisan.">
+<!-- (Indexed, unlike Your bills: "find your legislators" is a search people make. 2026-12-13, the owner.) -->
 <!--meta-->
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
@@ -28,11 +28,14 @@ main { max-width: 1040px; margin: 0 auto; }
 .yl-g { margin: 0 0 32px; }
 .yl-g h2 { font: 700 14px/1.2 var(--display); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 12px; }
 .yl-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
-.yl-c { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: start; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; }
+.yl-c { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: stretch; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; }
 /* The initials under the photo: they show while it loads, and where it can't be had. */
 .yl-ph { position: relative; overflow: hidden; width: 64px; height: 80px; border-radius: 8px; background: var(--rule); display: flex; align-items: center; justify-content: center; font: 700 20px/1 var(--display); color: var(--ink-2); }
 .yl-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.yl-b { min-width: 0; }
+.yl-b { min-width: 0; display: flex; flex-direction: column; }
+.yl-b > * { flex: none; }
+/* (Follow at the foot of the card, level across a row whatever the lines above it: 2026-12-13, the owner.) */
+.yl-c > .yl-ph { align-self: start; }
 .yl-nm { font: 700 17px/1.25 var(--display); margin: 0 0 3px; }
 .yl-nm a { color: var(--navy); text-decoration: none; }
 .yl-nm a:hover, .yl-nm a:focus-visible { text-decoration: underline; }
@@ -42,7 +45,10 @@ main { max-width: 1040px; margin: 0 auto; }
 .yl-ct a { overflow-wrap: anywhere; text-decoration: none; }
 .yl-ct a:hover, .yl-ct a:focus-visible { text-decoration: underline; }
 .yl-el { display: inline-block; margin: 6px 0 0; font: 600 12.5px/1.2 var(--body); color: var(--ink-2); background: var(--paper); border: 1px solid var(--rule); border-radius: 999px; padding: 3px 10px; }
-.yl-fb { margin: 10px 0 0; font: 600 13px/1 var(--body); color: var(--navy); background: var(--sheet); border: 1.5px solid var(--navy); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.yl-fb { margin: auto 0 0; align-self: flex-start; }
+.yl-el { align-self: flex-start; }
+.yl-b > :has(+ .yl-fb) { margin-bottom: 12px; }
+.yl-fb { font: 600 13px/1 var(--body); color: var(--navy); background: var(--sheet); border: 1.5px solid var(--navy); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
 .yl-fb:hover, .yl-fb[aria-pressed="true"] { background: var(--navy); color: var(--sheet); }
 .yl-fb[aria-pressed="true"]:hover { background: var(--sheet); color: var(--navy); }
 .yl-note { margin: 4px 0 0; color: var(--ink-2); font-size: 14px; }
@@ -54,6 +60,7 @@ main { max-width: 1040px; margin: 0 auto; }
 .yl-find .btn { font: 600 14px/1 var(--body); padding: 9px 16px; border-radius: 8px; border: 0; background: var(--navy); color: var(--sheet); cursor: pointer; }
 .yl-find p { margin: 8px 0 0; font-size: 13.5px; }
 .yl-or { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px !important; }
+.yl-lede { margin: 4px 0 18px; color: var(--ink-2); max-width: 640px; }
 .yl-fol { margin: 8px 0 0; font-size: 14px; color: var(--ink-2); }
 @media (max-width: 520px) { .yl-cards { grid-template-columns: 1fr; } .yl-in { flex-wrap: wrap; } .yl-in input { flex-basis: 100%; } }
 </style>
@@ -62,6 +69,7 @@ main { max-width: 1040px; margin: 0 auto; }
 <main>
   <p class="back"><a href="/">&larr; State Bill Tracker</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/about/">About</a></span></p>
   <h1 class="yl-h1">Your legislators</h1>
+  <p class="yl-lede" id="ylLede">Your governor, state senator, state representative and members of Congress, from your address: how to reach them, and the bills they sponsor.</p>
   <div id="yl" aria-live="polite"></div>
   <p class="yl-fol">Legislators you follow, and their new bills, are in <a href="/your-bills/#legislators">Your bills</a>.</p>
 </main>
@@ -78,8 +86,8 @@ function card(c) {
   const nm = `${esc(c.title ? `${c.title}${c.elect ? "-elect" : ""} ` : "")}${esc(c.name)}`;
   const office = [c.office, c.place].filter(Boolean).join(" · ");
   const ct = [c.phone ? `<a href="tel:${esc(tel(c.phone))}">${esc(c.phone)}</a>` : "", c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : "",
-    !c.email && c.form ? `<a href="${esc(c.form)}" target="_blank" rel="noopener">${/contact|email|message/i.test(c.form) ? "Contact form" : "Website"} ↗</a>` : "",
-    c.gov ? `<a href="${esc(c.href)}">How to reach them ›</a>` : ""].filter(Boolean);
+    !c.email && c.form ? `<a href="${esc(c.form)}" target="_blank" rel="noopener">${c.gov || /contact|email|message/i.test(c.form) ? "Contact form" : "Website"} ↗</a>` : "",
+    c.gov && !c.phone && !c.form ? `<a href="${esc(c.href)}">How to reach them ›</a>` : ""].filter(Boolean);
   const on = c.slug && MemberFollow.find(c.st, c.slug);
   const follow = c.slug ? `<button type="button" class="yl-fb" data-follow="${esc(c.st)}|${esc(c.slug)}|${esc(c.house)}|${esc(c.title)}|${esc(c.name)}" aria-pressed="${on ? "true" : "false"}">${on ? "Following" : "Follow"}</button>` : "";
   return `<li class="yl-c">${ph}<div class="yl-b"><p class="yl-nm">${c.href ? `<a href="${esc(c.href)}">${nm}</a>` : nm}</p>`
@@ -100,6 +108,7 @@ function finder(st, seats) {
 async function draw() {
   DATA = await YourLegs.load();
   const box = $("yl"), st = DATA.st;
+  $("ylLede").hidden = !!st;  // (shown until a place is chosen: what a first visit, and a search engine, reads)
   if (!st) { box.innerHTML = finder("", null); return; }
   box.innerHTML = `<p class="yl-where">${esc(DATA.place)} <span aria-hidden="true">·</span> <button type="button" class="linkish" id="ylChange" aria-expanded="${OPEN}">change</button></p>`
     + (OPEN ? finder(st, DATA.seats) : "")

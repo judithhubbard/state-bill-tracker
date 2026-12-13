@@ -22,7 +22,7 @@ import person_pages  # noqa: E402
 
 OUT = sys.argv[1]
 BASE = (sys.argv[2] if len(sys.argv) > 2 else "https://statebilltracker.org/").rstrip("/") + "/"
-SKIP_DIRS = {"assets", "data", "search", "list", "lists", "your-bills", "your-legislators", "welcome", "watchlist", "manage", "admin",
+SKIP_DIRS = {"assets", "data", "search", "list", "lists", "your-bills", "welcome", "watchlist", "manage", "admin",
              "status", "embed"}
 MAX = 50000
 
