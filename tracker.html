@@ -8646,14 +8646,14 @@ function lineage(b) {
   }).join("")}</ol></div>`;
 }
 
-// The Sponsored · All switch on a legislator's page (PRESET.who), with each count; "" elsewhere and on an earlier
+// The Sponsored · With co-sponsored switch (2026-12-13, the owner: "All" didn't say what it adds) on a legislator's page (PRESET.who), with each count; "" elsewhere and on an earlier
 // session's ?who= view.
 function whoSegHtml() {
   const L = PRESET?.who && LEG_BY_ID[PRESET.who];
   if (!L || PAST_WHO) return "";
   const own = BILLS.filter((b) => sponsoredBy(b, L, false)).length, all = BILLS.filter((b) => sponsoredBy(b, L, true)).length;
   if (all === own) return "";
-  return [[false, "Sponsored", own], [true, "All", all]].map(([v, w, c]) => `<button type="button" data-whocos="${v ? 1 : 0}" aria-pressed="${state.whoCos === v}">${w}<b>${num(c)}</b></button>`).join("");
+  return [[false, "Sponsored", own], [true, "With co-sponsored", all]].map(([v, w, c]) => `<button type="button" data-whocos="${v ? 1 : 0}" aria-pressed="${state.whoCos === v}">${w}<b>${num(c)}</b></button>`).join("");
 }
 let STAR_UNDO = null; // bills just added by "Add all to watchlist", until the view changes
 let STAR_ASK = false; // "Add 258 bills to your watchlist?" waiting for its Add or Cancel, until the view changes
