@@ -223,5 +223,13 @@ def main(session):
 
 
 if __name__ == "__main__":
-    for s in ([int(sys.argv[1])] if len(sys.argv) > 1 else sorted(set(C.sessions()) | set(roster_sessions()))):
-        main(s)
+    # (An assembly the API lists with its members but no bills yet counts too: the 70th from 2026-12-08, whose
+    # contacts otherwise stopped refreshing.)
+    api = [int(f) for f in os.listdir(P.DATA) if re.fullmatch(r"\d{4}", f) and os.path.exists(os.path.join(P.DATA, f, "members.json"))]
+    for s in ([int(sys.argv[1])] if len(sys.argv) > 1 else sorted(set(C.sessions()) | set(roster_sessions()) | set(api))):
+        try:
+            main(s)
+        except SystemExit as e:
+            if s in C.sessions() or s in roster_sessions():
+                raise
+            print(e, flush=True)  # (members only, too few yet: the last contacts stay)
