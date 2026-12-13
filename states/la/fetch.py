@@ -663,7 +663,8 @@ def member(page, house, district, name, url):
             out["email"] = m.group(0)
     for n, x in enumerate(lines):
         if x.startswith("Legislative Assistant"):
-            v = x.split(":", 1)[1].strip()
+            # (A page can have the heading with no colon, the name on the next line: 2026-12-12.)
+            v = x.split(":", 1)[1].strip() if ":" in x else ""
             out["assistant"] = v or (lines[n + 1] if n + 1 < len(lines) else "")
         elif x.startswith("Representing Parishes:"):
             out["parishes"] = x.split(":", 1)[1].strip()
