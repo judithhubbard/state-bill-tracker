@@ -129,7 +129,7 @@ def day_text(iso):
 
 
 def member_lists(state, P, session, legs, not_elected):
-    """Who will be in the session, {"S": [{"name", "party", "seat", "sort", "href", "new", "note"}, ...], ...}: the state's own list of the session's members once a download has it
+    """Who will be in the session, {"S": [{"name", "party", "seat", "sort", "href", "d" (the district's number, None where unknown), "new", "note"}, ...], ...}: the state's own list of the session's members once a download has it
     (contacts_<session>.json), the members now where none were elected in 2026, or elected_members_2026.json (Congress;
     states/us/elected.py). legs: build_data.py's legislators(), the members in office, with pages on this site. {} when
     there's no list, or one too short to be whole."""
@@ -157,7 +157,7 @@ def member_lists(state, P, session, legs, not_elected):
                     and (L["district"] if L["house"] == "S" else L["district"] // 100) == by_state[st]]
             same = [L for L in mine if L["house"] == h]
             out.setdefault(h, []).append({"name": name, "party": party, "seat": P.seat_name(h, d), "sort": (st, n, name),
-                                          "href": page((same or mine or [None])[0]), "new": not same, "note": note, "key": name_key(name), "caucus": elected("us")[0]["chambers"][h].get("caucus") if party == "I" else ""})
+                                          "href": page((same or mine or [None])[0]), "d": d, "new": not same, "note": note, "key": name_key(name), "caucus": elected("us")[0]["chambers"][h].get("caucus") if party == "I" else ""})
     elif known and not os.path.exists(path):
         number = lambda h, d: ord(d) - 64 if re.fullmatch("[A-Z]", d) else int(re.search(r"\d+", d).group()) if re.search(r"^(District )?\d+(st|nd|rd|th)?$", d) else None
         up = {}
@@ -171,7 +171,7 @@ def member_lists(state, P, session, legs, not_elected):
             moved = [L for L in legs if L["house"] != h and name_key(L["name"]) == name_key(name)]
             out.setdefault(h, []).append({"name": name, "party": party, "seat": seat_of(h, n) if n else f"District {d}" if lead and len(d) < 5 else d,
                                           "sort": ("" if n or len(d) < 5 else re.sub(r"^\d+(st|nd|rd|th) |-\d+$", "", d), n or int((re.search(r"^\d+|\d+$", d) or [0])[0]), name if n else d),
-                                          "href": page(same[0] if same else moved[0] if len(moved) == 1 else None), "new": not same, "note": "",
+                                          "href": page(same[0] if same else moved[0] if len(moved) == 1 else None), "d": n, "new": not same, "note": "",
                                           "key": name_key(name)})
         # The senators who weren't up for election, by the districts with no winner here.
         partly = {h for h, n in balance.table()[state]["seats"].items() if len(out.get(h, [])) < n * 0.9}
@@ -179,7 +179,7 @@ def member_lists(state, P, session, legs, not_elected):
             h = L["house"]
             if h in partly and None not in up.get(h, set()) and L["district"] not in up.get(h, set()):
                 out.setdefault(h, []).append({"name": L["name"], "party": (L.get("party") or "")[:1], "seat": seat_of(h, L["district"]), "sort": ("", L["district"], L["name"]),
-                                              "href": page(L), "new": False, "note": "", "old": True})
+                                              "href": page(L), "d": L["district"], "new": False, "note": "", "old": True})
     elif os.path.exists(path) or not_elected:
         if os.path.exists(path):
             people = json.load(open(path, encoding="utf-8")).get("people", {})
@@ -195,7 +195,7 @@ def member_lists(state, P, session, legs, not_elected):
             any_house.setdefault(name_key(L["name"]), L)
         for h, d, name, party, key, p in rows:
             L = here.get((h, key)) or here.get((h, name_key(name))) or any_house.get(name_key(name))
-            out.setdefault(h, []).append({"name": name, "party": (party or "")[:1], "seat": seat_of(h, d), "sort": ("", d, name), "href": page(L),
+            out.setdefault(h, []).append({"name": name, "party": (party or "")[:1], "seat": seat_of(h, d), "sort": ("", d, name), "href": page(L), "d": d,
                                           "new": bool(before) and not not_elected and (h, key) not in before, "note": "",
                                           "key": key, "contact": {k: p.get(k) for k in ("email", "phone", "url", "image")}})
     facts = balance.table()[state]["seats"]

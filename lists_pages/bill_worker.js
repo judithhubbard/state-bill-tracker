@@ -235,7 +235,7 @@ ${image ? `<meta property="og:image" content="${esc(image)}">
 </head>
 <body>
 <div class="wrap">
-<nav aria-label="Site"><a href="/">&larr; State Bill Tracker</a><a href="/your-bills/">Your bills</a><a href="/about/">About</a></nav>`;
+<nav aria-label="Site"><a href="/">&larr; State Bill Tracker</a><a href="/your-bills/">Your bills</a><a href="/your-bills/#legislators">Your legislators</a><a href="/about/">About</a></nav>`;
 }
 
 // The bill's words: the block with where it is and its title, and the sections. Shared by the tracker page's frame.
