@@ -293,6 +293,7 @@ html.solo .layout { display: block; }
 html.whopage #side, html.whopage .resultbar .tip, html.whopage #fbtn, html.whopage #shareMenu, html.whopage #starAllBox,
 html.whopage .resultbar .sortby, html.whopage #active, html.whopage #notice { display: none !important; }
 html.whopage .layout { display: block; }
+html.govpage #notice { display: none !important; }
 html.whopage .resultbar { flex-wrap: wrap; }
 html.whopage .resultbar .qbox { flex: 1 1 320px; max-width: 560px; }
 html.solo .wrap { max-width: 860px; }
@@ -706,6 +707,9 @@ main { display: grid; gap: 16px; min-width: 0; }
 .pcard .pc-reach a { overflow-wrap: anywhere; }
 .pcard .pc-reach .phone { font-size: 13.5px; }
 .pcard .pc-note { margin: 0; font-size: 13px; color: var(--ink-2); }
+.pcard .pc-desk { margin-top: 6px; color: var(--ink); }
+.pcard .pc-reachline { margin-top: 6px; }
+.pcard .pc-reachline .phone { white-space: nowrap; }
 .views .ptabs { margin: 0 0 4px auto; align-self: center; gap: 4px; }
 .views .ptabs a, .views .ptabs span { font-size: 12px; padding: 4px 7px; }
 .pmistake { margin: 28px 0 0; font-size: 13px; color: var(--ink-2); }
@@ -3526,13 +3530,14 @@ function renderGovCard() {
       <div class="who-body">
         <${PRESET ? "h1" : "h2"}>${esc(name)}</${PRESET ? "h1" : "h2"}>
         <p class="pc-line">${[PARTY_WORD[g.party] || "", since].filter(Boolean).map(esc).join(" · ")}</p>
+        <p class="pc-desk" id="govDeskLine" hidden></p>
         ${govNext() ? `<p>${govNext()}</p>` : ""}
+        ${GOV_REACH ? `<p class="pc-reachline">${GOV_REACH}</p>` : ""}
       </div>
     </div>
     <aside class="pc-side">
       <p class="pc-cap">${esc(span(DATA.session))}</p>
       ${pcTiles(govTileList(null))}
-      ${GOV_REACH ? `<div class="pc-reach"><p class="pc-cap">Contact</p>${GOV_REACH.split(" · ").map((x) => `<span>${x}</span>`).join("")}</div>` : ""}
     </aside>`;
   $("person").hidden = false;
   pcMistake(name);
@@ -3566,6 +3571,13 @@ function renderGov() {
   const kinds = all.filter(([k, , l, whole]) => (GOV_Q ? l.length : whole || k === lawKind || k === "vetoed"));
   const found = desk.length + kinds.reduce((s, [, , l]) => s + l.length, 0);
   const lawAll = all.find(([k]) => k === lawKind), vetoAll = all.find(([k]) => k === "vetoed");
+  // The card's line about the desk: "123 bills await a decision; the next deadline is about Dec 16."
+  const nextDue = deskAll.map((b) => b.due).filter((d) => d && d >= isoToday()).sort()[0];
+  if ($("govDeskLine")) {
+    const k = deskAll.length;
+    $("govDeskLine").textContent = !k ? "" : `${num(k)} ${k === 1 ? "bill awaits" : "bills await"} a decision${nextDue ? `; ${k === 1 ? "its" : "the next"} deadline is about ${dueDay(nextDue)}` : ""}.`;
+    $("govDeskLine").hidden = !k;
+  }
   if ($("pcTiles")) $("pcTiles").outerHTML = pcTiles(govTileList({ desk: deskAll.length, law: lawAll ? lawAll[3] : 0, lawWord: lawKind === "law" ? "became law" : "signed", vetoed: vetoAll ? vetoAll[3] : 0 }));
   if (GOV_Q && !found) { $("govRec").innerHTML = `<p class="muted">No bills match “${esc(GOV_Q)}”.</p>`; return; }
   if (kinds.length && !kinds.some(([k]) => k === GOV_KIND)) GOV_KIND = kinds[0][0];
@@ -12894,6 +12906,8 @@ async function unpack(b64) {
     // A legislator's page keeps the main list's tools out (2026-12-13, the owner: "a simple search box that could filter
     // the list", not another copy of the bill search): html.whopage hides them, before the frame shows.
     if (PRESET?.who) document.documentElement.classList.add("whopage");
+// (The governor's page leaves out the session notice too: its card says what's on the desk.)
+if (PRESET?.gov) document.documentElement.classList.add("govpage");
     // On the public site the data comes in parts (SPLIT: need(), needBills()), named by their contents: the list part
     // first (already on its way: the page's preload hint), then whatever the page needs.
     let raw;

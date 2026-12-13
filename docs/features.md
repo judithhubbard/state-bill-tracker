@@ -2153,7 +2153,9 @@ box, the committees. The session buttons sit at the right of the tabs row (`#per
 step first: `html.whopage` hides the sidebar, sort, Share, the Sponsor chip, the session notice and "Hide bills about other
 places", and saved filters are reset so nothing hidden narrows the list. The governor's page has the same plain box
 (`#govQ`, `GOV_Q`, `govHit()`) above its lists: each heading counts "(14 of 320)", sections with no match go, and "No
-bills match" when none do.
+bills match" when none do. The governor's card keeps its left side for a line about the desk ("123 bills await a
+decision; the next deadline is about Dec 16.", `#govDeskLine`, filled by `renderGov()`) and the contact line; its box
+holds only the tiles; the session notice is left out there too (`html.govpage`).
 
 **Who's in office (2026-12-11, the owner: "is there a scheduled periodic sweep?"):** every Monday
 `tools/office_check.py` (.github/workflows/office-check.yml) compares each house's members and leaders and every governor
