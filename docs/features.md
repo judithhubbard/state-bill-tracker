@@ -240,7 +240,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   (the 2026 state legislative districts and the 120th Congress's), ACS2025 (2024's, the 119th's), ACS2023 (2022's, the
   118th's), ACS2021 (2018's, the 116th's, which the 117th kept), kept as `d` by the first session elected on them
   (`Home.period()`: 2027, 2025, 2023, 2019). Each session's page uses its own maps (`homeReps()` in `myReps()`), so a past
-  session's header reads "Your legislators in 2023–24: …", the people who held the visitor's districts then, each a link
+  session's header reads "Your legislators in 2023–24: …" (an earlier session has no member list: each sponsor's district
+  comes from the bill records, build_data.py's `sponsorDistricts`, so only where the records carry it, New York's do;
+  checked for an Ithaca address: 2019–20 Sen. Thomas F. O'Mara and Asm. Barbara Lifton on the 2018 maps, 2023–24 Sen.
+  Lea Webb and Asm. Anna Kelles), the people who held the visitor's districts then, each a link
   to that session's page with only their bills (`?who=`, `repA()`), and opening it says where to change the place. Until
   2026-12-13 the lookup used only Current_Current, so the current session's page already read the 2026 maps (wrong
   wherever a district's lines changed for 2026, as several states' congressional maps did); it now uses ACS2025 for the
