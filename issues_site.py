@@ -1905,8 +1905,8 @@ function ppClick(e) {{
 function textOk(li) {{
   const box = document.getElementById("iq"), q = box ? box.value.trim().toLowerCase() : "";
   if (!q) return true;
-  if (!li._txt) li._txt = li.textContent.toLowerCase() + " " + li.textContent.toLowerCase().replace(/\s+/g, "");
-  return q.split(/\s+/).every((w) => li._txt.includes(w));
+  if (!li._txt) li._txt = li.textContent.toLowerCase() + " " + li.textContent.toLowerCase().replace(/\\s+/g, "");
+  return q.split(/\\s+/).every((w) => li._txt.includes(w));
 }}
 function apply() {{
   const q = document.getElementById("stsel").value, v = TOPIC, o = document.getElementById("outcome").value;
