@@ -745,12 +745,27 @@ def bill_parties(r, party_of):
         for n in [v["sponsor"]] + v.get("cosponsors", []):
             p = party_in(party_of, v["p"][0], n)
             if p:
-                found[(v["p"][0], n)] = p
+                found[member_key(party_of, v["p"][0], n)] = p
     vals = list(found.values())
     return [vals.count("D"), vals.count("R")]
 
 
-def sponsor_total(r):
+def member_key(party_of, house, name):
+    """(house, name) of the member a version names, by the member's own house (2026-12-14, the owner: Texas's SB 10
+    lists its House sponsors on the Senate bill, and HB 2696, its twin, the same people; keyed by the bill's house they
+    counted twice: "150 sponsors, 135 Republicans" in a 150-member House). The version's own house when that house has
+    the name or neither does; else the one other house that does."""
+    if not party_of or (house, name) in party_of:
+        return (house, name)
+    kept = _BY_NAME.get(id(party_of))
+    if not kept or kept[0] is not party_of or kept[1] != len(party_of):
+        party_in(party_of, house, "\x00")   # (builds the index by name)
+        kept = _BY_NAME.get(id(party_of))
+    houses = [h for h in (kept[2].get(name, {}) if kept else {}) if h != house]
+    return (houses[0], name) if len(houses) == 1 else (house, name)
+
+
+def sponsor_total(r, party_of=None):
     """How many people sponsor or co-sponsor the bill, on either version (a joined record's House and Senate bills
     together; a rewritten bill: the new text's, current_vers()), each counted once by house and name as bill_parties()
     counts them, so "Who sponsors it" counts the same people in "David Tikoian, Gregory Costantino and 14 others" as in
@@ -759,7 +774,7 @@ def sponsor_total(r):
     seen, extra = set(), 0
     for v in current_vers(r):
         names = [n for n in [v["sponsor"]] + v.get("cosponsors", []) if n]
-        seen.update((v["p"][0], n) for n in names)
+        seen.update(member_key(party_of, v["p"][0], n) for n in names)
         extra += max(0, (v.get("cosp") or 0) + (1 if v["sponsor"] else 0) - len(names))
     return len(seen) + extra
 
@@ -4618,7 +4633,7 @@ def compute(prev=None):
                          S(r["program"]), S(r["law"]), vers, max(session, int((r["first"] or str(session))[:4])), h,
                          [d.replace("-", "") for d in [r["first"] or ""] + r["keyDates"]],
                          # (And third, how many people sponsor it on either version: sponsor_total().)
-                         bill_parties(r, party_of) + [sponsor_total(r)], enc_votes(r["votes"]),
+                         bill_parties(r, party_of) + [sponsor_total(r, party_of)], enc_votes(r["votes"]),
                          [[S(a[0]), *a[1:]] for a in agenda_of(r)],
                          [(P.COUNTIES + ["?"]).index(c) for c in r["places"]], r["mainTopic"], sims[i], r["memo"], veto_note(i, r), pof.get(i, 0),
                          # The latest real step's day, when it isn't the last action's (the "Latest step" sort).
