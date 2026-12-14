@@ -499,6 +499,30 @@ def page_meta(title, desc, path=""):
                              alt=P.SITE_NAME))
 
 
+def person_ld(who, slug):
+    """Structured data for a legislator's or the governor's page (2026-12-14): a Person who is a member of the legislature,
+    and the page's place in the site (State Bill Tracker > the state > them), which search results show as breadcrumbs.
+    who: "Sen. Lea Webb", "Governor Kathy Hochul"."""
+    import site_meta
+    from urllib.parse import urljoin
+    state_url = site_meta.state_root(P.PUBLIC_URL, P.SITE_URL)
+    url = state_url + f"{slug}/"
+    title, _, name = who.partition(" ")
+    person = {"@context": "https://schema.org", "@type": "Person", "@id": url, "url": url, "name": name or who,
+              "honorificPrefix": title if name else "",
+              ("worksFor" if slug in ("governor", "mayor", "president") else "memberOf"):
+                  {"@type": "GovernmentOrganization",
+                   "name": P.STATE_NAME if slug in ("governor", "mayor", "president") else P.LEGISLATURE}}
+    if not person["honorificPrefix"]:
+        del person["honorificPrefix"]
+    crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "State Bill Tracker", "item": urljoin(state_url, "../")},
+        {"@type": "ListItem", "position": 2, "name": P.STATE_NAME, "item": state_url},
+        {"@type": "ListItem", "position": 3, "name": who, "item": url}]}
+    dump = lambda o: json.dumps(o, ensure_ascii=False).replace("<", "\\u003c")
+    return f'<script type="application/ld+json">{dump(person)}</script>\n<script type="application/ld+json">{dump(crumbs)}</script>\n'
+
+
 def state_words():
     """"Wyoming bills" (or "Bills in Congress") for link previews' titles."""
     return "Bills in Congress" if P.STATE_NAME == "Congress" else f"{P.STATE_NAME} bills"
@@ -5213,7 +5237,7 @@ def finish(session, core, current, urls):
                 # (Where they represent, after it: "Represents Ithaca, Cortland and Dryden, in Tompkins and Cortland
                 # counties." A gap of its own in people.json, person_pages.STANDIN["p"].)
                 where = person_pages.STANDIN["p"] if slug == person_pages.STANDIN["s"] else (" " + places[slug] if places.get(slug) else "")
-                return github_page(page, preload("../") + page_meta(f'{who} · {state_words()} · State Bill Tracker',
+                return github_page(page, preload("../") + person_ld(who, slug) + page_meta(f'{who} · {state_words()} · State Bill Tracker',
                                                                     f'{who} in the {P.LEGISLATURE}: bills, committees and how to get in touch.{where}',
                                                                     f'{slug}/'))
             members, whole = {}, {}
@@ -5239,7 +5263,7 @@ def finish(session, core, current, urls):
                                     f'<title>{html_escape(gov_name)} · {P.SITE_NAME}</title>\n<meta name="abt-preset" content="{{&quot;gov&quot;: true}}">', 1)
                 os.makedirs(os.path.join(GITHUB, GOV_SLUG), exist_ok=True)
                 with open(os.path.join(GITHUB, GOV_SLUG, "index.html"), "w") as f:
-                    f.write(github_page(page, preload("../") + page_meta(f"{gov_name} · {state_words()} · State Bill Tracker",
+                    f.write(github_page(page, preload("../") + person_ld(gov_name, GOV_SLUG) + page_meta(f"{gov_name} · {state_words()} · State Bill Tracker",
                                                         f"{gov_name}: the bills waiting for a decision, what was signed and vetoed, and how to get in touch.",
                                                         f"{GOV_SLUG}/")))
             # /watchlist/: the same page, opened to the visitor's own watchlist.

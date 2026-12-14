@@ -144,6 +144,17 @@ function legislation({ st, name, bill, det, canon, n }) {
     inLanguage: "en" };
 }
 
+// The bill's place in the site (State Bill Tracker > the state > the bill), which search results show as breadcrumbs
+// (2026-12-14), beside its Legislation record, as one graph.
+function withCrumbs(ld, st, name) {
+  const { "@context": ctx, ...item } = ld;
+  const home = new URL(ld.url).origin + "/";
+  return { "@context": ctx, "@graph": [item, { "@type": "BreadcrumbList", itemListElement: [
+    { "@type": "ListItem", position: 1, name: "State Bill Tracker", item: home },
+    { "@type": "ListItem", position: 2, name, item: `${home}${st}/` },
+    { "@type": "ListItem", position: 3, name: ld.legislationIdentifier, item: ld.url }] }] };
+}
+
 async function json(env, origin, path) {
   const r = await env.ASSETS.fetch(new Request(origin + path));
   return r.ok ? r.json() : null;
@@ -292,7 +303,7 @@ async function trackerPage(env, origin, { st, name, bill, det, issue, issueLine,
   if (!res.ok || !/text\/html/.test(res.headers.get("content-type") || "")) return null;
   const parts = billParts({ st, name, bill, det });
   const self = canon.replace(/\?.*$/, "");  // (canonical: the bill's own address, without ?issue=)
-  const ld = legislation({ st, name, bill, det, canon: self, n: naming(st, name, bill, det) });
+  const ld = withCrumbs(legislation({ st, name, bill, det, canon: self, n: naming(st, name, bill, det) }), st, name);
   const want = `#${bill.num}&share${issue ? `&issue=${issue}` : ""}`;
   const early = `<base href="/${st}/"><script>if(!location.hash)try{history.replaceState(null,"",location.pathname+location.search+${JSON.stringify(want)})}catch(e){}</script>`;
   const frame = `<article class="ssr">${parts.top}\n${issueLine}<p class="loadnote">Opening it in the tracker&hellip;</p>${parts.rest}</article>`;
@@ -327,7 +338,7 @@ async function trackerPage(env, origin, { st, name, bill, det, issue, issueLine,
 // The fallback: a small page of the bill's own, when the state's page can't be read.
 function billPage({ st, name, bill, det, issueLine, canon, to, title: ogTitle, desc }) {
   const parts = billParts({ st, name, bill, det });
-  const ld = legislation({ st, name, bill, det, canon: canon.replace(/\?.*$/, ""), n: naming(st, name, bill, det) });
+  const ld = withCrumbs(legislation({ st, name, bill, det, canon: canon.replace(/\?.*$/, ""), n: naming(st, name, bill, det) }), st, name);
   return `${head({ title: ogTitle, desc, url: canon, canonical: canon.replace(/\?.*$/, ""), image: "", name }).replace("</head>", `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n</head>`)}
 ${parts.top}
 ${issueLine}<p class="btnline"><a class="btn" href="${esc(to)}">Open in the tracker &rsaquo;</a></p>
