@@ -357,7 +357,9 @@ ul.bills .t, ul.bills .why { display: -webkit-box; -webkit-box-orient: vertical;
    (2026-12-04, the owner: they shifted with the length of the date): the party (an empty slot for committee bills), the
    pips, the label (left in its slot; a long one, "Died in the State Government, Wagering, Tourism & Historic
    Preservation Committee", wraps within it) and the date (right, tabular figures). On a phone the date goes on the
-   number's line and the other three on a line of their own under it, the label taking the room left. */
+   number's line and the other three on a line of their own under it, the label taking the room left. That phone layout
+   runs to 700px: below it the four columns, the star and "+ My list" left the number a few letters' width ("A 6578B / S
+   6955A" one word a line) and pushed the date past the row's right edge (a sideways scroll at 600-650px, 2026-12-14). */
 ul.bills .tags { display: grid; grid-template-columns: 2.6em 40px 14em 6.6em; gap: 0 8px; align-items: start; justify-content: end; }
 ul.bills .tags > .pty { justify-self: start; margin-top: 1px; }
 ul.bills .tags > .pips { margin-top: 8px; }
@@ -369,7 +371,7 @@ ul.bills .stg { white-space: normal; text-align: left; justify-self: start; }
 #v-laws .stg:has(.chn) .sw { display: none; }
 #v-laws .stg .chn::before { content: none; }
 ul.bills .tags > .stw { justify-self: end; text-align: right; white-space: nowrap; line-height: 20px; }
-@media (max-width: 599.98px) {
+@media (max-width: 699.98px) {
   ul.bills li { grid-template-columns: 2.2em 40px minmax(0, 1fr) 6.6em; gap: 4px 8px; }
   ul.bills .tags { display: contents; }
   ul.bills li > .num, ul.bills li > .numl { grid-row: 1; grid-column: 1 / 4; }
@@ -466,7 +468,7 @@ ul.bills li:has(> .rbtns) > .tags { grid-row: 1; grid-column: 4; }
 ul.bills .rbtns { grid-row: 1; grid-column: 2; position: relative; z-index: 1; display: flex; align-items: center; gap: 4px; margin: -4px 0; align-self: start; }
 ul.bills .rbtns .star { position: static; margin: 0; width: 28px; height: 28px; font-size: 18px; }
 ul.bills .rbtns .nlbtn { height: 28px; border-radius: 6px; white-space: nowrap; }
-@media (max-width: 599.98px) {
+@media (max-width: 699.98px) {
   ul.bills li:has(> .rbtns) { grid-template-columns: 2.2em 40px minmax(0, 1fr) 6.6em; }
   ul.bills li:has(> .rbtns) > .num { grid-column: 1 / 4; }
   ul.bills li:has(> .rbtns) > .tags { grid-column: auto; }

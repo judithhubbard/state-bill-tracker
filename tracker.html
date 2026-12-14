@@ -1830,7 +1830,9 @@ html.embed #notice { display: none !important; }
   /* (One line on a 390px phone: "veto-proof" gives way to an ⓘ with what the balance means; build_data.py writes it.) */
   .power .bp-vp { display: none; }
   .hdrrow > .where:not([hidden]) { display: block; margin-top: 2px; }
-  .mast .sessions { flex: 0 0 auto; }
+  /* (The session buttons wrap to a second line beside the title rather than running over it: New York's six, 561-640px,
+     2026-12-14. Under 561px they are one menu, which keeps its full width: "2025–26 (current)".) */
+  .mast .sessions { flex: 0 1 auto; justify-content: flex-end; }
   .mast .sessions .sessmenu { font-size: 13px; padding: 4px 6px; }
   .wrap { gap: 12px; }
   nav.views + .notice { padding: 0; font-size: 12.5px; line-height: 1.45; }
@@ -1839,6 +1841,7 @@ html.embed #notice { display: none !important; }
   .resultbar .sortby { font-size: 0; margin-left: 0; }
   .resultbar .sortby select { font-size: 13px; max-width: 8.5em; padding: 4px 4px; }
 }
+@media (max-width: 560px) { .mast .sessions { flex-shrink: 0; } }
 /*rows.css*/
 </style>
 
