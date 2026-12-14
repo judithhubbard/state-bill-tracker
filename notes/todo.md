@@ -8,11 +8,21 @@ in docs/hosting.md's launch checklist.
 
 Each item says what's left, who it waits on, and when to look again. Detail lives in the notes each names.
 
-- **Rhode Island H 7183 / S 2260: the veto overridden 2026-12-01 still shows as vetoed** (found 2026-12-14 by the Open States
-  comparison, states/LEGISCAN.md). LegiScan's 2026-12-06 dataset was taken but the site keeps "Vetoed by Governor"
-  (2026-06-24) as the last step: check whether LegiScan's copy has the override; if not, a second source (Open States'
-  action "Effective notwithstanding Governor's veto") for overrides in the LegiScan states, and a data_check for laws
-  passed over a veto that LegiScan misses. Next: this week.
+- **Cloudflare scrapers (2026-12-14):** the free plan's 100,000 Function runs a day (bill and legislator pages) came near
+  twice in one day from scrapers posing as browsers; the owner's "Scraper networks" rule (Managed Challenge on bill pages
+  from ASNs 64249 212238 9009 62874 30058 55470 396356 27411 18779 3257) and the DataForSEO/KeenableBot block brought it
+  back (docs/hosting.md). usage-watch.yml checks every 30 minutes and emails once each at 25% (before noon UTC), 50%, 75%.
+  Waits on the owner: the repository variable CLOUDFLARE_ZONE_ID (`gh variable set CLOUDFLARE_ZONE_ID --body ...`, from the
+  zone's Overview), and perhaps "Zone: Analytics: Read" on the token, so the email names the networks and the rule to
+  paste; until then it says "no CLOUDFLARE_ZONE_ID". Look at the first email that arrives. Option she has: Workers Paid
+  ($5 a month) ends the daily limit.
+- **Texas SB 10's sponsors by chamber (live 2026-12-14):** "Party not shown" for Birdwell, Creighton, Hancock (former
+  senators) and "Schatzline", "Wilson" (bare last names in HB 2696's list): match former members and the Texas House's
+  bare last names (Nate Schatzline; Leo Wilson is already listed, the other Wilson is Terry Wilson?) next time Texas's
+  sponsors are touched. Check a Colorado and a California bill with both houses' sponsors read sensibly.
+- **Offered 2026-12-14, not built:** share images (og:image) for bill pages; sitemap lastmod per bill for Google;
+  reading Illinois HB 5607's and Michigan HB 6264's texts. Asked, no answer yet: S 6394B on the Earth list.
+- **Texas House elections:** HD 93 and HD 61 still undecided in states/elected_2026.json.
 
 ### Overdue (found 2026-12-09)
 - **Who's in office (2026-12-11):** Mondays' "Check who is in office" run (tools/office_check.py) lists differences with Wikipedia. Arkansas Senate 18's special election is December 15 and Kara Armas's House 8 term ends January 11; Maryland's Jen Terrasa isn't confirmed. After January's swearings-in, clear the profiles' VACANT, VACANT_WHO and SEATED, and states/office_known.json.
@@ -472,6 +482,10 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
   notes/statute-links.md section 5 (the "also changed by N other bills" line was dropped by the owner 2026-12-03).
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
+- 2026-12-14: Rhode Island H 7183 / S 2260's December 1 veto override shows as law (Open States as a second source of
+  history lines for TN, OK, ME, RI). Issue pages: governor's desk, prefiled and out-of-time groups, a find box, a
+  Congress tile, every state by default. Sponsors counted once by chamber (SB 10). A daily check that every bill on the
+  published lists is still found (renumberings). Louisiana's December 12 results recorded.
 
 - 2026-12-11: Arizona's empty seats in roll calls (code "vacant", no longer "not voting") and Open States' lost votes and
   reconsiderations read as passages (HCR 2038 of 2024; 50 bills of 2024, two no longer passed both houses): states/az/NOTES.md,
