@@ -1145,3 +1145,74 @@ proposals to end the tax, market value exclusions) were widened.
 
 Police, child care, heat and minimum wage too. Child care now takes early childhood education, early learning centers and
 Head Start (still not schools' pre-K). Heat stays about workers: general heat-emergency bills aren't on it.
+
+## College costs, and Colleges: oversight, speech and campus life (2026-12-14, drafted for the owner)
+
+Two Education issues the owner approved drafting; not on the site until she has seen these counts and samples.
+`collegecost` (College costs and student debt) and `colleges` (Colleges: oversight, speech and campus life). Shared
+pieces in issues.py: `HIGHERED` (college words, not the Electoral College, "the American College of Obstetricians" or high
+schools' "college and career readiness"), `NOT_K12AID` and `NOT_K12SCHOL` (K-12 private-school scholarships and accounts,
+by kind and by name: they stay on Vouchers), `NOT_SPORTSEX` (who may play on women's teams: Transgender people).
+
+Decided (each can be changed):
+- Professional loan-repayment programs (doctors, nurses, teachers, veterinarians, public defenders who serve rural or
+  public posts) are on College costs, filter "Student loans": they pay off student debt.
+- Tuition waivers and in-state rates for veterans, guard members, public safety families, refugees count (tuition); in-state
+  tuition for undocumented students is on both College costs and Immigration.
+- Scholarships named in a title alone count ("Kentucky educational excellence scholarships") unless the window names K-12
+  private schools, early learning, child care or driver's education, or a K-12 program by name (Invest in Kids, Georgia
+  Promise, West Virginia's "Hope Scholarship" (case-sensitive: Georgia's and Tennessee's HOPE are for college), EdChoice,
+  Lindsey Nicole Henry, Oklahoma's Equal Opportunity Education Scholarship, Congress's Educational Choice for Children).
+  Washington's college Opportunity Scholarship is lost with "opportunity scholarships" (left out for the K-12 kind).
+- Colleges: "What it does" never counts alone (`"body": 0`; its opening still does). Read before that: about 1 in 3 of
+  the bills it alone put on the issue were wrong, mostly a board of regents or trustees named as a party (a liquor license,
+  a lease, a fund) or California's digests opening "under the administration of the Regents ...".
+- Governing boards count for their membership, appointments, student and faculty members, abolition and powers, not for
+  being named.
+- Money: funding formulas, the endowment tax, and money for one college or its buildings (Mississippi's dormitory bonds,
+  South Dakota's athletic facility, a new medical school) count. Budget bills, a university's yearly operating
+  appropriation (Illinois's "ordinary and contingent expenses"), and money to a university for research, a registry, an
+  institute, a clinic or its hospital don't (a university hired to do something isn't about the university).
+- Hazing bills that don't say where count; those for middle and high schools alone don't. Campus police count for how they
+  are run and armed, not their pay, pensions, tolls or civil service rules. NIL bills count for college athletes; high
+  school NIL bills don't.
+- Left out of both: colleges' academics and student services (transfer credit, dual enrollment, degree programs, hunger,
+  housing, mental health, disability services), research security beyond foreign gifts, DEI (its own issue).
+
+Check (the published bills of 2026-11-17 to 12-02 in .issues-cache, full records 2023 on plus the older sessions cached
+there; 459,651 bills with narrow and shell bills left out). College costs: 5,792 bills, 1,719 this session. NY 929, Congress
+889, NJ 576, IL 301, CA 242, TX 207, MS 173, MD 137, CT 124, VA 119, MN 117, WV 109, MO 95, WI 92, FL 89, HI 83, TN 83, KY
+81, IN 79, WA 79, IA 75, SC 70, MA 65, OR 64, PA 59, NM 55, OK 55, GA 54, MI 54, LA 52, NE 51, RI 51, AL 47, KS 45, UT 41, AZ
+38, AR 33, OH 31, CO 30, NV 30, NH 26, ND 25, ID 22, ME 22, DE 19, WY 18, SD 11, DC 10, NC 10, VT 9, AK 8, MT 8. By filter:
+Financial aid and scholarships 3,161; Student loans 1,925; Tuition 1,896; Free community college 340; College savings 235;
+Textbooks 124; none 61. Colleges: 2,061 bills, 703 this session. Congress 244, NJ 229, NY 170, MS 163, TX 118, IL 100, HI
+78, CA 69, VA 60, CT 54, MD 52, MN 48, NM 46, WI 43, MO 34, SC 32, WV 32, PA 31, TN 31, WA 31, FL 30, OR 29, AL 26, NE 22, OK
+22, LA 21, KS 20, KY 20, RI 19, IA 17, ID 17, NV 13, MI 12, OH 12, SD 12, AR 11, MA 11, UT 10, VT 10, IN 9, GA 8, NH 8, CO 7,
+ND 7, AZ 5, ME 4, WY 4, DC 3, MT 3, DE 2, NC 2. By filter: Governance and accreditation 694; Funding 475; Athletes and NIL
+278; Faculty and tenure 238; Hazing and safety 212; Admissions 185; Sexual assault and Title IX 181; Free speech 133; none 57.
+
+Precision, read in rounds, each fixing what it found before the next drew a fresh sample:
+- College costs: 30 matched by "What it does" alone (about 23 right: wrong were Congress's boilerplate "institutions that
+  participate in federal student aid programs", Virginia's and Washington's K-12 accounts, a financial literacy list naming
+  student loans); 45 by title and summary (44 right); then 40 by "What it does" (about 34 right) and 50 by title (47 right:
+  South Carolina's Education Scholarship Trust Fund, Oklahoma's K-12 tax credit, a SUNY medical fund); 20 of Congress's
+  (Educational Choice for Children Act and a continuing resolution wrong). On the rules as committed, 45 at random (seed
+  4242; 20 states and Congress): 41 right; wrong were Washington's "K-12 education scholarships" (since fixed), New York's
+  COVID-19 resources list, an organ donor question on student aid forms, and Tennessee's higher education commission
+  appointments (named in passing with tuition).
+- Colleges: 45 by title (about 38 right), 35 by "What it does" (about 15 right: boards named in passing; then `"body": 0`),
+  then 45, 50 and 50 fresh: 41, 46 and 46 right. Wrong in the last: West Virginia's Women's Collegiate Sports Protection Act
+  and New York's masters-in-mental-health scholarship ("not-for-profit college"), both fixed since, a Florida education
+  omnibus, Hawaii's dementia positions at its medical school. 20 of Congress's: all right (antisemitism, NIL, foreign
+  gifts, accreditation, the endowment tax).
+
+Recall: titles with college words (university, higher education, campus, faculty, tenure, hazing, regents, trustees,
+accreditation, admission, student athlete) not on Colleges were read in samples of 14 to 70 per word. Widened after:
+adjunct and part-time faculty, "expressive rights", campus free speech without a college word, "sexual assaults", hazing
+without a place, student athletes' pay and agents without a college word, "admission of students", student
+representatives on boards, bias intimidation, mergers "between", enrollment and performance funding, deferred
+maintenance, capital projects at a named college. Still missed by design: high school athletes, accreditation of police,
+child care and schools, school district trustees, a hospital authority's board. Titles with tuition, scholarship, loan
+forgiveness, financial aid, textbook or 529 not on College costs: of 1,020, most are K-12 vouchers and scholarships, early
+learning scholarships, K-12 textbooks and special education tuition; real misses left: Michigan's sales tax credit for
+students' textbooks, a few scholarships named for the military without a college word.

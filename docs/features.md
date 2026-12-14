@@ -123,7 +123,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Terminally Ill Patients Act" for SB 1950, filed as "Sanitary Food Preparation"; a bill about several things keeps its
   short title, "Revenue-Various"), the short title kept as the rewrite's
   sixth field, searched and said in the fold ("Its official short title is still ..."): states/il/NOTES.md.
-- **National issues (built 2026-11-15):** the same subjects across states, seventy-one of them: data centers, PFAS, AI, children
+- **National issues (built 2026-11-15):** the same subjects across states, eighty-two of them (2026-12-14): data centers, PFAS, AI, children
   online, phones in schools, housing supply, minimum wage, right to repair, sports betting, prescription drug costs (the
   first ten, chosen in notes/issues-draft.md with the owner's answers), and abortion, firearms, school vouchers and
   education savings accounts, voting and elections, immigration (named "Immigration enforcement" until 2026-11-17; the id
@@ -172,6 +172,25 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   brackets and surtaxes on high incomes (Massachusetts's Fair Share tax, Hawaii's, Vermont's and Virginia's new brackets,
   Congress's millionaires' surtax), with filters "Cuts", "Increases", "Elimination" and "Flat tax"; wealth taxes on net
   worth and local income tax surcharges are left out. The checks are in notes/issues-check.md.
+  **College costs and student debt** (id `collegecost`) and **Colleges: oversight, speech and campus life** (id
+  `colleges`), both in Education (drafted 2026-12-14 with the owner's approval; not shown until she sees the counts). College
+  costs: tuition and fees (caps, freezes, waivers, in-state rates), free community college and promise programs, state aid
+  and scholarships for college, student loans and forgiveness, textbooks, 529 savings; professional loan-repayment programs
+  (doctors, nurses, teachers, lawyers in rural or public service) count, under "Student loans". K-12 private-school
+  scholarships and accounts stay on Vouchers (`NOT_K12AID`, `NOT_K12SCHOL`: by name, Invest in Kids, Georgia Promise,
+  West Virginia's Hope Scholarship ...), as do early learning and child care "scholarships". Filters "Tuition", "Financial aid
+  and scholarships", "Free community college", "Student loans", "Textbooks", "College savings". Colleges: tenure and faculty
+  (adjuncts too), campus free speech, accreditation, governing boards' membership and powers, for-profit colleges, foreign
+  gifts and the endowment tax, admissions, college athletes' NIL pay and agents, hazing (bills that don't say where count;
+  those for middle and high schools alone don't), campus sexual assault and Title IX, campus safety and police, antisemitism
+  and bias on campus, closures and mergers, funding formulas, and money for one college or its buildings; "What it does"
+  never puts a bill on it alone (`"body": 0`: boards and universities are named in passing everywhere), its opening still
+  does. Left out: budget bills and a university's yearly operating appropriation (Illinois's "ordinary and contingent
+  expenses", Arkansas's), money to a university for research, a registry or a clinic, who may play on women's teams (on
+  Transgender people: `NOT_SPORTSEX`), campus police pay and pensions, and colleges' academics and student services
+  (transfer credit, dual enrollment, hunger, housing, mental health). DEI on campus stays on DEI and in-state tuition for
+  undocumented students on Immigration; a bill can be on both, and each page links its neighbours (`RELATED`: college
+  costs to Colleges and Immigration, Colleges to College costs, DEI and Sexual assault). Checks in notes/issues-check.md.
   **Feeds (2026-12-01, the owner: issues only, not free-text searches; the full "follow" design waits on a mock):** RSS
   per issue, /issues/<id>/feed.xml (a file: the newest 200 bills of the states' current and next sessions, Congress left
   out) and /issues/<id>/<st>.xml (us.xml for Congress; made on request by the Function, lists_pages/bill_worker.js's
