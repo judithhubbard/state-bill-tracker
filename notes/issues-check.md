@@ -1216,3 +1216,32 @@ child care and schools, school district trustees, a hospital authority's board. 
 forgiveness, financial aid, textbook or 529 not on College costs: of 1,020, most are K-12 vouchers and scholarships, early
 learning scholarships, K-12 textbooks and special education tuition; real misses left: Michigan's sales tax credit for
 students' textbooks, a few scholarships named for the military without a college word.
+
+### Students filter; Funding narrowed (2026-12-14, the owner's answers)
+
+The owner: add a "Students" filter (student life and services: campus hunger and food pantries, student housing, mental
+health, pregnant and parenting students, disability services; academics: transfer credit, dual enrollment), and keep only
+funding formulas and capital and building projects under Funding (not Hawaii's dementia positions at its medical school,
+Maui College's cyber programs and the like). Six rules added, each with a college word near (mental health needs "college
+students" or students "at" a college; disability rules leave out school districts, IEPs and pupils); dual and concurrent
+enrollment and early college high schools count without one. The rule for an appropriation to a named college is gone; a
+building, repair or capital project at one stays, and so does state aid to community colleges as a whole. The Funding
+filter now needs a building near the construction word, a bond for a project, a formula, deferred maintenance or the
+endowment tax (it had taken any "appropriation" or "state aid" in the text).
+
+Colleges after the change: 2,482 bills, 837 this session (was 2,061 and 703). Congress 323, NJ 294, NY 222, MS 167, TX 164,
+IL 109, CA 107, VA 82, MD 66, CT 63, MN 56, FL 47, WV 44, WA 43, HI 40, MO 40, SC 37, TN 37, OR 36, IA 33, KY 33, WI 33, PA
+30, LA 29, NM 28, OK 28, RI 24, KS 22, UT 20, ID 18, NE 17, AL 16, CO 15, NH 15, MI 14, AZ 13, GA 13, MA 13, OH 12, SD 12, VT
+12, AR 11, NV 11, IN 9, ND 7, WY 4, DC 3, ME 3, MT 3, DE 2, NC 2. By filter: Governance and accreditation 743; Students 672;
+Athletes and NIL 284; Faculty and tenure 237; Funding 237 (was 475); Hazing and safety 213; Admissions 192; Sexual assault
+and Title IX 183; Free speech 133; none 109.
+
+Precision: Students, 45 bills (seed 11): 41 right (wrong: a genetic counseling grant and a dental care contract, on the
+issue through a board and in the filter by "counseling" and "disabilities", both narrowed since; Georgia's Zell Miller
+scholarship and California's Promise fee waiver, which name dual enrollment in passing); then 40 fresh (seed 32): 36 right
+(wrong: Kentucky's scholarships at proprietary schools, Congress's tribal nutrition act, Iowa's charter school omnibus, New
+Mexico's higher education major projects fund). Funding, 40 before narrowing the filter (seed 12): about 32 right; 40 after
+(seed 31): 35 right (wrong: Colorado's workforce readiness programs, Nevada's economic development bill, Florida's higher
+education omnibus; California's higher education budget trailer bills, which the owner's "no budget bills" may also mean,
+are in). Hawaii's University wastewater mapping bill (HB 2743 of 2023) is in EXCLUDE.
+

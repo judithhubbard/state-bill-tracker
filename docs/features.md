@@ -183,12 +183,14 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   (adjuncts too), campus free speech, accreditation, governing boards' membership and powers, for-profit colleges, foreign
   gifts and the endowment tax, admissions, college athletes' NIL pay and agents, hazing (bills that don't say where count;
   those for middle and high schools alone don't), campus sexual assault and Title IX, campus safety and police, antisemitism
-  and bias on campus, closures and mergers, funding formulas, and money for one college or its buildings; "What it does"
+  and bias on campus, closures and mergers, funding formulas and a college's buildings (the owner, 2026-12-14: not money to
+  one college for a program, positions or research), and (the owner, the same day) a "Students" filter: hunger and food
+  pantries, student housing, mental health, pregnant and parenting students, disability services, transfer credit and
+  dual enrollment; "What it does"
   never puts a bill on it alone (`"body": 0`: boards and universities are named in passing everywhere), its opening still
   does. Left out: budget bills and a university's yearly operating appropriation (Illinois's "ordinary and contingent
-  expenses", Arkansas's), money to a university for research, a registry or a clinic, who may play on women's teams (on
-  Transgender people: `NOT_SPORTSEX`), campus police pay and pensions, and colleges' academics and student services
-  (transfer credit, dual enrollment, hunger, housing, mental health). DEI on campus stays on DEI and in-state tuition for
+  expenses", Arkansas's), money to one college for a program, positions, research, a registry or a clinic, who may play on
+  women's teams (on Transgender people: `NOT_SPORTSEX`), and campus police pay and pensions. DEI on campus stays on DEI and in-state tuition for
   undocumented students on Immigration; a bill can be on both, and each page links its neighbours (`RELATED`: college
   costs to Colleges and Immigration, Colleges to College costs, DEI and Sexual assault). Checks in notes/issues-check.md.
   **Feeds (2026-12-01, the owner: issues only, not free-text searches; the full "follow" design waits on a mock):** RSS

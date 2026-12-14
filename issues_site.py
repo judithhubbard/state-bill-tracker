@@ -132,7 +132,7 @@ DESC = {
     "heat": "Bills that protect workers from heat: heat illness standards, water, rest and shade, and limits on local rules.",
     "samesex": "Bills about same-sex marriage: protecting marriage equality in state law, repealing old bans, or defining marriage as between a man and a woman.",
     "collegecost": "Bills about what college costs: tuition and fees, free community college, state financial aid and scholarships, student loans and loan forgiveness, textbooks, and 529 college savings.",
-    "colleges": "Bills about how colleges and universities are run: tenure and faculty, free speech on campus, accreditation and governing boards, admissions, college athletes’ pay, hazing, sexual assault and safety on campus, closures and mergers, and money for one college or its buildings.",
+    "colleges": "Bills about how colleges and universities are run: tenure and faculty, free speech on campus, accreditation and governing boards, admissions, college athletes’ pay, hazing, sexual assault and safety on campus, closures and mergers, funding formulas and buildings, and students’ needs: food, housing, mental health, transfer credit and dual enrollment.",
 }
 
 def tokens():

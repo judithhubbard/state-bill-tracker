@@ -1297,11 +1297,20 @@ ISSUES = [
                [r"(?<!\bor )(?<!\band )(?<!, )(?<!not-)(?<!non-)\b(?:for-profit (?:colleges?|institutions?|schools?|universit\w*)|proprietary (?:schools?|institutions?|colleges?)(?! supervision)|private career schools?|90/10|gainful employment (?:rules?|regulations?|standards?|requirements?)|borrower defense)\b"],
                [r"\b(?:Confucius Institutes?|foreign (?:gifts?|donations?|funding|contracts?|sources?|adversar\w*|countr\w* of concern))\b", HIGHERED],
                [r"\bendowments?\b", HIGHERED, r"\b(?:tax\w*|excise)\b", r"!\b(?:endowment fund (?:for|of) (?:the )?(?:arts|humanities))\b"],
-               # Money for one college or its system, not a budget's list of campuses or a university hired to do a study.
-               [r"(?:\b(?:appropriat\w*|bonds?|bond issue|funding|state aid)\b[^.;]{0,60}?\b(?:to|for|at) (?:the )?(?:Board of (?:Regents|Trustees|Governors|Curators) (?:of|for) )?(?:the )?(?-i:(?:[A-Z][\w.'ʻ-]* ){0,5}(?:University|College)\b)|\b(?:state aid|funding|appropriations?) (?:to|for) (?:community|county|state|junior|technical) colleges\b)",
-                r"!\b(?:ordinary and contingent|general appropriations?|supplemental appropriations?|capital budget|state government and its departments|other governmental activities|state agencies|stud(?:y|ies)|reports?|research(?:ers)? (?:on|into)|to conduct|to administer|to develop|pilot program|grant program|contract with|Medicaid|spending authority|extension (?:office|service|program)s?|Hospitals? Authority|research\w*|registr(?:y|ies)|institutes?|centers? for|clinics?|hospitals?|cancer|health sciences)\b"],
+               # State aid to community colleges as a whole (a formula's kind). Money to one college for a program (positions, a
+               # center, research) isn't counted, only its buildings (the owner, 2026-12-14).
+               [r"\b(?:state aid|funding|appropriations?) (?:to|for) (?:community|county|state|junior|technical) colleges\b", r"!\b(?:general appropriations?|supplemental appropriations?|state government and its departments|other governmental activities|state agencies)\b"],
                [r"\b(?:repairs?|renovations?|construction|capital (?:improvements?|projects?)|campus improvements?|dormitor\w*|deferred maintenance)\b[^.;]{0,60}?\b(?:at|for|of) (?:the )?(?-i:(?:[A-Z][\w.'\u02bb-]* ){0,5}(?:University|College)\b)", r"\b(?:appropriat\w*|bonds?|funding|funds)\b",
                 r"!\b(?:general appropriations?|supplemental appropriations?|capital budget|state government and its departments|other governmental activities|state agencies)\b"],
+               # Students' lives and studies (the owner, 2026-12-14: the "Students" filter): hunger, housing, mental health,
+               # pregnant and parenting students, disability services; transfer credit and dual enrollment. With a college
+               # word near, so K-12 bills on the same subjects stay off.
+               [r"\b(?:food (?:insecurity|insecure|pantr\w*)|hunger|basic needs|meal plans?|student housing|housing insecur\w*|homeless students?|students? (?:experiencing|who are experiencing) homelessness)\b", HIGHERED, r"\bstudents?\b"],
+               [r"\b(?:mental health|suicide prevention|counseling services|behavioral health)\b", r"\b(?:college|university|postsecondary|campus) students?\b|\bstudents? (?:at|of|enrolled (?:at|in)) (?:a |an |the |public )?(?:\w+ ){0,3}?(?:colleges?|universit\w*|institutions? of higher)", r"!\b(?:school districts?|K-12|pupils?)\b"],
+               [r"\b(?:pregnant (?:and|or) parenting students?|student parents?|parenting students?|pregnant students?|lactation)\b", HIGHERED],
+               [r"\b(?:students? with (?:intellectual |developmental )?disabilit\w*|disability (?:services|resource|support)\w*|accommodations? for students)\b", HIGHERED, r"!\b(?:school districts?|K-12|pupils?|IEPs?|individuali[sz]ed education)\b"],
+               [r"\b(?:transfer (?:credits?|students?|pathways?|agreements?|of (?:academic )?credits?)|articulation (?:agreements?|initiative|policies|polic\w*)|common course numbering|credit for prior learning|guaranteed transfer)\b", HIGHERED],
+               [r"\b(?:dual (?:enrollment|credit)|concurrent enrollment|early college (?:high schools?|programs?))\b"],
                [r"(?-i:\b(?:University|College)\b)[^.;]{0,60}?\b(?:capital (?:improvements?|projects?)|campus improvements?|repairs? and renovations?|renovation projects?)\b", r"\b(?:appropriat\w*|bonds?|funding|funds)\b",
                 r"!\b(?:general appropriations?|supplemental appropriations?|capital budget|state government and its departments|other governmental activities|state agencies)\b"],
                # One college's building, not a budget's list of campuses or its yearly operating money.
@@ -1315,8 +1324,12 @@ ISSUES = [
                  "Sexual assault and Title IX": [r"\bsexual (?:assault|misconduct|harassment|violence)\b", r"(?-i)\bTitle IX\b", r"\bdating violence\b", r"\baffirmative consent\b"],
                  "Governance and accreditation": [r"\baccredit", r"\bboards? of (?:regents|trustees|governors|visitors|curators|supervisors)\b", r"\b(?:university|college) (?:systems?|governance|presidents?|chancellors?)\b", r"\bmerg", r"\bconsolidat", r"\bclosures?\b", r"\bteach-?outs?\b",
                                                   r"\bfor-profit\b", r"\bproprietary (?:schools?|institutions?|colleges?)\b", r"\bprivate career schools?\b", r"\bgainful employment\b", r"\bborrower defense\b", r"\bConfucius\b", r"\bforeign (?:gifts?|donations?|funding|contracts?|sources?|adversar|countr)"],
-                 "Funding": [r"\bfunding formula\b", r"\bfunding model\b", r"\b(?:performance|outcomes?)[- ]based funding\b", r"\bcapital (?:improvements?|projects?|outlay)\b", r"\bconstruct", r"\brenovat", r"\brepairs?\b", r"\bbonds?\b", r"\bstate aid\b", r"\bendowments?\b",
-                             r"\b(?:appropriat\w*|funding)\b[^.;]{0,60}?\b(?:to|for|at) (?:the )?(?:Board of (?:Regents|Trustees|Governors|Curators) (?:of|for) )?(?:the )?(?-i:(?:[A-Z][\w.'ʻ-]* ){0,5}(?:University|College)\b)"]}},
+                 "Funding": [r"\bfunding formula\b", r"\bfunding model\b", r"\b(?:performance|enrollment|outcomes?)(?:[- ]based)?(?: and (?:performance|enrollment|outcomes?)(?:[- ]based)?)? funding\b", r"\bcapital (?:improvements?|projects?|outlay)\b", r"\b(?:construct\w*|renovat\w*|repairs?|design)\b[^.;]{0,80}?\b(?:buildings?|facilit\w*|halls?|dormitor\w*|housing|stadium|greenhouse|campus|centers?|water system|complex)\b",
+                             r"\bbonds?\b[^.;]{0,80}?\b(?:projects?|construct\w*|improvements?|renovat\w*|repairs?|buildings?|facilit\w*)\b", r"\bstate aid (?:formula|(?:to|for) (?:community|county|junior|technical) colleges)\b",
+                             r"\bendowments?\b[^.;]{0,40}?\b(?:tax|excise)|\b(?:tax|excise)\w*\b[^.;]{0,40}?\bendowments?\b", r"\bdeferred maintenance\b", r"\b(?:community college|higher education|college|university) finance\b"],
+                 "Students": [r"\bfood (?:insecurity|insecure|pantr\w*)\b", r"\bhunger\b", r"\bbasic needs\b", r"\bmeal plans?\b", r"\bstudent housing\b", r"\bdormitor\w*\b", r"\bresidence halls?\b", r"\bhousing insecur\w*\b", r"\bhomeless\w*\b",
+                              r"\bmental (?:health|illness)\b", r"\bsuicide\b", r"\b(?:mental health|student) counseling\b", r"\bcounseling services\b", r"\bpregnan\w*\b", r"\bparenting students?\b", r"\bstudent parents?\b", r"\bstudents? with (?:intellectual |developmental )?disabilit", r"\bdisability (?:services|resource|support)",
+                              r"\btransfer (?:credits?|students?|pathways?|agreements?|of credits?)\b", r"\barticulation\b", r"\bcommon course numbering\b", r"\bdual (?:enrollment|credit)\b", r"\bconcurrent enrollment\b", r"\bearly college\b"]}},
     {"id": "plastics", "group": "Environment and energy", "name": "Plastics and packaging", "words": ["plastic bags", "plastic bag ban", "styrofoam", "microplastics", "epr", "bottle bill", "straws"], "body": 0,
      # Single-use plastic and bag bans, polystyrene foam, extended producer responsibility for packaging, microplastics,
      # recycling labels, bottle deposits, chemical recycling. Not plastic surgery.
@@ -1590,6 +1603,7 @@ EXCLUDE = {
     # (2026-12-14, the college issues' check.)
     "us:2025:S1353": {"collegecost": "a war memorial; its foundation is named for scholarships"},
     "us:2023:HR2872": {"collegecost": "a continuing resolution"},
+    "hi:2023:HB2743": {"colleges": "cesspools mapped by the University's water research center"},
 }
 
 
