@@ -74,6 +74,14 @@ def decode(a, h, b, kind):
         return [("G", "nosign", "Became law without the governor's signature", {})]
     if re.match(r"vetoed by governor", low):
         return [("G", "veto", "Vetoed by the governor", {})]
+    # Overrides (none in LegiScan's copies of 2023-26; Open States' lines for H 7183 / S 2260 of 2026, 2026-12-01):
+    # "Governor's veto overridden by House", the other house's "Senate sustains the action of the House" (decode_line(): only
+    # after an override), then "Effective Notwithstanding Governor's veto" (the law: the two overrides make it stage 5).
+    m = re.match(r"governor'?s veto overridden by (?:the )?(house|senate)\b", low)
+    if m:
+        return [({"house": "H", "senate": "S"}[m.group(1)], "override", f"Veto overridden by the {m.group(1).capitalize()}", {})]
+    if re.match(r"effective notwithstanding (?:the )?governor'?s veto", low):
+        return [("G", None, "Became law over the governor's veto", {})]
     if re.search(r"veto", low) and re.search(r"overrid|overrode", low) and not re.search(r"fail|not ", low):
         return [(h, "override", a, {})]
     if re.match(r"transmitted to governor", low):
@@ -178,6 +186,7 @@ _EXPLAINED = None
 
 class RhodeIsland(L.Rules):
     data_dir = P.DATA
+    openstates = True  # Open States adds the lines LegiScan lacks (states/openstates_actions.py)
     timezone = P.TIMEZONE
     lower = "H"
     gates = set()
@@ -199,6 +208,13 @@ class RhodeIsland(L.Rules):
         return None
 
     def decode(self, action, chamber, b, kind):
+        return decode(action, chamber, b, kind)
+
+    def decode_line(self, i, action, chamber, b, kind):
+        """"Senate sustains the action of the House" after the House overrode a veto: the Senate's override too."""
+        m = re.match(r"(House|Senate) sustains the action of the (House|Senate)$", action)
+        if m and any(re.search(r"veto overridden", L.text(a.get("action")), re.I) for a in (b.get("history") or [])[:i]):
+            return [({"House": "H", "Senate": "S"}[m.group(1)], "override", f"Veto overridden by the {m.group(1)}", {})]
         return decode(action, chamber, b, kind)
 
     def history_meetings(self, b):

@@ -387,6 +387,7 @@ def page_lines(b, kind, facts=None):
 
 class Maine(L.Rules):
     data_dir = P.DATA
+    openstates = True  # Open States adds the lines LegiScan lacks (states/openstates_actions.py)
     timezone = P.TIMEZONE
     lower = "H"
     gates = set()
@@ -440,6 +441,9 @@ class Maine(L.Rules):
         if extra:
             b["history"] = list(b.get("history") or []) + extra
             self._lines.pop(b.get("bill_id"), None)
+
+    def forget(self, b):
+        self._lines.pop(b.get("bill_id"), None)
 
     def veto_memo(self, session, rec):
         """The governor's letter, from the record of the day the house where the bill started took up the veto

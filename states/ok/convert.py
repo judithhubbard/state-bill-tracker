@@ -173,6 +173,7 @@ def veto_reasons(year):
 
 class Oklahoma(L.Rules):
     data_dir = P.DATA
+    openstates = True  # Open States adds the lines LegiScan lacks (states/openstates_actions.py)
     tally_votes = True
     committee_max = 40  # House Appropriations and Budget, the largest, is under 40; the Senate has 48 members
     timezone = P.TIMEZONE

@@ -151,3 +151,9 @@ stated.
   Rhode Island Current published Jul 7, 2025, read by OCR, each its own Senate letter) and H 7183 of 2026 (its PDF of the
   letter, Jun 25, 2026; the House Journal of 2026-12-01 prints only page 1). Each shows "From the copy published by
   Rhode Island Current, <date>" under it, linked. The 2023 and 2024 letters: no full copy found (notes/vetoes-by-hand.md).
+- **Open States' lines (2026-12-14, states/LEGISCAN.md "Open States as a second source"):** history lines LegiScan's copy
+  lacks or has late come from Open States' bulk file (data/ri/openstates/). The trigger was here: H 7183 / S 2260 of 2026
+  (building energy benchmarking), vetoed 2026-06-24, made law over the veto on 2026-12-01 ("Governor's veto overridden by
+  House", "Senate sustains the action of the House", "Effective Notwithstanding Governor's veto"), shown as vetoed until
+  then; now stage 5, "Became law over the governor's veto", with the governor's letter (vetoes_by_hand.json). `decode()`
+  and `decode_line()` read the override lines; the House and Senate need three-fifths of those present.

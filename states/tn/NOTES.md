@@ -169,3 +169,6 @@ what the histories show, and the calendar is the general appropriations bill's o
 
 - **Veto letters by hand (2026-12-07):** convert.py's `veto_memo()` reads states/tn/vetoes_by_hand.json (states/
   letters.py's `by_hand_one()`); SB 455 of 2025 and HB 1882 of 2026 are listed in notes/vetoes-by-hand.md.
+- **Open States' lines (2026-12-14, states/LEGISCAN.md "Open States as a second source"):** history lines LegiScan's copy
+  lacks or has late come from Open States' bulk file (data/tn/openstates/; the 114th General Assembly is 2025, the 115th
+  2027). On the copy of 2026-08-02 none were needed. Cosponsors, votes and the calendar stay LegiScan's.

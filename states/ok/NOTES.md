@@ -182,3 +182,8 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   States lists them, when its own list takes over again by itself. Result: Senate 40 R, 8 D; House 75 R, 26 D.
 
 **The law's date (2026-12-06).** LegiScan's governor lines are dated by entry and write the governor's day: "Approved by Governor 05/07/2026" on 2026-05-11 (HB 2035); after the session, "Approved by Governor 06/14/2024" on the last day, 2024-05-30. Since 2026-12-06 states/legiscan_convert.py dates sent, signed, without-signature and veto lines by the day their words name (states/named_day.py), and a law over a veto by the last override vote (the 51 of 2025-26 had no date): 245 records of 2023-24 and 470 of 2025-26 changed (docs/data-traps.md).
+- **Open States' lines (2026-12-14, states/LEGISCAN.md "Open States as a second source"):** history lines LegiScan's copy
+  lacks or has late come from Open States' bulk file (data/ok/openstates/; Open States' "2026" file holds the whole
+  2025-26 Legislature, keyed 2025 here). On the copy of 2026-06-28: 15 lines on 7 bills, e.g. HB 4126 of 2026, whose
+  LegiScan record stops at the committee report of 2026-02-26 though it passed the House 91-5 on 03-25, and four
+  conference bills' "Died in conference" (2026-05-14). Laws over a veto now keep the governor's reasons (`veto_memo()`).

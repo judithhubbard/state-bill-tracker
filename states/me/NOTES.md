@@ -228,3 +228,8 @@ supplementals (LD 206, LD 2214 of 2023-24; LD 209, LD 2212 of 2025-26) and the b
 Appropriations and Allocations and Changing Certain Provisions of Law Necessary to the Proper Operations of State
 Government" (LD 424, LD 609; their "Certain Supplemental" twins LD 423, LD 608 died); not the Highway Fund's (LD 2229).
 Bills that became law inside them: Maine's records don't say (no line, no summary names one), so none are marked.
+- **Open States' lines (2026-12-14, states/LEGISCAN.md "Open States as a second source"):** history lines LegiScan's copy
+  lacks or has late come from Open States' bulk file (data/me/openstates/; the 132nd Legislature is 2025). On the copy of
+  2026-11-01: 33 lines on one bill, LD 1223 of 2025-26 (no history at all in LegiScan's copy). Open States' "Signed by
+  Governor" lines (969 bills) aren't added: laws.py already gives the signing from the law's page (`forget()` drops
+  decode_bill()'s kept lines when the history changes).
