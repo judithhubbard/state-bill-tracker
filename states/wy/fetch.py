@@ -132,11 +132,17 @@ def now():
 def bills(year, folder, live):
     index = get(f"{LSO}/BillInformation/{year}")
     if not isinstance(index, list):
-        print(f"{year}: no bill list; kept the last copy")
+        print(f"{year}: no bill list; kept the last copy", flush=True)
         index = load(os.path.join(folder, "bills.json"))
         if index is None:  # only a list never read holds the state off the site
             INCOMPLETE.add(f"{year}:list")
             return 0
+        # (The list unreadable means the service is down: no bill is read this run, the last copies stay. 2026-12-14:
+        # it answered 500 to everything, each bill took four tries, and the runs hit their 40 minutes for two days.)
+        missing = [x["bill"] for x in index if x.get("bill") and not os.path.exists(os.path.join(folder, "bills", f"{x['bill']}.json"))]
+        if missing:
+            INCOMPLETE.add(f"{year}:bills")
+        return len(index)
     elif not index:
         return 0  # no bills numbered for this year yet
     else:
@@ -152,12 +158,17 @@ def bills(year, folder, live):
         week = (datetime.now(timezone.utc) - timedelta(days=REFRESH_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
         rest = sorted((n for n in have if n not in todo), key=lambda n: (seen.get(n) or {}).get("read", ""))
         todo += [n for n in rest[:-(-len(stamps) // REFRESH_DAYS)] if (seen.get(n) or {}).get("read", "") < week]
-    got = 0
+    got, failed = 0, 0
     for n in todo:
         d = get(f"{LSO}/BillInformation/{year}/{n}")
         if not isinstance(d, dict):
-            print(f"{year} {n}: {'not found' if d is MISSING else 'failed'}")
+            print(f"{year} {n}: {'not found' if d is MISSING else 'failed'}", flush=True)
+            failed = failed + 1 if d is None else 0
+            if failed >= 5:  # five in a row: the service is down; the rest keep their last copies
+                print(f"{year}: five bills in a row failed; stopped reading bills this run", flush=True)
+                break
             continue
+        failed = 0
         d.pop("currentBillHTML", None)  # the bill's own text; the PDFs are linked
         save(os.path.join(folder, "bills", f"{n}.json"), d)
         seen[n] = {"stamp": stamps[n], "read": now()}
