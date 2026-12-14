@@ -14,7 +14,7 @@ Usage: python3 tools/cf_usage.py   (CF_USAGE_MOCK=file.json reads a saved API an
 import json, os, sys, urllib.request
 from datetime import datetime, timedelta, timezone
 
-WARN, FAIL, LIMIT = 30000, 70000, 100000
+WARN, FAIL, LIMIT, PROJECT = 30000, 70000, 100000, 80000
 API = "https://api.cloudflare.com/client/v4/graphql"
 # Pages Functions and Workers are counted in two datasets; each answers per script (the Pages project's Function has a
 # script name of its own). Requests summed over the last 24 hours.
@@ -35,7 +35,7 @@ def summary(text):
             f.write(text + "\n")
 
 
-def ask():
+def ask(hours=24, since=None):
     mock = os.environ.get("CF_USAGE_MOCK")
     if mock:
         return json.load(open(mock))
@@ -43,7 +43,8 @@ def ask():
     if not token or not account:
         return None
     until = datetime.now(timezone.utc).replace(microsecond=0)
-    body = json.dumps({"query": QUERY, "variables": {"account": account, "since": (until - timedelta(hours=24)).isoformat(),
+    since = since or until - timedelta(hours=hours)
+    body = json.dumps({"query": QUERY, "variables": {"account": account, "since": since.isoformat(),
                                                      "until": until.isoformat()}}).encode()
     req = urllib.request.Request(API, data=body, headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
     try:
@@ -56,6 +57,15 @@ def ask():
             return {"errors": [{"message": f"HTTP {e.code}"}]}
     except (OSError, ValueError) as e:
         return {"errors": [{"message": f"{type(e).__name__}: {e}"}]}
+
+
+def runs(d):
+    """The runs in one answer of ask(), or None when it has none."""
+    try:
+        acc = d["data"]["viewer"]["accounts"][0]
+    except (TypeError, KeyError, IndexError):
+        return None
+    return sum(int((g.get("sum") or {}).get("requests") or 0) for k in ("pages", "workers") for g in acc.get(k) or [])
 
 
 def main():
@@ -82,6 +92,18 @@ def main():
         top += f" (partial: {'; '.join(errors)[:200]})"
     line = f"Cloudflare runs in the last 24 hours: {total:,} of the free plan's {LIMIT:,} a day" + (f": {top}" if top else "")
     summary(line)
+    # (2026-12-14: scrapers took the day to 75% between two daily checks. The limit is per UTC day: today's count so far,
+    # plus the last hour's rate to midnight, says where the day is heading; past PROJECT, the run fails and emails.)
+    now = datetime.now(timezone.utc)
+    today, hour = runs(ask(since=now.replace(hour=0, minute=0, second=0, microsecond=0))), runs(ask(hours=1))
+    if today is not None and hour is not None:
+        left = 24 - now.hour - now.minute / 60
+        heading = int(today + hour * left)
+        summary(f"Today (UTC) so far: {today:,}; last hour: {hour:,}; at that rate the day ends near {heading:,}.")
+        if heading > PROJECT:
+            print(f"::error::Cloudflare runs heading for {heading:,} today (limit {LIMIT:,}): {hour:,} in the last hour. "
+                  "Tail the Function (docs/hosting.md, \"Scrapers posing as browsers\") and add the new networks to the rule.")
+            return 1
     if total > FAIL:
         print(f"::error::{line}. Bill pages stop working past {LIMIT:,} until 00:00 UTC: consider Workers Paid ($5 a month).")
         return 1

@@ -603,8 +603,9 @@ jobs:
       # How often Cloudflare ran the bill pages' Function and the Workers in the last 24 hours (tools/cf_usage.py): the free
       # plan allows about 100,000 a day; warns above 30,000, fails above 70,000. Needs "Account Analytics: Read" on the token;
       # without it, a note in the summary.
+      # (Every run since 2026-12-14: scrapers can fill a day between two daily checks; one small query a run.)
       - name: Check Cloudflare's daily runs
-        if: ${{ always() && (github.event.schedule == '50 10 * * *' || inputs.checks) }}
+        if: ${{ always() }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
