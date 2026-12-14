@@ -20,7 +20,10 @@ const BILL = /^[a-z]{2}:\d{4}:[A-Z]{1,7}\d{1,6}$/;
 const EMAIL = /^[^\s@<>"',;:\\()[\]]{1,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
 const MAX_BILLS = 300, MAX_LISTS = 30;
 const SLUG = /^[a-z0-9][a-z0-9-]{0,60}$/;
-// A legislator followed (lists_pages/memberfollow.js's forEmails()): "st|house|slug|name", "ny|S|myrie|Zellnor Myrie".
+// A legislator followed (lists_pages/memberfollow.js's forEmails()): "st|house|slug|name", "ny|S|myrie|Zellnor Myrie"; a
+// governor (the President, DC's Mayor) is house "G" with their page's folder, "ny|G|governor|Kathy Hochul" (2026-12-14):
+// their "bills" are those sent to them (build_data.py's write_members()), so a bill reaching the desk is news, and its
+// decision a step of a bill followed (the follows view takes in member_bills).
 const MEMBER = /^[a-z]{2}\|[A-Z]\|[a-z0-9][a-z0-9-]{0,60}\|[^|<>"]{1,80}$/;
 const MAX_MEMBERS = 50;
 const memberList = (x) => [...new Set((Array.isArray(x) ? x : []).filter((m) => typeof m === "string" && MEMBER.test(m)))].slice(0, MAX_MEMBERS);
@@ -117,7 +120,9 @@ async function readMember(env, member, day, now, got = new Map()) {
     const n = x.m.length / 8, i = fnv(k) % n, p = await file(`v/${session}.${x.m.slice(8 * i, 8 * i + 8)}.m${i}.json`);
     if (!p) return;
     const xs = p[k] || [];
-    const e = xs.find((y) => whole(y[2]) === whole(name) && y[1] === house) || xs.find((y) => whole(y[2]) === whole(name)) || xs.find((y) => y[0] === slug && fold(y[2])[0] === fold(name)[0]);
+    // (As memberfollow.js: a governor only by the full name, a member never the governor's entry.)
+    const e = house === "G" ? xs.find((y) => y[1] === "G" && whole(y[2]) === whole(name))
+      : xs.find((y) => whole(y[2]) === whole(name) && y[1] === house) || xs.find((y) => y[1] !== "G" && whole(y[2]) === whole(name)) || xs.find((y) => y[1] !== "G" && y[0] === slug && fold(y[2])[0] === fold(name)[0]);
     if (!e) continue;
     who = `${e[3] ? `${e[3]} ` : ""}${e[2]}`;
     for (const [num] of e[4]) bills.push(`${st}:${session}:${num}`);
@@ -279,7 +284,7 @@ async function handle(req, env) {
     const ms = (await env.DB.prepare("SELECT m.member, i.name FROM members m LEFT JOIN member_info i ON i.member = m.member WHERE m.person = ? ORDER BY m.since").bind(p.id).all()).results;
     const offRow = (slug, name, field = "off") => form(`/emails/settings?k=${q}`, `<input type="hidden" name="${field}" value="${esc(slug)}"><p class="row"><span>${name}</span><button class="quiet" aria-label="Stop emails about ${esc(name.replace(/<[^>]+>/g, ""))}">Stop</button></p>`);
     const about = (p.stars ? offRow("", `Your starred bills (${n})`) : "") + ls.map((l) => offRow(l.slug, `<a href="/list/${esc(l.slug)}/">${esc(l.title || "A list")}</a>`)).join("")
-      + ms.map((m) => { const [st, , slug, name] = m.member.split("|"); return offRow(m.member, `<a href="/${esc(st)}/${esc(slug)}/">Bills by ${esc(m.name || name)}</a>`, "offm"); }).join("");
+      + ms.map((m) => { const [st, house, slug, name] = m.member.split("|"); return offRow(m.member, `<a href="/${esc(st)}/${esc(slug)}/">${house === "G" ? "Bills sent to" : "Bills by"} ${esc(m.name || name)}</a>`, "offm"); }).join("");
     const radio = (v, t, d) => `<label><input type="radio" name="often" value="${v}"${p.often === v ? " checked" : ""}> <span><b>${t}</b><br><small>${d}</small></span></label>`;
     return html("Your bill emails", `<h1>Your bill emails</h1><p>Sent to <b>${esc(p.email)}</b></p>${said}${form(`/emails/settings?k=${q}`, `<fieldset><legend>How often</legend>${radio("d", "Daily", "Only on days a bill moves")}${radio("w", "Weekly", "Mondays. You could miss a hearing.")}</fieldset><button>Save</button>`)}
 <h2>Emails about</h2>${about || "<p>Nothing now.</p>"}
@@ -372,8 +377,9 @@ async function mailFor(env, p, today) {
   let added = (await env.DB.prepare("SELECT x.bill, i.title FROM lists l JOIN list_bills x ON x.slug = l.slug JOIN list_info i ON i.slug = l.slug JOIN people p ON p.id = l.person WHERE l.person = ?1 AND x.added > ?2 AND x.added > l.since AND NOT EXISTS (SELECT 1 FROM bills b WHERE b.person = ?1 AND b.bill = x.bill) ORDER BY i.title, x.bill").bind(p.id, p.last_sent).all()).results;
   // (Bills a legislator they follow introduced since the last email (or that became theirs), not already followed some
   // other way: "New bills by Sen. Zellnor Myrie: NY S 120".)
-  const fresh = (await env.DB.prepare("SELECT x.bill, i.name title FROM members m JOIN member_bills x ON x.member = m.member JOIN member_info i ON i.member = m.member JOIN people q ON q.id = m.person WHERE m.person = ?1 AND x.added > ?2 AND x.added > m.since AND NOT (q.stars = 1 AND EXISTS (SELECT 1 FROM bills b WHERE b.person = ?1 AND b.bill = x.bill)) ORDER BY i.name, x.bill").bind(p.id, p.last_sent).all()).results;
-  added = [...added, ...fresh.map((x) => ({ ...x, by: 1 }))];
+  const fresh = (await env.DB.prepare("SELECT x.bill, i.name title, m.member FROM members m JOIN member_bills x ON x.member = m.member JOIN member_info i ON i.member = m.member JOIN people q ON q.id = m.person WHERE m.person = ?1 AND x.added > ?2 AND x.added > m.since AND NOT (q.stars = 1 AND EXISTS (SELECT 1 FROM bills b WHERE b.person = ?1 AND b.bill = x.bill)) ORDER BY i.name, x.bill").bind(p.id, p.last_sent).all()).results;
+  // (by: 1 a legislator's new bill, 2 a bill sent to a governor followed.)
+  added = [...added, ...fresh.map(({ member, ...x }) => ({ ...x, by: member.split("|")[1] === "G" ? 2 : 1 }))];
   if (!rows.length && !added.length) return null;
   const since = Object.fromEntries((await env.DB.prepare("SELECT bill, since FROM follows WHERE person = ?").bind(p.id).all()).results.map((x) => [x.bill, isoDay(x.since)]));
   const by = new Map();
@@ -394,13 +400,15 @@ async function mailFor(env, p, today) {
   // (Which lists a bill is on, for one that isn't starred.)
   const on = (await env.DB.prepare("SELECT x.bill, i.title FROM lists l JOIN list_bills x ON x.slug = l.slug JOIN list_info i ON i.slug = l.slug JOIN people p ON p.id = l.person WHERE l.person = ?1 AND NOT (p.stars = 1 AND EXISTS (SELECT 1 FROM bills b WHERE b.person = ?1 AND b.bill = x.bill))").bind(p.id).all()).results;
   for (const b of list) b.lists = [...new Set(on.filter((x) => b.keys.includes(x.bill)).map((x) => x.title).filter(Boolean))];
-  // (And whose bill it is, for a legislator's bill that isn't starred: "By Sen. Zellnor Myrie".)
-  const mine = (await env.DB.prepare("SELECT x.bill, i.name FROM members m JOIN member_bills x ON x.member = m.member JOIN member_info i ON i.member = m.member JOIN people p ON p.id = m.person WHERE m.person = ?1 AND NOT (p.stars = 1 AND EXISTS (SELECT 1 FROM bills b WHERE b.person = ?1 AND b.bill = x.bill))").bind(p.id).all()).results;
+  // (And whose bill it is, for a legislator's bill that isn't starred: "By Sen. Zellnor Myrie"; not a governor's, house "G".)
+  const mine = (await env.DB.prepare("SELECT x.bill, i.name FROM members m JOIN member_bills x ON x.member = m.member JOIN member_info i ON i.member = m.member JOIN people p ON p.id = m.person WHERE m.person = ?1 AND substr(m.member, 4, 1) <> 'G' AND NOT (p.stars = 1 AND EXISTS (SELECT 1 FROM bills b WHERE b.person = ?1 AND b.bill = x.bill))").bind(p.id).all()).results;
   for (const b of list) b.by = [...new Set(mine.filter((x) => b.keys.includes(x.bill)).map((x) => x.name).filter(Boolean))];
   if (!list.length && !added.length) return null;
   const lists = (await env.DB.prepare("SELECT i.title FROM lists l LEFT JOIN list_info i ON i.slug = l.slug WHERE l.person = ? ORDER BY l.since").bind(p.id).all()).results.map((x) => x.title);
-  const members = (await env.DB.prepare("SELECT i.name FROM members m LEFT JOIN member_info i ON i.member = m.member WHERE m.person = ? ORDER BY m.since").bind(p.id).all()).results.map((x) => x.name || "");
-  return alertMail(p.email, list, await keyFor(env, p.id), today, added, { often: p.often, stars: p.stars, lists, members });
+  const ms = (await env.DB.prepare("SELECT m.member, i.name FROM members m LEFT JOIN member_info i ON i.member = m.member WHERE m.person = ? ORDER BY m.since").bind(p.id).all()).results;
+  const gov = (x) => x.member.split("|")[1] === "G", nameOf = (x) => x.name || x.member.split("|")[3] || "";
+  const members = ms.filter((x) => !gov(x)).map(nameOf), govs = ms.filter(gov).map(nameOf);
+  return alertMail(p.email, list, await keyFor(env, p.id), today, added, { often: p.often, stars: p.stars, lists, members, govs });
 }
 export async function morning(env, now = Date.now()) {
   const today = isoDay(now), monday = eastern(now).getUTCDay() === 1;

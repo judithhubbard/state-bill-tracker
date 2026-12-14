@@ -10,6 +10,10 @@
 // day, stage]]]]}, a member in piece BillFacts.hash(lastKey(name)) % n. Found by name, so a member keeps their follow
 // when their page's address changes (a new member of the same last name) or they move to the other house; one not found
 // has left office. The alerts Worker reads the same files (alerts_worker/src/index.js's readMembers()).
+// The governor (the President, DC's Mayor) can be followed too (2026-12-14, the owner: "No follow for Hochul?"): house "G",
+// their page's folder ("governor") as the slug, the bills that reached their desk as the bills (write_members()). Found by
+// the full name only, so when the office changes hands the one followed shows "Not in office now", as a member who left;
+// the follow's id carries the last name ("ny:governor:hochul"), so following the next one is a second follow.
 const MemberFollow = (() => {
   const KEY = "abt:memberfollows";
   const read = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };
@@ -37,8 +41,10 @@ const MemberFollow = (() => {
       const xs = p[k] || [];
       // (The same name, in the same house first; else the same page with the same first letter: someone else at the
       // address isn't them.)
-      const e = xs.find((y) => whole(y[2]) === whole(f.name) && y[1] === f.house) || xs.find((y) => whole(y[2]) === whole(f.name))
-        || xs.find((y) => y[0] === f.slug && fold(y[2])[0] === fold(f.name)[0]);
+      // (A governor is only the governor of that name; a member is never the governor's entry, as one elected governor.)
+      const e = f.house === "G" ? xs.find((y) => y[1] === "G" && whole(y[2]) === whole(f.name))
+        : xs.find((y) => whole(y[2]) === whole(f.name) && y[1] === f.house) || xs.find((y) => y[1] !== "G" && whole(y[2]) === whole(f.name))
+        || xs.find((y) => y[1] !== "G" && y[0] === f.slug && fold(y[2])[0] === fold(f.name)[0]);
       if (!e) continue;
       if (!out.who || +session >= out.at) { out.who = e.slice(0, 4); out.at = +session; }
       for (const [num, last, stage] of e[4]) out.bills.push({ st: f.st, session: +session, num, key: `${f.st}:${session}:${num}`, last: last || "", stage });
@@ -67,18 +73,22 @@ const MemberFollow = (() => {
     o[id] = { ...f, seen: day(), known: Object.fromEntries(now.bills.map((b) => [b.key, b.last])) };
     write(o);
   }
-  const idOf = (st, slug) => `${st}:${slug}`;
+  const idOf = (st, slug, house, name) => (house === "G" ? `${st}:${slug}:${lastKey(name)}` : `${st}:${slug}`);
   // Follows a member ({st, slug, house, name, title}): what they sponsor now is known.
   async function follow(m) {
-    const o = read(), id = idOf(m.st, m.slug);
+    const o = read(), id = idOf(m.st, m.slug, m.house, m.name);
     o[id] = { st: m.st, slug: m.slug, house: m.house, name: m.name, title: m.title || "", since: o[id]?.since || day(), seen: day(), known: null };
     write(o);
     await see(id);
     return id;
   }
   function unfollow(id) { const o = read(); delete o[id]; write(o); }
-  // The follow for a member's page, if any (by its address when followed, or as it is now).
-  const find = (st, slug) => { const o = read(); return Object.keys(o).find((id) => id === idOf(st, slug) || (o[id].st === st && o[id].slug === slug)) || ""; };
+  // The follow for a member's page, if any (by its address when followed, or as it is now); a governor's, of that name.
+  const find = (st, slug, name) => {
+    const o = read();
+    return Object.keys(o).find((id) => (o[id].house === "G" ? o[id].st === st && o[id].slug === slug && whole(o[id].name) === whole(name)
+      : id === idOf(st, slug) || (o[id].st === st && o[id].slug === slug))) || "";
+  };
   // For the bill emails (lists_pages/emails.js): each follow as "st|house|slug|name".
   const forEmails = () => Object.values(read()).map((f) => [f.st, f.house, f.slug, f.name].join("|"));
   return { KEY, read, follow, unfollow, news, see, find, lastKey, forEmails };

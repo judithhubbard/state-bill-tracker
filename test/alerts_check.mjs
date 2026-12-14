@@ -205,6 +205,29 @@ ok(sent.length === m0 + 2 && m2.subject === "A new bill by Sen. Zellnor Myrie", 
 ok((await (await call(`/emails/settings?k=${encodeURIComponent(cb.key)}`)).text()).includes("Bills by Sen. Zellnor Myrie"), "settings name the legislator");
 await call("/emails/sync", { key: cb.key, mremove: ["ny|S|myrie|Zellnor Myrie"] });
 ok(!db.prepare("SELECT COUNT(*) n FROM members").get().n, "unfollowed");
+// A governor followed (2026-12-14): the bills sent to them; one reaching the desk is news ("Sent to Gov. …"), and then its
+// decision as a step; never "by" the governor; someone else with the office's page isn't them.
+const hochul = (bills, name = "Kathy Hochul") => ({ index: { 2025: { l: true, m: "abcd1234" } }, pieces: { "2025.abcd1234.m0.json": { [name.split(" ").pop().toLowerCase()]: [["governor", "G", name, "Gov.", bills]] } } });
+mfiles.ny = hochul([["S810", iso(t0 + 31 * D), 4]]);
+await call("/emails/sync", { key: cb.key, madd: ["ny|G|governor|Kathy Hochul"] });
+const g0 = sent.length;
+await run(32);
+ok(sent.length === g0 && db.prepare("SELECT COUNT(*) n FROM member_bills WHERE member = 'ny|G|governor|Kathy Hochul'").get().n === 1, "the desk when first read isn't news");
+mfiles.ny = hochul([["S810", iso(t0 + 31 * D), 4], ["S811", iso(t0 + 33 * D), 4]]);
+await run(33);
+const gm = sent[sent.length - 1] || { subject: "", text: "" };
+ok(sent.length === g0 + 1 && gm.subject === "A bill was sent to Gov. Kathy Hochul" && gm.text.includes("Sent to Gov. Kathy Hochul: NY S 811") && gm.text.includes("the bills sent to Gov. Kathy Hochul"), `a bill sent to the governor: ${gm.subject}\n${gm.text}`);
+N.S810 = { n: "S810", t: "A bill on the desk", m: [["law", iso(t0 + 34 * D), "Signed by the governor"]], x: [] };
+await run(34);
+const gl = sent[sent.length - 1] || { subject: "", text: "" };
+ok(sent.length === g0 + 2 && /S 810/.test(gl.subject) && !gl.text.includes("(by Gov."), `the governor's decision: ${gl.subject}\n${gl.text}`);
+ok((await (await call(`/emails/settings?k=${encodeURIComponent(cb.key)}`)).text()).includes("Bills sent to Gov. Kathy Hochul"), "settings name the governor");
+mfiles.ny = hochul([["S810", iso(t0 + 34 * D), 5]], "Kevin Hochul");
+db.prepare("UPDATE member_info SET day = '' WHERE member = 'ny|G|governor|Kathy Hochul'").run();
+await run(35);
+ok(!db.prepare("SELECT COUNT(*) n FROM member_bills WHERE member = 'ny|G|governor|Kathy Hochul'").get().n, "a new governor isn't the one followed");
+await call("/emails/sync", { key: cb.key, mremove: ["ny|G|governor|Kathy Hochul"] });
+delete N.S810;
 delete N.S800; delete mfiles.ny;
 // Resend's webhook: only signed calls; a hard bounce deletes the address and keeps it out of sign-ups.
 const crypto = await import("node:crypto");
