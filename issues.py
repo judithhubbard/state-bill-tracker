@@ -145,6 +145,13 @@ NOT_NATURE = (r"!\b(?:soils?|forests?|forestry|trees|timber\w*|vegetation|agricu
 # Not right after "artificial intelligence", "AI" or "machine learning" (AI's algorithm rules: one mention, not two).
 AFTER_AI = "".join(f"(?<!\\b{w}{s})" for w in ("intelligence", "AI", "learning") for s in (" ", ", ", " and ", " or ", "/"))
 
+# Budget bills by their titles, for the issues that leave them out ("budget": False; the owner, 2026-12-14, the college
+# issues: California's budget trailer bills, New York's budget bills, Maryland's Budget Reconciliation and Financing Act,
+# North Dakota's "Budget: North Dakota university system", Utah's "Public Education Budget Amendments", Idaho's
+# "Appropriation, ..., trailer"). Only the title's start: a bill about the budget process isn't one.
+BUDGET = re.compile(r"(?:[^.]{0,80}\b(?:budget )?trailer bill\b|[^.]{0,80}, trailer\b|Budget Act of \d{4}\b|Enacts into law major components of legislation necessary "
+                    r"to implement the state\b[^.]{0,160}\bbudget\b|Budget Reconciliation and Financing Act\b|Budget: |[^.]{0,60}\bBudget Amendments\b|State budget;)", re.I)
+
 # Colleges and universities (2026-12-14, the two college issues): not the Electoral College, a professional college ("the
 # American College of Obstetricians"), or high schools' "college and career readiness".
 HIGHERED = (r"(?:\b(?:(?<!electoral )(?<!career and )(?<!career or )(?<!career, )colleges?(?! of (?:American |the )?(?:\w+ )?(?:physicians|surgeons|obstetricians|cardiology|radiology|pathologists|emergency|chest|nurse|pharmacy|dentists))"
@@ -1236,7 +1243,7 @@ ISSUES = [
                [r"\bcommunity eligibility provision\b"], [r"\bschool food\b"]],
      "filters": {"Free meals for all": [r"\buniversal\b", r"\bfree (?:school )?(?:meals?|lunch|breakfast)", r"\bcommunity eligibility\b", r"\ball students\b"],
                  "Meal debt and lunch shaming": [r"\bdebts?\b", r"\bshaming\b", r"\bshame\b", r"\bunpaid\b"]}},
-    {"id": "collegecost", "group": "Education", "name": "College costs and student debt",
+    {"id": "collegecost", "group": "Education", "name": "College costs and student debt", "budget": False,
      "words": ["tuition", "student loans", "student debt", "loan forgiveness", "financial aid", "free community college", "promise scholarship", "fafsa", "pell grant", "textbooks", "529", "college savings"],
      "rules": [[r"\btuition\b", HIGHERED, NOT_K12AID],
                [r"(?<!in federal )(?<!in the federal )(?<!under federal )\b(?:financial aid|student (?:financial )?aid|need-based (?:aid|grants?|financial)|merit-based (?:aid|scholarships?)|tuition assistance|Pell grants?|FAFSA|free application for federal student aid|"
@@ -1261,7 +1268,7 @@ ISSUES = [
                  "Student loans": [r"\b(?:student|education(?:al)?) (?:loans?|debt|borrowers?)\b", r"\bloan (?:forgiveness|repayment|redemption|cancellation|servic\w*)\b", r"\bPublic Service Loan\b"],
                  "Textbooks": [r"\btextbooks?\b", r"\bcourse materials?\b", r"\bopen educational resources?\b", r"\binclusive access\b"],
                  "College savings": [r"\b529\b", r"\bcollege savings\b", r"\bqualified tuition (?:programs?|plans?)\b", r"\b(?:ScholarShare|my529|Invest529|CollegeAdvantage|Bright Start|Edvest|Path2College|CollegeInvest)\b", r"\bchild(?:ren)?'?s? savings accounts?\b"]}},
-    {"id": "colleges", "group": "Education", "name": "Colleges: oversight, speech and campus life", "body": 0,
+    {"id": "colleges", "group": "Education", "name": "Colleges: oversight, speech and campus life", "body": 0, "budget": False,
      "words": ["tenure", "campus free speech", "academic freedom", "accreditation", "board of regents", "trustees", "legacy admissions", "nil", "student athletes", "hazing", "title ix", "campus safety", "antisemitism", "university"],
      "rules": [[r"\b(?:tenure|post-tenure|tenured)\b", r"\b(?:faculty|professors?|instructors?|academic)\b", HIGHERED],
                [r"\bfaculty\b", r"\b(?:tenure|post-tenure|non-?tenure\w*|workloads?|faculty senates?|academic senates?|academic freedom|syllabi|syllabus|adjuncts?|productivity|faculty (?:hiring|evaluations?|reviews?)|part-time|full-time faculty|collective bargaining|graduate assistants?|faculty (?:trustees?|regents?|appointees?|representatives?))\b", HIGHERED],
@@ -1636,7 +1643,7 @@ def part_issues(head, body="", secs=None, long=False):
         return []
     out = []
     for i in ISSUES:
-        if i.get("sections") is False or matches(i, head, body, long):
+        if i.get("sections") is False or _budget(i, head) or matches(i, head, body, long):
             continue
         if any(_hit(i, s) and CHANGE.search(s) and not FUNDS_ONLY.search(s) for s in secs):
             out.append(i["id"])
@@ -1665,8 +1672,15 @@ def part_section(issue_id, secs):
     return next((s for s in secs if _hit(i, s) and CHANGE.search(s) and not FUNDS_ONLY.search(s)), "")
 
 
+def _budget(issue, head):
+    """Whether the bill is a budget bill an issue with "budget": False leaves out (BUDGET, by its title)."""
+    return issue.get("budget", True) is False and bool(BUDGET.match(head))
+
+
 def matches(issue, head, body="", long=False):
     """Whether a bill is about the issue: a match in the title or summary, or enough in "What it does"."""
+    if _budget(issue, head):
+        return False
     if _hit(issue, head):
         return True
     # For issues with their own "body" (2026-11-17): the opening of "What it does" counts like the title and summary,
@@ -1685,6 +1699,8 @@ def matches(issue, head, body="", long=False):
 def where(issue, head, body="", long=False):
     """Where matches() found the issue: (text, start, end) of the anchor that put the bill on it, in the title and
     summary (head) or in "What it does" (body: its opening, or its first mention that counts), else None."""
+    if _budget(issue, head):
+        return None
     sp = _find(issue, head)
     if sp:
         return head, sp[0], sp[1]

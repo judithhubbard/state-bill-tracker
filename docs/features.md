@@ -188,7 +188,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   pantries, student housing, mental health, pregnant and parenting students, disability services, transfer credit and
   dual enrollment; "What it does"
   never puts a bill on it alone (`"body": 0`: boards and universities are named in passing everywhere), its opening still
-  does. Left out: budget bills and a university's yearly operating appropriation (Illinois's "ordinary and contingent
+  does. Left out: budget bills (by their titles, both issues' `"budget": False`: California's budget trailer bills, New
+  York's budget bills ...; issues.py's `BUDGET`) and a university's yearly operating appropriation (Illinois's "ordinary and contingent
   expenses", Arkansas's), money to one college for a program, positions, research, a registry or a clinic, who may play on
   women's teams (on Transgender people: `NOT_SPORTSEX`), and campus police pay and pensions. DEI on campus stays on DEI and in-state tuition for
   undocumented students on Immigration; a bill can be on both, and each page links its neighbours (`RELATED`: college

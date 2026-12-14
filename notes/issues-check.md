@@ -1245,3 +1245,18 @@ Mexico's higher education major projects fund). Funding, 40 before narrowing the
 education omnibus; California's higher education budget trailer bills, which the owner's "no budget bills" may also mean,
 are in). Hawaii's University wastewater mapping bill (HB 2743 of 2023) is in EXCLUDE.
 
+### Budget bills left out of both college issues (2026-12-14, the owner)
+
+The owner had been told budget bills are left out, but California's higher education budget trailer bills were on
+Colleges' Funding and on College costs. Both issues now have `"budget": False`: a bill whose title starts as a budget
+bill's (issues.py's `BUDGET`) isn't on them: "... (budget) trailer bill", Idaho's "Appropriation, ..., trailer", "Budget
+Act of 2022: ...", New York's "Enacts into law major components of legislation necessary to implement the state ...
+budget", Maryland's Budget Reconciliation and Financing Act, North Dakota's "Budget: North Dakota university system",
+Utah's "Public Education Budget Amendments", Mississippi's "State budget; ...". Only the start of the title, so bills
+about the budget process stay (Texas's Legislative Budget Board study of tuition, New Jersey's tuition schedules adopted
+before the budget, Rhode Island's leftover Promise money, New Mexico's "Higher Ed Funding After Budget Passes").
+
+Colleges: 2,471 bills, 833 this session (CA 107 to 102, NY 222 to 220, MD 66 to 65, MS 167 to 166, ND 7 to 5); Funding 228,
+Students 664, Governance and accreditation 736. College costs: 5,754 bills, 1,707 this session (CA 242 to 214, NY 929 to
+923, ND 25 to 23, ID 22 to 21, UT 41 to 40).
+
