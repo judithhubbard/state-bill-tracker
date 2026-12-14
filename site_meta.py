@@ -49,6 +49,11 @@ def counter_tag(code, crawlers=None):
             "document.head.appendChild(s);})();</script>\n")
 
 
+# Contributions: the State Bill Tracker Stripe account's Payment Link (visitors choose the amount). Linked from the About
+# page and the footers, and from the state pages' "Glad this helped" note (support_meta()).
+SUPPORT = "https://buy.stripe.com/00w6oGfNWcyx4DI9R49EI00"
+
+
 def launched():
     return os.environ.get("LAUNCHED", "0") == "1"
 
