@@ -75,6 +75,28 @@ def visitors(days, tok):
     return (d.get("total") or 0) - (d.get("total_events") or 0)
 
 
+def crawler_visits(days):
+    """Page visits counted on the crawler site (site_meta.py's counter_tag(): a page with no sign of a person within 5
+    seconds counts there, not on the main site; 2026-12-14). Its own read key: GOATCOUNTER_CRAWLERS_TOKEN, else
+    ~/.goatcounter_crawlers_token. None without one."""
+    tok = os.environ.get("GOATCOUNTER_CRAWLERS_TOKEN") or ""
+    if not tok:
+        try:
+            tok = open(os.path.expanduser("~/.goatcounter_crawlers_token")).read().strip()
+        except OSError:
+            return None
+    start, end = G.span(days)
+    req = urllib.request.Request(G.SITE.replace("statebilltracker.", "statebilltracker-crawlers.")
+                                 + f"stats/total?start={start}&end={end}",
+                                 headers={"Authorization": "Bearer " + tok, "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            d = json.load(r)
+    except Exception:
+        return None
+    return (d.get("total") or 0) - (d.get("total_events") or 0)
+
+
 LISTS_API = "https://state-lists.lists-worker.workers.dev/lists/"
 
 
@@ -190,6 +212,8 @@ def build(w, m, now):
     tiles = [("Page visits", w["visitors"], m["visitors"], "a person seeing three pages counts three times"),
              ("New to a state", first7, first30, "first time on a state’s page"),
              ("Came back", back7, back30, "to a state’s page on a later day")]
+    if w.get("crawlers") is not None and m.get("crawlers") is not None:
+        tiles.append(("Crawler visits", w["crawlers"], m["crawlers"], "pages no person touched; left out of the counts above"))
     parts.append('<section><h2>Visitors</h2><div class=tiles>' + "".join(
         f'<div class=tile><div class=lab>{esc(lab)}</div><div class=big>{a:,}</div>'
         f'<div class=sub>{b:,} in 30 days</div><div class=note>{esc(note)}</div></div>'
@@ -308,6 +332,7 @@ def main(a):
     now = datetime.now(timezone.utc)
     w = gather(7, tok)
     m = gather(30, tok)
+    w["crawlers"], m["crawlers"] = crawler_visits(7), crawler_visits(30)
     page = build(w, m, now)
     with open(out, "w") as f:
         f.write(page)

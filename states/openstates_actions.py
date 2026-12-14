@@ -182,7 +182,10 @@ def sessions_of(st):
 def wanted(s, today):
     """A regular session that's live, about to start, or ended within RECENT_DAYS."""
     end = s.get("end_date") or ""
-    return s.get("classification", "primary") == "primary" and (not end or end[:10] >= (today - timedelta(days=RECENT_DAYS)).isoformat())
+    # (Not only the last 183 days, 2026-12-14: Tennessee's, Oklahoma's and Maine's 2025-26 sessions ended in the spring
+    # and still had bills LegiScan's copy left behind. Every session ending this year or last; a file downloads only when
+    # Open States has changed it, so a finished session costs nothing once read.)
+    return s.get("classification", "primary") == "primary" and (not end or int(end[:4]) >= today.year - 1)
 
 
 def fetch_state(st, deadline):
