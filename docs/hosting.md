@@ -181,6 +181,15 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   later), so the owner added a Cloudflare custom rule the same evening (Security rules: "Block DataForSEO", User Agent
   contains DataForSeoBot, Block): blocked there, it never reaches the Function or counts. Cloudflare's preview: 189,000
   of its requests in four days, 38% of the site's traffic over 30 days. If they don't: a rate-limiting rule in Cloudflare, or Workers Paid.
+- **Scrapers posing as browsers (2026-12-14):** 75% warning again at 16:09 UTC. An 80-second tail: 134 requests, about 60%
+  Chrome-on-Mac agents with no referrer from hosting and proxy networks, 14% KeenableBot (an AI search crawler), 22%
+  Meta's link previews (kept), 5% Claude-SearchBot. The owner added two custom rules (Security rules): "Scraper networks",
+  `(ip.src.asnum in {64249 212238 9009 62874 30058 55470 396356 27411 18779} and http.request.uri.path contains "/bill/")`,
+  Managed Challenge (20 Point, EGIHosting, Subnet Digital, code200, LeaseWeb, web2objects); and KeenableBot added to the
+  DataForSEO block rule (`... or (http.user_agent contains "KeenableBot")`). Next sample: 17 in 80 seconds. Not used:
+  Bot Fight Mode (can't be skipped for the site's own checks from GitHub or for link-preview fetchers) and "Block AI
+  bots" (AI search engines cite the site). New networks: tail the deployment (`wrangler pages deployment tail <id>
+  --format json`, the request's `cf.asn`) and add them to the list; or Workers Paid ($5 a month).
 - **`artifact_urls.json` is empty.** Never publish to the NY Claude copies from here.
 
 The notes below are ny-bill-tracker's, copied as they were. They describe the code as it stands.
