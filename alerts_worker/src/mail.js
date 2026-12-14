@@ -75,11 +75,13 @@ function action(b) {
   return { comm: "Write to the committee chair", floor: "Write to your legislator", gov: "Write to the governor", agree: "Write to your legislator" }[(b.x || [])[0]] || "";
 }
 // What a person signed up for, as a sentence: "You signed up for emails about your starred bills and the list "Earth", up
-// to once a day." (the owner, 2026-12-10). who: {often, stars, lists: [titles], members: [legislators' names with title]}.
-export function signedUp({ often = "d", stars = 1, lists = [], members = [] } = {}) {
+// to once a day." (the owner, 2026-12-10). who: {often, stars, lists: [titles], members: [legislators' names with title],
+// govs: [governors' names with title, followed: "the bills sent to Gov. Kathy Hochul"]}.
+export function signedUp({ often = "d", stars = 1, lists = [], members = [], govs = [] } = {}) {
   const names = lists.length > 2 ? `${lists.length} lists` : lists.length ? `the list${lists.length > 1 ? "s" : ""} ${lists.map((t) => `“${t || "Untitled list"}”`).join(" and ")}` : "";
   const people = members.length > 2 ? `the bills of ${members.length} legislators` : members.length ? `bills by ${members.join(" and ")}` : "";
-  const parts = [stars || !(names || people) ? "your starred bills" : "", names, people].filter(Boolean);
+  const sent = govs.length ? `the bills sent to ${govs.join(" and ")}` : "";
+  const parts = [stars || !(names || people || sent) ? "your starred bills" : "", names, people, sent].filter(Boolean);
   const what = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
   return `You signed up for emails about ${what}, ${often === "w" ? "once a week, on Mondays" : "up to once a day"}.`;
 }
@@ -104,18 +106,19 @@ export function alertMail(to, bills, key, today, added = [], who = {}) {
     return { b, changed, first, also, next, stop: `${SITE}/emails/stop?k=${k}&b=${encodeURIComponent(b.key)}` };
   });
   // (The bills a list's author added: "Added to Earth list: NY S 120, NY A 5"; a legislator followed's new bills: "New bills
-  // by Sen. Zellnor Myrie: NY S 120", 2026-12-12.)
-  const groups = [...new Set(added.map((x) => `${x.by ? 1 : 0}|${x.title}`))];
+  // by Sen. Zellnor Myrie: NY S 120", 2026-12-12; a governor followed's: "Sent to Gov. Kathy Hochul: NY S 120", 2026-12-14.)
+  const groups = [...new Set(added.map((x) => `${x.by || 0}|${x.title}`))];
   const news = groups.map((g) => {
-    const by = g[0] === "1", title = g.slice(2), xs = added.filter((x) => `${x.by ? 1 : 0}|${x.title}` === g);
-    return { head: by ? `New bill${xs.length === 1 ? "" : "s"} by ${title}` : `Added to ${title || "a list"}`, links: xs.map((x) => {
+    const by = g[0], title = g.slice(2), xs = added.filter((x) => `${x.by || 0}|${x.title}` === g);
+    return { head: by === "2" ? `Sent to ${title}` : by === "1" ? `New bill${xs.length === 1 ? "" : "s"} by ${title}` : `Added to ${title || "a list"}`, links: xs.map((x) => {
       const [st, s, n] = x.bill.split(":");
       return [placed({ st, n }), `${SITE}/${st}/bill/${s}/${n}`];
     }) };
   });
-  const byOnly = added.length && added.every((x) => x.by), heads = [...new Set(added.map((x) => x.title))];
+  const byOnly = added.length && added.every((x) => x.by === 1), heads = [...new Set(added.map((x) => x.title))];
+  const sentOnly = added.length && added.every((x) => x.by === 2);
   const line = (x) => `<p style="margin:0 0 10px">${x}</p>`;
-  return { from: FROM, to: [to], reply_to: REPLY, subject: big ? `${placed(big)} ${about(big.steps[0])}${more ? `, and ${more} more` : ""}` : byOnly ? `${added.length === 1 ? "A new bill" : `${added.length} new bills`} by ${heads.length === 1 ? heads[0] : "legislators you follow"}` : `${added.length === 1 ? "A bill was" : `${added.length} bills were`} added to ${heads.length === 1 ? heads[0] : "your lists"}`,
+  return { from: FROM, to: [to], reply_to: REPLY, subject: big ? `${placed(big)} ${about(big.steps[0])}${more ? `, and ${more} more` : ""}` : sentOnly ? `${added.length === 1 ? "A bill was" : `${added.length} bills were`} sent to ${heads.length === 1 ? heads[0] : "the governors you follow"}` : byOnly ? `${added.length === 1 ? "A new bill" : `${added.length} new bills`} by ${heads.length === 1 ? heads[0] : "legislators you follow"}` : `${added.length === 1 ? "A bill was" : `${added.length} bills were`} added to ${heads.length === 1 ? heads[0] : "your lists"}`,
     headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
     // (The change leads, in the biggest words; the title is small under it; what to do is a plain link: the owner, 2026-12-10.)
     html: shell(items.map(({ b, first, also, next, stop }) => `<div style="padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid ${L}"><p style="margin:0 0 4px;font-size:17px;line-height:1.4"><a href="${esc(b.u)}" style="color:${T};font-weight:600;text-decoration:none;white-space:nowrap">${esc(placed(b))}</a> <b>${esc(first)}</b></p>${b.t ? `<p style="margin:0 0 4px;font-size:15px;color:${M}">${esc(b.t)}</p>` : ""}${also ? `<p style="margin:0 0 4px;font-size:15px">${esc(also)}</p>` : ""}${next ? `<p style="margin:0 0 4px;font-size:15px">Next: ${esc(next)}</p>` : ""}${b.lists && b.lists.length ? `<p style="margin:0 0 4px;font-size:14px;color:${M}">On ${esc(b.lists.join(", "))}</p>` : ""}${b.by && b.by.length ? `<p style="margin:0 0 4px;font-size:14px;color:${M}">By ${esc(b.by.join(" and "))}</p>` : ""}<p style="margin:8px 0 0;font-size:14px">${b.act ? `<a href="${esc(`${b.u}?contact`)}" style="color:${T}">${esc(b.act)}</a><span style="color:${M}"> &nbsp;·&nbsp; </span>` : ""}<a href="${esc(stop)}" style="color:${M}">Stop emails about this bill</a></p></div>`).join("")

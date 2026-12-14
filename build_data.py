@@ -3374,7 +3374,8 @@ def write_members(session, inputs, legs):
     Your bills and in the bill emails (lists_pages/memberfollow.js, alerts_worker/). data/v/<session>.<hash>.m<k>.json,
     {last name (member_key()): [[slug, house, name, title, [[number, last action's day, stage], ...]], ...]}, a member in
     piece shard_of(member_key(name), n); every member is listed, with or without bills, so a member not found has left
-    office. Prime sponsors only (each version's, as the rows' sponsor line: bills_by_member()). The pieces' hashes go in
+    office. Prime sponsors only (each version's, as the rows' sponsor line: bills_by_member()). The governor is listed as
+    a member of house "G" with the bills that reached their desk (2026-12-14). The pieces' hashes go in
     data/status.json as the session's "m" (8 characters each)."""
     import hashlib
     by = bills_by_member(inputs, legs) if legs else {}
@@ -3384,6 +3385,23 @@ def write_members(session, inputs, legs):
             continue
         bills = [[lead, row[3] or "", row[2]] for lead, row in by.get(leg["id"], [])]
         entries[member_key(leg["name"])].append([leg["slug"], leg["house"], leg["name"], leg["title"], bills])
+    # The governor (the President, DC's Mayor) too, for following them (2026-12-14, the owner: "No follow for Hochul?"):
+    # house "G", their page's folder (GOV_SLUG) as the slug, and the bills that reached their desk this session: on it
+    # (stage 4), and their decisions (law 5, vetoed 6) since they took office; not the laws sent to the voters instead.
+    # Found by the full name, so a new governor isn't the one followed (memberfollow.js: "Not in office now").
+    if entries:
+        try:
+            facts = json.load(open(os.path.join(HERE, "states", "legislatures.json")))["states"].get(STATE) or {}
+            g = governors.facts_governor(facts) if facts.get("governor") else None
+            if g and g[0]:
+                nxt = facts.get("governorNext")
+                since = nxt[2] if nxt and nxt[0] == g[0] else governors.in_office(P)[1]
+                desk = [[lead, row[3] or "", row[2]] for _, lead, row, _d, _m, flags, *_ in inputs["rows"]
+                        if row[2] in (4, 5, 6) and "v" not in (flags or "") and (row[2] == 4 or (row[3] or "") >= since)]
+                title = {"us": "President", "dc": "Mayor"}.get(STATE, "Gov.")
+                entries[member_key(g[0])].append([GOV_SLUG, "G", g[0], title, desk])
+        except Exception as e:  # (No governor to follow rather than no build.)
+            print(f"   LOOK: the member pieces have no governor: {type(e).__name__}: {e}")
     if not entries:
         return ""
     def make(n):

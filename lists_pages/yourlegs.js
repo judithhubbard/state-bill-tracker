@@ -95,7 +95,7 @@ const YourLegs = (() => {
       const d = stateDistricts(st, seats, seats.s), low = seats.low;
       const houses = d ? ["S", low].filter((h, i, a) => a.indexOf(h) === i) : [];
       const cards = [];
-      if (seats.g) cards.push({ st, slug: "", house: "G", title: st === "dc" ? "Mayor" : "Gov.", name: seats.g[0], href: `/${st}/${seats.g[2]}`, office: st === "dc" ? "Mayor" : "Governor", place: "", party: PARTY[seats.g[1]] || seats.g[1] || "", photo: seats.g[3] || "", phone: seats.g[4] || "", email: seats.g[6] || "", form: seats.g[5] || "", elect: "", gov: true });
+      if (seats.g) cards.push({ st, slug: String(seats.g[2] || "").replace(/\/$/, ""), house: "G", title: st === "dc" ? "Mayor" : "Gov.", name: seats.g[0], href: `/${st}/${seats.g[2]}`, office: st === "dc" ? "Mayor" : "Governor", place: "", party: PARTY[seats.g[1]] || seats.g[1] || "", photo: seats.g[3] || "", phone: seats.g[4] || "", email: seats.g[6] || "", form: seats.g[5] || "", elect: "", gov: true });
       if (d) cards.push(...people(st, seats, d, houses));
       if (d && seats.e) cards.push(...elect(st, seats, { now: d, next: stateDistricts(st, seats, seats.e.s) || d }, houses));
       groups.push({ label: stName(st), cards, note: d ? "" : "Look up your address, or choose your county, to see your state legislators." });

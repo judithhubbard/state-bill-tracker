@@ -1333,6 +1333,7 @@ function issueOrder(s) {
   const byLast = (a, b) => last(b).localeCompare(last(a));
   const cmp = { latest: (a, b) => s.newKeys.has(b.key) - s.newKeys.has(a.key) || byLast(a, b),
     stage: (a, b) => stage(b) - stage(a) || byLast(a, b),
+    desk: (a, b) => (stage(b) === 4) - (stage(a) === 4) || byLast(a, b),
     state: (a, b) => placeName(a.st).localeCompare(placeName(b.st)) || byLast(a, b) }[s.sort];
   return s.all.slice().sort(cmp);
 }
@@ -1434,6 +1435,8 @@ async function drawMembers() {
   shown.sort((a, b) => (k(b) > 0) - (k(a) > 0) || placeName(now[a].st).localeCompare(placeName(now[b].st)) || now[a].name.localeCompare(now[b].name));
   drawYours();
   $("fmHead").hidden = $("fmList").hidden = !shown.length;
+  // (A governor isn't a legislator: "People you follow" once one is followed.)
+  $("fmHead").textContent = shown.some((id) => now[id].house === "G") ? "People you follow" : "Legislators you follow";
   $("fmNone").hidden = !!shown.length;
   $("fmList").innerHTML = shown.map((id) => `<li class="fi" data-fm="${esc(id)}"><button type="button" class="fi-head" aria-expanded="false" aria-controls="fmb-${domId(id)}">${fmHead(id, now[id])}</button>`
     + `<div class="fi-body" id="fmb-${domId(id)}" hidden></div></li>`).join("");
@@ -1459,6 +1462,8 @@ $("tablist").addEventListener("click", (e) => {
   countUse("your-bills/jumped to a legislator");
 }, true);
 const FM_SORTS = [["latest", "Latest action"], ["stage", "Furthest along"]];
+// (A governor's: the bills sent to them. On the desk first: those still waiting on them, issueOrder()'s "desk".)
+const FM_GOV_SORTS = [["latest", "Latest action"], ["desk", "On the desk first"]];
 async function openMember(id, li) {
   const f = MemberFollow.read()[id], n = FM[id]?.news, body = li.querySelector(".fi-body");
   if (!f) return;
@@ -1468,10 +1473,11 @@ async function openMember(id, li) {
   const news = new Set(n.fresh.map((b) => crossKey(b.st, b.session, b.num)));
   const all = n.bills.map((b) => ({ ...b, key: crossKey(b.st, b.session, b.num) }));
   const who = memberName(f), page = `<a href="/${esc(f.st)}/${esc(f.slug)}/">${n.who === null ? "Their page" : `${esc(who)}’s page`}</a>`;
-  const sort = all.length > 1 ? `<select class="fi-sort" aria-label="Order">${FM_SORTS.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select>` : "";
+  const gov = f.house === "G";
+  const sort = all.length > 1 ? `<select class="fi-sort" aria-label="Order">${(gov ? FM_GOV_SORTS : FM_SORTS).map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select>` : "";
   const sessions = new Set(all.map((b) => b.session)).size;
-  body.innerHTML = (n.who === null ? `<p class="muted fi-quiet">${esc(who)} isn’t in office now.</p>` : !all.length ? `<p class="muted fi-quiet">No bills by ${esc(who)} in the current session yet.</p>` : news.size ? "" : `<p class="muted fi-quiet">Nothing new since ${since}.</p>`)
-    + (all.length ? `<div class="fi-bar"><h3 class="fi-h">${all.length} bill${all.length === 1 ? "" : "s"} in ${sessions > 1 ? "current sessions" : "the current session"}</h3>${sort}</div>`
+  body.innerHTML = (n.who === null ? `<p class="muted fi-quiet">${esc(who)} isn’t in office now.</p>` : !all.length ? `<p class="muted fi-quiet">${gov ? `No bills have reached ${esc(who)} in the current session yet.` : `No bills by ${esc(who)} in the current session yet.`}</p>` : news.size ? "" : `<p class="muted fi-quiet">Nothing new since ${since}.</p>`)
+    + (all.length ? `<div class="fi-bar"><h3 class="fi-h">${all.length} bill${all.length === 1 ? "" : "s"}${gov ? ` sent to ${esc(f.title === "Gov." ? "the governor" : `the ${f.title}`)}` : ""} in ${sessions > 1 ? "current sessions" : "the current session"}</h3>${sort}</div>`
       + `<div class="fi-all"></div><p class="fi-show" hidden><button type="button" class="linkish" data-fmmore></button></p>` : "")
     + `<p class="fi-foot">${page}<button type="button" class="linkish" data-unfm="${esc(id)}">Unfollow</button></p>`;
   Object.assign(FM[id], { all, newKeys: news, sort: "latest", shown: Math.max(FI_PAGE, news.size), isNew: (x) => news.has(x.key) });

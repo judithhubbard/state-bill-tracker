@@ -43,7 +43,11 @@ main { max-width: 1040px; margin: 0 auto; }
 .yl-pt { margin: 0; font-size: 13.5px; color: var(--ink-2); }
 .yl-ct { margin: 8px 0 0; font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
 .yl-ct a { overflow-wrap: anywhere; text-decoration: none; }
-.yl-ct a:hover, .yl-ct a:focus-visible { text-decoration: underline; }
+/* (The contacts stay teal: the site's orange hover, left on a phone number after it was tapped to call (touch screens keep
+   :hover), made the governor's look unlike the rest. 2026-12-14, the owner. Underlined on a real hover or the keyboard.) */
+.yl-ct a, .yl-ct a:hover, .yl-ct a:visited { color: var(--navy); }
+.yl-ct a:focus-visible { text-decoration: underline; }
+@media (hover: hover) { .yl-ct a:hover { text-decoration: underline; } }
 .yl-el { display: inline-block; margin: 6px 0 0; font: 600 12.5px/1.2 var(--body); color: var(--ink-2); background: var(--paper); border: 1px solid var(--rule); border-radius: 999px; padding: 3px 10px; }
 .yl-fb { margin: auto 0 0; align-self: flex-start; }
 .yl-el { align-self: flex-start; }
@@ -88,7 +92,7 @@ function card(c) {
   const ct = [c.phone ? `<a href="tel:${esc(tel(c.phone))}">${esc(c.phone)}</a>` : "", c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : "",
     !c.email && c.form ? `<a href="${esc(c.form)}" target="_blank" rel="noopener">${c.gov || /contact|email|message/i.test(c.form) ? "Contact form" : "Website"} ↗</a>` : "",
     c.gov && !c.phone && !c.form ? `<a href="${esc(c.href)}">How to reach them ›</a>` : ""].filter(Boolean);
-  const on = c.slug && MemberFollow.find(c.st, c.slug);
+  const on = c.slug && MemberFollow.find(c.st, c.slug, c.name);
   const follow = c.slug ? `<button type="button" class="yl-fb" data-follow="${esc(c.st)}|${esc(c.slug)}|${esc(c.house)}|${esc(c.title)}|${esc(c.name)}" aria-pressed="${on ? "true" : "false"}">${on ? "Following" : "Follow"}</button>` : "";
   return `<li class="yl-c">${ph}<div class="yl-b"><p class="yl-nm">${c.href ? `<a href="${esc(c.href)}">${nm}</a>` : nm}</p>`
     + (office ? `<p class="yl-of">${esc(office)}</p>` : "") + (c.party ? `<p class="yl-pt">${esc(c.party)}</p>` : "")
@@ -119,7 +123,7 @@ document.addEventListener("click", async (e) => {
   const f = e.target.closest("[data-follow]");
   if (f) {
     const [st, slug, house, title, name] = f.dataset.follow.split("|");
-    const id = MemberFollow.find(st, slug);
+    const id = MemberFollow.find(st, slug, name);
     if (id) { MemberFollow.unfollow(id); countUse("your-legislators/unfollowed"); }
     else { f.disabled = true; await MemberFollow.follow({ st, slug, house, title, name }); countUse("your-legislators/followed"); }
     draw();

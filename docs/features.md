@@ -244,6 +244,21 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   member taking a shared last name's address or a member moving to the other house in January 2027; their address, house
   and title are updated as found. A member found in no live session shows "Not in office now". Signed up for emails: their
   bills are in the same email (notes/email-alerts.md).
+  **Following a governor (2026-12-14, the owner: "No follow for Hochul?"):** Follow on the governor's page card
+  (/<st>/governor/, Congress's President at /us/president/, DC's Mayor; tracker.html's `followGov()` in `renderGovCard()`,
+  public site only) and on the governor's card on /your-legislators/, as a legislator's; a row on Your bills' Legislators
+  tab ("Gov. Kathy Hochul", the list's heading then "People you follow"), opening to "N bills sent to the governor in the
+  current session": the bills that reached their desk (on it, stage 4) and their decisions since taking office (became
+  law, stage 5; vetoed, 6), not laws sent to the voters instead; ordered by Latest action or On the desk first; New = a bill
+  newly sent, or one with a newer last action (a decision). Same store, `abt:memberfollows`, as house "G" with the page's
+  folder as the slug and the last name in the id ("ny:governor:hochul"); data: the governor is one more entry in each live
+  session's member pieces, [GOV_SLUG, "G", full name, "Gov."/"President"/"Mayor", [[number, last action's day, stage]]]
+  (build_data.py's `write_members()`; no new files). Found only by the full name (legislatures.json's governor, as the
+  page's), never the slug, so when the office changes hands the follow shows "Not in office now", as a member who left,
+  and the new governor's Follow is a new follow; a legislator's follow never turns into the governor's entry. Emails
+  (alerts_worker): "ny|G|governor|Kathy Hochul"; a bill newly sent is "Sent to Gov. Kathy Hochul: NY S 120" (subject "A
+  bill was sent to Gov. …"), its decision then comes as a step of a bill followed (the follows view takes in member_bills),
+  never "By Gov. …"; settings say "Bills sent to Gov. Kathy Hochul".
   **Your legislators (2026-12-13, the owner: "one that shows both state and federal", "will need to be able to handle
   different years"):** the Legislators tab on Your bills is always there and opens with a "Your legislators" box: the
   visitor's state (the governor, their state senator and lower-house member, several where a district elects several),

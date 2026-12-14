@@ -3548,6 +3548,7 @@ function renderGovCard() {
         <p class="pc-desk" id="govDeskLine" hidden></p>
         ${govNext() ? `<p>${govNext()}</p>` : ""}
         ${GOV_REACH ? `<p class="pc-reachline">${GOV_REACH}</p>` : ""}
+        ${followGov() ? `<p class="pfollow" id="pFollow" data-gov="1">${followHtml(followGov())}</p>` : ""}
       </div>
     </div>
     <aside class="pc-side">
@@ -10742,17 +10743,20 @@ function wire() {
     for (const li of ul.querySelectorAll("li[hidden]")) li.hidden = false;
     m.closest("li").remove();
   });
+  // (And the governor's page's, renderGovCard(): followGov().)
+  const followOf = (box) => (box.dataset.gov ? followGov() : LEGS.find((x) => x.slug === box.dataset.slug));
   document.addEventListener("click", async (e) => {
-    const b = e.target.closest?.("#pFollow .fb"), box = b && b.parentNode, L = box && LEGS.find((x) => x.slug === box.dataset.slug);
+    const b = e.target.closest?.("#pFollow .fb"), box = b && b.parentNode, L = box && followOf(box);
     if (!L) return;
-    const id = MemberFollow.find(STATE.code || "ny", L.slug);
+    const id = MemberFollow.find(STATE.code || "ny", L.slug, L.name);
+    const what = L.house === "G" ? "governor" : "legislator";
     b.disabled = true;
-    if (id) { MemberFollow.unfollow(id); countUse("legislator/unfollowed"); }
-    else { await MemberFollow.follow({ st: STATE.code || "ny", slug: L.slug, house: L.house, name: L.name, title: L.title }); countUse("legislator/followed"); }
+    if (id) { MemberFollow.unfollow(id); countUse(`${what}/unfollowed`); }
+    else { await MemberFollow.follow({ st: STATE.code || "ny", slug: L.slug, house: L.house, name: L.name, title: L.title }); countUse(`${what}/followed`); }
     box.innerHTML = followHtml(L);
     if (e.detail === 0) box.querySelector(".fb").focus();
   });
-  addEventListener("storage", (e) => { const box = $("pFollow"), L = box && LEGS.find((x) => x.slug === box.dataset.slug); if (e.key === MemberFollow.KEY && L) box.innerHTML = followHtml(L); });
+  addEventListener("storage", (e) => { const box = $("pFollow"), L = box && followOf(box); if (e.key === MemberFollow.KEY && L) box.innerHTML = followHtml(L); });
   // (Not "if (ROOT)": wire() runs before the data tag sets ROOT. loadIssues() does nothing on Claude copies, and the
   // menu stays hidden there: syncIssue().)
   {
@@ -12605,9 +12609,16 @@ const mistakeLine = (who) => ROOT ? `<p>See a mistake? <a href="mailto:statebill
 // Following a legislator (2026-12-12, the owner): "Follow" on their page; their bills, new ones marked, on Your bills
 // (lists_pages/memberfollow.js, the same follows). Public site only (ROOT): Your bills isn't on the Claude copies.
 function followHtml(L) {
-  const on = !!MemberFollow.find(STATE.code || "ny", L.slug);
+  const on = !!MemberFollow.find(STATE.code || "ny", L.slug, L.name);
   return `<button type="button" class="fb" aria-pressed="${on}">${on ? "Following ✓" : "Follow"}</button>`
-    + `<span class="where"${on ? "" : " hidden"}>Their new bills show in <a href="/your-bills/#legislators">Your bills</a></span>`;
+    + `<span class="where"${on ? "" : " hidden"}>${L.house === "G" ? "Bills sent to them" : "Their new bills"} show in <a href="/your-bills/#legislators">Your bills</a></span>`;
+}
+// The governor (the President, the Mayor) as a follow (2026-12-14, the owner: "No follow for Hochul?"): house "G", their
+// page's folder as the slug, the bills that reach their desk (build_data.py's write_members()). null on a Claude copy.
+function followGov() {
+  const g = DATA.govNow;
+  if (!ROOT || !DATA.govPage || !g?.name) return null;
+  return { slug: DATA.govPage.replace(/\/$/, ""), house: "G", name: g.name, title: { us: "President", dc: "Mayor" }[STATE.code] || "Gov." };
 }
 function renderPerson(L, past) {
   if (!L) return;
