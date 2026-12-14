@@ -74,7 +74,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   "Check who is in office" (2026-12-11 18:22 UTC): handled the same day (Arkansas's successors in states/office_known.json, Colorado's download run).
 
 ### In progress (2026-12-11)
-- **Members in 2027, left:** Louisiana's two House runoffs (python3 states/us/elected.py after Dec 12).
+- Louisiana (2026-12-14): the Dec 12 runoffs are in (Firment, Miguez, R; elected.py rerun). When Cleo Fields (S14) is
+  sworn in and Miguez (S22) and Firment (H22) resign in January, the Legislature's own members list changes and the site
+  follows; check data/la/members.json then and fix the Senate note in states/elected_2026.json.
 - "What changed in this version" for North Carolina, Michigan and Ohio: built, filling in over about 8 runs each.
 - **Home page in Google** (the owner, 2026-12-10): new icon, site name, title and description; after Google reads the page
   again (Search Console, "Request indexing"), look about Dec 15.
@@ -133,7 +135,7 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
   those pages too, not yet read: point members() there), Pennsylvania 29 to 4 (the members lists' "Contact Member"
   pages; the 4 senators-elect have none). New York has none missing.
 - states/elected_2026.json to update when decided: Texas House District 93 (the winner ruled ineligible December 4) and
-  District 61's recount, Louisiana's U.S. House runoffs (Dec 12), Georgia House 103 and 161 (contested).
+  District 61's recount, Georgia House 103 and 161 (contested).
 - Maine: Senate District 29 is the one seat still empty on the live site (21 and 30 are now placed).
 - Hawaii: Brenton Awa (S:23) still shows as Republican (he left the party Nov 6; no official list read gives party).
 - Tennessee's Senate leader: McNally left on Nov 3 (LEADERS still names him; Jack Johnson from Jan 12, LEADERS_NEXT).

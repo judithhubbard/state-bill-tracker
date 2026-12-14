@@ -3134,7 +3134,7 @@
   ["H", "150th", "A'Yonna Kellum", "D"],
   ["H", "61", "Keresa Richardson", "R"]
 ]},
-"us": {"as_of": "2026-12-11", "members": [
+"us": {"as_of": "2026-12-14", "members": [
   ["S", "Alabama", 2, "Barry Moore", "R", ""],
   ["S", "Alabama", 3, "Katie Britt", "R", ""],
   ["S", "Alaska", 2, "Mary Peltola", "D", ""],
@@ -3412,6 +3412,8 @@
   ["H", "Louisiana", 2, "Troy Carter", "D", ""],
   ["H", "Louisiana", 3, "Clay Higgins", "R", ""],
   ["H", "Louisiana", 4, "Mike Johnson", "R", ""],
+  ["H", "Louisiana", 5, "Gabe Firment", "R", ""],
+  ["H", "Louisiana", 6, "Blake Miguez", "R", ""],
   ["H", "Maine", 1, "Chellie Pingree", "D", ""],
   ["H", "Maine", 2, "Paul LePage", "R", ""],
   ["H", "Maryland", 1, "Andy Harris", "R", ""],

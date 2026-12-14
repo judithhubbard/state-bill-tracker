@@ -702,7 +702,7 @@
      "D": 10,
      "R": 28,
      "vacant": 1,
-     "note": "no 2026 election (next regular election 2027). Current makeup per Wikipedia: District 14 vacant since Sen. Larry Selders (D) died in July 2026; Wikipedia's infobox says 27 R, its roster 28.",
+     "note": "no 2026 election (next regular election 2027). Current makeup per Wikipedia: District 14 vacant since Sen. Larry Selders (D) died in July 2026 (special election December 12, 2026: Cleo Fields, D, 82%, vacant until sworn in); Wikipedia's infobox says 27 R, its roster 28. Sen. Blake Miguez (R, District 22) and Rep. Gabe Firment (R, House District 22) won U.S. House seats December 12 and leave in January.",
      "notUp": true
     },
     "H": {
@@ -2017,8 +2017,7 @@
     },
     "H": {
      "D": 260,
-     "R": 173,
-     "uncalled": 2,
+     "R": 175,
      "before": {
       "R": 218,
       "caucus": "R",
@@ -2026,7 +2025,7 @@
       "I": 1,
       "vacant": 2
      },
-     "note": "Checked 2026-12-10: 260 after Minnesota's 1st District recount (AP, December 3). Undecided: Louisiana's 5th and 6th districts, runoffs December 12."
+     "note": "Checked 2026-12-14: 260 after Minnesota's 1st District recount (AP, December 3). Louisiana's 5th and 6th districts, runoffs December 12: Gabe Firment and Blake Miguez (R), projected (AP)."
     }
    },
    "governor": [
