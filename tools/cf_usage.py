@@ -59,6 +59,36 @@ def ask(hours=24, since=None):
         return {"errors": [{"message": f"{type(e).__name__}: {e}"}]}
 
 
+# The networks sending the most bill-page requests in the last hour (zone analytics: needs "Zone: Analytics: Read" on the
+# token, else it says so), for the alarm's message: the culprit and the rule to paste (2026-12-14, the owner).
+NETS = """query($zone: String!, $since: Time!, $until: Time!) {
+  viewer { zones(filter: {zoneTag: $zone}) {
+    httpRequestsAdaptiveGroups(limit: 8, orderBy: [count_DESC], filter: {datetime_geq: $since, datetime_lt: $until,
+      clientRequestPath_like: "%/bill/%", securityAction_neq: "block"}) {
+      count dimensions { clientAsn clientASNDescription } } } } }"""
+ZONE = os.environ.get("CLOUDFLARE_ZONE_ID", "")
+# The ASNs already in the "Scraper networks" rule (docs/hosting.md): the message's rule adds the new ones to these.
+RULE = [64249, 212238, 9009, 62874, 30058, 55470, 396356, 27411, 18779, 3257]
+
+
+def networks():
+    """[(count, asn, name), ...] for the last hour's bill pages, or a reason it couldn't read them."""
+    token = os.environ.get("CLOUDFLARE_API_TOKEN")
+    if not token or not ZONE:
+        return "no CLOUDFLARE_ZONE_ID"
+    until = datetime.now(timezone.utc).replace(microsecond=0)
+    body = json.dumps({"query": NETS, "variables": {"zone": ZONE, "since": (until - timedelta(hours=1)).isoformat(),
+                                                    "until": until.isoformat()}}).encode()
+    req = urllib.request.Request(API, data=body, headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            d = json.load(r)
+        rows = d["data"]["viewer"]["zones"][0]["httpRequestsAdaptiveGroups"]
+    except Exception as e:
+        return f"couldn't read them ({type(e).__name__}; the token may need Zone Analytics: Read)"
+    return [(g["count"], g["dimensions"]["clientAsn"], g["dimensions"]["clientASNDescription"]) for g in rows]
+
+
 def runs(d):
     """The runs in one answer of ask(), or None when it has none."""
     try:
@@ -102,13 +132,29 @@ def main():
         summary(f"Today (UTC) so far: {today:,}; last hour: {hour:,}; at that rate the day ends near {heading:,}.")
         # (Only when the current rate is itself too high, past RATE a day: a day already high from earlier hours, its
         # cause dealt with, would fail every run until midnight otherwise.)
+        # (The steps below send the emails, once each; this line only reports the pace, as every 30 minutes would
+        # otherwise email again and again.)
         if heading > PROJECT and hour * 24 > RATE:
-            print(f"::error::Cloudflare runs heading for {heading:,} today (limit {LIMIT:,}): {hour:,} in the last hour. "
-                  "Tail the Function (docs/hosting.md, \"Scrapers posing as browsers\") and add the new networks to the rule.")
-            return 1
-    if total > FAIL and (hour is None or hour * 24 > RATE):
-        print(f"::error::{line}. Bill pages stop working past {LIMIT:,} until 00:00 UTC: consider Workers Paid ($5 a month).")
-        return 1
+            print(f"::warning::Heading for {heading:,} today at the last hour's rate.")
+    # Steps of the day's allowance (2026-12-14, the owner: "check before we get to 75%: 25%, 50%"): the first run past
+    # each step that day fails once (an email), naming the networks. (25% only before noon UTC: at that pace the day
+    # passes 50,000; ordinary days pass 25,000 in the evening.) Once: the count 30 minutes ago was under the step.
+    # (The 30-minute watch alone, CF_STEPS=1, usage-watch.yml: a publish in the same half hour would email twice.)
+    if today is not None and os.environ.get("CF_STEPS"):
+        before = today - (runs(ask(hours=0.5)) or 0)
+        for step in (75000, 50000, 25000):
+            if before < step <= today and (step > 25000 or now.hour < 12):
+                nets = networks()
+                top = "; ".join(f"{name} (ASN {asn}): {c:,}" for c, asn, name in nets[:5]) if isinstance(nets, list) else nets
+                new = [asn for c, asn, name in (nets if isinstance(nets, list) else []) if c >= 0.15 * max(hour or 1, 1) and asn not in RULE and asn]
+                rule = ("(ip.src.asnum in {" + " ".join(str(a) for a in RULE + new) + "} and http.request.uri.path contains \"/bill/\")") if new else ""
+                summary(f"Bill pages in the last hour by network: {top}")
+                print(f"::error::Cloudflare runs passed {step * 100 // LIMIT}% of today's {LIMIT:,} ({today:,} by {now:%H:%M} UTC; "
+                      f"{hour or 0:,} in the last hour). Top networks: {top}."
+                      + (f" New network(s) to add: paste into \"Scraper networks\": {rule}" if rule else " No new network stands out."))
+                return 1
+    if total > FAIL:
+        print(f"::warning::{line}. Bill pages stop working past {LIMIT:,} until 00:00 UTC.")
     if total > WARN:
         print(f"::warning::{line}")
     return 0

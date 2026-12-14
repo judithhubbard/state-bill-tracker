@@ -1,0 +1,26 @@
+# Cloudflare's daily allowance (100,000 Function runs: bill and legislator pages) every 30 minutes, apart from the
+# publishes (2026-12-14, the owner: scrapers took a day near the limit between two checks). tools/cf_usage.py fails the
+# run (GitHub emails the owner) when the day is heading past 80,000 at the last hour's rate, naming the biggest new
+# network and the "Scraper networks" rule to paste (docs/hosting.md). One small query a run; nothing else.
+name: Watch Cloudflare usage
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  usage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - name: Check Cloudflare's daily runs
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
+          CF_STEPS: "1"
+        run: python3 tools/cf_usage.py
