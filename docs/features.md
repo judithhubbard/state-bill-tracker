@@ -2310,3 +2310,11 @@ title or excerpt (`textOk()`). The map has a Congress tile in its empty top row,
 in the "in" menu. "Follow this issue in [place]" and the list's "in" menu are one choice: picking one place in either
 shows that place's bills and is where a follow goes; before a choice the national page says "every state" (not the
 state last visited, which read as if the page were that state's alone).
+
+**Who sponsors it, by chamber (2026-12-14, the owner).** When a bill's names come from both houses (Texas's Senate bills
+list their House sponsors; a joined record's twins name the same people; Colorado, California and South Dakota list both
+houses' sponsors), the fold lists each person once under their own chamber, the bill's own first, then by party, each
+bill's first-named sponsor marked "(lead)" (`sponsorGroups()`). A full name is matched to one member anywhere; a
+co-sponsor not matched that way goes with the house most of that version's matched co-sponsors are in (SB 10's "David
+Cook" is the House's, not Sen. Molly Cook). The fold's line counts the same people ("Phil King, Candy Noble and 86 others ·
+1 Democrat, 82 Republicans"). One house's names alone keep the version-by-version list.

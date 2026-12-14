@@ -471,6 +471,9 @@ footer p { margin: 0; max-width: 90ch; }
 /* (":root" so a panel heading keeps its look at any level, over a view's own h2 style.) */
 :root :is(.whatdoes, .sponsors, .keydates) > :is(h2, h3, h4, h5, h6) { margin: 0 0 4px; font: 600 12px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .sponsors p { margin: 0 0 3px; font-size: 13.5px; }
+.sponsors .spg { margin: 8px 0 2px; } .sponsors .spg:first-of-type { margin-top: 0; }
+.sponsors .spp { margin: 0 0 4px 14px; font-size: 13.5px; } .sponsors .spp details.cosp { display: inline; } .sponsors .spw { font-weight: 600; color: var(--ink-2); }
+.sponsors .spn { margin-top: 6px; font-size: 12.5px; }
 .whatdoes { display: grid; gap: 6px; }
 .whatdoes .wd-stmt p { margin: 0 0 6px; font-size: 14px; }
 .whatdoes .wd-stmt p.muted { font-size: 12.5px; margin: 0; }
@@ -8477,8 +8480,71 @@ function whatItDoes(b, head = true) {
 // current_vers(), which counts the parties the same way); each version's line says which text it is (2026-12-01).
 // (A state's rewrite keeps its versions and sponsors: rewrite.newVer is Congress's.)
 const nowVers = (b) => { const n = b.rewrite?.newVer ? b.vers.filter((v) => v.p[0] === b.rewrite.h) : []; return n.length ? n : b.vers; };
+// A member a bill names, found in their own house: the version's house first, else the other house when only it has the
+// name (Texas's Senate bills list their House sponsors; a joined record's twins name the same people).
+function legFind(house, name) {
+  const look = (h) => {
+    const same = LEGS.filter((x) => x.house === h && lastName(x.name) === lastName(name));
+    return LEGS.find((x) => x.house === h && x.apiName === name) || (same.length === 1 ? same[0] : null);
+  };
+  const here = look(house);
+  if (here) return here;
+  const other = Object.keys(STATE.houses).filter((h) => h !== house).map(look).filter(Boolean);
+  return other.length === 1 ? other[0] : null;
+}
+// Everyone on the bill by chamber, then party, each person once (2026-12-14, the owner: Texas's SB 10 listed its House
+// sponsors as its "co-sponsors", then HB 2696 the same people again, and it read as 81 senators on a Senate bill). Used
+// when the names come from both houses; [[house, [[party word, [html names]], ...], count], ...].
+function sponsorGroups(b, nm) {
+  const by = new Map(), order = { D: 0, R: 1, I: 2, O: 3, "": 4 };
+  // (A full name matches one member anywhere; a version's co-sponsors not matched that way go with the house most of its
+  // matched co-sponsors are in: SB 10's "David Cook" is Rep. David Cook, its "Schatzline" a House member too, not a
+  // senator.)
+  const exact = (n) => { const m = LEGS.filter((x) => x.name === n || x.apiName === n); return m.length === 1 ? m[0] : null; };
+  for (const v of nowVers(b)) {
+    const primes = new Set([v.sponsor, ...v.cosponsors.slice(0, v.extraPrimes)].filter(Boolean));
+    const tally = {};
+    for (const n of v.cosponsors.slice(v.extraPrimes)) { const L = exact(n); if (L) tally[L.house] = (tally[L.house] || 0) + 1; }
+    const most = Object.entries(tally).sort((x, y) => y[1] - x[1])[0]?.[0] || v.p[0];
+    for (const n of [v.sponsor, ...v.cosponsors].filter(Boolean)) {
+      if (/Committee|Commission/.test(n)) continue;
+      const home = primes.has(n) ? v.p[0] : most, L = exact(n) || legFind(home, n), h = L ? L.house : home, key = L ? `id:${L.id}` : `${h}|${lastName(n)}`;
+      if (!by.has(h)) by.set(h, new Map());
+      const g = by.get(h), had = g.get(key);
+      // (A lead in their own house's version: "Phil King (lead)".)
+      const lead = n === v.sponsor && v.p[0] === h;
+      g.set(key, { n: L ? L.name : n, h, L, party: L ? legParty(L) : "", lead: !!(lead || had?.lead) });
+    }
+  }
+  const word = { D: "Democrats", R: "Republicans", I: "Independents", O: "Others", "": "Party not shown" };
+  // (The bill's own house first: SB 10's senators, then the House.)
+  const first = b.vers[0]?.p[0];
+  return [...by.entries()].sort(([a], [c]) => (c === first) - (a === first)).map(([h, g]) => {
+    const ppl = [...g.values()];
+    const parties = [...new Set(ppl.map((x) => x.party))].sort((a, c) => order[a] - order[c]);
+    return [h, parties.map((p) => {
+      const these = ppl.filter((x) => x.party === p).sort((a, c) => c.lead - a.lead || lastName(a.n).localeCompare(lastName(c.n)));
+      return [word[p], these.map((x) => `${nm(x.h, x.n)}${x.lead ? ' <span class="muted">(lead)</span>' : ""}`), p];
+    }), ppl.length];
+  });
+}
 function sponsorsBlock(b) {
   const page = PRESET?.who && LEG_BY_ID[PRESET.who];
+  // (Names from both houses, and no Idaho-style "through"/"with" or floor sponsors to keep with their version: by
+  // chamber, then party, each person once.)
+  const mineIn = (h) => new Set([...myReps().filter((r) => r.house === h).map((r) => r.last), ...(page && page.house === h ? [lastName(page.name)] : [])]);
+  const plain = (v) => !v.via && !v.also?.length && !v.floor?.length;
+  if (nowVers(b).every(plain) && !b.rewrite?.newVer) {
+    const nmH = (h, n) => (mineIn(h).has(lastName(n)) ? `<b>${legLink(h, n)}</b>` : legLink(h, n));
+    const groups = sponsorGroups(b, nmH);
+    if (groups.length > 1) {
+      const fold = (names) => names.length > 24 ? `${names.slice(0, 20).join(", ")} <details class="cosp"><summary>and ${num(names.length - 20)} more</summary>${names.slice(20).join(", ")}</details>` : names.join(", ");
+      const rows = groups.map(([h, parts, k]) => `<p class="spg"><b>${esc(HOUSE[h] || h)}</b> <span class="muted">· ${num(k)}</span></p>`
+        + parts.map(([w, names]) => `<div class="spp"><span class="spw">${esc(w)} (${num(names.length)})</span> ${fold(names)}</div>`).join(""));
+      const nums = nowVers(b).map((v) => esc(SN(v.p)));
+      return `<div class="sponsors"><h4>Who sponsors it</h4>${rows.join("")}<p class="muted spn">On ${andList(nums)}${nums.length > 1 ? ", counted once each" : ""}.</p></div>`;
+    }
+  }
   const which = (v) => !b.rewrite?.newVer ? "" : v.p[0] === b.rewrite.h ? ` <span class="muted">(the ${esc(HOUSE[b.rewrite.h])}'s new text)</span>`
     : ` <span class="muted">(the ${esc(HOUSE[v.p[0] === "S" ? "S" : LOW])}'s original text)</span>`;
   const vers = b.rewrite?.newVer ? [...nowVers(b), ...b.vers.filter((v) => !nowVers(b).includes(v))] : b.vers;
@@ -10517,11 +10583,16 @@ function histHint(html, b) {
 function sponsHint(b) {
   const vs = nowVers(b);
   const names = new Set(vs.flatMap((v) => [v.sponsor, ...v.cosponsors].filter(Boolean).map((n) => `${v.p[0]}|${n}`)));
-  const total = b.partyCount?.[2];
+  // (Names from both houses: the count sponsorsBlock()'s list shows, each person once by chamber.)
+  const groups = vs.every((v) => !v.via && !v.also?.length && !v.floor?.length) && !b.rewrite?.newVer ? sponsorGroups(b, (h, n) => n) : [];
+  const grouped = groups.length > 1 ? groups.reduce((s, g) => s + g[2], 0) : 0;
+  const total = grouped || b.partyCount?.[2];
   const listed = total > 0 ? total : Math.max(names.size, ...vs.map((v) => (v.cosp || 0) + (v.sponsor ? 1 : 0)));
   const leads = [...new Set(vs.map((v) => v.sponsor).filter(Boolean))].slice(0, 2);
   const rest = listed - leads.length;
-  const party = NOPARTY ? "" : partyTag(b).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace(/^.*?Sponsors?:\s*/i, "").trim();
+  const tally = (p) => groups.reduce((s, g) => s + g[1].filter((x) => x[2] === p).reduce((k, x) => k + x[1].length, 0), 0);
+  const party = NOPARTY ? "" : grouped ? [["D", "Democrat"], ["R", "Republican"]].map(([p, w]) => [tally(p), w]).filter(([k]) => k).map(([k, w]) => `${num(k)} ${w}${k === 1 ? "" : "s"}`).join(", ")
+    : partyTag(b).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace(/^.*?Sponsors?:\s*/i, "").trim();
   const who = !leads.length ? "" : rest > 0 ? `${leads.join(", ")} and ${num(rest)} other${rest === 1 ? "" : "s"}` : andList(leads);
   return [who, party].filter(Boolean).join(" · ");
 }
