@@ -131,6 +131,8 @@ DESC = {
     "plastics": "Bills about plastics and packaging: bag and foam bans, producer responsibility for packaging, microplastics, bottle deposits, recycling labels.",
     "heat": "Bills that protect workers from heat: heat illness standards, water, rest and shade, and limits on local rules.",
     "samesex": "Bills about same-sex marriage: protecting marriage equality in state law, repealing old bans, or defining marriage as between a man and a woman.",
+    "collegecost": "Bills about what college costs: tuition and fees, free community college, state financial aid and scholarships, student loans and loan forgiveness, textbooks, and 529 college savings.",
+    "colleges": "Bills about how colleges and universities are run: tenure and faculty, free speech on campus, accreditation and governing boards, admissions, college athletes’ pay, hazing, sexual assault and safety on campus, closures and mergers, and money for one college or its buildings.",
 }
 
 def tokens():
@@ -1198,7 +1200,8 @@ SHORT = {"datacenters": "data centers", "pfas": "PFAS", "ai": "artificial intell
          "filmtax": "film tax credits", "estatetax": "estate taxes", "sintax": "tobacco and alcohol taxes", "homeinsurance": "homeowners insurance",
          "bail": "bail and pretrial", "overdose": "drugs and overdoses", "contraception": "contraception",
          "mentalhealth": "mental health and 988", "foodadditives": "food additives", "schoolmeals": "school meals",
-         "plastics": "plastics and packaging", "heat": "workplace heat", "samesex": "same-sex marriage"}
+         "plastics": "plastics and packaging", "heat": "workplace heat", "samesex": "same-sex marriage",
+         "collegecost": "college costs", "colleges": "colleges"}
 
 
 def step(n):
