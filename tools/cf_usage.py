@@ -14,7 +14,7 @@ Usage: python3 tools/cf_usage.py   (CF_USAGE_MOCK=file.json reads a saved API an
 import json, os, sys, urllib.request
 from datetime import datetime, timedelta, timezone
 
-WARN, FAIL, LIMIT, PROJECT = 30000, 70000, 100000, 80000
+WARN, FAIL, LIMIT, PROJECT, RATE = 30000, 70000, 100000, 80000, 50000
 API = "https://api.cloudflare.com/client/v4/graphql"
 # Pages Functions and Workers are counted in two datasets; each answers per script (the Pages project's Function has a
 # script name of its own). Requests summed over the last 24 hours.
@@ -100,11 +100,13 @@ def main():
         left = 24 - now.hour - now.minute / 60
         heading = int(today + hour * left)
         summary(f"Today (UTC) so far: {today:,}; last hour: {hour:,}; at that rate the day ends near {heading:,}.")
-        if heading > PROJECT:
+        # (Only when the current rate is itself too high, past RATE a day: a day already high from earlier hours, its
+        # cause dealt with, would fail every run until midnight otherwise.)
+        if heading > PROJECT and hour * 24 > RATE:
             print(f"::error::Cloudflare runs heading for {heading:,} today (limit {LIMIT:,}): {hour:,} in the last hour. "
                   "Tail the Function (docs/hosting.md, \"Scrapers posing as browsers\") and add the new networks to the rule.")
             return 1
-    if total > FAIL:
+    if total > FAIL and (hour is None or hour * 24 > RATE):
         print(f"::error::{line}. Bill pages stop working past {LIMIT:,} until 00:00 UTC: consider Workers Paid ($5 a month).")
         return 1
     if total > WARN:
