@@ -567,6 +567,10 @@ table.oc th { vertical-align: bottom; }
 .home-link a { color: var(--navy); text-decoration: none; }
 .home-link a:hover, .home-link a:focus-visible { text-decoration: underline; }
 @media (max-width: 820px) { .home-link { position: static; justify-self: start; } }
+/* (The site links sit at the top right over the eyebrow line: a long one, "Massachusetts General Court · 2025–26 session ·
+   Updated …", wraps short of them instead of running under them.) */
+.mast { container-type: inline-size; }
+@media (min-width: 821px) { .mast .eyebrow { max-width: calc(100cqw - 430px); line-height: 1.35; } }
 /* (Four links on one line at phone width: tighter, and "About" is in the footer too. 2026-12-13.) */
 @media (max-width: 420px) { .home-link { gap: 4px 12px; font-size: 12.5px; } #siteAboutTop { display: none; } }
 /* Party control under the title (balance.py, written in by the build for the current session): the letter carries the meaning. */
