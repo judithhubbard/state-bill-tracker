@@ -26,6 +26,12 @@ python3 test/vacant_check.py
 # Top-level functions declared twice silently replace each other (no error), so look for them.
 DUPES=$(grep -oE '^(async )?function [A-Za-z0-9_]+' tracker.html | awk '{print $NF}' | sort | uniq -d)
 if [ -n "$DUPES" ]; then echo "Functions declared twice: $DUPES"; exit 1; fi
+# The same in the build's Python (2026-12-14: a second build_data.py member_key() replaced the first and failed every
+# state's build in the publish).
+for f in build_data.py issues_site.py person_pages.py front_page.py search_site.py; do
+  PYD=$(grep -oE '^def [A-Za-z0-9_]+' "$f" | awk '{print $2}' | sort | uniq -d)
+  if [ -n "$PYD" ]; then echo "$f: functions defined twice: $PYD"; exit 1; fi
+done
 
 # GitHub runs each job's commands under "bash -e", so "a.py; x=$?; b.py" stops at a.py's failure and b.py never runs
 # (Alabama's contacts.py, 2026-12-03): write "x=0; a.py || x=$?; b.py".
