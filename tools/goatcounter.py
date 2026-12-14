@@ -102,6 +102,20 @@ def hit_rows(days=30, tok=None, now=None):
         for h in d.get("hits") or []:
             out[h["path_id"]] = {"path": h.get("path") or "", "title": h.get("title") or "",
                                  "event": bool(h.get("event")), "count": h.get("count") or 0}
+    # (The paths pager misses some: it lists paths in the order of their text but pages with after=<id>, ids above
+    # the last one, so ids between are skipped; visit/first and the stars went uncounted until 2026-12-13. The most
+    # counted paths are also read straight from stats/hits, a page at a time, leaving out the ones already read on
+    # earlier pages while the address stays short enough.)
+    seen = []
+    while True:
+        time.sleep(PAUSE)
+        d = get(f"stats/hits?start={start}&end={end}&limit=100" + ("&exclude_paths=" + ",".join(map(str, seen)) if seen else ""), tok)
+        for h in d.get("hits") or []:
+            seen.append(h["path_id"])
+            out.setdefault(h["path_id"], {"path": h.get("path") or "", "title": h.get("title") or "",
+                                          "event": bool(h.get("event")), "count": h.get("count") or 0})
+        if not d.get("more") or not d.get("hits") or len(seen) > 600:
+            break
     return sorted(out.values(), key=lambda r: -r["count"])
 
 
