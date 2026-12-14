@@ -475,8 +475,7 @@ def analytics_tags():
                  f'data-cf-beacon=\'{{"token": "{P.CF_ANALYTICS_TOKEN}"}}\'></script>\n')
     code = P.GOATCOUNTER_CODE or site_meta.GOATCOUNTER
     if code:
-        tags += (f'<script data-goatcounter="https://{code}.goatcounter.com/count" '
-                 'async src="https://gc.zgo.at/count.js"></script>\n')
+        tags += site_meta.counter_tag(code)
     return tags
 
 

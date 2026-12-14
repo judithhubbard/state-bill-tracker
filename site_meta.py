@@ -16,6 +16,21 @@ SITE_NAME = "State Bill Tracker"
 # GoatCounter's site code for the whole site (<code>.goatcounter.com); counted only once launched. A state's own
 # profile.py GOATCOUNTER_CODE, if set, takes its place on that state's pages.
 GOATCOUNTER = "statebilltracker"
+# Automated browsers (headless Chrome, a browser driven by a program, no screen, a user agent naming a bot) aren't
+# counted as visitors (2026-12-14, the owner: a crawler's 1,248 loads of Massachusetts bill pages in one night). Once
+# the owner makes a second GoatCounter site for them, its code goes here and they're counted there instead.
+GOATCOUNTER_CRAWLERS = ""
+
+
+def counter_tag(code, crawlers=None):
+    """The visit counter's script: real visitors to `code`, automated browsers to the crawler site (or nowhere)."""
+    crawlers = GOATCOUNTER_CRAWLERS if crawlers is None else crawlers
+    return ("<script>(function(){var n=navigator,u=n.userAgent||'';"
+            "var bot=n.webdriver||!(screen&&screen.width)||/HeadlessChrome|Lighthouse|PhantomJS|bot\\b|crawl|spider|slurp/i.test(u);"
+            f"var c=bot?'{crawlers}':'{code}';if(!c)return;"
+            "var s=document.createElement('script');s.async=true;"
+            "s.setAttribute('data-goatcounter','https://'+c+'.goatcounter.com/count');"
+            "s.src='https://gc.zgo.at/count.js';document.head.appendChild(s);})();</script>\n")
 # Contributions: the State Bill Tracker Stripe account's Payment Link (visitors choose the amount). Linked from the About
 # page and the footers, and from the state pages' "Glad this helped" note (support_meta()).
 SUPPORT = "https://buy.stripe.com/00w6oGfNWcyx4DI9R49EI00"
@@ -43,8 +58,7 @@ def analytics(code=None):
     code = GOATCOUNTER if code is None else code
     if not (launched() and code):
         return ""
-    return (f'<script data-goatcounter="https://{code}.goatcounter.com/count" '
-            'async src="https://gc.zgo.at/count.js"></script>\n')
+    return counter_tag(code)
 
 
 def state_root(public_url, site_url):
