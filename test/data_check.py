@@ -525,6 +525,7 @@ def check(state):
     check_stalled_panels(state, loaded)
     check_governor_days(state, loaded)
     check_rereferrals(state, loaded)
+    check_openstates(state, C, loaded)
     # A veto overridden later, still shown as a veto (states/overrides.py, docs/data-traps.md, 2026-12-03): Massachusetts
     # 2021-22's light H4005-H4018 (chapters of the session laws), Idaho 2023's H 292 ("Veto OVERRIDDEN by both House and
     # Senate", chapter 200), Kansas's SB 117 and Hawaii's SB 2077 of 2015-16. A vetoed record whose history, after its
@@ -2413,6 +2414,58 @@ def check_rereferrals(state, loaded):
                                f"e.g. {missed[:4]}")
         if wrong:
             say(state, "FAIL", f"{s}: {len(wrong)} bills shown in another committee after a re-referral, e.g. {wrong[:4]}")
+
+
+def check_openstates(state, C, loaded):
+    """The LegiScan states that add Open States' lines (states/openstates_actions.py, 2026-12-14; docs/data-traps.md,
+    "A LegiScan copy behind"). LOOK: how many bills Open States had lines of more than OS_LAG days newer than LegiScan's
+    copy (the merge adds them), and the newest session shown with no Open States copy. FAIL: a bill Open States' lines say became
+    law (signed, without signature, over the veto) that isn't a law here after the merge: Rhode Island's H 7183 / S 2260 of
+    2026, made law over the veto on 2026-12-01 and still shown as vetoed."""
+    R = getattr(C, "RULES", None)
+    if not getattr(R, "openstates", False):
+        return
+    OSA = importlib.import_module("states.openstates_actions")
+    OS_LAG = 7
+    for s, recs in loaded.items():
+        lines = OSA.lines_for(state, s)
+        if not lines:
+            if s == max(loaded):
+                say(state, "LOOK", f"{s}: no Open States copy (data/{state}/openstates/{s}.json.gz): no lines added")
+            continue
+        late = [(n, a, b) for n, a, b in OSA.AHEAD.get((state, s), []) if not a or
+                (date.fromisoformat(b) - date.fromisoformat(a)).days > OS_LAG]
+        got = (R.checks.get(s) or {})
+        # Still behind after the merge, of those: Open States' newest line against the record's newest step (which counts
+        # the days a state's decode() gives outcomes from its other sources: Maine's signings from laws.py). (Only bills
+        # behind in LegiScan's copy: a record dates some lines by the day they name, Oklahoma's "Approved by Governor
+        # 05/20/2026" entered on 05-29.)
+        today = date.today().isoformat()
+        behind = {n for n, _, _ in late}
+        still = []
+        for r in recs:
+            if not any(re.sub(r"^[HS](LD\d)", r"\1", n) in behind for n in r["nums"]):
+                continue
+            mine = (r.get("last") or "")[:10]
+            theirs = max((x[0] for n in r["nums"] for x in lines.get(re.sub(r"^[HS](LD\d)", r"\1", n)) or [] if x[0] and x[0] <= today),
+                         default="")
+            if theirs and mine and (date.fromisoformat(theirs) - date.fromisoformat(mine)).days > OS_LAG:
+                still.append(f"{r['nums'][0]} {mine} -> {theirs}")
+        say(state, "LOOK", f"{s}: Open States added {got.get('Open States lines added', 0)} lines to "
+                           f"{got.get('bills with Open States lines', 0)} bills; {len(late)} bills were over {OS_LAG} days "
+                           f"behind in LegiScan's copy" + (f" (e.g. {[f'{n} {a or None} -> {b}' for n, a, b in late[:3]]})" if late else "")
+            + f"; {len(still)} still are on the page" + (f", e.g. {still[:4]}" if still else ""))
+        wrong = []
+        for r in recs:
+            if r["stage"] == 5 or r.get("_kind") == "amendment" or "const" in (r.get("topics") or []):
+                continue
+            for n in r["nums"]:
+                law = OSA.law_line(lines.get(re.sub(r"^[HS](LD\d)", r"\1", n)) or [])
+                if law:
+                    wrong.append(f"{n} (stage {r['stage']}; Open States {law[0]}: {law[1][:60]})")
+                    break
+        if wrong:
+            say(state, "FAIL", f"{s}: {len(wrong)} bills Open States shows as law aren't laws here, e.g. {wrong[:4]}")
 
 
 def check_light(state):

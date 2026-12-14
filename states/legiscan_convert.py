@@ -201,6 +201,10 @@ class Rules:
     # (Oklahoma's four of 2023-02-07, "Committee On Judiciary: DO PASS", 47-0). None: not checked.
     committee_max = None
 
+    # True: lines LegiScan's copy lacks or has late are added from Open States' bulk files (states/openstates_actions.py:
+    # Tennessee, Oklahoma, Maine, Rhode Island, 2026-12-14).
+    openstates = False
+
     def __init__(self):
         self.parties_ = {}   # session -> {(house, name): "D"/"R"}
         self.checks = {}     # session -> LegiScan's status against the stages here
@@ -235,6 +239,9 @@ class Rules:
         """decode() with the line's index in b["history"], for states whose lines need their neighbors (Vermont's House
         writes a roll call's result on its own line next to the question). Default: decode()."""
         return self.decode(action, chamber, b, kind)
+
+    def forget(self, b):
+        """Drop what decode_line() kept of bill b's history, which has changed (Maine reads a bill's lines all at once)."""
 
     def committee_vote(self, desc):
         """A roll call's description -> the committee's name if it's a committee vote, else None (a floor vote)."""
@@ -607,10 +614,20 @@ def load_session(R, session):
     S = Session(R, session)
     by_num = {}
     kinds = {}
+    os_lines = os_bills = 0
+    st = os.path.basename(os.path.normpath(R.data_dir))
+    if R.openstates:
+        from states import openstates_actions as OSA
+        OSA.AHEAD.pop((st, session), None)
     for b in R.bills(session, S.folder):
         k = R.include(b)
         if k:
             R.prepare(b, k)
+            if R.openstates:
+                # Open States' lines LegiScan's copy lacks or has late (states/openstates_actions.py), 2026-12-14.
+                from states import openstates_actions as OSA
+                got = OSA.merge(R, st, session, b, k, number(b["bill_number"]))
+                os_lines, os_bills = os_lines + got, os_bills + bool(got)
             n = R.number(b)
             by_num[n], kinds[n] = b, k
     parties = {}
@@ -769,11 +786,15 @@ def load_session(R, session):
         }
         if kind == "amendment":
             rec["keyDates"][4] = rec["keyDates"][5] = rec["keyDates"][6] = ""
-        if stage == 6:
+        # (A law passed over the veto keeps the governor's reasons too, as build_data.py's veto_note() shows them: Rhode
+        # Island's H 7183 / S 2260 of 2026, 2026-12-14.)
+        if stage == 6 or (stage == 5 and w["overridden"]):
             rec["vetoMemo"] = R.veto_memo(session, rec)
         for n in group:
             index[n] = len(recs)
         recs.append(rec)
+    if R.openstates:
+        check["bills with Open States lines"], check["Open States lines added"] = os_bills, os_lines
     R.checks[session] = dict(check)
     os.makedirs(R.data_dir, exist_ok=True)
     json.dump(texts, open(os.path.join(R.data_dir, f"texts_{session}.json"), "w"), ensure_ascii=False)

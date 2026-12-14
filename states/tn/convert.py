@@ -261,6 +261,7 @@ def short_title(b):
 
 class Tennessee(L.Rules):
     data_dir = P.DATA
+    openstates = True  # Open States adds the lines LegiScan lacks (states/openstates_actions.py)
     timezone = P.TIMEZONE
     lower = "H"
     gates = {"Calendar", "Calendar and Rules"}

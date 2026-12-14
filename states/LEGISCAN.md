@@ -173,3 +173,46 @@ barred to us; those already read are kept); Rhode Island's committee roll calls;
 would come from the history lines alone, the second source each state's NOTES.md describes); phones for new members; the
 converters' history rules, written for LegiScan's phrasing, need redoing for each state. **Gained:** public domain,
 no query budget, official wording of the histories, Rhode Island's abstracts, Tennessee's fiscal notes.
+
+## Open States as a second source of history lines (2026-12-14, built)
+
+The owner's decision after the measurement above: a partial switch. LegiScan stays the base for Tennessee, Oklahoma,
+Maine and Rhode Island (Tennessee's cosponsors, Oklahoma's staff summaries, Rhode Island's and Oklahoma's committee votes,
+the hearing calendars); Open States adds the history lines LegiScan's copy lacks or has late. The trigger: Rhode Island's
+H 7183 / S 2260 of 2026, made law over the veto on 2026-12-01, still shown as vetoed (docs/data-traps.md, "A LegiScan copy
+behind the legislature").
+
+- **Download** (`states/openstates_actions.py`, in the LegiScan job right after legiscan.py, `|| true`, at most 6 minutes a
+  run, run even when legiscan.py fails): once a day a state (once more that day if a file failed or the run ran out of
+  time), one API request (the jurisdiction's sessions and their bulk files' names: 4 a day of the free 250, 8 at most,
+  shared with Arizona, Hawaii, Iowa and openstates_check.py), then each regular
+  session that is live, about to start or ended within 183 days has its public CSV bulk file downloaded when its name or
+  `updated_at` changed (no API request; rebuilt about 23:00 UTC on days the data changed, so up to a day behind; Tennessee's
+  is about 140 MB zipped). Only the history lines are kept, data/<st>/openstates/<session>.json.gz (well under 1 MB a
+  session), in the state's cache with the rest of data/<st>. A failed download keeps the last copy; sessions older than
+  the window keep the copy last read.
+- **Merge** (`merge()`, from `load_session()` when the state's Rules set `openstates = True`): only bills LegiScan has. A
+  line dated after LegiScan's newest line is added unless LegiScan has the same words within the 14 days before; a line on
+  LegiScan's newest day only when the state's decode() reads it as an outcome (signed, without signature, veto, override,
+  chapter) LegiScan doesn't have that day; an outcome LegiScan already has (signed or without signature, veto, chapter,
+  sent; an override by the same house) is never added twice, by the decode or by the words (Maine's "Signed by Governor",
+  which LegiScan's copy lacks and laws.py already gives). Open States' wording (Rhode Island's "12/01/2026 " prefix off),
+  marked `"openstates": True`, added at the end by day; the state's decode() reads it, so stages come from the history
+  text, never from Open States' classifications. LegiScan's lines, votes, sponsors and texts are never changed. No file,
+  or a stale one, adds nothing. Rhode Island's decode reads the override lines: "Governor's veto overridden by House",
+  "Senate sustains the action of the House" (an override only after one), "Effective Notwithstanding Governor's veto"
+  ("Became law over the governor's veto"); a law over a veto keeps the governor's letter (`vetoMemo` for stage 5 overridden
+  laws too, as build_data.py's veto_note() shows it).
+- **Measured on the owner's copies (2026-12-14):** the LegiScan copies of 2025-26 (TN read 2026-08-02, OK 06-28, ME 11-01,
+  RI 09-13) against the measurement's Open States files. Rhode Island 2026: 9 lines on 2 bills (H 7183 and S 2260: the
+  calendar line, both houses' overrides and the law; now stage 5, "Became law over the governor's veto", the veto letter
+  kept). Oklahoma 2025-26: 15 lines on 7 bills (HB 4126 passed the House 91-5 on 2026-03-25, which LegiScan's record lacks;
+  4 "Died in conference" lines of 2026-05-14; HB 1395's withdrawal from committee). Maine 2025-26: 33 lines on 1 bill (LD
+  1223, no history at all in LegiScan's copy; 969 "Signed by Governor" lines not added, laws.py already gives them).
+  Tennessee 2025-26: none (LegiScan's copy was as new as Open States'). Laws and vetoes counted the same as before in each
+  state, but for Rhode Island's pair. test/data_check.py's `check_openstates()` LOOKs at the counts and FAILs on a bill
+  Open States' lines show as law that isn't stage 5.
+- **The getBill allowance:** with Open States filling late lines, a finished session's bills could be read less often by
+  getBill (the master list and Sunday's dataset still keep stages current). Not changed: the owner decides the budget.
+  Worth deciding in January 2027 (the legiscan-budget-plan memory) once the first weeks show how often Open States' lines
+  are the only source of a step.

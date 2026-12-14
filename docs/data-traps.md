@@ -482,6 +482,16 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   Illinois's amendatory vetoes and New Jersey's conditional vetoes the Legislature didn't accept are vetoes (each
   constitution treats them so); Massachusetts's governor's amendments never taken up are stage 3 (its governor's
   amendment returns the bill to the Legislature, it isn't a veto).
+- **A LegiScan copy behind the legislature (2026-12-14).** Rhode Island overrode the veto of H 7183 / S 2260 of 2026
+  (building energy benchmarking) on 2026-12-01; LegiScan's copy still ended "Vetoed by Governor" (2026-06-24), and the site
+  showed a veto for two weeks. LegiScan reads a finished session's bills rarely, and a bill's master-list line alone (the
+  change between full reads) can miss a later step. Also found: Oklahoma's HB 4126 of 2026, whose LegiScan record stops at
+  its committee report (2026-02-26, the same change_hash in the master list) though it passed the House 91-5 on 03-25 and
+  went to the Senate; Maine's LD 1223 of 2025-26 with no history lines at all in LegiScan's copy. Since 2026-12-14
+  Tennessee, Oklahoma, Maine and Rhode Island add Open States' lines LegiScan lacks (states/openstates_actions.py,
+  states/LEGISCAN.md). test/data_check.py's `check_openstates()` LOOKs at how many lines and bills Open States added and how
+  many bills were over 7 days behind in LegiScan's copy (and how many of those still are on the page), and FAILs on a bill whose Open States lines say it became law
+  (signed, without signature, "Effective Notwithstanding Governor's veto") that isn't stage 5 after the merge.
 - **A lead from a bill's text that is only a definition or a tie-bar (2026-12-03).** Texas's 'In this section,
   "homeless individual":' then "(1) means an individual who: ... (i) a supervised ..." (HB 440 and five more, 2025 and
   2027) was quoted as the bill's lead: the definitions skip took "(i)" for the next lettered subsection, and the
