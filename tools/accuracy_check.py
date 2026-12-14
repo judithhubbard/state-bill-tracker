@@ -166,6 +166,11 @@ def compare(ours_row, theirs, routine=None):
         # sources log the governor receiving it or call it "passed".)
         t_stage = min(t_stage, 3) if t_stage is not None else None
         t_level = None
+    elif o_stage == 3 and re.search(r"\b(?:referred to the (?:voters|people)|to the voters|ballot)\b", o_words or "", re.I):
+        # (A bill the legislature sent to the voters (Colorado's referred measures) isn't a law on our site either,
+        # whatever the source's status says: 2026-12-14, Colorado SB26-135, "Referred to the voters", theirs stage 5.)
+        t_stage = min(t_stage, 3) if t_stage is not None else None
+        t_level = None
     if t_last and o_last and A.days_between(o_last, t_last) >= STALE_DAYS:
         return "stale", f"theirs {t_last} “{t_words[:90]}”; ours {o_last} “{o_words[:90]}” (stage {o_stage})"
     if t_last and not o_last:
