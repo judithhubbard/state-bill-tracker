@@ -126,3 +126,50 @@ Moved from CLAUDE.md (2026-11-19). Each state's own notes: states/tn, ok, me, ri
   later; getDataset is never retried. A refusal stops datasets for the rest of the run (master lists and bills go on, the
   last copy stays) and records `paused_until` (LegiScan's "lift at" time plus 12 hours, else a week); every later run
   obeys it. The current pause is recorded to 2026-12-12 08:03 UTC.
+
+## Open States as a replacement, measured 2026-12-14
+
+The owner's question: could Tennessee, Oklahoma, Maine and Rhode Island come from Open States (public domain) instead of
+LegiScan, and what would be lost? Measured on the last whole session of each (TN 114th 2025-26, OK 60th 2025-26, ME
+132nd 2025-26, RI 2026): Open States' public CSV bulk files (data.openstates.org/csv/latest/, file names from 4 API
+calls, `/jurisdictions/<id>?include=legislative_sessions&include=latest_runs`; 4 more for `/events`) against the
+records the converters build from the LegiScan copies on the owner's computer (TN read 2026-08-01, OK 06-27, ME 10-31,
+RI 09-12: the sessions were over) and the live site's 2027 status pieces. No LegiScan queries. Scripts were in scratch.
+
+| | Tennessee | Oklahoma | Maine | Rhode Island |
+|---|---|---|---|---|
+| Bills (numbers) | HB 2,671, SB 2,733: same; SJR/HJR are there too (all, not only amendments) | HB 3,508 vs 3,507, SB 2,184: same; all OK 2025-26 bills sit in Open States' "2026" file | LD 2,242 vs 2,245 (3 missing) | H 1,293 vs 1,297, S 1,163 vs 1,166 (14 ours only, 7 theirs only) |
+| Stages | laws 1,214/1,216, vetoes 2/2; 9 of 2,796 records differ | laws 941, vetoes 63: same; 73 of 5,691 differ | laws 971: same; vetoes only in the action text | laws 280, vetoes 1: same; 1 differs |
+| Histories (20 bills) | every date the same; same official lines (LegiScan rewrites a few) | 153 of 154 dates the same | 391 of 400 the same | 62 of 62 the same; Open States keeps the official wording |
+| Floor roll calls by member | 1,293 of 1,298 records that passed a house (ours 1,298) | 1,606 of 1,606 | 465 bills (ours 398: Maine records few) | 501 of 501 |
+| Committee roll calls | 1,808 records (ours 1,780) | 1,902 bills (ours 2,246) | none either | **none (ours 501)** |
+| Sponsors | prime sponsor only: **no cosponsors** (ours 2,457 bills) | 2,460 bills with coauthors (ours 2,635) | same counts | same counts |
+| Text, summaries | version PDFs (capitol.tn.gov), fiscal notes; the title carries the General Assembly's "As introduced/enacted" summary | versions and committee reports, all on oklegislature.gov/cf_pdf/ (robots.txt bars it): **no staff summaries** | version PDFs at the same mainelegislature.org addresses texts.py reads | version PDFs; one-line abstracts for 2,438 of 2,449 |
+| Referrals, agendas | referrals in the history; `/events` has interim meetings only, no bills | referrals; `/events` interim only | referrals; `/events` 1 meeting | referrals; "Scheduled for hearing" lines in the history |
+
+Stage differences: most come from Open States' action labels ("Engrossed to House" labeled passage; Maine's "PASSED TO BE
+ENGROSSED" and vetoes unlabeled). A converter would read the action text, which is the same as ours, so the
+`differ` cases (passed both in different versions) and Maine's vetoes would come out the same. Person ids: 88-100% of
+vote rows, 90-100% of sponsorships. Open States' people file has no phones for TN, OK or ME (LegiScan's people give
+them now).
+
+**Freshness.** Open States' scrapers work: every state's last bill update was 2026-12-14; runs about every 2 hours
+(ME), 3 (OK), 4-5 a day (TN), twice a day, an hour each (RI). The bulk files are rebuilt about 23:00 UTC on days the
+data changed, so a bulk-only copy is up to a day behind. 2027 prefiles: TN 54 bills and OK 49 bills, the same bills
+(companions counted once on the site) and the same newest action as the live site. **Rhode Island's veto
+overrides of 2026-12-01 (H 7183 / S 2260, "Effective notwithstanding Governor's veto") are in Open States; the live
+site still shows H 7183 vetoed, last action 2026-06-24** (LegiScan's copy, or our reading of a finished session,
+missed them).
+
+**Keeping current through the API** (free tier 250 requests a day, shared with Arizona, Hawaii and Iowa): bills
+changed per session day, at 20 a page with `updated_since`: TN median 356 (18 pages), 90th percentile 812 (41), most
+2,211 (111); OK 139 (7), 220 (11), 3,103 (156); ME 60 (4), 220 (11), 1,157 (58); RI 91 (5), 272 (14), 616 (31). Polled
+every 2 hours, bills changing twice a day are read twice: about 70-100 a day for the four on a typical day, too many on
+the busiest. So: the nightly CSV bulk file as the copy (no API requests but one jurisdiction call a day for its name;
+`openstates_bulk.py` already reads CSV files), the API only for the day's changes within a set allowance.
+
+**Lost by switching:** Tennessee's cosponsors; Oklahoma's staff summaries (from LegiScan's supplements; the PDFs are
+barred to us; those already read are kept); Rhode Island's committee roll calls; LegiScan's hearing calendars (agendas
+would come from the history lines alone, the second source each state's NOTES.md describes); phones for new members; the
+converters' history rules, written for LegiScan's phrasing, need redoing for each state. **Gained:** public domain,
+no query budget, official wording of the histories, Rhode Island's abstracts, Tennessee's fiscal notes.
