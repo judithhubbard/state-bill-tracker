@@ -23,17 +23,30 @@ GOATCOUNTER_CRAWLERS = "statebilltracker-crawlers"
 
 
 def counter_tag(code, crawlers=None):
-    """The visit counter's script: real visitors to `code`, automated browsers to the crawler site (or nowhere)."""
+    """The visit counter's script (2026-12-14). A page counts as a visit in `code` once a person shows they're there: a
+    mouse move, a touch, a click, a key or a wheel (a crawler that runs a real browser does none of these: one that
+    called itself desktop Chrome on Linux loaded 1,500 Massachusetts bill pages in a night, screen and all). Until then
+    the page and its events wait; after five seconds with no sign of a person they go to the crawler site instead (and
+    an automated browser that says so, headless or driven, always does). Events sent before count.js loads wait too.
+    GoatCounter's count.js reads goatcounter.endpoint at each count when no script carries data-goatcounter, so one
+    page can send to either site."""
     crawlers = GOATCOUNTER_CRAWLERS if crawlers is None else crawlers
+    main = f"https://{code}.goatcounter.com/count"
+    crawl = f"https://{crawlers}.goatcounter.com/count" if crawlers else ""
     return ("<script>(function(){var n=navigator,u=n.userAgent||'';"
             "var bot=n.webdriver||!(screen&&screen.width)||/HeadlessChrome|Lighthouse|PhantomJS|bot\\b|crawl|spider|slurp/i.test(u);"
-            f"var c=bot?'{crawlers}':'{code}';if(!c)return;"
-            "var s=document.createElement('script');s.async=true;"
-            "s.setAttribute('data-goatcounter','https://'+c+'.goatcounter.com/count');"
-            "s.src='https://gc.zgo.at/count.js';document.head.appendChild(s);})();</script>\n")
-# Contributions: the State Bill Tracker Stripe account's Payment Link (visitors choose the amount). Linked from the About
-# page and the footers, and from the state pages' "Glad this helped" note (support_meta()).
-SUPPORT = "https://buy.stripe.com/00w6oGfNWcyx4DI9R49EI00"
+            f"var M='{main}',C='{crawl}',g=window.goatcounter={{no_onload:true,endpoint:M}},q=[],real=null,who='';"
+            "function send(e,v){if(!e)return;g.endpoint=e;try{real(v);}catch(x){}}"
+            "function flush(){if(!real||!who)return;var e=who==='p'?M:C;send(e,undefined);while(q.length)send(e,q.shift());}"
+            "g.count=function(v){if(real&&who)send(who==='p'?M:C,v);else q.push(v);};"
+            "var ev=['pointerdown','pointermove','touchstart','keydown','wheel'];"
+            "function person(){if(who==='p'||bot)return;ev.forEach(function(k){removeEventListener(k,person,true);});"
+            "var was=who;who='p';if(was==='c')q=[];flush();}"
+            "if(!bot)ev.forEach(function(k){addEventListener(k,person,{capture:true,passive:true});});"
+            "setTimeout(function(){if(!who){who='c';flush();}},bot?0:5000);"
+            "var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';"
+            "s.onload=function(){real=g.count;g.count=function(v){if(who)send(who==='p'?M:C,v);else q.push(v);};flush();};"
+            "document.head.appendChild(s);})();</script>\n")
 
 
 def launched():
