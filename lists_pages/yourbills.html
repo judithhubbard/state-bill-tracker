@@ -99,6 +99,8 @@ body.on-issues .bystate { display: none; }
 .yl-dot[hidden] { display: block; visibility: hidden; }
 /* (The handle sits in the row's left margin, so the names and counts line up with or without one.) */
 .yl { position: relative; }
+.yl-nmw { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.yl-by { font-size: 12.5px; color: var(--ink-2); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* (▾ after the name of the list in view when its sections are under it; ▸ folded. In the text, so it wraps with it.) */
 .yl-car::after { content: "\00a0▾"; font-weight: 400; font-size: 17px; line-height: 1; color: var(--ink-2); }
 [aria-expanded="false"] > .yl-nm > .yl-car::after { content: "\00a0▸"; }
@@ -287,12 +289,16 @@ function syncTabs() {
 }
 const makerText = (t) => `Followed list${t.maker ? ` from ${t.maker}` : ""}`;
 // One row of the column: its name (two lines at most, the whole name on hover), an amber dot when something is new, its
-// count; a list's has a handle to drag it by. (A followed list has no mark: hovering says whose it is, as its panel does.)
+// count; a list's has a handle to drag it by. (A followed list says whose it is under its name: "by Judith Hubbard".)
 function tabHtml(id) {
   const t = TABS.get(id), on = id === CUR, follow = id.startsWith("follow:"), car = on && hasSecs(id);
   return `<button type="button" class="yl" role="tab" id="t-${domId(id)}" data-tab="${esc(id)}" aria-controls="p-${domId(id)}" aria-selected="${on}"${car ? ` aria-expanded="${!SHUT}"` : ""} tabindex="${on ? 0 : -1}"`
     + ` title="${esc(follow ? `${t.label}\n${makerText(t)}` : t.label)}"${isList(id) ? ' aria-describedby="moveHow" data-list' : ""}>`
+    + (follow ? '<span class="yl-nmw">' : "")
     + `<span class="yl-nm">${id === "starred" ? '<span aria-hidden="true">★</span> ' : ""}${esc(t.label)}${follow ? `<span class="vh">, ${esc(makerText(t).toLowerCase())}</span>` : ""}${car ? '<span class="yl-car" aria-hidden="true"></span>' : ""}</span>`
+    // (A list someone else keeps says so under its name, 2026-12-14, the owner: "is the distinction clear?" It wasn't:
+    // only hovering said whose it was.)
+    + (follow ? `<span class="yl-by" aria-hidden="true">${t.maker ? `by ${esc(t.maker)}` : "Followed"}</span></span>` : "")
     + `<span class="yl-dot" aria-hidden="true"${t.fresh ? "" : " hidden"}></span><span class="yl-n">${t.count ?? ""}${t.fresh ? `<span class="vh">, ${t.fresh} new</span>` : ""}</span>`
     + (isList(id) ? '<span class="yl-hd" aria-hidden="true">⋮⋮</span>' : "") + "</button>";
 }

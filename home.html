@@ -383,7 +383,7 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .panel h3 { font: 700 18px/1.2 var(--display); color: var(--navy); margin: 0 0 4px; }
 /* "Sponsor's party" (the panel's top right): a quiet menu that filters the panel and the map's shading. */
 #pparty { align-self: flex-end; margin: -4px -4px 4px 0; font: 13px/1.3 var(--body); color: var(--ink-2); background: var(--sheet);
-  border: 1px solid var(--rule); border-radius: 999px; padding: 2px 6px; max-width: 60%; }
+  border: 1px solid var(--rule); border-radius: 999px; padding: 2px 6px; max-width: 100%; }
 #pparty.on { color: var(--navy); border-color: var(--navy); font-weight: 600; }
 #pparty:focus-visible { outline: 3px solid var(--hover); outline-offset: 1px; }
 #pbody { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
@@ -398,8 +398,8 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .pissue .ifb[aria-pressed="true"]:hover { background: var(--sheet); color: var(--navy); }
 .pissue .ifb:focus-visible, .pissue a:focus-visible { outline: 3px solid var(--hover); outline-offset: 2px; }
 .pissue .acts { flex: none; display: flex; align-items: center; gap: 14px; }
-.pissue a { font-size: 14px; font-weight: 600; color: var(--navy); white-space: nowrap; }
-.pissue a:hover { color: var(--hover); }
+.pissue h2 a { color: inherit; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.pissue h2 a:hover { color: var(--hover); text-decoration-color: currentColor; }
 .panel p { margin: 0 0 8px; font-size: 14px; color: var(--ink-2); }
 .panel p a { color: var(--navy); }
 .panel p.asof { font-size: 13px; margin-top: -4px; }
@@ -1006,7 +1006,8 @@ function issueLine() {
   if (!on) { box.dataset.id = ""; return; }
   if (box.dataset.id === issue.id) return;
   box.dataset.id = issue.id;
-  box.innerHTML = `<h2>${esc(issue.name)}</h2><span class="acts"><button type="button" class="ifb" aria-pressed="false">Follow</button><a href="issues/${esc(issue.id)}/">Open its page &rsaquo;</a></span>`;
+  // (The name is the link to its page, 2026-12-14, the owner: three links in the panel and no telling which went where.)
+  box.innerHTML = `<h2><a href="issues/${esc(issue.id)}/">${esc(issue.name)}</a></h2><span class="acts"><button type="button" class="ifb" aria-pressed="false">Follow</button></span>`;
   markFollow();
 }
 function markFollow() {
@@ -1058,11 +1059,14 @@ function showPanel(st) {
     const rows = (yearRows(all)[st] || []).filter((r) => !PARTY || partyOk(r));
     const [n, laws] = yView().by[st] || [0, 0];
     // (The issue pages list the states only: Congress's bills are here and on its own page.)
-    const head = `<h3>${esc(nameOf(st))}</h3><p>${n ? `${n} bill${n === 1 ? "" : "s"} on ${esc(issue.short)}${pw} in ${YT()}` : `No bills on ${esc(issue.short)}${pw} in ${YT()}`}`
-      + `${laws ? `, ${laws} became law` : ""}.${n && st !== "us" ? ` <a href="issues/${issue.id}/${page ? `${page}-${st}` : `#${st}`}">See them on the issue page</a>` : ""}${st === pinned ? ` · <a href="#" data-unpin>Close</a>` : ""}</p>`
-      // The state's own page, showing its bills on the issue (its Issue filter), where people can star them and act
-      // (2026-11-23: with an issue shown, a click on a state lists its bills here, and there was no way on to its page).
-      + (pageOf(st.toUpperCase()) ? `<p class="pgo"><a href="${esc(pageOf(st.toUpperCase()))}#v&amp;issue=${esc(issue.id)}">${st === "us" ? "Go to the Congress page" : `Go to ${esc(nameOf(st))}&rsquo;s page`} &rarr;</a></p>` : "");
+    // (Each link is on the words it goes to, 2026-12-14, the owner, instead of "See them on the issue page" and "Go to
+    // Colorado's page": the state's name opens its own page showing its bills on the issue (its Issue filter), where
+    // people can star them and act; the count opens them on the issue's page.)
+    const sp = pageOf(st.toUpperCase());
+    const cnt = `${n} bill${n === 1 ? "" : "s"}`;
+    const head = `<h3>${sp ? `<a href="${esc(sp)}#v&amp;issue=${esc(issue.id)}" title="${esc(`${nameOf(st)}'s page, with its bills on ${issue.short}`)}">${esc(nameOf(st))} &rsaquo;</a>` : esc(nameOf(st))}</h3>`
+      + `<p>${n ? `${st !== "us" ? `<a href="issues/${issue.id}/${page ? `${page}-${st}` : `#${st}`}">${cnt}</a>` : cnt} on ${esc(issue.short)}${pw} in ${YT()}` : `No bills on ${esc(issue.short)}${pw} in ${YT()}`}`
+      + `${laws ? `, ${laws} became law` : ""}.${st === pinned ? ` · <a href="#" data-unpin>Close</a>` : ""}</p>`;
     body.innerHTML = head + pbig(splitOf((issue.y[year] || { by: {} }).by[st])) + (rows.length ? `<ul>${rows.map((r) => {
       let [num, title, why, stage, link, kind, raw, session, last, pc, , lawYear, label, part] = r;
       // The status words as the state's page has them (issues_site.py passes the build's); a law from a later (or
