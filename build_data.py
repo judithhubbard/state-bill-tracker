@@ -490,6 +490,10 @@ def page_meta(title, desc, path=""):
     # (The state's own card, /cards/<st>.png (tools/state_cards.sh), not the site's: a legislator's or a state's page shared
     # on social media shows which state it is; 2026-12-12, the owner's Bluesky post of a member's page.)
     card = site_meta.root() + f"cards/{STATE}.png"
+    # (Cloudflare Pages serves "2023.html" at "2023" and redirects the first there (308), and the sitemap lists "2023":
+    # the canonical says the same, 2026-12-14, Search Console's "Alternate page with proper canonical tag".)
+    if path.endswith(".html") and "/" not in path:
+        path = path[: -len(".html")]
     return (f'<meta name="description" content="{site_meta.attr(desc)}">\n'
             + site_meta.tags(title, desc, site_meta.state_root(P.PUBLIC_URL, P.SITE_URL) + path, image=card,
                              alt=P.SITE_NAME))
