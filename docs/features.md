@@ -152,7 +152,16 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   pollution or only who pays a stormwater fee and how it's billed (`STORMWATER`, `NOT_STORMWATER`), "coastal" outside the
   coastal-hazard phrases (fisheries, tourism, offshore drilling's "coastal protection"), bills that only extend the NFIP
   (as on Homeowners insurance); "What it does" never puts a bill on it alone (the title and summary must name the
-  subject: districts, permits and budget bills name flood control among a dozen things). Checks in notes/issues-check.md. **Carbon capture and storage** and **Oil
+  subject: districts, permits and budget bills name flood control among a dozen things). Checks in notes/issues-check.md.
+  **Bills for one place on the natural hazards (2026-12-14, the owner: for earthquakes, bills about one city can
+  matter):** on Earthquakes, Volcanoes, Landslides, Flooding and Wildfire (issues.py's `PLACES`) the bills for one city
+  or county (narrow "place") are kept, under a filter "One place" (`PLACE_FILTER`, a filter with no words: build_data.py's
+  `issue_inputs()` keeps their rows apart in "place", not counted in "total"; `issue_matches()` drops them from every
+  other issue and gives them the filter); the page's footer says so. Every other issue still leaves them out. Only 14
+  states mark bills for one place (MN, NC, GA, AL, LA, MS, TN, FL, RI, SC, DC, VT, ME, DE), none of them earthquake
+  states, so it adds no earthquake bills today: about 42 flooding bills over all years (Minnesota's flood-mitigation
+  bonding bills for one city, Louisiana's levee districts) and 1 wildfire bill (notes/issues-check.md). To undo for an
+  issue, take it out of `PLACES`. **Carbon capture and storage** and **Oil
   and gas drilling and fracking** (2026-12-03, the owner, after deciding wells and carbon storage bills that don't mention
   quakes stay off Earthquakes): CO2 capture, CO2 pipelines (Iowa's "hazardous liquid pipelines" with eminent domain),
   Class VI wells and primacy, pore space, liability and stewardship, direct air capture, but not carbon kept in soil,
@@ -203,6 +212,27 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   (issues_site.py's `why_shown()`, written into recent.json as each row's 8th item; watchrows.js's `why`, a <p
   class="wr-why"> outside the row's button; 2026-12-06: HR 1849 "Disaster Mitigation and Tax Parity Act of 2025" shows
   its passage, "Earthquake Resilience Act" nothing). Only there: the person's own lists hold bills they chose.
+  **Several places (2026-12-14, the owner):** a follow covers every state, one place, or any set of places. `st` in
+  abt:issuefollows is "" (every state), a code (one place: still a string, so older follows read the same) or a sorted
+  list of codes; issuefollow.js's `places()` reads all three, `norm()` writes them, `label()` names them: "Every state",
+  "New York", "New York, California", "4 states" ("places" when Congress is one; the names in the button's title). The
+  place is a button (dotted underline, ▾) that opens a checklist in place (`pickerHtml()`, issuefollow.css's .ipk, which
+  build_site.sh adds to the shared styles): "Every state", then every place in columns with its bills on the issue in
+  current sessions (counts from recent.json, already read), and Done. Each tick applies at once (`pick()`: Every state
+  clears the others; unticking the last place goes back to Every state, never none). Changing an existing follow's places
+  (`place()`) marks the bills already in the places added as known, so they aren't "new", and keeps what was new in the
+  places kept. On the issue page the checklist opens under "in [every state ▾]" over the page (in the flow on a phone);
+  places picked there before following are what Follow uses (the map's pick no longer changes it then). On Your bills the
+  rows are one grid with each row a subgrid (`#fiList`): name, place, count, so the places line up in one column; the
+  place button lies over the row's head in its empty place column, opening the checklist under the row (the open list
+  of bills is drawn again); on a phone the place sits under the name. Only the Issues tab's rows: the Legislators tab
+  keeps its own. **"Follow another issue"** (the owner wasn't sure she could pick a state from it) opens a line under the
+  list: an issue menu (the issues not yet followed, by group: ISSUE_LIST, written in by build_site.sh from issues.py),
+  "in [Every state ▾]" with the same checklist, and Follow; then "See every issue, with its map" (/issues/). Chosen over
+  sending people to /issues/ and its pages: the issue and the places are picked where the follows are, in one step,
+  with the same control the rows use. GoatCounter events: issue/followed/several places, issue/places changed,
+  your-bills/issue places opened/changed, your-bills/follow another issue, your-bills/followed an issue/<scope>.
+  No other reader: the alerts Worker doesn't read issue follows (only stars, lists and legislators).
   **Following a legislator (2026-12-12, the owner: yes, built the same day):** "Follow" on each member's page, under their
   contact details (tracker.html's `followHtml()` in `renderPerson()`, the current session's page only, public site only:
   `ROOT`; "Following ✓" once followed, pressed again it unfollows; "Their new bills show in Your bills" beside it then), and

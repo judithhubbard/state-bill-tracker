@@ -1145,3 +1145,27 @@ proposals to end the tax, market value exclusions) were widened.
 
 Police, child care, heat and minimum wage too. Child care now takes early childhood education, early learning centers and
 Head Start (still not schools' pre-K). Heat stays about workers: general heat-emergency bills aren't on it.
+
+# Bills for one place on the natural hazards (2026-12-14, the owner)
+
+The owner asked whether bills for one city or county (narrow "place", left out of every issue) matter for the natural
+hazards. Counted on .issues-cache (downloaded 2026-11-17; 164 state sessions), the place bills each hazard issue's rules
+match:
+
+| Issue | Place bills matched (all years) | In current sessions | Issue's own bills, all years (summary.json) |
+|---|---|---|---|
+| Earthquakes | 0 | 0 | 194 |
+| Volcanoes | 0 | 0 | 25 |
+| Landslides | 0 | 0 | 35 |
+| Flooding and sea-level rise | 42 (MN 20, LA 9, NC 5, MS 3, FL 2, RI 2, SC 1) | 12 | 2,576 |
+| Wildfire | 1 (NC H341 of 2023) | 0 | 1,218 |
+
+Why none for earthquakes: only 14 states mark bills for one place at all (MN 1,921, NC 1,893, GA 822, AL 682, LA 363,
+MS 334, TN 169, FL 143, RI 102, SC 93, DC 58, VT 54, ME 51, DE 48: 6,733 bills), and none is an earthquake state;
+California's, Washington's, Oregon's, Alaska's and Hawaii's bills for one city are already on the issues. The flooding
+ones are mostly real: Minnesota's flood-mitigation bonding bills (Moorhead, Roseau, Sartell, Oslo, Carver levee),
+Louisiana's levee and drainage districts, Bay St. Louis's flood mitigation funds, Rankin County's stormwater agency; a
+few are only about a district's board or name (LA SB 389 of 2024, SB 380's nursing homes in a levee district).
+
+Built the same day, for the owner to decide: issues.py's `PLACES` (the five hazards) keep these bills under a filter
+"One place"; take an issue out of `PLACES` to leave them out again.

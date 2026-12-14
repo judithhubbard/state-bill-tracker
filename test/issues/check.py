@@ -39,24 +39,24 @@ def bills():
         for i in range(len(c[0])):
             title, summ, flags, vers = c[0][i], c[1][i] or "", c[5][i], c[17][i]
             if summ and summ[0] == "\x01": summ = title + summ[1:]
-            if flags & 512 or flags & 256: continue
+            if flags & 256: continue  # (placeholders; bills for one place only on issues.PLACES, below)
             num = vers[0][0] if vers else "?"
             t = d["texts"].get(re.sub(r"(?<=\d)[A-Z]$", "", num)) or ""
             if isinstance(t, list): t = " ".join(x for x in t if isinstance(x, str))
             elif isinstance(t, dict): t = " ".join(str(v) for v in t.values() if isinstance(v, str))
-            yield st, int(s), bool(d.get("current")), num, title, (f"{title}. {summ}", t), c[6][i]
+            yield st, int(s), bool(d.get("current")), num, title, (f"{title}. {summ}", t), c[6][i], bool(flags & 512)
 random.seed(7)
 counts, samples, misses, total, cur = {}, {}, {}, {}, {}
-for st, s, current, num, title, text, stage in bills():
-    total[st] = total.get(st, 0) + 1
+for st, s, current, num, title, text, stage, place in bills():
+    total[st] = total.get(st, 0) + (not place)
     head, body = text
-    found = issues.issues_of(head, body)
+    found = [k for k in issues.issues_of(head, body) if not place or k in issues.PLACES]
     for k in found:
         counts.setdefault(k, {}).setdefault(st, [0, 0])[0] += 1
         if current: counts[k][st][1] += 1
         samples.setdefault(k, []).append((st, s, num, title, issues.snippet(k, head) or issues.snippet(k, body)))
     for k, ws in WIDE.items():
-        if k not in found and all(re.search(w, title, re.I) for w in ws):
+        if k not in found and (not place or k in issues.PLACES) and all(re.search(w, title, re.I) for w in ws):
             misses.setdefault(k, []).append((st, s, num, title, ""))
 out = open(os.path.join(HERE, "..", "..", ".issues-cache", "report.txt"), "w")
 for i in issues.ISSUES:

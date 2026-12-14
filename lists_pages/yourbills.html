@@ -86,6 +86,36 @@
 .fi-foot .linkish { color: var(--ink-2); }
 body.on-issues .bystate { display: none; }
 .fi-more { margin: 14px 0 0; font-size: 14.5px; }
+/* The Issues tab's rows as one grid, each row a subgrid (2026-12-14, the owner): the places in one column whatever the
+   names' lengths, the count at the right. The place is its own button (.fi-pl, opening the checklist .fi-pk under the
+   row) laid over the row's head, in the head's empty place column. On a phone the place goes under the name. */
+#fiList { display: grid; grid-template-columns: auto fit-content(19em) minmax(0, 1fr) auto; column-gap: 14px; }
+#fiList > .fi { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; }
+#fiList .fi-head { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: subgrid; align-items: baseline; }
+#fiList .fi-head::before { grid-column: 1; }
+#fiList .fi-name { grid-column: 2; }
+#fiList .fi-n { grid-column: 4; justify-self: end; }
+#fiList .fi-pl { grid-column: 3; grid-row: 1; justify-self: start; font-weight: 400; font-size: 14.5px; color: var(--ink-2); }
+#fiList .fi-pl:hover { color: var(--hover); }
+#fiList .fi-pk { grid-column: 2 / -1; grid-row: 2; margin: -4px 14px 14px 0; }
+#fiList .fi-body { grid-column: 1 / -1; grid-row: 3; }
+.fi-new { margin: 10px 0 0; }
+.fi-newrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 10px; margin: 0 0 8px; }
+.fi-newrow select { font: inherit; padding: 5px 6px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; max-width: 100%; }
+.fi-in { white-space: nowrap; color: var(--ink-2); }
+.fi-go { font: 600 14.5px/1 var(--body); color: var(--sheet); background: var(--navy); border: 1.5px solid var(--navy); border-radius: 999px; padding: 7px 16px; cursor: pointer; }
+.fi-go:disabled { opacity: .45; cursor: default; }
+.fi-new .ipk { margin: 0 0 8px; max-width: 760px; }
+.fi-all-iss { margin: 4px 0 0; font-size: 14px; }
+@media (max-width: 640px) {
+  #fiList { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 10px; }
+  #fiList > .fi { grid-template-rows: auto auto; }
+  #fiList .fi-head { grid-row: 1 / 3; grid-template-rows: subgrid; }
+  #fiList .fi-name { grid-row: 1; }
+  #fiList .fi-n { grid-column: 3; grid-row: 1; }
+  #fiList .fi-pl { grid-column: 2; grid-row: 2; align-self: start; margin: 2px 0 12px; }
+  #fiList .fi-pk { grid-column: 1 / -1; grid-row: 3; margin: 0 10px 12px; }
+  #fiList .fi-body { grid-row: 4; } }
 @media (max-width: 640px) { .fi-body { padding: 0 8px 12px; } .fi-head { padding: 12px 10px; }
   /* (An open bill's card takes the row's whole width inside the issue's box: the box is already indented.) */
   .fi-body .wrows .wr-emb { margin: 0 0 14px 4px; padding-left: 10px; } }
@@ -761,7 +791,7 @@ function issueLinks() {
   if (!ids.length) return "";
   return `<div class="yl-secs" role="none"><div class="yl-secl" role="none">${ids.map((id) => {
     const n = FI[id]?.news, k = n && !FI[id].seen ? n.fresh.length + n.laws.length : 0;
-    return `<button type="button" class="yl-sec" data-jumpfi="${esc(id)}"><span class="yl-st">${esc(fs[id].name)}${fs[id].st ? ` <small>${esc(placeName(fs[id].st))}</small>` : ""}</span>${k ? `<span class="yl-sn">${k} new</span>` : ""}</button>`;
+    return `<button type="button" class="yl-sec" data-jumpfi="${esc(id)}"><span class="yl-st">${esc(fs[id].name)}${IssueFollow.places(fs[id].st).length ? ` <small>${esc(fiLabel(fs[id].st).short)}</small>` : ""}</span>${k ? `<span class="yl-sn">${k} new</span>` : ""}</button>`;
   }).join("")}</div></div>`;
 }
 $("tablist").addEventListener("click", (e) => {
@@ -1266,17 +1296,35 @@ function drawFollows() { return Promise.all(Object.keys(readFollows()).filter((s
 // One row per issue: its name, where it's followed, and how many bills are new on it since it was last opened here. Opening
 // it shows those bills as the same rows as Starred (onelist.js), each with its star, then any of its bills that became law
 // since; opening it is looking: they're known from then on (they stay in view until the page is reloaded).
-const ISSUES_PANEL = '<ul class="fi-list" id="fiList"></ul><p class="fi-more"><a href="/issues/">Follow another issue</a></p>';
+// Each row's place is a button opening a checklist of places under it (2026-12-14, the owner: a follow can cover several
+// states; issuefollow.js's pickerHtml()), and the place names line up in one column (the list is a grid, each row a
+// subgrid; on a phone the place goes under the name). "Follow another issue" opens a line here to pick an issue and its
+// places (the issue page has the same choice beside its title); "See every issue" goes to /issues/.
+const ISSUES_PANEL = '<ul class="fi-list" id="fiList"></ul><div class="fi-more" id="fiAdd"><button type="button" class="linkish" id="fiAddB" aria-expanded="false" aria-controls="fiNew">Follow another issue</button>'
+  + '<div class="fi-new" id="fiNew" hidden><p class="fi-newrow"><select id="fiIssue" aria-label="Issue"></select> <span class="fi-in">in <button type="button" class="ipl" id="fiNewPl" aria-expanded="false" aria-controls="fiNewPk">Every state</button></span>'
+  + ' <button type="button" class="fi-go" id="fiGo">Follow</button></p><div class="ipk" id="fiNewPk" role="group" aria-label="Where to follow it" hidden></div>'
+  + '<p class="fi-all-iss"><a href="/issues/">See every issue, with its map</a></p></div></div>';
+// The issues there are (build_site.sh: issues.py's ids, names and groups, in the menu's order).
+const ISSUE_LIST = /*issuelist*/[];
 const FI = {};   // issue id -> {news, open}
 const placeName = (st) => (!st ? "Every state" : st === "us" ? "Congress" : stName(st));
+// Every place, for the checklist: the states and DC by name, then Congress.
+const FI_PLACES = Object.keys(NAMES).filter((s) => s !== "us").map((s) => [s, NAMES[s]]).sort((a, b) => a[1].localeCompare(b[1])).concat([["us", "Congress"]]);
+const fiLabel = (st) => IssueFollow.label(st, placeName);
 function fiHead(id, f) {
   // (Unseen: a badge; once opened, the same words, quiet, while they stay in view.)
   const n = FI[id]?.news;
   // (One count, "3 new": the bills that became law since are marked New in the list too, their news line saying so.)
   const words = !n || !(n.fresh.length + n.laws.length) ? "" : `${n.fresh.length + n.laws.length} new`;
   const count = !n ? "" : !words ? "Nothing new" : FI[id].seen ? words : `<span class="new">${words}</span>`;
-  return `<span class="fi-tw"><span class="fi-name">${esc(f.name)}</span><span class="fi-where">${esc(placeName(f.st))}</span></span><span class="fi-n">${count}</span>`;
+  return `<span class="fi-name">${esc(f.name)}</span><span class="fi-n">${count}</span>`;
 }
+// The place button: "Every state", "New York", "New York, California", "4 states" (the names in its title).
+function fiPlace(id, f) {
+  const l = fiLabel(f.st);
+  return `<button type="button" class="ipl fi-pl" aria-expanded="false" aria-controls="fip-${esc(id)}" aria-label="${esc(`Where: ${l.full || "every state"}. Change`)}"${l.full.includes(",") ? ` title="${esc(l.full)}"` : ""}>${esc(l.short)}</button>`;
+}
+const fiFresh = (id) => (FI[id]?.news && !FI[id].seen ? FI[id].news.fresh.length + FI[id].news.laws.length : 0);
 async function drawIssues() {
   const p = panelOf("issues");
   if (!p) return;
@@ -1285,10 +1333,83 @@ async function drawIssues() {
   const k = (id) => (FI[id].news ? FI[id].news.fresh.length + FI[id].news.laws.length : 0);
   ids.sort((a, b) => (k(b) > 0) - (k(a) > 0) || fs[a].name.localeCompare(fs[b].name));
   $("fiList").innerHTML = ids.map((id) => `<li class="fi" data-fi="${esc(id)}"><button type="button" class="fi-head" aria-expanded="false" aria-controls="fib-${esc(id)}">${fiHead(id, fs[id])}</button>`
+    + fiPlace(id, fs[id]) + `<div class="ipk fi-pk" id="fip-${esc(id)}" role="group" aria-label="${esc(`Where to follow ${fs[id].name}`)}" hidden></div>`
     + `<div class="fi-body" id="fib-${esc(id)}" hidden></div></li>`).join("");
   const t = TABS.get("issues");
   if (t) { t.fresh = ids.reduce((n, id) => n + k(id), 0); drawStrip(); }
 }
+// A row's checklist opened or closed (counts from the issue's recent.json, already read for the row).
+async function fiPicker(li, on) {
+  const id = li.dataset.fi, f = IssueFollow.read()[id], pk = li.querySelector(".fi-pk"), b = li.querySelector(".fi-pl");
+  if (!f || !pk) return;
+  b.setAttribute("aria-expanded", String(on)); pk.hidden = !on;
+  if (!on) return;
+  pk.innerHTML = IssueFollow.pickerHtml(f.st, FI_PLACES, IssueFollow.counts(await IssueFollow.recent(id)));
+  pk.querySelector("input:checked")?.focus();
+  countUse("your-bills/issue places opened");
+}
+// A place ticked or unticked in a row's checklist: applied at once (the bills already in a place added aren't news), the
+// row's place and count, and its bills when open, drawn again.
+async function fiPlaced(li, input) {
+  const id = li.dataset.fi, st = IssueFollow.pick(li.querySelector(".fi-pk"), input);
+  await IssueFollow.place(id, st);
+  const f = IssueFollow.read()[id];
+  if (!f) return;
+  const seen = FI[id]?.seen;
+  FI[id] = { news: await IssueFollow.news(id), seen };
+  const b = li.querySelector(".fi-pl"), l = fiLabel(f.st);
+  b.textContent = l.short; b.setAttribute("aria-label", `Where: ${l.full || "every state"}. Change`);
+  if (l.full.includes(",")) b.title = l.full; else b.removeAttribute("title");
+  li.querySelector(".fi-head").innerHTML = fiHead(id, f);
+  const body = li.querySelector(".fi-body");
+  body.innerHTML = "";
+  if (!body.hidden) await openIssue(id, li);
+  const t = TABS.get("issues");
+  if (t) { t.fresh = Object.keys(IssueFollow.read()).reduce((n, x) => n + fiFresh(x), 0); drawStrip(); }
+  countUse("your-bills/issue places changed");
+}
+// "Follow another issue": the issues not followed yet, by group, and where (the same checklist).
+let FI_NEW = "";
+function fiAddOpen(on) {
+  const box = $("fiNew"), b = $("fiAddB");
+  if (!box) return;
+  b.setAttribute("aria-expanded", String(on)); box.hidden = !on;
+  if (!on) return;
+  const fs = IssueFollow.read(), groups = [...new Set(ISSUE_LIST.map((x) => x[2]))];
+  $("fiIssue").innerHTML = '<option value="">Choose an issue</option>' + groups.map((g) => {
+    const xs = ISSUE_LIST.filter((x) => x[2] === g && !fs[x[0]]);
+    return xs.length ? `<optgroup label="${esc(g)}">${xs.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("")}</optgroup>` : "";
+  }).join("");
+  FI_NEW = "";
+  fiNewPlace();
+  $("fiIssue").focus();
+  countUse("your-bills/follow another issue");
+}
+// The new follow's place button and, when open, its checklist (its counts once an issue is chosen).
+async function fiNewPlace(redraw = true) {
+  const l = fiLabel(FI_NEW), b = $("fiNewPl"), pk = $("fiNewPk");
+  b.textContent = l.short;
+  if (l.full.includes(",")) b.title = l.full; else b.removeAttribute("title");
+  $("fiGo").disabled = !$("fiIssue").value;
+  if (!redraw || pk.hidden) return;
+  const id = $("fiIssue").value;
+  pk.innerHTML = IssueFollow.pickerHtml(FI_NEW, FI_PLACES, null);
+  if (id) { const n = IssueFollow.counts(await IssueFollow.recent(id)); if ($("fiIssue").value === id && !pk.hidden) pk.innerHTML = IssueFollow.pickerHtml(FI_NEW, FI_PLACES, n); }
+}
+function fiNewClose() { $("fiNewPk").hidden = true; $("fiNewPl").setAttribute("aria-expanded", "false"); }
+document.addEventListener("change", async (e) => {
+  const input = e.target.closest?.(".fi-pk input");
+  if (input) { await fiPlaced(input.closest(".fi"), input); return; }
+  const ni = e.target.closest?.("#fiNewPk input");
+  if (ni) { FI_NEW = IssueFollow.pick($("fiNewPk"), ni); fiNewPlace(false); return; }
+  if (e.target.id === "fiIssue") fiNewPlace();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  const pk = e.target.closest?.(".fi-pk");
+  if (pk) { const li = pk.closest(".fi"); fiPicker(li, false); li.querySelector(".fi-pl").focus(); return; }
+  if (e.target.closest?.("#fiNewPk")) { fiNewClose(); $("fiNewPl").focus(); }
+});
 // (Rows drawn with mine: the cards are this browser's own, as Starred's: "Lists" to add the bill to a list made here, the
 // person's own action log; not a shared list's, whose maker's side the card would show, and no "Lists".)
 // Opened: the issue's bills in each place's current and next sessions (recent.json, the same bills the head counts), as
@@ -1308,7 +1429,8 @@ async function openIssue(id, li) {
   const since = new Date(`${f.seen}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   const news = new Set([...n.fresh, ...n.laws].map((b) => crossKey(b.st, b.session, b.num)));
   const all = (n.bills || [...n.fresh, ...n.laws]).map((b) => ({ ...b, key: crossKey(b.st, b.session, b.num) }));
-  const link = `<a href="/issues/${esc(id)}/${f.st ? `#${esc(f.st)}` : ""}">Map and older years</a>`;
+  const one = IssueFollow.places(f.st).length === 1 ? IssueFollow.places(f.st)[0] : "";
+  const link = `<a href="/issues/${esc(id)}/${one ? `#${esc(one)}` : ""}">Map and older years</a>`;
   const sort = all.length > 1 ? `<select class="fi-sort" aria-label="Order">${FI_SORTS.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select>` : "";
   body.innerHTML = (news.size ? "" : `<p class="muted fi-quiet">Nothing new since ${since}.</p>`)
     + (all.length ? `<div class="fi-bar"><h3 class="fi-h">${all.length} bill${all.length === 1 ? "" : "s"} in ${new Set(all.map((b) => `${b.st}${b.session}`)).size > 1 ? "current sessions" : "the current session"}</h3>${sort}</div>`
@@ -1352,7 +1474,7 @@ async function drawIssueBills(id, li) {
   // page's row shows it, recent.json's why (issues_site.py's why_shown(), 2026-12-06). Only these lists: the person's own
   // lists hold the bills they chose.)
   const why = (x) => esc(by.get(crossKey(x.st, x.session, x.num))?.why || "");
-  const opt = { tab: `i${id}`, oneState: !!IssueFollow.read()[id]?.st, isNew: s.isNew, mine: true, issue: { id, name: IssueFollow.read()[id]?.name || "" }, why };
+  const opt = { tab: `i${id}`, oneState: IssueFollow.places(IssueFollow.read()[id]?.st).length === 1, isNew: s.isNew, mine: true, issue: { id, name: IssueFollow.read()[id]?.name || "" }, why };
   if (byState) {
     box.innerHTML = sts.map((st) => {
       const left = each(st).length - (s.each[st] || FI_EACH);
@@ -1378,6 +1500,23 @@ document.addEventListener("change", (e) => {
   drawIssueBills(li.dataset.fi, li);
 });
 document.addEventListener("click", async (e) => {
+  const pl = e.target.closest(".fi[data-fi] > .fi-pl");
+  if (pl) { await fiPicker(pl.closest(".fi"), pl.getAttribute("aria-expanded") !== "true"); return; }
+  const done = e.target.closest(".fi[data-fi] .ipk-done");
+  if (done) { const li = done.closest(".fi"); fiPicker(li, false); li.querySelector(".fi-pl").focus(); return; }
+  if (e.target.closest("#fiAddB")) { fiAddOpen($("fiNew").hidden); return; }
+  if (e.target.closest("#fiNewPl")) { const pk = $("fiNewPk"); pk.hidden = !pk.hidden; $("fiNewPl").setAttribute("aria-expanded", String(!pk.hidden)); await fiNewPlace(); if (!pk.hidden) pk.querySelector("input:checked")?.focus(); return; }
+  if (e.target.closest("#fiNewPk .ipk-done")) { fiNewClose(); $("fiNewPl").focus(); return; }
+  if (e.target.closest("#fiGo")) {
+    const id = $("fiIssue").value, it = ISSUE_LIST.find((x) => x[0] === id);
+    if (!it) return;
+    const k = IssueFollow.places(FI_NEW).length;
+    await IssueFollow.follow(id, it[1], FI_NEW);
+    countUse(`your-bills/followed an issue/${!k ? "every state" : k === 1 ? "one place" : "several places"}`);
+    fiAddOpen(false); fiNewClose();
+    syncTabs(); await drawIssues();
+    return;
+  }
   const h = e.target.closest(".fi[data-fi] > .fi-head");
   if (h) {
     const li = h.closest(".fi"), on = h.getAttribute("aria-expanded") !== "true", body = li.querySelector(".fi-body");

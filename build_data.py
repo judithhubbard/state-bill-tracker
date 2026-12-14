@@ -2687,17 +2687,21 @@ def issue_inputs(session, recs, texts, party_of=None, long=False):
     became law or "", whether the title is under eight words, the other numbers, the sponsors' party]]}. Worked out with
     the data (and kept with it, data_bundle()); the matching itself is redone when issues.py changes. long: each body is
     the opening of a long document (a light record's `what` from a hook with WHAT_LONG: issues.issues_of(long=True)),
-    the rows' 15th field."""
-    rows, total, active = [], 0, {}
+    the rows' 15th field. "place": the record indices of bills for one city or county, kept only for the issues that
+    take them (issues.PLACES, under the filter "One place": issue_matches()) and not counted in total or active."""
+    rows, total, active, place = [], 0, {}, []
     for i, r in enumerate(recs):
-        if r.get("narrow") == "place" or r.get("shell"):
+        if r.get("shell"):
             continue
-        total += 1
-        # Bills introduced or acted on in each calendar year, so the map can tell a year the legislature didn't meet
-        # (Texas, Montana, Nevada and North Dakota in even years) from one with no bills on an issue.
-        for y in {max(session, int((r["first"] or str(session))[:4])), int((r["last"] or "0")[:4] or 0)}:
-            if y:
-                active[str(y)] = active.get(str(y), 0) + 1
+        if r.get("narrow") == "place":
+            place.append(i)
+        else:
+            total += 1
+            # Bills introduced or acted on in each calendar year, so the map can tell a year the legislature didn't meet
+            # (Texas, Montana, Nevada and North Dakota in even years) from one with no bills on an issue.
+            for y in {max(session, int((r["first"] or str(session))[:4])), int((r["last"] or "0")[:4] or 0)}:
+                if y:
+                    active[str(y)] = active.get(str(y), 0) + 1
         key = re.sub(r"(?<=\d)[A-Z]$", "", r["nums"][0])
         t = texts.get(key) or []
         # ("aka": a title the record was also known by, matched too: Alaska's official short title, 2026-11-26.)
@@ -2721,7 +2725,7 @@ def issue_inputs(session, recs, texts, party_of=None, long=False):
         r = recs[row[0]]
         if row[5] == 5 and r.get("chapter"):
             chapter[row[0]] = f'{r["chapter"]} and {r["chapter2"]}' if r.get("chapter2") else str(r["chapter"])
-    return {"total": total, "active": active, "rows": rows, "first": first, "chapter": chapter}
+    return {"total": total, "active": active, "rows": rows, "first": first, "chapter": chapter, "place": place}
 
 
 def issue_matches(session, inputs):
@@ -2756,8 +2760,16 @@ def issue_matches(session, inputs):
         seen[k] = memo[k]
         return memo[k]
     out = []
+    # (Bills for one city or county: only on the issues that take them, issues.PLACES, under "One place".)
+    place = set(inputs.get("place") or [])
     for i, head, body, num, title, stage, last, const, intro, law, short, others, party, *more in inputs["rows"]:
         found, filters, excerpts, parts, at = match(head, body, more[0] if more else [], len(more) > 1 and more[1])
+        if i in place:
+            found = [k for k in found if k in issues.PLACES]
+            if not found:
+                continue
+            filters = {**filters, **{k: (filters.get(k) or []) + [issues.PLACE_FILTER] for k in found}}
+            parts = [k for k in parts if k in found]
         # A bill the rules miss, put on an issue by hand with its reason (issues.OVERRIDES; empty since 2026-11-25).
         ov = issues.OVERRIDES.get(f"{STATE}:{session}:{re.sub(r'(?<=\d)[A-Z]$', '', num)}", {})
         extra = [k for k in ov if k not in found]
@@ -2799,7 +2811,8 @@ def write_issues(session, inputs, page, current, labels=None, light=None):
     matched} for titles under eight words, the record's other numbers, the sponsors' party (sponsor_class(): "D", "R", "B"
     or ""), the status words (bill_labels()), the issues it's on through one section of a larger bill (issues.part_issues():
     the lists say "One part of a larger bill")], ...]}. Local bills for one
-    place and placeholder bills are left out, as in the statistics. labels may be a function of the matched records'
+    place and placeholder bills are left out, as in the statistics (bills for one place stay on issues.PLACES, filtered
+    "One place", and out of "total"). labels may be a function of the matched records'
     indices, giving {index: label}. With light (a light session's, write_light_issues()): a function of the same giving
     {"urls": {index: the legislature's own page for the bill, or ""}, "titles": whether the file has titles only, "facts":
     {index: light_facts()}}; each bill's link is then its 15th field, its facts the 16th, and the file says "light" (no page on this site) and "titles"."""
