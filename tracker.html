@@ -139,7 +139,25 @@ html.embed body { padding: 0; background: var(--sheet); }
 .ta2-side { flex-wrap: wrap; }
 .ta2-side .seg.sug button[aria-pressed="true"] { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .ta2-side .sugnote { font-size: 12.5px; color: var(--ink-2); }
-.copylinks .sep { margin: 0 6px; color: var(--ink-2); }
+/* "Share" at the top right of an open bill (copyLinks()); what comes first beside it leaves it room. */
+.detail, .wcard .wbody { position: relative; }
+.sharetop { position: absolute; top: 0; right: 0; z-index: 1; display: flex; align-items: center; gap: 10px; }
+.sharetop + * { padding-right: 104px; }
+.sharetop:has(.shareside) + * { padding-right: 212px; }
+.sharetop + .whatbox, .sharetop + .wcwhat { padding-right: 0; }
+.sharetop + .whatbox .wb-h, .sharetop + .wcwhat .wb-h { min-height: 28px; margin-bottom: 0; }
+/* (No "What it does": the road starts below it.) */
+.sharetop + .next { padding-right: 0; margin-top: 30px; }
+.sharetop + .wcwhat:empty { height: 21px; }
+.sharetop + .nudge { padding-right: 30px; }  /* (its 78ch stops short of "Share" on a wide screen) */
+@media (max-width: 960px) { .sharetop + .nudge { padding-right: 134px; } .sharetop + .nudge > .nudge-x { right: 104px; } }
+.sharebtn { appearance: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 9px; border: 1px solid var(--rule); border-radius: 999px;
+  background: var(--sheet); color: var(--navy); font: 600 13px/1.3 var(--body); cursor: pointer; white-space: nowrap; }
+.sharebtn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.sharebtn:hover { border-color: var(--navy); }
+.sharebtn.done { border-color: var(--navy); }
+.shareside { font-size: 13px; white-space: nowrap; }
+@media (max-width: 600px) { .sharetop:has(.shareside) + :not(.whatbox):not(.wcwhat):not(.next):not(.nudge) { padding-right: 0; padding-top: 34px; } .sharetop:has(.shareside) + .nudge { padding: 34px 30px 0 0; } .sharetop:has(.shareside) + .nudge > .nudge-x { top: 32px; right: 0; } }
 .ta.ta2 { max-width: 78ch; }
 .ta2-who { list-style: none; margin: 4px 0 0; padding: 0; display: grid; }
 .ta2-row { border-top: 1px solid var(--rule); padding: 12px 0; }
@@ -2545,18 +2563,20 @@ function readLinkSide(num_) {
   try { s = new URLSearchParams(location.search).get("side") || ""; } catch (e) {}
   const m = location.hash.match(/&side=(support|oppose)$/i);
   s = (m ? m[1] : s).toLowerCase();
-  LINK_SIDE = s === "support" || s === "oppose" ? { num: num_.toUpperCase(), side: s } : null;
+  LINK_SIDE = s === "support" || s === "oppose" ? { num: baseNum(num_.toUpperCase()), side: s } : null;
 }
 const linkSide = (b) => (LINK_SIDE && b && b.nums.some((n) => baseNum(n) === LINK_SIDE.num) ? LINK_SIDE.side : null);
 const linkSideLine = (b) => (linkSide(b) && b.stage < 5 ? `<p class="sharedside">The person who shared this ${linkSide(b) === "oppose" ? "opposes" : "supports"} it.</p>` : "");
-// The footer's link control: "Copy link to share", and, once the visitor has picked a side, "with “I oppose”" beside it.
-// card: a watchlist card's (data-cardlink, counted), else a panel's (data-copylink). Drawn again when the side changes
-// (refreshCopyLinks()).
-function copyLinks(b, card = false) {
-  const side = b.stage < 5 ? panelStance(b) : null;
-  const attr = (link) => (card ? `data-cardlink="${b.idx}" data-link="${esc(link)}"` : `data-copylink="${esc(link)}"`);
-  const one = (link, words, extra = "") => `<button class="linkish" type="button" ${attr(link)}${extra}>${words}</button>`;
-  return `<span class="copylinks" data-cl="${b.idx}"${card ? ' data-card="1"' : ""}>${one(billLink(b), "Copy link to share")}${side ? `<span class="sep" aria-hidden="true">·</span>${one(billLink(b, side), `with “I ${side}”`, ` title="${esc(`The link says you ${side} it`)}" aria-label="${esc(`Copy link saying you ${side} it`)}"`)}` : ""}</span>`;
+// The bill's "Share" button, at the top right of an open bill (2026-12-14, the owner: "Copy link to share" in the quiet
+// row at the bottom was too easy to miss): copies the bill's own address (billLink(); a phone's share sheet where there is
+// one), and, once the visitor has picked a side, "with “I oppose”" beside it. Drawn again when the side changes
+// (refreshCopyLinks()). The click is the document's (wire(): data-copylink).
+const LINK_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.6 9.4a3 3 0 0 0 4.2 0l2.3-2.3a3 3 0 0 0-4.2-4.2L7.8 4"/><path d="M9.4 6.6a3 3 0 0 0-4.2 0L2.9 8.9a3 3 0 0 0 4.2 4.2L8.2 12"/></svg>';
+function copyLinks(b) {
+  const side = b.stage < 5 ? panelStance(b) : null, name = SN(b.nums[0]);
+  return `<span class="sharetop" data-cl="${b.idx}"><button class="sharebtn" type="button" data-copylink="${esc(billLink(b))}" data-sharename="${esc(name)}" aria-label="${esc(`Share a link to ${name}`)}">${LINK_ICON}<span class="sl">Share</span></button>`
+    + (side ? `<button class="linkish shareside" type="button" data-copylink="${esc(billLink(b, side))}" data-sharename="${esc(name)}" title="${esc(`The link says you ${side} it`)}" aria-label="${esc(`Share a link saying you ${side} ${name}`)}">with “I ${side}”</button>` : "")
+    + `</span>`;
 }
 // A bill opened from an issue it's on through one of its sections ("One part of a larger bill": #HR1&issue=vouchers, from
 // the issue pages and the front page's map panel; 2026-11-25, the owner): its card opens with what that section does, from
@@ -2600,11 +2620,16 @@ function readIssue(id, b) {
     if (document.documentElement.classList.contains("solo")) soloAddress(b);
   }).catch(() => {});
 }
-// A shared bill link ("Copy link to share this bill": #S7421&share, 2026-11-24, the owner) opens the bill on its own: a slim
+// A shared bill link ("Share": #S7421&share, 2026-11-24, the owner) opens the bill on its own: a slim
 // title line, the bill and its panel, and "See all New York bills" (html.solo); a plain #S7421 opens it in the tracker.
-const SOLO_RE = /^#([A-Z]{1,7}\d{1,6})&share(?:&issue=[a-z0-9-]+)?(?:&side=(?:support|oppose))?$/i;
+// The number may carry its version letter (#S6394B: the front page's search and /your-bills/ link the amended bill so; it
+// opened the whole list instead, 2026-12-14, the owner), or be Nebraska's amendments (#LR5CA) or Michigan's lettered joint
+// resolutions (#HJRA).
+const HASH_NUM = String.raw`[A-Z]{1,7}\d{1,6}[A-Z]{0,2}|[A-Z]{1,4}JR[A-Z]`;
+const SOLO_RE = new RegExp(`^#(${HASH_NUM})&share(?:&issue=[a-z0-9-]+)?(?:&side=(?:support|oppose))?$`, "i");
+const ONE_RE = new RegExp(`^#(${HASH_NUM})(?:&share)?(?:&issue=([a-z0-9-]+))?(?:&side=(?:support|oppose))?$`, "i");
 function openFromHash() {
-  const m = location.hash.match(/^#([A-Z]{1,7}\d{1,6})(?:&share)?(?:&issue=([a-z0-9-]+))?(?:&side=(?:support|oppose))?$/i);
+  const m = location.hash.match(ONE_RE);
   if (!m) return false;
   readLinkSide(m[1]);
   const solo = SOLO_RE.test(location.hash);
@@ -2643,7 +2668,7 @@ function soloOn() {
   $("list").after(all);
 }
 function openNum(num_) {
-  const want = num_.toUpperCase();
+  const want = baseNum(num_.toUpperCase());
   const b = BILLS.find((x) => x.nums.some((n) => baseNum(n) === want));
   if (!b) return false;
   if (ONE == null) ONE_SAVED = { ...state, topics: new Set(state.topics) };
@@ -6810,7 +6835,7 @@ function nextSteps(b, bare = false) {
   // (A card keeps the step's odds too: frames' rows have none, 2026-12-05.)
   if (bare) return `<div class="next nx">${road}${differNote(b)}${vetoDay(b)}${vetoTop(b)}${bar()}</div>`;
   // Then what you can do, one tinted card: "Your side", the people to ask ("Contact lawmakers about this bill ›"), and
-  // the quiet "+ Log an action · Copy link to share" row (fillDetail() puts it at <!--actfoot-->).
+  // the quiet "+ Log an action" row (fillDetail() puts it at <!--actfoot-->).
   return `<div class="next nx">${road}${differNote(b)}${vetoDay(b)}${vetoTop(b)}${bar(`${plan.ahead || ""}${tl ? "" : lines.join("")}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}`)}${tl ? `<div class="actcard">${sideLine(b, side, sug)}${tl}${billActs(b)}<!--actfoot--></div>` : contacts}</div>`;
 }
 // A bill whose contents became law inside a larger bill (b.partOf): "Became law as part of HF1830 · Chapter 62 · May 24,
@@ -9642,7 +9667,7 @@ function logBlock(x, reps = "", acts = true, card = true) {
   const mail = !card && isWatched(b) && typeof BillEmails !== "undefined" ? BillEmails.link("", true) : "";
   return `<div class="log"${mail ? " data-emailarea" : ""}>
     ${acts ? billActs(b, true) : ""}
-    <div class="billfoot"><button class="linkish" type="button" data-logopen="${b.idx}">+ Log an action</button>${copyLinks(b, card)}${reps}${mail}</div>${mail ? '<div class="emailbox"></div>' : ""}
+    <div class="billfoot"><button class="linkish" type="button" data-logopen="${b.idx}">+ Log an action</button>${reps}${mail}</div>${mail ? '<div class="emailbox"></div>' : ""}
     <form class="logform" data-logform="${b.idx}" hidden>
       <label>Date <input type="date" name="d" value="${isoToday()}" required></label>
       <label>Who <select name="who">${who.map((w) => `<option>${esc(w)}</option>`).join("")}</select></label>
@@ -9948,7 +9973,7 @@ function watchCard(x, bodyOnly) {
     const odds = "";  // (the row and the next step carry the step's odds; the old whole-path line said a different number)
     const why = `${!x.key && x.plan?.reason ? `<p class="why">${esc(x.plan.reason)}</p>` : ""}${!x.key ? reintroAsk(b, x.stance) : ""}`;
     const note = !SHARED && myPublished()?.group ? `<details class="noteedit"${pubText().notes[baseNum(b.nums[0])] ? " open" : ""}><summary>Add a note</summary><textarea data-pubnote="${esc(baseNum(b.nums[0]))}" rows="2" maxlength="1000" placeholder="Why this bill matters or what to say about it">${esc(pubText().notes[baseNum(b.nums[0])] || "")}</textarea></details>` : "";
-    // (A list's card that isn't the visitor's own still gets "Copy link to share": 2026-12-05, the owner couldn't copy a
+    // (A list's card that isn't the visitor's own still gets "Share" (copyLinks(), at the top of its body): 2026-12-05, the owner couldn't copy a
     // bill's link from a list on Your bills.)
     // (On someone else's list too: Log an action, the visitor's own actions and their legislators, 2026-12-05.)
     // ("Your legislators" by the panel's rule, fillDetail(): not when a row above already asks for the town.)
@@ -9968,7 +9993,7 @@ function watchCard(x, bodyOnly) {
       const can = `${sl}${wrote ? `<p class="ta-wrote">${esc(wrote)}</p>` : ""}${odds}${whyNow}${tl || action}${note}${log}`;
       // The bill's steps first, as in its own panel (roadPic(): 2026-11-24, the owner missed it on watchlist cards).
       return `<article class="wcard open${ONE_CARD() ? "" : " inplace"}" data-idx="${b.idx}"><div class="wbody">
-        <div class="wcwhat" data-wcwhat="${b.idx}"></div>${ns}
+        ${copyLinks(b)}<div class="wcwhat" data-wcwhat="${b.idx}"></div>${ns}
         ${can.trim() ? `<div class="wcan actcard">${can}</div>` : ""}
         <details class="bill morebill inplace" data-idx="${b.idx}" open><summary>More about this bill</summary><div class="detail"></div></details>
       </div></article>`;
@@ -9987,7 +10012,7 @@ function watchCard(x, bodyOnly) {
         ${logged ? `<p class="wlogged">${num(logged)} action${logged === 1 ? "" : "s"} logged</p>` : ""}
       </div>`}
       <div class="wbody">
-      <p class="wwhen">${whenLine(b)}</p>
+      ${copyLinks(b)}<p class="wwhen">${whenLine(b)}</p>
       ${twinLine(b)}
       ${partyTag(b) ? `<div class="tags">${partyTag(b)}</div>` : ""}
       ${summary}
@@ -10117,7 +10142,7 @@ function draftFor(person, xs) {
 
 function refreshWatchButtons(b) { keepFocus(() => redrawWatchButtons(b)); refreshCopyLinks(b); }
 function refreshCopyLinks(b) {
-  for (const el of document.querySelectorAll(`.copylinks[data-cl="${b.idx}"]`)) el.outerHTML = copyLinks(b, !!el.dataset.card);
+  for (const el of document.querySelectorAll(`.sharetop[data-cl="${b.idx}"]`)) el.outerHTML = copyLinks(b);
 }
 function redrawWatchButtons(b) {
   if (SHARED && !$("view-watch").hidden) { renderWatchView(); return; }
@@ -10542,7 +10567,7 @@ function fillDetail(el) {
   MISSING.clear();
   // The order, in three zones (2026-12-09, the owner's design pass): what it is and where it stands ("What it does", the
   // road, one sentence on where it is and the next step); what you can do (one tinted card: your side, "Contact lawmakers
-  // about this bill ›", "+ Log an action · Copy link to share"); more about it (the folds, all alike, then one footer:
+  // about this bill ›", "+ Log an action"; "Share" at the top right, copyLinks()); more about it (the folds, all alike, then one footer:
   // issues and topics on a line, the official links on the next).
   // (A summary that's only the title again says nothing new: left out. Congress's records give the title there when the
   // official title is older than the summary shown: states/us/convert.py.)
@@ -10572,7 +10597,7 @@ function fillDetail(el) {
   }
   // ("Nearly the same as S4113, S4216" is Similar bills' first line and its summary, not a box of its own.)
   const tw = folded ? "" : twinLine(b), near = /^<p class="wtwin">Nearly the same as/.test(tw);
-  const html = `${inCard || EMBED ? "" : followNudge(b)}${slot ? "" : wb}${sisterLine(b)}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${refiledLine(b)}${nsF}
+  const html = `${inCard ? "" : copyLinks(b)}${inCard || EMBED ? "" : followNudge(b)}${slot ? "" : wb}${sisterLine(b)}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${refiledLine(b)}${nsF}
     ${fiscalNote(b)}
     ${fin ? pfold(b.stage === 5 ? "Bills that became law inside it" : "Bills now part of it", fin.hint, fin.html) : ""}
     ${pfold("History", histHint(hist, b), hearingTerm(hist + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`))}
@@ -10929,9 +10954,14 @@ function wire() {
   });
   for (const id of ["list", "openNow", "wlList", "govRec"]) $(id).addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-copylink]"); if (!btn) return;
-    const link = btn.dataset.copylink, was = btn.textContent;
-    if (/[?&]side=/.test(link)) countUse("bill-link-copied/side");
-    try { await navigator.clipboard.writeText(link); btn.textContent = "Copied"; setTimeout(() => { btn.textContent = was; }, 1500); } catch (err) { prompt("Copy this link:", link); }
+    e.preventDefault(); e.stopPropagation();
+    const link = btn.dataset.copylink, label = btn.querySelector(".sl") || btn, was = label.textContent;
+    countUse(/[?&]side=/.test(link) ? "bill-link-copied/side" : "bill-link-copied");
+    // (A phone's own share sheet, where it has one; else the link is copied.)
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ title: `${STATE.name || ""} ${btn.dataset.sharename || ""}`.trim(), url: link }); return; } catch (err) { if (err && err.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(link); label.textContent = "Link copied"; btn.classList.add("done"); setTimeout(() => { label.textContent = was; btn.classList.remove("done"); }, 1800); } catch (err) { prompt("Copy this link:", link); }
   });
   // In-page links to one bill are buttons, not #S1234 anchors: some viewers (Claude's artifact
   // viewer among them) reload the page on a hash link, which lost the bill and showed old filters.
@@ -11349,8 +11379,6 @@ function wire() {
     if (head && (e.target.closest("[data-wtitle]") || !e.target.closest("button, a, input, select, textarea, [data-tip]"))) { toggleCard(head); return; }
     // ("+ Log an action", Cancel and × are the document's: above.)
     if (e.target.closest("[data-logopen], [data-logcancel], [data-unlog], [data-relog]")) return;
-    const link = e.target.closest("[data-cardlink]");
-    if (link) { countUse(/[?&]side=/.test(link.dataset.link || "") ? "bill-link-copied/side" : "bill-link-copied"); copyText(link, link.dataset.link || billLink(BILLS[+link.dataset.cardlink])); return; }
     const btn = e.target.closest("[data-email]"); if (!btn) return;
     const x = $("wlActions")._items.find((i) => i.b.idx === +btn.dataset.email);
     const p = x && ([x.key, ...(x.more || [])][+(btn.dataset.who || 0)] || x.key);
@@ -12926,8 +12954,8 @@ wire();
 // downloading at once, while the list part is still on its way.
 function prefetchFromAddress() {
   const h = location.hash, nums = [];
-  const one = h.match(/^#([A-Z]{1,7}\d{1,6})(?:&share)?(?:&issue=[a-z0-9-]+)?(?:&side=(?:support|oppose))?$/i);
-  if (one) nums.push(one[1].toUpperCase());
+  const one = h.match(ONE_RE);
+  if (one) nums.push(baseNum(one[1].toUpperCase()));
   const w = h.match(/^#(?:w|embed)=(\d{4})\.([A-Z0-9.-]+)$/);
   if (w && w[1] === SPLIT.session) nums.push(...w[2].split(".").filter(Boolean).map((n) => n.replace(/^-/, "")));
   if (h === "#watch" || PRESET?.watch) {

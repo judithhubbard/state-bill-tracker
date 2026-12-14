@@ -287,6 +287,48 @@ async function frontPage() {
   return { states };
 }
 
+// ---- the front page's search: each result opens its own bill ----
+// (2026-12-14, the owner: "6394B" listed New York S 6394B, whose link, #S6394B, opened the whole list: the state page
+// didn't read a number with its version letter.) A few states' numbers of each awkward kind (a version letter, a twin's
+// number, letters after the number, letters only) are typed into the box, and every result is opened: the state page
+// must open that bill alone.
+const baseNum = (n) => n.replace(/(\d)[A-Z]$/, "$1");
+async function searchLinks(states) {
+  const want = ["ny", "nj", "mn", "mi", "ne", "us"].filter((s) => states.includes(s));
+  const queries = [];
+  for (const st of want) {
+    const d = await fetch(`${BASE}search/${st}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const rows = (d?.s || []).flatMap((s) => s.b);
+    const picks = [rows.find((r) => /\d[A-Z]$/.test(r[0])), rows.find((r) => r[4]?.length), rows.find((r) => !/^[A-Z]+\d+$/.test(baseNum(r[0]))), rows[0]];
+    for (const r of new Set(picks.filter(Boolean).slice(0, 3))) queries.push([st, r[0]]);
+  }
+  const errors = [];
+  const page = await newPage(errors);
+  try {
+    for (const [st, num] of queries) {
+      await page.goto(BASE, { waitUntil: "networkidle2" });
+      await page.type("#q", `${st === "us" ? "Congress" : st.toUpperCase()} ${num}`);
+      await page.waitForFunction(() => document.querySelectorAll("#found li a:not(.fper)").length > 0, { timeout: 20000 }).catch(() => null);
+      await sleep(1500);
+      const links = await page.$$eval("#found li a:not(.fper)", (as) => as.slice(0, 5).map((a) => a.href));
+      if (!links.length) { FAIL("Search", `front page: "${st} ${num}" finds nothing, though search/${st}.json has it`); continue; }
+      for (const href of links) {
+        const asked = decodeURIComponent(href.split("#")[1] || "").split("&")[0];
+        await page.goto(href, { waitUntil: "networkidle2", timeout: 60000 });
+        await page.waitForFunction(() => document.documentElement.classList.contains("ready") && typeof BILLS !== "undefined", { timeout: 60000 }).catch(() => null);
+        const got = await page.evaluate(() => (typeof ONE !== "undefined" && ONE != null && BILLS[ONE] ? BILLS[ONE].nums : null));
+        if (!got) FAIL("Search", `front page: the result ${href.replace(BASE, "/")} (searched "${num}") opens the list, not the bill`);
+        else if (!got.some((n) => baseNum(n) === baseNum(asked.toUpperCase()))) FAIL("Search", `front page: the result ${href.replace(BASE, "/")} opens ${got.join(" / ")}`);
+      }
+    }
+  } catch (e) {
+    FAIL("Checker", `search links: the check stopped: ${String(e.message).split("\n")[0]}`);
+  }
+  report("Search", "search", errors);
+  await page.close();
+  log(`search: ${queries.map((q) => q.join(" ")).join(", ")} checked`);
+}
+
 // ---- a state's current page ----
 const GROUPS = [["in committee", [0]], ["passed one or both houses", [2, 3, 4]], ["signed or vetoed", [5, 6]]];
 async function statePage(code, quick, counts, today, keyboard) {
@@ -521,6 +563,7 @@ async function stateKeyboard(page, url, where) {
   browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--no-sandbox", "--disable-gpu", "--lang=en-US"] });
   const { states } = await frontPage();
   log(`front page: ${states.length} states; quick lane (${quick.note}): ${[...quick.codes].sort().join(" ") || "none"}`);
+  await searchLinks(ONLY ? states.filter((s) => ONLY.includes(s)) : states);
   // A different starting state each day, so if time runs short, a different set goes without axe.
   const listed = ONLY ? states.filter((s) => ONLY.includes(s)) : states;
   const day = Math.floor(Date.now() / 86400000);
@@ -550,7 +593,7 @@ async function stateKeyboard(page, url, where) {
     (IMPACT[e.impact] >= 3 ? FAIL : LOOK)("Accessibility (axe-core)", line);
   }
 
-  const order = ["Pages load", "Freshness", "Bill counts", "Script errors", "Front page", "Tabs", "Bills", "Phone width",
+  const order = ["Pages load", "Freshness", "Bill counts", "Script errors", "Front page", "Search", "Tabs", "Bills", "Phone width",
     "Accessibility (axe-core)", "Accessibility", "Keyboard", "Map text equivalents", "Checker"];
   const print = (kind, list) => {
     const groups = {};
