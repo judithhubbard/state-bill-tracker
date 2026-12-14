@@ -274,6 +274,10 @@ ul.bills li.emb .lite p.lnote { margin: 0; font-size: 13px; color: var(--ink-2);
 .ibar.stuck .ibfol { display: inline-block; }
 /* The issue's topics as a line of words with counts: the chosen one bold and underlined, empty ones grey. */
 .chips { display: flex; flex-wrap: wrap; gap: 2px 18px; padding: 2px 0 8px; }
+.ifind { margin-left: auto; flex: 0 1 240px; min-width: 160px; }
+.ifind input { width: 100%; font: 400 14.5px/1.3 var(--body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 5px 9px; }
+.ifind input:focus-visible { outline: 3px solid var(--hover); outline-offset: 1px; }
+@media (max-width: 640px) { .ifind { flex-basis: 100%; margin-left: 0; } }
 .chips button { font: 400 14.5px/1.3 var(--body); color: var(--ink-2); background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
   padding: 4px 0; white-space: nowrap; cursor: pointer; }
 .chips button small { margin-left: 4px; font-size: 12.5px; color: var(--ink-2); }
@@ -296,6 +300,10 @@ ul.bills li.emb .lite p.lnote { margin: 0; font-size: 13px; color: var(--ink-2);
 .isum .k-l { background: #1fa652; }
 .isum .k-m { background: var(--st-1-ink); }
 .isum .k-w { background: color-mix(in srgb, var(--st-1-ink) 35%, var(--st-1)); }
+.isum .k-d { background: var(--st-3-ink); }
+.isum .k-p { background: color-mix(in srgb, var(--st-1-ink) 18%, var(--st-1)); }
+.vgrp .vnote { margin: -4px 0 10px; color: var(--ink-2); font-size: 14px; }
+.isum .k-o { background: color-mix(in srgb, var(--ink-2) 30%, var(--st-0)); }
 .isum .k-x { background: var(--st-0); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink-2) 45%, transparent);
   background-image: repeating-linear-gradient(135deg, transparent 0 3px, color-mix(in srgb, var(--ink-2) 35%, transparent) 3px 4px); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .isum .k-l { background: #34d36b; } }
@@ -484,6 +492,9 @@ ul.bills .rbtns .nlbtn { height: 28px; border-radius: 6px; white-space: nowrap; 
 .panel li:has(.nlbtn) a { padding-right: 150px; }
 .panel li .nlbtn { position: absolute; right: 40px; top: 50%; margin-top: -16px; height: 32px; border-radius: 6px; white-space: nowrap; }
 .tiles a.sel { outline: 3px solid var(--ink); outline-offset: 1px; }
+.tiles a.fed { aspect-ratio: auto; flex-direction: row; justify-content: center; padding-top: 0; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent); }
+.tiles .fed .fl { display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
+.tiles .fed small { font: 600 .62em/1.1 var(--body); letter-spacing: .1em; opacity: .8; }
 @media (hover: hover) { .panel .tap { display: none; } }
 @media (hover: none) { .panel .hov { display: none; } }
 .tiles { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; margin: 0; }
@@ -945,8 +956,11 @@ def issue_bar(issue, year_menu, year, by, names, has_us, one=None):
         states += '<option value="us">Congress</option>'
     topics = "".join(f'<button type="button" data-t="f:{e(re.sub(r"[^a-z]+", "-", k.lower()))}" data-name="{e(k)}" title="{e(k)}" aria-pressed="false">{e(SHORT_TOPIC.get(k, k))}<small></small></button>'
                      for k in issue.get("filters", {}))
-    chips = (f'<div class="chips" id="chips" role="group" aria-label="Topics"><button type="button" data-t="" data-name="All" aria-pressed="true">All<small></small></button>{topics}</div>'
-             if topics else "")
+    # (A box for words in a bill's number or title, at the end of the topics' row: 2026-12-14, the owner.)
+    find = ('<span class="ifind"><input type="search" id="iq" placeholder="Find words or a number" aria-label="Find bills by words in their title or by number"'
+            ' autocomplete="off" spellcheck="false" enterkeyhint="search"></span>')
+    chips = (f'<div class="chips" id="chips" role="group" aria-label="Topics"><button type="button" data-t="" data-name="All" aria-pressed="true">All<small></small></button>{topics}{find}</div>'
+             if topics else f'<div class="chips">{find}</div>')
     # (The choices as one sentence of words, no boxes: 2026-12-04, the owner's pick, "Bar A".)
     every = "Every state and Congress" if has_us else "Every state"
     return (f'<div class="ibar" id="ibar" hidden>\n<div class="ib1"><span class="ibn" aria-hidden="true">{e(issue["name"])}</span>'
@@ -1359,7 +1373,7 @@ def pbar(sp):
     return ""
 
 
-def tile_map(iid, by, names, open_, year, upcoming, nodata=(), spans=None):
+def tile_map(iid, by, names, open_, year, upcoming, nodata=(), spans=None, us=None):
     """The tile map, each state shaded by its bills on the issue introduced that year, with the number that became law,
     each square a link to the state's bills below. A state with no bills that year is "no session" when its legislature
     didn't meet (Texas in even years), "no data" when it met but the site has no data for that year (nodata), and "no
@@ -1389,6 +1403,12 @@ def tile_map(iid, by, names, open_, year, upcoming, nodata=(), spans=None):
         href = f"{st}/" if st in by and by[st][0] + by[st][1] else "#bills"
         span = f' data-span="{e(spans[st])}"' if spans and st in spans else ""
         out.append(f'<a href="{href}" data-st="{st}" data-name="{e(names[st])}"{span} class="h{step(n)}" style="{style}" title="{e(label + said)}" aria-label="{e(code + ", " + label + said)}" role="button" aria-pressed="false" aria-controls="panel">{code}{badge(laws)}{pbar(sp)}</a>')
+    # Congress: one wide tile in the map's empty top row, as on the front page (2026-12-14, the owner: it couldn't be
+    # picked on the map), shaded on the states' scale; clicking it picks Congress in the bar's "in" menu.
+    if us and us[0] + us[1]:
+        n, laws = us
+        label = f"Congress: {n} bill{'' if n == 1 else 's'}{' prefiled' if upcoming else ''} in {year}" + (f", {laws} became law" if laws else "")
+        out.append(f'<a href="us/" data-st="us" data-name="Congress" class="fed h{step(n)}" style="grid-row:1;grid-column:5 / span 3" title="{e(label)}" aria-label="{e(label)}" role="button" aria-pressed="false" aria-controls="panel"><span class="fl"><small>U.S.</small>Congress</span>{badge(laws)}</a>')
     return ('<div class="mapbox" id="mapbox"><div class="tiles">' + "".join(out) + "</div>"
             '<div class="chart" id="chart" role="group" aria-label="States by number of bills"></div></div>')
 
@@ -1451,9 +1471,27 @@ def now_group(f, b):
     words = stage_text(b)
     if b[4] == 5:
         return "l"
+    # (A next session's bills, prefiled: their own group, 2026-12-14, the owner couldn't find them among "In committee".)
+    if f.get("upcoming") and b[4] == 0:
+        return "p"
     if OVER.match(words) or b[4] == 6:
         return "x"
-    return "m" if 1 <= b[4] <= 4 else "w" if b[4] == 0 else "x"
+    # (2026-12-14, the owner: bills on the governor's desk and bills whose session's floor votes are over were together
+    # under "Passed a committee". The desk is its own group, "d"; once a session's floor votes are over (any of its bills
+    # says so: billfacts.js's "· floor votes over"), its bills short of passing both houses are "o", out of time; a bill
+    # that passed both still goes to the governor.)
+    if b[4] == 4:
+        return "d"
+    if b[4] <= 2 and floor_over(f):
+        return "o"
+    return "m" if 1 <= b[4] <= 3 else "w" if b[4] == 0 else "x"
+
+
+def floor_over(f):
+    """Whether a session's floor votes are over: one of its bills' status words says so (cached on the file)."""
+    if "_floor_over" not in f:
+        f["_floor_over"] = any(stage_text(b).endswith("· floor votes over") for b in f.get("bills", []))
+    return f["_floor_over"]
 
 
 # A bill whose title says it's a budget or omnibus bill (2026-12-04, the owner: California's SB 1206, "Insurance:
@@ -1784,7 +1822,7 @@ fetch("list.html").then((r) => (r.ok ? r.text() : Promise.reject(r.status))).the
 <div class="when" id="vsw" role="group" aria-label="Show as"><button type="button" data-v="map" aria-pressed="true">Map</button><button type="button" data-v="chart" aria-pressed="false">Chart</button></div></div>
 <div class="mapwrap"{' hidden' if one else ''}>
 <div class="mapcol">
-{tile_map(iid, by, names, open_, ytext, upcoming, nodata, spans if year == "all" else None)}
+{tile_map(iid, by, names, open_, ytext, upcoming, nodata, spans if year == "all" else None, (us_n, us_l))}
 <p class="legend" id="legend"><span class="kset mk">{"".join(keys)}</span><span class="kset ck">{"".join(ckeys)}</span></p>
 </div>
 <aside class="panel" id="panel">
@@ -1863,6 +1901,13 @@ function ppClick(e) {{
   PP_FOCUS = null;
   return true;
 }}
+// The words in the bar's find box (#iq): every word in the bill's number, title or why it's here ("S6394" or "S 6394").
+function textOk(li) {{
+  const box = document.getElementById("iq"), q = box ? box.value.trim().toLowerCase() : "";
+  if (!q) return true;
+  if (!li._txt) li._txt = li.textContent.toLowerCase() + " " + li.textContent.toLowerCase().replace(/\s+/g, "");
+  return q.split(/\s+/).every((w) => li._txt.includes(w));
+}}
 function apply() {{
   const q = document.getElementById("stsel").value, v = TOPIC, o = document.getElementById("outcome").value;
   const pv = document.getElementById("party").value;
@@ -1874,7 +1919,7 @@ function apply() {{
     for (const li of sec.querySelectorAll("li[data-stage]")) {{
       const s = +li.dataset.stage, f = li.dataset.f.split(" ");
       // (data-out: not in the year chosen, issueyear.js.)
-      const shows = !li.dataset.out && (!v || f.includes(v.slice(2))) && (!o || (o === "law" && s === 5) || (o === "moving" && s >= 1 && s <= 4));
+      const shows = !li.dataset.out && textOk(li) && (!v || f.includes(v.slice(2))) && (!o || (o === "law" && s === 5) || (o === "moving" && s >= 1 && s <= 4));
       if (shows && li.dataset.n === "1") {{
         const i = Math.max(0, PARTS.findIndex(([c]) => c === li.dataset.p));
         sp[i]++;
@@ -1917,8 +1962,8 @@ function apply() {{
   for (const [st, sp] of Object.entries(SPLIT)) if (st !== "us") sp.forEach((k, i) => {{ all[i] += k; }});
   document.getElementById("pall").innerHTML = pbig(all);
   for (const a of document.querySelectorAll(".tiles a[data-st]")) {{
-    const [n, l] = by[a.dataset.st] || [0, 0], code = a.dataset.st.toUpperCase();
-    a.className = `h${{step(n)}}` + (a.dataset.st === pinned ? " sel" : "") + (a.dataset.st === q ? " on" : "");
+    const [n, l] = (a.dataset.st === "us" ? usBy : by[a.dataset.st]) || [0, 0], code = a.dataset.st.toUpperCase();
+    a.className = (a.dataset.st === "us" ? "fed " : "") + `h${{step(n)}}` + (a.dataset.st === pinned ? " sel" : "") + (a.dataset.st === q ? " on" : "");
     for (const old of a.querySelectorAll(".lawn, .pbar")) old.remove();
     if (l) a.insertAdjacentHTML("beforeend", `<span class="lawn" aria-hidden="true">${{l}}</span>`);
     const sp = !pv && n ? SPLIT[a.dataset.st] : null;
@@ -2121,6 +2166,8 @@ document.getElementById("yearSel").addEventListener("change", (e) => {{ countOnc
 document.getElementById("outcome").addEventListener("change", (e) => {{ countOnce(`issue/outcome/${{e.target.value || "all"}}`); apply(); }});
 document.getElementById("party").addEventListener("change", (e) => {{ countOnce(`issue/party filter/${{e.target.value || "all"}}`); apply(); }});
 document.getElementById("stsel").addEventListener("change", (e) => {{ countOnce("issue/state chosen"); apply(); }});
+let IQT = 0;
+document.getElementById("iq")?.addEventListener("input", () => {{ clearTimeout(IQT); IQT = setTimeout(() => {{ countOnce("issue/words searched"); apply(); }}, 200); }});
 document.querySelector("details.table")?.addEventListener("toggle", (e) => {{ if (e.target.open) countOnce("issue/table opened"); }});
 // The feed's address: every state's, or one state's (issues_site.py's feeds(); the site's Function makes those).
 const feedUrl = document.getElementById("feedUrl");
@@ -2144,7 +2191,7 @@ document.addEventListener("click", (e) => {{
 // apply() also draws the panel's party bar (and keeps the menus' choices after a reload or Back).
 // (Each menu on its default, whatever the browser kept from an earlier visit: every state, any; the year is the
 // address's, issueyear.js.)
-for (const id of ["stsel", "outcome", "party"]) document.getElementById(id).value = "";
+for (const id of ["stsel", "outcome", "party", "iq"]) {{ const x = document.getElementById(id); if (x) x.value = ""; }}
 document.getElementById("yearSel").value = "all";
 apply();
 setChart();

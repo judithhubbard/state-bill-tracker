@@ -2300,3 +2300,13 @@ governor's desk soonest deadline first, then the latest to pass one house, then 
 shell or amendment bills. Under them, on the public site, "Or start from bills by issue or your legislators." Not on a
 shared list, a frame, or a session that's over. (The weekly report's watchlist/<st>/none counts visitors with an empty
 watchlist on each daily visit, not openings of the tab: openings are move/bills → watch.)
+
+**Issue pages, December 14 changes (the owner).** This session's groups: On the governor's desk (the President's for
+Congress), Passed a committee (still able to move), In committee, Prefiled for next session (an upcoming session's
+bills, which had been lost among "In committee"), Became law, Out of time (a session whose floor votes are over: its
+bills short of passing both houses; a bill that passed both still goes to the governor), Didn't pass (folded). The
+summary bar has the same parts. A find box at the end of the topics' row filters every view by words in a bill's number,
+title or excerpt (`textOk()`). The map has a Congress tile in its empty top row, as on the front page; it picks Congress
+in the "in" menu. "Follow this issue in [place]" and the list's "in" menu are one choice: picking one place in either
+shows that place's bills and is where a follow goes; before a choice the national page says "every state" (not the
+state last visited, which read as if the page were that state's alone).

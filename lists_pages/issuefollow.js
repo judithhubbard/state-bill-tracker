@@ -123,10 +123,13 @@ const IssueFollow = (() => {
   if (congress) places.push(["us", "Congress"]);
   const nameOf = (st) => places.find((p) => p[0] === st)?.[1] || st.toUpperCase();
   // Where to follow it, before following: the places picked here, else the page's own state, the state picked on the map,
-  // else the state last visited, else every state.
-  let last = "", chosen = null, open = false, n = null;
-  try { last = localStorage.getItem("abt:laststate") || ""; } catch (e) {}
-  const guess = () => (chosen !== null ? chosen : own || (typeof pinned === "string" && pinned) || (places.some((p) => p[0] === last) ? last : ""));
+  // else every state. (Not the state last visited: 2026-12-14, the owner found "in New York" already chosen on the
+  // national page without having picked it, which read as if the page were New York's alone.)
+  let chosen = null, open = false, n = null;
+  // (2026-12-14, the owner: the box and the list's "in" menu said different places. They are one choice now: the list's
+  // place is where it would be followed, and one place picked here shows that place's bills below.)
+  const stsel = document.getElementById("stsel");
+  const guess = () => (chosen !== null ? chosen : own || stsel?.value || "");
   const where = () => { const f = IssueFollow.read()[id]; return f ? f.st : guess(); };
   function draw() {
     const f = IssueFollow.read()[id], st = where(), lab = IssueFollow.label(st, nameOf);
@@ -164,12 +167,20 @@ const IssueFollow = (() => {
     if (lab.full.includes(",")) pl.title = lab.full; else pl.removeAttribute("title");
     if (IssueFollow.read()[id]) { await IssueFollow.place(id, st); count("issue/places changed"); }   // (what's there now in the places added is known)
     else chosen = st;
+    // (Every state, or one place the list can show: the list below follows.)
+    const ps = IssueFollow.places(st);
+    if (!own && stsel && ps.length <= 1 && [...stsel.options].some((o) => o.value === (ps[0] || ""))) {
+      stsel.value = ps[0] || "";
+      stsel.dispatchEvent(new Event("change"));
+    }
   });
   // Closed by Escape or a click elsewhere.
   box.addEventListener("keydown", (e) => { if (e.key === "Escape" && open) { e.preventDefault(); toggle(false); } });
   document.addEventListener("click", (e) => { if (open && e.target.isConnected && !box.contains(e.target)) { open = false; draw(); } });
-  // Picking a state on the map changes where it would be followed (not a follow already made, nor places picked here).
-  document.querySelector(".tiles")?.addEventListener("click", () => setTimeout(() => { if (!IssueFollow.read()[id] && chosen === null && !open) draw(); }, 0));
+  // Picking a place on the map or in the list's "in" menu changes where it would be followed (not a follow already made).
+  const fromList = () => setTimeout(() => { if (!IssueFollow.read()[id] && !open) { chosen = null; draw(); } }, 0);
+  document.querySelector(".tiles")?.addEventListener("click", fromList);
+  stsel?.addEventListener("change", fromList);
   // Followed or unfollowed in another tab.
   addEventListener("storage", (e) => { if (e.key === IssueFollow.KEY) draw(); });
   draw();

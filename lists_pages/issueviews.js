@@ -36,7 +36,7 @@ const IV = (() => {
   function passes(li, topic = TOPIC, anyState = false) {
     const o = $("#outcome").value, q = anyState ? "" : $("#stsel").value, pv = $("#party").value, s = +li.dataset.stage;
     // (data-out: not in the year All years shows, issueyear.js; set only in All years.)
-    return !li.dataset.out && (!topic || li.dataset.f.split(" ").includes(topic.slice(2))) && (!o || (o === "law" && s === 5) || (o === "moving" && s >= 1 && s <= 4))
+    return !li.dataset.out && textOk(li) && (!topic || li.dataset.f.split(" ").includes(topic.slice(2))) && (!o || (o === "law" && s === 5) || (o === "moving" && s >= 1 && s <= 4))
       && (!q || li.dataset.st === q) && (!pv || li.dataset.p === pv);
   }
   let VIEW = "";
@@ -84,22 +84,23 @@ const IV = (() => {
   const OPENED = new Set();
   function session(box, lis, me) {
     const order = (a, b) => (b.dataset.st === me) - (a.dataset.st === me) || +b.dataset.stage - +a.dataset.stage || date(b).localeCompare(date(a));
-    const groups = [["m", "Passed a committee", "Out of a committee and still alive"], ["w", "In committee", ""], ["l", "Became law this session", ""]];
+    const groups = [["d", ONE === "us" ? "On the President\u2019s desk" : "On the governor\u2019s desk", ""], ["m", "Passed a committee", "Out of a committee and still alive"],
+                    ["w", "In committee", ""], ["p", "Prefiled for next session", ""], ["l", "Became law this session", ""], ["o", "Out of time", "Floor votes are over: these die when the session ends unless lawmakers return."]];
     const n = lis.length;
     box.innerHTML = "";
     box.append(firstLine(me, lis.some((li) => li.dataset.st === me)));
     if (!n) { box.insertAdjacentHTML("beforeend", `<p class="vnone">No bills ${filtered() ? "match these choices" : "on this issue"} this session.</p>`); return; }
-    if (!lis.some((li) => li.dataset.g !== "x")) box.insertAdjacentHTML("beforeend", `<p class="vnone">None of this session's bills on this issue is still moving.</p>`);
-    for (const [g, head] of groups) {
+    if (!lis.some((li) => !"xo".includes(li.dataset.g))) box.insertAdjacentHTML("beforeend", `<p class="vnone">None of this session's bills on this issue is still moving.</p>`);
+    for (const [g, head, note] of groups) {
       const these = lis.filter((li) => li.dataset.g === g).sort(order);
       if (!these.length) continue;
       const sec = document.createElement("section");
       sec.className = "vgrp";
       sec.id = `vg-${g}`;
-      sec.innerHTML = `<h2>${head} <small>${these.length}</small></h2>`;
-      const all = OPENED.has(g) || these.length <= FEW + 1;
-      sec.append(all && these.length > FEW + 1 && !ONE ? byState(these, `s${g}`, me) : list(all ? these : these.slice(0, FEW), `s${g}`, true));
-      if (!all) sec.insertAdjacentHTML("beforeend", `<button type="button" class="vmore" data-g="${g}">Show all ${these.length}${ONE ? "" : ", by state"}</button>`);
+      sec.innerHTML = `<h2>${head} <small>${these.length}</small></h2>` + (g === "o" ? `<p class="vnote">${note}</p>` : "");
+      const all = OPENED.has(g) || these.length <= FEW + 1, one = ONE || new Set(these.map((li) => li.dataset.st)).size === 1;
+      sec.append(all && these.length > FEW + 1 && !one ? byState(these, `s${g}`, me) : list(all ? these : these.slice(0, FEW), `s${g}`, true));
+      if (!all) sec.insertAdjacentHTML("beforeend", `<button type="button" class="vmore" data-g="${g}">Show all ${these.length}${one ? "" : ", by state"}</button>`);
       box.append(sec);
     }
     const out = lis.filter((li) => li.dataset.g === "x").sort((a, b) => date(b).localeCompare(date(a)));
@@ -127,7 +128,7 @@ const IV = (() => {
       box.append(list(by.get(st), "l", false));
     }
   }
-  const filtered = () => !!(TOPIC || $("#outcome").value || $("#stsel").value || $("#party").value);
+  const filtered = () => !!(TOPIC || $("#iq")?.value.trim() || $("#outcome").value || $("#stsel").value || $("#party").value);
   // "Showing Oregon first · change", or, with no state known, a quiet offer to choose one.
   function firstLine(me, has) {
     const p = document.createElement("p");
@@ -160,10 +161,11 @@ const IV = (() => {
   function where(lis) {
     const sts = new Set(lis.map((li) => li.dataset.st)), n = [...sts].filter((s) => s !== "us").length;
     if (ONE) return ONE === "us" ? "in Congress" : `in ${name(ONE)}`;
+    if (sts.size === 1) return [...sts][0] === "us" ? "in Congress" : `in ${name([...sts][0])}`;
     return `in ${pl(n, "state")}${sts.has("us") ? " and Congress" : ""}`;
   }
   // This session's bills by outcome as one bar (the owner's "Counts 1", 2026-12-04), its parts and key links to the groups.
-  const SUMK = [["l", "became law"], ["m", "passed a committee"], ["w", "in committee"], ["x", "didn't pass"]];
+  const SUMK = [["l", "became law"], ["d", "on the governor\u2019s desk"], ["m", "passed a committee"], ["w", "in committee"], ["p", "prefiled"], ["o", "out of time"], ["x", "didn't pass"]];
   // "Current sessions", an explained word naming the years each place's session covers: "California and Washington
   // 2025–26, Tennessee 2026, Congress 2025–26" (#idata's data-spans; 2026-12-04, the owner).
   let SPANS = {};
@@ -262,7 +264,7 @@ const IV = (() => {
     }
     for (const a of $$(".tiles a[data-st]")) {
       const [n, l] = by[a.dataset.st] || [0, 0];
-      a.className = `h${step(n)}` + (a.dataset.st === q ? " on" : "");
+      a.className = (a.dataset.st === "us" ? "fed " : "") + `h${step(n)}` + (a.dataset.st === q ? " on" : "");
       for (const old of a.querySelectorAll(".lawn, .pbar")) old.remove();
       const w = VIEW === "laws" ? pl(n, "law") : `${pl(n, "bill")}${l ? `, ${l} became law` : ""}`;
       a.title = `${a.dataset.name}: ${w}`;
