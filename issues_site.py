@@ -1809,7 +1809,7 @@ fetch("list.html").then((r) => (r.ok ? r.text() : Promise.reject(r.status))).the
 {feed}
 </div>
 {others}
-<footer>Bills are found by the words in their titles and summaries, so a few are missed and a few are only partly about the issue. Bills for one city or county are left out. Open a bill for its status, votes and who to contact. &middot; <a href="/about/">About</a> &middot; <a href="{site_meta.SUPPORT}">Support this site</a></footer>
+<footer>Bills are found by the words in their titles and summaries, so a few are missed and a few are only partly about the issue. {"Bills for one city or county are under &ldquo;One place&rdquo;." if iid in issues.PLACES else "Bills for one city or county are left out."} Open a bill for its status, votes and who to contact. &middot; <a href="/about/">About</a> &middot; <a href="{site_meta.SUPPORT}">Support this site</a></footer>
 </main>
 {late}
 // Both menus filter the bills, and the map, the counts line and the table follow them (counted from the list's own

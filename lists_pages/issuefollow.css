@@ -2,17 +2,37 @@
    room is kept before the script draws it, so the page doesn't move. */
 .titlerow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; }
 .titlerow h1 { margin-bottom: 10px; }
-#ifollow { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px 8px; min-height: 62px; align-content: flex-start; font-size: 15px; color: var(--ink-2); }
+#ifollow { position: relative; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px 8px; min-height: 62px; align-content: flex-start; font-size: 15px; color: var(--ink-2); }
 #ifollow .fb { font: 600 15px/1 var(--body); color: var(--navy); background: var(--sheet); border: 1.5px solid var(--navy); border-radius: 999px; padding: 8px 16px; cursor: pointer; }
 #ifollow .fb:hover { background: var(--navy); color: var(--sheet); }
 #ifollow .fb[aria-pressed="true"] { background: var(--navy); color: var(--sheet); }
 #ifollow .fb[aria-pressed="true"]:hover { background: var(--sheet); color: var(--navy); }
 #ifollow .in { white-space: nowrap; }
-#ifollow select { font: 600 15px/1.2 var(--body); color: var(--ink); background: transparent; border: 0; border-bottom: 1.5px dotted var(--ink-2); padding: 2px; cursor: pointer; max-width: 12em; }
-#ifollow select option { color: initial; background: initial; }
 #ifollow .where { flex-basis: 100%; text-align: right; font-size: 13.5px; margin: 0; }
 /* Below a long title that leaves it no room beside (a state's own page, "... in New York"): flush left under it, not
    floating mid-row (issuefollow.js sets "under"; 2026-12-13). */
 #ifollow.under { justify-content: flex-start; flex-basis: 100%; margin-top: -2px; }
 #ifollow.under .where { text-align: left; }
 @media (max-width: 640px) { .titlerow { display: block; } #ifollow { margin: 0 0 16px; justify-content: flex-start; } #ifollow .where { text-align: left; } }
+
+/* The place it's followed in, as a button opening the checklist (2026-12-14): dotted underline, a small ▾. On the issue
+   page and on Your bills' Issues tab (.ipl there too). */
+.ipl { font: 600 15px/1.2 var(--body); color: var(--ink); background: none; border: 0; border-bottom: 1.5px dotted var(--ink-2); padding: 2px 1px; cursor: pointer; text-align: left; }
+.ipl::after { content: " ▾"; font-size: .8em; color: var(--ink-2); }
+.ipl:hover { color: var(--hover); }
+/* The checklist: "Every state", then each place with its bills on the issue now, in columns; each tick applies at once. */
+.ipk { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px 8px; font-size: 14.5px; color: var(--ink); text-align: left; }
+.ipk label { display: flex; align-items: baseline; gap: 7px; padding: 3px 2px; cursor: pointer; line-height: 1.3; break-inside: avoid; }
+.ipk label:hover span { color: var(--hover); }
+.ipk input { margin: 0; flex: 0 0 auto; accent-color: var(--navy); position: relative; top: 1px; }
+.ipk label small { margin-left: auto; padding-left: 6px; color: var(--ink-2); font: 12.5px/1.3 var(--body); }
+.ipk .ipk-all { font-weight: 600; border-bottom: 1px solid var(--rule); padding-bottom: 7px; margin-bottom: 6px; }
+.ipk-list { columns: 4 10em; column-gap: 22px; max-height: min(60vh, 420px); overflow-y: auto; }
+.ipk-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 6px 0 0; padding-top: 6px; border-top: 1px solid var(--rule); }
+.ipk-key { font-size: 12.5px; color: var(--ink-2); }
+.ipk-done { font: 600 14px/1 var(--body); color: var(--navy); background: none; border: 1.5px solid var(--navy); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.ipk-done:hover { background: var(--navy); color: var(--sheet); }
+/* On the issue page it opens over the page under the button, as a menu would; on a phone, in the page's flow. */
+#ifollow .ipk.pop { position: absolute; top: calc(100% - 22px); right: 0; z-index: 40; width: min(720px, calc(100vw - 32px)); box-shadow: 0 6px 24px rgb(0 0 0 / .16); }
+#ifollow.under .ipk.pop { right: auto; left: 0; }
+@media (max-width: 640px) { #ifollow .ipk.pop { position: static; width: 100%; box-shadow: none; } .ipk-list { columns: 2 9em; max-height: 300px; } }

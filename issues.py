@@ -5,7 +5,8 @@ A rule is a list of patterns that must all appear (the first is the anchor; the 
 so a long text doesn't match on words pages apart), and a list it must not have in that window. Patterns are regular
 expressions matched without regard to case, except those starting "(?-i)"; one starting "!" is an exclusion for that
 rule alone. Bills for one city or county (narrow
-"place") and placeholder bills (shell) are left out. `filters` are the subsets an issue's page offers (AI: deepfakes,
+"place") and placeholder bills (shell) are left out, except on the issues in PLACES (natural hazards: a bill for one
+city's flood wall or one county's quake retrofits is the issue's own work), where they're under the filter PLACE_FILTER. `filters` are the subsets an issue's page offers (AI: deepfakes,
 chatbots ...); a bill can be in several. `words` (optional) are a few other terms a visitor might type for the issue
 in the front page's search ("forever chemicals", "7-oh"); they don't change which bills match.
 
@@ -1393,7 +1394,14 @@ class _NotBoycott:
     def search(self, win):
         return self.pat.search(win) and not self.labor.search(win)
 
+# Issues that keep the bills for one city or county (2026-12-14, the owner: for earthquakes, bills about one city can
+# matter), as a filter on their pages, "One place" (build_data.py's issue_matches() adds it to those bills). On every
+# other issue they're left out, as in the statistics. The counts when this was added: notes/issues-check.md.
+PLACES = {"earthquakes", "volcanoes", "landslides", "flooding", "wildfire"}
+PLACE_FILTER = "One place"
 for _issue in ISSUES:
+    if _issue["id"] in PLACES:
+        _issue["filters"] = {**_issue.get("filters", {}), PLACE_FILTER: []}
     _issue["_rules"] = [([_compile(p) for p in rule if not p.startswith("!")],
                          [_compile(p[1:]) for p in rule if p.startswith("!")]) for rule in _issue["rules"]]
     _issue["_none"] = [_compile(p) for p in _issue.get("none", [])] + ([_NotBoycott()] if _issue["id"] in BOYCOTT_SKIP else [])
