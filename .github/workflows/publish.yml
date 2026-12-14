@@ -597,6 +597,7 @@ jobs:
         if: ${{ github.event.schedule == '50 10 * * *' || inputs.checks }}
         env:
           GH_TOKEN: ${{ github.token }}
+          LISTS_ADMIN_TOKEN: ${{ secrets.LISTS_ADMIN_TOKEN }}
         run: python3 check_site.py
 
       # How often Cloudflare ran the bill pages' Function and the Workers in the last 24 hours (tools/cf_usage.py): the free

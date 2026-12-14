@@ -575,6 +575,51 @@ if _ny.returncode:
 # Each state's data still updating (freshness(), above).
 freshness()
 
+# Every bill on the published lists (the state-lists Worker) still found in the built data, by its number or an alias: a
+# renumbering (Minnesota's special-session bills, "HFS16" to "HFXA16", 2026-12-10) showed "Not found" on the owner's AI
+# list. A warning, since a list may keep a bill the legislature withdrew.
+def list_bills():
+    import urllib.request
+    api = "https://state-lists.lists-worker.workers.dev/lists/"
+    def get(u):
+        req = urllib.request.Request(u, headers={"User-Agent": "statebilltracker.org"})
+        return json.load(urllib.request.urlopen(req, timeout=60))
+    try:
+        tok = os.environ.get("LISTS_ADMIN_TOKEN") or open(os.path.expanduser("~/.state_lists_admin")).read().strip()
+        req = urllib.request.Request("https://state-lists.lists-worker.workers.dev/admin/lists",
+                                     headers={"Authorization": "Bearer " + tok, "User-Agent": "statebilltracker.org"})
+        slugs = [x["slug"] for x in json.load(urllib.request.urlopen(req, timeout=60)) if not x.get("hidden")]
+    except Exception as e:
+        warnings.append(f"Published lists not checked ({type(e).__name__})")
+        return
+    files = {}
+    for slug in slugs:
+        try:
+            d = get(api + slug)
+        except Exception:
+            continue
+        for b in d.get("bills", []):
+            try:
+                st, session, num = b.lstrip("+-").split(":")
+            except ValueError:
+                continue
+            k = (st, session)
+            if k not in files:
+                try:
+                    files[k] = json.load(open(os.path.join(BUILT, st, "data", f"status_{session}.json")))
+                except (OSError, ValueError):
+                    files[k] = None
+            f = files[k]
+            if f is None:
+                continue
+            n = re.sub(r"[^A-Za-z0-9]", "", num)
+            ok = [x for x in (n, re.sub(r"(\d)[A-Z]$", r"\1", n)) if x in f.get("bills", {}) or x in f.get("alias", {})]
+            if not ok:
+                warnings.append(f"List {slug}: {st.upper()} {num} ({session}) isn't in the site's data: renumbered or withdrawn?")
+
+
+list_bills()
+
 report = ("## Problems\n\n" + "\n".join(f"- {p}" for p in problems) + "\n") if problems else "## Data looks sound\n"
 if known:
     report += "\n## Known waits (the owner knows; not failing the run)\n\n" + "\n".join(f"- {k}" for k in known) + "\n"
