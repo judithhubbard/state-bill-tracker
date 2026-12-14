@@ -23,7 +23,8 @@ const NAMES = __NAMES__;
 const BUILD = __BUILD__;
 // The lists Worker's address (state-lists), for shared lists' previews (listPage()).
 const LISTS = __LISTS__;
-const NUM = /^\/([a-z]{2})\/bill\/(?:(\d{4})\/)?([A-Za-z]{1,7}\d{1,6}[A-Za-z]?)\/?$/;
+// (Nebraska's amendments, LR5CA, and Michigan's lettered joint resolutions, HJRA, too: tracker.html's HASH_NUM.)
+const NUM = /^\/([a-z]{2})\/bill\/(?:(\d{4})\/)?([A-Za-z]{1,7}\d{1,6}[A-Za-z]{0,2}|[A-Za-z]{1,4}JR[A-Za-z])\/?$/;
 // (Browsers: a few minutes. Cloudflare's cache: a day, under a key that changes with each publish.)
 const CACHE = "public, max-age=300";
 const KEEP = "public, max-age=300, s-maxage=86400";

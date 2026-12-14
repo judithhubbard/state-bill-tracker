@@ -2001,7 +2001,7 @@ drawMine();
       // earlier session's bill (they come after this session's, under "Earlier sessions").
       const sess = !s.live || (ready[st] || { s: [] }).s.length > 1 ? ` <small>${esc(s.label || String(s.session))}</small>` : "";
       const head = !s.live && (i === 0 || xs[i - 1].s.live) ? `<li class="fsess">Earlier sessions${pastYears(hits)}</li>` : "";
-      return `${head}<li><a href="${st}/${page}#${esc(num)}" title="${esc(title)}"><span class="fn">${esc(name)} <b>${esc(numText(st, shown))}</b>${sess}${same}</span>`
+      return `${head}<li><a href="${st}/${page}#${esc(baseNum(num))}" title="${esc(title)}"><span class="fn">${esc(name)} <b>${esc(numText(st, shown))}</b>${sess}${same}</span>`
         + `<span class="fst">${BillFacts.pips(s.up ? 0 : stage, BillFacts.oneHouse(st), "mini", label, st)}<span class="stg s${s.up ? 0 : stage}">${esc(label)}</span></span><span class="tt">${esc(title)}</span></a>${starBtn(st, s.session, num, "", `${name} ${numText(st, num)}`)}${listBtn(st, s.session, num, `${name} ${numText(st, num)}`)}</li>`;
     }).join("");
     const more = hits.length > limit ? `<li><button type="button" class="more">Show ${Math.min(PAGE, hits.length - limit)} more</button></li>` : "";
@@ -2094,7 +2094,7 @@ drawMine();
       const [words, hits, past] = lastHits;
       CUSTOM = searchView(words, hits.map(({ st, s, r }) => {
         const [num, title, stage, w] = r, label = s.w[w] || "";
-        return { st, num: numText(st, num), title, stage: s.up ? 0 : stage, href: `${st}/${s.page || ""}#${num}`, stg: label,
+        return { st, num: numText(st, num), title, stage: s.up ? 0 : stage, href: `${st}/${s.page || ""}#${baseNum(num)}`, stg: label,
           session: s.session, slabel: s.label || String(s.session),
           star: starBtn(st, s.session, num, "", `${stateName(st)} ${numText(st, num)}`) + listBtn(st, s.session, num, `${stateName(st)} ${numText(st, num)}`) };
       }), past);

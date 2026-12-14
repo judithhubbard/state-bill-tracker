@@ -1240,7 +1240,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
      counting") takes the place of the "Passed the ..." sentence it repeats, else follows it.
   2. *What you can do*, one tinted card (`.actcard`, in nextSteps(); a watchlist card's `.wcan.actcard`): "Your side"
      (a list's suggestion pressed in outline with "This list supports it"; a shared link's with no words, the line above
-     says whose), the "Contact lawmakers about this bill ›" box, and the quiet "+ Log an action · Copy link to share" row
+     says whose), the "Contact lawmakers about this bill ›" box, and the quiet "+ Log an action" row
      (fillDetail() puts it at `<!--actfoot-->`; choosing a side redraws the block and moves it along). The box: every row to
      ask or thank, a teal border, the label in bold 16px and a grey line naming who is in it, your own first, then the
      sponsor, the chair, the executive, members, leaders, three at most, "and others" after ("Your lawmakers, the sponsor,
@@ -1500,6 +1500,19 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   then says "The person who shared this opposes it." (`linkSideLine()`), and its "Your side" starts there as a suggestion
   (`linkSide()`: outlined, "from the link; pick one to keep it"), drafting with it but saving nothing until the visitor
   picks; their own saved side wins.
+- **"Share" at the top of an open bill (2026-12-14, the owner: "Copy link to share" in the quiet bottom row was too easy
+  to miss):** one small outlined button, a link icon and "Share", at the top right of every open bill (`copyLinks()`:
+  first in fillDetail()'s panel and in a watchlist card's body, so the Bills tab, Watchlist, /your-bills/, /list/,
+  person and issue pages all have it, absolutely placed, the first block beside it padded to leave it room). It copies
+  `billLink(b)` and says "Link copied"; on a touch screen with a share sheet (`navigator.share`) it opens that instead.
+  "with “I oppose”" sits beside it once a side is picked. Not in the bottom row any more: one place.
+- **A bill's number in the address may carry its version letter (2026-12-14):** the front page's search linked New York's
+  amended bills as /ny/#S6394B, which the state page's pattern (`ONE_RE`, `HASH_NUM`) didn't read, so the whole list
+  opened instead of the bill (1,971 New York bills); /your-bills/ and /list/ link the full number too. The page now reads
+  #S6394B as S6394 (`openNum()` compares numbers without the letter), and Nebraska's "LR5CA" and Michigan's "HJRA" too
+  (the bill-page Function's `NUM` as well); the search links the number without its letter. test/site_check.js's
+  "Search" step types a few awkward numbers (a letter, a twin's number, letters after or only letters) and opens every
+  result.
   **Since 2026-11-28 (the owner's choice, notes/seo-plan.md) it's a real page, not a redirect**, so search engines index
   every bill: number(s), title, status words, "What it does", sponsors, the main steps. **It is the state's own tracker
   page** (the bill's session's page, read from the site's files by the Function and rewritten with HTMLRewriter: no extra
