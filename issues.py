@@ -145,6 +145,30 @@ NOT_NATURE = (r"!\b(?:soils?|forests?|forestry|trees|timber\w*|vegetation|agricu
 # Not right after "artificial intelligence", "AI" or "machine learning" (AI's algorithm rules: one mention, not two).
 AFTER_AI = "".join(f"(?<!\\b{w}{s})" for w in ("intelligence", "AI", "learning") for s in (" ", ", ", " and ", " or ", "/"))
 
+# Budget bills by their titles, for the issues that leave them out ("budget": False; the owner, 2026-12-14, the college
+# issues: California's budget trailer bills, New York's budget bills, Maryland's Budget Reconciliation and Financing Act,
+# North Dakota's "Budget: North Dakota university system", Utah's "Public Education Budget Amendments", Idaho's
+# "Appropriation, ..., trailer"). Only the title's start: a bill about the budget process isn't one.
+BUDGET = re.compile(r"(?:[^.]{0,80}\b(?:budget )?trailer bill\b|[^.]{0,80}, trailer\b|Budget Act of \d{4}\b|Enacts into law major components of legislation necessary "
+                    r"to implement the state\b[^.]{0,160}\bbudget\b|Budget Reconciliation and Financing Act\b|Budget: |[^.]{0,60}\bBudget Amendments\b|State budget;)", re.I)
+
+# Colleges and universities (2026-12-14, the two college issues): not the Electoral College, a professional college ("the
+# American College of Obstetricians"), or high schools' "college and career readiness".
+HIGHERED = (r"(?:\b(?:(?<!electoral )(?<!career and )(?<!career or )(?<!career, )colleges?(?! of (?:American |the )?(?:\w+ )?(?:physicians|surgeons|obstetricians|cardiology|radiology|pathologists|emergency|chest|nurse|pharmacy|dentists))"
+            r"(?![- ](?:and|or|,) ?career|[- ]ready|[- ]readiness|[- ]bound)|universit(?:y|ies)|postsecondary|post-secondary|higher (?:education|ed)|"
+            r"institutions? of higher (?:education|learning)|undergraduates?|community colleges?|technical colleges?)\b)")
+# K-12 private-school scholarships and accounts: the vouchers issue.
+NOT_K12AID = (r"!\b(?:nonpublic schools?|private (?:elementary|secondary|K-12)\b|private schools?|parochial|home[- ]?school\w*|home-based instruction|home education|education(?:al)? (?:savings|scholarship|freedom|opportunity) accounts?|"
+              r"scholarship[- ](?:granting|funding) organi[sz]ations?|scholarship organi[sz]ations?|tax[- ]credit scholarships?|vouchers?|empowerment scholarships?|"
+              r"opportunity scholarships?|kindergarten|K-12)\b")
+# Scholarships that aren't for college: K-12 private-school programs by name, early learning, driver's education.
+NOT_K12SCHOL = (r"!\b(?:early (?:learning|childhood)|child ?care|pre-?k\w*|preschool\w*|driver'?s? education|special needs scholarships?|Backpack|Lindsey Nicole Henry|Lifeline Scholarship|Ed ?Choice|"
+                r"parental choice|independent schools?|school choice|low income students scholarship|access and opportunity scholarships?|federal tax credit|students with disabilities (?:scholarship|program)|"
+                r"elementary and secondary (?:education )?scholarships?|Georgia Promise Scholarship|Freedom Scholarship|Hope and Inclusion|education scholarship (?:trust fund|tax credits?|accounts?)|scholarship accounts?|Equal Opportunity Education Scholarship|Educational Choice for Children|Invest in Kids)\b|(?-i:\bHope Scholarship\b)")
+# Who may play on women's and girls' teams: the transgender issue, not college sports.
+NOT_SPORTSEX = (r"!\b(?:biological(?:ly)? (?:sex|male|female)|sex at birth|sex assigned|gender identity|transgender|women'?s sports|girls'? sports|designated (?:for|as) (?:females?|women|girls)|"
+                r"male (?:participation|students?|athletes?)|female (?:intercollegiate|athletic\w*|sports?|teams?)|opposite sex|women'?s (?:collegiate |intercollegiate )?(?:sports|athletics|teams)|women and girls|girls and women|female athletes?)\b")
+
 ISSUES = [
     {"id": "datacenters", "group": "Technology", "name": "Data centers", "words": ["data center", "hyperscale", "large load"],
      "rules": [[r"\bdata ?cent(?:er|re)s?\b"], [r"\bhyperscale"], [r"\bhigh[- ]performance computing\b"],
@@ -1219,6 +1243,100 @@ ISSUES = [
                [r"\bcommunity eligibility provision\b"], [r"\bschool food\b"]],
      "filters": {"Free meals for all": [r"\buniversal\b", r"\bfree (?:school )?(?:meals?|lunch|breakfast)", r"\bcommunity eligibility\b", r"\ball students\b"],
                  "Meal debt and lunch shaming": [r"\bdebts?\b", r"\bshaming\b", r"\bshame\b", r"\bunpaid\b"]}},
+    {"id": "collegecost", "group": "Education", "name": "College costs and student debt", "budget": False,
+     "words": ["tuition", "student loans", "student debt", "loan forgiveness", "financial aid", "free community college", "promise scholarship", "fafsa", "pell grant", "textbooks", "529", "college savings"],
+     "rules": [[r"\btuition\b", HIGHERED, NOT_K12AID],
+               [r"(?<!in federal )(?<!in the federal )(?<!under federal )\b(?:financial aid|student (?:financial )?aid|need-based (?:aid|grants?|financial)|merit-based (?:aid|scholarships?)|tuition assistance|Pell grants?|FAFSA|free application for federal student aid|"
+                r"(?:college|postsecondary|higher education|student) (?:grants?|scholarships?|access grants?|opportunity grants?))\b", HIGHERED, NOT_K12AID],
+               [r"\bscholarships?\b", HIGHERED, NOT_K12AID, NOT_K12SCHOL],
+               # Titles alone ("Kentucky educational excellence scholarships", "Waiver of tuition", "Child of veteran/tuition").
+               [r"\bscholarships?\b", NOT_K12AID, NOT_K12SCHOL],
+               [r"\b(?:(?:in-state|resident|nonresident|out-of-state) tuition|tuition (?:awards?|waivers?|remission|assistance|exemptions?|equalization|grants?|freezes?|caps?|increases?|and (?:mandatory )?fees|support|tax credits?|savings|reimbursement)|free (?:\w+ ){0,4}?tuition|(?:waiver|waive|waives|waiving|freez\w*|cap|caps) (?:of )?(?:\w+ ){0,3}?tuition)\b",
+                NOT_K12AID, NOT_K12SCHOL, r"!\b(?:pupils?|school districts?|handicapping|special education|preschool\w*|approved private schools?|independent schools?|town tuition\w*|tuitioning|interim rates?|reimbursement methodolog\w*|technical (?:centers?|programs?) (?:\w+ ){0,3}?sending)\b"],
+               [r"\b(?:free (?:community )?college|tuition[- ]free|debt[- ]free (?:college|degrees?)|college affordab\w*|affordab\w* (?:of )?(?:college|higher education)|cost of (?:college|higher education|attendance)|college costs?)\b"],
+               [r"\b(?:Promise (?:program|scholarships?|grants?)|HOPE (?:scholarships?|grants?))\b", HIGHERED, NOT_K12AID],
+               [r"\b(?:Tennessee Reconnect|Excelsior Scholarships?|Bright Futures|Cal Grants?|Tuition Assistance Program|(?-i:TAP) awards?|Zell Miller|Michigan Achieves|Oregon Opportunity Grant|Pell Grants?|Monetary Award Program|Tuition Aid Grants?|Washington College Grant|College Bound Scholarship)\b"],
+               [r"\b(?:student (?:loans?|debt|borrowers?)|education(?:al)? (?:loans?|debt)|Public Service Loan Forgiveness|income[- ]driven repayment|loan servic\w*)\b", r"\b(?:students?|education\w*|college|universit\w*|postsecondary|borrowers?|graduates?|degrees?)\b", r"!\b(?:financial literacy|personal financ\w*)\b"],
+               [r"\bloan (?:forgiveness|repayment|redemption|cancellation|assistance)\b", r"\b(?:students?|education\w*|graduates?|degrees?|physicians?|nurs\w*|teachers?|dent\w*|veterinar\w*|pharmacists?|practitioners?|professionals?|providers?|workforce|loan repayment programs?|medical|health|faculty|social work\w*|attorneys?|lawyers?|public service|defenders?|prosecutors?|counselors?|psychologists?|clinicians?)\b",
+                r"!\b(?:paycheck protection|PPP|small business(?:es)?|farm(?:ers?)? loans?|mortgages?|home ?buyers?|down payments?|disaster loans?|economic injury)\b"],
+               [r"\b(?:textbooks?|course materials?|open educational resources?|inclusive access)\b", HIGHERED],
+               [r"\b529 (?:plans?|accounts?|savings|programs?|college|education)\b|\bsection 529\b|\b529 (?:Expansion|Act)\b|\bfamily tuition accounts?\b|\bcollege savings\b|\bqualified tuition (?:programs?|plans?)\b|\b(?:ScholarShare|my529|Invest529|CollegeAdvantage|Bright Start|Edvest|Path2College|NY 529|CollegeInvest)\b",
+                r"!(?-i:\bABLE\b|\b529A\b)"]],
+     "filters": {"Tuition": [r"\btuition\b(?! assistance| grants?)", r"\bfees\b"],
+                 "Financial aid and scholarships": [r"\bfinancial aid\b", r"\bstudent aid\b", r"\bscholarships?\b", r"\bgrants?\b", r"\bFAFSA\b", r"\btuition (?:assistance|waivers?|exemptions?)\b", r"\bPromise\b"],
+                 "Free community college": [r"\bfree (?:community )?college\b", r"\btuition[- ]free\b", r"\bdebt[- ]free\b", r"\bPromise (?:program|scholarships?|grants?)\b", r"\bReconnect\b", r"\blast[- ]dollar\b", r"\bfree tuition\b"],
+                 "Student loans": [r"\b(?:student|education(?:al)?) (?:loans?|debt|borrowers?)\b", r"\bloan (?:forgiveness|repayment|redemption|cancellation|servic\w*)\b", r"\bPublic Service Loan\b"],
+                 "Textbooks": [r"\btextbooks?\b", r"\bcourse materials?\b", r"\bopen educational resources?\b", r"\binclusive access\b"],
+                 "College savings": [r"\b529\b", r"\bcollege savings\b", r"\bqualified tuition (?:programs?|plans?)\b", r"\b(?:ScholarShare|my529|Invest529|CollegeAdvantage|Bright Start|Edvest|Path2College|CollegeInvest)\b", r"\bchild(?:ren)?'?s? savings accounts?\b"]}},
+    {"id": "colleges", "group": "Education", "name": "Colleges: oversight, speech and campus life", "body": 0, "budget": False,
+     "words": ["tenure", "campus free speech", "academic freedom", "accreditation", "board of regents", "trustees", "legacy admissions", "nil", "student athletes", "hazing", "title ix", "campus safety", "antisemitism", "university"],
+     "rules": [[r"\b(?:tenure|post-tenure|tenured)\b", r"\b(?:faculty|professors?|instructors?|academic)\b", HIGHERED],
+               [r"\bfaculty\b", r"\b(?:tenure|post-tenure|non-?tenure\w*|workloads?|faculty senates?|academic senates?|academic freedom|syllabi|syllabus|adjuncts?|productivity|faculty (?:hiring|evaluations?|reviews?)|part-time|full-time faculty|collective bargaining|graduate assistants?|faculty (?:trustees?|regents?|appointees?|representatives?))\b", HIGHERED],
+               [r"\b(?:adjunct (?:faculty|professors?|instructors?)|(?:part-time|contingent) faculty)\b"],
+               [r"\b(?:free speech|free expression|freedom of (?:speech|expression)|expressive (?:activit\w*|rights|conduct)|academic freedom|intellectual (?:diversity|freedom)|institutional neutrality|viewpoint diversity|civics? (?:institutes?|schools?)|free speech zones?)\b", r"(?:" + HIGHERED + r"|\bcampus(?:es)?\b)"],
+               [r"\b(?:accreditors?|accrediting (?:agenc\w*|bod\w*|organi[sz]ations?|entit\w*)|accreditation)\b", HIGHERED, r"!\b(?:licens\w*|applicants?|graduat\w* (?:from|of)|nursing programs?|hospitals?|laboratories|law enforcement|police)\b"],
+               # A board named as the owner of a hospital, a lease or a fund isn't about how a college is run: only its
+               # members, appointments and powers (not California's "under the administration of the Regents ...").
+               [r"\bboards? of (?:regents|trustees|governors|visitors|curators|supervisors)\b", HIGHERED,
+                r"\b(?:membership|composition|appoint\w*|student (?:members?|trustees?|regents?|representatives?)|faculty (?:members? of the board|trustees?|regents?)|reconstitut\w*|vacat\w*|abolish\w*|restructur\w*|reorganiz\w*|governance|quorum|elect(?:ed|ion)|confirm\w*|nominat\w*|removal|remove|conflicts? of interest|open meetings?|ethics|term limits|terms of office)\b",
+                r"!\bunder the administration of\b"],
+               [r"\bgoverning boards?\b", HIGHERED, r"\b(?:membership|composition|members?'? compensation|student (?:members?|trustees?)|appoint\w*|elect(?:ed|ions?)|terms? of office|reconstitut\w*|abolish\w*)\b", r"!\b(?:school districts?|under the administration of)\b"],
+               [r"\b(?:university|college|higher education) (?:systems?|governance|presidents?|chancellors?)\b", r"\b(?:governance|presidential (?:search|selection)|(?:president|chancellor)s?'? (?:search|selection|compensation|salar\w*|contracts?)|restructur\w*|reorganiz\w*|merg\w*|consolidat\w*|oversight)\b"],
+               # Who gets in (legacy preferences, tests, automatic admission), not a high school's college admission tests
+               # or an applicant "applying for admission" in a bill about something else.
+               [r"\b(?:(?:college|university|undergraduate|freshman|first-year|medical school|law school|legacy|direct|guaranteed|automatic) admissions?|admissions? (?:polic\w*|standards?|criteria|preferences?|decisions?|offices?|officers?|process\w*|requirements?)|admission of students)\b",
+                HIGHERED, r"!\b(?:admissions? (?:tax\w*|fees?)|admission to (?:the )?bar|hospital admissions?|nursing (?:home|facility) admissions?)\b"],
+               [r"\badmissions? (?:to|into|at) (?:a |an |the )?(?:\w+ ){0,4}?(?:colleges?|universit\w*|institutions?|postsecondary)", HIGHERED,
+                r"\b(?:legacy|standardized tests?|(?-i:SAT|ACT)|test[- ]optional|criteria|standards|polic(?:y|ies)|preferences?|race|guaranteed|automatic|direct admission|selection|holistic|consider\w*|deny|denied|top \w+ percent)\b"],
+               [r"\bstudent[- ]athletes?\b", r"\b(?:compensat\w*|name,? image|likeness|publicity rights|(?:athlete )?agents?|endorse\w*|(?-i:NIL)|paid|revenue|employees?)\b", NOT_SPORTSEX, r"!\b(?:high schools?|interscholastic|secondary schools?|school districts?|nonpublic schools?)\b"],
+               [r"\b(?:name,? image,? (?:and|or|&) likeness|(?-i:NIL)|student[- ]athletes?|intercollegiate athletic\w*|(?:college|collegiate) athlet(?:es?|ics)|NCAA)\b",
+                r"(?:" + HIGHERED + r"|\b(?:intercollegiate|collegiate|NCAA)\b)", NOT_SPORTSEX, r"!\b(?:high schools?|interscholastic|secondary school)\b"],
+               [r"\bhazing\b", r"(?:" + HIGHERED + r"|\b(?:campus(?:es)?|fraternit\w*|sororit\w*|Greek|student organizations?)\b)"],
+               # Hazing bills that don't say where count, but not those for middle and high schools alone.
+               [r"\bhazing\b", r"!\b(?:middle (?:and|&) high schools?|middle schools?|high schools?|school districts?|interscholastic|K-12|bullying|principals?|school safety teams?|law enforcement (?:training )?academ\w*|correctional|military)\b"],
+               [r"\b(?:sexual (?:assaults?|misconduct|harassment|violence)|(?-i:Title IX)|dating violence|stalking|affirmative consent)\b", r"(?:" + HIGHERED + r"|\bcampus(?:es)?\b)", NOT_SPORTSEX],
+               [r"(?<!, )\b(?:campus (?:safety|security|police|public safety|crime|threat)|Clery|university police|college police|campus carry)\b", HIGHERED, r"!\b(?:hospitals?|medical centers?|retirement|pensions?|sheriff'?s?|municipal police|dual office|toll\w*|employment protections|benefits|civil service|year (?:retirement )?plans?|service credit)\b"],
+               [r"\b(?:(?:hate|bias)[- ](?:crimes?|incidents?|speech|intimidation)|harassment)\b", r"\b(?:campus(?:es)?|institutions? of higher (?:education|learning))\b", r"!\bsexual harassment\b"],
+               [r"\bantisemit\w*\b", HIGHERED],
+               [r"\b(?:(?:closure|closing|merger|consolidation|merging|consolidating) of (?:a |an |the |two )?(?:\w+ ){0,4}?(?:colleges?|universit\w*|institutions? of higher|campus(?:es)?)|(?:college|university|campus|institutional) (?:closures?|mergers?|consolidations?)|merger (?:between|with) (?:the )?(?:\w+ ){0,4}?(?:colleges?|universit\w*)|(?:merge|consolidate)s? (?:\w+ ){0,5}?(?:colleges?|universit\w*)|teach-?outs?)\b"],
+               [r"\b(?:funding formula|(?:performance|enrollment|outcomes?)(?:[- ]based)?(?: and (?:performance|enrollment|outcomes?)(?:[- ]based)?)? funding|funding model|deferred maintenance|(?:community college|higher education|college|university) finance)\b", HIGHERED],
+               # For-profit colleges, foreign gifts and the endowment tax: overseeing colleges' money.
+               [r"(?<!\bor )(?<!\band )(?<!, )(?<!not-)(?<!non-)\b(?:for-profit (?:colleges?|institutions?|schools?|universit\w*)|proprietary (?:schools?|institutions?|colleges?)(?! supervision)|private career schools?|90/10|gainful employment (?:rules?|regulations?|standards?|requirements?)|borrower defense)\b"],
+               [r"\b(?:Confucius Institutes?|foreign (?:gifts?|donations?|funding|contracts?|sources?|adversar\w*|countr\w* of concern))\b", HIGHERED],
+               [r"\bendowments?\b", HIGHERED, r"\b(?:tax\w*|excise)\b", r"!\b(?:endowment fund (?:for|of) (?:the )?(?:arts|humanities))\b"],
+               # State aid to community colleges as a whole (a formula's kind). Money to one college for a program (positions, a
+               # center, research) isn't counted, only its buildings (the owner, 2026-12-14).
+               [r"\b(?:state aid|funding|appropriations?) (?:to|for) (?:community|county|state|junior|technical) colleges\b", r"!\b(?:general appropriations?|supplemental appropriations?|state government and its departments|other governmental activities|state agencies)\b"],
+               [r"\b(?:repairs?|renovations?|construction|capital (?:improvements?|projects?)|campus improvements?|dormitor\w*|deferred maintenance)\b[^.;]{0,60}?\b(?:at|for|of) (?:the )?(?-i:(?:[A-Z][\w.'\u02bb-]* ){0,5}(?:University|College)\b)", r"\b(?:appropriat\w*|bonds?|funding|funds)\b",
+                r"!\b(?:general appropriations?|supplemental appropriations?|capital budget|state government and its departments|other governmental activities|state agencies)\b"],
+               # Students' lives and studies (the owner, 2026-12-14: the "Students" filter): hunger, housing, mental health,
+               # pregnant and parenting students, disability services; transfer credit and dual enrollment. With a college
+               # word near, so K-12 bills on the same subjects stay off.
+               [r"\b(?:food (?:insecurity|insecure|pantr\w*)|hunger|basic needs|meal plans?|student housing|housing insecur\w*|homeless students?|students? (?:experiencing|who are experiencing) homelessness)\b", HIGHERED, r"\bstudents?\b"],
+               [r"\b(?:mental health|suicide prevention|counseling services|behavioral health)\b", r"\b(?:college|university|postsecondary|campus) students?\b|\bstudents? (?:at|of|enrolled (?:at|in)) (?:a |an |the |public )?(?:\w+ ){0,3}?(?:colleges?|universit\w*|institutions? of higher)", r"!\b(?:school districts?|K-12|pupils?)\b"],
+               [r"\b(?:pregnant (?:and|or) parenting students?|student parents?|parenting students?|pregnant students?|lactation)\b", HIGHERED],
+               [r"\b(?:students? with (?:intellectual |developmental )?disabilit\w*|disability (?:services|resource|support)\w*|accommodations? for students)\b", HIGHERED, r"!\b(?:school districts?|K-12|pupils?|IEPs?|individuali[sz]ed education)\b"],
+               [r"\b(?:transfer (?:credits?|students?|pathways?|agreements?|of (?:academic )?credits?)|articulation (?:agreements?|initiative|policies|polic\w*)|common course numbering|credit for prior learning|guaranteed transfer)\b", HIGHERED],
+               [r"\b(?:dual (?:enrollment|credit)|concurrent enrollment|early college (?:high schools?|programs?))\b"],
+               [r"(?-i:\b(?:University|College)\b)[^.;]{0,60}?\b(?:capital (?:improvements?|projects?)|campus improvements?|repairs? and renovations?|renovation projects?)\b", r"\b(?:appropriat\w*|bonds?|funding|funds)\b",
+                r"!\b(?:general appropriations?|supplemental appropriations?|capital budget|state government and its departments|other governmental activities|state agencies)\b"],
+               # One college's building, not a budget's list of campuses or its yearly operating money.
+               [r"\b(?:construct\w*|renovat\w*|capital (?:improvements?|projects?)|new buildings?)\b", r"\b(?:University|College) of\b|\b(?:State )?University\b|\b(?:Community|Junior|Technical) College\b", r"\bappropriat\w*\b",
+                r"!\b(?:ordinary and contingent|general appropriations?|supplemental appropriations?|capital budget|state government and its departments|other governmental activities|bond act|general obligation bonds?|state agencies)\b"]],
+     "filters": {"Faculty and tenure": [r"\btenure", r"\bfaculty\b", r"\bprofessors?\b", r"\bacademic freedom\b"],
+                 "Free speech": [r"\bfree speech\b", r"\bfree expression\b", r"\bfreedom of (?:speech|expression)\b", r"\bexpressive activit", r"\bacademic freedom\b", r"\bintellectual (?:diversity|freedom)\b", r"\binstitutional neutrality\b", r"\bviewpoint diversity\b"],
+                 "Admissions": [r"\badmissions?\b"],
+                 "Athletes and NIL": [r"\bname,? image,? (?:and|or|&) likeness", r"(?-i)\bNIL\b", r"\bstudent[- ]athletes?\b", r"\bintercollegiate athlet", r"\bcollegiate athlet", r"\bNCAA\b"],
+                 "Hazing and safety": [r"\bhazing\b", r"\b(?:hate|bias)[- ](?:crimes?|incidents?|speech)\b", r"\bcampus (?:safety|security|police|public safety|crime|threat)", r"\bClery\b", r"\b(?:university|college) police\b", r"\bcampus carry\b", r"\bantisemit"],
+                 "Sexual assault and Title IX": [r"\bsexual (?:assault|misconduct|harassment|violence)\b", r"(?-i)\bTitle IX\b", r"\bdating violence\b", r"\baffirmative consent\b"],
+                 "Governance and accreditation": [r"\baccredit", r"\bboards? of (?:regents|trustees|governors|visitors|curators|supervisors)\b", r"\b(?:university|college) (?:systems?|governance|presidents?|chancellors?)\b", r"\bmerg", r"\bconsolidat", r"\bclosures?\b", r"\bteach-?outs?\b",
+                                                  r"\bfor-profit\b", r"\bproprietary (?:schools?|institutions?|colleges?)\b", r"\bprivate career schools?\b", r"\bgainful employment\b", r"\bborrower defense\b", r"\bConfucius\b", r"\bforeign (?:gifts?|donations?|funding|contracts?|sources?|adversar|countr)"],
+                 "Funding": [r"\bfunding formula\b", r"\bfunding model\b", r"\b(?:performance|enrollment|outcomes?)(?:[- ]based)?(?: and (?:performance|enrollment|outcomes?)(?:[- ]based)?)? funding\b", r"\bcapital (?:improvements?|projects?|outlay)\b", r"\b(?:construct\w*|renovat\w*|repairs?|design)\b[^.;]{0,80}?\b(?:buildings?|facilit\w*|halls?|dormitor\w*|housing|stadium|greenhouse|campus|centers?|water system|complex)\b",
+                             r"\bbonds?\b[^.;]{0,80}?\b(?:projects?|construct\w*|improvements?|renovat\w*|repairs?|buildings?|facilit\w*)\b", r"\bstate aid (?:formula|(?:to|for) (?:community|county|junior|technical) colleges)\b",
+                             r"\bendowments?\b[^.;]{0,40}?\b(?:tax|excise)|\b(?:tax|excise)\w*\b[^.;]{0,40}?\bendowments?\b", r"\bdeferred maintenance\b", r"\b(?:community college|higher education|college|university) finance\b"],
+                 "Students": [r"\bfood (?:insecurity|insecure|pantr\w*)\b", r"\bhunger\b", r"\bbasic needs\b", r"\bmeal plans?\b", r"\bstudent housing\b", r"\bdormitor\w*\b", r"\bresidence halls?\b", r"\bhousing insecur\w*\b", r"\bhomeless\w*\b",
+                              r"\bmental (?:health|illness)\b", r"\bsuicide\b", r"\b(?:mental health|student) counseling\b", r"\bcounseling services\b", r"\bpregnan\w*\b", r"\bparenting students?\b", r"\bstudent parents?\b", r"\bstudents? with (?:intellectual |developmental )?disabilit", r"\bdisability (?:services|resource|support)",
+                              r"\btransfer (?:credits?|students?|pathways?|agreements?|of credits?)\b", r"\barticulation\b", r"\bcommon course numbering\b", r"\bdual (?:enrollment|credit)\b", r"\bconcurrent enrollment\b", r"\bearly college\b"]}},
     {"id": "plastics", "group": "Environment and energy", "name": "Plastics and packaging", "words": ["plastic bags", "plastic bag ban", "styrofoam", "microplastics", "epr", "bottle bill", "straws"], "body": 0,
      # Single-use plastic and bag bans, polystyrene foam, extended producer responsibility for packaging, microplastics,
      # recycling labels, bottle deposits, chemical recycling. Not plastic surgery.
@@ -1313,6 +1431,9 @@ RELATED = {
     "incometax": ["proptax", "tipstax", "retiretax"], "proptax": ["incometax", "retiretax"], "tipstax": ["incometax", "minwage"],
     "retiretax": ["incometax", "proptax"], "familycredits": ["childcare", "incometax"], "grocerytax": ["familycredits", "incometax"],
     "estatetax": ["incometax"],
+    # (2026-12-14) In-state tuition for undocumented students stays on Immigration, and DEI on campus on its own issue; a
+    # bill can be on both.
+    "collegecost": ["colleges", "immigration"], "colleges": ["collegecost", "dei", "assault"],
 }
 assert all(i in BY_ID and all(j in BY_ID and j != i for j in js) for i, js in RELATED.items()), "RELATED: unknown issue"
 
@@ -1486,6 +1607,10 @@ EXCLUDE = {
     "wa:2025:HB1795": {"childcare": "restraining students in schools"},
     "nv:2025:SB259": {"childcare": "a tax bill"},
     "us:2023:HR4366": {"assault": "Sec. 213: DOJ grant matching waivers for offender reentry programs"},
+    # (2026-12-14, the college issues' check.)
+    "us:2025:S1353": {"collegecost": "a war memorial; its foundation is named for scholarships"},
+    "us:2023:HR2872": {"collegecost": "a continuing resolution"},
+    "hi:2023:HB2743": {"colleges": "cesspools mapped by the University's water research center"},
 }
 
 
@@ -1518,7 +1643,7 @@ def part_issues(head, body="", secs=None, long=False):
         return []
     out = []
     for i in ISSUES:
-        if i.get("sections") is False or matches(i, head, body, long):
+        if i.get("sections") is False or _budget(i, head) or matches(i, head, body, long):
             continue
         if any(_hit(i, s) and CHANGE.search(s) and not FUNDS_ONLY.search(s) for s in secs):
             out.append(i["id"])
@@ -1547,8 +1672,15 @@ def part_section(issue_id, secs):
     return next((s for s in secs if _hit(i, s) and CHANGE.search(s) and not FUNDS_ONLY.search(s)), "")
 
 
+def _budget(issue, head):
+    """Whether the bill is a budget bill an issue with "budget": False leaves out (BUDGET, by its title)."""
+    return issue.get("budget", True) is False and bool(BUDGET.match(head))
+
+
 def matches(issue, head, body="", long=False):
     """Whether a bill is about the issue: a match in the title or summary, or enough in "What it does"."""
+    if _budget(issue, head):
+        return False
     if _hit(issue, head):
         return True
     # For issues with their own "body" (2026-11-17): the opening of "What it does" counts like the title and summary,
@@ -1567,6 +1699,8 @@ def matches(issue, head, body="", long=False):
 def where(issue, head, body="", long=False):
     """Where matches() found the issue: (text, start, end) of the anchor that put the bill on it, in the title and
     summary (head) or in "What it does" (body: its opening, or its first mention that counts), else None."""
+    if _budget(issue, head):
+        return None
     sp = _find(issue, head)
     if sp:
         return head, sp[0], sp[1]
