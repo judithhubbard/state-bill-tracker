@@ -8,6 +8,12 @@ in docs/hosting.md's launch checklist.
 
 Each item says what's left, who it waits on, and when to look again. Detail lives in the notes each names.
 
+- **Rhode Island H 7183 / S 2260: the veto overridden 2026-12-01 still shows as vetoed** (found 2026-12-14 by the Open States
+  comparison, states/LEGISCAN.md). LegiScan's 2026-12-06 dataset was taken but the site keeps "Vetoed by Governor"
+  (2026-06-24) as the last step: check whether LegiScan's copy has the override; if not, a second source (Open States'
+  action "Effective notwithstanding Governor's veto") for overrides in the LegiScan states, and a data_check for laws
+  passed over a veto that LegiScan misses. Next: this week.
+
 ### Overdue (found 2026-12-09)
 - **Who's in office (2026-12-11):** Mondays' "Check who is in office" run (tools/office_check.py) lists differences with Wikipedia. Arkansas Senate 18's special election is December 15 and Kara Armas's House 8 term ends January 11; Maryland's Jen Terrasa isn't confirmed. After January's swearings-in, clear the profiles' VACANT, VACANT_WHO and SEATED, and states/office_known.json.
 - **Special sessions (the owner, 2026-12-10: included, labeled, out of the statistics):** 2023-26 done and live, but the
