@@ -1726,6 +1726,10 @@ details.morefilters #moreCount { margin-left: 6px; color: var(--gold); text-tran
 .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 5px; overflow: hidden; vertical-align: middle; margin: 0 3px; }
 .seg button { font: inherit; font-size: 12.5px; padding: 3px 10px; min-height: 28px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.wle-lead { font-size: 15px; max-width: 62ch; }
+.wle h2 { margin: 22px 0 2px; font-size: 18px; }
+.wle-note { margin: 0 0 8px; }
+.wle-more { margin-top: 14px; }
 /* A legislator's page: their own bills, or all they sponsor or co-sponsor (one choice for Bills and Coming up; 2026-12-13,
    the owner, instead of "their own bills are listed first"). Only on their page. */
 .whoseg { display: none; margin: 0; }
@@ -9523,6 +9527,22 @@ async function publishAction(btn) {
 // ["ny:2025:A1234", ...]}}) and lists it follows (Follow on /list/; common.js keeps them under "abt:follows": {slug:
 // {title, known: [...]}}) that have this state's bills: one line, each linking to its tab on Your bills (#tab=<slug>), in
 // the order the person gave the lists there (abt:yourbills:order).
+// An empty watchlist (2026-12-13, the owner: GoatCounter showed people opening the tab and finding nothing there): a few
+// bills moving now to star, soonest deadline on the governor's desk first, then the latest to pass one house, then the
+// latest out of committee (no narrow or shell bills); then where else to start. Not on a shared list, a frame or a
+// session that's over.
+function emptyWatch() {
+  if (SHARED || EMBED || !DATA.current) return "";
+  const ok = (b) => !b.narrow && !b.shell && !isAmendment(b) && b.title;
+  const recent = (a, b) => (b.last || "").localeCompare(a.last || "");
+  const picks = [...BILLS.filter((b) => b.stage === 4 && ok(b)).sort((a, b) => (a.due || "9").localeCompare(b.due || "9") || recent(a, b)),
+    ...BILLS.filter((b) => b.stage === 3 && ok(b)).sort(recent), ...BILLS.filter((b) => b.stage === 2 && ok(b)).sort(recent)].slice(0, 5);
+  if (!picks.length) return "";
+  const top = siteTop();
+  const more = top ? `<p class="muted wle-more">Or start from <a href="${esc(top)}issues/">bills by issue</a> or <a href="${esc(top)}your-legislators/">your legislators</a>.</p>` : "";
+  const note = picks.every((b) => b.stage === 4) ? `On ${EXEC.the}'s desk, soonest deadline first.` : picks[0].stage === 4 ? `On ${EXEC.the}'s desk first, then the latest to pass a vote.` : "The latest to pass a vote.";
+  return `<section class="wle"><h2>Moving now</h2><p class="muted wle-note">${note}</p><div class="list">${picks.map(billRow).join("")}</div>${more}</section>`;
+}
 function followedHere() {
   if (!ROOT) return "";
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } };
@@ -9722,7 +9742,8 @@ function renderWatchView() {
     : BILLS.filter((b) => isWatched(b) || W_GONE.has(b.idx)));
   // (Its bills' shards; the statistics, for deadlines and odds; the other sessions' numbers, for bills from last
   // session's watchlist that are back.)
-  if (later("watch", "watch", renderWatchView, "wlList", () => ({ bills: pick(), parts: ["stats", ...(carryWanted() ? ["hist", "rows"] : [])] }))) return;
+  // (An empty list shows bills moving now, emptyWatch(): their titles are in the rows part.)
+  if (later("watch", "watch", renderWatchView, "wlList", () => ({ bills: pick(), parts: ["stats", ...(carryWanted() ? ["hist", "rows"] : !SHARED && !pick().length ? ["rows"] : [])] }))) return;
   const list = pick(), here = list.filter(isWatched);
   const stanceOf = (b) => (SHARED ? sharedStance(b) : watchStance(b) || (one ? EMBED.stance : null)) || "support";
   // (Who decides can depend on every bill's history, meetings(): then it's drawn again once the rows part is in.)
@@ -9760,7 +9781,7 @@ function renderWatchView() {
     card.innerHTML = `<div class="wlhead"><h2 class="wlline">${mine ? yours : TERM(yours, "Saved in this browser. Share the list to see it on another device.")}${allLink}</h2>
       <span class="muted">${[logged ? `${num(logged)} action${logged === 1 ? "" : "s"} logged` : "", fus ? `${num(fus)} to follow up on` : "", kept].filter(Boolean).join(" · ")}${back}</span>
       ${canShare ? `<button class="act-btn" type="button" data-wl="share" aria-expanded="${W_SHARE_OPEN}">${W_SHARE_OPEN ? "Hide sharing" : mine ? "Sharing" : shareWords().replace(/^Share /, 'Share<span class="wl-long"> ') + "</span>"}</button>` : ""}</div>
-      ${list.length ? "" : `<p>Star ☆ a bill to add it here.</p>`}${carryBox()}
+      ${list.length ? "" : `<p class="wle-lead">Star ☆ a bill to keep it here. You'll see its deadlines, what changed since your last visit, and who to write to.</p>`}${carryBox()}
       ${canShare ? `<div class="sharebox"${W_SHARE_OPEN ? "" : " hidden"}>${shareBox(here.length)}</div>` : ""}
       ${followedHere()}${otherSessionsLine()}`;
     if (mine) schedulePub(PUB_TIMER ? 60e3 : 2e3);
@@ -9790,7 +9811,7 @@ function renderWatchView() {
     // ("Write one message to:" and its pills above Sort by, apart from it, as on Your bills' Starred: 2026-12-09 and
     // 2026-12-12, the owner. A draft open stays open when the tab is drawn again.)
     const wr = SHARED ? "" : WatchRows.writeHtml(writeMine(here), WatchRows.writeOpen($("wlList")));
-    $("wlList").innerHTML = !list.length ? "" : `${wr ? `<div class="wr-wslot"><div class="wr-writes">${wr}</div></div>` : ""}${WatchRows.groupBar(gb, { states: false, count: `${num(nOn)} bill${nOn === 1 ? "" : "s"}` })}${newsBox(rows.filter((r) => isWatched(r.b)))}<div class="wrows" id="wlRows"></div>${acts ? acts.html : actionRecord(here)}`;
+    $("wlList").innerHTML = !list.length ? emptyWatch() : `${wr ? `<div class="wr-wslot"><div class="wr-writes">${wr}</div></div>` : ""}${WatchRows.groupBar(gb, { states: false, count: `${num(nOn)} bill${nOn === 1 ? "" : "s"}` })}${newsBox(rows.filter((r) => isWatched(r.b)))}<div class="wrows" id="wlRows"></div>${acts ? acts.html : actionRecord(here)}`;
     if (!list.length) { $("wlList")._rows = rowMap; return; }
     if (acts) { for (const [id, r] of acts.map) rowMap.set(id, r); $("wlList")._acts = acts.rows; }
     // (A shared list shown here: its sides are the list's, "This list supports"; else the reader's own, "You support".)
@@ -9810,7 +9831,7 @@ function renderWatchView() {
     return;
   }
   const cardFor = (x) => watchCard(x, false);
-  $("wlList").innerHTML = !list.length ? "" : `
+  $("wlList").innerHTML = !list.length ? emptyWatch() : `
     ${list.length > 1 ? `<p class="wfold"><span><button type="button" class="linkish" data-wfold="open">Open all</button> · <button type="button" class="linkish" data-wfold="close">Close all</button></span></p>` : ""}
     ${active.length ? `<section class="wsec needs"><h2>Needs action <span class="n">${num(active.length)}</span></h2>
       <p class="wsub">Something you can do now on each of these, soonest deadline first.</p>
