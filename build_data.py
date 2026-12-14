@@ -3141,6 +3141,13 @@ def status_inputs(session, recs, agenda_of=None, later_of=None, texts=None, into
                      sponsor_cells(r, party_of or {})])
         for n in r["nums"][1:]:
             alias[base(n)] = lead
+        # (Minnesota's special-session bills were "HFS16" until 2026-12-10, now "HFXA16" (states/special.py): the old
+        # number still finds the bill, for lists and stars saved before; the owner's AI list, 2026-12-14.)
+        if STATE == "mn":
+            for n in r["nums"]:
+                m = re.fullmatch(r"([A-Z]+)XA(\d+[A-Z]?)", base(n))
+                if m:
+                    alias.setdefault(f"{m[1]}S{m[2]}", lead)
         seo[lead] = seo_record(r, (texts or {}).get(lead))
     return {"rows": rows, "alias": alias, "seo": seo}
 
