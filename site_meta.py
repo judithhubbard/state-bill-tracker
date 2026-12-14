@@ -19,7 +19,7 @@ GOATCOUNTER = "statebilltracker"
 # Automated browsers (headless Chrome, a browser driven by a program, no screen, a user agent naming a bot) aren't
 # counted as visitors (2026-12-14, the owner: a crawler's 1,248 loads of Massachusetts bill pages in one night). Once
 # the owner makes a second GoatCounter site for them, its code goes here and they're counted there instead.
-GOATCOUNTER_CRAWLERS = ""
+GOATCOUNTER_CRAWLERS = "statebilltracker-crawlers"
 
 
 def counter_tag(code, crawlers=None):
