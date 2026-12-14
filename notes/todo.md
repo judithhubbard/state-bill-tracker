@@ -18,7 +18,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   ($5 a month) ends the daily limit.
 - **Texas SB 10's sponsors by chamber (live 2026-12-14):** "Party not shown" for Birdwell, Creighton, Hancock (former
   senators) and "Schatzline", "Wilson" (bare last names in HB 2696's list): match former members and the Texas House's
-  bare last names (Nate Schatzline; Leo Wilson is already listed, the other Wilson is Terry Wilson?) next time Texas's
+  bare last names (read which Schatzline and which Wilson HB 2696 means from its own page; Leo Wilson is already listed) next time Texas's
   sponsors are touched. Check a Colorado and a California bill with both houses' sponsors read sensibly.
 - **Offered 2026-12-14, not built:** share images (og:image) for bill pages; sitemap lastmod per bill for Google;
   reading Illinois HB 5607's and Michigan HB 6264's texts. Asked, no answer yet: S 6394B on the Earth list.
