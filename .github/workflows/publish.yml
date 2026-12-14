@@ -537,6 +537,12 @@ jobs:
         run: |
           python3 tools/schedule.py deploy-record deploy_log/deploys.txt
           rm -f deploy_log/pending
+      # Bing and the other IndexNow engines told which pages changed (tools/indexnow.py; its record in deploy_log/, so a
+      # page goes once per change). Never fails the run.
+      - name: Tell search engines what changed
+        if: steps.decide.outputs.upload == 'yes'
+        continue-on-error: true
+        run: python3 tools/indexnow.py _site deploy_log/indexnow.json
       - name: Keep the deploy log
         if: ${{ always() && steps.decide.outputs.save == 'yes' }}
         continue-on-error: true

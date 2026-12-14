@@ -494,7 +494,24 @@ def page_meta(title, desc, path=""):
     # the canonical says the same, 2026-12-14, Search Console's "Alternate page with proper canonical tag".)
     if path.endswith(".html") and "/" not in path:
         path = path[: -len(".html")]
-    return (f'<meta name="description" content="{site_meta.attr(desc)}">\n'
+    # (A state's own page and its sessions' pages: their place in the site, State Bill Tracker > the state, as
+    # breadcrumbs for search results; 2026-12-14, Bing's "No markup found". Person pages have person_ld().)
+    crumbs = ""
+    if "/" not in path:
+        from urllib.parse import urljoin
+        state_url = site_meta.state_root(P.PUBLIC_URL, P.SITE_URL)
+        items = [("State Bill Tracker", urljoin(state_url, "../")), (P.STATE_NAME, state_url)]
+        if path:
+            try:
+                label = P.session_label(path)
+            except Exception:
+                label = path
+            items.append((f"{P.STATE_NAME} {label}", state_url + path))
+        crumbs = ('<script type="application/ld+json">' + json.dumps(
+            {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": i, "name": nm, "item": u} for i, (nm, u) in enumerate(items, 1)]},
+            ensure_ascii=False).replace("<", "\\u003c") + "</script>\n")
+    return (crumbs + f'<meta name="description" content="{site_meta.attr(desc)}">\n'
             + site_meta.tags(title, desc, site_meta.state_root(P.PUBLIC_URL, P.SITE_URL) + path, image=card,
                              alt=P.SITE_NAME))
 
