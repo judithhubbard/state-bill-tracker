@@ -2210,3 +2210,13 @@ single population and is left out. Congress: a senator "Represents New York.", a
 Wyoming.", a delegate "Represents the District of Columbia."; New York City's districts "Represents New York City.". The
 District's Council has none (its wards' neighborhoods have no populations). The description's place is its own gap in
 people.json (person_pages.STANDIN["p"]), so the pages stay packed.
+
+## The empty watchlist (2026-12-13)
+
+GoatCounter showed people opening the Watchlist tab and finding nothing (about 45 in 30 days, almost no stars). An
+empty watchlist (this session, nothing starred) now says what a star gives ("its deadlines, what changed since your
+last visit, and who to write to") and lists five bills moving now to star, `emptyWatch()` in tracker.html: on the
+governor's desk soonest deadline first, then the latest to pass one house, then the latest out of committee; no narrow,
+shell or amendment bills. Under them, on the public site, "Or start from bills by issue or your legislators." Not on a
+shared list, a frame, or a session that's over. (The weekly report's watchlist/<st>/none counts visitors with an empty
+watchlist on each daily visit, not openings of the tab: openings are move/bills → watch.)
