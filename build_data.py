@@ -745,12 +745,12 @@ def bill_parties(r, party_of):
         for n in [v["sponsor"]] + v.get("cosponsors", []):
             p = party_in(party_of, v["p"][0], n)
             if p:
-                found[member_key(party_of, v["p"][0], n)] = p
+                found[sponsor_key(party_of, v["p"][0], n)] = p
     vals = list(found.values())
     return [vals.count("D"), vals.count("R")]
 
 
-def member_key(party_of, house, name):
+def sponsor_key(party_of, house, name):
     """(house, name) of the member a version names, by the member's own house (2026-12-14, the owner: Texas's SB 10
     lists its House sponsors on the Senate bill, and HB 2696, its twin, the same people; keyed by the bill's house they
     counted twice: "150 sponsors, 135 Republicans" in a 150-member House). The version's own house when that house has
@@ -774,7 +774,7 @@ def sponsor_total(r, party_of=None):
     seen, extra = set(), 0
     for v in current_vers(r):
         names = [n for n in [v["sponsor"]] + v.get("cosponsors", []) if n]
-        seen.update(member_key(party_of, v["p"][0], n) for n in names)
+        seen.update(sponsor_key(party_of, v["p"][0], n) for n in names)
         extra += max(0, (v.get("cosp") or 0) + (1 if v["sponsor"] else 0) - len(names))
     return len(seen) + extra
 
