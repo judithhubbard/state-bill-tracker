@@ -1,0 +1,24 @@
+{
+ "2023:SB1": {
+  "status": "partly struck down",
+  "since": "2026-01-20",
+  "words": "Private-property carry ban struck down by a court, Jan 2026",
+  "source": "https://content.govdelivery.com/attachments/MDPOLICE/2026/11/23/file_attachments/3869158/Advisory%20LD-HPU-26-001%20Amended%20%28Kipke%20v.%20Moore%29.pdf",
+  "source_name": "Maryland State Police",
+  "checked": "2026-12-15",
+  "note": "Read the State Police advisory (Nov 23, 2026): the Supreme Court declined review, the 4th Circuit's mandate of Nov 18, 2026 made the alcohol/cannabis and demonstration bans enforceable, and the ban on carrying on private property without consent (Crim. Law 6-411) is unconstitutional and not enforced. 4th Circuit judgment date Jan 20, 2026 matches other reports.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ },
+ "2026:SB334": {
+  "status": "challenged",
+  "since": "2026-05",
+  "words": "Challenged since May 2026; court refused to block it, Sep 2026",
+  "source": "https://www.cbsnews.com/baltimore/news/maryland-attorney-general-praises-ruling-keeping-glock-ban-active/",
+  "source_name": "CBS News Baltimore",
+  "checked": "2026-12-15",
+  "note": "Read CBS Baltimore (Sept 27, 2026): Judge Bennett denied a preliminary injunction in Bathras v. Moore, and SB 334 takes effect Jan 1, 2027. The NRA/FPC/SAF suit was filed May 26, 2026, and Glock, NSSF and other makers filed a second suit in Nov 2026 (search results, including The Daily Record). Added the denial to the words.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ }
+}

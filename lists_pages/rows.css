@@ -395,5 +395,6 @@
 .afterlaw { margin: 3px 0 0; font: 500 13.5px/1.35 var(--body); color: var(--st-6-ink); }
 .afterlaw a { color: inherit; font-weight: 400; }
 .afterlaw::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: currentColor; margin-right: 7px; vertical-align: 1px; }
+.afterlaw.inforce { color: var(--ink-2); }
 details.bill[open] > summary .afterlaw { display: none; }
 p.afterlaw { margin: 0 0 14px; font-size: 14.5px; }

@@ -677,7 +677,8 @@ def later_note(f, b):
     if not L:
         return ""
     src = f' · <a href="{e(L[1])}" target="_blank" rel="noopener">{e(L[2] or "Source")} ↗</a>' if str(L[1]).startswith("https://") else ""
-    return f'<span class="afterlaw">{e(L[0])}{src}</span>'
+    cls = "afterlaw inforce" if len(L) > 3 and L[3] in IN_FORCE_NOTE else "afterlaw"
+    return f'<span class="{cls}">{e(L[0])}{src}</span>'
 
 
 def shade(stage, now=""):
@@ -1562,7 +1563,9 @@ def why_shown(iid, b):
     return why if why and not named and why.lower() not in b[3].lower() else ""
 
 
-COURT_WORDS = re.compile(r"court|blocked|struck|challeng", re.I)
+COURT_WORDS = re.compile(r"court|blocked|struck|challeng|upheld|circuit", re.I)
+# (A law in force all the same: its note in grey, as tracker.html's IN_FORCE_NOTE.)
+IN_FORCE_NOTE = {"challenged", "upheld", "in effect again", "struck down, stayed"}
 
 
 def bill_items(iid, st, mine):

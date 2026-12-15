@@ -1,0 +1,24 @@
+{
+ "2021:HB2075": {
+  "status": "upheld",
+  "since": "2026-09-22",
+  "words": "Upheld by the full 9th Circuit, Sep 2026",
+  "source": "https://cdn.ca9.uscourts.gov/datastore/opinions/2026/09/22/21-16756.pdf",
+  "source_name": "9th Circuit",
+  "checked": "2026-12-15",
+  "note": "Read the en banc opinion (Yukutake v. Lopez, filed Sept 22, 2026, 6-5, Judge Owens): reversed the injunction against HRS 134-2(e)'s permit window and HRS 134-3's inspection rule, which it notes the legislature narrowed by Act of June 3, 2022, No. 30 (this bill). No Supreme Court petition found yet.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ },
+ "2023:SB1230": {
+  "status": "partly blocked",
+  "since": "2026-06-25",
+  "words": "Private-property rule struck by Supreme Court, Jun 2026; bank, parking bans blocked",
+  "source": "https://cdn.ca9.uscourts.gov/datastore/opinions/2026/08/10/23-16164.pdf",
+  "source_name": "9th Circuit",
+  "checked": "2026-12-15",
+  "note": "Read the 9th Circuit's Aug 10, 2026 remand opinion: after the Supreme Court's 6-3 Wolford v. Lopez ruling (June 25, 2026), it affirmed the injunction against HRS 134-9.5 (private-property default), 134-9.1(a)(12) (banks) and shared public parking areas, and lifted it for (a)(4) and (a)(9). Rewrote the words to name the parts.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ }
+}

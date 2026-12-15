@@ -1,0 +1,35 @@
+{
+ "2021:S4970A": {
+  "status": "upheld",
+  "since": "2025-09-26",
+  "words": "Challenge to dealer rules dismissed by a federal court, Sep 2025",
+  "source": "https://storage.courtlistener.com/recap/gov.uscourts.nynd.135514/gov.uscourts.nynd.135514.136.0.pdf",
+  "source_name": "U.S. District Court, N.D.N.Y.",
+  "checked": "2026-12-15",
+  "note": "Beyond the 2nd Circuit's Dec 2023 preliminary-stage ruling, read the N.D.N.Y. order of Sep 26, 2025 in Gazzola v. Hochul dismissing the dealers' Second Amendment claims about General Business Law 875 (S4970A's dealer rules) on the merits. The dealers opened a new 2nd Circuit appeal (25-2715), whose status is unclear, so no 'appeal pending' added. Moved the date and source to the later, more final ruling.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ },
+ "2021:S51001": {
+  "status": "partly struck down",
+  "since": "2026-05-18",
+  "words": "Private-property carry ban struck down, May 2026; social-media rule blocked",
+  "source": "https://ww3.ca2.uscourts.gov/decisions/OPN/24-2847%3B%2025-384_complete_opn.pdf",
+  "source_name": "2nd Circuit",
+  "checked": "2026-12-15",
+  "note": "Read Christian v. James (2d Cir., May 18, 2026): it affirmed the permanent injunction against Penal Law 265.01-d(1) as applied to private property open to the public, and upheld the public-parks ban. The social-media disclosure rule stays blocked from Antonyuk (2d Cir. 2024, not re-read here). Shortened the words and added that second part.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ },
+ "2021:S7196": {
+  "status": "upheld",
+  "since": "2025-07-10",
+  "words": "Upheld by the 2nd Circuit, Jul 2025; Supreme Court declined review",
+  "source": "https://www.supremecourt.gov/docket/docketfiles/html/public/25-1026.html",
+  "source_name": "U.S. Supreme Court",
+  "checked": "2026-12-15",
+  "note": "Read docket 25-1026 (NSSF v. James): 2nd Circuit decision July 10, 2025, rehearing denied Dec 2, 2025, certiorari denied June 15, 2026. Added the Supreme Court denial to the words since the source is that docket.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing expected: the case is over or settled for now"
+ }
+}

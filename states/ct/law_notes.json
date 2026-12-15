@@ -1,0 +1,24 @@
+{
+ "2023:HB6667": {
+  "status": "challenged",
+  "since": "2026-06-30",
+  "words": "Assault-weapons ban before the U.S. Supreme Court, argued Dec 2026",
+  "source": "https://www.supremecourt.gov/docket/docketfiles/html/public/25-566.html",
+  "source_name": "U.S. Supreme Court",
+  "checked": "2026-12-15",
+  "note": "Read docket 25-566 (Grant v. Higgins): review from the 2nd Circuit's Aug 22, 2025 ruling, granted June 30, 2026 with Viramontes v. Cook County, argued Dec 2, 2026, no decision. The Connecticut suits cover the ban as expanded by the 2023 law (CT Mirror), but the ban itself dates to 1993/2013, so the link to HB 6667 is partial. Words now name the ban.",
+  "recheck": "weekly",
+  "waiting_for": "U.S. Supreme Court ruling (argued Dec 2, 2026; due by June 2027)"
+ },
+ "2026:HB5043": {
+  "status": "partly blocked",
+  "since": "2026-09-30",
+  "words": "Convertible-pistol sale ban blocked by a court since Sep 2026",
+  "source": "https://ctmirror.org/2026/10/02/ct-convertible-pistol-ban-blocked-judge/",
+  "source_name": "CT Mirror",
+  "checked": "2026-12-15",
+  "note": "Read CT Mirror: Judge Dooley (D. Conn.) preliminarily enjoined the convertible-pistol sales ban hours before its Oct 1 start, in suits by Glock and NSSF; other reports date the order Sept 30, 2026. CGA records confirm HB 5043 is Public Act 26-41 (signed May 26, 2026). No appeal ruling found.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ }
+}

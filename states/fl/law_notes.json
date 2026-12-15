@@ -1,4 +1,15 @@
 {
+ "2018:SB7026": {
+  "status": "upheld",
+  "since": "2025-03-14",
+  "words": "Age-21 purchase rule upheld by the 11th Circuit, Mar 2025",
+  "source": "https://www.supremecourt.gov/docket/docketfiles/html/public/24-1185.html",
+  "source_name": "U.S. Supreme Court",
+  "checked": "2026-12-15",
+  "note": "Read the Supreme Court docket: NRA v. Glass, No. 24-1185, petition denied Jun 30, 2026. The House passed a repeal (HB 133) in Jan 2026; no Senate action found, so the rule stands.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing expected: the case is over or settled for now"
+ },
  "2020:SB404": {
   "status": "partly blocked",
   "since": "2025-05-14",

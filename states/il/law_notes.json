@@ -1,4 +1,15 @@
 {
+ "2021:HB5471": {
+  "status": "upheld",
+  "since": "2026-07-09",
+  "words": "Upheld by the 7th Circuit, Jul 2026",
+  "source": "https://www.nprillinois.org/illinois/2026-07-10/appeals-court-upholds-illinois-ban-on-assault-weapons-high-capacity-magazines",
+  "source_name": "Capitol News Illinois",
+  "checked": "2026-12-15",
+  "note": "Read the Capitol News Illinois story (NPR Illinois): 7th Circuit, 2-1, July 9, 2026, reversed the Nov 2024 trial ruling against the Protect Illinois Communities Act (HB 5471 was its vehicle bill). Replaced the paywalled Bloomberg Law link. The Supreme Court heard the related Cook County/Connecticut cases Dec 2, 2026; no decision yet.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ },
  "2023:SB1909": {
   "status": "partly blocked",
   "since": "2023-08-03",

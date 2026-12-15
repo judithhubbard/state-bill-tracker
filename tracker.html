@@ -8938,11 +8938,14 @@ function panelTags(b, inCard = false) {
 // What happened to a law after it passed (b.afterLaw, states/<st>/law_notes.json, 2026-12-15, the owner): "Struck down by an
 // Ohio court, Oct 2024", under the title in its row (words only: the row is a control) and with its source in the opened
 // bill ("· AP ↗").
+const IN_FORCE_NOTE = new Set(["challenged", "upheld", "in effect again", "struck down, stayed"]);
 function laterNote(b, open) {
   const L = b.stage === 5 && b.afterLaw;
   if (!L) return "";
   const src = open && /^https:\/\//.test(L[1]) ? ` · <a href="${esc(L[1])}" target="_blank" rel="noopener">${esc(L[2] || "Source")} ↗</a>` : "";
-  return open ? `<p class="afterlaw">${esc(L[0])}${src}</p>` : `<div class="afterlaw">${esc(L[0])}</div>`;
+  // (A law in force all the same, challenged, upheld or in effect again, in grey, not a veto's red.)
+  const cls = `afterlaw${IN_FORCE_NOTE.has(L[3]) ? " inforce" : ""}`;
+  return open ? `<p class="${cls}">${esc(L[0])}${src}</p>` : `<div class="${cls}">${esc(L[0])}</div>`;
 }
 function billRow(b) {
       // (The number links the bill's own page, /ny/bill/S1234, laid over it from outside the summary as the sponsors are

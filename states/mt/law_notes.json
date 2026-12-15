@@ -1,4 +1,15 @@
 {
+ "2021:HB102": {
+  "status": "partly struck down",
+  "since": "2022-06-29",
+  "words": "Campus part struck down by Montana Supreme Court, Jun 2022",
+  "source": "https://www.mtpr.org/montana-news/2022-06-29/montana-supreme-court-upholds-ruling-on-on-campus-concealed-carry-law",
+  "source_name": "MTPR",
+  "checked": "2026-12-15",
+  "note": "Read MTPR; Board of Regents v. State, 2022 MT 128, decided June 29, 2022, unanimously affirmed the permanent injunction against HB 102's campus provisions (Board of Regents' authority); the rest of HB 102 stands. Words now name the court.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing expected: the case is over or settled for now"
+ },
  "2021:HB140": {
   "status": "struck down",
   "since": "2025-06-09",

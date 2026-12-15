@@ -1,0 +1,13 @@
+{
+ "2023:HB1240": {
+  "status": "challenged",
+  "since": "2023-04-25",
+  "words": "Challenged since Apr 2023; upheld by a state judge Nov 2025",
+  "source": "https://www.kentreporter.com/northwest/was-ban-on-assault-weapon-sales-survives-another-challenge/",
+  "source_name": "Washington State Standard",
+  "checked": "2026-12-15",
+  "note": "Read the article (Washington State Standard, reprinted by the Kent Reporter, Dec 4, 2025; the Standard's own site returns 403): Thurston County Superior Court upheld HB 1240's sale ban in Nov 2025, the plaintiffs plan to appeal, and the federal cases are paused. The Supreme Court is hearing Viramontes/Grant (argued Dec 2, 2026), which may decide such bans. Words now name the Nov 2025 ruling.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ }
+}

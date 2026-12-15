@@ -1,4 +1,48 @@
 {
+ "2021:HB125": {
+  "status": "partly struck down",
+  "since": "2026-09-10",
+  "words": "Ban on making or owning ghost guns struck down, Sep 2026",
+  "source": "https://www.ded.uscourts.gov/sites/ded/files/opinions/21-1523_0.pdf",
+  "source_name": "U.S. District Court, Delaware",
+  "checked": "2026-12-15",
+  "note": "Read the Sep 10, 2026 opinion and order in Rigby v. Jennings: permanent injunction against 11 Del. C. 1459A(b), 1463(a), the making/assembling part of 1463(b) and 1463(c)(1); the sale and transfer bans upheld. Delaware moved Oct 8, 2026 to alter the judgment (citing new HB 418, signed Sep 3, 2026, which gives owners six months to serialize); no ruling on that found.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ },
+ "2021:HB451": {
+  "status": "in effect again",
+  "since": "2026-09-08",
+  "words": "Struck down Aug 2025; reinstated by Delaware Supreme Court, Sep 2026",
+  "source": "https://courts.delaware.gov/opinions/download.aspx?id=400820",
+  "source_name": "Delaware Supreme Court",
+  "checked": "2026-12-15",
+  "note": "Read the opinion: DSHS v. Birney, No. 412, 2025, decided Sept 8, 2026, REVERSED the Superior Court (ruling of Aug 29, 2025) on HB 451's age-21 rule; 4-1 per WMDT and the DOJ release. A parallel federal case was stayed by agreement; nothing newer found.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ },
+ "2021:SB6": {
+  "status": "challenged",
+  "since": "2022-09",
+  "words": "Challenged in federal court since Sep 2022; in effect",
+  "source": "https://www.govinfo.gov/content/pkg/USCOURTS-ded-1_22-cv-00951/pdf/USCOURTS-ded-1_22-cv-00951-0.pdf",
+  "source_name": "U.S. District Court, Delaware",
+  "checked": "2026-12-15",
+  "note": "Read the Mar 2023 opinion denying preliminary injunctions: the DSSA suit added claims against SS 1 for SB 6 (the magazine ban) on Sep 9, 2022; the Nov 2022 Gray suit challenged only the assault-weapons law (HB 450). Corrected the start date and used the court opinion as source. Delaware's news release (read) confirms the Supreme Court denied review Jan 13, 2025; no final ruling found.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ },
+ "2023:SB2": {
+  "status": "challenged",
+  "since": "2024-05",
+  "words": "Judge refused to block it, Nov 2025 (appeal pending)",
+  "source": "https://news.delaware.gov/2025/11/14/ag-jennings-statement-on-federal-permit-to-purchase-ruling/",
+  "source_name": "Delaware Attorney General",
+  "checked": "2026-12-15",
+  "note": "Read the AG's statement: Judge Noreika denied a preliminary injunction on Nov 14, 2025 and the law took effect Nov 16, 2025. Search results show the 3rd Circuit appeal (Neuberger, No. 25-3250) was argued in Nov 2026 with no ruling yet. Words now give the ruling and the appeal.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ },
  "2023:SB300": {
   "status": "blocked",
   "since": "2026-06-26",

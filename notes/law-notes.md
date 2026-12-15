@@ -21,7 +21,10 @@ special session's as the record numbers it, Indiana's SBXA1):
 - `source`: a court's own page or order where one can be linked, else a neutral news report (AP, public radio, state
   news sites). Not advocacy groups' trackers. A site that blocks automated readers stays out (KELO's own pages: its
   article is linked through its republished copy).
-- `status`: struck down, blocked, partly blocked, repealed, replaced, challenged (a suit filed, nothing decided yet).
+- `status`: struck down, blocked, partly blocked, partly struck down, repealed, superseded, and for a law in force all the
+  same (its line grey, not a veto's red: tracker.html's IN_FORCE_NOTE, issues_site.py's): challenged (a suit pending, no
+  ruling against it), upheld, in effect again, "struck down, stayed" (enforced during an appeal). Firearms from
+  2026-12-15 (53 notes; the owner: upheld and challenged notes are useful).
 - `recheck` (2026-12-15, the owner): "weekly" when a ruling is expected soon (argued and awaiting decision), a hearing or
   argument is within about six weeks, a short-term order (a TRO) is in place, or the law takes effect within a month
   (most suits are filed just before: July 1 for many states' new laws); "monthly" while a case is open with no near

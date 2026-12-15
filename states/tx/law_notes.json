@@ -1,0 +1,24 @@
+{
+ "2015:SB11": {
+  "status": "upheld",
+  "since": "2018-08-16",
+  "words": "Campus-carry challenge rejected by the 5th Circuit, Aug 2018",
+  "source": "https://www.texastribune.org/2018/08/16/appeals-court-rejects-texas-campus-carry-lawsuit/",
+  "source_name": "Texas Tribune",
+  "checked": "2026-12-15",
+  "note": "Read the Tribune: Glass v. Paxton, 5th Circuit (Aug 16, 2018) affirmed dismissal of UT Austin professors' challenge to the 2015 campus carry law. A well-known case; nothing later found.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing expected: the case is over or settled for now"
+ },
+ "2021:HB1927": {
+  "status": "partly struck down",
+  "since": "2022-08-25",
+  "words": "Age-21 carry limit struck down by a federal court, Aug 2022",
+  "source": "https://govinfo.gov/content/pkg/USCOURTS-txnd-4_21-cv-01245/pdf/USCOURTS-txnd-4_21-cv-01245-0.pdf",
+  "source_name": "U.S. District Court (N.D. Tex.)",
+  "checked": "2026-12-15",
+  "note": "Read the Aug 25, 2022 order: Penal Code 46.02(a)'s under-21 element (added by HB 1927) and Gov't Code 411.172's age rules are unconstitutional as applied to law-abiding 18-to-20-year-olds, and enforcement is enjoined. Search results (Texas Tribune and others) confirm Texas withdrew its appeal in Dec 2022. Confirmed.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing expected: the case is over or settled for now"
+ }
+}

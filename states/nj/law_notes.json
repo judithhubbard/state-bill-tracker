@@ -1,0 +1,58 @@
+{
+ "2018:A2758": {
+  "status": "repealed",
+  "since": "2022-12-22",
+  "words": "Justifiable-need rule dropped after Bruen; repealed Dec 2022",
+  "source": "https://whyy.org/articles/new-jersey-concealed-carry-restrictions-law-murphy",
+  "source_name": "WHYY",
+  "checked": "2026-12-15",
+  "note": "The 2018 law codified the 'justifiable need' standard; after Bruen it went unenforced (AG Directive 2022-07) and P.L.2022, c.131 (A4769), signed Dec 22, 2022, removed it. Replaced the June 2022 directive, which does not show the repeal, with WHYY's Dec 22, 2022 report that the new law 'gets rid of the justifiable need standard'.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing expected: the case is over or settled for now"
+ },
+ "2018:A2761": {
+  "status": "struck down, stayed",
+  "since": "2026-07-17",
+  "words": "Struck down by the 3rd Circuit, Jul 2026; enforced pending Supreme Court",
+  "source": "https://jerseyvindicator.org/2026/08/04/new-jersey-assault-weapons-ban-remains-in-effect-while-state-seeks-supreme-court-review/",
+  "source_name": "Jersey Vindicator",
+  "checked": "2026-12-15",
+  "note": "The en banc 3rd Circuit (10-5, July 17, 2026) struck the 10-round magazine limit (the 2018 amendment) and the rifle ban, then stayed its ruling Aug 4, 2026. Read docket 26-452: petition filed Oct 1, distributed for the Dec 11, 2026 conference, no action yet (the state asked that it be held for Viramontes, argued Dec 2). Replaced the Duke blog with a newsroom report; words name the court.",
+  "recheck": "weekly",
+  "waiting_for": "U.S. Supreme Court: the state's petition 26-452 (Dec 11 conference)"
+ },
+ "2018:S2465": {
+  "status": "upheld",
+  "since": "2026-02-12",
+  "words": "3D gun-file rule challenge rejected, 3rd Circuit, Feb 2026 (appeal pending)",
+  "source": "https://www2.ca3.uscourts.gov/opinarch/233058p.pdf",
+  "source_name": "3rd Circuit",
+  "checked": "2026-12-15",
+  "note": "Read the 3rd Circuit opinion (Feb 12, 2026): it affirmed dismissal of Defense Distributed's First Amendment challenge because the plaintiffs did not plead enough to show the code is speech. That is narrower than holding 'code is not protected speech'. The Supreme Court docket 26-184 (read) shows the petition set for the Jan 8, 2027 conference. Words reworded and source changed to the opinion itself.",
+  "recheck": "monthly",
+  "waiting_for": "U.S. Supreme Court: petition (Jan 8, 2027 conference)",
+  "next_date": "2027-01-08"
+ },
+ "2022:A1765": {
+  "status": "challenged",
+  "since": "2022-11",
+  "words": "Challenged in court since Nov 2022",
+  "source": "https://www2.ca3.uscourts.gov/opinarch/252546p.pdf",
+  "source_name": "3rd Circuit",
+  "checked": "2026-12-15",
+  "note": "Read the 3rd Circuit opinion (No. 25-2546, Sep 8, 2026): NSSF has standing and Younger abstention does not apply, so its challenge to A1765's public-nuisance law goes back to the district court; no merits ruling, law in force. Well-known and live.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ },
+ "2022:A4769": {
+  "status": "partly blocked",
+  "since": "2023-05-16",
+  "words": "Private-property, film-set, car and insurance rules blocked since May 2023",
+  "source": "https://www.govinfo.gov/content/pkg/USCOURTS-ca3-23-02043/pdf/USCOURTS-ca3-23-02043-0.pdf",
+  "source_name": "3rd Circuit",
+  "checked": "2026-12-15",
+  "note": "Read the Sept 10, 2025 Koons opinion: footnote 4 says the injunction stays in effect for movie/TV sets, private property open to the public, unsecured guns in vehicles and the $300,000 insurance requirement. That panel opinion was vacated for en banc rehearing (argued Feb 11, 2026) and no en banc ruling has been found, so the 2023 partial stay still governs. The film-set ban was added to the words; the source moved to the official govinfo copy.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ }
+}

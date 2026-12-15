@@ -1,4 +1,15 @@
 {
+ "2015:AB1135": {
+  "status": "struck down, stayed",
+  "since": "2023-10-19",
+  "words": "Struck down by a judge, Oct 2023; enforced during state's appeal",
+  "source": "https://www.cbsnews.com/sanfrancisco/news/california-assault-weapons-ban-federal-judge-rules-unconsitutional-again/",
+  "source_name": "CBS News",
+  "checked": "2026-12-15",
+  "note": "Miller v. Bonta: Judge Benitez struck the assault-weapon definitions (Penal Code 30515, which AB 1135 rewrote for bullet-button rifles) on Oct 19, 2023; the 9th Circuit stayed it and the appeal (No. 23-2979) is still undecided after supplemental briefing in Jan 2026, so the law is enforced. Status changed from 'challenged' to 'struck down' to match the words (a merits ruling exists); the CA AG page is dated Oct 2024, replaced by CBS/AP coverage of the ruling.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ },
  "2015:AB775": {
   "status": "blocked",
   "since": "2018-10-16",
@@ -9,5 +20,137 @@
   "note": "ADF-hosted order replaced with a court order on Justia: E.D. Cal. (A Woman's Friend v. Becerra) permanently enjoined the Attorney General from enforcing the Reproductive FACT Act on Oct 16, 2018; the S.D. Cal. NIFLA order followed Oct 26, 2018 (on stipulation). 'Blocked' rather than 'struck down', since these are injunctions.",
   "recheck": "quarterly",
   "waiting_for": "nothing: permanent order since 2018"
+ },
+ "2015:SB1235": {
+  "status": "challenged",
+  "since": "2025-12-01",
+  "words": "Challenged in court; in effect while full 9th Circuit decides",
+  "source": "https://cdn.ca9.uscourts.gov/datastore/opinions/2025/12/01/24-542.pdf",
+  "source_name": "9th Circuit",
+  "checked": "2026-12-15",
+  "note": "Rhode v. Bonta: panel struck the ammunition background checks (Jul 2025); rehearing en banc granted Dec 1, 2025, vacating the panel opinion; argued week of Mar 23, 2026. Searches found no en banc decision as of mid-December 2026. SB 1235 created the ammunition checks, so the bill is right.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ },
+ "2015:SB1446": {
+  "status": "upheld",
+  "since": "2025-03-20",
+  "words": "Upheld by the 9th Circuit, Mar 2025 (Supreme Court petition pending)",
+  "source": "https://cdn.ca9.uscourts.gov/datastore/opinions/2025/03/20/23-55805.pdf",
+  "source_name": "9th Circuit",
+  "checked": "2026-12-15",
+  "note": "Read the Supreme Court docket for No. 25-198: no grant or denial; distributed for conference repeatedly through June 29, 2026, supplemental brief Aug 2026, still pending. The en banc ruling (7-4, Mar 20, 2025) upheld the magazine ban SB 1446 enacted. Added that the petition is pending, since that is live.",
+  "recheck": "weekly",
+  "waiting_for": "U.S. Supreme Court: petition No. 25-198 (Duncan v. Bonta)"
+ },
+ "2015:SB880": {
+  "status": "struck down, stayed",
+  "since": "2023-10-19",
+  "words": "Struck down by a judge, Oct 2023; enforced during state's appeal",
+  "source": "https://www.oag.ca.gov/ogvp/2a-cases",
+  "source_name": "California Attorney General",
+  "checked": "2026-12-15",
+  "note": "Miller v. Bonta challenges the Assault Weapons Control Act's feature-based definitions (Penal Code 30515), which SB 880 rewrote for bullet-button rifles, so the bill fits. Judge Benitez's Oct 19, 2023 ruling was stayed by the 9th Circuit (Oct 28, 2023) and the appeal (No. 23-2979) is still undecided; a law firm's case page says it was put on hold in July 2026 pending the Supreme Court's assault-weapons cases (unconfirmed). Kept status 'challenged' since the law is enforced; rewrote the words to say the ruling is on hold. The AG page (read) is dated Oct 2024 but still accurate; NPR's report would not load.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ },
+ "2017:SB1100": {
+  "status": "upheld",
+  "since": "2025-03-26",
+  "words": "Upheld by a federal district court, Mar 2025 (appeal pending)",
+  "source": "https://www.oag.ca.gov/news/press-releases/federal-judge-upholds-california%E2%80%99s-age-based-firearms-restrictions-attorney",
+  "source_name": "California Attorney General",
+  "checked": "2026-12-15",
+  "note": "Read the AG's release: S.D. Cal. upheld the under-21 sale limits (incl. SB 1100's long-gun rule) on Mar 26, 2025 in Chavez v. Bonta. The 9th Circuit appeal (PWGG v. Bonta, No. 25-2509) was argued June 23, 2026, then reassigned by a July 6, 2026 order (read) to the panel that ruled against the law in 2022; no decision yet. Added '(appeal pending)'.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ },
+ "2019:SB61": {
+  "status": "partly struck down",
+  "since": "2025-06-20",
+  "words": "One-gun-a-month limit struck down by the 9th Circuit, Jun 2025",
+  "source": "https://cdn.ca9.uscourts.gov/datastore/opinions/2025/06/20/24-2036.pdf",
+  "source_name": "9th Circuit",
+  "checked": "2026-12-15",
+  "note": "Nguyen v. Bonta (9th Cir., June 20, 2025, unanimous) held Penal Code 27535's one-in-30-days limit unconstitutional; the state did not seek rehearing and the mandate issued Aug 2025. SB 61 extended that limit to semiautomatic rifles, so 'partly' is right. Words now name the part and the court; AB 1078 (signed Oct 10, 2025) separately set a three-per-30-days limit.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing expected: the case is over or settled for now"
+ },
+ "2021:AB1594": {
+  "status": "partly blocked",
+  "since": "2024-02-21",
+  "words": "'Abnormally dangerous' gun part blocked by a court since Feb 2024",
+  "source": "https://www.courthousenews.com/wp-content/uploads/2024/02/national-shooting-sports-foundation-v-bonta-order.pdf",
+  "source_name": "U.S. District Court (S.D. Cal.)",
+  "checked": "2026-12-15",
+  "note": "Read the order (filed Feb 21, 2024, NSSF v. Bonta, 23-cv-945): preliminary injunction against Civil Code 3273.51(c) only, on dormant Commerce Clause grounds. Searches found no later ruling, appeal decision or dissolution in 2025-2026; the CA AG page lists the rest of the law as still defended in district court.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ },
+ "2021:AB2571": {
+  "status": "struck down",
+  "since": "2026-03-17",
+  "words": "Permanently blocked by a federal court since Mar 2026",
+  "source": "https://www.oag.ca.gov/system/files/media/2026-dle-09.pdf",
+  "source_name": "California Attorney General",
+  "checked": "2026-12-15",
+  "note": "Read the AG's bulletin 2026-DLE-09 (Apr 21, 2026): the Central District entered an agreed final judgment and permanent injunction on Mar 17, 2026 barring enforcement of all of B&P Code 22949.80, the section AB 2571 created. No appeal found. Added 'federal' to the words.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ },
+ "2021:SB1327": {
+  "status": "partly struck down",
+  "since": "2022-12-19",
+  "words": "Fee-shifting part struck down by a court, Dec 2022",
+  "source": "https://www.kpbs.org/news/local/2022/12/20/san-diego-judge-blocks-california-gun-law-provision-newsom-praises-ruling",
+  "source_name": "KPBS",
+  "checked": "2026-12-15",
+  "note": "Judge Benitez struck down and permanently enjoined Code of Civil Procedure 1021.11 (SB 1327's fee-shifting section) on Dec 19, 2022; the AG did not defend it, and the private suits against sellers stand. The Justia source returns 403 to automated readers, so it was replaced by the Governor's Dec 19, 2022 statement (read), which says the court deemed the fee-shifting provisions unconstitutional. Words unchanged. Source swapped from the Governor's statement to KPBS (City News Service, Dec 20, 2022).",
+  "recheck": "quarterly",
+  "waiting_for": "nothing expected: the case is over or settled for now"
+ },
+ "2023:AB1483": {
+  "status": "struck down",
+  "since": "2025-06-20",
+  "words": "One-gun-a-month limit struck down by the 9th Circuit, Jun 2025",
+  "source": "https://cdn.ca9.uscourts.gov/datastore/opinions/2025/06/20/24-2036.pdf",
+  "source_name": "9th Circuit",
+  "checked": "2026-12-15",
+  "note": "Read the Nguyen v. Bonta opinion: it held Penal Code 27535 facially unconstitutional and notes (fn. 1, citing 2023 Cal. Stat. 4449) that private-party sales became subject to the limit, which is AB 1483's change; mandate Aug 2025. Named the part (the one-gun-a-month limit) and replaced the Duke Center blog with the court opinion. AB 1078 (2025) later set a three-in-30-days limit from Apr 2026, worth knowing but not changing this note.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing expected: the case is over or settled for now"
+ },
+ "2023:AB28": {
+  "status": "challenged",
+  "since": "2025-08-11",
+  "words": "Challenged in state court since Aug 2025; tax in effect",
+  "source": "https://news.bloomberglaw.com/daily-tax-report-state/california-excise-tax-on-guns-ammo-survives-legal-challenge",
+  "source_name": "Bloomberg Law",
+  "checked": "2026-12-15",
+  "note": "The live suit (Poway Weapons & Gear v. CDTFA, Sacramento Superior Court 25CV018964) was filed Aug 11, 2025; an earlier San Diego suit filed Jul 2024 was dismissed, so 'since Jul 2024' was wrong. Bloomberg Law (read) reports the June 9, 2026 ruling that the tax doesn't meaningfully burden gun rights; plaintiffs amended and a renewed summary-judgment motion is set for May 2027.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ },
+ "2023:SB2": {
+  "status": "partly blocked",
+  "since": "2023-12-20",
+  "words": "Six carry-ban places, including businesses and churches, blocked since Dec 2023",
+  "source": "https://www.oag.ca.gov/system/files/media/2025-dle-06.pdf",
+  "source_name": "California Attorney General",
+  "checked": "2026-12-15",
+  "note": "Read the DOJ bulletin 2025-DLE-06 (Mar 27, 2025): 20 of 26 sensitive places in Penal Code 26230 are enforceable; hospitals, public transit, permitted gatherings, places of worship, financial institutions and the private-business default stay under the Dec 20, 2023 injunction (May/Carralero v. Bonta). The case was reopened after Wolford v. Lopez (June 2026); no later ruling found. Words reworded to hint at which places; status and source confirmed.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ },
+ "2025:AB1127": {
+  "status": "challenged",
+  "since": "2025-10",
+  "words": "Challenged in court since Oct 2025",
+  "source": "https://news.bloomberglaw.com/litigation/trump-administration-fails-to-pause-californias-glock-ban-law",
+  "source_name": "Bloomberg Law",
+  "checked": "2026-12-15",
+  "note": "Gun-rights groups sued in Oct 2025 (Renna v. Bonta; ABC7 Oct 15, 2025) and the U.S. Justice Department on July 1, 2026; Judge Almadani (C.D. Cal.) denied the DOJ's TRO on July 9, 2026, and the private plaintiffs' injunction motion was reportedly denied on procedural grounds Aug 24, 2026, so the law is in force. Replaced the DOJ press release (a party's advocacy) with Bloomberg Law's report of the TRO denial; the note's case name 'Jaymes v. Bonta' looks wrong (Jaymes is the excise-tax case).",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
  }
 }

@@ -1,0 +1,13 @@
+{
+ "2023:H4885": {
+  "status": "upheld",
+  "since": "2026-11-03",
+  "words": "Kept by voters in Nov 2026 referendum",
+  "source": "https://wbur.org/news/2026/11/04/question-9-gun-repeal-election-results",
+  "source_name": "WBUR",
+  "checked": "2026-12-15",
+  "note": "Read WBUR (Nov 4, 2026): voters approved Question 9, keeping the 2024 gun law (citing AP); lawsuits continue and the law stays in effect. The 'about two-thirds' figure in the first pass was not in the article but is not in the words. Confirmed as is.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing expected: the case is over or settled for now"
+ }
+}

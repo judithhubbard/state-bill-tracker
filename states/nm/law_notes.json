@@ -1,0 +1,13 @@
+{
+ "2024:HB129": {
+  "status": "blocked",
+  "since": "2026-11-20",
+  "words": "Waiting period blocked by a court since Nov 2026 (state appealing)",
+  "source": "https://www.abqjournal.com/news/new-mexico-gun-purchase-waiting-period-put-on-hold/3166683",
+  "source_name": "Albuquerque Journal",
+  "checked": "2026-12-15",
+  "note": "Read the Journal (Nov 24, 2026): the attorney general agreed to a stipulated injunction filed Friday Nov 20 in a federal suit by shooting groups, barring enforcement of HB 129's seven-day wait until the 10th Circuit rules in the related Ortega case (panel ruled against it Aug 2025; rehearing denied Dec 22, 2025). Added '(state appealing)' and the exact date.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ }
+}

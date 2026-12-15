@@ -20,5 +20,16 @@
   "note": "The cited source is the Court of Appeals' Oct 14, 2025 opinion (WD88244), which affirms the preliminary injunction of 188.017 (total ban), 188.056-.058, 188.375 and parts of 188.038 (reasons ban), reissued July 3, 2025 after the Supreme Court vacated the Dec 2024 order. Neutral reports of the June 18, 2026 final judgment do not itemize these bans, so 'struck down June 2026' could not be confirmed; 'blocked since July 2025' is.",
   "recheck": "monthly",
   "waiting_for": "Missouri Supreme Court: the state's appeal (Planned Parenthood Great Rivers v. Missouri)"
+ },
+ "2021:HB85": {
+  "status": "struck down",
+  "since": "2023-03-07",
+  "words": "Struck down in federal court, Mar 2023; appeals ended Oct 2025",
+  "source": "https://www.stlpr.org/government-politics-issues/2025-10-06/us-supreme-court-rejected-missouri-gun-law-second-amendment-preservation-act",
+  "source_name": "St. Louis Public Radio",
+  "checked": "2026-12-15",
+  "note": "Read KBIA (8th Circuit affirmed, Aug 2024) and St. Louis Public Radio (Supreme Court declined Missouri's appeal Oct 6, 2025). Added that appeals are over and switched to the source covering the final step.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing expected: the case is over or settled for now"
  }
 }

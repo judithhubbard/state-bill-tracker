@@ -20,5 +20,16 @@
   "note": "Replaced the ACLU of Indiana source with Indiana Public Media (Sept 10, 2026): preliminary injunction Dec 2022, narrowed on appeal 2024, permanent injunction by Judge Klineman March 2026 for the plaintiffs and certified class; state's appeal argued Sept 10, 2026, no decision found by Dec 2026.",
   "recheck": "weekly",
   "waiting_for": "Indiana Supreme Court ruling on the state's appeal (argued Sep 10, 2026)"
+ },
+ "2024:HB1235": {
+  "status": "upheld",
+  "since": "2025-12-29",
+  "words": "Upheld by Indiana Court of Appeals, Dec 2025, ending Gary's suit",
+  "source": "https://www.ipm.org/news/2026-05-25/garys-27-year-lawsuit-against-gun-industry-dies-with-indiana-supreme-court-decision",
+  "source_name": "Indiana Public Media",
+  "checked": "2026-12-15",
+  "note": "The Court of Appeals (3-0, Dec 29, 2025) held the 2024 law (Rep. Jeter's bill, HB 1235, 'prohibited causes of action concerning firearms') constitutional and retroactive, ordering dismissal of Gary's 1999 suit; the Indiana Supreme Court denied transfer 4-1 in May 2026 (read IPM). Words now say what the upholding did.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing expected: the case is over or settled for now"
  }
 }

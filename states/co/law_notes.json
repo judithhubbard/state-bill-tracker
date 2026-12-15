@@ -1,4 +1,26 @@
 {
+ "2023:HB1219": {
+  "status": "challenged",
+  "since": "2023-10",
+  "words": "Challenged in federal court since Oct 2023; in effect",
+  "source": "https://www.coloradopolitics.com/2026/08/24/federal-judge-hears-arguments-about-colorados-3-day-gun-purchase-waiting-period/",
+  "source_name": "Colorado Politics",
+  "checked": "2026-12-15",
+  "note": "Read Judge Kane's Nov 13, 2023 order denying a preliminary injunction (RMGO v. Polis, 23-cv-02563) and the Colorado Politics report of Aug 24, 2026 cross-motions for summary judgment, argued after the 10th Circuit's Ortega ruling; no decision found since. Added the start date and 'federal' to the words; the case is live and notable.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ },
+ "2023:SB169": {
+  "status": "upheld",
+  "since": "2024-11-05",
+  "words": "Upheld by the 10th Circuit, Nov 2024",
+  "source": "https://www.kunc.org/news/2025-06-06/colorado-law-requiring-people-buying-guns-to-be-21-or-older-can-stand-federal-judge-rules",
+  "source_name": "KUNC",
+  "checked": "2026-12-15",
+  "note": "Read KUNC: RMGO v. Polis, the 10th Circuit lifted the 2023 injunction Nov 5, 2024 and Chief Judge Brimmer entered judgment for the state June 5, 2025 (plaintiffs conceded the 10th Circuit ruling decided it). No later appeal or Supreme Court petition found.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing expected: the case is over or settled for now"
+ },
  "2023:SB190": {
   "status": "partly blocked",
   "since": "2023-10",
@@ -9,5 +31,16 @@
   "note": "Confirmed: the Aug 1, 2025 permanent injunction covers only the plaintiffs and leaves the deceptive-advertising sections in force. The words are changed from 'one clinic' to 'the plaintiffs' because the order also covers the nurse practitioner Mynyk. No appeal was found; the state settled $6.1M in fees in Jan 2026 (KUNC, Colorado Sun).",
   "recheck": "quarterly",
   "waiting_for": "nothing: permanent order for the plaintiffs, no appeal"
+ },
+ "2025:SB3": {
+  "status": "challenged",
+  "since": "2025-08",
+  "words": "Challenged in court; judge refused to block permit rule, Nov 2026",
+  "source": "https://www.courthousenews.com/wp-content/uploads/2026/11/israel-del-toro-jared-polis-order.pdf",
+  "source_name": "U.S. District Court (Colo.)",
+  "checked": "2026-12-15",
+  "note": "Read the order: Del Toro v. Polis, No. 25-cv-2725 (D. Colo.), Judge Martinez denied a preliminary injunction against SB 25-003's permit-to-purchase sections on Nov 4, 2026; those sections took effect Aug 1, 2026. Added the ruling to the words. The Aug 2025 filing month was not confirmed.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
  }
 }

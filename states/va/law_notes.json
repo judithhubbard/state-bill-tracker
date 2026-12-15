@@ -1,0 +1,35 @@
+{
+ "2020:HB2": {
+  "status": "in effect again",
+  "since": "2026-07-01",
+  "words": "Struck down Oct 2025; in effect again since Jul 2026",
+  "source": "https://cardinalnews.org/2026/06/24/background-checks-for-private-firearm-sales-to-resume-july-1/",
+  "source_name": "Cardinal News",
+  "checked": "2026-12-15",
+  "note": "Read Cardinal News: Lynchburg Circuit Judge Yeatts struck the 2020 universal background check law and permanently enjoined it in Oct 2025 (equal protection for 18-20-year-olds); he dissolved the injunction June 24, 2026 after HB 1525 (2026), and checks resumed July 1, 2026. Words reworded to say what happened plainly.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ },
+ "2020:SB70": {
+  "status": "in effect again",
+  "since": "2026-07-01",
+  "words": "Blocked by a court Oct 2025; in effect again Jul 2026",
+  "source": "https://cardinalnews.org/2026/06/24/background-checks-for-private-firearm-sales-to-resume-july-1/",
+  "source_name": "Cardinal News",
+  "checked": "2026-12-15",
+  "note": "Read Cardinal News (June 24, 2026): the Lynchburg Circuit Court's Oct 2025 permanent injunction against private-sale checks was dissolved June 24, 2026 after HB 1525, checks resumed July 1, and the plaintiff does not plan to appeal. Words reworded to give both dates as 'Oct 2025'/'Jul 2026'.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ },
+ "2026:HB217": {
+  "status": "blocked",
+  "since": "2026-06-25",
+  "words": "Blocked by state courts since Jun 2026",
+  "source": "https://www.whro.org/virginia-government/2026-07-31/virginia-assault-weapons-ban-on-hold-until-us-supreme-court-hears-gun-cases",
+  "source_name": "WHRO",
+  "checked": "2026-12-15",
+  "note": "Read WJLA and WHRO: Lancaster County injunction Jun 25, 2026; Washington County's statewide injunction from Jul 21; the state case and the federal suit were stayed Jul 28 until the Supreme Court decides the Illinois and Connecticut cases, injunction left in place. Fixed the month format and used WHRO, which covers the stay.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ }
+}

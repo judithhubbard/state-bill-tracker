@@ -2311,7 +2311,7 @@ def law_notes(session):
     """What happened to a law after it passed, entered by hand from a court's ruling, a legislature or a news report
     (states/<st>/law_notes.json, 2026-12-15, the owner: "Do all these laws still stand?"): {"<session>:<number>": {"status",
     "since", "words" (under 12, plain: "Struck down by an Ohio court, Oct 2024"), "source", "source_name", "checked",
-    "note" (for people)}}. {number: [words, source, source name]} for the session; the page shows them after "Became law"
+    "note" (for people)}}. {number: [words, source, source name, status]} for the session; the page shows them after "Became law"
     (tracker.html's laterNote(), issues_site.py's later_note()). A monthly check keeps them current (notes/law-notes.md)."""
     path = os.path.join(os.path.dirname(P.__file__), "law_notes.json")
     try:
@@ -2323,7 +2323,7 @@ def law_notes(session):
         s_, _, num = k.partition(":")
         if s_ != str(session) or not isinstance(v, dict) or not v.get("words") or not v.get("source"):
             continue
-        out[note_key(num)] = [v["words"], v["source"], v.get("source_name", "")]
+        out[note_key(num)] = [v["words"], v["source"], v.get("source_name", ""), v.get("status", "")]
     return out
 
 

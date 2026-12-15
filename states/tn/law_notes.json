@@ -10,6 +10,17 @@
   "recheck": "quarterly",
   "waiting_for": "nothing: consent judgment"
  },
+ "2021:SB765": {
+  "status": "partly struck down",
+  "since": "2023-03-27",
+  "words": "Age-21 limit struck down by an agreed court order, Mar 2023",
+  "source": "https://dailymemphian.com/article/35335/tennessee-judge-approves-permitless-gun-carry-for-18-year-olds",
+  "source_name": "Daily Memphian",
+  "checked": "2026-12-15",
+  "note": "Read the agreed order in Beeler v. Long: it declares unconstitutional and permanently enjoins the age limits in 39-17-1307(g)(1) (SB 765's permitless carry) and the permit statutes for 18-20-year-olds; the case docket lists it entered Mar 27, 2023, and the Daily Memphian (read) confirms the judge approved it. A final judgment, so 'partly struck down', with the date fixed.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing expected: the case is over or settled for now"
+ },
  "2023:SB1971": {
   "status": "partly blocked",
   "since": "2024-09-20",

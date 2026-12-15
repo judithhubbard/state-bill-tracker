@@ -1,0 +1,24 @@
+{
+ "2017:S55": {
+  "status": "upheld",
+  "since": "2021-02-19",
+  "words": "Magazine limit upheld by Vermont Supreme Court, Feb 2021",
+  "source": "https://vtdigger.org/2021/02/19/vermont-supreme-court-upholds-historic-gun-control-law/",
+  "source_name": "VTDigger",
+  "checked": "2026-12-15",
+  "note": "Read VTDigger: on Feb 19, 2021 the Vermont Supreme Court (State v. Misch) upheld the 2018 magazine limits (Act 94, which came from S.55) under the state constitution. The federal challenge's magazine claim is on hold (plaintiffs' own status note). Confirmed.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing expected: the case is over or settled for now"
+ },
+ "2023:H230": {
+  "status": "challenged",
+  "since": "2023-12-18",
+  "words": "Challenged in court since Dec 2023",
+  "source": "https://vtdigger.org/2024/07/24/federal-judge-rules-against-gun-rights-groups-seeking-to-block-enforcement-of-2-state-firearms-laws/",
+  "source_name": "VTDigger",
+  "checked": "2026-12-15",
+  "note": "Read VTDigger: Judge Sessions denied a preliminary injunction against the 72-hour waiting period (Act 45, H.230) on Jul 18, 2024. The 2nd Circuit heard the appeal (No. 24-2026) Apr 28, 2026 and judges sounded skeptical (Bloomberg Law); no decision found by mid-December 2026. Live and notable.",
+  "recheck": "monthly",
+  "waiting_for": "the case's next ruling or appeal"
+ }
+}

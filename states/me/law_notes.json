@@ -1,0 +1,13 @@
+{
+ "2023:SLD2238": {
+  "status": "upheld",
+  "since": "2026-04-03",
+  "words": "Upheld by the 1st Circuit, Apr 2026; Supreme Court declined review",
+  "source": "https://www.supremecourt.gov/docket/docketfiles/html/public/26-258.html",
+  "source_name": "U.S. Supreme Court",
+  "checked": "2026-12-15",
+  "note": "Read docket 26-258 (Beckwith v. Frey): 1st Circuit decided Apr 3, 2026 (vacating the Feb 2025 injunction against the 72-hour wait); certiorari denied Oct 19, 2026. Added the denial to the words since the source is that docket.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing expected: the case is over or settled for now"
+ }
+}
