@@ -59,12 +59,14 @@ def ask(hours=24, since=None):
         return {"errors": [{"message": f"{type(e).__name__}: {e}"}]}
 
 
-# The networks sending the most bill-page requests in the last hour (zone analytics: needs "Zone: Analytics: Read" on the
+# The networks sending the most bill-page requests in the last hour (not verified crawlers such as Google's or Claude's
+# search, and not requests a rule already blocked or challenged) (zone analytics: needs "Zone: Analytics: Read" on the
 # token, else it says so), for the alarm's message: the culprit and the rule to paste (2026-12-14, the owner).
 NETS = """query($zone: String!, $since: Time!, $until: Time!) {
   viewer { zones(filter: {zoneTag: $zone}) {
     httpRequestsAdaptiveGroups(limit: 2000, orderBy: [count_DESC], filter: {datetime_geq: $since, datetime_lt: $until,
-      clientRequestPath_like: "%/bill/%", securityAction_neq: "block"}) {
+      clientRequestPath_like: "%/bill/%", verifiedBotCategory: "",
+      securityAction_notin: ["block", "managed_challenge", "challenge", "jschallenge"]}) {
       count dimensions { clientIP } } } } }"""
 ZONE = os.environ.get("CLOUDFLARE_ZONE_ID", "")
 # The ASNs already in the "Scraper networks" rule (docs/hosting.md): the message's rule adds the new ones to these.
