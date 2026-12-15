@@ -17,10 +17,26 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: tools
+      # (Which network each visitor's address belongs to: iptoasn.com's public table, about 9 MB, downloaded once a week
+      # and kept in the cache; the lookup happens in the run, so visitors' addresses are sent nowhere.)
+      - name: Network table
+        id: week
+        run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ip2asn-v4.tsv.gz
+          key: ip2asn-${{ steps.week.outputs.week }}
+          restore-keys: ip2asn-
+      - name: Download the network table (weekly)
+        run: |
+          if [ ! -s ip2asn-v4.tsv.gz ] || [ -n "$(find ip2asn-v4.tsv.gz -mtime +7)" ]; then
+            curl -sfL -A "statebilltracker.org usage check" -o ip2asn-v4.tsv.gz.new https://iptoasn.com/data/ip2asn-v4.tsv.gz && mv ip2asn-v4.tsv.gz.new ip2asn-v4.tsv.gz || echo "network table not downloaded; the last copy is used"
+          fi
       - name: Check Cloudflare's daily runs
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
           CF_STEPS: "1"
+          CF_ASN_DB: ip2asn-v4.tsv.gz
         run: python3 tools/cf_usage.py

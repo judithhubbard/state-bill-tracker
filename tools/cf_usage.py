@@ -63,9 +63,9 @@ def ask(hours=24, since=None):
 # token, else it says so), for the alarm's message: the culprit and the rule to paste (2026-12-14, the owner).
 NETS = """query($zone: String!, $since: Time!, $until: Time!) {
   viewer { zones(filter: {zoneTag: $zone}) {
-    httpRequestsAdaptiveGroups(limit: 8, orderBy: [count_DESC], filter: {datetime_geq: $since, datetime_lt: $until,
+    httpRequestsAdaptiveGroups(limit: 2000, orderBy: [count_DESC], filter: {datetime_geq: $since, datetime_lt: $until,
       clientRequestPath_like: "%/bill/%", securityAction_neq: "block"}) {
-      count dimensions { clientAsn clientASNDescription } } } } }"""
+      count dimensions { clientIP } } } } }"""
 ZONE = os.environ.get("CLOUDFLARE_ZONE_ID", "")
 # The ASNs already in the "Scraper networks" rule (docs/hosting.md): the message's rule adds the new ones to these.
 RULE = [64249, 212238, 9009, 62874, 30058, 55470, 396356, 27411, 18779, 3257]
@@ -99,7 +99,46 @@ def networks():
         rows = d["data"]["viewer"]["zones"][0]["httpRequestsAdaptiveGroups"]
     except Exception as e:
         return f"couldn't read them ({type(e).__name__}; the token may need Zone Analytics: Read)"
-    return [(g["count"], g["dimensions"]["clientAsn"], g["dimensions"]["clientASNDescription"]) for g in rows]
+    # (The free plan reports visitors' addresses, not their networks: each address's network from iptoasn.com's public
+    # table, downloaded weekly by the workflow (CF_ASN_DB) and read here, so no address leaves the run.)
+    table = asn_table()
+    if table is None:
+        return "no network table (CF_ASN_DB)"
+    by = {}
+    for g in rows:
+        asn, name = asn_of(table, g["dimensions"]["clientIP"])
+        c = by.setdefault(asn, [0, asn, name])
+        c[0] += g["count"]
+    return sorted((tuple(v) for v in by.values()), reverse=True)
+
+
+def asn_table():
+    """(starts, rows) from iptoasn.com's ip2asn-v4.tsv.gz (range_start range_end AS_number country AS_description), or None."""
+    import gzip, ipaddress
+    path = os.environ.get("CF_ASN_DB")
+    if not path or not os.path.exists(path):
+        return None
+    starts, rows = [], []
+    with gzip.open(path, "rt", encoding="utf-8", errors="replace") as f:
+        for line in f:
+            p = line.rstrip("\n").split("\t")
+            if len(p) >= 5 and p[2] != "0":
+                starts.append(int(ipaddress.IPv4Address(p[0])))
+                rows.append((int(ipaddress.IPv4Address(p[1])), int(p[2]), p[4]))
+    return starts, rows
+
+
+def asn_of(table, ip):
+    import bisect, ipaddress
+    try:
+        n = int(ipaddress.IPv4Address(ip))
+    except ValueError:
+        return 0, "IPv6 addresses"
+    starts, rows = table
+    i = bisect.bisect_right(starts, n) - 1
+    if i >= 0 and n <= rows[i][0]:
+        return rows[i][1], rows[i][2]
+    return 0, "unknown network"
 
 
 def runs(d):
