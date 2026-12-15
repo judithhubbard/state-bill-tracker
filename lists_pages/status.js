@@ -68,7 +68,13 @@ const BillSearch = (() => {
   // Two-letter codes that are also everyday words count as a state only when typed in capitals ("IN", "OR").
   const WORDY = new Set(["in", "or", "me", "hi", "ok", "de", "la", "pa", "ma", "co", "al", "id", "oh", "us", "ga", "mo", "ne", "nd", "md"]);
   // A bill number split into its letters and its number without leading zeros or the amendment letter ("S1234A" -> S, 1234).
-  const numParts = (n) => { const m = String(n).toUpperCase().replace(/[^A-Z0-9]/g, "").match(/^([A-Z]*)0*(\d+)[A-Z]?$/); return m ? [m[1], m[2]] : null; };
+  // (Also Nebraska's "LR5CA", two letters after the number, and Michigan's lettered joint resolutions, "HJRA" -> HJR, A:
+  // 2026-12-15, the site check's search found neither.)
+  const numParts = (n) => {
+    const s = String(n).toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const m = s.match(/^([A-Z]*?)0*(\d+)(?:[A-Z]{1,2})?$/) || s.match(/^([HS]JR)([A-Z]{1,2})$/);
+    return m ? [m[1], m[2]] : null;
+  };
   const stem = (w) => (w.length > 4 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
   // A search file's bill row made searchable: its title folded (low) and its numbers' parts (np).
   function prepRow(r) {
@@ -79,11 +85,13 @@ const BillSearch = (() => {
   // Bill numbers in text: letters (dots and spaces allowed) followed by digits, or digits alone. [numbers, the rest].
   function numbersIn(text) {
     const nums = [];
-    const rest = text.replace(/\b((?:[A-Za-z]\.?\s?){0,6}?)\s*(\d{1,5}[A-Za-z]?)\b/g, (all, letters, digits) => {
+    let rest = text.replace(/\b((?:[A-Za-z]\.?\s?){0,6}?)\s*(\d{1,5}[A-Za-z]{0,2})\b/g, (all, letters, digits) => {
       const p = numParts(letters.replace(/[.\s]/g, "") + digits);
       if (p) nums.push(p);
       return " ";
     });
+    // (Michigan's lettered joint resolutions: "HJR A", "SJRB".)
+    rest = rest.replace(/\b([HhSs][Jj][Rr])\s?([A-Za-z]{1,2})\b/g, (all, kind, letter) => { nums.push([kind.toUpperCase(), letter.toUpperCase()]); return " "; });
     return [nums, rest];
   }
   // How well a bill's numbers match: 3 exactly, 2 the same number with letters written another way ("HB" for "H", "LD"

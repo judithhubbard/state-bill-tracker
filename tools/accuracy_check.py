@@ -61,7 +61,10 @@ READERS = {"tn": "legiscan", "ok": "legiscan", "me": "legiscan", "ri": "legiscan
 # Differences read and explained (state -> {number: why}); not counted.
 KNOWN = {
     "ri": {"H8058": "LegiScan codes it enrolled (its history puts a Senate line, \"House passed in concurrence\", on the "
-                    "House bill); it went to Senate Judiciary on 2026-06-09 and stopped there: ours is right"},
+                    "House bill); it went to Senate Judiciary on 2026-06-09 and stopped there: ours is right",
+           "S2260": "LegiScan still ends at \"Vetoed by Governor\" (2026-06-24); both houses overrode the veto in December "
+                    "(the Senate 2026-12-01; Open States' history lines, states/openstates_actions.py): ours is right",
+           "H7183": "S2260's House twin: the veto overridden in December, which LegiScan doesn't have yet: ours is right"},
 }
 # States not checked, and why (shown in the summary).
 SKIP = {
