@@ -18,6 +18,17 @@ open(sys.argv[1], 'w').write(max(re.findall(r'<script>(.*?)</script>', s, re.S),
 " "$TMP/main.js"
 node --check "$TMP/main.js" && for f in states/*/profile.js; do node --check "$f"; done && echo "Scripts parse."
 
+# The short forms ("IDA" for "industrial development agency", 2026-12-15) are listed twice: the bill pages' titles
+# (lists_pages/bill_worker.js), the state search (tracker.html) and the front page's (lists_pages/status.js). They must
+# be the same list.
+python3 -c "
+import re
+lists = [re.sub(r'\s+', ' ', re.search(r'const SHORT_FORMS = \[.*?\n\s*\];', open(f).read(), re.S).group(0))
+         for f in ('tracker.html', 'lists_pages/bill_worker.js', 'lists_pages/status.js')]
+assert len(set(lists)) == 1, 'SHORT_FORMS differ between tracker.html, lists_pages/bill_worker.js and lists_pages/status.js'
+print('Short forms agree.')
+"
+
 # Explanations are dotted words (TERM), never ⓘ icons (the owner, 2026-11-28): no TIP(/TIPI(/TIPR( or class="tip" in page
 # code but the short list in test/no_info_icons.py.
 python3 test/no_info_icons.py

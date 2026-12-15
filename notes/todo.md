@@ -31,12 +31,14 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 - **Second site review, 2026-12-15 (a returning visitor: a watchlist of New York, Texas and federal bills, opened bills
   at each stage, searches; live site, 1100 light and 375 dark).** Watchlist and Your bills agree; opened bills right at
   each stage; loose numbers ("a 7620") and topics ("ten commandments") found well. Found:
-  1. **A state's bill search matches short words inside others:** New York's "IDA" finds 258 bills ("guidance",
+  1. Done 2026-12-15 (tracker.html's termTest(): capitals = whole word, three letters or fewer = start of a word; New
+     York's "IDA" 123 title matches to 23, all agencies). **A state's bill search matches short words inside others:** New York's "IDA" finds 258 bills ("guidance",
      "fluoridate", "avoidant"). Words of three letters or fewer should match whole words.
-  2. **The front-page search ranks one-word matches above all-word ones:** "tompkins ida" lists Congress's "IDA Act" and a
+  2. Done 2026-12-15 (SHORT_FORMS in status.js's prepRow and tracker.html's hayOf, check.sh compares the three
+     copies; A 7620 now has both words). **The front-page search ranks one-word matches above all-word ones:** "tompkins ida" lists Congress's "IDA Act" and a
      New Jersey bill (Hurricane Ida) before A 7620, under "No exact match. Closest:". Bills matching every word first, and
      the short forms (IDA = industrial development agency, bill_worker.js's SHORT_FORMS) known to the search.
-  3. **"kelles" on the front page says "1 bill found"** above the legislator it found (and the bill is Congress's "Helen
+  3. Done 2026-12-15 ("1 legislator and 1 bill found"). **"kelles" on the front page says "1 bill found"** above the legislator it found (and the bill is Congress's "Helen
      Keller" act): the count should name what's listed ("1 legislator, 1 bill").
   4. **Phone, Your bills:** the state badge pushes bill numbers onto two lines ("NY A / 3029A", "US HR / 1520").
   5. **Phone, an opened bill:** "What it does" fades out across a line cut in half right against "Read more"

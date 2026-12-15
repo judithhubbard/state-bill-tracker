@@ -77,8 +77,26 @@ const BillSearch = (() => {
   };
   const stem = (w) => (w.length > 4 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
   // A search file's bill row made searchable: its title folded (low) and its numbers' parts (np).
+  // Short forms people search by, for the long forms titles spell out ("tompkins ida" finds "Tompkins county industrial
+  // development agency", 2026-12-15): the same list as the bill pages' and the state search's (test/check.sh).
+  const SHORT_FORMS = [
+    [/industrial development agenc(?:y|ies)/i, "IDA"], [/metropolitan transportation authority/i, "MTA"],
+    [/state university of new york/i, "SUNY"], [/city university of new york/i, "CUNY"],
+    [/new york city housing authority/i, "NYCHA"], [/long island power authority/i, "LIPA"],
+    [/energy research and development authority/i, "NYSERDA"], [/department of environmental conservation/i, "DEC"],
+    [/department of motor vehicles/i, "DMV"], [/emergency medical services?/i, "EMS"],
+    [/driving while intoxicated/i, "DWI"], [/driving under the influence/i, "DUI"],
+    [/payments? in lieu of tax(?:es|ation)?/i, "PILOT"], [/local development corporations?/i, "LDC"],
+    [/supplemental nutrition assistance program/i, "SNAP"], [/temporary assistance for needy families/i, "TANF"],
+    [/individualized education (?:program|plan)s?/i, "IEP"], [/electric vehicles?/i, "EV"],
+    [/artificial intelligence/i, "AI"], [/per- ?and polyfluoroalkyl substances/i, "PFAS"],
+    [/automated external defibrillators?/i, "AED"], [/pharmacy benefits? managers?/i, "PBM"],
+    [/accessory dwelling units?/i, "ADU"], [/earned income tax credit/i, "EITC"],
+    [/children's health insurance program/i, "CHIP"], [/limited liability compan(?:y|ies)/i, "LLC"],
+  ];
   function prepRow(r) {
-    r.low = " " + fold(String(r[1] || "")).replace(/[^a-z0-9]+/g, " ") + " ";
+    const shorts = SHORT_FORMS.filter(([re]) => re.test(String(r[1] || ""))).map(([, s]) => s.toLowerCase()).join(" ");
+    r.low = " " + fold(String(r[1] || "")).replace(/[^a-z0-9]+/g, " ") + " " + (shorts ? shorts + " " : "");
     r.np = [r[0], ...(Array.isArray(r[4]) ? r[4] : [])].map((n) => [n, numParts(n)]).filter((x) => x[1]);
     return r;
   }

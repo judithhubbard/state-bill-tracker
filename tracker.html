@@ -2696,15 +2696,41 @@ function parseQuery(q) {
   for (const tok of q.match(/-?"[^"]+"|\S+/g) || []) {
     if (tok === "OR" || tok === "|") { groups.push([]); continue; }
     if (tok === "AND") continue;
-    const neg = tok.startsWith("-") && tok.length > 1, term = tok.replace(/^-/, "").replace(/"/g, "").toLowerCase().trim();
-    if (term) (neg ? not : groups[groups.length - 1]).push(term);
+    const neg = tok.startsWith("-") && tok.length > 1, typed = tok.replace(/^-/, "").replace(/"/g, "").trim(), term = typed.toLowerCase();
+    if (term) (neg ? not : groups[groups.length - 1]).push(termTest(typed, term));
   }
   return { groups: groups.filter((g) => g.length), not };
 }
-const queryMatches = ({ groups, not }, hay) => !not.some((t) => hay.includes(t)) && (!groups.length || groups.some((g) => g.every((t) => hay.includes(t))));
+// A word of the search as a test of a bill's text (2026-12-15: New York's "IDA" found 258 bills, from "guidance" and
+// "fluoridate"): a short form typed in capitals ("IDA", "AI", "DMV") matches the whole word; a short word ("ida", "tax")
+// the start of a word ("taxes"); anything longer, anywhere ("insulin", "A7620").
+function termTest(typed, term) {
+  if (/^[A-Z]{2,5}$/.test(typed)) { const re = new RegExp(`\\b${term}\\b`); return (hay) => re.test(hay); }
+  if (/^[a-z]{1,3}$/i.test(typed)) { const re = new RegExp(`\\b${term}`); return (hay) => re.test(hay); }
+  return (hay) => hay.includes(term);
+}
+const queryMatches = ({ groups, not }, hay) => !not.some((t) => t(hay)) && (!groups.length || groups.some((g) => g.every((t) => t(hay))));
+// Short forms people search by, for the long forms bill titles spell out ("industrial development agency" is found by
+// "IDA"): the same list as the bill pages' titles (lists_pages/bill_worker.js's SHORT_FORMS; test/check.sh compares them).
+const SHORT_FORMS = [
+  [/industrial development agenc(?:y|ies)/i, "IDA"], [/metropolitan transportation authority/i, "MTA"],
+  [/state university of new york/i, "SUNY"], [/city university of new york/i, "CUNY"],
+  [/new york city housing authority/i, "NYCHA"], [/long island power authority/i, "LIPA"],
+  [/energy research and development authority/i, "NYSERDA"], [/department of environmental conservation/i, "DEC"],
+  [/department of motor vehicles/i, "DMV"], [/emergency medical services?/i, "EMS"],
+  [/driving while intoxicated/i, "DWI"], [/driving under the influence/i, "DUI"],
+  [/payments? in lieu of tax(?:es|ation)?/i, "PILOT"], [/local development corporations?/i, "LDC"],
+  [/supplemental nutrition assistance program/i, "SNAP"], [/temporary assistance for needy families/i, "TANF"],
+  [/individualized education (?:program|plan)s?/i, "IEP"], [/electric vehicles?/i, "EV"],
+  [/artificial intelligence/i, "AI"], [/per- ?and polyfluoroalkyl substances/i, "PFAS"],
+  [/automated external defibrillators?/i, "AED"], [/pharmacy benefits? managers?/i, "PBM"],
+  [/accessory dwelling units?/i, "ADU"], [/earned income tax credit/i, "EITC"],
+  [/children's health insurance program/i, "CHIP"], [/limited liability compan(?:y|ies)/i, "LLC"],
+];
+const shortsOf = (text) => SHORT_FORMS.filter(([re]) => re.test(text)).map(([, s]) => s).join(" ");
 // What the search box looks in, made once per bill (again once the details part brings the summaries).
 // "partial veto" finds the laws the governor vetoed part of.
-const hayOf = (b) => (b._hay ??= [SN(b.nums[0]), SN(b.nums[0]).replace(" ", ""), WR.special(b) ? "special session" : "", b.title, b.rewrite?.official || "", b.summary, b.law, ...b.sponsors, ...b.nums, ...b.nums.map((n) => n.replace(/(\d)[A-Z]$/, "$1")), partlyVetoed(b) ? "partial veto part vetoed" : ""].join(" ").toLowerCase());
+const hayOf = (b) => (b._hay ??= [SN(b.nums[0]), SN(b.nums[0]).replace(" ", ""), WR.special(b) ? "special session" : "", b.title, b.rewrite?.official || "", b.summary, b.law, ...b.sponsors, ...b.nums, ...b.nums.map((n) => n.replace(/(\d)[A-Z]$/, "$1")), partlyVetoed(b) ? "partial veto part vetoed" : "", shortsOf(`${b.title} ${b.summary || ""}`)].join(" ").toLowerCase());
 let PARSED_Q = ["", null];
 const parsedQuery = (q) => (PARSED_Q[0] === q && PARSED_Q[1] ? PARSED_Q[1] : (PARSED_Q = [q, parseQuery(q)])[1]);
 function matches(b, skip) {

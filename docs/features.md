@@ -2331,7 +2331,7 @@ wait for certification. Tennessee's three 2026 amendments carry the mark until i
   action Dec 14, 2026)." and its title and description add the short form people search by after a long form the title
   spells out ("industrial development agency (IDA)", MTA, SUNY, DMV, EMS, PILOT, SNAP, AI ...: bill_worker.js's
   SHORT_FORMS). The bill sitemaps give each bill's <lastmod>, the day of its latest action (tools/sitemap.py's day()), so
-  search engines fetch a bill again when its status changes.
+  search engines fetch a bill again when its status changes. The same list (one copy each in bill_worker.js, tracker.html and lists_pages/status.js; test/check.sh fails when they differ) lets both searches find a bill by its short form: the front page's "tompkins ida" and a state's "IDA" find A 7620 (2026-12-15). In a state's search box a word typed in capitals ("IDA", "AI") matches only the whole word, and a word of three letters or fewer the start of a word, so "IDA" no longer finds "guidance".
 
 - **"Use my location" (2026-12-15, the owner):** beside "Look up" in Find your legislators, where the browser can give a
   location (a secure page). The latitude and longitude, rounded to four places, go only to the Census geocoder's

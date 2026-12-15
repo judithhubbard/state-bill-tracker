@@ -1986,7 +1986,8 @@ drawMine();
     else if (!hits.length) count = loading || pastLoading ? "Searching…" : `No bills found${where}. Try other words, or a number such as HB 1234.`;
     else if (p.nums.length && hits.every((h) => h.tier > 5)) count = `<b>${hits.length.toLocaleString()}</b> bill${hits.length === 1 ? "" : "s"} with that number${where}`;
     else if (most) count = `No exact match${where}. Closest:`;
-    else count = `<b>${hits.length.toLocaleString()}</b> bill${hits.length === 1 ? "" : "s"} found${where}`;
+    // (People found too: "1 legislator and 1 bill found", not "1 bill found" above the legislator, 2026-12-15.)
+    else count = `${who.length ? `<b>${who.length}</b> ${kind(who.length)} and ` : ""}<b>${hits.length.toLocaleString()}</b> bill${hits.length === 1 ? "" : "s"} found${where}`;
     if (loading && hits.length) count += ` · loading ${loading} more state${loading === 1 ? "" : "s"}…`;
     else if (pastLoading && hits.length) count += " · loading earlier sessions…";
     const busy = loading || pastLoading;
