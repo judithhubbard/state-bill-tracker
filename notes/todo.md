@@ -21,7 +21,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   Hancock, Schatzline) show "Party not shown", as states/tx/contacts.py keeps only sitting members (its "kept" field is
   empty): keep departed members with their party. Also check a Colorado and a California bill listing both houses'
   sponsors. Pre-existing data_check FAIL: Texas 2025 "37 of 1010 leads from bill texts: boilerplate" (SB2467, HB602).
-- **Offered 2026-12-14, not built:** share images (og:image) for bill pages; sitemap lastmod per bill for Google;
+- **Offered 2026-12-14, not built:** sitemap lastmod per bill for Google;
   reading Illinois HB 5607's and Michigan HB 6264's texts. Asked, no answer yet: S 6394B on the Earth list.
 - **Texas House elections:** HD 93 and HD 61 still undecided in states/elected_2026.json.
 

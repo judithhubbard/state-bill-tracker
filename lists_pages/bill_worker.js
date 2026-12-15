@@ -328,7 +328,8 @@ async function trackerPage(env, origin, { st, name, bill, det, issue, issueLine,
     .on('meta[property="og:url"]', set("content", canon))
     .on('meta[name="twitter:title"]', set("content", ogTitle))
     .on('meta[name="twitter:description"]', set("content", desc))
-    // (Bill previews have no picture, a compact card: 2026-11-24, the owner.)
+    // (Bill previews have no picture, a compact card: 2026-11-24, the owner; asked again 2026-12-14 with the state card
+    // shown: still no, the picture puts too much space between the post and the bill's name.)
     .on('meta[name="twitter:card"]', set("content", "summary"))
     .on('meta[property^="og:image"]', gone)
     .on('meta[name="twitter:image"]', gone)
