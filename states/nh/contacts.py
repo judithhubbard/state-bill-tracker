@@ -219,7 +219,10 @@ def main(year):
             sitting(year)  # the new General Court sits while the legislators file still lists the last one's members
         return
     if len(out["people"]) < 350:
-        raise SystemExit(f"only {len(out['people'])} legislators; kept the last contacts")
+        # (A warning, not a failure: failing here marked the whole download failed, so the bills' updates weren't saved
+        # either; 2026-12-14/15, the General Court's legislators file at 237 while the new House changed over.)
+        print(f"::warning::nh: only {len(out['people'])} legislators in the General Court's file; kept the last contacts")
+        return
     path = os.path.join(P.DATA, f"contacts_{year}.json")
     json.dump(out, open(path, "w"), indent=1, ensure_ascii=False)
     ppl = out["people"].values()

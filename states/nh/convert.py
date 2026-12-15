@@ -369,6 +369,10 @@ def load_session(session):
             own = re.split(r"\beff(?:ective)?\b", a, flags=re.I)[0]
             day = _real_day(iso(own)) or (named_day(own, iso(d[2])) if re.match(r"(?:Signed by|Vetoed by|Law Without|Enacted in accordance)", a, re.I)
                                           else iso(d[2]))
+            # (A prefiled Senate bill's "To Be Introduced 01/06/2027 and Referred to ..." is announced, not done: dated
+            # the day it was entered, 2026-12-15; the opening day's date stays in its words.)
+            if re.match(r"\s*To\s+Be\s+Introduced\b", a, re.I) and iso(d[2]):
+                day = iso(d[2])
             if iso(d[2]) and abs((datetime.fromisoformat(iso(d[2])) - datetime.fromisoformat(day)).days) > 180:
                 day = iso(d[2])  # a slip in the line's date ("04/13/2022" in HB 49 of 2023, "03/06/2035" in HB 425 of 2025)
             if re.match(r"(?:Signed by|Vetoed by|Law Without|Enacted in accordance)", a, re.I):
