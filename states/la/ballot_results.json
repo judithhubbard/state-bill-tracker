@@ -69,6 +69,13 @@
   "source": "https://www.house.louisiana.gov/H_Misc/H_PDFdocs/LouisianaConstitutionAmendments1974.pdf",
   "note": "Amendment 3 (December 2024), limited extension of regular sessions (Act 407 of 2024; the table prints \"HB 48/Act 407\", but Act 407 is HB 49): yes 191,729, no 140,452 (the Louisiana House's official table of amendments to the 1974 Constitution (House Legislative Services, current through the May 16, 2026 election))"
  },
+ "2024:HBXC7": {
+  "election": "2025-03-29",
+  "result": "rejected",
+  "yes": 35.34,
+  "source": "https://www.house.louisiana.gov/H_Misc/H_PDFdocs/LouisianaConstitutionAmendments1974.pdf",
+  "note": "Amendment 2 (March 2025), rewrites Article VII, on taxes and the budget (Act 1 of 2024's third special session): yes 224,109, no 410,106 (the Louisiana House's official table of amendments to the 1974 Constitution (House Legislative Services, current through the May 16, 2026 election))"
+ },
  "2024:SB119": {
   "election": "2024-12-07",
   "result": "approved",
@@ -82,6 +89,34 @@
   "yes": 53.25,
   "source": "https://www.house.louisiana.gov/H_Misc/H_PDFdocs/LouisianaConstitutionAmendments1974.pdf",
   "note": "Amendment 1 (December 2024), Judiciary Commission membership and judicial discipline (Act 405 of 2024): yes 176,864, no 155,252 (the Louisiana House's official table of amendments to the 1974 Constitution (House Legislative Services, current through the May 16, 2026 election))"
+ },
+ "2024:SBXC1": {
+  "election": "2025-03-29",
+  "result": "rejected",
+  "yes": 34.94,
+  "source": "https://www.house.louisiana.gov/H_Misc/H_PDFdocs/LouisianaConstitutionAmendments1974.pdf",
+  "note": "Amendment 1 (March 2025), discipline of out-of-state lawyers and limited trial courts (Act 2 of 2024's third special session): yes 221,355, no 412,107 (the Louisiana House's official table of amendments to the 1974 Constitution (House Legislative Services, current through the May 16, 2026 election))"
+ },
+ "2024:SBXC2": {
+  "election": "2025-03-29",
+  "result": "rejected",
+  "yes": 33.61,
+  "source": "https://www.house.louisiana.gov/H_Misc/H_PDFdocs/LouisianaConstitutionAmendments1974.pdf",
+  "note": "Amendment 3 (March 2025), which crimes juveniles can be tried for as adults (Act 3 of 2024's third special session): yes 212,343, no 419,391 (the Louisiana House's official table of amendments to the 1974 Constitution (House Legislative Services, current through the May 16, 2026 election))"
+ },
+ "2024:SBXC5": {
+  "election": "2025-03-29",
+  "result": "rejected",
+  "yes": 36.38,
+  "source": "https://www.house.louisiana.gov/H_Misc/H_PDFdocs/LouisianaConstitutionAmendments1974.pdf",
+  "note": "Amendment 4 (March 2025), elections to fill judicial vacancies (Act 4 of 2024's third special session): yes 229,620, no 401,523 (the Louisiana House's official table of amendments to the 1974 Constitution (House Legislative Services, current through the May 16, 2026 election))"
+ },
+ "2025:HB300": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 58,
+  "source": "https://parlouisiana.org/publications/voting-on-louisiana-proposed-constitutional-amendments-1978-2026/",
+  "note": "Amendment 9 (November 3, 2026), wider property tax freezes (Act 220 of 2025). Percentages as published after the election by the Public Affairs Research Council (rounded); the Secretary of State's results pages couldn't be read by program (2026-12-15)."
  },
  "2025:HB366": {
   "election": "2026-05-16",
@@ -118,38 +153,73 @@
   "source": "https://www.house.louisiana.gov/H_Misc/H_PDFdocs/LouisianaConstitutionAmendments1974.pdf",
   "note": "Amendment 1 (May 2026), unclassified civil service and the Civil Service Commission (Act 223 of 2025): yes 173,508, no 630,420 (the Louisiana House's official table of amendments to the 1974 Constitution (House Legislative Services, current through the May 16, 2026 election))"
  },
+ "2026:HB192": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 62,
+  "source": "https://parlouisiana.org/publications/voting-on-louisiana-proposed-constitutional-amendments-1978-2026/",
+  "note": "Amendment 8 (November 3, 2026), expropriation of property by foreign adversaries (Act 277). Percentages as published after the election by the Public Affairs Research Council (rounded); the Secretary of State's results pages couldn't be read by program (2026-12-15)."
+ },
+ "2026:HB214": {
+  "election": "2026-11-03",
+  "result": "rejected",
+  "yes": 47,
+  "source": "https://parlouisiana.org/publications/voting-on-louisiana-proposed-constitutional-amendments-1978-2026/",
+  "note": "Amendment 10 (November 3, 2026), tax exemptions for rehabilitated property (Act 272). Percentages as published after the election by the Public Affairs Research Council (rounded); the Secretary of State's results pages couldn't be read by program (2026-12-15)."
+ },
+ "2026:HB225": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 55.9,
+  "source": "https://www.multistate.us/elections/ballot-measures/louisiana/2026-amendment-4-21174",
+  "note": "Amendment 4 (November 3, 2026), a lifetime limit of two terms for governors (Act 414). Percentages as published after the election by Multistate; the Secretary of State's results pages couldn't be read by program (2026-12-15)."
+ },
+ "2026:HB27": {
+  "election": "2026-11-03",
+  "result": "rejected",
+  "yes": 37.6,
+  "source": "https://www.multistate.us/elections/ballot-measures/louisiana/2026-amendment-5-21175",
+  "note": "Amendment 5 (November 3, 2026), nonrecurring money for retirement debt (Act 606). Percentages as published after the election by Multistate; the Secretary of State's results pages couldn't be read by program (2026-12-15)."
+ },
+ "2026:HB51": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 68,
+  "source": "https://parlouisiana.org/publications/voting-on-louisiana-proposed-constitutional-amendments-1978-2026/",
+  "note": "Amendment 3 (November 3, 2026), post-conviction bail (Act 271). Percentages as published after the election by the Public Affairs Research Council (rounded); the Secretary of State's results pages couldn't be read by program (2026-12-15)."
+ },
+ "2026:HB514": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 64,
+  "source": "https://parlouisiana.org/publications/voting-on-louisiana-proposed-constitutional-amendments-1978-2026/",
+  "note": "Amendment 6 (November 3, 2026), property tax exemptions for seniors (Act 274). Percentages as published after the election by the Public Affairs Research Council (rounded); the Secretary of State's results pages couldn't be read by program (2026-12-15)."
+ },
+ "2026:HB521": {
+  "election": "2026-11-03",
+  "result": "rejected",
+  "yes": 42,
+  "source": "https://parlouisiana.org/publications/voting-on-louisiana-proposed-constitutional-amendments-1978-2026/",
+  "note": "Amendment 2 (November 3, 2026), local property tax rates after reassessment (Act 273). Percentages as published after the election by the Public Affairs Research Council (rounded); the Secretary of State's results pages couldn't be read by program (2026-12-15)."
+ },
+ "2026:SB180": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 74,
+  "source": "https://parlouisiana.org/publications/voting-on-louisiana-proposed-constitutional-amendments-1978-2026/",
+  "note": "Amendment 1 (November 3, 2026), disabled veterans' homestead exemption for surviving spouses (Act 39). Percentages as published after the election by the Public Affairs Research Council (rounded); the Secretary of State's results pages couldn't be read by program (2026-12-15)."
+ },
+ "2026:SB228": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 65,
+  "source": "https://parlouisiana.org/publications/voting-on-louisiana-proposed-constitutional-amendments-1978-2026/",
+  "note": "Amendment 7 (November 3, 2026), public money for drinking water lines (Act 607). Percentages as published after the election by the Public Affairs Research Council (rounded); the Secretary of State's results pages couldn't be read by program (2026-12-15)."
+ },
  "2026:SB68": {
   "result": "scheduled",
   "election": "2027-04-17",
   "source": "https://www.legis.la.gov/Legis/ViewDocument.aspx?d=1474005",
   "note": "Act 38 of 2026 (the Supreme Court's jurisdiction over out-of-state and specially admitted lawyers): submitted 'to the electors of the state of Louisiana at the statewide election to be held on April 17, 2027' (the Act's text)"
- },
- "2024:SBXC1": {
-  "election": "2025-03-29",
-  "result": "rejected",
-  "yes": 34.94,
-  "source": "https://www.house.louisiana.gov/H_Misc/H_PDFdocs/LouisianaConstitutionAmendments1974.pdf",
-  "note": "Amendment 1 (March 2025), discipline of out-of-state lawyers and limited trial courts (Act 2 of 2024's third special session): yes 221,355, no 412,107 (the Louisiana House's official table of amendments to the 1974 Constitution (House Legislative Services, current through the May 16, 2026 election))"
- },
- "2024:HBXC7": {
-  "election": "2025-03-29",
-  "result": "rejected",
-  "yes": 35.34,
-  "source": "https://www.house.louisiana.gov/H_Misc/H_PDFdocs/LouisianaConstitutionAmendments1974.pdf",
-  "note": "Amendment 2 (March 2025), rewrites Article VII, on taxes and the budget (Act 1 of 2024's third special session): yes 224,109, no 410,106 (the Louisiana House's official table of amendments to the 1974 Constitution (House Legislative Services, current through the May 16, 2026 election))"
- },
- "2024:SBXC2": {
-  "election": "2025-03-29",
-  "result": "rejected",
-  "yes": 33.61,
-  "source": "https://www.house.louisiana.gov/H_Misc/H_PDFdocs/LouisianaConstitutionAmendments1974.pdf",
-  "note": "Amendment 3 (March 2025), which crimes juveniles can be tried for as adults (Act 3 of 2024's third special session): yes 212,343, no 419,391 (the Louisiana House's official table of amendments to the 1974 Constitution (House Legislative Services, current through the May 16, 2026 election))"
- },
- "2024:SBXC5": {
-  "election": "2025-03-29",
-  "result": "rejected",
-  "yes": 36.38,
-  "source": "https://www.house.louisiana.gov/H_Misc/H_PDFdocs/LouisianaConstitutionAmendments1974.pdf",
-  "note": "Amendment 4 (March 2025), elections to fill judicial vacancies (Act 4 of 2024's third special session): yes 229,620, no 401,523 (the Louisiana House's official table of amendments to the 1974 Constitution (House Legislative Services, current through the May 16, 2026 election))"
  }
 }
