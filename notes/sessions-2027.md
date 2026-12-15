@@ -131,8 +131,8 @@ leaders' detail is in notes/january-2027-leaders.md. Everything else is entered 
 | Dec 5 | Vermont House Democrats' Speaker nominee: done 2026-12-09 (Lori Houghton, 81-19) | states/vt/profile.py `LEADERS_NEXT`, from 2027-01-06 |
 | Dec 7 | Kansas House Republicans' Speaker nominee: done 2026-12-09 (Blake Carpenter, 37-29) | states/ks/profile.py `LEADERS_NEXT`, from 2027-01-11 |
 | Dec 7 | Alaska: Kreiss-Tomkins sworn in (entered); the governor's contact page titled "Email the Dunleavy Administration" | states/ak weighin/profile links |
-| Dec 15 | New York's 2027 session calendar (nyassembly.gov/leg/calendar; 404 on 2026-12-02); again Jan 6 | data/session_calendar.json `end["2027"]` |
-| Dec 15, then Jan 20 | Hawaii's 2027 session calendar (lrb.hawaii.gov/par, "Session Calendar") | states/hi/profile.js `dated` |
+| ~~Dec 15~~ done 2026-12-15 | New York's 2027 session calendar: published, last session day June 9, 2027 (entered); look again Jan 6 for changes | data/session_calendar.json `end["2027"]` |
+| Jan 20 (not posted 2026-12-15) | Hawaii's 2027 session calendar (lrb.hawaii.gov/par, "Session Calendar") | states/hi/profile.js `dated` |
 | Jan 3 | Congress: Jeffries and Schumer entered (from Jan 3); confirm the floor vote, add `OFFICERS[120]` | states/us/profile.py |
 | Jan 5 | Florida: Governor Donalds's contact page (weighin.html "Online:") | states/fl |
 | Jan 6 | Nebraska's Speaker (Ibach or Kauth so far; elected Jan 6) and the Speaker's official calendar | states/ne/profile.py `LEADERS_NEXT`; profile.js `dated` |

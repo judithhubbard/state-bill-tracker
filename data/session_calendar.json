@@ -1,4 +1,7 @@
 {
   "_note": "Scheduled last day of each year's regular session, from the Legislature's session calendar (published each January). Add the new year's date then. The site falls back to when past sessions ended.",
-  "end": {}
+  "end": {
+    "2027": "2027-06-09"
+  },
+  "_source_2027": "nyassembly.gov/leg/calendar, read 2026-12-15: 2027 session days January 6 to June 9"
 }
