@@ -202,3 +202,6 @@ Moved from CLAUDE.md (2026-12-02), word for word.
 
 The notes below are ny-bill-tracker's, copied as they were. They describe the code as it stands.
 
+- **Bing's search numbers (2026-12-15):** `python3 tools/bing_stats.py [--days 30]` reads Bing Webmaster Tools' API
+  (times shown, clicks, searches, pages). The key is the owner's, in ~/.bing_webmaster_key (Bing Webmaster Tools, gear,
+  API access); never printed or committed. The searches and pages lists lag the dashboard by a few days.
