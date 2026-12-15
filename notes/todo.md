@@ -28,6 +28,14 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   7. **Your bills for a first-time visitor:** "Your lists · 2" with nothing starred, and the empty "Your actions" box
      first; a pointer to finding bills (search, a state) would help more.
   8. **Short forms per state** (TxDOT, CalPERS, PennDOT ...) after the site-wide ones in bill_worker.js's SHORT_FORMS.
+- **From the owner's look at the abortion pages, 2026-12-15:** built the same day: the Voters box by the result; the
+  result as History's last step; "Every action" oldest first; "Official results" and "About the court case" links
+  (ballot_results.json's "source" and "more"); Ohio's one-house overrides (HB 258 of 2017 shown as law). **Left:**
+  (a) Oklahoma's 16 older laws with a veto and no signature (light 2015 SB549, 2019 HB2741-2750, HB3819, 2021 HB2046,
+  HB3501, HB4412, HB4457, SB1695): check each was overridden by both houses (data_check LOOK); (b) Texas's two challenged
+  amendments (2021 HJR 99, 2025 SJR 3): a court filing or neutral report for "more" (the notes' links aren't neutral);
+  (c) the owner said yes: an issue-page sidebar (groups with counts, subtopics, party), "First passed in 2025 as ..."
+  for two-round amendments, hand notes for laws later blocked by a court or repealed (abortion first).
 - **Second site review, 2026-12-15 (a returning visitor: a watchlist of New York, Texas and federal bills, opened bills
   at each stage, searches; live site, 1100 light and 375 dark).** Watchlist and Your bills agree; opened bills right at
   each stage; loose numbers ("a 7620") and topics ("ten commandments") found well. Found:

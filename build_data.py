@@ -2311,7 +2311,8 @@ def ballot_results(session):
     """Certified results of measures the Legislature sent to the voters, entered by hand from an official source
     (states/<st>/ballot_results.json, the owner's plan: {"<session>:<number>": {"election": "2025-11-04", "result":
     "approved" | "rejected", "yes": 52.1, "source": "<the election board's page>"}}). {number: [result, yes %, election
-    day, words, challenge]} for the session (lists_pages/billfacts.js's resultWords() reads it).
+    day, words, challenge, source, more]} for the session (lists_pages/billfacts.js's resultWords() reads it; tracker.html's
+    ballotText() links the last two).
 
     Besides a result (2026-12-02), an entry can say what the record can't: "scheduled" (an election other than the one
     the state's rule predicts, from the resolution or the election office: {"election": "2027-04-17"}), "removed" (taken
@@ -2340,6 +2341,9 @@ def ballot_results(session):
             row = [res, None, v["election"], "", ""]
         else:
             continue
+        # (Where to read more, 2026-12-15, the owner: "where does the data come from?": the official source, and "more", a
+        # neutral page on a court case or a removal, a court's own order or a news report. The page links both.)
+        row += [v.get("source", "") if res != "scheduled" else "", v.get("more", "")]
         # (Trailing empty fields left off: most entries are [result, yes %, day].)
         while len(row) > 3 and not row[-1]:
             row.pop()

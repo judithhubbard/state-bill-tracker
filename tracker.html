@@ -5023,6 +5023,10 @@ const ballotLine = (b) => BF.ballotLine(b);
 // (STATE.electionResults), instead of "The result isn't shown here".
 function ballotText(b) {
   const line = ballotLine(b);
+  // (A result or a removal links where it's from, and a court case's page: ballot_results.json's "source" and "more".)
+  const r = b.ballotResult || [], decided = r[0] && r[0] !== "scheduled";
+  const out = (u, w) => (/^https:\/\//.test(u || "") ? ` <a href="${esc(u)}" target="_blank" rel="noopener">${w} ↗</a>` : "");
+  if (decided) return line + out(r[5], OFF_WORDS[r[0]] ? "Source" : "Official results") + out(r[6], r[0] === "removed" ? "The court's ruling" : "About the court case");
   if (!/^It went to the voters/.test(line)) return line;
   return line.replace(/(?:[;,] the|\. The) result isn't shown here\.?$/, ".")
     + (STATE.electionResults ? ` <a href="${esc(STATE.electionResults)}" target="_blank" rel="noopener">Official election results ↗</a>` : "");
@@ -5030,6 +5034,7 @@ function ballotText(b) {
 // A constitutional amendment (or a measure referred to the voters) whose election has passed: "Went to the voters
 // (November 2025)", or "" for anything else. It's decided, not still in play.
 const votersDone = (b) => BF.votersDone(b);
+const OFF_WORDS = { removed: 1, withdrawn: 1 };
 function planFor(b, stance = "support") {
   if (!DATA.current || !DATA.contacts) return null;
   const opp = stance === "oppose";
@@ -5599,7 +5604,14 @@ function roadOf(b, dead = false) {
   // A bill that can't move any more stops where it was.
   if (dead && now && now.step !== "gov") for (const l of lanes) for (const k of ["comm", "floor"]) if (l[k] === "now") l[k] = "stop";
   const final = isAmendment(b) || toVoters(b) ? "Voters" : STATE.noGovernor?.(b) ? "In effect" : EXEC.title;  // (noGovernor: Mississippi's redistricting resolutions)
-  const gov = b.stage === 5 ? "done" : b.stage === 6 ? "veto" : now?.step === "gov" ? (dead ? "stop" : "now") : "";
+  let gov = b.stage === 5 ? "done" : b.stage === 6 ? "veto" : now?.step === "gov" ? (dead ? "stop" : "now") : "";
+  // The voters' box shows their result (2026-12-15, the owner: an approved amendment was still orange): approved ✓,
+  // rejected red, taken off the ballot or died ✕; not yet the step while it must pass a second time, or when it went to
+  // the voters with no result entered.
+  if (final === "Voters") {
+    const k = amendStep(b);
+    gov = k === "approved" ? "done" : k === "rejected" ? "veto" : k === "off" || k === "died" ? "stop" : k === "first" || k === "went" ? "" : gov;
+  }
   // The step between the floors and the governor where the houses agree on one version: drawn only while it's the step
   // (a bill both houses passed alike goes straight on, as before).
   // (Its text replaced by the second house: once the houses agreed, the step stays, done: "✓ House vote on new text".)
@@ -5641,9 +5653,10 @@ function roadPic(b, dead = false) {
       pill(l.comm, "Committee", commTip, `${row}/2`, old && l.comm === "done" ? " old" : ""), `<span class="rl${l.comm === "done" || l.comm === "skip" ? " on" : ""}${old ? " old" : ""}" style="grid-area:${row}/3"></span>`,
       pill(l.floor, "Floor", floorTip, `${row}/4`, old && l.floor === "done" ? " old" : ""));
   });
-  const govTip = R.gov === "done" ? `${lawLine(b)}${D.signed ? ` ${fmtDate(D.signed)}` : ""}` : R.gov === "veto" ? `Vetoed${D.vetoed ? ` ${fmtDate(D.vetoed)}` : ""}`
+  const govTip = R.final === "Voters" ? (amendStep(b) && AMEND_STEPS[amendStep(b)] ? AMEND_STEPS[amendStep(b)][0] : "")
+    : R.gov === "done" ? `${lawLine(b)}${D.signed ? ` ${fmtDate(D.signed)}` : ""}` : R.gov === "veto" ? `Vetoed${D.vetoed ? ` ${fmtDate(D.vetoed)}` : ""}`
     : D.deliv ? `Sent to ${EXEC.the} ${fmtDate(D.deliv)}` : "";
-  const govLabel = R.gov === "veto" ? "Vetoed" : R.final;
+  const govLabel = R.gov === "veto" ? (R.final === "Voters" ? "Rejected" : "Vetoed") : R.final;
   const rows = R.lanes.length;
   // Passed both houses in different versions, the waiting house's turn (2026-12-05, the owner: "if the house has to vote
   // next there is asymmetry"): its vote on the other's version is a step in its own lane, after its floor, and the other
@@ -8195,6 +8208,9 @@ function historyBlock(b) {
     // (A law referred to the voters, signed first: not a law until they approve it. states/referred.py.)
     [D.signed, `${b.ballot && b.stage === 3 ? `${referredWord(b, true)}; sent to the voters` : lawLine(b)}${b.chapter ? `, ${lawNo(b.chapter)}` : ""}`, null, after(D.signed) ? 5 : 4],
     [D.vetoed, `Vetoed${b.veto ? `, Memo ${b.veto}` : ""}`, null, 4],
+    // (The voters' result, an amendment's or a referred measure's last step: "Approved by voters (November 2026, 63% yes);
+    // the result challenged in court", on the election's day, 2026-12-15, the owner: "Nothing showing the voters".)
+    [b.stage >= 3 && b.ballotResult && b.ballotResult[0] !== "scheduled" ? b.ballotResult[2] || "" : "", b.ballotResult ? BF.resultWords(b) : "", null, 5],
     // (The other house's version introduced later, its own first step: NY's A11669 of 2025, Sep 2, under S10685's Aug 21.
     // Without it the fold said "1 step, last Aug 21, 2026" for a bill whose twin moved on Sep 2. 2026-12-05.)
     ...(b.vers.length > 1 ? b.vers.filter((v) => v !== introVer(b)) : []).map((v) => [(v.actions || []).map((a) => a[0]).filter(Boolean).sort()[0], HOUSE[v.p[0]] && !UNI ? `Introduced in the ${HOUSE[v.p[0]]} as ${v.p}` : `${v.p} introduced`, null, 0])
@@ -8635,7 +8651,8 @@ function verBlock(v, b) {
   // (A step in the second house says so, on a bill with one number: "Approved by a Senate committee", not "Approved by
   // committee" under "Passed the House". 2026-12-11.)
   const words = (a) => { const w = plainAction(a[1], a[0], v.actions); return b && b.vers.length === 1 && !BF.lawStep(a[1], w) ? BF.inHouse(w, BF.stepHouse(b, a[0])) : w; };
-  const acts = v.actions.slice().reverse().map((a) => `<li><time>${fmtDate(a[0])}</time><span>${billLinks(esc(words(a)), b)}</span></li>`).join("");
+  // (Oldest first, as the steps above it: History read one way at the top and the other in "Every action", 2026-12-15.)
+  const acts = v.actions.map((a) => `<li><time>${fmtDate(a[0])}</time><span>${billLinks(esc(words(a)), b)}</span></li>`).join("");
   // A bill that can't move any more says so here too, in the same words as its status at the top ("Died on the House
   // calendar", not the record's "On the House floor").
   // (The committee links this session's bills in it, the Bills list's own Committee filter, where the filter has it:

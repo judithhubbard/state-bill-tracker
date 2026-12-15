@@ -398,7 +398,8 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .pissue .ifb[aria-pressed="true"]:hover { background: var(--sheet); color: var(--navy); }
 .pissue .ifb:focus-visible, .pissue a:focus-visible { outline: 3px solid var(--hover); outline-offset: 2px; }
 .pissue .acts { flex: none; display: flex; align-items: center; gap: 14px; }
-.pissue h2 a { color: inherit; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.pissue h2 a { color: var(--navy); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 3px; }
+.pgo { margin: 2px 0 12px; font-weight: 600; }
 .pissue h2 a:hover { color: var(--hover); text-decoration-color: currentColor; }
 .panel p { margin: 0 0 8px; font-size: 14px; color: var(--ink-2); }
 .panel p a { color: var(--navy); }
@@ -1007,7 +1008,7 @@ function issueLine() {
   if (box.dataset.id === issue.id) return;
   box.dataset.id = issue.id;
   // (The name is the link to its page, 2026-12-14, the owner: three links in the panel and no telling which went where.)
-  box.innerHTML = `<h2><a href="issues/${esc(issue.id)}/">${esc(issue.name)}</a></h2><span class="acts"><button type="button" class="ifb" aria-pressed="false">Follow</button></span>`;
+  box.innerHTML = `<h2><a href="issues/${esc(issue.id)}/">${esc(issue.name)} \u203a</a></h2><span class="acts"><button type="button" class="ifb" aria-pressed="false">Follow</button></span>`;
   markFollow();
 }
 function markFollow() {
@@ -1046,9 +1047,10 @@ function showPanel(st) {
     body.innerHTML = `<h3>All states, ${YT()}</h3>`
       + `<p>${infoTerm(`${y.bills.toLocaleString()} bill${y.bills === 1 ? "" : "s"}${pw}${upcoming ? " prefiled" : ""}`, upcoming ? `Bills prefiled for ${YT()} so far.` : `Bills introduced or acted on in ${YT()}.`)} in ${y.states} state${y.states === 1 ? "" : "s"}`
       + (upcoming ? ". Most legislatures start taking bills in January." : `; ${y.laws.toLocaleString()} became law.`) + "</p>"
+      // (The issue's page, plainly, under the totals: the owner missed "See all states' bills" below the notes, 2026-12-15.)
+      + `<p class="pgo"><a href="issues/${issue.id}/${page}">${esc(issue.name)} page: every bill, by state \u203a</a></p>`
       + pbig(allSplit())
-      + (year === "all" ? fewerNote() : THIN.includes(year) ? thinNote() : "")
-      + `<p><a href="issues/${issue.id}/${page}">See all states' bills</a></p>`;
+      + (year === "all" ? fewerNote() : THIN.includes(year) ? thinNote() : "");
     ppFocus(body);
     return;
   }

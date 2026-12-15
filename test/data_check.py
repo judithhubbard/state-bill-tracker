@@ -2520,6 +2520,12 @@ def check_light(state):
         if any("twinLaws" in x for x in bills):
             check_twins(state, {f"light {s}": bills})
         check_stalled_pairs(state, {f"light {s}": bills})
+        # (A law with a veto and no signature: right only if both houses overrode it. Ohio's HB 258 of 2017, the 2018 heartbeat
+        # bill, overridden by the House alone, was shown as law, 2026-12-15: states/oh/convert.py now asks both houses.)
+        vetoed_laws = [x["nums"][0] for x in bills if x.get("stage") == 5 and (x.get("keyDates") or [""] * 7)[6:7] != [""]
+                       and len(x.get("keyDates") or []) > 6 and not x["keyDates"][5]]
+        if vetoed_laws:
+            say(state, "LOOK", f"light {s}: {len(vetoed_laws)} laws with a veto and no signature (both houses overrode? check one), e.g. {vetoed_laws[:6]}")
         if C is not None and hasattr(C, "light_twins"):
             check_stalled_pairs(state, {f"light {s} (paired by the build)": paired})
         # (What build_data.py's light_plausible() leaves off the site, said here so a held-back session is seen:

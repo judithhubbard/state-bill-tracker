@@ -59,6 +59,11 @@ FIX = {
 }
 
 
+# Laws that weren't: a veto one house overrode and the other didn't (convert.py now asks both; the files written before
+# it are corrected here). HB 258 of the 132nd: the House passed it over the veto on 2018-12-27, the Senate didn't vote.
+VETOED = {2017: {"HB258": "2018-12-21"}}
+
+
 def correct(session, recs):
     """FIX's laws (states/light.py calls this before writing a session; `--apply SESSION` corrects a file already
     written). Returns the numbers changed."""
@@ -74,8 +79,18 @@ def correct(session, recs):
         for v in r.get("vers") or []:
             v["statusDesc"] = "Signed into law"
         changed.append(r["nums"][0])
+    for r in recs:
+        day = VETOED.get(session, {}).get(r["nums"][0])
+        if not day or r.get("stage") == 6:
+            continue
+        kd = (list(r.get("keyDates") or []) + [""] * 7)[:7]
+        kd[5], kd[6] = "", day
+        r.update(stage=6, keyDates=kd)
+        for v in r.get("vers") or []:
+            v["statusDesc"] = "Vetoed"
+        changed.append(r["nums"][0])
     if changed:
-        print(f"oh {session}: {', '.join(changed)} made laws from their enrolled versions (FIX)", flush=True)
+        print(f"oh {session}: {', '.join(changed)} corrected (FIX, VETOED)", flush=True)
     return changed
 
 

@@ -260,7 +260,10 @@ def _load_session(session):
         steps.sort(key=lambda s: s[0])
         texts = [t for _, _, t, _ in steps]
         passed = {h for _, h, t, _ in steps if t.startswith("PASSED")}
-        if "SIGNED" in texts or ("OVERRIDDEN" in texts and en):
+        # (An override takes both houses: HB 258 of the 132nd, the 2018 heartbeat bill, passed the House over the veto and
+        # not the Senate, and was shown as law, 2026-12-15. Its steps' houses are the actions' chambers.)
+        over = {h for _, h, t, _ in steps if t == "OVERRIDDEN"}
+        if "SIGNED" in texts or (len(over) >= 2 and en):
             stage = 5
         elif "VETOED" in texts:
             stage = 6

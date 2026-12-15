@@ -230,6 +230,10 @@ ul.bills li:has(> .rowbtn):hover .rowbtn { text-decoration: underline; }
    only the link takes clicks. */
 ul.bills li > .num, ul.bills li > .numl { grid-row: 1; grid-column: 1; }
 ul.bills .rowbtn .ng { visibility: hidden; }
+/* The two layers wrap and sit the same way, so the state's name stays beside the number ("Virginia HJ 1 / SJ 1" had the
+   name a line below, 2026-12-15): a button centers its text, a span doesn't. */
+ul.bills li > .rowbtn, ul.bills li > .numl { display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-start; align-self: stretch; text-align: left; }
+ul.bills li > .numl a, ul.bills .rowbtn .ng { white-space: nowrap; }
 ul.bills li > .numl { justify-self: start; position: relative; z-index: 1; pointer-events: none; font-weight: 600; }
 ul.bills li > .numl a { pointer-events: auto; color: var(--navy); }
 ul.bills li > .numl a:hover { text-decoration: underline; }
