@@ -1,0 +1,38 @@
+{
+ "2015:SB1318": {
+  "status": "partly repealed",
+  "since": "2016-05-17",
+  "words": "Reversal notice repealed in 2016 (SB 1112)",
+  "source": "https://www.azleg.gov/legtext/52leg/2R/laws/0267.htm",
+  "source_name": "Arizona Legislature",
+  "checked": "2026-12-15",
+  "note": "Replaced the Center for Reproductive Rights source with the enacted session law: Laws 2016 ch. 267 (SB 1112, signed May 17, 2016) strikes 36-2153(A)(2)(h)-(i) and the website reversal item added by Laws 2015 ch. 87 (confirmed to be SB 1318, signed Mar 30, 2015). Only that part was repealed (the exchange-coverage ban in the same act stands), so status is 'partly repealed'; date set to May 17, 2016."
+ },
+ "2016:SB1324": {
+  "status": "repealed",
+  "since": "2016-05-17",
+  "words": "Repealed in 2016 (SB 1112)",
+  "source": "https://www.azleg.gov/legtext/52leg/2R/laws/0267.htm",
+  "source_name": "Arizona Legislature",
+  "checked": "2026-12-15",
+  "note": "Checked the enacted text the first pass had not: SB 1112 (Laws 2016 ch. 267, signed May 17, 2016) strikes 36-449.03(E)(6), the Dec 31, 2015 Mifeprex-label requirement that was the whole of SB 1324 (Laws 2016 ch. 75, signed Mar 30, 2016). Claim holds; source changed from an advocacy site to the session law and the date made exact."
+ },
+ "2021:SB1457": {
+  "status": "partly struck down",
+  "since": "2026-02-06",
+  "words": "Genetic-reason and mail bans struck by a court, Feb 2026",
+  "source": "https://www.kjzz.org/politics/2026-02-06/court-ruling-voids-series-of-arizona-abortion-restrictions",
+  "source_name": "KJZZ",
+  "checked": "2026-12-15",
+  "note": "KJZZ/KNAU report Judge Greg Como (Maricopa County) voided the genetic-abnormality reason ban and the telemedicine ban that bars mailed/delivered pills; the session law (Laws 2021 ch. 286) confirms both are SB 1457 provisions. KJZZ Dec 8, 2026: legislative leaders' appeal pending, no stay reported. Status narrowed to 'partly struck down' since other parts remain."
+ },
+ "2022:SB1164": {
+  "status": "struck down",
+  "since": "2025-03-05",
+  "words": "Struck down by a court, Mar 2025",
+  "source": "https://azcapitoltimes.com/news/2025/03/05/judge-blocks-time-limit-laws-on-abortions-permanently-and-forever/",
+  "source_name": "Arizona Capitol Times",
+  "checked": "2026-12-15",
+  "note": "Arizona Capitol Times confirms Judge Frank Moskowitz declared the 15-week limit unconstitutional and permanently enjoined it on March 5, 2025; no one defended it and no appeal reported. Source swapped from Fox10 to the state paper of record."
+ }
+}

@@ -389,3 +389,11 @@
 .wacts .wa-earlier > summary { cursor: pointer; font-weight: 600; font-size: 14.5px; color: var(--navy); padding: 4px 0; list-style: none; }
 .wacts .wa-earlier > summary::-webkit-details-marker { display: none; }
 .wacts .wa-sess { font: 600 13px/1.3 var(--body); color: var(--ink-2); margin: 12px 0 6px; }
+/* What happened to a law after it passed (2026-12-15, the owner): "Struck down by an Ohio court, Oct 2024", under its title
+   in a row and in the opened bill, in a veto's red with a small square before it (tracker.html's laterNote(),
+   issues_site.py's later_note()). */
+.afterlaw { margin: 3px 0 0; font: 500 13.5px/1.35 var(--body); color: var(--st-6-ink); }
+.afterlaw a { color: inherit; font-weight: 400; }
+.afterlaw::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: currentColor; margin-right: 7px; vertical-align: 1px; }
+details.bill[open] > summary .afterlaw { display: none; }
+p.afterlaw { margin: 0 0 14px; font-size: 14.5px; }

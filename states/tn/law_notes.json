@@ -1,0 +1,20 @@
+{
+ "2015:HB1368": {
+  "status": "blocked",
+  "since": "2017-04-14",
+  "words": "Permanently blocked by a court since Apr 2017",
+  "source": "https://news.bloomberglaw.com/health-law-and-business/tennessee-agrees-to-narrow-abortion-case",
+  "source_name": "Bloomberg Law",
+  "checked": "2026-12-15",
+  "note": "HB 1368/SB 1280 is Public Chapter 419 of 2015 (the surgical-center licensing rule). Bloomberg Law (Apr 20, 2017) reports that the Apr 14, 2017 consent judgment bars enforcing it. The status is now 'blocked', since it was not ruled unconstitutional. The source is now Bloomberg Law instead of Clearinghouse, which was mislabeled 'news'."
+ },
+ "2023:SB1971": {
+  "status": "partly blocked",
+  "since": "2024-09-20",
+  "words": "Recruiting part blocked by a court since Sep 2024",
+  "source": "https://tennesseelookout.com/2026/12/10/appeals-court-vacates-decision-to-halt-tn-law-making-it-a-crime-to-aid-minors-seeking-abortions/",
+  "source_name": "Tennessee Lookout",
+  "checked": "2026-12-15",
+  "note": "The bill is Public Chapter 1032 of 2024. Ms. Magazine is replaced by Tennessee Lookout (Dec 10, 2026). It confirms the 6th Circuit agreed on Dec 7, 2026 to rehear the case with all its judges, setting aside the Sept 2026 panel ruling, and that the district court's block stays in effect. The 'March 2027 argument' in the note is wrong: no date is set. The first block was dated Sept 20, 2024."
+ }
+}

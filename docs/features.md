@@ -2337,3 +2337,17 @@ wait for certification. Tennessee's three 2026 amendments carry the mark until i
   location (a secure page). The latitude and longitude, rounded to four places, go only to the Census geocoder's
   coordinates lookup (home.js's lookUpAt(), the same answer as an address); only the districts are kept. A refusal or a
   place in another state says so and asks for an address.
+
+## What happened to a law later (2026-12-15)
+
+The owner asked "Do all these laws still stand?" about Ohio's abortion laws. A law later struck down, blocked or
+repealed keeps "Became law" and gets a red line under its title ("Struck down by an Ohio court, Oct 2024") in every list,
+state and issue pages alike; the opened bill shows it first with its source ("· AP ↗"), and the row's copy hides while
+it's open. Entered by hand in states/<st>/law_notes.json, from a court or a neutral news report, and rechecked monthly
+with the owner's yes for each change: notes/law-notes.md has the format, the wording rules and the monthly check.
+
+## Earlier sessions in a menu (2026-12-15, the owner)
+
+A state with more than four sessions shows the last three as buttons and the older ones in an "Earlier" menu before them
+(New York's six wrapped onto two lines); on an older session's page the menu shows that session, dark like the current
+button. Phones keep the single session menu. build_data.py's sessions_nav() and tracker.html's foldSessions() agree.

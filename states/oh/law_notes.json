@@ -1,0 +1,29 @@
+{
+ "2019:SB23": {
+  "status": "struck down",
+  "since": "2024-10-24",
+  "words": "Struck down by an Ohio court, Oct 2024",
+  "source": "https://www.adn.com/nation-world/2024/10/24/county-judge-strikes-down-ohio-abortion-ban-citing-voter-approved-reproductive-rights-amendment/",
+  "source_name": "AP",
+  "checked": "2026-12-15",
+  "note": "AP (Oct 24, 2024): Judge Jenkins permanently struck the six-week ban, and the state did not appeal that part. The appeals court sent the side provisions back, and Jenkins struck them on Oct 29, 2026 (Ohio Capital Journal, Nov 5, 2026). Lawcommentary.com is replaced by AP."
+ },
+ "2019:SB260": {
+  "status": "blocked",
+  "since": "2021-04-07",
+  "words": "Blocked by a court since Apr 2021",
+  "source": "https://www.wosu.org/politics/2021-04-07/judge-temporarily-blocks-ohios-telemedicine-abortion-ban",
+  "source_name": "WOSU",
+  "checked": "2026-12-15",
+  "note": "WOSU confirms SB 260 (Dec 2020) was blocked Apr 7, 2021, and a preliminary injunction followed Apr 20, 2021. Clearinghouse (updated Apr 2026) shows the case still open and no injunction dissolved. The ACLU reference in the note is not used."
+ },
+ "2019:SB27": {
+  "status": "mostly struck down",
+  "since": "2025-02",
+  "words": "Mostly struck down by a court, Feb 2025",
+  "source": "https://wysu.org/ohio-news/2025-02-14/court-rules-ohio-law-that-requires-burial-or-cremation-of-aborted-fetal-remains-unconstitutional",
+  "source_name": "WYSU",
+  "checked": "2026-12-15",
+  "note": "Struck in Feb 2025 (WYSU). The First District affirmed on Feb 25, 2026 (2026-Ohio-639) but let two minor parts stand (a gestational-age definition and abortion reports), hence 'mostly'. No Ohio Supreme Court appeal found."
+ }
+}

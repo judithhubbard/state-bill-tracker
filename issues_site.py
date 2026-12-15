@@ -377,6 +377,7 @@ ul.bills .t.lead { font-weight: 400; }
 #frames > .sframe.over.stale { visibility: hidden; }
 .t { grid-column: 1 / -1; overflow-wrap: anywhere; }
 .why { grid-column: 1 / -1; color: var(--ink-2); font-size: 14px; overflow-wrap: anywhere; }
+ul.bills li > .afterlaw { grid-column: 1 / -1; position: relative; z-index: 1; }
 /* Each line two lines at most, "…" after (2026-12-04, the owner); the opened bill has it all. */
 ul.bills .t, ul.bills .why { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 /* A budget or omnibus bill on the issue through one of its sections (write_issues()'s last column). */
@@ -667,6 +668,16 @@ def css():
     # (A bill row's parts, the pips and the status label: lists_pages/rows.css, the same styles as every bill row.)
     rows = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "rows.css"), encoding="utf-8").read()
     return tokens() + CSS_PARTS + rows
+
+
+def later_note(f, b):
+    """What happened to a law after it passed, under its title (2026-12-15, the owner): the session file's "afterLaw"
+    ("afterLaw": build_data.py's law_notes(): [words, source, source name]), with its source linked, as tracker.html's laterNote()."""
+    L = (f.get("afterLaw") or {}).get(b[2]) if b[4] == 5 else None
+    if not L:
+        return ""
+    src = f' · <a href="{e(L[1])}" target="_blank" rel="noopener">{e(L[2] or "Source")} ↗</a>' if str(L[1]).startswith("https://") else ""
+    return f'<span class="afterlaw">{e(L[0])}{src}</span>'
 
 
 def shade(stage, now=""):
@@ -986,6 +997,9 @@ def issue_bar(issue, year_menu, year, by, names, has_us, one=None):
         states += '<option value="us">Congress</option>'
     topics = "".join(f'<button type="button" data-t="f:{e(re.sub(r"[^a-z]+", "-", k.lower()))}" data-name="{e(k)}" title="{e(k)}" aria-pressed="false">{e(SHORT_TOPIC.get(k, k))}<small></small></button>'
                      for k in issue.get("filters", {}))
+    # (Laws a court struck down or blocked: bill_items()'s "court"; issueviews.js drops the chip on an issue with none.)
+    topics += ('<button type="button" data-t="f:court" data-name="Court rulings" title="Laws a court struck down or blocked, or a lawsuit challenges"'
+               ' aria-pressed="false">Court rulings<small></small></button>') if topics else ""
     # (A box for words in a bill's number or title, at the end of the topics' row: 2026-12-14, the owner.)
     find = ('<span class="ifind"><input type="search" id="iq" placeholder="Find words or a number" aria-label="Find bills by words in their title or by number"'
             ' autocomplete="off" spellcheck="false" enterkeyhint="search"></span>')
@@ -1548,6 +1562,9 @@ def why_shown(iid, b):
     return why if why and not named and why.lower() not in b[3].lower() else ""
 
 
+COURT_WORDS = re.compile(r"court|blocked|struck|challeng", re.I)
+
+
 def bill_items(iid, st, mine):
     """A state's (or Congress's) bills on the issue, one line each: laws first, then the furthest along; within a stage,
     the latest action first. data-st: the state; data-g: its group in "This session" (now_group()); data-d: the last
@@ -1555,6 +1572,11 @@ def bill_items(iid, st, mine):
     items = []
     for f, b, new, passed in sorted(sorted(mine, key=lambda x: x[1][5], reverse=True), key=lambda x: (x[1][4] != 5, -x[1][4])):
         fl = " ".join(re.sub(r"[^a-z]+", "-", x.lower()) for x in (b[1].get(iid) or []))
+        # (A law a court struck down or blocked, or a suit challenges: the "Court rulings" chip, 2026-12-15, the owner.
+        # By the note's words: a note for a repeal alone doesn't count.)
+        L = (f.get("afterLaw") or {}).get(b[2]) if b[4] == 5 else None
+        if L and COURT_WORDS.search(L[0]):
+            fl = (fl + " court").strip()
         why = (b[9].get(iid) if len(b) > 9 else "") or ""
         # On the issue through one of its sections (build_data.py's write_issues(), issues.part_issues()).
         part = '<span class="part">One part of a larger bill</span>' if iid in (b[13] if len(b) > 13 else []) or is_omnibus(st, b) else ""
@@ -1591,6 +1613,7 @@ def bill_items(iid, st, mine):
                      + (f'<span class="t lead" title="Official title: {e(b[3])}">{e(would.group(1)[:1].upper() + would.group(1)[1:])}</span>{part}' if would else
                         f'<span class="t">{e(b[3])}</span>' + part
                         + (f'<span class="why">{e(why_shown(iid, b))}</span>' if why_shown(iid, b) else ""))
+                     + later_note(f, b)
                      + '</li>')
     return "".join(items)
 

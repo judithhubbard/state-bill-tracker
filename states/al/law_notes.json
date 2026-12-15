@@ -1,0 +1,20 @@
+{
+ "2016:SB205": {
+  "status": "struck down",
+  "since": "2017-10-26",
+  "words": "Struck down by a federal court, Oct 2017",
+  "source": "https://www.govinfo.gov/content/pkg/USCOURTS-almd-2_15-cv-00497/pdf/USCOURTS-almd-2_15-cv-00497-16.pdf",
+  "source_name": "Federal court",
+  "checked": "2026-12-15",
+  "note": "SB 205 (Act 2016-388) is the 2,000-foot school-proximity law. Oct 27, 2016 was only a preliminary injunction; the judgment declaring it unconstitutional and permanently enjoining it was entered Oct 26, 2017 (court's judgment on govinfo). The 11th Circuit noted the school claim was not appealed. Source replaced (was ACLU)."
+ },
+ "2016:SB363": {
+  "status": "blocked",
+  "since": "2016-10-27",
+  "words": "Blocked by a federal court since Oct 2016",
+  "source": "https://media.ca11.uscourts.gov/opinions/pub/files/201715208.pdf",
+  "source_name": "11th Circuit",
+  "checked": "2026-12-15",
+  "note": "The D&E ban was preliminarily enjoined Oct 27, 2016 and, by the Oct 26, 2017 judgment, declared unconstitutional only as applied to the plaintiff clinics and enjoined; the 11th Circuit affirmed Aug 22, 2018 (No. 17-15208; the Justia link's 16-17296 was the mooted earlier appeal). Words changed from 'struck down' to 'blocked' because the ruling was as-applied. No order lifting it after Dobbs found (govinfo lists no later opinions), though the 2019 ban covers these abortions."
+ }
+}

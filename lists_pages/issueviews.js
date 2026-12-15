@@ -186,6 +186,9 @@ const IV = (() => {
   function chips() {
     const box = $("#chips");
     if (!box) return;
+    // ("Court rulings" only on an issue with a law in court: issues_site.py's bill_items().)
+    const court = $('button[data-t="f:court"]', box);
+    if (court && !rows().some((li) => li.dataset.f.split(" ").includes("court"))) court.remove();
     const base = VIEW === "session" ? rows().filter((li) => li.dataset.g) : VIEW === "laws" ? rows().filter((li) => li.dataset.stage === "5") : rows();
     for (const b of $$("button", box)) {
       const k = base.filter((li) => passes(li, b.dataset.t)).length;

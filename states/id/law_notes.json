@@ -1,0 +1,20 @@
+{
+ "2020:S1385": {
+  "status": "partly blocked",
+  "since": "2025-03-20",
+  "words": "Blocked for emergency care at St. Luke's since Mar 2025",
+  "source": "https://www.spokesman.com/stories/2025/mar/21/new-court-order-shields-certain-idaho-doctors-from",
+  "source_name": "Spokesman-Review",
+  "checked": "2026-12-15",
+  "note": "S 1385 (2020) created Idaho Code 18-622, the near-total ban. Judge Winmill's Mar 20, 2025 order protects only St. Luke's and its providers giving EMTALA emergency care. The 9th Circuit's Oct 30, 2026 opinions say it was not appealed and is still in force, and the case is still pending."
+ },
+ "2023:H242": {
+  "status": "partly blocked",
+  "since": "2023-11-08",
+  "words": "Recruiting part blocked by a court since Nov 2023",
+  "source": "https://www.abajournal.com/news/article/idaho-can-enforce-ban-on-aid-to-minors-who-leave-state-for-abortions-with-one-exception-9th-circuit-says",
+  "source_name": "ABA Journal",
+  "checked": "2026-12-15",
+  "note": "The 9th Circuit (Dec 2, 2024) kept only the 'recruiting' part blocked. In April-May 2026 the state was still asking for a certified question and summary judgment, with no ruling found, so the injunction stands."
+ }
+}

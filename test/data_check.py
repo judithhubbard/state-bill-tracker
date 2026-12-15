@@ -464,6 +464,37 @@ def check_governor_days(state, loaded):
                 f"{s}: {len(short)} bills whose history has a veto, shown short of the governor's desk, e.g. {short[:4]}")
 
 
+def check_law_notes(state, loaded):
+    import gzip, re as re_
+    try:
+        notes = json.load(open(os.path.join(HERE, "states", state, "law_notes.json")))
+    except OSError:
+        return
+    norm = lambda n: re_.sub(r"(?<=\d)[A-Z]$", "", re_.sub(r"[\s.]", "", n).upper())  # (build_data.py's note_key())
+    laws, bad, absent = {}, [], []
+    for k, v in notes.items():
+        s, _, num = k.partition(":")
+        if not (s.isdigit() and num and isinstance(v, dict) and v.get("words") and str(v.get("source", "")).startswith("https://")):
+            bad.append(f"{k} (needs words and an https source)")
+            continue
+        s = int(s)
+        if s not in laws:
+            if s in loaded:
+                laws[s] = {norm(n) for r in loaded[s] if r["stage"] == 5 for n in r["nums"]}
+            else:
+                lp = os.path.join(HERE, "data", state, f"light_{s}.json.gz")
+                laws[s] = {norm(n) for r in json.load(gzip.open(lp))["bills"] if r.get("stage") == 5 for n in r["nums"]} if os.path.exists(lp) else None
+        if laws[s] is None:
+            absent.append(k)
+        elif norm(num) not in laws[s]:
+            bad.append(f"{k} (no such law)")
+    if bad:
+        say(state, "FAIL", f"law_notes.json entries that show nowhere: {bad[:6]}")
+    # (A session with no data here at all: a copy without that download, as a computer's; the site's has it.)
+    if absent:
+        say(state, "LOOK", f"law_notes.json entries for sessions with no data here: {absent[:6]}")
+
+
 def check(state):
     P = importlib.import_module(f"states.{state}.profile")
     C = importlib.import_module(f"states.{state}.convert")
@@ -485,6 +516,9 @@ def check(state):
         short = [r["nums"][0] for r in recs if r["nums"][0] in REF.mark(state, s, recs) and r["stage"] < 3]
         if short:
             say(state, "FAIL", f"{s}: referred laws in ballot_results.json that never passed both houses: {short[:4]}")
+    # (2026-12-15) What happened to a law later (states/<st>/law_notes.json, build_data.py's law_notes()): each entry must
+    # name a law in a session on the site, full or light, or it never shows. FAIL.
+    check_law_notes(state, loaded)
     # (2026-12-10) A result entered for a measure that's no record, or one that never passed both houses: Arizona's referred
     # statutes were left out, and a resolution's kind can change on the floor (SCR 1021 of 2024). LOOK: a new one may
     # wait for the next download.

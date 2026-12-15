@@ -501,9 +501,12 @@ footer p { margin: 0; max-width: 90ch; }
 .sessions .here { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .sessions .off { opacity: .55; }
 .sessions .sessmenu { display: none; }
+.sessions .sessmenu.sessold { display: block; width: auto; flex: none; font: 600 13px/1 var(--body); font-variant-numeric: tabular-nums; padding: 5px 4px 5px 7px; border: 1px solid var(--rule); border-radius: 4px; background: var(--sheet); color: var(--ink-2); cursor: pointer; }
+.sessions .sessmenu.sessold.here { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 @media (max-width: 560px) {
   .sessions:has(.sessmenu) > a, .sessions:has(.sessmenu) > span { display: none; }
   .sessions .sessmenu { display: block; font: 600 14px var(--body); padding: 6px 8px; border: 1px solid var(--rule); border-radius: 4px; background: var(--sheet); color: var(--ink); }
+  .sessions .sessmenu.sessold { display: none; }
 }
 
 /* Outcomes across sessions */
@@ -8932,6 +8935,15 @@ function panelTags(b, inCard = false) {
 
 // One bill as an expandable row; used on the Bills tab and the Weigh in tab. A row says only what it is, where it is and
 // who sponsors it, with at most one quiet tag; the rest is in the panel that opens.
+// What happened to a law after it passed (b.afterLaw, states/<st>/law_notes.json, 2026-12-15, the owner): "Struck down by an
+// Ohio court, Oct 2024", under the title in its row (words only: the row is a control) and with its source in the opened
+// bill ("· AP ↗").
+function laterNote(b, open) {
+  const L = b.stage === 5 && b.afterLaw;
+  if (!L) return "";
+  const src = open && /^https:\/\//.test(L[1]) ? ` · <a href="${esc(L[1])}" target="_blank" rel="noopener">${esc(L[2] || "Source")} ↗</a>` : "";
+  return open ? `<p class="afterlaw">${esc(L[0])}${src}</p>` : `<div class="afterlaw">${esc(L[0])}</div>`;
+}
 function billRow(b) {
       // (The number links the bill's own page, /ny/bill/S1234, laid over it from outside the summary as the sponsors are
       // (2026-12-09, the owner: the same in every row); not on that page itself.)
@@ -8948,7 +8960,7 @@ function billRow(b) {
         <summary>
           <div class="nums"><span${numOver ? ' class="spghost" aria-hidden="true"' : ""}>${esc(first)}</span>${numOver ? `<span class="vhid">${esc(first)}</span>` : ""}${second ? `<span class="other">${esc(second)}</span>` : ""}<span class="starspace" aria-hidden="true">${starSpace(b)}</span></div>
           <div class="main">
-            <div class="title">${esc(b.title)}${newsTags(b)}</div>
+            <div class="title">${esc(b.title)}${newsTags(b)}</div>${laterNote(b, false)}
             <div class="meta">${pageRole(b)}${over ? sponsorsLine(b).replace('<span class="spline">', '<span class="spline spghost" aria-hidden="true">') : sponsorsLine(b)}</div>
             ${one ? `<div class="tags">${one}</div>` : ""}
           </div>
@@ -10701,6 +10713,7 @@ function fillDetail(el) {
   // official title is older than the summary shown: states/us/convert.py.)
   const sum = b.summary && b.summary !== b.title && !folded ? `<p>${esc(b.summary)}</p>` : "";
   // (A large bill: its main parts first, then its formal title, "An act to provide for reconciliation ...".)
+  // (A law's later fate goes first in the panel, with its source: laterNote() in html below; the row's own line hides while it's open.)
   const what = sum ? `<div class="whatdoes"><h4>What it does</h4>${mainParts(b) ? `${whatItDoes(b, false)}${sum}` : `${sum}${whatItDoes(b, false)}`}</div>` : whatItDoes(b, inCard);
   // In a bill's own panel (2026-11-23, the owner's design), the road and the next step come first and the rest is folded,
   // each fold's line saying a little of what's in it; a watchlist card folds the same way (2026-11-24, the owner).
@@ -10725,7 +10738,7 @@ function fillDetail(el) {
   }
   // ("Nearly the same as S4113, S4216" is Similar bills' first line and its summary, not a box of its own.)
   const tw = folded ? "" : twinLine(b), near = /^<p class="wtwin">Nearly the same as/.test(tw);
-  const html = `${inCard ? "" : copyLinks(b)}${inCard || EMBED ? "" : followNudge(b)}${slot ? "" : wb}${sisterLine(b)}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${refiledLine(b)}${nsF}
+  const html = `${inCard ? "" : copyLinks(b)}${inCard || EMBED ? "" : followNudge(b)}${laterNote(b, true)}${slot ? "" : wb}${sisterLine(b)}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${refiledLine(b)}${nsF}
     ${fiscalNote(b)}
     ${fin ? pfold(b.stage === 5 ? "Bills that became law inside it" : "Bills now part of it", fin.hint, fin.html) : ""}
     ${pfold("History", histHint(hist, b), hearingTerm(hist + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`))}
@@ -12626,6 +12639,8 @@ function decode(raw) {
     setHist(b, hist, raw.session);
     // A result the voters gave it, entered from an official source (build_data.py's ballot_results(): DATA.ballots).
     if (raw.ballots) { const k = b.nums.map((n) => n.replace(/(\d)[A-Z]$/, "$1")).find((n) => raw.ballots[n]); if (k) b.ballotResult = raw.ballots[k]; }
+    // (What happened to a law later, build_data.py's law_notes(): [words, source, source name].)
+    if (raw.afterLaw) { const k = b.nums.map((n) => n.replace(/[\s.]/g, "").replace(/(\d)[A-Z]$/, "$1")).find((n) => raw.afterLaw[n]); if (k) b.afterLaw = raw.afterLaw[k]; }
     // (On the public site the list part has other sessions only for constitutional amendments; the rest come with the
     // stats part, their numbers with each bill's shard.)
     b.histIn = !raw.split || topics.includes("const");
@@ -12877,7 +12892,7 @@ function renderSessions(raw) {
     opts.push(`<option value="${esc(href)}">${label}</option>`);
     btns.push(`<a href="${esc(href)}">${label}</a>`);
   }
-  const html = btns.join("") + sessionMenu(opts);
+  const html = foldSessions(btns, opts) + sessionMenu(opts);
   // With a legislator's card on the page, their sessions go in the card instead of the page header.
   if (person && $("personSessions")) { $("personSessions").innerHTML = html; $("personSessions").hidden = !html; $("sessions").innerHTML = ""; }
   else $("sessions").innerHTML = html;
@@ -12885,6 +12900,13 @@ function renderSessions(raw) {
 
 // On a phone the session buttons are one menu (CSS shows one or the other; wire() follows a choice). The build writes the
 // same (build_data.py's sessions_nav()).
+// More than four sessions: the last three as buttons, the older ones in an "Earlier" menu before them (2026-12-15, the
+// owner: New York's six wrapped onto two lines; build_data.py's sessions_nav() writes the same).
+function foldSessions(btns, opts) {
+  if (btns.length <= 4) return btns.join("");
+  const old = opts.slice(0, -3), hereOld = old.some((o) => / selected>/.test(o));
+  return `<select class="sessmenu sessold${hereOld ? " here" : ""}" aria-label="Earlier sessions">${hereOld ? "" : '<option value="" selected disabled>Earlier</option>'}${old.join("")}</select>` + btns.slice(-3).join("");
+}
 const sessionMenu = (opts) => (opts.length > 1 ? `<select class="sessmenu" aria-label="Session">${opts.join("")}</select>` : "");
 // The months a bill was first acted on and signed, from its history (again once the rows part brings it).
 function monthsOf(b) {

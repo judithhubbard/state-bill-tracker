@@ -1152,7 +1152,7 @@ def next_page(session, current, template):
             f'    <a class="view-tab view-tab-end" href="./#how">{long_how}</a>\n  </nav>\n  ')
     page = page[:a] + "</header>\n  " + tabs + main + page[b:]
     c = page.index("<script", page.index("</footer>"))
-    page = page[:c] + ("<script>document.querySelector('.sessmenu')?.addEventListener('change', (e) => { if (e.target.value) location.href = e.target.value; });\n" + next_session.SCRIPT + "</script>\n"
+    page = page[:c] + ("<script>document.querySelectorAll('.sessmenu').forEach((m) => m.addEventListener('change', (e) => { if (e.target.value) location.href = e.target.value; }));\n" + next_session.SCRIPT + "</script>\n"
                        "</body>\n</html>\n")
     page = page.replace('<html lang="en">', '<html lang="en" class="ready">', 1).replace('id="siteFoot" hidden', 'id="siteFoot"', 1)
     page = page.replace("</head>", f"<style>\n{next_session.STYLE}\n</style>\n</head>", 1)
@@ -2307,6 +2307,31 @@ def _sim_words(text):
 
 # A bill whose contents became law inside a larger bill (states/part_of.py): the profile's PART_OF adds what the record
 # doesn't say.
+def law_notes(session):
+    """What happened to a law after it passed, entered by hand from a court's ruling, a legislature or a news report
+    (states/<st>/law_notes.json, 2026-12-15, the owner: "Do all these laws still stand?"): {"<session>:<number>": {"status",
+    "since", "words" (under 12, plain: "Struck down by an Ohio court, Oct 2024"), "source", "source_name", "checked",
+    "note" (for people)}}. {number: [words, source, source name]} for the session; the page shows them after "Became law"
+    (tracker.html's laterNote(), issues_site.py's later_note()). A monthly check keeps them current (notes/law-notes.md)."""
+    path = os.path.join(os.path.dirname(P.__file__), "law_notes.json")
+    try:
+        raw = json.load(open(path))
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for k, v in raw.items():
+        s_, _, num = k.partition(":")
+        if s_ != str(session) or not isinstance(v, dict) or not v.get("words") or not v.get("source"):
+            continue
+        out[note_key(num)] = [v["words"], v["source"], v.get("source_name", "")]
+    return out
+
+
+def note_key(num):
+    """A bill number as law_notes() keys it: no spaces or dots, no version letter ("S.B.174" and "SB 174A" are "SB174")."""
+    return re.sub(r"(?<=\d)[A-Z]$", "", re.sub(r"[\s.]", "", num).upper())
+
+
 def ballot_results(session):
     """Certified results of measures the Legislature sent to the voters, entered by hand from an official source
     (states/<st>/ballot_results.json, the owner's plan: {"<session>:<number>": {"election": "2025-11-04", "result":
@@ -2925,11 +2950,14 @@ def write_issues(session, inputs, page, current, labels=None, light=None):
     # 2026-12-05.)
     chapter = inputs.get("chapter") or {}
     chs = {b[2]: chapter[i] for b, i in zip(bills, idx) if b[4] == 5 and chapter.get(i)}
+    notes = law_notes(session)
     out = {"state": STATE, "name": P.STATE_NAME, "session": session, "years": getattr(P, "YEARS", 2),
            "upcoming": session > current,
            "label": P.session_label(session), "page": page, "total": inputs["total"], "active": inputs["active"], "bills": bills,
            **({"light": True, "titles": extra_["titles"]} if extra_ else {}), **({"first": firsts} if firsts else {}),
            **({"ch": chs} if chs else {}),
+           # ({number: [words, source, source name]}: what happened to a law later, law_notes(), the laws' only.)
+           **({"afterLaw": lt} if (lt := {b[2]: notes[k] for b in bills if b[4] == 5 and (k := note_key(b[2])) in notes}) else {}),
            # ({number: {issue: "offset|words"}}: where in a long "What it does" in parts the bill matched, issues.anchor().)
            **({"at": ats} if ats and not extra_ else {})}
     with open(os.path.join(GITHUB, "data", f"issues_{session}.json"), "w", encoding="utf-8") as f:
@@ -4739,6 +4767,10 @@ def compute(prev=None):
         ballots = {**{r["vers"][0]["p"]: ballot_of(r, {}) for r in recs if r.get("offBallot")}, **ballots}
         if ballots:
             data["ballots"] = ballots
+        # What happened to a law later: struck down, blocked, repealed (law_notes()), on any session's page.
+        later = law_notes(session)
+        if later:
+            data["afterLaw"] = later
         # Each bill's official fiscal note, where the state publishes them (states/<st>/fiscal.py's notes(session):
         # {bill number: {"u": address, "by": who wrote it, "c": its headline or "", "v": which version, "t": a tip}};
         # 2026-12-03, notes/fiscal-notes-survey.md), on every session's page. Only an opened bill reads it: in its shard
@@ -5231,6 +5263,13 @@ def finish(session, core, current, urls):
             out.append(f'<a href="{base}{empty_next}.html">{html_escape(P.session_label(empty_next))}</a>')
             opts.append(f'<option value="{base}{empty_next}.html">{html_escape(P.session_label(empty_next))}</option>')
         menu = f'<select class="sessmenu" aria-label="Session">{"".join(opts)}</select>' if len(opts) > 1 else ""
+        # (More than four: the last three as buttons, the older ones in an "Earlier" menu before them, 2026-12-15, the
+        # owner: New York's six wrapped onto two lines. tracker.html's foldSessions() does the same.)
+        if len(out) > 4:
+            old = opts[:-3]
+            here_old = any(" selected>" in o for o in old)
+            out = [f'<select class="sessmenu sessold{" here" if here_old else ""}" aria-label="Earlier sessions">'
+                   + ("" if here_old else '<option value="" selected disabled>Earlier</option>') + "".join(old) + "</select>"] + out[-3:]
         return "".join(out) + menu
     nav_marker = '<nav class="sessions" id="sessions" aria-label="Legislative sessions"></nav>'
     with_nav = lambda page, base="": page.replace(nav_marker, nav_marker.replace("></nav>", f">{sessions_nav(base)}</nav>"), 1)

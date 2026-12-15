@@ -36,8 +36,14 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   amendments (2021 HJR 99, 2025 SJR 3): a court filing or neutral report for "more" (the notes' links aren't neutral);
   (c) the owner said yes: built 2026-12-15: This session's groups in a column on issue pages ("Jump to a group" on a
   phone; the filters were already in the bar), "Second passage; first passed in 2025 as SJ 247 ›", a voters' result in
-  green or red everywhere (billfacts.js's shade()). **Left:** hand notes for laws later blocked by a court or repealed
-  (abortion first; research under way).
+  green or red everywhere (billfacts.js's shade()). Built 2026-12-15 (the owner said yes): notes for laws later
+  struck down, blocked or repealed (states/<st>/law_notes.json, 56 abortion laws in 21 states; notes/law-notes.md); a
+  session row of more than four puts the older ones in an "Earlier" menu.
+- **Monthly check of the law notes (the owner said yes, 2026-12-15):** first Monday of each month (next: Jan 4, Feb 1,
+  Mar 1, 2027): recheck every entry (pending appeals first), search for new suits against laws on the issue pages
+  (abortion now; firearms, transgender people, voting next, one issue at a time), propose changes with sources, add only
+  what the owner approves. Steps in notes/law-notes.md. Run here when she opens a session after the first Monday (her
+  choice, 2026-12-15: not a cloud scheduled task, which would need GitHub write access for a monthly job).
 - **Second site review, 2026-12-15 (a returning visitor: a watchlist of New York, Texas and federal bills, opened bills
   at each stage, searches; live site, 1100 light and 375 dark).** Watchlist and Your bills agree; opened bills right at
   each stage; loose numbers ("a 7620") and topics ("ten commandments") found well. Found:
