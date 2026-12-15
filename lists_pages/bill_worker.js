@@ -103,17 +103,43 @@ const plainWhat = (w) => {
 // isn't the last action's: billfacts.js's newsDay(), not paperwork or a change of sponsors), else its last action's day
 // (2026-12-06: Congress's HR 1849 of 2025 said "last action Feb 4, 2026", the day a new first sponsor was named).
 const actionDay = (row) => (row[12] && row[12] !== "-" ? row[12] : row[3]);
+// Short forms people search by, added after the long form a title spells out when the title doesn't already use them
+// ("Tompkins county industrial development agency (IDA)": 2026-12-15, the owner searched "Tompkins County IDA bill").
+const SHORT_FORMS = [
+  [/industrial development agenc(?:y|ies)/i, "IDA"], [/metropolitan transportation authority/i, "MTA"],
+  [/state university of new york/i, "SUNY"], [/city university of new york/i, "CUNY"],
+  [/new york city housing authority/i, "NYCHA"], [/long island power authority/i, "LIPA"],
+  [/energy research and development authority/i, "NYSERDA"], [/department of environmental conservation/i, "DEC"],
+  [/department of motor vehicles/i, "DMV"], [/emergency medical services?/i, "EMS"],
+  [/driving while intoxicated/i, "DWI"], [/driving under the influence/i, "DUI"],
+  [/payments? in lieu of tax(?:es|ation)?/i, "PILOT"], [/local development corporations?/i, "LDC"],
+  [/supplemental nutrition assistance program/i, "SNAP"], [/temporary assistance for needy families/i, "TANF"],
+  [/individualized education (?:program|plan)s?/i, "IEP"], [/electric vehicles?/i, "EV"],
+  [/artificial intelligence/i, "AI"], [/per- ?and polyfluoroalkyl substances/i, "PFAS"],
+  [/automated external defibrillators?/i, "AED"], [/pharmacy benefits? managers?/i, "PBM"],
+  [/accessory dwelling units?/i, "ADU"], [/earned income tax credit/i, "EITC"],
+  [/children's health insurance program/i, "CHIP"], [/limited liability compan(?:y|ies)/i, "LLC"],
+];
+const withShort = (s) => {
+  let out = String(s || "");
+  for (const [re, short] of SHORT_FORMS) {
+    if (new RegExp(`\\b${short}\\b`).test(out)) continue;
+    out = out.replace(re, (m, i, all) => (all.slice(i + m.length).startsWith(" (") ? m : `${m} (${short})`));
+  }
+  return out;
+};
 // The bill's names, title and description for its page (bill page and fallback alike).
 function naming(st, name, bill, det) {
   const [full, short, , , news, , , , , , , label, , other] = bill.row, last = actionDay(bill.row);
-  const title = (det && det[0]) || short;
+  const title = withShort((det && det[0]) || short);
   const lead = `${placeOf(st, name)} ${billName(st, full)}`;
   const head = `${lead} (${spanOf(st, bill)})`;
   const twin = other ? (st === "us" ? billName(st, other) : other) : "";
   const pageTitle = `${head}: ${fitTitle(plainTitle(title), head)}`;
   const where = String(label || news || "").replace(/\.$/, "");
-  const what = det && det[1] ? firstSentence(String(det[1]).split("\n")[0]) : "";
-  const desc = `${where || "In the legislature"}${last ? ` (last action ${fmtDay(last)})` : ""}.${twin ? ` Also ${twin}.` : ""} `
+  const what = det && det[1] ? withShort(firstSentence(String(det[1]).split("\n")[0])) : "";
+  // ("Status: Became law (last action Dec 14, 2026).": the word people search with, 2026-12-15, the owner.)
+  const desc = `Status: ${where || "In the legislature"}${last ? ` (last action ${fmtDay(last)})` : ""}.${twin ? ` Also ${twin}.` : ""} `
     // (No summary: the whole title, which the page's title may have cut.)
     + (what ? cut(what, 170) : `${title ? `${cut(String(title).trim().replace(/\.$/, ""), 130).replace(/([^…])$/, "$1.")} ` : ""}See where it is and who decides next.`);
   return { lead, head, twin, title, pageTitle, desc };

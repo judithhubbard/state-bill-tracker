@@ -29,9 +29,10 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 - **Special sessions (the owner, 2026-12-10: included, labeled, out of the statistics):** 2023-26 done and live, but
   Alabama (blocked); Vermont, DC and Congress have none. LegiScan states built 2026-12-14 (states/LEGISCAN.md, "Special
   sessions"): Tennessee's from its own datasets (no queries); Oklahoma's four of 2023-24 come with the LegiScan job's
-  first two runs after it reaches main (2 getDataset each). Left: read those two runs' logs ("getDataset" lines, no
-  refusal), then check Oklahoma's special records (numbers "HBXA..", not "HB1010XX" left over; laws against the
-  Legislature's own count); Maine and Rhode Island have none. 2015-22: 27 states done, four marked (item 9a).
+  first two runs after it reaches main. Checked 2026-12-15: all four taken, no refusal; live as 2023's HBXA/SBXA
+  (1st), HBXB (2nd), HBXC/SBXC (3rd): 113 records, no "XX" left over. Left: the fourth (session 2145, 2024) shows no
+  bills (only resolutions?), and Oklahoma's special laws against the Legislature's own count; Maine and Rhode Island
+  have none. 2015-22: 27 states done, four marked (item 9a).
 - **LegiScan datasets: nothing before 2026-12-12 08:03 UTC (the suspension, the third, lifts 2026-12-11 20:03 UTC); cause found and fixed 2026-12-09** (states/LEGISCAN.md,
   "Datasets never asked for twice"): light-history.yml's `--partof`/`--overrides` runs re-downloaded finished sessions
   first taken on 2026-11-24, whose record had never been kept. Every getDataset now goes through legiscan.py's
@@ -273,9 +274,8 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
 ### Waiting on a date
 - **About 2026-12-12: Cloudflare and search engines:** the owner set AI Crawl Control right on 2026-12-09 (Googlebot and BingBot
   had been refused). Check with them: no Block for 66.249.x / 157.55.x / 207.46.x, and the 403 validation passes.
-- **About 2026-12-15: Search Console again.** The owner resubmitted the sitemap 2026-12-10 ("Couldn't fetch" since Nov 28); 403
-  validation had started (4 pages), Google crawled 7 pages on Dec 9. If it still can't fetch, look for another cause. Also
-  that /by/judith-hubbard/ai is indexed (public lists since 2026-12-10).
+- **Search Console: done 2026-12-15.** The sitemap read successfully 2026-12-10 (453,019 pages). Look at Pages
+  (indexed counts) and Performance in January.
 - **Bing Webmaster Tools: done 2026-12-15.** The sitemap read successfully 2026-12-13 (475.8K addresses, no errors or
   warnings); pages show "Discovered but not crawled" or "Not discovered" in URL Inspection while Bing works through them.
   Look at Search Performance in January.

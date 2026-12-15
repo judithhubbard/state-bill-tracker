@@ -8,8 +8,10 @@ Your bills, shared lists but groups' public ones (sitemap-lists.xml, bill_worker
 page (2026-11-28: /<st>/bill/<number>, written by the bill-page Function, lists_pages/bill_worker.js), one sitemap per
 state and session (sitemap-bills-<st>-<session>.xml) from the state's status files: a session the state's main page
 shows at /<st>/bill/<number>, the others at /<st>/bill/<session>/<number>, each bill once (its record's first number).
-sitemap.xml is the index of them all and of the pages' sitemap-1.xml (sitemap-2.xml ... past 50,000 addresses). No
-<lastmod>: unchanged states are copied from the last build, so file times don't say when a page changed.
+sitemap.xml is the index of them all and of the pages' sitemap-1.xml (sitemap-2.xml ... past 50,000 addresses). Bills
+carry <lastmod>, the day of their latest action as their page says it (2026-12-15, the owner: so search engines fetch a
+bill again when its status changes; bill_worker.js's actionDay()). Other pages have none: unchanged states are copied
+from the last build, so file times don't say when a page changed.
 """
 import json
 import os
@@ -64,8 +66,16 @@ def write(path, urls):
     with open(path, "w", encoding="utf-8") as fh:
         fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
         for u in urls:
-            fh.write(f"<url><loc>{escape(u)}</loc></url>\n")
+            u, day = u if isinstance(u, tuple) else (u, "")
+            fh.write(f"<url><loc>{escape(u)}</loc>" + (f"<lastmod>{day}</lastmod>" if day else "") + "</url>\n")
         fh.write("</urlset>\n")
+
+
+def day(row):
+    """A bill's latest action day as its page says it (bill_worker.js's actionDay(): the status row's 13th column, its
+    latest news, else its last action's day), "" if none."""
+    d = row[12] if len(row) > 12 and row[12] and row[12] != "-" else row[3] if len(row) > 3 else ""
+    return d if isinstance(d, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) else ""
 
 
 def bill_maps():
@@ -82,7 +92,7 @@ def bill_maps():
             except (OSError, ValueError, KeyError):
                 continue
             where = f"{BASE}{st}/bill/" + ("" if one.get("p") == "./" else f"{session}/")
-            urls = [where + n for n in sorted(bills) if re.fullmatch(r"[A-Za-z]{1,7}\d{1,6}", n)]
+            urls = [(where + n, day(bills[n])) for n in sorted(bills) if re.fullmatch(r"[A-Za-z]{1,7}\d{1,6}", n)]
             for k in range(0, len(urls), MAX):
                 out.append((f"sitemap-bills-{st}-{session}{'' if k == 0 else f'-{k // MAX + 1}'}.xml", urls[k:k + MAX]))
     return out

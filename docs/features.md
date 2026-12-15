@@ -2326,3 +2326,9 @@ Cook" is the House's, not Sen. Molly Cook). The fold's line counts the same peop
 the count isn't certified yet" (build_data.py's ballot_results()). The certified figures replace it when the state
 certifies, and the mark comes off. Close results (within about a point, like California's Proposition 4 of 2026 at 49.8%)
 wait for certification. Tennessee's three 2026 amendments carry the mark until its certification is confirmed.
+
+- **Search wording on bill pages (2026-12-15, the owner):** a bill page's description starts "Status: Became law (last
+  action Dec 14, 2026)." and its title and description add the short form people search by after a long form the title
+  spells out ("industrial development agency (IDA)", MTA, SUNY, DMV, EMS, PILOT, SNAP, AI ...: bill_worker.js's
+  SHORT_FORMS). The bill sitemaps give each bill's <lastmod>, the day of its latest action (tools/sitemap.py's day()), so
+  search engines fetch a bill again when its status changes.
