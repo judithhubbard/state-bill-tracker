@@ -2332,3 +2332,8 @@ wait for certification. Tennessee's three 2026 amendments carry the mark until i
   spells out ("industrial development agency (IDA)", MTA, SUNY, DMV, EMS, PILOT, SNAP, AI ...: bill_worker.js's
   SHORT_FORMS). The bill sitemaps give each bill's <lastmod>, the day of its latest action (tools/sitemap.py's day()), so
   search engines fetch a bill again when its status changes.
+
+- **"Use my location" (2026-12-15, the owner):** beside "Look up" in Find your legislators, where the browser can give a
+  location (a secure page). The latitude and longitude, rounded to four places, go only to the Census geocoder's
+  coordinates lookup (home.js's lookUpAt(), the same answer as an address); only the districts are kept. A refusal or a
+  place in another state says so and asks for an address.

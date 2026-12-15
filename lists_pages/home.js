@@ -35,7 +35,15 @@ const Home = (() => {
   // null when it isn't found. "unavailable" when the geocoder doesn't answer at all.
   async function lookUp(address) {
     const url = (v) => `https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress?address=${encodeURIComponent(address)}&benchmark=Public_AR_Current&vintage=${v}&layers=all`;
-    const got = await Promise.all(PERIODS.map(([, v]) => jsonp(url(v)).then((x) => x?.result?.addressMatches?.[0]?.geographies || null, () => undefined)));
+    return answer(await Promise.all(PERIODS.map(([, v]) => jsonp(url(v)).then((x) => x?.result?.addressMatches?.[0]?.geographies || null, () => undefined))));
+  }
+  // The same for a place on the map ("Use my location", 2026-12-15, the owner): the browser's latitude and longitude go
+  // only to the geocoder's coordinates lookup, rounded to about 10 meters; nothing but the districts is kept.
+  async function lookUpAt(lat, lon) {
+    const url = (v) => `https://geocoding.geo.census.gov/geocoder/geographies/coordinates?x=${(+lon).toFixed(4)}&y=${(+lat).toFixed(4)}&benchmark=Public_AR_Current&vintage=${v}&layers=all`;
+    return answer(await Promise.all(PERIODS.map(([, v]) => jsonp(url(v)).then((x) => x?.result?.geographies || null, () => undefined))));
+  }
+  function answer(got) {
     if (got.every((g) => g === undefined)) return "unavailable";
     const now = got.find(Boolean);
     const st = layer(now, /^States$/);
@@ -68,5 +76,5 @@ const Home = (() => {
     if (names && Object.keys(names).length) return +(Object.keys(names).find((d) => distKey(names[d]) === distKey(base)) || 0) || 0;
     return /^\d+$/.test(base) ? +base : 0;
   }
-  return { KEY, PERIODS, period, read, write, lookUp, keep, cdNumber, number };
+  return { KEY, PERIODS, period, read, write, lookUp, lookUpAt, keep, cdNumber, number };
 })();

@@ -860,6 +860,7 @@ main { display: grid; gap: 16px; min-width: 0; }
 .repfind { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 8px 0 2px; }
 .repfind label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--ink-2); }
 .repfind input { width: min(420px, 80vw); }
+.repfind .rephere { align-self: end; padding: 7px 0; font-size: 14px; }
 .repsel { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-top: 6px; }
 .repsel label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--ink-2); }
 .repsel select { width: auto; max-width: 80vw; }
@@ -3431,8 +3432,8 @@ function renderMyReps() {
     : `${esc(HOME)} County is entirely in Senate District ${d.S[0][0]} and Assembly District ${d.A[0][0]}.`;
   box.innerHTML = `<div class="repsel"><label>County <select id="repC">${counties}</select></label></div>
     ${where ? `<p class="muted">${where}</p>` : ""}
-    ${ROOT ? `<form class="repfind" id="repFind"><label>Find by address <input type="search" id="repAddr" placeholder="Street, town, ${STATE.abbr || "NY"}" autocomplete="street-address"></label> <button class="act-btn" type="submit">Look up</button></form>
-    <p class="muted" id="repMsg">We do not store your address; your county and district numbers are saved to this browser only.</p>` : ""}
+    ${ROOT ? `<form class="repfind" id="repFind"><label>Find by address <input type="search" id="repAddr" placeholder="Street, town, ${STATE.abbr || "NY"}" autocomplete="street-address"></label> <button class="act-btn" type="submit">Look up</button><button type="button" class="linkish rephere" data-rephere${"geolocation" in navigator && window.isSecureContext ? "" : " hidden"}>Use my location</button></form>
+    <p class="muted" id="repMsg">We do not store your address or location; your county and district numbers are saved to this browser only.</p>` : ""}
     <div class="repsel"><label>Senate <select id="repS">${opts("S")}</select></label> <label>${HOUSE[LOW]} <select id="repA">${opts(LOW)}</select></label></div>`;
 }
 // ---- The party line under the title (balance.py's summary_html(), the current session's page only): each house's name
@@ -3822,8 +3823,8 @@ function renderTownReps(box) {
     ${repFindHtml()}`;
 }
 // "Find by address" (the public site, where the state's profile turns it on): the address goes only to the Census geocoder.
-const repFindHtml = () => (STATE.addressLookup && ROOT ? `<form class="repfind" id="repFind"><label>Find by address <input type="search" id="repAddr" placeholder="Street, town, ${STATE.abbr || (STATE.code || "ny").toUpperCase()}" autocomplete="street-address"></label> <button class="act-btn" type="submit">Look up</button></form>
-    <p class="muted" id="repMsg">We do not store your address; your district numbers are saved to this browser only.</p>` : "");
+const repFindHtml = () => (STATE.addressLookup && ROOT ? `<form class="repfind" id="repFind"><label>Find by address <input type="search" id="repAddr" placeholder="Street, town, ${STATE.abbr || (STATE.code || "ny").toUpperCase()}" autocomplete="street-address"></label> <button class="act-btn" type="submit">Look up</button><button type="button" class="linkish rephere" data-rephere${"geolocation" in navigator && window.isSecureContext ? "" : " hidden"}>Use my location</button></form>
+    <p class="muted" id="repMsg">We do not store your address or location; your district numbers are saved to this browser only.</p>` : "");
 // A district as the Census geocoder names it (its BASENAME: "12", "12A", "B", "Merrimack 18", "Chittenden Central",
 // "14th Suffolk"), as this site numbers it: by the state's district names when the house has them (Alaska's Senate letters,
 // Minnesota's House 12A and 12B, Massachusetts's, New Hampshire's and Vermont's names), else its number. Names are
@@ -3850,10 +3851,11 @@ function floterials(sd, ad, sub) {
 // The Census geocoder (lists_pages/home.js's Home.lookUp(): each map's districts at once). This page uses the districts of
 // the maps its session was elected on (the current session's: 2024's and the 119th Congress's, not the 2026 maps that
 // the geocoder's current vintage already has); all of them are kept site-wide, for Your bills and every session's page.
-function lookUpReps(address) {
+// (at: {lat, lon} from "Use my location", in place of an address.)
+function lookUpReps(address, at) {
   const msg = $("repMsg");
   msg.textContent = "Looking up…";
-  Home.lookUp(address).then((found) => {
+  (at ? Home.lookUpAt(at.lat, at.lon) : Home.lookUp(address)).then((found) => {
     if (found === "unavailable") { msg.textContent = "The address lookup isn't available here. Choose your districts from the lists below."; return; }
     const g = found?.geo?.[Home.period(DATA.session)] || {};
     const layer = (re) => { const k = Object.keys(g).find((x) => re.test(x)); return k && g[k][0] ? g[k][0] : null; };
@@ -3867,7 +3869,8 @@ function lookUpReps(address) {
     if (!STATE.lookupDistricts && found && found.st !== (STATE.code || "ny")) sd = ad = null;
     // (New York's counties are listed as "Tompkins", other states' as the Census names them, "Alameda County".)
     const cty = found?.county || {}, county = [cty.NAME, (cty.BASENAME || "").replace(/ County$/, "")].find((x) => x && (DATA.counties || []).includes(x)) || "";
-    countUse(sd && ad ? "lookup/found" : "lookup/not-found");
+    countUse(`lookup/${at ? "here-" : ""}${sd && ad ? "found" : "not-found"}`);
+    if (at && (!sd || !ad)) { msg.textContent = `Your location isn't in ${STATE.lookupWhere || STATE.name || "New York"}. Enter an address, or choose from the lists below.`; return; }
     if (!sd || !ad) { msg.textContent = `That address wasn't found in ${STATE.lookupWhere || STATE.name || "New York"}. Try adding the town and ZIP code, or choose from the lists below.`; return; }
     msg.textContent = "";
     Home.keep(found);
@@ -11581,6 +11584,15 @@ function wire() {
     }
   });
   $("statComm").addEventListener("click", (e) => { if (e.target.closest("[data-commall]")) { commAll = !commAll; renderStats(); } });
+  // "Use my location": shown where the browser can give it (a secure page); the place goes only to the Census lookup.
+  $("myReps").addEventListener("click", (e) => {
+    if (!e.target.closest("[data-rephere]")) return;
+    const msg = $("repMsg");
+    msg.textContent = "Finding your location…";
+    navigator.geolocation.getCurrentPosition((p) => lookUpReps("", { lat: p.coords.latitude, lon: p.coords.longitude }),
+      (err) => { msg.textContent = err.code === 1 ? "Location is turned off for this site. Enter an address instead." : "Your location couldn't be found. Enter an address instead."; },
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+  });
   $("myReps").addEventListener("submit", (e) => { e.preventDefault(); const a = $("repAddr").value.trim(); if (a) lookUpReps(a); else $("repMsg").textContent = "Enter a street address, then Look up."; });
   $("myReps").addEventListener("change", (e) => {
     if (e.target.id === "repC") setCounty(e.target.value);
