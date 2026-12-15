@@ -1690,6 +1690,23 @@ def check(state):
                 and sw <= tw_(bytitle[n])]
         if echo:
             say(state, "LOOK", f"{s}: {len(echo)} summaries only repeat the title's words, e.g. {echo[:4]}")
+        # "What it does" that opens with a sentence about the document, not the bill, or keeps a source's bullet marks
+        # (2026-12-15: Ohio HB 96's was "This analysis is arranged by state agency in alphabetical order.", SB 1's had
+        # "❖"). Google shows the first sentence as the bill page's description.
+        # (As the page shows it: build_data.py's bill_texts() drops such sentences with lead_first.py's drop_about_doc();
+        # what this finds is a wording that rule doesn't know yet.)
+        from states import lead_first as LF_
+        about = [n for n, v in T.items() if re.match(r"\W*(This|The) (analysis|summary|bill analysis|final analysis|"
+                 r"comparison document|document|report|digest)\b(?! (requires|prohibits|permits|creates|establishes|would))",
+                 LF_.drop_about_doc(v.get("statement") or ""), re.I)]
+        if about:
+            say(state, "FAIL" if len(about) > max(2, 0.002 * len(T)) else "LOOK",
+                f"{s}: {len(about)} summaries open with a sentence about the document, e.g. {about[:4]}")
+        # (A mark starting its own line is a list the page shows as one: Kansas's supplemental notes' "●" items.)
+        marks = [n for n, v in T.items() if re.search(r"[^\s][ \t]*[❖▪■●◆➢►\uf0a7\uf0b7]", v.get("statement") or "")]
+        if marks:
+            say(state, "FAIL" if len(marks) > max(2, 0.002 * len(T)) else "LOOK",
+                f"{s}: {len(marks)} summaries keep a document's bullet marks inside a line (❖ ▪ ● ...), e.g. {marks[:4]}")
         # Leads quoted from a bill's own text where there's no summary (states/billtext_lead.py, 2026-11-22: WA, AK,
         # MA): none may be only boilerplate (an effective date, severability), longer than 1,200 characters, or the
         # title's words again. FAIL over 1% of them, else LOOK.

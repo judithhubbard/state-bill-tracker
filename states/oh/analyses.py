@@ -116,6 +116,8 @@ FURNITURE = re.compile(r"^(Office of Research and Drafting\b.*|P a g e \|.*|LSC|
                        r"UPDATED VERSION.?)$")
 FOOTNOTE = re.compile(r"^(\*||\d{1,3} [A-Z“(]|\d{1,3}$)")
 BULLET, SUB = "▪", ""
+ABOUT_DOC = re.compile(r"(This|The) (analysis|summary|bill analysis|final analysis|comparison document|document)\b"
+                       r"(?! (requires|prohibits|permits|creates|establishes))", re.I)
 FOOT_MARK = re.compile(r"(?<=[a-z’”)])\d{1,2}(?=[\s,.;:)]|$)")
 
 
@@ -148,7 +150,7 @@ def read(ex, title=""):
         if s.startswith(BULLET):
             close()
             cur = [s[1:].strip(), "b"]
-        elif s.startswith(SUB):
+        elif s.startswith(SUB) or s.startswith("❖"):  # ("❖": a third level, SB 1 of 2025, 2026-12-15)
             if cur is None:
                 cur = ["", "b"]
             t = s[1:].strip()
@@ -173,6 +175,9 @@ def read(ex, title=""):
         if len(t) < 12:
             continue
         out.append(t)
+    # Sentences about the document, not the bill ("This analysis is arranged by state agency in alphabetical order.":
+    # HB 96 of 2025, the budget, 2026-12-15) are left out.
+    out = [t for t in out if not ABOUT_DOC.match(t)]
     if ex["kind"] == "detail":
         # Only what says what the bill does ("The bill requires ..."), not background; two paragraphs at most.
         out = [t for t in out if re.search(r"[.)”’]$", t)]

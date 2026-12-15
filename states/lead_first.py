@@ -182,3 +182,25 @@ def drop_repeats(paras, *shown):
 
 
 SENTENCE_END = re.compile(r"[.:;?!)\"”\]…]$")
+
+
+# Sentences about the document rather than the bill, at the start of "What it does" (2026-12-15: Ohio HB 96's "This
+# analysis is arranged by state agency in alphabetical order.", Minnesota's "This summary is a high-level orientation to
+# the bill, and not a detailed summary."); a sentence after one that goes on about it ("It is not a thorough ...") too.
+ABOUT_DOC = re.compile(r"\s*(?:This|The) (?:analysis|summary|bill analysis|final analysis|bill summary|comparison document|"
+                       r"document|report|digest)\b(?! (?:would|requires|prohibits|permits|creates|establishes|amends)\b)"
+                       r"[^.\n]*(?:\.(?=\s|$)|$)\s*")
+ABOUT_MORE = re.compile(r"\s*It (?:is not|does not|focuses|covers only)\b[^.\n]*(?:\.(?=\s|$)|$)\s*")
+
+
+def drop_about_doc(text):
+    """text without its opening sentences about the document itself (ABOUT_DOC), "" kept as ""."""
+    t = text or ""
+    m = ABOUT_DOC.match(t)
+    if not m:
+        return text
+    t = t[m.end():]
+    m = ABOUT_MORE.match(t)
+    if m:
+        t = t[m.end():]
+    return t if t.strip() else text

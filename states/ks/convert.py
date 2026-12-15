@@ -455,7 +455,9 @@ def _load_session(session):
                 if where:
                     heard[b["BILLNO"]] = f"{where.group(1)} {rec['comm']}"
         if what:
-            texts[b["BILLNO"]] = {"statement": what[0], "label": what[1]}
+            # (A list's first "●" on its lead-in's line, "to submit: ● Proof of ...", starts its own line, as the others
+            # do: HB 2627 of 2025, 2026-12-15.)
+            texts[b["BILLNO"]] = {"statement": re.sub(r"(?<=\S)[ \t]+●", "\n●", what[0]), "label": what[1]}
     if not SP.is_special(session):
         recs, index = twins(session, recs, index, bills)
         veto_messages(session, recs)

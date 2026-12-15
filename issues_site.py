@@ -301,6 +301,7 @@ ul.bills li.emb .lite p.lnote { margin: 0; font-size: 13px; color: var(--ink-2);
 .isum .k-m { background: var(--st-1-ink); }
 .isum .k-w { background: color-mix(in srgb, var(--st-1-ink) 35%, var(--st-1)); }
 .isum .k-d { background: var(--st-3-ink); }
+.isum .k-v { background: color-mix(in srgb, #1fa652 40%, var(--st-0)); }
 .isum .k-p { background: color-mix(in srgb, var(--st-1-ink) 18%, var(--st-1)); }
 .vgrp .vnote { margin: -4px 0 10px; color: var(--ink-2); font-size: 14px; }
 .isum .k-o { background: color-mix(in srgb, var(--ink-2) 30%, var(--st-0)); }
@@ -1464,7 +1465,7 @@ OVER = re.compile(r"^(?:Passed both houses, never|Died|Vetoed|Failed|Passed one 
 
 def now_group(f, b):
     """A bill's group in "This session" (2026-12-04, the owner): "l" became law, "m" moving (out of a committee, not
-    over: "Passed a committee"), "w" waiting in committee ("In committee"), "x" over without becoming law; "" for a bill not from a state's current (or next,
+    over: "Passed a committee"), "v" sent to the voters (or taken off the ballot), "w" waiting in committee ("In committee"), "x" over without becoming law; "" for a bill not from a state's current (or next,
     prefiled) session."""
     if f.get("light") or not (f.get("page") == "./" or f.get("upcoming")):
         return ""
@@ -1484,6 +1485,10 @@ def now_group(f, b):
         return "d"
     if b[4] <= 2 and floor_over(f):
         return "o"
+    # (Constitutional amendments and other measures that passed both houses and went to the voters stop at stage 3, and
+    # were among "Passed a committee": their own group, "v", 2026-12-15: Arizona's HCR 2048, removed from the ballot.)
+    if b[4] == 3 and re.search(r"\bvoters?\b|\bballot\b", words, re.I):
+        return "v"
     return "m" if 1 <= b[4] <= 3 else "w" if b[4] == 0 else "x"
 
 

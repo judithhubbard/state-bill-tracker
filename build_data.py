@@ -2734,6 +2734,7 @@ def bill_texts(session, recs):
         # (A paragraph said twice in a row is said once: states/lead_first.py's drop_repeats(), 2026-12-03.)
         stmt = "\n".join(LF.drop_repeats(stmt.split("\n"))) if "\n" in stmt else stmt
         stmt = caps_text(stmt, r)  # (New York's memos in capitals: states/allcaps.py)
+        stmt = LF.drop_about_doc(stmt)  # ("This summary is a high-level orientation to the bill ...": lead_first.py)
         comm = max((t["committee"] for t in ts if t.get("committee")), key=lambda c: c[1], default=["", "", ""])
         fisc = next((t["fiscal"] for t in ts if t.get("fiscal")), "")
         label = next((t["label"] for t in ts if t.get("label")), "")

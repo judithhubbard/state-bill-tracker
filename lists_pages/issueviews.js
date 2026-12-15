@@ -85,12 +85,12 @@ const IV = (() => {
   function session(box, lis, me) {
     const order = (a, b) => (b.dataset.st === me) - (a.dataset.st === me) || +b.dataset.stage - +a.dataset.stage || date(b).localeCompare(date(a));
     const groups = [["d", ONE === "us" ? "On the President\u2019s desk" : "On the governor\u2019s desk", ""], ["m", "Passed a committee", "Out of a committee and still alive"],
-                    ["w", "In committee", ""], ["p", "Prefiled for next session", ""], ["l", "Became law this session", ""], ["o", "Out of time", "Floor votes are over: these die when the session ends unless lawmakers return."]];
+                    ["w", "In committee", ""], ["p", "Prefiled for next session", ""], ["l", "Became law this session", ""], ["v", "Sent to the voters", "Constitutional amendments and other measures that passed the legislature and go to a statewide vote."], ["o", "Out of time", "Floor votes are over: these die when the session ends unless lawmakers return."]];
     const n = lis.length;
     box.innerHTML = "";
     box.append(firstLine(me, lis.some((li) => li.dataset.st === me)));
     if (!n) { box.insertAdjacentHTML("beforeend", `<p class="vnone">No bills ${filtered() ? "match these choices" : "on this issue"} this session.</p>`); return; }
-    if (!lis.some((li) => !"xo".includes(li.dataset.g))) box.insertAdjacentHTML("beforeend", `<p class="vnone">None of this session's bills on this issue is still moving.</p>`);
+    if (!lis.some((li) => !"xov".includes(li.dataset.g))) box.insertAdjacentHTML("beforeend", `<p class="vnone">None of this session's bills on this issue is still moving.</p>`);
     for (const [g, head, note] of groups) {
       const these = lis.filter((li) => li.dataset.g === g).sort(order);
       if (!these.length) continue;
@@ -165,7 +165,7 @@ const IV = (() => {
     return `in ${pl(n, "state")}${sts.has("us") ? " and Congress" : ""}`;
   }
   // This session's bills by outcome as one bar (the owner's "Counts 1", 2026-12-04), its parts and key links to the groups.
-  const SUMK = [["l", "became law"], ["d", "on the governor\u2019s desk"], ["m", "passed a committee"], ["w", "in committee"], ["p", "prefiled"], ["o", "out of time"], ["x", "didn't pass"]];
+  const SUMK = [["l", "became law"], ["d", "on the governor\u2019s desk"], ["m", "passed a committee"], ["w", "in committee"], ["p", "prefiled"], ["v", "sent to the voters"], ["o", "out of time"], ["x", "didn't pass"]];
   // "Current sessions", an explained word naming the years each place's session covers: "California and Washington
   // 2025–26, Tennessee 2026, Congress 2025–26" (#idata's data-spans; 2026-12-04, the owner).
   let SPANS = {};

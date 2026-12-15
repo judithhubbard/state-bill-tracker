@@ -16,17 +16,34 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   2. **Done 2026-12-15: "Use my location" for Your legislators** (the owner asked 2026-12-15): the browser's location to the Census
      geocoder's coordinates lookup (geographies/coordinates, the same answer as the address lookup, home.js's lookUp()),
      nothing kept but the districts. To build, with a screenshot first.
-  3. **"What it does" leading with boilerplate:** Ohio HB 96's description is "This analysis is arranged by state agency
+  3. **Built 2026-12-15, waiting on the all-state data check before commit: "What it does" leading with boilerplate:** Ohio HB 96's description is "This analysis is arranged by state agency
      in alphabetical order."; Ohio SB 1's has "❖" bullets. Add a data_check for summaries whose first sentence is about
-     the document ("This analysis", "This bill summary") and drop that sentence, every state.
-  4. **Issue pages' excerpts begin mid-sentence:** "And 2) the student may use monies ...", "... of education is to
+     the document ("This analysis", "This bill summary") and drop that sentence, every state. Also found: Kansas's
+     supplemental notes put a list's first "●" on its lead-in's line (HB 2627, HB 2149): moved to its own line.
+  4. **Built 2026-12-15 (issues.py's _LEAD_JUNK drops "and 2)"; the "…" cuts are on purpose): issue pages' excerpts begin mid-sentence:** "And 2) the student may use monies ...", "... of education is to
      require ..." (College costs). Start excerpts at a sentence, or leave them out.
-  5. **Arizona HCR 2048 on College costs** sits under "Passed a committee" with "Removed from the ballot by court
+  5. **Built 2026-12-15 (a "Sent to the voters" group, now_group()'s "v"; screenshot taken): Arizona HCR 2048 on College costs** sits under "Passed a committee" with "Removed from the ballot by court
      order": check its stage (it passed both houses?) and where issue pages group such measures.
   6. **Bill pages say "Signed into law · Chapter 432 · Dec 14, 2026" twice** (beside the title and under the steps).
   7. **Your bills for a first-time visitor:** "Your lists · 2" with nothing starred, and the empty "Your actions" box
      first; a pointer to finding bills (search, a state) would help more.
   8. **Short forms per state** (TxDOT, CalPERS, PennDOT ...) after the site-wide ones in bill_worker.js's SHORT_FORMS.
+- **Second site review, 2026-12-15 (a returning visitor: a watchlist of New York, Texas and federal bills, opened bills
+  at each stage, searches; live site, 1100 light and 375 dark).** Watchlist and Your bills agree; opened bills right at
+  each stage; loose numbers ("a 7620") and topics ("ten commandments") found well. Found:
+  1. **A state's bill search matches short words inside others:** New York's "IDA" finds 258 bills ("guidance",
+     "fluoridate", "avoidant"). Words of three letters or fewer should match whole words.
+  2. **The front-page search ranks one-word matches above all-word ones:** "tompkins ida" lists Congress's "IDA Act" and a
+     New Jersey bill (Hurricane Ida) before A 7620, under "No exact match. Closest:". Bills matching every word first, and
+     the short forms (IDA = industrial development agency, bill_worker.js's SHORT_FORMS) known to the search.
+  3. **"kelles" on the front page says "1 bill found"** above the legislator it found (and the bill is Congress's "Helen
+     Keller" act): the count should name what's listed ("1 legislator, 1 bill").
+  4. **Phone, Your bills:** the state badge pushes bill numbers onto two lines ("NY A / 3029A", "US HR / 1520").
+  5. **Phone, an opened bill:** "What it does" fades out across a line cut in half right against "Read more"
+     (A 3029A); cut at a whole line.
+  6. **Phone, status lines:** "Deadline: about Dec / 19" breaks inside the date (a no-break space between month and
+     day).
+  Not reached by the script: the "Contact lawmakers" and "Draft ›" steps; look by hand.
 
 - **Cloudflare scrapers (2026-12-14):** the free plan's 100,000 Function runs a day (bill and legislator pages) came near
   twice in one day from scrapers posing as browsers; the owner's "Scraper networks" rule (Managed Challenge on bill pages

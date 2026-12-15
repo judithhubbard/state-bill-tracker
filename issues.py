@@ -1779,7 +1779,9 @@ def _stop_after(text, i):
 
 # What an excerpt shouldn't start with: a bullet, stray punctuation (New York's memos: ": This bill would ..."), a dash,
 # a list marker ("(2) ", "(iii) ", "4. ").
-_LEAD_JUNK = re.compile(r"^(?:[\s•·:;,.\-–—]+|\((?:\d{1,3}|[a-z]|[ivx]{1,5})\)\s+|\d{1,3}[.)]\s+)+")
+# (A list item after "; and": "and 2) the student may use ..." starts "The student may use ...": Arizona HCR 2048 of
+# 2026 on College costs, 2026-12-15.)
+_LEAD_JUNK = re.compile(r"^(?:[\s•·:;,.\-–—]+|\((?:\d{1,3}|[a-z]|[ivx]{1,5})\)\s+|\d{1,3}[.)]\s+|(?:[Aa]nd|[Oo]r)\s+(?=\(?(?:\d{1,3}|[a-z]|[ivx]{1,5})[.)]\s))+")
 
 
 _PART = re.compile(r"\(\d{1,3}\)(?=[A-Z])")
