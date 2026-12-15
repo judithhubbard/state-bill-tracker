@@ -6,7 +6,9 @@
   "source": "https://www.adn.com/nation-world/2024/10/24/county-judge-strikes-down-ohio-abortion-ban-citing-voter-approved-reproductive-rights-amendment/",
   "source_name": "AP",
   "checked": "2026-12-15",
-  "note": "AP (Oct 24, 2024): Judge Jenkins permanently struck the six-week ban, and the state did not appeal that part. The appeals court sent the side provisions back, and Jenkins struck them on Oct 29, 2026 (Ohio Capital Journal, Nov 5, 2026). Lawcommentary.com is replaced by AP."
+  "note": "AP (Oct 24, 2024): Judge Jenkins permanently struck the six-week ban, and the state did not appeal that part. The appeals court sent the side provisions back, and Jenkins struck them on Oct 29, 2026 (Ohio Capital Journal, Nov 5, 2026). Lawcommentary.com is replaced by AP.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: struck down, side parts struck Oct 2026"
  },
  "2019:SB260": {
   "status": "blocked",
@@ -15,7 +17,9 @@
   "source": "https://www.wosu.org/politics/2021-04-07/judge-temporarily-blocks-ohios-telemedicine-abortion-ban",
   "source_name": "WOSU",
   "checked": "2026-12-15",
-  "note": "WOSU confirms SB 260 (Dec 2020) was blocked Apr 7, 2021, and a preliminary injunction followed Apr 20, 2021. Clearinghouse (updated Apr 2026) shows the case still open and no injunction dissolved. The ACLU reference in the note is not used."
+  "note": "WOSU confirms SB 260 (Dec 2020) was blocked Apr 7, 2021, and a preliminary injunction followed Apr 20, 2021. Clearinghouse (updated Apr 2026) shows the case still open and no injunction dissolved. The ACLU reference in the note is not used.",
+  "recheck": "monthly",
+  "waiting_for": "Hamilton County: ruling on the summary-judgment motion (filed Sep 30, 2026)"
  },
  "2019:SB27": {
   "status": "mostly struck down",
@@ -24,6 +28,8 @@
   "source": "https://wysu.org/ohio-news/2025-02-14/court-rules-ohio-law-that-requires-burial-or-cremation-of-aborted-fetal-remains-unconstitutional",
   "source_name": "WYSU",
   "checked": "2026-12-15",
-  "note": "Struck in Feb 2025 (WYSU). The First District affirmed on Feb 25, 2026 (2026-Ohio-639) but let two minor parts stand (a gestational-age definition and abortion reports), hence 'mostly'. No Ohio Supreme Court appeal found."
+  "note": "Struck in Feb 2025 (WYSU). The First District affirmed on Feb 25, 2026 (2026-Ohio-639) but let two minor parts stand (a gestational-age definition and abortion reports), hence 'mostly'. No Ohio Supreme Court appeal found.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: the state didn't appeal the Feb 2026 ruling"
  }
 }

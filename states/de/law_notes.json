@@ -6,6 +6,8 @@
   "source": "https://www.courtlistener.com/docket/69634974/national-institute-of-family-and-life-advocates-v-jennings/",
   "source_name": "Court docket",
   "checked": "2026-12-15",
-  "note": "Non-neutral sources replaced with the federal docket (D. Del. 1:25-cv-00173): stipulated status quo order Mar 17, 2025, then a consent judgment June 26, 2026. I read the judgment: it declares Del. Code 2501M-2503M (SB 300) unenforceable and permanently enjoins the Attorney General; the state does not concede it is unconstitutional. Date and words updated to the permanent order."
+  "note": "Non-neutral sources replaced with the federal docket (D. Del. 1:25-cv-00173): stipulated status quo order Mar 17, 2025, then a consent judgment June 26, 2026. I read the judgment: it declares Del. Code 2501M-2503M (SB 300) unenforceable and permanently enjoins the Attorney General; the state does not concede it is unconstitutional. Date and words updated to the permanent order.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: consent judgment"
  }
 }

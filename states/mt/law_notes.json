@@ -6,7 +6,9 @@
   "source": "https://flatheadbeacon.com/2025/06/09/state-supreme-court-strikes-down-2021-abortion-restrictions/",
   "source_name": "Flathead Beacon",
   "checked": "2026-12-15",
-  "note": "Flathead Beacon (state newspaper) reports the Montana Supreme Court on June 9, 2025 held HB 140 (ultrasound-offer requirement) unconstitutional, with HB 136 and HB 171; final state-court ruling, no later reversal found."
+  "note": "Flathead Beacon (state newspaper) reports the Montana Supreme Court on June 9, 2025 held HB 140 (ultrasound-offer requirement) unconstitutional, with HB 136 and HB 171; final state-court ruling, no later reversal found.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: Montana Supreme Court ruling"
  },
  "2021:HB171": {
   "status": "struck down",
@@ -15,7 +17,9 @@
   "source": "https://flatheadbeacon.com/2025/06/09/state-supreme-court-strikes-down-2021-abortion-restrictions/",
   "source_name": "Flathead Beacon",
   "checked": "2026-12-15",
-  "note": "Same June 9, 2025 Montana Supreme Court ruling; the article names HB 171 (medication/telehealth restrictions) as struck down. No later development found."
+  "note": "Same June 9, 2025 Montana Supreme Court ruling; the article names HB 171 (medication/telehealth restrictions) as struck down. No later development found.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: Montana Supreme Court ruling"
  },
  "2023:HB544": {
   "status": "struck down",
@@ -24,7 +28,9 @@
   "source": "https://dailymontanan.com/2025/03/12/state-court-strikes-down-two-abortion-laws-passed-in-23/",
   "source_name": "Daily Montanan",
   "checked": "2026-12-15",
-  "note": "Daily Montanan confirms Judge Menahan (Lewis and Clark County) struck HB 544 and HB 862 on Tuesday March 11, 2025. The Legislature's Oct 2025 litigation update and a Jan 23, 2026 brief show the state's appeal (DA 25-0602) is pending; no Supreme Court decision found by Dec 2026, so words note the appeal."
+  "note": "Daily Montanan confirms Judge Menahan (Lewis and Clark County) struck HB 544 and HB 862 on Tuesday March 11, 2025. The Legislature's Oct 2025 litigation update and a Jan 23, 2026 brief show the state's appeal (DA 25-0602) is pending; no Supreme Court decision found by Dec 2026, so words note the appeal.",
+  "recheck": "monthly",
+  "waiting_for": "Montana Supreme Court ruling on the state's appeal DA 25-0602 (fully briefed Apr 2026)"
  },
  "2023:HB575": {
   "status": "struck down",
@@ -33,7 +39,9 @@
   "source": "https://dailymontanan.com/2025/03/13/court-strikes-down-bills-that-placed-unnecessary-hurdles-to-abortion/",
   "source_name": "Daily Montanan",
   "checked": "2026-12-15",
-  "note": "Replaced the Clearinghouse source with Daily Montanan (Mar 13, 2025): Judge Menahan found HB 575 and HB 721 unconstitutional; Clearinghouse gives the order date as March 7, 2025. Legislature's Oct 2025 litigation update lists the case with no reversal; none found through Dec 2026."
+  "note": "Replaced the Clearinghouse source with Daily Montanan (Mar 13, 2025): Judge Menahan found HB 575 and HB 721 unconstitutional; Clearinghouse gives the order date as March 7, 2025. Legislature's Oct 2025 litigation update lists the case with no reversal; none found through Dec 2026.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: struck down, no appeal found"
  },
  "2023:HB721": {
   "status": "struck down",
@@ -42,7 +50,9 @@
   "source": "https://dailymontanan.com/2025/03/13/court-strikes-down-bills-that-placed-unnecessary-hurdles-to-abortion/",
   "source_name": "Daily Montanan",
   "checked": "2026-12-15",
-  "note": "Same ruling as HB 575 (D&E ban declared unconstitutional, March 7, 2025); source swapped to Daily Montanan. No reversal found."
+  "note": "Same ruling as HB 575 (D&E ban declared unconstitutional, March 7, 2025); source swapped to Daily Montanan. No reversal found.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: struck down, no appeal found"
  },
  "2023:HB862": {
   "status": "struck down",
@@ -51,7 +61,9 @@
   "source": "https://dailymontanan.com/2025/03/12/state-court-strikes-down-two-abortion-laws-passed-in-23/",
   "source_name": "Daily Montanan",
   "checked": "2026-12-15",
-  "note": "Same ruling as HB 544 (public-funding limits struck March 11, 2025); state appeal DA 25-0602 briefed in Jan 2026 and undecided as far as found."
+  "note": "Same ruling as HB 544 (public-funding limits struck March 11, 2025); state appeal DA 25-0602 briefed in Jan 2026 and undecided as far as found.",
+  "recheck": "monthly",
+  "waiting_for": "Montana Supreme Court ruling on the state's appeal DA 25-0602 (fully briefed Apr 2026)"
  },
  "2023:HB937": {
   "status": "blocked",
@@ -60,6 +72,8 @@
   "source": "https://dailymontanan.com/2026/04/01/montana-supreme-court-says-abortion-clinic-law-likely-violates-montana-constitution/",
   "source_name": "Daily Montanan",
   "checked": "2026-12-15",
-  "note": "Legislature's Oct 2025 litigation update (official) and Daily Montanan (Apr 1, 2026) confirm: TRO Sept 27, 2023 (Daily Montanan 2023), preliminary injunction Nov 15, 2024, and the Montana Supreme Court affirmed 5-2 on March 31, 2026 (2026 MT 64). Case continues; still blocked. Source swapped to the news report of the 2026 ruling."
+  "note": "Legislature's Oct 2025 litigation update (official) and Daily Montanan (Apr 1, 2026) confirm: TRO Sept 27, 2023 (Daily Montanan 2023), preliminary injunction Nov 15, 2024, and the Montana Supreme Court affirmed 5-2 on March 31, 2026 (2026 MT 64). Case continues; still blocked. Source swapped to the news report of the 2026 ruling.",
+  "recheck": "monthly",
+  "waiting_for": "trial court (Lewis and Clark County, DV-23-592) after the Supreme Court's Mar 2026 ruling"
  }
 }

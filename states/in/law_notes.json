@@ -6,7 +6,9 @@
   "source": "https://ipm.org/news/2026-08-20/planned-parenthood-can-refer-indiana-abortion-patients-out-of-state-federal-appeals-court-rules",
   "source_name": "Indiana Public Media",
   "checked": "2026-12-15",
-  "note": "Indiana Public Media (Aug 20, 2026) confirms SEA 404 (2017)'s aid-or-assist provision was enjoined before July 1, 2017, permanently in 2024, and the 7th Circuit affirmed in Aug 2026 (except as to the health commissioner). Words reworded to name the part plainly."
+  "note": "Indiana Public Media (Aug 20, 2026) confirms SEA 404 (2017)'s aid-or-assist provision was enjoined before July 1, 2017, permanently in 2024, and the 7th Circuit affirmed in Aug 2026 (except as to the health commissioner). Words reworded to name the part plainly.",
+  "recheck": "monthly",
+  "waiting_for": "7th Circuit: the state's request for rehearing; a petition to the U.S. Supreme Court"
  },
  "2022:SBXA1": {
   "status": "partly blocked",
@@ -15,6 +17,8 @@
   "source": "https://www.ipm.org/news/2026-09-10/indiana-supreme-court-weighs-limits-of-religious-exemptions-to-abortion-ban",
   "source_name": "Indiana Public Media",
   "checked": "2026-12-15",
-  "note": "Replaced the ACLU of Indiana source with Indiana Public Media (Sept 10, 2026): preliminary injunction Dec 2022, narrowed on appeal 2024, permanent injunction by Judge Klineman March 2026 for the plaintiffs and certified class; state's appeal argued Sept 10, 2026, no decision found by Dec 2026."
+  "note": "Replaced the ACLU of Indiana source with Indiana Public Media (Sept 10, 2026): preliminary injunction Dec 2022, narrowed on appeal 2024, permanent injunction by Judge Klineman March 2026 for the plaintiffs and certified class; state's appeal argued Sept 10, 2026, no decision found by Dec 2026.",
+  "recheck": "weekly",
+  "waiting_for": "Indiana Supreme Court ruling on the state's appeal (argued Sep 10, 2026)"
  }
 }

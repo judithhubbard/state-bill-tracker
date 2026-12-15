@@ -6,7 +6,9 @@
   "source": "https://wyoleg.gov/2023/Enroll/HB0152.pdf",
   "source_name": "Wyoming Legislature",
   "checked": "2026-12-15",
-  "note": "HB 92 (2022, 'Abortion prohibition-supreme court decision') amended W.S. 35-6-102 and 35-6-117; HB 152 (Enrolled Act 88, 2023, effective on becoming law, March 17, 2023) Section 5 repeals 35-6-101 through 35-6-104 and Section 6 repeals the renumbered 35-6-117(a). Words shortened: the earlier court block is not needed and HB 152 itself was later struck down."
+  "note": "HB 92 (2022, 'Abortion prohibition-supreme court decision') amended W.S. 35-6-102 and 35-6-117; HB 152 (Enrolled Act 88, 2023, effective on becoming law, March 17, 2023) Section 5 repeals 35-6-101 through 35-6-104 and Section 6 repeals the renumbered 35-6-117(a). Words shortened: the earlier court block is not needed and HB 152 itself was later struck down.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: repealed"
  },
  "2023:HB152": {
   "status": "struck down",
@@ -15,7 +17,9 @@
   "source": "https://www.pbs.org/newshour/nation/abortion-remains-legal-in-wyoming-as-state-supreme-court-strikes-down-ban",
   "source_name": "AP",
   "checked": "2026-12-15",
-  "note": "PBS/AP: on Jan 6, 2026 the Wyoming Supreme Court ruled 4-1 (State v. Johnson) that the near-total ban violates the 2012 health-care amendment. No later reversal found; the 2026 Legislature instead passed a new ban (HB 126)."
+  "note": "PBS/AP: on Jan 6, 2026 the Wyoming Supreme Court ruled 4-1 (State v. Johnson) that the near-total ban violates the 2012 health-care amendment. No later reversal found; the 2026 Legislature instead passed a new ban (HB 126).",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: Wyoming Supreme Court ruling"
  },
  "2023:SF109": {
   "status": "struck down",
@@ -24,34 +28,42 @@
   "source": "https://www.pbs.org/newshour/nation/abortion-remains-legal-in-wyoming-as-state-supreme-court-strikes-down-ban",
   "source_name": "AP",
   "checked": "2026-12-15",
-  "note": "Same Jan 6, 2026 ruling struck the abortion-pill ban (PBS/AP names it explicitly). No later development found."
+  "note": "Same Jan 6, 2026 ruling struck the abortion-pill ban (PBS/AP names it explicitly). No later development found.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: Wyoming Supreme Court ruling"
  },
  "2025:HB164": {
   "status": "partly blocked",
   "since": "2026-06-12",
-  "words": "Its abortion-drug exclusion struck down by a court, Jun 2026",
+  "words": "Its abortion-drug exclusion struck down by a court, Jun 2026 (state appealing)",
   "source": "https://wyofile.com/wyoming-judge-strikes-down-ultrasound-requirement-two-other-abortion-laws/",
   "source_name": "WyoFile",
   "checked": "2026-12-15",
-  "note": "Site data confirms HB 164 (2025) is 'Medical prescriptions-off-label purposes.' WyoFile: Judge Campbell first blocked the abortion restrictions in the off-label law June 30, 2025 and struck them June 12, 2026; the rest of the law was not at issue. The state appealed to the Wyoming Supreme Court in Nov 2026 (WyoFile/States Newsroom); undecided. Words made more exact."
+  "note": "Site data confirms HB 164 (2025) is 'Medical prescriptions-off-label purposes.' WyoFile: Judge Campbell first blocked the abortion restrictions in the off-label law June 30, 2025 and struck them June 12, 2026; the rest of the law was not at issue. The state appealed to the Wyoming Supreme Court in Nov 2026 (WyoFile/States Newsroom); undecided. Words made more exact.",
+  "recheck": "monthly",
+  "waiting_for": "Wyoming Supreme Court: the state's appeal (filed Nov 2026)"
  },
  "2025:HB42": {
   "status": "struck down",
   "since": "2026-06-12",
-  "words": "Struck down by a court, Jun 2026",
+  "words": "Struck down by a court, Jun 2026 (state appealing)",
   "source": "https://wyofile.com/wyoming-judge-strikes-down-ultrasound-requirement-two-other-abortion-laws/",
   "source_name": "WyoFile",
   "checked": "2026-12-15",
-  "note": "Site data: HB 42 (2025) is 'Regulation of surgical abortions' (clinic licensing as surgical centers). WyoFile and Cowboy State Daily report Judge Campbell permanently blocked it June 12, 2026; the state appealed in Nov 2026, undecided."
+  "note": "Site data: HB 42 (2025) is 'Regulation of surgical abortions' (clinic licensing as surgical centers). WyoFile and Cowboy State Daily report Judge Campbell permanently blocked it June 12, 2026; the state appealed in Nov 2026, undecided.",
+  "recheck": "monthly",
+  "waiting_for": "Wyoming Supreme Court: the state's appeal (filed Nov 2026)"
  },
  "2025:HB64": {
   "status": "struck down",
   "since": "2026-06-12",
-  "words": "Struck down by a court, Jun 2026",
+  "words": "Struck down by a court, Jun 2026 (state appealing)",
   "source": "https://wyofile.com/wyoming-judge-strikes-down-ultrasound-requirement-two-other-abortion-laws/",
   "source_name": "WyoFile",
   "checked": "2026-12-15",
-  "note": "Site data: HB 64 (2025) is 'Chemical abortions-ultrasound requirement.' Struck in the same June 12, 2026 ruling (ultrasound and 48-hour wait); state appeal filed Nov 2026, undecided."
+  "note": "Site data: HB 64 (2025) is 'Chemical abortions-ultrasound requirement.' Struck in the same June 12, 2026 ruling (ultrasound and 48-hour wait); state appeal filed Nov 2026, undecided.",
+  "recheck": "monthly",
+  "waiting_for": "Wyoming Supreme Court: the state's appeal (filed Nov 2026)"
  },
  "2026:HB126": {
   "status": "partly blocked",
@@ -60,6 +72,8 @@
   "source": "https://www.newslj.com/gordon-certifies-backup-abortion-rule-after-court-blocks-heartbeat-act",
   "source_name": "News Letter Journal",
   "checked": "2026-12-15",
-  "note": "Site data: HB 126 (2026) is the Human Heartbeat Act (HEA 29). Judge Forgey's temporary injunction of April 24, 2026 (Cowboy State Daily, WyoFile) blocks Article Four; the newspaper confirms Article Five's post-viability ban took effect after the governor's certification. No later ruling found."
+  "note": "Site data: HB 126 (2026) is the Human Heartbeat Act (HEA 29). Judge Forgey's temporary injunction of April 24, 2026 (Cowboy State Daily, WyoFile) blocks Article Four; the newspaper confirms Article Five's post-viability ban took effect after the governor's certification. No later ruling found.",
+  "recheck": "monthly",
+  "waiting_for": "trial court (Judge Forgey); any appeal of the April 2026 injunction"
  }
 }

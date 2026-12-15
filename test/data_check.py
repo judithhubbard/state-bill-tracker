@@ -464,6 +464,16 @@ def check_governor_days(state, loaded):
                 f"{s}: {len(short)} bills whose history has a veto, shown short of the governor's desk, e.g. {short[:4]}")
 
 
+# Laws with a veto and no signature checked in both houses' journals (2026-12-15): each house voted it law
+# "notwithstanding the veto of the Governor" (Oklahoma's House Journals, former.okhouse.gov/Journals/HJ<year>/, and Senate
+# Journals, accessible.oksenate.gov; oklegislature.gov's bill pages are closed to robots). Not raised again.
+OVERRIDES_CHECKED = {
+    ("ok", 2015): {"SB549"},
+    ("ok", 2019): {"HB2741", "HB2742", "HB2743", "HB2749", "HB2750", "HB3819", "HB4018", "HB4049", "SB1002", "SB1922"},
+    ("ok", 2021): {"HB2046", "HB3501", "HB4412", "HB4457", "SB1695"},
+}
+
+
 def check_law_notes(state, loaded):
     import gzip, re as re_
     try:
@@ -477,6 +487,8 @@ def check_law_notes(state, loaded):
         if not (s.isdigit() and num and isinstance(v, dict) and v.get("words") and str(v.get("source", "")).startswith("https://")):
             bad.append(f"{k} (needs words and an https source)")
             continue
+        if v.get("recheck", "monthly") not in ("weekly", "monthly", "quarterly") or (v.get("next_date") and not re.match(r"\d{4}-\d\d-\d\d$", v["next_date"])):
+            bad.append(f"{k} (recheck must be weekly, monthly or quarterly; next_date a day)")
         s = int(s)
         if s not in laws:
             if s in loaded:
@@ -2557,7 +2569,8 @@ def check_light(state):
         # (A law with a veto and no signature: right only if both houses overrode it. Ohio's HB 258 of 2017, the 2018 heartbeat
         # bill, overridden by the House alone, was shown as law, 2026-12-15: states/oh/convert.py now asks both houses.)
         vetoed_laws = [x["nums"][0] for x in bills if x.get("stage") == 5 and (x.get("keyDates") or [""] * 7)[6:7] != [""]
-                       and len(x.get("keyDates") or []) > 6 and not x["keyDates"][5]]
+                       and len(x.get("keyDates") or []) > 6 and not x["keyDates"][5]
+                       and x["nums"][0] not in OVERRIDES_CHECKED.get((state, s), ())]
         if vetoed_laws:
             say(state, "LOOK", f"light {s}: {len(vetoed_laws)} laws with a veto and no signature (both houses overrode? check one), e.g. {vetoed_laws[:6]}")
         if C is not None and hasattr(C, "light_twins"):

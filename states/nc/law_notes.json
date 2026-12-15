@@ -6,6 +6,8 @@
   "source": "https://www.courtlistener.com/docket/67507549/planned-parenthood-south-atlantic-v-stein/",
   "source_name": "Court docket",
   "checked": "2026-12-15",
-  "note": "Docket confirms the July 29, 2024 final judgment permanently enjoining G.S. 90-21.83B(a)(7) and upholding the rest; no appeal on the docket (last filing that day). Georgetown tracker swapped for the docket. Separately, Bryant v. Moore (2024) blocked physician-only and in-person dispensing rules for mifepristone; its 4th Circuit appeal is undecided."
+  "note": "Docket confirms the July 29, 2024 final judgment permanently enjoining G.S. 90-21.83B(a)(7) and upholding the rest; no appeal on the docket (last filing that day). Georgetown tracker swapped for the docket. Separately, Bryant v. Moore (2024) blocked physician-only and in-person dispensing rules for mifepristone; its 4th Circuit appeal is undecided.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: final judgment, no appeal"
  }
 }

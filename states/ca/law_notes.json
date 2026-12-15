@@ -6,6 +6,8 @@
   "source": "https://cases.justia.com/federal/district-courts/california/caedce/2:2015cv02122/286732/44/0.pdf",
   "source_name": "Court order",
   "checked": "2026-12-15",
-  "note": "ADF-hosted order replaced with a court order on Justia: E.D. Cal. (A Woman's Friend v. Becerra) permanently enjoined the Attorney General from enforcing the Reproductive FACT Act on Oct 16, 2018; the S.D. Cal. NIFLA order followed Oct 26, 2018 (on stipulation). 'Blocked' rather than 'struck down', since these are injunctions."
+  "note": "ADF-hosted order replaced with a court order on Justia: E.D. Cal. (A Woman's Friend v. Becerra) permanently enjoined the Attorney General from enforcing the Reproductive FACT Act on Oct 16, 2018; the S.D. Cal. NIFLA order followed Oct 26, 2018 (on stipulation). 'Blocked' rather than 'struck down', since these are injunctions.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: permanent order since 2018"
  }
 }

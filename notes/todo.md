@@ -31,8 +31,8 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 - **From the owner's look at the abortion pages, 2026-12-15:** built the same day: the Voters box by the result; the
   result as History's last step; "Every action" oldest first; "Official results" and "About the court case" links
   (ballot_results.json's "source" and "more"); Ohio's one-house overrides (HB 258 of 2017 shown as law). **Left:**
-  (a) Oklahoma's 16 older laws with a veto and no signature (light 2015 SB549, 2019 HB2741-2750, HB3819, 2021 HB2046,
-  HB3501, HB4412, HB4457, SB1695): check each was overridden by both houses (data_check LOOK); (b) Texas's two challenged
+  (a) done 2026-12-15: Oklahoma's 16 older laws with a veto and no signature were each overridden by both houses (the
+  House and Senate Journals; data_check's OVERRIDES_CHECKED); (b) Texas's two challenged
   amendments (2021 HJR 99, 2025 SJR 3): a court filing or neutral report for "more" (the notes' links aren't neutral);
   (c) the owner said yes: built 2026-12-15: This session's groups in a column on issue pages ("Jump to a group" on a
   phone; the filters were already in the bar), "Second passage; first passed in 2025 as SJ 247 ›", a voters' result in
@@ -43,7 +43,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   Mar 1, 2027): recheck every entry (pending appeals first), search for new suits against laws on the issue pages
   (abortion now; firearms, transgender people, voting next, one issue at a time), propose changes with sources, add only
   what the owner approves. Steps in notes/law-notes.md. Run here when she opens a session after the first Monday (her
-  choice, 2026-12-15: not a cloud scheduled task, which would need GitHub write access for a monthly job).
+  choice, 2026-12-15: not a cloud scheduled task, which would need GitHub write access for a monthly job). Between checks, `python3 states/law_notes_due.py` lists what's due: two weekly from Dec 22 (Indiana SEA 1 of 2022 and
+  Utah SB 174, both argued and awaiting a supreme court's ruling); Arizona SB 1457 on Jan 12 (new legislative leaders);
+  Tennessee SB 1971 from Feb 16 (6th Circuit argument Mar 10, 2027).
 - **Second site review, 2026-12-15 (a returning visitor: a watchlist of New York, Texas and federal bills, opened bills
   at each stage, searches; live site, 1100 light and 375 dark).** Watchlist and Your bills agree; opened bills right at
   each stage; loose numbers ("a 7620") and topics ("ten commandments") found well. Found:

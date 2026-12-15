@@ -6,7 +6,9 @@
   "source": "https://www.kgou.org/health/2016-10-04/oklahoma-supreme-court-strikes-down-abortion-law-for-violating-single-subject-rule",
   "source_name": "KGOU",
   "checked": "2026-12-15",
-  "note": "KGOU (Oct 4, 2016) names SB 642, signed June 2015, struck 9-0 under the single-subject rule; a struck law stays void."
+  "note": "KGOU (Oct 4, 2016) names SB 642, signed June 2015, struck 9-0 under the single-subject rule; a struck law stays void.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: struck down in 2016"
  },
  "2021:HB1102": {
   "status": "blocked",
@@ -15,7 +17,9 @@
   "source": "https://www.publicradiotulsa.org/local-regional/2021-10-04/judges-ruling-clears-the-way-for-3-laws-new-abortion-restrictions-to-take-effect-nov-1",
   "source_name": "Public Radio Tulsa",
   "checked": "2026-12-15",
-  "note": "Judge Truong blocked HB 1102 and HB 2441 from the bench on Oct 4, 2021 (the written order is dated Oct 6). The source is now a news report instead of Clearinghouse. The case is still pending in district court on the state's motion to dismiss (no ruling as of late 2026), and nothing shows the injunction lifted."
+  "note": "Judge Truong blocked HB 1102 and HB 2441 from the bench on Oct 4, 2021 (the written order is dated Oct 6). The source is now a news report instead of Clearinghouse. The case is still pending in district court on the state's motion to dismiss (no ruling as of late 2026), and nothing shows the injunction lifted.",
+  "recheck": "monthly",
+  "waiting_for": "Oklahoma County district court: the state's motion to dismiss"
  },
  "2021:HB1904": {
   "status": "blocked",
@@ -24,7 +28,9 @@
   "source": "https://www.kgou.org/health/2023-11-15/oklahoma-supreme-court-maintains-temporary-ban-on-anti-abortion-laws-pending-lawsuit",
   "source_name": "KGOU",
   "checked": "2026-12-15",
-  "note": "The Oklahoma Supreme Court blocked it Oct 25, 2021; its 5-4 opinion of Nov 14, 2023 told the trial court to enter a temporary injunction. The case is still pending, with no later ruling found."
+  "note": "The Oklahoma Supreme Court blocked it Oct 25, 2021; its 5-4 opinion of Nov 14, 2023 told the trial court to enter a temporary injunction. The case is still pending, with no later ruling found.",
+  "recheck": "monthly",
+  "waiting_for": "Oklahoma County district court (temporary injunction since 2023)"
  },
  "2021:HB2441": {
   "status": "blocked",
@@ -33,7 +39,9 @@
   "source": "https://www.publicradiotulsa.org/local-regional/2021-10-04/judges-ruling-clears-the-way-for-3-laws-new-abortion-restrictions-to-take-effect-nov-1",
   "source_name": "Public Radio Tulsa",
   "checked": "2026-12-15",
-  "note": "Same Oct 4, 2021 ruling as HB 1102 (the order is dated Oct 6). The source is now a news report. It is still blocked and the case is still pending."
+  "note": "Same Oct 4, 2021 ruling as HB 1102 (the order is dated Oct 6). The source is now a news report. It is still blocked and the case is still pending.",
+  "recheck": "monthly",
+  "waiting_for": "Oklahoma County district court: the state's motion to dismiss"
  },
  "2021:HB4327": {
   "status": "struck down",
@@ -42,7 +50,9 @@
   "source": "https://www.pbs.org/newshour/politics/oklahoma-supreme-court-strikes-down-2-abortion-bans-procedure-still-illegal-in-most-cases",
   "source_name": "AP",
   "checked": "2026-12-15",
-  "note": "AP via PBS (May 31, 2023): HB 4327 and SB 1503 were struck 6-3 because of their medical-emergency requirement. The source is now an AP news report instead of Clearinghouse. It is a 2022 law, part of the 2021-22 session."
+  "note": "AP via PBS (May 31, 2023): HB 4327 and SB 1503 were struck 6-3 because of their medical-emergency requirement. The source is now an AP news report instead of Clearinghouse. It is a 2022 law, part of the 2021-22 session.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: Oklahoma Supreme Court ruling"
  },
  "2021:SB1503": {
   "status": "struck down",
@@ -51,7 +61,9 @@
   "source": "https://www.pbs.org/newshour/politics/oklahoma-supreme-court-strikes-down-2-abortion-bans-procedure-still-illegal-in-most-cases",
   "source_name": "AP",
   "checked": "2026-12-15",
-  "note": "Same May 31, 2023 ruling, 6-3. The source is now AP. (AP's text misprints it as 'SB 1603'.)"
+  "note": "Same May 31, 2023 ruling, 6-3. The source is now AP. (AP's text misprints it as 'SB 1603'.)",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: Oklahoma Supreme Court ruling"
  },
  "2021:SB612": {
   "status": "struck down",
@@ -60,7 +72,9 @@
   "source": "https://law.justia.com/cases/oklahoma/supreme-court/2023/120543.html",
   "source_name": "Oklahoma Supreme Court",
   "checked": "2026-12-15",
-  "note": "I read the opinion (2023 OK 24, Mar 21, 2023). It holds 63 O.S. 1-731.4 (SB 612) fails strict scrutiny and is 'unconstitutional and therefore unenforceable' as a whole, and it upholds the 1910 ban. The source is now the court's opinion instead of Clearinghouse."
+  "note": "I read the opinion (2023 OK 24, Mar 21, 2023). It holds 63 O.S. 1-731.4 (SB 612) fails strict scrutiny and is 'unconstitutional and therefore unenforceable' as a whole, and it upholds the 1910 ban. The source is now the court's opinion instead of Clearinghouse.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: Oklahoma Supreme Court ruling"
  },
  "2021:SB778": {
   "status": "blocked",
@@ -69,7 +83,9 @@
   "source": "https://www.kgou.org/health/2023-11-15/oklahoma-supreme-court-maintains-temporary-ban-on-anti-abortion-laws-pending-lawsuit",
   "source_name": "KGOU",
   "checked": "2026-12-15",
-  "note": "KGOU confirms SB 778 (an ultrasound 72 hours before an abortion drug) was kept on hold by the 5-4 order of Nov 14, 2023, after the Oct 25, 2021 block. Still pending, with no later ruling found."
+  "note": "KGOU confirms SB 778 (an ultrasound 72 hours before an abortion drug) was kept on hold by the 5-4 order of Nov 14, 2023, after the Oct 25, 2021 block. Still pending, with no later ruling found.",
+  "recheck": "monthly",
+  "waiting_for": "Oklahoma County district court (temporary injunction since 2023)"
  },
  "2021:SB779": {
   "status": "blocked",
@@ -78,6 +94,8 @@
   "source": "https://www.kgou.org/health/2023-11-15/oklahoma-supreme-court-maintains-temporary-ban-on-anti-abortion-laws-pending-lawsuit",
   "source_name": "KGOU",
   "checked": "2026-12-15",
-  "note": "KGOU confirms SB 779 (admitting privileges or an agreement with a nearby physician) is held by the same order. Still pending."
+  "note": "KGOU confirms SB 779 (admitting privileges or an agreement with a nearby physician) is held by the same order. Still pending.",
+  "recheck": "monthly",
+  "waiting_for": "Oklahoma County district court (temporary injunction since 2023)"
  }
 }

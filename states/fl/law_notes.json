@@ -6,7 +6,9 @@
   "source": "https://www.wusf.org/courts-law/2025-05-14/florida-appeals-court-strikes-down-abortion-law-minors-no-parental-consent-demed-unconstitutional",
   "source_name": "WUSF",
   "checked": "2026-12-15",
-  "note": "SB 404 (2020) made parental consent with a judicial waiver law; the 5th DCA (Doe v. Uthmeier, May 14, 2025) held the maturity/best-interest waiver unconstitutional and certified the question. State Court Report lists it pending; no Florida Supreme Court ruling or repeal found."
+  "note": "SB 404 (2020) made parental consent with a judicial waiver law; the 5th DCA (Doe v. Uthmeier, May 14, 2025) held the maturity/best-interest waiver unconstitutional and certified the question. State Court Report lists it pending; no Florida Supreme Court ruling or repeal found.",
+  "recheck": "monthly",
+  "waiting_for": "Florida Supreme Court on the certified question (Doe v. Uthmeier)"
  },
  "2022:HB5": {
   "status": "superseded",
@@ -15,6 +17,8 @@
   "source": "https://www.wusf.org/courts-law/2024-04-01/court-ruling-paves-way-florida-6-week-abortion-ban",
   "source_name": "WUSF",
   "checked": "2026-12-15",
-  "note": "Florida Supreme Court upheld the 15-week law April 1, 2024, which put the 2023 six-week law into effect May 1, 2024; Amendment 4 failed Nov 2024. Words name the replacing bill."
+  "note": "Florida Supreme Court upheld the 15-week law April 1, 2024, which put the 2023 six-week law into effect May 1, 2024; Amendment 4 failed Nov 2024. Words name the replacing bill.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: replaced"
  }
 }

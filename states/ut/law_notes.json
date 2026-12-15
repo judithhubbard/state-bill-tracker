@@ -6,7 +6,9 @@
   "source": "https://www.ksl.com/article/51621961/utah-supreme-court-justice-recuses-himself-from-planned-parenthood-lawsuit-over-abortion-ban",
   "source_name": "KSL",
   "checked": "2026-12-15",
-  "note": "KSL (Sept 9, 2026) confirms the 2020 trigger ban remains under the district court's injunction (TRO June 27, 2022; upheld by the Utah Supreme Court Aug 2024) while a fight over the new three-judge panels (H.B. 392, 2026) is pending. No ruling lifting it found. Source updated to the newer KSL report."
+  "note": "KSL (Sept 9, 2026) confirms the 2020 trigger ban remains under the district court's injunction (TRO June 27, 2022; upheld by the Utah Supreme Court Aug 2024) while a fight over the new three-judge panels (H.B. 392, 2026) is pending. No ruling lifting it found. Source updated to the newer KSL report.",
+  "recheck": "weekly",
+  "waiting_for": "Utah Supreme Court ruling on the three-judge panels (argued Oct 5, 2026); then the trial court's hearing"
  },
  "2023:HB467": {
   "status": "partly repealed",
@@ -15,6 +17,8 @@
   "source": "https://le.utah.gov/~2024/bills/static/HB0560.html",
   "source_name": "Utah Legislature",
   "checked": "2026-12-15",
-  "note": "The clinic provisions were enjoined May 2, 2023 (KSL), but the Legislature's H.B. 560 (2024, 'Licensing Modifications', signed March 14, 2024, effective on signing by two-thirds votes) restores abortion-clinic licensing and lets clinics perform abortions, repealing the enjoined parts (KSL Feb 2024: 'repeal parts of Utah abortion clinic ban'). 'Blocked since 2023' is no longer the current state; the rest of HB 467 is in force."
+  "note": "The clinic provisions were enjoined May 2, 2023 (KSL), but the Legislature's H.B. 560 (2024, 'Licensing Modifications', signed March 14, 2024, effective on signing by two-thirds votes) restores abortion-clinic licensing and lets clinics perform abortions, repealing the enjoined parts (KSL Feb 2024: 'repeal parts of Utah abortion clinic ban'). 'Blocked since 2023' is no longer the current state; the rest of HB 467 is in force.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: repealed"
  }
 }

@@ -6,6 +6,8 @@
   "source": "https://www.cbsnews.com/news/iowa-abortion-ruling-today-2018-06-29",
   "source_name": "CBS News",
   "checked": "2026-12-15",
-  "note": "CBS confirms the Iowa Supreme Court struck the 2017 law's 72-hour wait on June 29, 2018, and the 20-week ban was not challenged. Later laws replaced the wait rather than reviving 72 hours."
+  "note": "CBS confirms the Iowa Supreme Court struck the 2017 law's 72-hour wait on June 29, 2018, and the 20-week ban was not challenged. Later laws replaced the wait rather than reviving 72 hours.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: struck down in 2018"
  }
 }

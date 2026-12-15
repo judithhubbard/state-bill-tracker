@@ -6,7 +6,9 @@
   "source": "https://www.kcur.org/2022-11-28/kansas-judge-blocks-law-banned-prescribing-abortion-pills-telemedicine",
   "source_name": "KCUR",
   "checked": "2026-12-15",
-  "note": "Sen. Sub. for HB 2228 (2015) amended K.S.A. 65-4a10 on administering abortion drugs (Legislature's summary). KCUR: Judge Teresa Watson enjoined 65-4a10's in-person requirement in late Nov 2022 (order dated Nov 23). No later ruling lifting it found; the 2011 requirement it re-enacted is the part blocked."
+  "note": "Sen. Sub. for HB 2228 (2015) amended K.S.A. 65-4a10 on administering abortion drugs (Legislature's summary). KCUR: Judge Teresa Watson enjoined 65-4a10's in-person requirement in late Nov 2022 (order dated Nov 23). No later ruling lifting it found; the 2011 requirement it re-enacted is the part blocked.",
+  "recheck": "monthly",
+  "waiting_for": "Shawnee County (Trust Women v. Bennett): any ruling lifting the 2022 injunction"
  },
  "2015:SB95": {
   "status": "struck down",
@@ -15,7 +17,9 @@
   "source": "https://www.pbs.org/newshour/politics/kansas-top-court-strikes-down-2-anti-abortion-laws-reaffirms-previous-stance-on-state-constitution",
   "source_name": "AP",
   "checked": "2026-12-15",
-  "note": "Facts confirmed (Hodes & Nauser v. Kobach, July 5, 2024, D&E ban unconstitutional). Source replaced: the Yahoo syndication swapped for the PBS/AP story."
+  "note": "Facts confirmed (Hodes & Nauser v. Kobach, July 5, 2024, D&E ban unconstitutional). Source replaced: the Yahoo syndication swapped for the PBS/AP story.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: struck down by the Kansas Supreme Court"
  },
  "2017:SB83": {
   "status": "struck down",
@@ -24,7 +28,9 @@
   "source": "https://johnsoncountypost.com/2026/08/04/johnson-county-abortion-ruling-293199/",
   "source_name": "Johnson County Post",
   "checked": "2026-12-15",
-  "note": "SB 83 added physician information (discipline, malpractice insurance, hospital privileges) to K.S.A. 65-6709. The judgment itself (Johnson County Dist. Ct. 23CV03140, filed Aug 3, 2026) permanently enjoins all of K.S.A. 65-6709 and quotes those physician items, so SB 83 is covered; Johnson County Post reports the ruling. Clearinghouse page was out of date (Dec 2024). 'On appeal' removed: no report of an appeal of this judgment found."
+  "note": "SB 83 added physician information (discipline, malpractice insurance, hospital privileges) to K.S.A. 65-6709. The judgment itself (Johnson County Dist. Ct. 23CV03140, filed Aug 3, 2026) permanently enjoins all of K.S.A. 65-6709 and quotes those physician items, so SB 83 is covered; Johnson County Post reports the ruling. Clearinghouse page was out of date (Dec 2024). 'On appeal' removed: no report of an appeal of this judgment found.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: struck Aug 2026, no appeal found"
  },
  "2023:HB2749": {
   "status": "struck down",
@@ -33,6 +39,8 @@
   "source": "https://johnsoncountypost.com/2026/08/04/johnson-county-abortion-ruling-293199/",
   "source_name": "Johnson County Post",
   "checked": "2026-12-15",
-  "note": "The Aug 3, 2026 judgment permanently enjoins HB 2749's 'most important reason' and added questions (the older reporting law survives); the state had agreed not to enforce HB 2749 until judgment. Passed in 2024 (2023-24 biennium). 'On appeal' removed: no neutral report of an appeal or reopening found."
+  "note": "The Aug 3, 2026 judgment permanently enjoins HB 2749's 'most important reason' and added questions (the older reporting law survives); the state had agreed not to enforce HB 2749 until judgment. Passed in 2024 (2023-24 biennium). 'On appeal' removed: no neutral report of an appeal or reopening found.",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: struck Aug 2026, no appeal found"
  }
 }

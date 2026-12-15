@@ -2,11 +2,13 @@
  "2017:SBXB5": {
   "status": "partly blocked",
   "since": "2026-06-18",
-  "words": "Its complication-plan rule struck down by a court, Jun 2026",
+  "words": "Its complication-plan rule struck down by a court, Jun 2026 (state appealing)",
   "source": "https://www.kcur.org/health/2026-06-18/planned-parenthood-to-resume-missouri-medication-abortions-after-judge-strikes-restrictions",
   "source_name": "KCUR",
   "checked": "2026-12-15",
-  "note": "KCUR and St. Louis Public Radio: Judge Zhang's June 18, 2026 final judgment struck the medication-abortion complication-plan statute (188.021.2, from SB 5) and most other clinic rules. AG said she will appeal to the Missouri Supreme Court; voters kept Amendment 3 on Nov 3, 2026 (Missouri Independent/Stateline)."
+  "note": "KCUR and St. Louis Public Radio: Judge Zhang's June 18, 2026 final judgment struck the medication-abortion complication-plan statute (188.021.2, from SB 5) and most other clinic rules. AG said she will appeal to the Missouri Supreme Court; voters kept Amendment 3 on Nov 3, 2026 (Missouri Independent/Stateline).",
+  "recheck": "monthly",
+  "waiting_for": "Missouri Supreme Court: the state's appeal of the June 2026 judgment"
  },
  "2019:HB126": {
   "status": "blocked",
@@ -15,6 +17,8 @@
   "source": "https://www.courts.mo.gov/file.jsp?id=226097",
   "source_name": "Missouri Court of Appeals",
   "checked": "2026-12-15",
-  "note": "The cited source is the Court of Appeals' Oct 14, 2025 opinion (WD88244), which affirms the preliminary injunction of 188.017 (total ban), 188.056-.058, 188.375 and parts of 188.038 (reasons ban), reissued July 3, 2025 after the Supreme Court vacated the Dec 2024 order. Neutral reports of the June 18, 2026 final judgment do not itemize these bans, so 'struck down June 2026' could not be confirmed; 'blocked since July 2025' is."
+  "note": "The cited source is the Court of Appeals' Oct 14, 2025 opinion (WD88244), which affirms the preliminary injunction of 188.017 (total ban), 188.056-.058, 188.375 and parts of 188.038 (reasons ban), reissued July 3, 2025 after the Supreme Court vacated the Dec 2024 order. Neutral reports of the June 18, 2026 final judgment do not itemize these bans, so 'struck down June 2026' could not be confirmed; 'blocked since July 2025' is.",
+  "recheck": "monthly",
+  "waiting_for": "Missouri Supreme Court: the state's appeal (Planned Parenthood Great Rivers v. Missouri)"
  }
 }

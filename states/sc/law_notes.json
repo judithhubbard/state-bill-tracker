@@ -6,6 +6,8 @@
   "source": "https://wlos.com/news/local/sc-supreme-court-blocks-six-week-abortion-ban",
   "source_name": "WLOS",
   "checked": "2026-12-15",
-  "note": "WLOS confirms that on Jan 5, 2023 the SC Supreme Court held 3-2 that the 2021 Fetal Heartbeat Act (S 1) is unconstitutional. It was later replaced by S 474 (2023)."
+  "note": "WLOS confirms that on Jan 5, 2023 the SC Supreme Court held 3-2 that the 2021 Fetal Heartbeat Act (S 1) is unconstitutional. It was later replaced by S 474 (2023).",
+  "recheck": "quarterly",
+  "waiting_for": "nothing: struck down, replaced"
  }
 }
