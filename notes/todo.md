@@ -16,10 +16,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   zone's Overview), and perhaps "Zone: Analytics: Read" on the token, so the email names the networks and the rule to
   paste; until then it says "no CLOUDFLARE_ZONE_ID". Look at the first email that arrives. Option she has: Workers Paid
   ($5 a month) ends the daily limit.
-- **Texas SB 10's sponsors by chamber (live 2026-12-14):** "Party not shown" for Birdwell, Creighton, Hancock (former
-  senators) and "Schatzline", "Wilson" (bare last names in HB 2696's list): match former members and the Texas House's
-  bare last names (read which Schatzline and which Wilson HB 2696 means from its own page; Leo Wilson is already listed) next time Texas's
-  sponsors are touched. Check a Colorado and a California bill with both houses' sponsors read sensibly.
+- **Texas SB 10's sponsors by chamber (live 2026-12-14):** "Wilson" (Rep. Terry Wilson) matched 2026-12-14 (convert.py's
+  seats(): a bare last name used by one member). Left: members who left during the session (Birdwell, Creighton,
+  Hancock, Schatzline) show "Party not shown", as states/tx/contacts.py keeps only sitting members (its "kept" field is
+  empty): keep departed members with their party. Also check a Colorado and a California bill listing both houses'
+  sponsors. Pre-existing data_check FAIL: Texas 2025 "37 of 1010 leads from bill texts: boilerplate" (SB2467, HB602).
 - **Offered 2026-12-14, not built:** share images (og:image) for bill pages; sitemap lastmod per bill for Google;
   reading Illinois HB 5607's and Michigan HB 6264's texts. Asked, no answer yet: S 6394B on the Earth list.
 - **Texas House elections:** HD 93 and HD 61 still undecided in states/elected_2026.json.

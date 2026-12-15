@@ -20,7 +20,7 @@ Organization's floor reports (states/tx/hro.py); floor votes by member from the 
 """
 import glob, html, json, os, re
 import xml.etree.ElementTree as ET
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -761,6 +761,14 @@ def seats():
             if p.get("dataName"):
                 key = (sid[0], p["dataName"])
                 seat_of[key], party_of[key], full[key] = sid, (p.get("party") or "")[:1], p["name"]
+    # (A member listed as "Wilson, Terry M." is plain "Wilson" in the bill histories when no one else in the house goes by
+    # that last name alone: Terri Leo-Wilson is "Leo Wilson". SB 10 of 2025 showed a bare "Wilson", 2026-12-14.)
+    lasts = Counter((h, d.split(",")[0].strip()) for h, d in list(full))
+    for (h, d) in list(full):
+        last = d.split(",")[0].strip()
+        if "," in d and lasts[(h, last)] == 1 and (h, last) not in full:
+            k = (h, d)
+            seat_of[(h, last)], party_of[(h, last)], full[(h, last)] = seat_of[k], party_of[k], full[k]
     return seat_of, party_of, full
 
 
