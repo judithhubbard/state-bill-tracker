@@ -2183,6 +2183,8 @@ For any other state, states/special.py does the converter's part: `Special` (a s
 code), `together()` (reads each special session with the state's own reading, renumbers and marks its records); Arkansas's
 convert.py is the model. A special session's records need their own `link`s, and a profile that writes `v.p` should
 write `SN(v.p)`.
+The LegiScan states (2026-12-14): `legiscan_convert.load_all()` reads LegiScan's own special sessions (Oklahoma) and
+Tennessee's blocks of numbers (6001, 7001 ...) with their regular session; states/LEGISCAN.md, "Special sessions".
 The old years' light files hold them too (2026-12-10): `states/light.py --specials ST [SESSION]` adds them, already
 numbered "HBXA1", marked `xs` and with their own link, changing nothing else in the file (states/LIGHT.md, "Special
 sessions").

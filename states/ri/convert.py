@@ -275,7 +275,8 @@ class RhodeIsland(L.Rules):
             _EXPLAINED = L.read_json(os.path.join(P.DATA, "texts_raw.json"), {}) or {}
         year = str((b.get("session") or {}).get("year_start") or "")
         num = L.number(b.get("bill_number") or "")
-        text = (_EXPLAINED.get(year) or {}).get(num) or ""
+        # (Keyed by the regular session's numbers: a special session's bill has none of its own there.)
+        text = "" if L.special_bill(b) else (_EXPLAINED.get(year) or {}).get(num) or ""
         if len(text.split()) >= 6:
             return text, "From the Legislative Council's explanation of the bill as introduced."
         heading, plain = parts(b)
@@ -307,7 +308,7 @@ class RhodeIsland(L.Rules):
         return b.get("url") or ""
 
     def seat(self, session, pid, house, name):
-        return _seats(session).get(pid)
+        return _seats(int(session)).get(pid)  # (a special session's: its year's seats)
 
     def earlier_key(self, b, kind):
         heading, plain = parts(b)
@@ -338,7 +339,7 @@ def sessions():
 def load_session(session):
     """(records, number -> record index, fetched time, delegation), with earlier years' versions linked."""
     if session not in _LOADED:
-        recs, index, fetched = L.load_session(RULES, session)
+        recs, index, fetched = L.load_all(RULES, session)
         older = {s: load_session(s)[0] for s in sessions() if session - 2 <= s < session}
         L.link_earlier(RULES, session, recs, older)
         _LOADED[session] = (recs, index, fetched)

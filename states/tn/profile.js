@@ -46,10 +46,11 @@ const STATE = {
 
   // Each bill's page on the General Assembly's site (v.link, from LegiScan's record) and on LegiScan.
   billUrl: (p, session = DATA.session) => `https://wapp.capitol.tn.gov/apps/BillInfo/Default.aspx?BillNumber=${STATE.padded(p)}&GA=${114 + (session - 2025) / 2}`,
-  padded: (p) => p.replace(/^([A-Z]+)(\d+)$/, (m, k, n) => k + n.padStart(4, "0")),
+  // (An extraordinary session's record, "HBXB7001", is LegiScan's and the General Assembly's HB 7001 of the same session.)
+  padded: (p) => p.replace(/X[A-I](?=\d+$)/, "").replace(/^([A-Z]+)(\d+)$/, (m, k, n) => k + n.padStart(4, "0")),
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => `${link(v.link || STATE.billUrl(v.p), `${esc(v.p)}: status, text and amendments`)} · ${link(`https://legiscan.com/TN/bill/${STATE.padded(v.p)}/${DATA.session}`, "on LegiScan")}`).join("<br>");
+    return b.vers.map((v) => `${link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))}: status, text and amendments`)} · ${link(`https://legiscan.com/TN/bill/${STATE.padded(v.p)}/${DATA.session}`, "on LegiScan")}`).join("<br>");
   },
 
   // Each year's session starts the second Tuesday of January (Tennessee Constitution, Art. II, sec. 8) and usually

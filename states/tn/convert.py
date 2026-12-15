@@ -2,8 +2,10 @@
 Assembly's own site, capitol.tn.gov, asks automated readers not to), in the shape build_data.py reads. The shared reading
 is states/legiscan_convert.py; this file says what's particular to Tennessee.
 
-- What's shown: House and Senate Bills of each General Assembly's regular sessions (numbers under 6000: extraordinary
-  sessions' bills are numbered from 6001 and 7001 in the same files, and left out), and the joint resolutions that
+- What's shown: House and Senate Bills of each General Assembly's regular sessions, and since 2026-12-14 its
+  extraordinary sessions' (numbered from 6001, 7001 ... in the same files: `inline_from`, each block of a thousand one
+  session, in order of their first day: the 114th's January 2025 session is 6001 on, its May 2026 one 7001 on; shown
+  with the General Assembly's bills, marked "xs" and numbered "HBXA6001", states/special.py), and the joint resolutions that
   propose amendments to the Tennessee Constitution ("A RESOLUTION to propose an amendment to Article II, Section 28 of
   the Constitution of Tennessee ..."). Other resolutions are left out.
 - Companions: every bill is filed in both houses with the same text, a House Bill and a Senate Bill (LegiScan's sasts
@@ -265,6 +267,7 @@ class Tennessee(L.Rules):
     timezone = P.TIMEZONE
     lower = "H"
     gates = {"Calendar", "Calendar and Rules"}
+    inline_from = 6000  # extraordinary sessions' bills: 6001, 7001 ... (one block a session)
 
     def veto_memo(self, session, rec):
         """The governor's letter, copied by hand into states/tn/vetoes_by_hand.json (states/letters.py's by_hand()): every
@@ -276,8 +279,8 @@ class Tennessee(L.Rules):
     def include(self, b):
         n = b.get("bill_number") or ""
         m = re.match(r"([A-Z]+)0*(\d+)$", n)
-        if not m or int(m.group(2)) >= 6000:
-            return None  # extraordinary sessions' bills (6001, 7001 ...)
+        if not m:
+            return None
         if m.group(1) in ("HB", "SB"):
             return "bill"
         if m.group(1) in ("HJR", "SJR") and AMENDMENT.search(L.text(b.get("title"))) and not re.search(r"United States", L.text(b.get("title"))[:120]):
@@ -376,7 +379,7 @@ class Tennessee(L.Rules):
         return b.get("state_link") or b.get("url") or ""
 
     def seat(self, session, pid, house, name):
-        return _seats(session).get(pid)
+        return _seats(int(session)).get(pid)  # (a special session's: its General Assembly's seats)
 
     def earlier_key(self, b, kind):
         d = re.sub(r"^As (?:introduced|enacted|amended)[^,]*,\s*", "", summary_text(b)).lower()
@@ -406,7 +409,7 @@ def sessions():
 def load_session(session):
     """(records, number -> record index, fetched time, delegation), with earlier sessions' versions linked."""
     if session not in _LOADED:
-        recs, index, fetched = L.load_session(RULES, session)
+        recs, index, fetched = L.load_all(RULES, session)
         older = {s: load_session(s)[0] for s in sessions() if session - 4 <= s < session}
         L.link_earlier(RULES, session, recs, older)
         _LOADED[session] = (recs, index, fetched)

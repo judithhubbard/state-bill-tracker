@@ -46,7 +46,7 @@ const STATE = {
   },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => link(v.link || `https://legiscan.com/RI/bill/${v.p}/${DATA.session}`, `${esc(v.p)}: status, text and votes on LegiScan`)).join("<br>") +
+    return b.vers.map((v) => link(v.link || `https://legiscan.com/RI/bill/${v.p}/${DATA.session}`, `${esc(SN(v.p))}: status, text and votes on LegiScan`)).join("<br>") +
       `<br>${link("https://status.rilegislature.gov/", "The General Assembly's bill status search")}`;
   },
 

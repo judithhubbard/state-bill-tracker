@@ -187,6 +187,8 @@ class Oklahoma(L.Rules):
         self.raw_titles = {}
         self._summaries = None
 
+    legislature_years = 2  # (a Legislature's special sessions, both years', are read with its odd year's key)
+
     def session_folders(self):
         """{first (odd) year of the Legislature: folder}: the even year's LegiScan session holds the whole Legislature,
         once it has at least as many bills as the odd year's (before then it's the second year's prefiled bills)."""
@@ -207,7 +209,7 @@ class Oklahoma(L.Rules):
 
     def include(self, b):
         n = b.get("bill_number") or ""
-        m = re.match(r"([A-Z]+)0*(\d+)$", n)
+        m = re.match(r"([A-Z]+)0*(\d+)X*$", n)  # (a special session's "HB1010XX", if LegiScan writes it so)
         if not m:
             return None
         if m.group(1) in ("HB", "SB"):
@@ -394,7 +396,7 @@ class Oklahoma(L.Rules):
         return (b.get("state_link") or b.get("url") or "").replace("http://", "https://")
 
     def seat(self, session, pid, house, name):
-        return _seats(session).get(pid)
+        return _seats(int(session)).get(pid)  # (a special session's: its Legislature's seats)
 
     def earlier_key(self, b, kind):
         t = L.text(b.get("title"))
@@ -429,10 +431,12 @@ def sessions():
 def load_session(session):
     """(records, number -> record index, fetched time, delegation), with earlier sessions' versions linked."""
     if session not in _LOADED:
-        recs, index, fetched = L.load_session(RULES, session)
-        for r in recs:
-            raw = RULES.raw_titles.get(r["nums"][0], "")
-            r["shell"] = bool(SHELL.match(raw)) and r["stage"] <= 1
+        def finish(s, recs, index):
+            # (Per session, before the next is read: raw_titles is keyed by number.)
+            for r in recs:
+                raw = RULES.raw_titles.get(r["nums"][0], "")
+                r["shell"] = bool(SHELL.match(raw)) and r["stage"] <= 1
+        recs, index, fetched = L.load_all(RULES, session, finish)
         older = {s: load_session(s)[0] for s in sessions() if session - 4 <= s < session}
         L.link_earlier(RULES, session, recs, older)
         _LOADED[session] = (recs, index, fetched)
