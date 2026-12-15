@@ -8,6 +8,26 @@ in docs/hosting.md's launch checklist.
 
 Each item says what's left, who it waits on, and when to look again. Detail lives in the notes each names.
 
+- **Site review of 2026-12-15 (as visitors arriving in January would see it; screenshots at 1100 and 375, light and
+  dark; timings with Chrome run natively): no sideways scroll, no script errors; pages show in about 0.5 s on a computer,
+  1-1.5 s on a phone connection.** Found, in order:
+  1. **Fixed:** legislators' pages lost their served title ("Asm. Anna Kelles · New York Bill Tracker"): the script put
+     back "New York Bill Tracker", which Google reads after running it (tracker.html, the page title line).
+  2. **"Use my location" for Your legislators** (the owner asked 2026-12-15): the browser's location to the Census
+     geocoder's coordinates lookup (geographies/coordinates, the same answer as the address lookup, home.js's lookUp()),
+     nothing kept but the districts. To build, with a screenshot first.
+  3. **"What it does" leading with boilerplate:** Ohio HB 96's description is "This analysis is arranged by state agency
+     in alphabetical order."; Ohio SB 1's has "❖" bullets. Add a data_check for summaries whose first sentence is about
+     the document ("This analysis", "This bill summary") and drop that sentence, every state.
+  4. **Issue pages' excerpts begin mid-sentence:** "And 2) the student may use monies ...", "... of education is to
+     require ..." (College costs). Start excerpts at a sentence, or leave them out.
+  5. **Arizona HCR 2048 on College costs** sits under "Passed a committee" with "Removed from the ballot by court
+     order": check its stage (it passed both houses?) and where issue pages group such measures.
+  6. **Bill pages say "Signed into law · Chapter 432 · Dec 14, 2026" twice** (beside the title and under the steps).
+  7. **Your bills for a first-time visitor:** "Your lists · 2" with nothing starred, and the empty "Your actions" box
+     first; a pointer to finding bills (search, a state) would help more.
+  8. **Short forms per state** (TxDOT, CalPERS, PennDOT ...) after the site-wide ones in bill_worker.js's SHORT_FORMS.
+
 - **Cloudflare scrapers (2026-12-14):** the free plan's 100,000 Function runs a day (bill and legislator pages) came near
   twice in one day from scrapers posing as browsers; the owner's "Scraper networks" rule (Managed Challenge on bill pages
   from ASNs 64249 212238 9009 62874 30058 55470 396356 27411 18779 3257) and the DataForSEO/KeenableBot block brought it
