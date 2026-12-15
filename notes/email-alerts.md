@@ -1,4 +1,8 @@
-# Email alerts (2026-12-10). Being built, hidden: not to be put out until the owner says so.
+# Email alerts (2026-12-10). Public since 2026-12-15 (the owner: yes): ALLOW is "*", lists_pages/emails.js shows the
+links in every browser, Resend's webhook (bounced, complained, suppressed) and its secret RESEND_WEBHOOK are in, and the
+About page's "How can you use this tracker" says "or get an email when they do" (the owner's yes). Resend's free plan
+is listed at 100 emails a day and 3,000 a month: a failed send is tried again the next morning; move to the paid plan
+when sign-ups near 80.
 
 ## Built so far
 - `alerts_worker/` (Worker `state-alerts`, at statebilltracker.org/emails/*, its data in the D1 database `state-alerts`):

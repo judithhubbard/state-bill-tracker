@@ -1,6 +1,6 @@
 // The bill emails in the pages (notes/email-alerts.md; alerts_worker/ sends them): the "Email me updates" link, and a
-// signed-up browser's stars kept in step with its emails. Not public yet (2026-12-10): nothing shows, and nothing is
-// sent, in a browser that hasn't opened /your-bills/?emails=test.
+// signed-up browser's stars kept in step with its emails. Public since 2026-12-15 (the owner); before, only a browser
+// that had opened /your-bills/?emails=test saw it.
 const BillEmails = (() => {
   const KEY = "abt-emails", TEST = "abt-emails-test";   // KEY: {key, sent: [starred bills the Worker has], stars: emails cover them (missing: yes), lists: [slugs they cover], msent: [legislators followed the Worker has]}
   const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -8,7 +8,7 @@ const BillEmails = (() => {
   const rec = () => { try { const o = JSON.parse(get(KEY)); return o && o.key ? o : null; } catch (e) { return null; } };
   const site = location.hostname === "statebilltracker.org";
   if (/[?&]emails=test\b/.test(location.search)) put(TEST, "1");
-  const shown = () => site && !!(get(TEST) || rec());
+  const shown = () => site;
   // Every starred bill in this browser, "ny:2025:S120".
   function stars() {
     const out = [];

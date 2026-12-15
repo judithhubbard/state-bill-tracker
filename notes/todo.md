@@ -269,7 +269,8 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
     Arizona 2017-22's topics and 22 for Minnesota's older years on 2026-12-01) with GitHub's count. Noted with the ballot
     results (2026-11-30), not yet looked at: "Delaware's explainer says 'the Legislature'; CT and HI's alternative routes
     drawn as one passage."
-16a. **Email alerts: built, hidden, tested by the owner only** (notes/email-alerts.md; not to be public until she says so).
+16a. Done 2026-12-15: email alerts open to everyone (notes/email-alerts.md). Watch sign-ups against Resend's free
+    plan (100 a day). Was: **Email alerts: built, hidden, tested by the owner only** (notes/email-alerts.md; not to be public until she says so).
     She approved the email's look 2026-12-10. Built 2026-12-11 (hidden as before): the link in an opened bill; the
     button opening the contact box; meetings moved or gone from an agenda (the data can't say "canceled"); signing in on
     another browser; bounces and complaints; bills that died when their session ended. Left for her: set up Resend's
