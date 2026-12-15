@@ -83,6 +83,8 @@ def networks():
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             d = json.load(r)
+        if d.get("errors"):
+            return "Cloudflare said: " + "; ".join(e.get("message", "") for e in d["errors"])[:300]
         rows = d["data"]["viewer"]["zones"][0]["httpRequestsAdaptiveGroups"]
     except Exception as e:
         return f"couldn't read them ({type(e).__name__}; the token may need Zone Analytics: Read)"
