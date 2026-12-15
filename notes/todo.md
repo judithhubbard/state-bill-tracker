@@ -12,9 +12,8 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   twice in one day from scrapers posing as browsers; the owner's "Scraper networks" rule (Managed Challenge on bill pages
   from ASNs 64249 212238 9009 62874 30058 55470 396356 27411 18779 3257) and the DataForSEO/KeenableBot block brought it
   back (docs/hosting.md). usage-watch.yml checks every 30 minutes and emails once each at 25% (before noon UTC), 50%, 75%.
-  Waits on the owner: the repository variable CLOUDFLARE_ZONE_ID (`gh variable set CLOUDFLARE_ZONE_ID --body ...`, from the
-  zone's Overview), and perhaps "Zone: Analytics: Read" on the token, so the email names the networks and the rule to
-  paste; until then it says "no CLOUDFLARE_ZONE_ID". Look at the first email that arrives. Option she has: Workers Paid
+  Zone ID and the token's Analytics permission set 2026-12-14; the networks show in every run's summary. Look at the
+  first email that arrives; when the owner adds a network to the rule, add it to cf_usage.py's RULE too. Option she has: Workers Paid
   ($5 a month) ends the daily limit.
 - **Texas SB 10's sponsors by chamber (live 2026-12-14):** "Wilson" (Rep. Terry Wilson) matched 2026-12-14 (convert.py's
   seats(): a bare last name used by one member). Left: members who left during the session (Birdwell, Creighton,

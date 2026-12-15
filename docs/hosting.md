@@ -190,6 +190,14 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   Bot Fight Mode (can't be skipped for the site's own checks from GitHub or for link-preview fetchers) and "Block AI
   bots" (AI search engines cite the site). New networks: tail the deployment (`wrangler pages deployment tail <id>
   --format json`, the request's `cf.asn`) and add them to the list; or Workers Paid ($5 a month).
+- **The usage watch (2026-12-14, the owner):** .github/workflows/usage-watch.yml runs tools/cf_usage.py every 30 minutes
+  and fails (GitHub emails the owner) once a day at each of 25% (before noon UTC), 50% and 75% of the 100,000 runs. Each
+  run's summary and each email name the last hour's top networks on bill pages, leaving out verified crawlers and
+  requests already blocked or challenged, and give the "Scraper networks" rule with any network over 15% of the hour
+  added (cf_usage.py's RULE: keep it in step with the rule in Cloudflare). The free plan's analytics give visitors'
+  addresses, not networks: each address's network comes from iptoasn.com's public table (ip2asn-v4.tsv.gz, about 9 MB,
+  downloaded weekly into the workflow's cache), looked up inside the run. Needs the repository variable
+  CLOUDFLARE_ZONE_ID and "Zone: Analytics: Read" on the deploy token (both set 2026-12-14).
 - **`artifact_urls.json` is empty.** Never publish to the NY Claude copies from here.
 
 The notes below are ny-bill-tracker's, copied as they were. They describe the code as it stands.
