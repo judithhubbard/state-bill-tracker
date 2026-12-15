@@ -257,7 +257,7 @@ const WatchRows = (() => {
       due ? `<span class="wr-dl">${h(due).replace(/\b([A-Z][a-z]{2}) (\d)/g, "$1 $2")}</span>` : x.out && (opt.byState || opt.groupBy === "side" || opt.groupBy === "latest") && !/ · floor votes over$/.test(x.label || "") ? '<span class="wr-dl">Out of time this session</span>' : ""].filter(Boolean).join("");
     // The sponsors' party before the status words, "D", "R" or "D+R" (x.party: build_data.py's sponsor_class(), as on the
     // issue pages; none for committee bills; 2026-12-06), its meaning on the dotted word itself (partyTag()).
-    const pty = partyTag(x.party), stg = `<span class="stg s${x.stage}${over}">${h(x.label)}</span>`;
+    const pty = partyTag(x.party), stg = `<span class="stg s${BillFacts.shade(x.stage, x.label)}${over}">${h(x.label)}</span>`;
     const where = `<span class="wr-where bstat">${x.found ? BillFacts.pips(x.stage, uni, over.trim(), x.label, x.st, x.full || x.num) + (pty ? `<span class="wr-stl">${pty}${stg}</span>` : stg) + rodds : ""}`
       + `${when ? `<span class="stw">${when}</span>` : ""}</span>`;
     // (Outside the row's button, as "Filed again".)

@@ -761,7 +761,15 @@ const BillFacts = (() => {
   const steps = (uni, st, ng) => ng ? ["In committee", "On the floor", "Adopted by one house", "Adopted by both houses"] : [...(uni ? ["In committee", "On the floor", "Passed"] : ["In committee", "On the floor", "Passed one house", "Passed both houses"]),
     st === "us" ? "President" : st === "dc" ? "Mayor" : "Governor", "Law"];
   const pipTip = (uni, st, now, ng) => `${steps(uni, st, ng).join(" → ")}${now ? `; now: ${now}` : ""}`;
+  // The stage a bill's colors show: an amendment or measure that went to the voters stops at stage 3 (passed both
+  // houses), but its colors show the voters' result, approved as a law's, rejected as a veto's (2026-12-15, the owner: an
+  // approved amendment was still amber). now: its status words.
+  function shade(stage, now) {
+    const k = +stage || 0;
+    return k === 3 && /^Approved by (?:the )?voters/.test(now || "") ? 5 : k === 3 && /^Rejected by (?:the )?voters/.test(now || "") ? 6 : k;
+  }
   function pips(stage, uni, more, now, st, num) {
+    stage = shade(stage, now);
     // Five steps, four in a one-house legislature (2026-12-02, the owner: "two grey blocks" after passing both houses read
     // as two steps left while the bill's picture shows one, the governor): the governor and the law are the last block,
     // outlined while the bill is on the governor's desk (stage 4).
@@ -913,6 +921,6 @@ const BillFacts = (() => {
     if (/^(?:reported|approved|favorabl)/.test(a)) return "Approved";
     return "";
   }
-  return { make, words, nextStep, newsDay, isNew, ROUTINE, AUTHORS, WEIGHT, weightOf, vetoPaper, overrideFailed, overrideWords, hash, runProfile, commPlain, commThe, pips, pipTip, oneHouse, numText, specialOf, oddsLine, stepNow, restates, restateVerb };
+  return { make, words, nextStep, newsDay, isNew, ROUTINE, AUTHORS, WEIGHT, weightOf, vetoPaper, overrideFailed, overrideWords, hash, runProfile, commPlain, commThe, pips, shade, pipTip, oneHouse, numText, specialOf, oddsLine, stepNow, restates, restateVerb };
 })();
 if (typeof module !== "undefined") module.exports = BillFacts;

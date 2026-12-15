@@ -87,10 +87,15 @@ const IV = (() => {
     const groups = [["d", ONE === "us" ? "On the President\u2019s desk" : "On the governor\u2019s desk", ""], ["m", "Passed a committee", "Out of a committee and still alive"],
                     ["w", "In committee", ""], ["p", "Prefiled for next session", ""], ["l", "Became law this session", ""], ["v", "Sent to the voters", "Constitutional amendments and other measures that passed the legislature and go to a statewide vote."], ["o", "Out of time", "Floor votes are over: these die when the session ends unless lawmakers return."]];
     const n = lis.length;
+    // (Its groups in a column beside the bills, each with its count and a link to it, as on Your bills; narrower than
+    // 1000px, "Jump to a group" above them. 2026-12-15, the owner: the laws were four groups down, after 192 bills in
+    // committee, with no sign of them.)
     box.innerHTML = "";
-    box.append(firstLine(me, lis.some((li) => li.dataset.st === me)));
-    if (!n) { box.insertAdjacentHTML("beforeend", `<p class="vnone">No bills ${filtered() ? "match these choices" : "on this issue"} this session.</p>`); return; }
-    if (!lis.some((li) => !"xov".includes(li.dataset.g))) box.insertAdjacentHTML("beforeend", `<p class="vnone">None of this session's bills on this issue is still moving.</p>`);
+    const main = document.createElement("div");
+    main.className = "vmain";
+    main.append(firstLine(me, lis.some((li) => li.dataset.st === me)));
+    if (!n) { main.insertAdjacentHTML("beforeend", `<p class="vnone">No bills ${filtered() ? "match these choices" : "on this issue"} this session.</p>`); box.append(main); return; }
+    if (!lis.some((li) => !"xov".includes(li.dataset.g))) main.insertAdjacentHTML("beforeend", `<p class="vnone">None of this session's bills on this issue is still moving.</p>`);
     for (const [g, head, note] of groups) {
       const these = lis.filter((li) => li.dataset.g === g).sort(order);
       if (!these.length) continue;
@@ -101,7 +106,7 @@ const IV = (() => {
       const all = OPENED.has(g) || these.length <= FEW + 1, one = ONE || new Set(these.map((li) => li.dataset.st)).size === 1;
       sec.append(all && these.length > FEW + 1 && !one ? byState(these, `s${g}`, me) : list(all ? these : these.slice(0, FEW), `s${g}`, true));
       if (!all) sec.insertAdjacentHTML("beforeend", `<button type="button" class="vmore" data-g="${g}">Show all ${these.length}${one ? "" : ", by state"}</button>`);
-      box.append(sec);
+      main.append(sec);
     }
     const out = lis.filter((li) => li.dataset.g === "x").sort((a, b) => date(b).localeCompare(date(a)));
     if (out.length) {
@@ -112,8 +117,44 @@ const IV = (() => {
       d.innerHTML = `<summary><h2>Didn't pass <small>${out.length}</small></h2></summary>`;
       d.append(out.length > FEW + 1 && !ONE ? byState(out, "sx", me) : list(out, "sx", true));
       d.addEventListener("toggle", () => { if (d.open) OPENED.add("x"); else OPENED.delete("x"); });
-      box.append(d);
+      main.append(d);
     }
+    sideNav(box, main);
+  }
+
+  // The column and the phone's menu, from the groups drawn in main (two or more).
+  function sideNav(box, main) {
+    const secs = $$(":scope > .vgrp", main).map((s) => [s.id, s.querySelector("h2").firstChild.textContent.trim().replace(/ (?:this session|for next session)$/, ""), s.querySelector("h2 small")?.textContent || ""]);
+    if (secs.length < 2) { box.append(main); return; }
+    const lay = document.createElement("div");
+    lay.className = "vlay";
+    lay.innerHTML = `<nav class="vcol" aria-label="This session's groups"><p class="yl-sh">This session</p><div class="yl-secl">${secs.map(([id, t, c]) => `<button type="button" class="yl-sec" data-jump="${id}"><span class="yl-st">${esc(t)}</span><span class="yl-sn">${esc(c)}</span></button>`).join("")}</div></nav>`;
+    const sel = document.createElement("select");
+    sel.className = "secsel vjump";
+    sel.setAttribute("aria-label", "Jump to a group");
+    sel.innerHTML = `<option value="">Jump to a group\u2026</option>${secs.map(([id, t, c]) => `<option value="${id}">${esc(t)} (${esc(c)})</option>`).join("")}`;
+    main.prepend(sel);
+    lay.append(main);
+    box.append(lay);
+    spy();
+  }
+  // Goes to a group (opening "Didn't pass"), its heading just under the bar.
+  function jump(id) {
+    const g = document.getElementById(id);
+    if (!g) return;
+    if (g.tagName === "DETAILS") { g.open = true; OPENED.add("x"); }
+    scrollTo({ top: g.getBoundingClientRect().top + scrollY - bar.offsetHeight - 8 });
+    countOnce("issue/jumped to a group");
+    spy();
+  }
+  // The group in view, marked in the column; the column just under the bar.
+  function spy() {
+    const col = $(".vcol");
+    if (!col) return;
+    col.style.top = `${bar.offsetHeight + 12}px`;
+    let at = "";
+    for (const s of $$("#v-session .vgrp")) if (s.getBoundingClientRect().top <= bar.offsetHeight + 40) at = s.id;
+    for (const b of $$(".yl-sec", col)) { const on = b.dataset.jump === at; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }
   }
   function laws(box, lis, me) {
     box.innerHTML = "";
@@ -322,6 +363,10 @@ const IV = (() => {
     if (g.tagName === "DETAILS") { g.open = true; OPENED.add("x"); }
     g.scrollIntoView({ behavior: "smooth", block: "start" });
   });
+  document.addEventListener("click", (e) => { const b = e.target.closest(".vcol [data-jump]"); if (b) jump(b.dataset.jump); });
+  document.addEventListener("change", (e) => { if (e.target.matches(".vjump") && e.target.value) { const id = e.target.value; e.target.value = ""; jump(id); } });
+  let SPY = 0;
+  addEventListener("scroll", () => { if (!SPY && VIEW === "session") SPY = requestAnimationFrame(() => { SPY = 0; spy(); }); }, { passive: true });
   // The bar's Follow: the button beside the title (lists_pages/issuefollow.js), shown here once the title is out of view.
   $(".ibfol").addEventListener("click", () => $("#ifollow button.fb")?.click());
   const stuck = () => bar.classList.toggle("stuck", bar.getBoundingClientRect().top <= 0.5 && scrollY > 40);

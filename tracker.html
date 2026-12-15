@@ -3135,7 +3135,7 @@ function commWhere(b) {
 // The status label (colored by stage, lists_pages/rows.css's .stg) and the grey line under it.
 function statusText(b) {
   const [t, small, over] = statusParts(b);
-  return `<span class="stg s${b.stage}${over}">${esc(t)}</span><span class="stw">${esc(small)}</span>`;
+  return `<span class="stg s${BillFacts.shade(b.stage, t)}${over}">${esc(t)}</span><span class="stw">${esc(small)}</span>`;
 }
 
 // ---- What's next and who to contact (current session only) ----
@@ -5174,7 +5174,7 @@ function planFor(b, stance = "support") {
     what = `<p class="when">${esc(lapsedAmend(b))}.</p>`;
   } else if (b.stage === 3 && isAmendment(b)) {
     what = secondPassage(b)
-      ? `<p class="when">${STATE.amendmentOnce ? "" : "Second passage. "}${ballotText(b)}</p>`
+      ? `<p class="when">${STATE.amendmentOnce ? "" : `Second passage${firstRound(b)}. `}${ballotText(b)}</p>`
       : `<p class="when">${STATE.amendmentAgain ? STATE.amendmentAgain(b) : `Next: the Legislature elected in November ${DATA.session + 1} has to pass it again; then it goes to the voters.`}</p>`;
     if (!secondPassage(b)) book.reps(BOTH, A("pass it again in the next Legislature", "vote against it when it comes back"));
   } else if (b.stage === 3) {
@@ -8760,7 +8760,7 @@ function similarBlock(b) {
     const o = BILLS[j];
     return `<li class="s${o.stage}"><span class="bn">${billBtn(o)}</span>
       <span class="sim-t">${esc(o.title)}${s >= 70 ? ` <span class="twin">Nearly the same</span>` : ""}</span>
-      <span class="oc"><span class="stg s${o.stage}${statusParts(o)[2]}">${esc(statusLabel(o))}</span></span></li>`;
+      <span class="oc"><span class="stg s${BillFacts.shade(o.stage, statusLabel(o))}${statusParts(o)[2]}">${esc(statusLabel(o))}</span></span></li>`;
   }).join("")}</ol></div>`;
 }
 // Filed again (2026-12-07, the owner's; build_data.py's refiled_links()): the version of a bill that died with its
@@ -8780,6 +8780,15 @@ function refiledLine(b) {
   const first = e[1].split(" / ")[0], page = sessionPage(e[0]), what = `${BillFacts.numText(STATE.code, first)} in ${span(e[0])}`;
   const tip = "Bills that don't pass by the end of a session die. This one was introduced again in a later session, under a new number.";
   return `<p class="again">${TERM("Filed again", tip)}${typeof e[5] === "string" ? ` by ${esc(e[5])}` : ""} as ${page ? `<a href="${esc(`${page}#${baseNum(first)}`)}">${esc(what)} ›</a>` : esc(what)}</p>`;
+}
+// An amendment's first round, named and linked from its second: "; first passed in 2025 as SJ 247 ›" (2026-12-15, the
+// owner: an amendment that must pass twice should show both rounds). The latest earlier session in which it passed both
+// houses (b.hist, as "This bill in other sessions" lists them); "" when none is linked.
+function firstRound(b) {
+  const e = (b.hist || []).filter((x) => x[0] < DATA.session && x[2] >= 3).sort((x, y) => y[0] - x[0])[0];
+  if (!e) return "";
+  const first = e[1].split(" / ")[0], page = sessionPage(e[0]), what = BillFacts.numText(STATE.code, first);
+  return `; first passed in ${esc(span(e[0]))} as ${page ? `<a href="${esc(`${page}#${baseNum(first)}`)}">${esc(what)} ›</a>` : esc(what)}`;
 }
 function lineage(b) {
   if (!b.hist.length) return "";
@@ -10118,7 +10127,7 @@ function watchCard(x, bodyOnly) {
           ? `${watchButton(b, false)}${EMBED?.own
             ? `${sideButtons(b, x.stance, `data-lstance="${b.idx}"`)}<button class="lremove" type="button" data-lremove="${b.idx}" aria-label="Remove ${esc(SN(b.nums[0]))} from this list" title="Remove from this list (not from your watchlist)">Remove</button>`
             : `<span class="stance fixed ${x.stance}" title="The position of whoever shared this list">${x.stance === "oppose" ? "Oppose" : "Support"}</span>`}`
-          : watchButton(b, true, true)}</div><span class="stg s${b.stage}${statusParts(b)[2]}">${esc(statusLabel(b))}${esc(due)}</span></div>
+          : watchButton(b, true, true)}</div><span class="stg s${BillFacts.shade(b.stage, statusLabel(b))}${statusParts(b)[2]}">${esc(statusLabel(b))}${esc(due)}</span></div>
         <h3><button class="wtitle" type="button" data-wtitle aria-expanded="${open}">${esc(b.title)}</button>${SHARED ? "" : newsTags(b)}</h3>
         ${b.sponsors.length ? `<p class="wspons">${sponsorsLine(b)}</p>` : ""}
         ${x.key ? `<div class="wask"><span><b>${esc(andList([x.key, ...(x.more || [])].map(titleOf)))}:</b> ${esc(x.key.ask)}</span>${x.more?.length ? "" : `<button class="act-btn small primary" type="button" data-email="${b.idx}">${copyLabel(x.key)}</button>`}</div>` : ""}

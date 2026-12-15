@@ -320,6 +320,24 @@ ul.bills li.emb .lite p.lnote { margin: 0; font-size: 13px; color: var(--ink-2);
 .isum .skey b { color: var(--ink); font-weight: 700; }
 /* The views: This session's groups and Laws passed's states, from the list's rows (issueviews.js). */
 .iview { margin-top: 14px; }
+/* This session's groups in a column beside the bills (2026-12-15, the owner), the look of Your bills' column (common.css's
+   .yl-sec, copied: issue pages don't load common.css); narrower than 1000px, "Jump to a group" above the bills. */
+@media (min-width: 1000px) {
+  .vlay { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .vcol { position: sticky; top: 96px; max-height: calc(100vh - 110px); overflow-y: auto; margin-top: 22px; }
+  .vjump { display: none !important; }
+}
+@media (max-width: 999.98px) { .vcol { display: none; } }
+.vcol .yl-secl { display: flex; flex-direction: column; border-left: 1px solid var(--rule); }
+.vcol .yl-sh { margin: 0 0 6px; font: 700 12px/1.3 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
+.vcol .yl-sec { display: flex; align-items: baseline; gap: 8px; width: 100%; margin: 0 0 0 -1px; padding: 5px 8px 5px 11px; border: 0; border-left: 2px solid transparent; background: none;
+  font: 400 14px/1.3 var(--body); color: var(--ink-2); text-align: left; cursor: pointer; border-radius: 0 6px 6px 0; }
+.vcol .yl-sec:hover { color: var(--navy); background: color-mix(in srgb, var(--navy) 6%, transparent); }
+.vcol .yl-sec.on { color: var(--ink); font-weight: 600; border-left-color: var(--navy); }
+.vcol .yl-sec:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
+.vcol .yl-st { flex: 1 1 auto; min-width: 0; }
+.vcol .yl-sn { flex: 0 0 auto; font-size: 12.5px; color: var(--ink-2); font-weight: 400; font-variant-numeric: tabular-nums; }
+.vjump { display: block; width: 100%; margin: 12px 0 4px; padding: 9px 10px; font: 600 15px/1.3 var(--body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
 .vfirst { font-size: 14px; color: var(--ink-2); margin: 0 0 4px; }
 .vfirst label { position: relative; display: inline-block; }
 .vfirst .vlink { color: var(--navy); text-decoration: underline; cursor: pointer; }
@@ -649,6 +667,13 @@ def css():
     # (A bill row's parts, the pips and the status label: lists_pages/rows.css, the same styles as every bill row.)
     rows = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "rows.css"), encoding="utf-8").read()
     return tokens() + CSS_PARTS + rows
+
+
+def shade(stage, now=""):
+    """The stage a row's colors show, as billfacts.js's shade(): a measure that went to the voters (stage 3) shows their
+    result, approved as a law's, rejected as a veto's (2026-12-15, the owner)."""
+    k = int(stage or 0)
+    return 5 if k == 3 and re.match(r"Approved by (?:the )?voters", now or "") else 6 if k == 3 and re.match(r"Rejected by (?:the )?voters", now or "") else k
 
 
 def pips(stage, st, now="", num=""):
@@ -1561,7 +1586,7 @@ def bill_items(iid, st, mine):
         # (Laws passed shows the number alone, the status words hidden: CSS_PARTS.)
         stg = f'<span class="sw">{e(words)}</span> <span class="chn">{e(lawn)}</span>' if lawn else e(words)
         items.append(f'<li data-stage="{b[4]}" data-f="{e(fl)}" data-p="{party(b) or "-"}" data-n="{int(new)}" data-l="{int(passed)}"{k}>{num_button(st, f, b, link(f, b, iid if is_part(iid, b) else None), shown(b[2], b[10] if len(b) > 10 else (), st))}'
-                     f'<span class="tags">{party_tag(party(b)) or EMPTY_PARTY}{pips(b[4], st, words, b[2])}<span class="stg s{b[4]}">{stg}</span>'
+                     f'<span class="tags">{party_tag(party(b)) or EMPTY_PARTY}{pips(shade(b[4], words), st, words, b[2])}<span class="stg s{shade(b[4], words)}">{stg}</span>'
                      + f'<span class="stw">{day(b[5]) if b[5] else ""}</span></span>'
                      + (f'<span class="t lead" title="Official title: {e(b[3])}">{e(would.group(1)[:1].upper() + would.group(1)[1:])}</span>{part}' if would else
                         f'<span class="t">{e(b[3])}</span>' + part

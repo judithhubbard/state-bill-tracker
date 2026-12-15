@@ -34,8 +34,10 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   (a) Oklahoma's 16 older laws with a veto and no signature (light 2015 SB549, 2019 HB2741-2750, HB3819, 2021 HB2046,
   HB3501, HB4412, HB4457, SB1695): check each was overridden by both houses (data_check LOOK); (b) Texas's two challenged
   amendments (2021 HJR 99, 2025 SJR 3): a court filing or neutral report for "more" (the notes' links aren't neutral);
-  (c) the owner said yes: an issue-page sidebar (groups with counts, subtopics, party), "First passed in 2025 as ..."
-  for two-round amendments, hand notes for laws later blocked by a court or repealed (abortion first).
+  (c) the owner said yes: built 2026-12-15: This session's groups in a column on issue pages ("Jump to a group" on a
+  phone; the filters were already in the bar), "Second passage; first passed in 2025 as SJ 247 ›", a voters' result in
+  green or red everywhere (billfacts.js's shade()). **Left:** hand notes for laws later blocked by a court or repealed
+  (abortion first; research under way).
 - **Second site review, 2026-12-15 (a returning visitor: a watchlist of New York, Texas and federal bills, opened bills
   at each stage, searches; live site, 1100 light and 375 dark).** Watchlist and Your bills agree; opened bills right at
   each stage; loose numbers ("a 7620") and topics ("ten commandments") found well. Found:

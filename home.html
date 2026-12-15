@@ -1698,7 +1698,7 @@ async function drawMine() {
         href: `${st}/${page}#${full}`, seen: `${st}|${k}|${last}`, html: `<li><a href="${st}/${page}#${esc(full)}" data-seen="${esc(st)}|${esc(k)}|${esc(last)}">`
         + `<span class="num">${esc(numText(st, full))}${other ? `<small class="other">${esc(numText(st, other))}</small>` : ""}${+session < NOW - 1 ? ` <small>(${session})</small>` : ""}</span><span class="tt">${esc(title)}${fresh && !action ? '<span class="new">New</span>' : ""}</span>`
         + (fresh && action ? `<span class="what"><b>New:</b> ${esc(action)}</span>` : "")
-        + `<span class="where">${BillFacts.pips(stage, BillFacts.oneHouse(st), "mini", label, st)}<span class="stg s${stage}">${esc(label)}</span>${news || last ? `<span>${fmtDay(news || last).replace(/ /g, "\u00a0")}</span>` : ""}</span></a>`
+        + `<span class="where">${BillFacts.pips(stage, BillFacts.oneHouse(st), "mini", label, st)}<span class="stg s${BillFacts.shade(stage, label)}">${esc(label)}</span>${news || last ? `<span>${fmtDay(news || last).replace(/ /g, "\u00a0")}</span>` : ""}</span></a>`
         + `${starBtn(st, +session, full, last, numText(st, full))}</li>` };
     }));
     const kept = rows.filter(Boolean).sort((a, b) => (b.last > a.last ? 1 : b.last < a.last ? -1 : 0));
@@ -2005,7 +2005,7 @@ drawMine();
       const sess = !s.live || (ready[st] || { s: [] }).s.length > 1 ? ` <small>${esc(s.label || String(s.session))}</small>` : "";
       const head = !s.live && (i === 0 || xs[i - 1].s.live) ? `<li class="fsess">Earlier sessions${pastYears(hits)}</li>` : "";
       return `${head}<li><a href="${st}/${page}#${esc(baseNum(num))}" title="${esc(title)}"><span class="fn">${esc(name)} <b>${esc(numText(st, shown))}</b>${sess}${same}</span>`
-        + `<span class="fst">${BillFacts.pips(s.up ? 0 : stage, BillFacts.oneHouse(st), "mini", label, st)}<span class="stg s${s.up ? 0 : stage}">${esc(label)}</span></span><span class="tt">${esc(title)}</span></a>${starBtn(st, s.session, num, "", `${name} ${numText(st, num)}`)}${listBtn(st, s.session, num, `${name} ${numText(st, num)}`)}</li>`;
+        + `<span class="fst">${BillFacts.pips(s.up ? 0 : stage, BillFacts.oneHouse(st), "mini", label, st)}<span class="stg s${s.up ? 0 : BillFacts.shade(stage, label)}">${esc(label)}</span></span><span class="tt">${esc(title)}</span></a>${starBtn(st, s.session, num, "", `${name} ${numText(st, num)}`)}${listBtn(st, s.session, num, `${name} ${numText(st, num)}`)}</li>`;
     }).join("");
     const more = hits.length > limit ? `<li><button type="button" class="more">Show ${Math.min(PAGE, hits.length - limit)} more</button></li>` : "";
     // Words found in several places: "Show on the map" shades each state by its matches (searchView()).
