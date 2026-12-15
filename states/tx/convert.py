@@ -614,6 +614,8 @@ def _load_session(session):
         for h, n in [(origin, x) for x in b["authors"] + b["coauthors"]] + [(other, x) for x in b["sponsors"] + b["cosponsors"]]:
             if (h, n) in party_of:
                 _PARTIES.setdefault(session, {})[(h, named(h, n))] = party_of[(h, n)]
+            elif (q := past_party(h, n)):
+                _PARTIES.setdefault(session, {})[(h, named(h, n))] = q
         lead = b["authors"][0] if b["authors"] else ""
         vers = {"p": p, "sponsor": authors[0], "district": int((seat_of.get((origin, lead)) or "X:0")[2:]),
                 "cosponsors": authors[1:] + co, "primes": len(authors), "cosp": len(authors[1:] + co),
@@ -751,13 +753,30 @@ def parties(session, recs):
     return {k: v for k, v in _PARTIES.get(session, {}).items() if v in ("D", "R")}
 
 
+_PAST_LISTS = {}
+
+
+def past_party(h, n):
+    """The party of a member no longer in office, from the Legislative Reference Library's lists of everyone who sat in
+    the session (contacts.py's "partyLists"): a last name in one party's list for the house, else "" (2026-12-15)."""
+    from states.tx.contacts import plain
+    key = plain(n.split(",")[0])
+    if not key:
+        return ""
+    found = {k[2] for k, names in _PAST_LISTS.items() if k[0] == h and f" {key} " in names}
+    return found.pop() if len(found) == 1 and found <= {"D", "R"} else ""
+
+
 def seats():
     """(house, the name the histories use) -> seat id, party letter and full name, from the current legislators
     (data/tx/contacts_<session>.json, states/tx/contacts.py)."""
     seat_of, party_of, full = {}, {}, {}
     path = os.path.join(P.DATA, f"contacts_{CURRENT}.json")
     if os.path.exists(path):
-        for sid, p in json.load(open(path))["people"].items():
+        got = json.load(open(path))
+        _PAST_LISTS.clear()
+        _PAST_LISTS.update(got.get("partyLists") or {})
+        for sid, p in got["people"].items():
             if p.get("dataName"):
                 key = (sid[0], p["dataName"])
                 seat_of[key], party_of[key], full[key] = sid, (p.get("party") or "")[:1], p["name"]

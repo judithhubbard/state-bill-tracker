@@ -4788,6 +4788,13 @@ def compute(prev=None):
                 data["lawRefs"], data["lawNames"] = lr.for_page(recs), lr.names()
                 print(f"   law sections: {len(data['lawRefs'])} bills", file=sys.stderr)
             data["legislators"] = legislators(session)
+            # Parties of sponsors who aren't among the legislators (members who left during the session: Texas's SB 10
+            # names Schatzline and Creighton), for the sponsor list's party groups (tracker.html's sponsorGroups()).
+            sat = {(L.get("house"), x) for L in data["legislators"] for x in (L.get("name"), L.get("apiName")) if x}
+            gone = {f"{h}|{n}": q for (h, n), q in party_of.items() if (h, n) not in sat and q in ("D", "R")}
+            if gone and data["legislators"]:
+                data["pastParties"] = gone
+            print(f"   sponsors not among the legislators, with a party: {len(gone)} (of {len(party_of)} names)", file=sys.stderr)
             # Seats the profile marks vacant (VACANT): "Find your legislators" says "Senate District 35: vacant".
             if getattr(P, "VACANT", None):
                 data["vacant"] = [[k.split(":")[0], int(k.split(":")[1])] for k in P.VACANT if k.split(":")[1].isdigit()]

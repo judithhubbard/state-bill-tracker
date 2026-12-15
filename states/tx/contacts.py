@@ -212,6 +212,10 @@ def build(session):
         "people": people, "since": {},
         "senateCommittees": s_comms, "assemblyCommittees": h_comms, "leaders": leaders,
         "assemblyMembers": {}, "kept": [],
+        # Everyone who sat in the session, by house and party, as the Library lists them (names run together, plain()):
+        # convert.py finds the party of members who left during the session there (2026-12-15: SB 10's Schatzline,
+        # Creighton, Hancock and Birdwell showed "Party not shown").
+        "partyLists": {f"{h}|{party[0]}": names for (h, party), names in lists.items()},
     }
 
 

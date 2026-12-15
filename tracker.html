@@ -2274,6 +2274,8 @@ const CHANGED = {
   introWeek: { label: () => "Introduced in the last 7 days", test: (b) => (b.dates.intro || "") >= new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10) },
 };
 let LEGS = [], LEG_BY_ID = {}, PRESET = null, BASE = "", ROOT = "";
+// Parties of sponsors no longer in office ("H|Schatzline": "R"; build_data.py's pastParties).
+let PAST_PARTIES = {};
 const state = blank();
 let DATA = null, BILLS = [], TOPICS = {}, STAGES = [], LATEST = 0, TEXT = STAGE_TEXT.live;
 
@@ -8513,7 +8515,7 @@ function sponsorGroups(b, nm) {
       const g = by.get(h), had = g.get(key);
       // (A lead in their own house's version: "Phil King (lead)".)
       const lead = n === v.sponsor && v.p[0] === h;
-      g.set(key, { n: L ? L.name : n, h, L, party: L ? legParty(L) : "", lead: !!(lead || had?.lead) });
+      g.set(key, { n: L ? L.name : n, h, L, party: L ? legParty(L) : PAST_PARTIES[`${h}|${n}`] || "", lead: !!(lead || had?.lead) });
     }
   }
   const word = { D: "Democrats", R: "Republicans", I: "Independents", O: "Others", "": "Party not shown" };
@@ -12691,6 +12693,7 @@ function setupLegislators(raw) {
     }).sort((a, b) => lastName(a.name).localeCompare(lastName(b.name)));
   }
   LEG_BY_ID = Object.fromEntries(LEGS.map((L) => [L.id, L]));
+  PAST_PARTIES = raw.pastParties || {};
   $("whoOptions").innerHTML = LEGS.map((L) => `<option value="${esc(L.label)}"></option>`).join("");
 }
 

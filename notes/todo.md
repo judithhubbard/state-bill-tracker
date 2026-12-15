@@ -16,9 +16,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   first email that arrives; when the owner adds a network to the rule, add it to cf_usage.py's RULE too. Option she has: Workers Paid
   ($5 a month) ends the daily limit.
 - **Texas SB 10's sponsors by chamber (live 2026-12-14):** "Wilson" (Rep. Terry Wilson) matched 2026-12-14 (convert.py's
-  seats(): a bare last name used by one member). Left: members who left during the session (Birdwell, Creighton,
-  Hancock, Schatzline) show "Party not shown", as states/tx/contacts.py keeps only sitting members (its "kept" field is
-  empty): keep departed members with their party. Also check a Colorado and a California bill listing both houses'
+  seats(): a bare last name used by one member). Members who left during the session (Birdwell, Creighton,
+  Hancock, Schatzline): their party from the Library's lists (contacts.py's "partyLists", convert.py's past_party(),
+  build_data.py's pastParties, 2026-12-15; live after the next Texas download writes partyLists). Also check a Colorado and a California bill listing both houses'
   sponsors. Pre-existing data_check FAIL: Texas 2025 "37 of 1010 leads from bill texts: boilerplate" (SB2467, HB602).
 - **Offered 2026-12-14, not built:** sitemap lastmod per bill for Google;
   reading Illinois HB 5607's and Michigan HB 6264's texts. Asked, no answer yet: S 6394B on the Earth list.
