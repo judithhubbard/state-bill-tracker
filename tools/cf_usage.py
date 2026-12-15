@@ -139,6 +139,12 @@ def main():
     # Steps of the day's allowance (2026-12-14, the owner: "check before we get to 75%: 25%, 50%"): the first run past
     # each step that day fails once (an email), naming the networks. (25% only before noon UTC: at that pace the day
     # passes 50,000; ordinary days pass 25,000 in the evening.) Once: the count 30 minutes ago was under the step.
+    # (Each watch run's summary names the last hour's top networks on bill pages, so the lookup is seen working before
+    # an email needs it.)
+    if os.environ.get("CF_STEPS"):
+        nets = networks()
+        summary("Bill pages in the last hour by network: " + ("; ".join(f"{name} (ASN {asn}): {c:,}" for c, asn, name in nets[:6])
+                                                              if isinstance(nets, list) else nets))
     # (The 30-minute watch alone, CF_STEPS=1, usage-watch.yml: a publish in the same half hour would email twice.)
     if today is not None and os.environ.get("CF_STEPS"):
         before = today - (runs(ask(hours=0.5)) or 0)
