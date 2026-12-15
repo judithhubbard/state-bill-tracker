@@ -84,7 +84,18 @@ def networks():
         with urllib.request.urlopen(req, timeout=30) as r:
             d = json.load(r)
         if d.get("errors"):
-            return "Cloudflare said: " + "; ".join(e.get("message", "") for e in d["errors"])[:300]
+            said = "Cloudflare said: " + "; ".join(e.get("message", "") for e in d["errors"])[:300]
+            # (A field the plan doesn't offer: name the ones it does, to choose from.)
+            if "does not have access to the field" in said:
+                q = "query($zone: String!) { viewer { zones(filter: {zoneTag: $zone}) { settings { httpRequestsAdaptiveGroups { availableFields } } } } }"
+                r2 = urllib.request.Request(API, data=json.dumps({"query": q, "variables": {"zone": ZONE}}).encode(), headers=req.headers)
+                with urllib.request.urlopen(r2, timeout=30) as r:
+                    s = json.load(r)
+                try:
+                    said += " | fields offered: " + ", ".join(s["data"]["viewer"]["zones"][0]["settings"]["httpRequestsAdaptiveGroups"]["availableFields"])
+                except Exception:
+                    said += " | " + json.dumps(s)[:600]
+            return said
         rows = d["data"]["viewer"]["zones"][0]["httpRequestsAdaptiveGroups"]
     except Exception as e:
         return f"couldn't read them ({type(e).__name__}; the token may need Zone Analytics: Read)"
