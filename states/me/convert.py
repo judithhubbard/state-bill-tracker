@@ -46,7 +46,7 @@ import collections, json, os, re, sys
 HERE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-from states import legiscan_convert as L
+from states import legiscan_convert as L, special as SP
 from states.me import profile as P
 
 HOUSE = L.HOUSE
@@ -132,6 +132,8 @@ def facts_of(b, facts=None):
             _FACTS = L.read_json(os.path.join(P.DATA, "laws.json"), {}) or {}
         facts = _FACTS
     session = str((b.get("session") or {}).get("year_start") or "")
+    if L.special_bill(b):
+        return {}  # (laws.json is keyed by the regular session's LD numbers)
     return (facts.get(session) or {}).get(L.number(b.get("bill_number") or "")[2:]) or {}
 
 
@@ -541,7 +543,7 @@ class Maine(L.Rules):
         return b.get("state_link") or b.get("url") or ""
 
     def seat(self, session, pid, house, name):
-        return _seats(session).get(pid)
+        return _seats(int(session)).get(pid)  # (a special session's: its Legislature's seats)
 
     def earlier_key(self, b, kind):
         t = re.sub(r"^(?:An Act|Resolve,?|RESOLUTION,?)\s+(?:to\s+)?", "", L.text(b.get("title")), flags=re.I).lower()
@@ -571,19 +573,21 @@ def sessions():
 def load_session(session):
     """(records, number -> record index, fetched time, delegation), with earlier sessions' versions linked."""
     if session not in _LOADED:
-        recs, index, fetched = L.load_session(RULES, session)
-        # A bill both houses passed to be engrossed but only one enacted is "passed one house": the house that passed it
-        # last (the shared reading picks by day, and both often act the same day).
-        last_pass = {}
-        for b in L.bills(RULES.session_folders()[session]):
-            if RULES.include(b):
-                st = [x for line in RULES.decode_line_all(b) for x in line if x[1] == "pass"]
-                if st:
-                    last_pass[RULES.number(b)] = st[-1][0]
-        for r in recs:
-            if r["stage"] == 2 and r["passedS"] and r["passedA"] and last_pass.get(r["nums"][0]) in HOUSE:
-                r["passedIn"] = HOUSE[last_pass[r["nums"][0]]]
-        add_reports(session, recs, index)
+        def finish(s, recs, index):
+            # A bill both houses passed to be engrossed but only one enacted is "passed one house": the house that passed
+            # it last (the shared reading picks by day, and both often act the same day).
+            last_pass = {}
+            for b in L.bills(RULES.folder_of(s)):
+                if RULES.include(b):
+                    st = [x for line in RULES.decode_line_all(b) for x in line if x[1] == "pass"]
+                    if st:
+                        last_pass[RULES.number(b)] = st[-1][0]
+            for r in recs:
+                if r["stage"] == 2 and r["passedS"] and r["passedA"] and last_pass.get(r["nums"][0]) in HOUSE:
+                    r["passedIn"] = HOUSE[last_pass[r["nums"][0]]]
+            if not SP.is_special(s):  # (reports.json is keyed by the regular session's LD numbers)
+                add_reports(s, recs, index)
+        recs, index, fetched = L.load_all(RULES, session, finish)
         older = {s: load_session(s)[0] for s in sessions() if session - 4 <= s < session}
         L.link_earlier(RULES, session, recs, older)
         _LOADED[session] = (recs, index, fetched)

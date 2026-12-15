@@ -70,6 +70,8 @@ python3 test/tokens_check.py
 # LegiScan's getDataset guard (legiscan.py's may_take(): no dataset asked for twice, a refusal pauses them), with a
 # fake API (test/legiscan_datasets_check.py, under a second).
 python3 test/legiscan_datasets_check.py > "$TMP/legiscan.log" 2>&1 || { grep -v '^ok' "$TMP/legiscan.log"; exit 1; }
+# Special sessions in the LegiScan job (2026-12-14): which datasets a run takes, from a made-up session list, no queries.
+python3 test/legiscan_specials_check.py > "$TMP/legiscan_sp.log" 2>&1 || { grep -v '^ok' "$TMP/legiscan_sp.log"; exit 1; }
 PUB=${PUB_STATE:-wy}
 if [ -n "$(ls "data/$PUB" 2>/dev/null | grep -v district_towns.json)" ]; then
   SITE_URL=http://localhost:8765/ python3 build_data.py --state "$PUB" --github "$TMP/pub/$PUB" > "$TMP/pub.log" 2>&1 || { tail -20 "$TMP/pub.log"; exit 1; }

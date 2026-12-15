@@ -6,7 +6,8 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
 - **Tennessee (built 2026-11-08 from LegiScan):** `states/tn/convert.py`
   (the `Tennessee` rules), `contacts.py` (run after legiscan.py), `towns.py` (run once). Two-year General Assemblies (2025 is
   the 114th, 2025-26), sessions each year from the second Tuesday of January to late April (`STATE.dated`: add each year's
-  last day). Only HB/SB under 6000 (extraordinary sessions' bills are 6001+, 7001+ in the same files) and the joint
+  last day). HB/SB (extraordinary sessions' bills, 6001+, 7001+ in the same files, shown since 2026-12-14 as special sessions:
+  `inline_from`, states/LEGISCAN.md) and the joint
   resolutions proposing amendments to the Tennessee Constitution (majority in one General Assembly, two-thirds in the next,
   then the voters at the next governor's election: `ballotYear()`); other resolutions left out. Every bill is filed in both
   houses with the same text; LegiScan's sasts "Crossfiled" (and, for joint resolutions, the same title) put the two numbers in

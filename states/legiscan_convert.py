@@ -8,7 +8,11 @@ A state's convert.py subclasses `Rules`, saying what's particular to it (which b
 its committees, titles, topics, links), and passes it to `load_session()`. What's shared:
 
 - Sessions: each regular session's folder, keyed by its first year (`year_start`): a two-year session (Tennessee's General
-  Assembly) is "2025", as for California and Washington.
+  Assembly) is "2025", as for California and Washington. Special sessions (2026-12-14; docs/features.md, "Special
+  sessions") are read with the regular session whose years they fall in (`load_all()`, `Rules.specials()`): LegiScan's own
+  special sessions (Oklahoma's "2024 3rd Special Session", data/<st>/legiscan/<session_id>/ with "special": 1 in its
+  meta.json), and blocks of numbers inside a regular session's files (`Rules.inline_from`: Tennessee's extraordinary
+  sessions, bills 6001, 7001 ...); each record is marked "xs" and numbered "HBXA1" by states/special.py.
 - Steps: the state's `decode()` turns each history line into steps of one shared vocabulary (KINDS below), each with the
   house where it happened. Stages, the committee a bill is in, its first committee's fate and its key dates are worked
   out from the steps, never from LegiScan's `status` or `progress` (summaries: Tennessee's vetoes are "Enrolled" there).
@@ -33,6 +37,7 @@ from collections import defaultdict
 from states.undated import settle
 from states.named_day import named_day
 from states import twins as TW
+from states import special as SP
 
 # The shared step vocabulary a state's decode() returns: (house, kind, text, extra).
 #   refer (extra: comm), report (a committee approved it; extra comm), subreport (a subcommittee did), held (set aside
@@ -161,9 +166,33 @@ def district_of(p):
 
 
 def number(bill_number):
-    """"HB0005" -> "HB5", "SJR0001" -> "SJR1"."""
-    m = re.match(r"([A-Z]+)0*(\d+)$", bill_number)
+    """"HB0005" -> "HB5", "SJR0001" -> "SJR1". Oklahoma writes its special sessions' bills "HB 1010XX" (the second special
+    session): if LegiScan's copy keeps the X's, they go ("HB1010"; the record's own number says the session: "HBXB1010")."""
+    m = re.match(r"([A-Z]+)0*(\d+)X*$", bill_number)
     return f"{m.group(1)}{m.group(2)}" if m else bill_number
+
+
+def special_folders(data_dir):
+    """[(LegiScan's session record, folder)] for each special session downloaded with any bills (legiscan.py keeps them
+    for Tennessee, Oklahoma, Maine and Rhode Island since 2026-12-14)."""
+    out = []
+    for f in glob.glob(os.path.join(data_dir, "legiscan", "*", "meta.json")):
+        s = (read_json(f, {}) or {}).get("session") or {}
+        folder = os.path.dirname(f)
+        if int(s.get("special") or 0) and glob.glob(os.path.join(folder, "bill", "*.json")):
+            out.append((s, folder))
+    return out
+
+
+def first_day(bs):
+    """The earliest history day among bills (a special session's place in order)."""
+    return min(((a.get("date") or "")[:10] for b in bs for a in b.get("history") or [] if a.get("date")), default="9999")
+
+
+def special_bill(b):
+    """A bill from one of LegiScan's own special sessions (its record's session says so): a state's files keyed by the
+    regular session's numbers (Rhode Island's explanations, Maine's laws.json) have nothing for it."""
+    return bool(int((b.get("session") or {}).get("special") or 0))
 
 
 def fetched(folder, tz):
@@ -320,15 +349,79 @@ class Rules:
         return number(b["bill_number"])
 
     def bills(self, session, folder):
-        """The session's bill records. Default: LegiScan's (`bills()`). Vermont's take their histories from the
-        Legislature's own API where it has them, and add the bills LegiScan's copy doesn't have yet."""
-        return bills(folder)
+        """The session's bill records. Default: LegiScan's (`bills()`), an inline special session's block apart from the
+        regular session's (inline_from). Vermont's take their histories from the Legislature's own API where it has them,
+        and add the bills LegiScan's copy doesn't have yet."""
+        bs = bills(folder)
+        if not self.inline_from:
+            return bs
+        code = SP.code_of(session, "")
+        return [b for b in bs if (f"b{self.block(b)}" == code if code.startswith("b") else not self.block(b))]
 
     def session_folders(self):
         """{session: folder} this state's sessions are read from. Default: each regular session's folder by its first
         year (`folders()`). Oklahoma's LegiScan sessions are one year each, but the even year's folder holds the whole
         two-year Legislature (bills carry over), so it keys that folder by the odd year."""
         return folders(self.data_dir)
+
+    # Special sessions (2026-12-14). legislature_years: how many years a regular session key covers at least (Oklahoma's
+    # key is the Legislature's odd year, its folder sometimes only that year's); a special session falls in the session
+    # whose key is the latest not after its first year, and within its years.
+    legislature_years = 1
+    # Bills numbered from this up inside a regular session's files are special sessions', one block of a thousand each
+    # (Tennessee: 6001, 7001 ...), or None.
+    inline_from = None
+
+    def block(self, b):
+        """The thousand a bill's number falls in, if it's an inline special session's (inline_from), else 0."""
+        m = re.match(r"[A-Z]+0*(\d+)", b.get("bill_number") or "")
+        return int(m.group(1)) // 1000 if self.inline_from and m and int(m.group(1)) >= self.inline_from else 0
+
+    def folder_of(self, session):
+        """The folder a session (or special session) is read from."""
+        if SP.is_special(session):
+            return os.path.join(self.data_dir, "legiscan", session.code) if session.code.isdigit() else \
+                self.session_folders()[int(session)]
+        return self.session_folders()[session]
+
+    def specials(self, session):
+        """The special sessions read with a regular session, in order (k = 1, 2 ... within the session, as Oklahoma's own
+        numbering runs through the Legislature: "2024 Third Special Session"; Tennessee's through the General Assembly):
+        [SP.Special(session, k, code)], code a LegiScan session id or, for an inline block, "b7" (Tennessee's 7001 ...)."""
+        if SP.is_special(session):
+            return []
+        cache = self.__dict__.setdefault("_specials", {})
+        if session in cache:
+            return cache[session]
+        keys = sorted(self.session_folders())
+        if session not in keys:
+            return []
+        later = [k for k in keys if k > session]
+        meta = (read_json(os.path.join(self.session_folders()[session], "meta.json"), {}) or {}).get("session") or {}
+        end = later[0] - 1 if later else max(int(meta.get("year_end") or session), session + self.legislature_years - 1)
+        found = []
+        for s, folder in special_folders(self.data_dir):
+            if session <= int(s.get("year_start") or 0) <= end:
+                found.append((first_day(bills(folder)), int(s.get("year_start") or 0), str(s["session_id"])))
+        if self.inline_from:
+            blocks = defaultdict(list)
+            for b in bills(self.session_folders()[session]):
+                if self.block(b):
+                    blocks[self.block(b)].append(b)
+            for k, bs in blocks.items():
+                if any(self.include(b) for b in bs):
+                    found.append((first_day(bs), 0, f"b{k}"))
+        cache[session] = [SP.Special(session, k, code) for k, (_, _, code) in enumerate(sorted(found), 1)]
+        return cache[session]
+
+    def shown_number(self, session, b):
+        """The number a bill's record has: an inline special session's renumbered ("HB7001" -> "HBXB7001")."""
+        n = self.number(b)
+        k = self.block(b)
+        if k:
+            sp = next((x for x in self.specials(session) if x.code == f"b{k}"), None)
+            return SP.number(n, sp.k) if sp else n
+        return n
 
 
 def later_days(iso, n):
@@ -482,7 +575,7 @@ class Session:
 
     def __init__(self, rules, session):
         self.R, self.session = rules, session
-        self.folder = rules.session_folders()[session]
+        self.folder = rules.folder_of(session)
         self.people = people(self.folder)
         self._votes = {}
 
@@ -616,14 +709,15 @@ def load_session(R, session):
     kinds = {}
     os_lines = os_bills = 0
     st = os.path.basename(os.path.normpath(R.data_dir))
-    if R.openstates:
+    special = SP.is_special(session)
+    if R.openstates and not special:
         from states import openstates_actions as OSA
         OSA.AHEAD.pop((st, session), None)
     for b in R.bills(session, S.folder):
         k = R.include(b)
         if k:
             R.prepare(b, k)
-            if R.openstates:
+            if R.openstates and not special:  # (Open States' files are the regular sessions')
                 # Open States' lines LegiScan's copy lacks or has late (states/openstates_actions.py), 2026-12-14.
                 from states import openstates_actions as OSA
                 got = OSA.merge(R, st, session, b, k, number(b["bill_number"]))
@@ -788,7 +882,8 @@ def load_session(R, session):
             rec["keyDates"][4] = rec["keyDates"][5] = rec["keyDates"][6] = ""
         # (A law passed over the veto keeps the governor's reasons too, as build_data.py's veto_note() shows them: Rhode
         # Island's H 7183 / S 2260 of 2026, 2026-12-14.)
-        if stage == 6 or (stage == 5 and w["overridden"]):
+        # (Not for a special session's bill: the states' letters are found by the regular session's numbers.)
+        if (stage == 6 or (stage == 5 and w["overridden"])) and not special:
             rec["vetoMemo"] = R.veto_memo(session, rec)
         for n in group:
             index[n] = len(recs)
@@ -797,13 +892,38 @@ def load_session(R, session):
         check["bills with Open States lines"], check["Open States lines added"] = os_bills, os_lines
     R.checks[session] = dict(check)
     os.makedirs(R.data_dir, exist_ok=True)
-    json.dump(texts, open(os.path.join(R.data_dir, f"texts_{session}.json"), "w"), ensure_ascii=False)
+    if special:
+        R.__dict__.setdefault("texts_", {})[session] = texts  # (load_all() adds them to the regular session's file)
+    else:
+        json.dump(texts, open(os.path.join(R.data_dir, f"texts_{session}.json"), "w"), ensure_ascii=False)
     settle(recs, S.folder)  # bills with no history yet: never dated in the future (states/undated.py)
     # (A vote the record says failed with more yeas than nays, short of what the question needs: states/vote_result.py.)
     from states import vote_result
     for r in recs:
         vote_result.mark(r)
     return recs, index, fetched(S.folder, R.timezone)
+
+
+def load_all(R, session, finish=None):
+    """load_session() for a regular session and each of its special sessions (`R.specials()`), their records renumbered
+    and marked "xs" (states/special.py's together(); docs/features.md, "Special sessions"): (records, number -> index,
+    fetched time). finish(session, records, index), if given, runs on each one's records before the next is read (what a
+    state adds from its own state kept per bill number: Oklahoma's shell titles). Their "What it does" texts go into the
+    regular session's texts file under the special numbers."""
+    def one(s):
+        out = load_session(R, s)
+        if finish:
+            finish(s, out[0], out[1])
+        return out
+    sps = R.specials(session)
+    out = SP.together(one, session, sps, R.parties_)
+    if sps:
+        path = os.path.join(R.data_dir, f"texts_{session}.json")
+        texts = read_json(path, {}) or {}
+        for sp in sps:
+            texts.update({SP.number(n, sp.k): t for n, t in (R.__dict__.get("texts_") or {}).pop(sp, {}).items()})
+        json.dump(texts, open(path, "w"), ensure_ascii=False)
+    return out
 
 
 def link_earlier(R, session, recs, older):
@@ -813,7 +933,7 @@ def link_earlier(R, session, recs, older):
     def table(rs):
         out = defaultdict(list)
         for r in rs:
-            if r.get("_key"):
+            if r.get("_key") and not r.get("xs"):  # (special sessions' bills aren't linked: states/special.py)
                 out[r["_key"]].append(r)
         return out
     mine = table(recs)
@@ -835,17 +955,17 @@ def link_earlier(R, session, recs, older):
         # Reworded since: a record by the same prime sponsor whose key shares at least 60% of its words.
         by_sponsor = defaultdict(list)
         for o in rs:
-            if o["stage"] != 5 and o.get("_key"):
+            if o["stage"] != 5 and o.get("_key") and not o.get("xs"):
                 for v in o["vers"]:
                     by_sponsor[v["sponsor"]].append(o)
         for r in recs:
-            if r["prev"] or not r.get("_key"):
+            if r["prev"] or not r.get("_key") or r.get("xs"):
                 continue
             mine_w = words(r["_key"])
             best = max(((len(mine_w & words(o["_key"])) / max(1, min(len(mine_w), len(words(o["_key"])))), o["nums"][0])
                         for v in r["vers"] for o in by_sponsor.get(v["sponsor"], []) +
                         # (an amendment tried again by other sponsors: any amendment of that session)
-                        ([o for o in rs if o.get("_kind") == "amendment" and o.get("_key")] if r.get("_kind") == "amendment" else [])),
+                        ([o for o in rs if o.get("_kind") == "amendment" and o.get("_key") and not o.get("xs")] if r.get("_kind") == "amendment" else [])),
                        default=(0, None))
             if best[0] >= 0.6 and len(mine_w) >= 6:
                 r["prev"].add((s, best[1]))
@@ -901,7 +1021,7 @@ def floor_lines(R, session, read):
             if got:
                 rows.append((day, got[0], got[1], got[2], a))
         if any(r[2] for r in rows):
-            out[R.number(b)] = rows
+            out[R.shown_number(session, b)] = rows
     return out
 
 
@@ -955,7 +1075,7 @@ def agendas(R, session, today=None):
             if not e[1].endswith("T00:00:00"):
                 times.setdefault(k, e[1])
         heard = [(R.agenda_name(name), day) for name, day in standing if len(day) == 10 and day >= today]
-        found.append((R.number(b), best, heard))
+        found.append((R.shown_number(session, b), best, heard))
     for num, best, heard in found:
         for k in heard:
             if k not in best:

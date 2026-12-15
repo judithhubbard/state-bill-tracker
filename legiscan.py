@@ -51,10 +51,16 @@ In session (five running sessions): about 65 fixed queries a day (5 lists + 12 x
 20 each Sunday for datasets and people, and the rest (about 220 a day) for full records when bills change: the month
 ends near 8,700 at most.
 
-What's kept, per state: the regular sessions (special sessions left out) that end in the shared window's years
-(states/window.py: this year and the four before, not before 2023) and start no later than next year (the next
-Legislature's prefiled bills, once LegiScan lists its session: their master list is read once a day until the session
-opens, MASTERLIST_BEFORE), in data/<st>/legiscan/<session_id>/ with the dataset's own layout:
+What's kept, per state: the regular sessions that end in the shared window's years (states/window.py: this year and the
+four before, not before 2023) and start no later than next year (the next Legislature's prefiled bills, once LegiScan
+lists its session: their master list is read once a day until the session opens, MASTERLIST_BEFORE), and since
+2026-12-14 the special sessions in the same years for SPECIAL_STATES (Tennessee, Oklahoma, Maine, Rhode Island; the
+owner's decision of 2026-12-10, docs/features.md "Special sessions"): each is a session of its own in LegiScan's list
+("special": 1, "2024 3rd Special Session"), downloaded through may_take() like any other (one dataset each, taken once,
+again only when its dataset_hash changes), at most SPECIALS_PER_RUN finished ones a run, never holding a state off the
+site, and read with its regular session by states/legiscan_convert.py (marked "xs", numbered "HBXA1"). Tennessee's
+extraordinary sessions are in its regular sessions' datasets (bills 6001, 7001 ...), so they cost nothing more.
+Everything is kept in data/<st>/legiscan/<session_id>/ with the dataset's own layout:
 bill/<bill_number>.json, vote/<roll_call_id>.json, people/<people_id>.json (each as LegiScan gives it: {"bill": ...},
 {"roll_call": ...}, {"person": ...}), plus meta.json (the session, dataset_hash and date, the last master list's time,
 each bill's number, change_hash, when it was last read and the master list's "ml"). data/<st>/incomplete says "running"
@@ -87,6 +93,13 @@ STATES = ("tn", "ok", "me", "ri", "vt", "dc", "al")
 SWITCHED = {"al": lambda: __import__("states.al.profile", fromlist=["x"]).legiscan_on()}
 OWN_FOLDER = {"al": os.path.join(SHARED, "al")}
 FROM_YEAR = {"al": 2026}
+# The states whose special sessions are kept (2026-12-14): their own LegiScan sessions, in the window's years. Not Vermont
+# (its bills come from its own API, and it has had none since 2021), the District (no special sessions) or Alabama.
+SPECIAL_STATES = ("tn", "ok", "me", "ri")
+# Finished special sessions never downloaded (a one-time catch-up: Oklahoma's four of 2023-24) taken at most this many in
+# a run, after the regular sessions, so they never crowd out a running session's Sunday dataset; within may_take()'s caps.
+SPECIALS_PER_RUN = 2
+BACKFILL = [0]  # finished special sessions never downloaded, asked for in this run (all states together)
 # The bills read in full (getBill): only the House and Senate bills the site shows (Alabama's resolutions, about as many
 # as its bills, would otherwise take a getBill each as "new").
 WANT_BILL = {"al": re.compile(r"[HS]B\d+$")}
@@ -180,7 +193,13 @@ def holds_back(st, ds):
     zip, so it's there whole or not at all). Nor does a new session while an earlier one's dataset is saved
     (states/window.py's `opening()`, 2026-12-01): its dataset may not be readable for weeks after opening day (Tennessee's
     115th "Invalid access key" while taking prefiled bills), and the converter shows it once it has bills."""
-    return begun(st, ds) and W.recent(int(ds["year_end"]), TODAY) and not W.opening(int(ds["year_start"]), saved_before(st, ds), TODAY)
+    return (not special(ds) and begun(st, ds) and W.recent(int(ds["year_end"]), TODAY)
+            and not W.opening(int(ds["year_start"]), saved_before(st, ds), TODAY))
+
+
+def special(ds):
+    """A special session (LegiScan's "special": 1): never holds a state off the site."""
+    return bool(int(ds.get("special") or 0))
 
 
 def saved_before(st, ds):
@@ -194,8 +213,8 @@ def saved_before(st, ds):
 
 
 def begun(st, ds):
-    """Whether the session has opened (today on or after its opening day)."""
-    return TODAY >= OPENS[st](int(ds["year_start"]))
+    """Whether the session has opened (today on or after its opening day; a special session, once LegiScan lists it)."""
+    return special(ds) or TODAY >= OPENS[st](int(ds["year_start"]))
 
 START = time.time()
 BUDGET = max(0.0, float(os.environ.get("FETCH_MINUTES") or 0) - 5) * 60
@@ -325,11 +344,13 @@ def dataset_list(st):
 
 def wanted(datasets, st=None):
     """Regular sessions ending in the shared window's years (states/window.py), and starting no later than next year
-    (the next Legislature's prefiled bills, once LegiScan lists its session); Alabama's from FROM_YEAR."""
-    return sorted((d for d in datasets if not int(d.get("special") or 0)
+    (the next Legislature's prefiled bills, once LegiScan lists its session); Alabama's from FROM_YEAR. Special sessions
+    in the same years for SPECIAL_STATES (2026-12-14), after the regular ones (newest first in each), so a running
+    session's dataset always comes first in a run."""
+    return sorted((d for d in datasets if (not special(d) or st in SPECIAL_STATES)
                    and int(d["year_end"]) >= W.first_year(TODAY) and int(d["year_start"]) <= YEAR + 1
                    and int(d["year_start"]) >= FROM_YEAR.get(st, 0)),
-                  key=lambda d: -int(d["year_start"]))
+                  key=lambda d: (special(d) and not running(d), -int(d["year_start"]), -int(d["session_id"])))
 
 
 def bill_entry(meta, bill, fetched):
@@ -689,7 +710,9 @@ def allowance():
     for st in states:
         saved = read_json(os.path.join(SHARED, f"datasetlist_{st}.json")) or {}
         ws = wanted(saved.get("datasetlist") or [], st)
-        sessions += len(ws)
+        # (A finished special session's dataset doesn't change: no Sunday reserve for it once it's saved.)
+        sessions += sum(1 for d in ws if not special(d) or running(d) or not (read_json(os.path.join(
+            base(st), str(d["session_id"]), "meta.json")) or {}).get("dataset_hash"))
         runs += sum(1 for d in ws if running(d) and begun(st, d))
         before += sum(1 for d in ws if running(d) and not begun(st, d))
     reserve = sundays * (sessions + len(states))
@@ -1052,8 +1075,14 @@ def prepare_state(st, sessions, dry=False):
         # keeps the last dataset.
         holds = not meta.get("dataset_hash") and holds_back(st, ds)
         read_once = not holds
+        # A finished special session never downloaded: one getDataset, at most SPECIALS_PER_RUN a run (the rest wait for
+        # the next run; may_take() still decides).
+        later = special(ds) and not running(ds) and not meta.get("dataset_hash") and BACKFILL[0] >= SPECIALS_PER_RUN
+        if special(ds) and not running(ds) and not meta.get("dataset_hash") and not later:
+            BACKFILL[0] += 1
         if dry:
-            why = "" if holds else (f"; opens {OPENS[st](int(ds['year_start']))}" if not begun(st, ds) else
+            why = "" if holds else ("; a special session" if special(ds) else
+                                    f"; opens {OPENS[st](int(ds['year_start']))}" if not begun(st, ds) else
                                     "; an older session the window added back" if not W.recent(int(ds["year_end"]), TODAY) else
                                     "; a new session, the last one's saved") + ", so it can't mark the state incomplete"
             note = ("getDataset x1 if listed (never read" + why + ")") if not meta.get("dataset_hash") else \
@@ -1061,12 +1090,16 @@ def prepare_state(st, sessions, dry=False):
                 "dataset unchanged in the saved list (getDataset only if today's list has a new hash: Sundays)"
             if meta.get("dataset_hash") != ds["dataset_hash"] and may_take(ds):
                 note = f"no getDataset: {may_take(ds)}"
+            elif later:
+                note = f"no getDataset in this run: {SPECIALS_PER_RUN} finished special sessions already (a later run)"
+            elif meta.get("dataset_hash") != ds["dataset_hash"]:
+                DATASETS_SENT[0] += 1  # (counted as a run would, for the run's cap)
             run = running(ds)
             every = MASTERLIST_EVERY if begun(st, ds) else MASTERLIST_BEFORE
             ml = "" if not run else ("; getMasterList x1" if time.time() - meta.get("masterlist_time", 0) >= every
                                      else "; master list read recently")
             print(f"  {ds['session_name']} ({sid}, {ds['year_start']}-{ds['year_end']}"
-                  f"{', running' if run else ', over'}): {note}{ml}")
+                  f"{', special' if special(ds) else ''}{', running' if run else ', over'}): {note}{ml}")
             if holds:
                 undone.append(f"{sid}:dataset")
             if run:
@@ -1076,8 +1109,12 @@ def prepare_state(st, sessions, dry=False):
             if not read_once:
                 undone.append(f"{sid}:time")
             continue
+        if later:
+            print(f"{st.upper()} {ds['session_name']} (session {sid}): waits for a later run ({SPECIALS_PER_RUN} finished "
+                  "special sessions a run)", flush=True)
+            continue
         meta["session"] = {k: ds.get(k) for k in ("session_id", "state_id", "year_start", "year_end", "session_name",
-                                                  "session_title", "special", "sine_die", "prior")}
+                                                  "session_title", "session_tag", "special", "sine_die", "prior")}
         print(f"{st.upper()} {ds['session_name']} (session {sid}, {ds['year_start']}-{ds['year_end']})", flush=True)
         try:
             if meta.get("dataset_hash") != ds["dataset_hash"]:

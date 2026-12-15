@@ -50,7 +50,10 @@ const STATE = {
   billUrl: (p, session = DATA.session) => `https://www.oklegislature.gov/BillInfo.aspx?Bill=${p.toLowerCase()}&Session=${String(session + 1).slice(2)}00`,
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => `${link(v.link || STATE.billUrl(v.p), `${esc(v.p)}: status, text and amendments`)} · ${link(`https://legiscan.com/OK/bill/${esc(v.p)}/${DATA.session + 1}`, "on LegiScan")}`).join("<br>");
+    // (A special session's bill, "HBXA1001": its own page from LegiScan's record; LegiScan's address for it isn't the
+    // regular session's, so that link is left out.)
+    return b.vers.map((v) => `${link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))}: status, text and amendments`)}` +
+      (SN(v.p) !== v.p ? "" : ` · ${link(`https://legiscan.com/OK/bill/${esc(v.p)}/${DATA.session + 1}`, "on LegiScan")}`)).join("<br>");
   },
 
   // Each year's session starts the first Monday in February and must end by 5 p.m. on the last Friday in May (Oklahoma

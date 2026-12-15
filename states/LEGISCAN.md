@@ -127,6 +127,27 @@ Moved from CLAUDE.md (2026-11-19). Each state's own notes: states/tn, ok, me, ri
   last copy stays) and records `paused_until` (LegiScan's "lift at" time plus 12 hours, else a week); every later run
   obeys it. The current pause is recorded to 2026-12-12 08:03 UTC.
 
+- **Special sessions (2026-12-14; the owner's decision of 2026-12-10, docs/features.md "Special sessions").** LegiScan
+  lists a special session as a session of its own ("special": 1, session_tag "3rd Special Session"). `wanted()` keeps
+  them for `SPECIAL_STATES` (TN, OK, ME, RI; not Vermont, the District or Alabama) in the window's years, after the
+  regular sessions; each is downloaded through `may_take()` like any other (once, again only with a new dataset_hash,
+  within the 6-a-run and 24-a-week caps), finished ones never downloaded at most `SPECIALS_PER_RUN` (2) a run, and none
+  ever marks a state incomplete (`holds_back()`). A running one is read between Sundays like a regular session (master
+  list, getBill); a finished one costs nothing after its dataset, and isn't in the allowance's Sunday reserve once saved.
+  As of the saved session lists (2026-11-23): Oklahoma's 2023 1st and 2nd and 2024 3rd and 4th (2051, 2100, 2131, 2145,
+  20 to 430 KB) are the only ones in the window: two runs take them, two each. Tennessee's extraordinary sessions are
+  inside its regular datasets (bills 6001, 7001 ...; LegiScan lists none apart), so they cost nothing: `Rules.inline_from`
+  reads each block of a thousand as a session (2023: August's, 121 records, 4 laws; 2025-26: January 2025's 7 laws and
+  May 2026's redistricting, 4 laws). Maine and Rhode Island have had none since 2023. The converters read them with their
+  regular session (`legiscan_convert.load_all()`, `Rules.specials()`: k in order of their first day, through the
+  session's key years, so Oklahoma's run 1-4 as its own names do), marked "xs", numbered "HBXA1" (states/special.py),
+  their texts in the regular session's file, no Open States lines, veto letters, Maine laws.json facts or Rhode Island
+  explanations (all keyed by regular numbers), no earlier-session links, and no Oklahoma staff summaries (summaries.py
+  reads regular folders only). Agendas and floor calendars of a Tennessee extraordinary session use the record's number
+  (`shown_number()`); a separate session's aren't read. Oklahoma writes special bills "HB 1010XX": `number()` drops
+  trailing X's if LegiScan keeps them (not seen yet: check the first converted folder). `test/legiscan_specials_check.py`
+  (in check.sh) runs the download step on a made-up list with a fake API and prints what each run takes.
+
 ## Open States as a replacement, measured 2026-12-14
 
 The owner's question: could Tennessee, Oklahoma, Maine and Rhode Island come from Open States (public domain) instead of

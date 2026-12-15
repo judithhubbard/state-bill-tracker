@@ -43,7 +43,9 @@ const STATE = {
   billUrl: (p, session = DATA.session) => `https://legislature.maine.gov/legis/bills/display_ps.asp?LD=${STATE.ld(p)}&snum=${132 + (session - 2025) / 2}`,
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => `${link(v.link || STATE.billUrl(v.p), `LD ${esc(STATE.ld(v.p))}: status, text and amendments`)} · ${link(`https://legiscan.com/ME/bill/LD${STATE.ld(v.p)}/${DATA.session}`, "on LegiScan")}`).join("<br>");
+    // (A special session's bill, "HLDXA12": its own page from LegiScan's record, and no LegiScan link built here.)
+    return b.vers.map((v) => SN(v.p) !== v.p ? link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p).replace(/^[HS]LD /, "LD "))}: status, text and amendments`) :
+      `${link(v.link || STATE.billUrl(v.p), `LD ${esc(STATE.ld(v.p))}: status, text and amendments`)} · ${link(`https://legiscan.com/ME/bill/LD${STATE.ld(v.p)}/${DATA.session}`, "on LegiScan")}`).join("<br>");
   },
   oneNumber: true,
 
