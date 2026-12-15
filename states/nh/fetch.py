@@ -312,7 +312,8 @@ def members(rp, folder):
         print("Members.txt: unchanged", flush=True)
         return
     try:
-        text = body.decode("utf-8-sig")  # UTF-8 first; in 2026 it was Windows-1252 ("Riché", an en dash)
+        # UTF-8 first; in 2026 it was Windows-1252 ("Riché", an en dash), and from Dec 14, 2026 UTF-16 with its mark.
+        text = body.decode("utf-16") if body[:2] in (b"\xff\xfe", b"\xfe\xff") else body.decode("utf-8-sig")
     except UnicodeDecodeError:
         text = body.decode("cp1252", "replace")
     if text.lstrip().startswith("<") or not text.startswith("LastName\t"):

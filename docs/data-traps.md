@@ -1161,3 +1161,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
 - **Photo addresses linked before they were checked (2026-12-11, New Hampshire).** Linked while gc.nh.gov didn't answer
   GitHub ("net"), then checked a day later: members the General Court has no photo of (their pages show nophoto.jpg) lose
   the link, a few dozen over several runs, and the contacts audit reports them as lost photos. Expected; nothing to restore.
+
+- **A file's encoding changes without notice (2026-12-15):** New Hampshire's Members.txt switched to UTF-16; the check that
+  it starts with "LastName\t" kept the last copy and counted a failure each run, which the site check's Freshness caught.
+  fetch.py decodes by the byte order mark. A download that decodes text should look for a byte order mark first.

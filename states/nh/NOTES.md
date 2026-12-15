@@ -165,3 +165,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Kwoka). `next_court()` takes over by itself once the General Court's file lists the new members.
 
 **The law's date (2026-12-06).** Lines with their day written out ("Enacted in accordance with Article 44 ... without the signature of the governor June 26 2025", HB 81, entered June 27) take that day, for the governor's lines only; a law over a veto is dated by the override, not the "Enacted in accordance with Article 44 ... Chapter 338" line entered the next day (HB 1102 of 2026). Since 2026-12-06: 9 laws of 2024-26.
+
+**Members.txt in UTF-16 (2026-12-15):** from Dec 14, 2026 the General Court's Members.txt comes as UTF-16 with a byte
+order mark (408 members, the 2027-28 court). fetch.py read it as not the member file and kept the last copy every run, so
+the site check's Freshness FAILed ("its download failed in every recent run"). fetch.py now decodes UTF-16 when the file
+starts with the mark.
