@@ -276,8 +276,9 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
 - **About 2026-12-15: Search Console again.** The owner resubmitted the sitemap 2026-12-10 ("Couldn't fetch" since Nov 28); 403
   validation had started (4 pages), Google crawled 7 pages on Dec 9. If it still can't fetch, look for another cause. Also
   that /by/judith-hubbard/ai is indexed (public lists since 2026-12-10).
-- **About 2026-12-14: Bing Webmaster Tools.** The owner imported the site from Search Console 2026-12-11 (up to 48 hours to
-  update): are its sitemap and pages read? Offered, not built: IndexNow (telling Bing which bill pages changed).
+- **Bing Webmaster Tools: done 2026-12-15.** The sitemap read successfully 2026-12-13 (475.8K addresses, no errors or
+  warnings); pages show "Discovered but not crawled" or "Not discovered" in URL Inspection while Bing works through them.
+  Look at Search Performance in January.
 - **About 2026-12-13:** Utah's data request (no answer recorded; the owner chose no follow-up through the form).
 - **2026-12-15:** New York's scheduled last day into data/session_calendar.json (the Assembly calendar; again Jan 6); US
   Congress, a law moving Jan 3; Hawaii's session calendar (again Jan 20) (notes/sessions-2027.md). Ballot results again
