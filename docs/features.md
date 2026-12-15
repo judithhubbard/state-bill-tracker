@@ -2320,3 +2320,9 @@ bill's first-named sponsor marked "(lead)" (`sponsorGroups()`). A full name is m
 co-sponsor not matched that way goes with the house most of that version's matched co-sponsors are in (SB 10's "David
 Cook" is the House's, not Sen. Molly Cook). The fold's line counts the same people ("Phil King, Candy Noble and 86 others ·
 1 Democrat, 82 Republicans"). One house's names alone keep the version-by-version list.
+
+**Ballot results before certification (2026-12-15, the owner).** A result is entered once its outcome is clear, marked
+`"unofficial": true` in states/<st>/ballot_results.json; the page then reads "Approved by voters (November 2026, 67% yes);
+the count isn't certified yet" (build_data.py's ballot_results()). The certified figures replace it when the state
+certifies, and the mark comes off. Close results (within about a point, like California's Proposition 4 of 2026 at 49.8%)
+wait for certification. Tennessee's three 2026 amendments carry the mark until its certification is confirmed.

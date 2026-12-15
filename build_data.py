@@ -2330,7 +2330,10 @@ def ballot_results(session):
             continue
         res = v.get("result")
         if res in ("approved", "rejected"):
-            row = [res, v.get("yes"), v.get("election", ""), v.get("words", ""), v.get("challenge", "")]
+            # ("unofficial": true, a result entered before the state certified it, the owner's rule of 2026-12-15: said
+            # on the page until the certified figures replace it.)
+            row = [res, v.get("yes"), v.get("election", ""), v.get("words", ""),
+                   v.get("challenge", "") or ("the count isn't certified yet" if v.get("unofficial") else "")]
         elif res in ("removed", "withdrawn") and v.get("date"):
             row = [res, None, v["date"], v.get("words", ""), ""]
         elif res == "scheduled" and v.get("election"):

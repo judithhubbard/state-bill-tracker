@@ -46,7 +46,8 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   (the owner: "the uncertified results look pretty confident"; states/tn/ballot_results.json, 67-76% yes); the official
   sites answer 403 to programs, so swap in certified figures only if the owner reads them. Virginia's Question 1 (HJ 1) carries "the result challenged in court" while the Tazewell
   suit over its ballot wording goes on: drop it when the case ends (states/va/NOTES.md).
-  California's November 2026 results entered 2026-12-15 from the certified Official Declaration of the Vote (Props 1, 2,
+  Tennessee's three 2026 amendments are marked unofficial: swap in the certified figures (sos.tn.gov) and drop the
+  mark once certified. California's November 2026 results entered 2026-12-15 from the certified Official Declaration of the Vote (Props 1, 2,
   4, 5, 43: SB 417, ACA 20, SB 42, SCA 1 of 2023, ACA 22).
 - **Follow-up emails of Dec 8** (drafts were in the scratchpad's followups-dec8.md, now gone: UT, AL, WV, TN, OK, ME, RI, VA optional; IL, GA, SC
   about Dec 15): notes/data-requests.md records none of them. The owner, 2026-12-11: none sent yet (Alabama's first request was, 2026-12-02). Utah: the owner chose no follow-up through the form; look again about 2026-12-13. Illinois answered
