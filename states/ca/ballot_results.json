@@ -12,6 +12,22 @@
   "source": "https://www.kqed.org/news/11991827/california-shelves-repeal-of-1950-housing-law-that-stoked-racial-tension",
   "note": "Repeal of Article 34 (low-rent housing), Res. Ch. 182 of 2022, set for November 5, 2024: withdrawn by SCR 157 (Allen) of 2024, which directed the Secretary of State to take it off the ballot (adopted June 24, 2024, per KQED; the Legislature's page for SCR 157 couldn't be read, https://open.pluralpolicy.com/ca/bills/20232024/SCR157)"
  },
+ "2023:AB247": {
+  "referred": true,
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 58.7,
+  "source": "https://elections.cdn.sos.ca.gov/sov/2024-general/sov/59-state-ballot-measures.pdf",
+  "note": "Proposition 2 (2024), $10 billion school and community college facilities bond: yes 8,820,842, no 6,207,390 (the Secretary of State's Statement of Vote)"
+ },
+ "2023:AB531": {
+  "referred": true,
+  "election": "2024-03-05",
+  "result": "approved",
+  "yes": 50.18,
+  "source": "https://elections.cdn.sos.ca.gov/sov/2024-primary/sov/115-state-ballot-measures-formatted.pdf",
+  "note": "Proposition 1 (March 2024), the Behavioral Health Infrastructure Bond Act with SB 326's changes to the Mental Health Services Act: yes 3,636,734, no 3,610,511 (the Secretary of State's Statement of Vote)"
+ },
  "2023:ACA1": {
   "election": "2024-11-05",
   "result": "rejected",
@@ -47,6 +63,43 @@
   "source": "https://ballotpedia.org/California_Proposition_6,_Remove_Involuntary_Servitude_as_Punishment_for_Crime_Amendment_(2024)",
   "note": "Proposition 6 (2024)"
  },
+ "2023:SB326": {
+  "referred": true,
+  "election": "2024-03-05",
+  "result": "approved",
+  "yes": 50.18,
+  "source": "https://elections.cdn.sos.ca.gov/sov/2024-primary/sov/115-state-ballot-measures-formatted.pdf",
+  "note": "Proposition 1 (March 2024), with AB 531's bond act: yes 3,636,734, no 3,610,511 (the Secretary of State's Statement of Vote); it amends the voters' Mental Health Services Act, so it needed their approval"
+ },
+ "2023:SB867": {
+  "referred": true,
+  "election": "2024-11-05",
+  "result": "approved",
+  "yes": 59.8,
+  "source": "https://elections.cdn.sos.ca.gov/sov/2024-general/sov/59-state-ballot-measures.pdf",
+  "note": "Proposition 4 (2024), $10 billion climate bond: yes 9,055,116, no 6,086,414 (the Secretary of State's Statement of Vote)"
+ },
+ "2023:SCA1": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 52.0,
+  "source": "https://elections.cdn.sos.ca.gov/statewide-elections/2026-general/sov/92-official-dec-vote-results-bm.pdf",
+  "note": "Proposition 5 (November 2026), the recall of statewide officers (Chapter 204, Statutes of 2024, per the voter guide, https://voterguide.sos.ca.gov/propositions/5/title-summary.htm): 6,515,853 yes, 6,025,278 no (the Official Declaration of the Vote, December 11, 2026)"
+ },
+ "2025:ACA20": {
+  "election": "2026-11-03",
+  "result": "approved",
+  "yes": 61.3,
+  "source": "https://elections.cdn.sos.ca.gov/statewide-elections/2026-general/sov/92-official-dec-vote-results-bm.pdf",
+  "note": "Proposition 2 (November 2026), the rainy day fund (Chapter 130, Statutes of 2026, per the voter guide, https://voterguide.sos.ca.gov/propositions/2/title-summary.htm): 7,924,690 yes, 4,998,136 no (the Official Declaration of the Vote, December 11, 2026)"
+ },
+ "2025:ACA22": {
+  "election": "2026-11-03",
+  "result": "rejected",
+  "yes": 42.3,
+  "source": "https://elections.cdn.sos.ca.gov/statewide-elections/2026-general/sov/92-official-dec-vote-results-bm.pdf",
+  "note": "Proposition 43 (November 2026), local taxes (Chapter 132, Statutes of 2026, per the voter guide, https://voterguide.sos.ca.gov/propositions/43/title-summary.htm): 5,414,007 yes, 7,393,963 no (the Official Declaration of the Vote, December 11, 2026)"
+ },
  "2025:ACA7": {
   "result": "scheduled",
   "election": "2028-11-07",
@@ -60,51 +113,21 @@
   "source": "https://ballotpedia.org/California_Changes_to_Congressional_Redistricting_Amendment_(2025)",
   "note": "Proposition 50 (2025)"
  },
- "2023:AB531": {
-  "referred": true,
-  "election": "2024-03-05",
-  "result": "approved",
-  "yes": 50.18,
-  "source": "https://elections.cdn.sos.ca.gov/sov/2024-primary/sov/115-state-ballot-measures-formatted.pdf",
-  "note": "Proposition 1 (March 2024), the Behavioral Health Infrastructure Bond Act with SB 326's changes to the Mental Health Services Act: yes 3,636,734, no 3,610,511 (the Secretary of State's Statement of Vote)"
- },
- "2023:SB326": {
-  "referred": true,
-  "election": "2024-03-05",
-  "result": "approved",
-  "yes": 50.18,
-  "source": "https://elections.cdn.sos.ca.gov/sov/2024-primary/sov/115-state-ballot-measures-formatted.pdf",
-  "note": "Proposition 1 (March 2024), with AB 531's bond act: yes 3,636,734, no 3,610,511 (the Secretary of State's Statement of Vote); it amends the voters' Mental Health Services Act, so it needed their approval"
- },
- "2023:AB247": {
-  "referred": true,
-  "election": "2024-11-05",
-  "result": "approved",
-  "yes": 58.7,
-  "source": "https://elections.cdn.sos.ca.gov/sov/2024-general/sov/59-state-ballot-measures.pdf",
-  "note": "Proposition 2 (2024), $10 billion school and community college facilities bond: yes 8,820,842, no 6,207,390 (the Secretary of State's Statement of Vote)"
- },
- "2023:SB867": {
-  "referred": true,
-  "election": "2024-11-05",
-  "result": "approved",
-  "yes": 59.8,
-  "source": "https://elections.cdn.sos.ca.gov/sov/2024-general/sov/59-state-ballot-measures.pdf",
-  "note": "Proposition 4 (2024), $10 billion climate bond: yes 9,055,116, no 6,086,414 (the Secretary of State's Statement of Vote)"
- },
  "2025:SB417": {
   "referred": true,
-  "result": "scheduled",
   "election": "2026-11-03",
-  "source": "https://www.sos.ca.gov/elections/ballot-measures/qualified-ballot-measures",
-  "note": "Proposition 1 (November 2026), the Veterans and Affordable Housing Bond Act of 2026 (Chapter 16, Statutes of 2026). The Statement of Vote is due December 11, 2026: enter the result then (reported passing, about 61% yes)"
+  "result": "approved",
+  "yes": 61.2,
+  "source": "https://elections.cdn.sos.ca.gov/statewide-elections/2026-general/sov/92-official-dec-vote-results-bm.pdf",
+  "note": "Proposition 1 (November 2026), the Veterans and Affordable Housing Bond Act of 2026 (Chapter 16, Statutes of 2026): 7,918,653 yes, 5,016,159 no (the Secretary of State's Official Declaration of the Vote, certified December 11, 2026)"
  },
  "2025:SB42": {
   "referred": true,
-  "result": "scheduled",
   "election": "2026-11-03",
-  "source": "https://www.sos.ca.gov/elections/ballot-measures/qualified-ballot-measures",
-  "note": "Proposition 4 (November 2026), the California Fair Elections Act of 2026 (Chapter 245, Statutes of 2025; public financing of campaigns). The Statement of Vote is due December 11, 2026: enter the result then (reported failing, about 50% yes)"
+  "result": "rejected",
+  "yes": 49.8,
+  "source": "https://elections.cdn.sos.ca.gov/statewide-elections/2026-general/sov/92-official-dec-vote-results-bm.pdf",
+  "note": "Proposition 4 (November 2026), the California Fair Elections Act of 2026 (Chapter 245, Statutes of 2025; public financing of campaigns): 6,359,196 yes, 6,403,191 no (the Official Declaration of the Vote, December 11, 2026)"
  },
  "2025:SB895": {
   "referred": true,
