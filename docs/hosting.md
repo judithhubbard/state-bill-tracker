@@ -207,7 +207,7 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   robot: never block it) and a scraper
   spread over home connections and VPNs (exactly 100 bill pages from each address: left alone, since challenging those
   networks would challenge real visitors). Logs ("observability events") stay off, for privacy (the owner).
-- **The stored bill page (2026-12-16, the owner; the rewrite rule not yet on):** the free plan counts every run of the
+- **The stored bill page (2026-12-16, the owner; the rewrite rule on for every state since about 23:00 UTC):** the free plan counts every run of the
   Function, and every bill address runs it, though only search engines and link previews need the page it builds. So
   tools/bill_worker.py writes a copy of each state's page to /<st>/data/billpage/ (a file: "/*/data/*" is outside
   _routes.json), whose first script shows the bill's words in the loading frame from the same files as the Function
@@ -218,6 +218,17 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   (Rewrite URL) sending /<st>/bill/* to /<st>/data/billpage/ unless the request is a verified bot (`cf.client.bot`) or a
   link previewer, first for Wyoming, then every state; then the Early Hints probes (about half the runs) and scrapers
   posing as browsers cost nothing. Switching the rule off restores today's behavior at once.
+  **The rule as set (Rules > Transform Rules > URL Rewrite, "Stored bill pages"; Wyoming alone first, then all):** if
+  `(http.request.uri.path contains "/bill/" and not http.user_agent contains "Googlebot" and not ... "statebilltracker")`,
+  the names left out being Googlebot, Google-InspectionTool, bingbot, DuckDuckBot, YandexBot, OAI-SearchBot, ChatGPT-User,
+  PerplexityBot, Claude, facebookexternalhit, Twitterbot, Slackbot, Discordbot, LinkedInBot, WhatsApp, TelegramBot,
+  Applebot, redditbot, Bluesky, Mastodon, Iframely, Embedly, Pinterest and statebilltracker (the site's own checks keep
+  testing the built pages); path rewritten (Dynamic) to `concat("/", substring(http.request.uri.path, 1, 3),
+  "/data/billpage/")`, query kept. The free plan refuses `cf.client.bot` in Transform Rules, so search engines are known
+  by name: a scraper calling itself Googlebot gets the built page. A new link previewer missing from the list shows the
+  state's preview, not the bill's: add its name. Checked after: NY, US, TX, CA, WY bills as a browser (stored), as
+  facebookexternalhit and Googlebot (built); a 2017 bill goes to the 2017 page (its tab title then the session's, not the
+  bill's: to fix).
 
 - **The usage watch (2026-12-14, the owner):** .github/workflows/usage-watch.yml runs tools/cf_usage.py every 30 minutes
   and fails (GitHub emails the owner) once a day at each of 25% (before noon UTC), 50% and 75% of the 100,000 runs. Each
