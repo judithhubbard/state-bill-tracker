@@ -1,0 +1,32 @@
+# Once a week: county legislatures' adopted resolutions on state bills, sent as suggestions to the county's list
+# (tools/county_resolutions.py; 2026-12-16, the owner). It adds nothing to a list: she adds a suggested bill on Your bills
+# with "Add to the list". What was read is kept in tools/county_resolutions.json, committed here.
+# Run by hand: gh workflow run county-resolutions.yml
+name: County resolutions
+on:
+  schedule:
+    - cron: "20 14 * * 3"                           # Wednesdays (Tompkins County meets on Tuesdays)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: county-resolutions
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python3 tools/county_resolutions.py
+      - name: Keep what was read
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/county_resolutions.json
+          if ! git diff --cached --quiet; then
+            git commit -q -m "County resolutions: meetings read and bills suggested"
+            for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && break; sleep 5; done
+          fi

@@ -36,4 +36,6 @@
 .sg-acts { display: flex; gap: 16px; margin: 0; font-size: 13.5px; }
 .sg-acts .linkish { font-size: 13.5px; }
 .sg-acts .sg-del { color: var(--ink-2); }
+.sg-acts .sg-add { font-weight: 600; }
+.sg-acts .sg-done { color: var(--ink-2); }
 .sg > .sg-acts { margin-top: 8px; }

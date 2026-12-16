@@ -1721,6 +1721,17 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   a hashed address in `rate:sg:...`, expiring after two days; no address is kept with a suggestion), 40 a day to one list
   in all (KV's 1,000 writes a day: each suggestion is two). Deleting a list deletes its suggestions. The admin backup
   (`/admin/export`) includes them. test/lists_suggest_check.mjs (in check.sh) checks all this.
+- **County resolutions as suggestions (2026-12-16, the owner):** she forgot to add the two bills Tompkins County's
+  Resolution 2026-260 urged the Governor to sign. `tools/county_resolutions.py`, weekly (county-resolutions.yml,
+  Wednesdays), reads the county Legislature's meetings on its iqm2 portal (robots.txt: one request a minute, kept), its
+  adopted resolutions whose titles speak to legislation, and each one's RESOLVED clauses for New York bill numbers
+  ("S.1004-B (Brouk)/A.5567-B (Simon)" is one bill). A bill not on the county's list (Tompkins: bixerg7g7e) and not
+  suggested before goes to the list as a suggestion from "County resolutions check", saying what the resolution asks
+  (sign, veto, pass, oppose); it adds nothing itself, since a resolution may oppose a bill. In the suggestions box on
+  Your bills, a suggestion with a bill number has "Add to the list" (suggest.js `codeOf()` finds the site's record from
+  any number given, newest session first; `NamedLists.add()`), which also marks it read. Meetings whose votes aren't
+  posted yet are read again the next week; what was read is in tools/county_resolutions.json. Another county on iqm2 is
+  one more entry in `COUNTIES`.
 - **Shared lists' own addresses and previews (2026-12-05, the owner):** a list's link is /list/<slug> (common.js's
   `listPath()`/`listLink()`, tracker.html's `listUrl()`, the lists Worker's feed and admin links), not /list/#<slug>,
   which previews can't read. The same Function (`_routes.json` includes /list/*; bill_worker.js's `listPage()`) reads the

@@ -93,12 +93,29 @@ const Suggest = (() => {
   const BOX = new Map(), HEARD = [];                            // slug -> [box, list] drawn; what to tell when a count changes
   const told = () => { for (const f of HEARD) try { f(); } catch (e) {} };
   const day = (iso) => { const t = new Date(iso); return isNaN(t) ? "" : t.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(t.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) }); };
-  function itemHtml(x, title) {
+  // ("Add to the list" where this page can change the list: Your bills, which holds its key (named.js). 2026-12-16, the
+  // owner: the weekly county check, tools/county_resolutions.py, suggests the bills a county's resolution names.)
+  const addable = (slug) => typeof NamedLists !== "undefined" && !!NamedLists.read?.()[slug];
+  const ADDED = new Set();   // suggestions whose bill was added in this visit
+  // A suggested bill's site record: its code ("ny:2025:S10309"), from any of the numbers given ("A11024 S10309"), the
+  // newest session first; "" when none is found.
+  async function codeOf(st, bill) {
+    const nums = String(bill || "").toUpperCase().replace(/[.\-]/g, "").split(/\s+/).map((n) => n.replace(/^([A-Z]+)\s*(\d+)[A-Z]?$/, "$1$2")).filter(Boolean);
+    const ix = await statusIndex(), sessions = Object.keys(ix?.[st] || {}).sort().reverse();
+    for (const s of sessions) for (const n of nums) {
+      const r = await statusOf(st, s, n);
+      if (r?.bills?.[n]) return `${st}:${s}:${n}`;
+      const lead = r && Object.keys(r.bills || {})[0];
+      if (lead && r.alias?.[n] === lead) return `${st}:${s}:${lead}`;
+    }
+    return "";
+  }
+  function itemHtml(x, title, slug) {
     const facts = [day(x.at), esc(stName(x.state || "")), x.bill ? esc(x.bill) : "", x.name ? esc(x.name) : ""].filter(Boolean).join('<span aria-hidden="true"> · </span>');
     const mail = x.email ? `<a href="mailto:${esc(x.email)}?subject=${esc(encodeURIComponent(`Your suggestion for “${title}”`))}">${esc(x.email)}</a>` : "";
     return `<li class="sg-item${x.read ? "" : " sg-new"}">${x.read ? "" : '<span class="sg-dot" aria-hidden="true"></span><span class="wr-vh">New. </span>'}`
       + `<p class="sg-facts">${facts}${mail ? `<span aria-hidden="true"> · </span>${mail}` : ""}</p><p class="sg-text">${esc(x.message)}</p>`
-      + `<p class="sg-acts">${x.read ? "" : `<button type="button" class="linkish" data-sgread="${esc(x.id)}">Mark read</button>`}<button type="button" class="linkish sg-del" data-sgdel="${esc(x.id)}">Delete</button></p></li>`;
+      + `<p class="sg-acts">${ADDED.has(x.id) ? '<span class="sg-done">Added</span>' : x.bill && addable(slug) ? `<button type="button" class="linkish sg-add" data-sgadd="${esc(x.id)}">Add to the list</button>` : ""}${x.read ? "" : `<button type="button" class="linkish" data-sgread="${esc(x.id)}">Mark read</button>`}<button type="button" class="linkish sg-del" data-sgdel="${esc(x.id)}">Delete</button></p></li>`;
   }
   function drawInbox(box, l) {
     const s = GOT.get(l.slug);
@@ -107,7 +124,7 @@ const Suggest = (() => {
     const label = s.unread ? `${s.unread} new suggestion${s.unread === 1 ? "" : "s"}` : `${n} suggestion${n === 1 ? "" : "s"}`;
     box.hidden = false;
     box.innerHTML = `<button type="button" class="linkish sg-open${s.unread ? " sg-has" : ""}" data-sgtoggle aria-expanded="${open}">${s.unread ? '<span class="sg-dot" aria-hidden="true"></span>' : ""}${label}</button>`
-      + (open ? `<ol class="sg-items">${s.items.map((x) => itemHtml(x, l.title || "your list")).join("")}</ol>`
+      + (open ? `<ol class="sg-items">${s.items.map((x) => itemHtml(x, l.title || "your list", l.slug)).join("")}</ol>`
         + (s.unread > 1 ? '<p class="sg-acts"><button type="button" class="linkish" data-sgall>Mark all read</button></p>' : "") : "");
   }
   // The suggestions for list `l` (its key: `key`) in `box`: nothing when there are none. Asked of the Worker once a visit.
@@ -119,6 +136,23 @@ const Suggest = (() => {
       const t = e.target.closest("[data-sgtoggle]");
       if (t) {
         if (OPEN.has(l.slug)) OPEN.delete(l.slug); else { OPEN.add(l.slug); countUse(`${count}/suggestions opened`); }
+        drawInbox(box, l);
+        box.querySelector("[data-sgtoggle]")?.focus();
+        return;
+      }
+      // A suggested bill added to the list (its suggestion then read).
+      const ad = e.target.closest("[data-sgadd]");
+      if (ad) {
+        const x = GOT.get(l.slug)?.items.find((y) => y.id === ad.dataset.sgadd);
+        if (!x) return;
+        ad.textContent = "Adding…";
+        const code = await codeOf(x.state, x.bill);
+        if (!code || !NamedLists.add(l.slug, code)) { ad.textContent = code ? "The list is full" : "Not found on the site"; return; }
+        ADDED.add(x.id);
+        countUse(`${count}/suggestion added`);
+        if (!x.read) {
+          try { GOT.set(l.slug, await api(`/lists/${encodeURIComponent(l.slug)}/suggestions`, { method: "PUT", headers: { "X-Edit-Key": key }, body: JSON.stringify({ read: [x.id] }) })); told(); } catch (err) {}
+        }
         drawInbox(box, l);
         box.querySelector("[data-sgtoggle]")?.focus();
         return;

@@ -196,6 +196,13 @@ window.NamedLists = (() => {
     return true;
   }
 
+  // A bill put on a list if it isn't on it (a suggestion's "Add to the list", suggest.js): true when it's on it now.
+  function add(slug, c) {
+    const l = read()[slug];
+    if (!l) return false;
+    return l.bills.some((x) => bare(x) === c) || toggle(slug, c);
+  }
+
   // A bill on a list (c: its code without its sign): its side ("support", "oppose", "none"), or off the list (null); false if it isn't on it.
   function edit(slug, c, stance) {
     const all = read(), l = all[slug];
@@ -387,5 +394,5 @@ window.NamedLists = (() => {
     // Another tab changed the lists.
     addEventListener("storage", (e) => { if (e.key === KEY) refresh(); });
   }
-  return { setApi, wire, ready, button, refresh, code, payload, sig, upgrade, fromWorker, merge, stale, read, write, lists, edit, insert, ORDER, order, setOrder, ordered };
+  return { setApi, wire, ready, button, refresh, code, payload, sig, upgrade, fromWorker, merge, stale, read, write, lists, edit, insert, add, ORDER, order, setOrder, ordered };
 })();
