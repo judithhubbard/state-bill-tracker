@@ -1110,6 +1110,9 @@ details[open] > summary .stg:is(.s5, .s6) + .stw { display: none; }
 /* "Glad this helped": after an email is copied or an action logged, once a quarter (supportNote()). */
 .supportnote { position: relative; margin: 10px 0; padding: 10px 36px 10px 12px; border-radius: 10px; background: var(--gold-soft, rgba(201, 151, 47, .12)); font-size: 14px; line-height: 1.45; }
 .supportnote .linkish { font: inherit; }
+/* "Multiply your impact": after "Did you send it?" > "Yes, note it", once per bill (shareNudge()). */
+.sharenudge { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.45; }
+.sharenudge > span { flex: 1 1 220px; }
 .supportnote .x { position: absolute; right: 4px; top: 4px; width: 28px; height: 28px; border: 0; background: none; color: var(--ink-2); font-size: 18px; cursor: pointer; }
 .wsec + .wsec { margin-top: 28px; }
 .wsec h2 { margin: 0; display: flex; align-items: center; gap: 8px; }
@@ -11209,6 +11212,7 @@ function wire() {
     e.preventDefault(); e.stopPropagation();
     const link = btn.dataset.copylink, label = btn.querySelector(".sl") || btn, was = label.textContent;
     countUse(/[?&]side=/.test(link) ? "bill-link-copied/side" : "bill-link-copied");
+    if (btn.dataset.sharenudge != null) countUse("nudge/share/clicked");
     // (A phone's own share sheet, where it has one; else the link is copied.)
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
       try { await navigator.share({ title: `${STATE.name || ""} ${btn.dataset.sharename || ""}`.trim(), url: link }); return; } catch (err) { if (err && err.name === "AbortError") return; }
@@ -11412,7 +11416,9 @@ function wire() {
           ...(ps.length && !g.gov ? { ps: ps.map((p) => [p.house, p.name]) } : {}), msg: taMsg(b, g, stance, st.all) });
         if (g.fu) WatchRows.setSeen(STATE.code, k, g.fu.ev);
         countUse("act/noted");
+        const host = ty.closest("#list, #openNow, #wlList, #govRec") || document;
         redrawWatchButtons(b);
+        shareNudge(b, host.querySelector(`.ta[data-ta="${b.idx}"]`));
       } else ty.closest(".ta-did")?.remove();
       return;
     }
@@ -11505,6 +11511,27 @@ function wire() {
     try { await navigator.clipboard.writeText(text); (()=>{const w=btn.textContent;btn.textContent="Copied";setTimeout(()=>{btn.textContent=w;},2000);})(); }
     catch (err) { const t = document.createElement("textarea"); t.className = "draft"; t.rows = 9; t.readOnly = true; t.value = text; btn.replaceWith(t); btn = t; }
     if (helped) supportNote(btn);
+  };
+  // "Multiply your impact" (2026-12-16, the owner): once someone notes they sent a message about a bill ("Did you send
+  // it?" > "Yes, note it"), a line asking them to share the bill, with their side; one thing at a time, so not while the
+  // question is open ("kind of overwhelming"). Once per bill in this browser, never for a law. Its Share button is the
+  // bill's own (data-copylink: the list's click).
+  const shareNudge = (b, near) => {
+    if (!b || !near || !near.isConnected || b.stage >= 5) return false;
+    try {
+      const seen = JSON.parse(localStorage.getItem(STORE + "sharenudge") || "{}"), k = billKey(b);
+      if (seen[k]) return false;
+      seen[k] = Date.now(); localStorage.setItem(STORE + "sharenudge", JSON.stringify(seen));
+    } catch (e) { return false; }
+    const side = panelStance(b), name = SN(b.nums[0]), box = document.createElement("p");
+    box.className = "sharenudge";
+    box.innerHTML = `<span><b>Multiply your impact:</b> share this bill with others and encourage them to act.</span>`
+      + `<button type="button" class="act-btn" data-copylink="${esc(billLink(b, side))}" data-sharename="${esc(name)}" data-sharenudge><span class="sl">Share ${esc(name)}</span></button>`;
+    // (Last in the draft, under "Did you send it?"; elsewhere after the button's row, as the support note.)
+    const draft = near.closest(".ta2-draft");
+    if (draft) draft.append(box); else (near.closest("form, .act, .wcard .wbody, li, p, div") || near).after(box);
+    countUse("nudge/share/shown");
+    return true;
   };
   // After the site has just helped (an email copied, an action logged), a short note under it asking for a contribution
   // or a share: on the public site, once, then not again for 90 days in this browser (any state's pages); the × hides it.

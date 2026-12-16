@@ -2358,6 +2358,12 @@ wait for certification. Tennessee's three 2026 amendments carry the mark until i
   SHORT_FORMS). The bill sitemaps give each bill's <lastmod>, the day of its latest action (tools/sitemap.py's day()), so
   search engines fetch a bill again when its status changes. The same list (one copy each in bill_worker.js, tracker.html and lists_pages/status.js; test/check.sh fails when they differ) lets both searches find a bill by its short form: the front page's "tompkins ida" and a state's "IDA" find A 7620 (2026-12-15). In a state's search box a word typed in capitals ("IDA", "AI") matches only the whole word, and a word of three letters or fewer the start of a word, so "IDA" no longer finds "guidance".
 
+- **"Multiply your impact" (2026-12-16, the owner):** once someone answers "Did you send it?" with "Yes, note it", one
+  line under the draft asks them to share the bill ("Multiply your impact: share this bill with others and encourage them
+  to act.", the owner's words) with a Share button carrying their side (`?side=`; a phone's share sheet). Not while the
+  question is open: shown beside it, it was "kind of overwhelming". Once per bill per browser (`STORE + "sharenudge"`),
+  never for a law; tracker.html `shareNudge()`; GoatCounter nudge/share/shown and nudge/share/clicked.
+
 - **Short labels in bill pages' titles (2026-12-16, the owner):** the title (what Google and link previews show) starts
   "NY A2889 (2017–18):", "U.S. H.R. 10835 (2025–26):", "TX HB 266 (2025, 2nd special session):" (bill_worker.js's
   naming(), `tag`), so the bill's own name fits in Google's 60 or so characters; "U.S. Congress H.R. 10835 (119th
