@@ -24,7 +24,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
      require ..." (College costs). Start excerpts at a sentence, or leave them out.
   5. **Built 2026-12-15 (a "Sent to the voters" group, now_group()'s "v"; screenshot taken): Arizona HCR 2048 on College costs** sits under "Passed a committee" with "Removed from the ballot by court
      order": check its stage (it passed both houses?) and where issue pages group such measures.
-  6. **Bill pages say "Signed into law · Chapter 432 · Dec 14, 2026" twice** (beside the title and under the steps).
+  6. Done 2026-12-16 (an opened law's or veto's top line hidden; the box under the steps says it). **Bill pages say "Signed into law · Chapter 432 · Dec 14, 2026" twice** (beside the title and under the steps).
   7. **Your bills for a first-time visitor:** "Your lists · 2" with nothing starred, and the empty "Your actions" box
      first; a pointer to finding bills (search, a state) would help more.
   8. **Short forms per state** (TxDOT, CalPERS, PennDOT ...) after the site-wide ones in bill_worker.js's SHORT_FORMS.
@@ -58,10 +58,10 @@ Each item says what's left, who it waits on, and when to look again. Detail live
      the short forms (IDA = industrial development agency, bill_worker.js's SHORT_FORMS) known to the search.
   3. Done 2026-12-15 ("1 legislator and 1 bill found"). **"kelles" on the front page says "1 bill found"** above the legislator it found (and the bill is Congress's "Helen
      Keller" act): the count should name what's listed ("1 legislator, 1 bill").
-  4. **Phone, Your bills:** the state badge pushes bill numbers onto two lines ("NY A / 3029A", "US HR / 1520").
-  5. **Phone, an opened bill:** "What it does" fades out across a line cut in half right against "Read more"
+  4. Done 2026-12-16 (the badge on its own line on a phone, the number whole). **Phone, Your bills:** the state badge pushes bill numbers onto two lines ("NY A / 3029A", "US HR / 1520").
+  5. Done 2026-12-16 (tracker.html's fitClamp()). **Phone, an opened bill:** "What it does" fades out across a line cut in half right against "Read more"
      (A 3029A); cut at a whole line.
-  6. **Phone, status lines:** "Deadline: about Dec / 19" breaks inside the date (a no-break space between month and
+  6. Done 2026-12-16. **Phone, status lines:** "Deadline: about Dec / 19" breaks inside the date (a no-break space between month and
      day).
   Not reached by the script: the "Contact lawmakers" and "Draft ›" steps; look by hand.
 

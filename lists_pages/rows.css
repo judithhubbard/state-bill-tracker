@@ -178,6 +178,10 @@
   .wrows .wr-row:has(.wr-btns .wr-stance) .wr-num { padding-bottom: 58px; }
   .wrows .wr-row:has(.wr-btns .wr-stance.wr-long) .wr-num { padding-bottom: 74px; }
   .wrows .wr-btns { left: 2px; }
+  /* The state's badge on its own line, the number whole under it ("NY A / 3029A" broke in two, 2026-12-15's review);
+     both copies of the column (wr-num and the links laid over it) alike. */
+  .wrows .wr-num .wr-st, .wrows .wr-nlinks .wr-st { display: table; margin-bottom: 3px; }
+  .wrows .wr-num .wr-n1, .wrows .wr-nlinks .wr-n1 { white-space: nowrap; }
   .wrows .wr-icons { gap: 0; }
   .wrows .wr-icons { max-width: 76px; }
   .wrows .wr-icons > button:not(.nlbtn) { width: 40px; height: 40px; display: inline-grid; place-items: center; padding: 0; }

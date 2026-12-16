@@ -130,7 +130,8 @@ const ListView = (() => {
   // ---- Folded groups (2026-12-06, the owner): a group's heading folds it to its name and count. Kept per list and sort in
   // this browser: abt:listfold {slug: [section names], "slug|state": [...], "slug|stage": [...]} ([] once every group is
   // open). A sort this browser hasn't folded yet opens with every group closed when it has 3 or more, like a table of
-  // contents; fewer stay open. ----
+  // contents; fewer stay open. Since 2026-12-16: only on lists of more than 30 bills, and by How far along only the
+  // groups whose bills are all done (foldedNow()). ----
   const FOLD_KEY = "abt:listfold";
   const foldKey = (l, way) => (way === "sections" ? l.slug : `${l.slug}|${way}`);
   function foldedNow(l, groups, way) {
@@ -138,9 +139,13 @@ const ListView = (() => {
       const kept = (JSON.parse(localStorage.getItem(FOLD_KEY) || "{}") || {})[foldKey(l, way)];
       if (Array.isArray(kept)) return new Set(kept);
     } catch (e) {}
-    // (Latest action opens with its groups open: its point is the newest at the top.)
+    // (Latest action opens with its groups open: its point is the newest at the top. A list of 30 bills or fewer opens
+    // whole, and a longer one by How far along folds only the groups whose bills are all done: 2026-12-16, the owner, on
+    // a 24-bill list opening as three closed headings.)
     const named = (groups || []).filter((g) => g.name);
-    return new Set(named.length >= 3 && way !== "latest" ? named.map((g) => g.name) : []);
+    if (named.length < 3 || way === "latest" || named.reduce((n, g) => n + g.xs.length, 0) <= 30) return new Set();
+    if (way === "stage") return new Set(named.filter((g) => !g.xs.some(isMoving)).map((g) => g.name));
+    return new Set(named.map((g) => g.name));
   }
   const setFolded = (l, set) => keep(FOLD_KEY, foldKey(l, sortWay(l)), [...set]);
   // The groups folded as the box shows them now.

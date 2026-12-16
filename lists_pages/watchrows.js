@@ -47,7 +47,7 @@ const WatchRows = (() => {
     const dl = c.WR.deadlineOf(b), x = { group: dl.g, date: dl.d || "" };
     const meet = WatchRules.nextMeeting(b.agenda, true, b.stage);
     if (dl.d) {
-      if (b.stage === 4) x.due = `Deadline: about ${day(dl.d)}`;  // (one wording everywhere: 2026-12-06, the owner)
+      if (b.stage === 4) x.due = `Deadline: about ${day(dl.d).replace(/ /g, "\u00a0")}`;  // (one wording everywhere: 2026-12-06, the owner)
       else if (dl.origin) x.due = `Must pass its house by ${day(dl.d)}`;
       else if (dl.g === "year") x.due = `Due by ${day(dl.d)}`;
       // (A floor calendar, kind "floor": "Floor vote Mar 2", or "On the Senate calendar Mar 2" for a list of bills that

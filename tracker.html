@@ -1067,6 +1067,9 @@ table.st col.c-m { width: 80px; }
 .wcard .nums:where(:not(.foldrow .nums)) .nlbtn { margin: 0 0 0 -6px; }
 /* The bills that went into an omnibus law (foldedBlock()): each row's "HF2432 became law · Chapter 35" line is the panel's own. */
 .list.folded > .billrow > details > summary .stw { display: none; }
+/* An opened law or veto: the outcome's line under the steps says it, with the governor's page (2026-12-15's review:
+   "Signed into law · Chapter 432 · Dec 14, 2026" twice). */
+details[open] > summary .stg:is(.s5, .s6) + .stw { display: none; }
 /* (Not the bill row inside a card, the bill its contents went into: partHead(), laid out as on the Bills list.) */
 .wcard .wstatus { min-width: 0; }
 .wcard .whead h3 { margin: 4px 0 0; font: 700 17px/1.3 var(--body); }
@@ -2296,7 +2299,7 @@ const fmtDate = (d) => {
 // The governor's deadline, worded one way everywhere (2026-12-06, the owner's "Deadline: about Dec 16"): worked out from
 // the delivery day, so "about"; no year when it's this year's.
 const dueDay = (d) => (d && d.slice(0, 4) === isoToday().slice(0, 4) ? fmtDate(d).replace(/, \d{4}$/, "") : fmtDate(d));
-const dueWords = (d) => `Deadline: about ${dueDay(d)}`;
+const dueWords = (d) => `Deadline: about ${dueDay(d).replace(/ /g, "\u00a0")}`;   // (the date kept on one line on a phone)
 const num = (n) => n.toLocaleString("en-US");
 const fmtMonth = (d) => (d ? new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, 1).toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "");
 const isoToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -9471,8 +9474,10 @@ function countError(msg) {
   countUse(`error/${String(msg || "unknown").replace(/https?:\/\/\S+/g, "").slice(0, 90)} (${browserKind()})`);
 }
 // (Not errors from visitors' browser extensions, which aren't the site's: "Invalid call to runtime.sendMessage(). Tab not
-// found." from a Safari extension, 2026-12-09.)
-const EXT_FILE = /^(chrome|moz|safari|safari-web|ms-browser)-extension:|^webkit-masked-url:/, EXT_MSG = /runtime\.sendMessage|Extension context|-extension:\/\//i;
+// found." from a Safari extension, 2026-12-09. Nor the bare "Script error.", a browser's word for an error in a script not
+// from this site, such as the ones Firefox on iPhone adds to every page: the site's own errors carry their message,
+// 2026-12-16.)
+const EXT_FILE = /^(chrome|moz|safari|safari-web|ms-browser)-extension:|^webkit-masked-url:/, EXT_MSG = /runtime\.sendMessage|Extension context|-extension:\/\/|^Script error\.?$/i;
 const notOurs = (file, msg) => EXT_MSG.test(String(msg || "")) || (!!file && (EXT_FILE.test(file) || !file.startsWith(location.origin)));
 window.addEventListener("error", (e) => { if (!notOurs(e.filename, e.message)) countError(e.message); });
 window.addEventListener("unhandledrejection", (e) => { const m = e.reason?.message || e.reason; if (!notOurs("", m)) countError(m); });
@@ -10418,6 +10423,24 @@ function sisterLine(b) {
   const s = STATE.sister?.(b), o = s && BILLS.find((x) => x.nums.includes(s.num));
   return o ? `<p class="sister"><b>${esc(s.label)}</b> ${billBtn(o, BillFacts.specialOf(STATE.code, o.nums[0])?.n || SN(o.nums[0]))} · ${esc(statusLabel(o))}</p>` : "";
 }
+// "What it does" folded at the last whole line that fits in about 3.6 lines (a paragraph's gap moves the lines, so a
+// fixed height cut one in half against "Read more" on a phone: 2026-12-15's review); again when its width changes.
+// (Its own height set here doesn't count: only a new width.)
+const CLAMP_W = new WeakMap();
+const CLAMP_RO = typeof ResizeObserver === "function" ? new ResizeObserver((es) => {
+  for (const e of es) { const w = Math.round(e.contentRect.width); if (w && CLAMP_W.get(e.target) !== w) { CLAMP_W.set(e.target, w); fitClamp(e.target); } }
+}) : null;
+function fitClamp(el) {
+  el.style.maxHeight = "";
+  if (!el.classList.contains("clamp") || !el.offsetParent) return;
+  const top = el.getBoundingClientRect().top, lh = parseFloat(getComputedStyle(el).lineHeight) || 22, want = lh * 3.6;
+  const r = document.createRange();
+  r.selectNodeContents(el);
+  let cut = 0;
+  // (A line's text box is shorter than the line: its share of the spacing below added back, so no letter is clipped.)
+  for (const q of r.getClientRects()) { const y = q.bottom - top + Math.max(0, (lh - q.height) / 2); if (y <= want + 1 && y > cut) cut = y; }
+  if (cut) el.style.maxHeight = `${Math.ceil(cut)}px`;
+}
 function whatBox(body) {
   if (!body || !body.trim()) return "";
   // (The summary's own "Read the rest" fold is opened up: "Read more" here shows all of it in one click.)
@@ -10766,6 +10789,7 @@ function fillDetail(el) {
   d.dataset.hl = lv;
   d.innerHTML = html.replace(/<(\/?)h[34]\b/g, `<$1h${lv}`);
   if (slot) { slot.dataset.hl = lv; slot.innerHTML = wb.replace(/<(\/?)h[34]\b/g, `<$1h${lv}`); }
+  for (const c of [d, slot]) c?.querySelectorAll(".wb-body.clamp").forEach((x) => (CLAMP_RO ? CLAMP_RO.observe(x) : fitClamp(x)));
   if (!inCard) pinBill(el, b);
   el.parentElement?.querySelector(":scope > .rowstar")?.classList.toggle("nudged", !!d.querySelector('[data-nudgebox="follow"]'));
 }
@@ -11193,6 +11217,7 @@ function wire() {
     if (wbm) {
       const on = wbm.getAttribute("aria-expanded") !== "true";
       wbm.previousElementSibling.classList.toggle("clamp", !on);
+      fitClamp(wbm.previousElementSibling);
       wbm.textContent = on ? "Show less" : "Read more";
       wbm.setAttribute("aria-expanded", String(on));
       return;
