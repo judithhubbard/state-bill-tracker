@@ -80,12 +80,8 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     tools/county_resolutions.py (empty until then: the weekly check reads nothing).
   - **Weekly county check** live (county-resolutions.yml, Wednesdays): look at its first runs' logs (Dec 16 and 23)
     and the suggestions on the Tompkins list.
-  - **Cloudflare "Old Chrome scraper" rule** (the owner added it 2026-12-16 ~11:55 UTC: Managed Challenge on
-    `http.user_agent contains "Chrome/145.0.0.0" and http.request.uri.path contains "/bill/"`): 6,500 runs an hour
-    before, ~1,500 after. Write it into docs/hosting.md with the other rules. Logs ("observability events") stay off
-    (the owner asked; privacy: they keep IPs and the lists and alerts Workers handle emails); turn on for one Worker
-    only to diagnose. "nginx-ssl early hints" (3,219 bill-page requests in an hour, Cloudflare's own): check it fell
-    with the scraper.
+  - **Cloudflare "Old Chrome scraper" rule:** in docs/hosting.md (done 2026-12-16). Open, the owner's call: a rule for
+    "nginx-ssl early hints" (about 350 bill pages an hour).
   - **Open question, not a task (the owner, 2026-12-16): using the site on two devices.** Starred bills, sides, notes,
     actions and legislators stay in each browser (shared lists already move by their key). Options: a one-time "Move
     to another device" link (the data after "#", never sent to a server; merge: stars and actions combined, the newer
