@@ -194,7 +194,10 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   --format json`, the request's `cf.asn`) and add them to the list; or Workers Paid ($5 a month).
 - **"Old Chrome scraper" (2026-12-16, the owner, about 11:55 UTC):** a scraper sending one exact old browser name from
   many networks drove about 6,500 Function runs an hour. Custom rule (Security rules), Managed Challenge:
-  `(http.user_agent contains "Chrome/145.0.0.0" and http.request.uri.path contains "/bill/")`. Runs fell to about 1,500
+  `(http.user_agent contains "Chrome/145.0.0.0" and http.request.uri.path contains "/bill/") or (http.user_agent contains
+  "Chrome/48.0.2564.116")` (the second part added 2026-12-16 about 19:30 UTC, the owner: a 2016 browser name, about 60
+  bill pages an hour; Chrome 159 was current, so "Chrome/159 on Linux" from home networks, about 365 an hour, was left
+  alone). Runs fell to about 1,500
   an hour; the day ended near 58,000. Left at 17:00 UTC, all small: "nginx-ssl early hints" as the browser name (347
   bill pages an hour then, about 800 at 18:45 UTC: **Cloudflare's own Early Hints probe**, which Pages runs on every
   Pages domain and which can't be turned off on Pages (developers.cloudflare.com/pages/platform/early-hints); not a
