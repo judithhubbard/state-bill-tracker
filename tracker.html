@@ -110,6 +110,7 @@ html.embed body { padding: 0; background: var(--sheet); }
 .mainparts li { margin: 0 0 4px; }
 .mainparts ol.secs { margin: 6px 0 0; padding-left: 1.6em; font-size: 14px; color: var(--ink-2); }
 .mainparts ol.secs li { margin: 0 0 3px; }
+.mainparts .mp-more { margin-left: 2px; font-size: inherit; }
 /* The action area (2026-11-25, the owner's layout B): one row per person, "Draft ›" opens the draft below it in one
    click; "Your side" once; the bill's extras in one quiet row (.billfoot); the open bill's header pinned (.pinhead). */
 .ta2-side { display: flex; align-items: center; gap: 10px; margin: 14px 0 6px; font-size: 14px; color: var(--ink-2); }
@@ -8497,12 +8498,14 @@ function whatItDoesHtml(b, head = true) {
   const top = ROOT ? new URL("../", ROOT).href : "../";
   // (Issues one section puts the bill on share its line: "Abortion · Contraception: Sec. 71113 ...".)
   const groups = [];
-  for (const [id, name, , sec] of parts ? parts.main : []) {
+  for (const [id, name, , sec, whole] of parts ? parts.main : []) {
     const g = groups.find((x) => x.sec === sec);
-    if (g) g.items.push([id, name]); else groups.push({ sec, items: [[id, name]] });
+    if (g) g.items.push([id, name]); else groups.push({ sec, whole, items: [[id, name]] });
   }
+  // (A line cut short opens to its whole sentence in place: "More", then "Less"; 2026-12-15, the owner.)
+  const secText = (g) => (g.whole ? `<span class="mp-s" data-short="${esc(g.sec)}" data-whole="${esc(g.whole)}">${esc(g.sec)}</span> <button type="button" class="linkish mp-more" data-secmore aria-expanded="false">More</button>` : esc(g.sec));
   const mp = parts ? `<div class="mainparts">${groups.length ? `<p class="mp-h"><b>Its main parts</b></p><ul>${groups.map((g) =>
-      `<li>${g.items.map(([id, name]) => `<a href="${esc(top)}issues/${esc(id)}/">${esc(name)}</a>`).join(" · ")}: ${esc(g.sec)}</li>`).join("")}</ul>` : ""}
+      `<li>${g.items.map(([id, name]) => `<a href="${esc(top)}issues/${esc(id)}/">${esc(name)}</a>`).join(" · ")}: ${secText(g)}</li>`).join("")}</ul>` : ""}
     ${(parts.secs || []).length || parts.n ? `<details class="memo" data-secs="${b.idx}"><summary>Every section (${num(parts.n || parts.secs.length)})</summary><ol class="secs">${parts.secs
       ? parts.secs.map((x) => `<li>${esc(x)}</li>`).join("") : '<li class="loading">Loading…</li>'}</ol></details>` : ""}</div>` : "";
   const more = full && STATE.summaryLink ? STATE.summaryLink(b) : null;
@@ -11124,6 +11127,16 @@ function wire() {
     const btn = sel.closest(".ta-send")?.querySelector("[data-ta-send]"), name = (SEND_WITH.find(([v]) => v === sel.value) || [])[1];
     if (btn && name) btn.textContent = `Open in ${name}`;
     countUse(`act/send with/${sel.value}`);
+  });
+  // A main part's line cut short: its whole sentence, or back (bill panel's "Its main parts").
+  document.addEventListener("click", (e) => {
+    const m = e.target.closest?.("button[data-secmore]");
+    if (!m) return;
+    const s = m.previousElementSibling, open = m.getAttribute("aria-expanded") !== "true";
+    if (!s?.dataset.whole) return;
+    s.textContent = open ? s.dataset.whole : s.dataset.short;
+    m.setAttribute("aria-expanded", String(open));
+    m.textContent = open ? "Less" : "More";
   });
   // A large bill's every section, its own file (data/<session>-text/secs/HR1.json), fetched the first time its fold opens.
   document.addEventListener("toggle", (e) => {

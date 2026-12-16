@@ -2727,7 +2727,7 @@ def sec_line(x):
 def bill_parts(session, r, text):
     """A large bill's main parts and its sections, for "What it does" (2026-11-25, the owner: H.R. 1 of the 119th showed
     only its formal title, "An act to provide for reconciliation ..."): {"main": [[issue id, issue name, its short name,
-    the section's sentence (short)], ...] for each issue it's on through a section (issues.part_issues(), less issues.EXCLUDE), "secs":
+    the section's sentence (short), and the whole sentence when the short one is cut], ...] for each issue it's on through a section (issues.part_issues(), less issues.EXCLUDE), "secs":
     [each section's opening, short]}. None for a bill without sections."""
     import issues  # (imported where it's used, as write_issues() does)
     body = " ".join(x for j, x in enumerate((text or [])[:5]) if j in (0, 3, 4) and isinstance(x, str))
@@ -2737,7 +2737,12 @@ def bill_parts(session, r, text):
     head = f"{r['title']}. {r['summary'] or ''}"
     drop = issues.EXCLUDE.get(f"{STATE}:{session}:{re.sub(r'(?<=\d)[A-Z]$', '', r['nums'][0])}", {})
     from issues_site import SHORT  # (each issue's short name: "school vouchers")
-    main = [[i, issues.BY_ID[i]["name"], SHORT.get(i, issues.BY_ID[i]["name"]), issues.short_line(sec_line(issues.part_section(i, secs)))]
+    # (The whole sentence too, when the short one is cut: its "More", 2026-12-15, the owner.)
+    def line(i):
+        whole = re.sub(r"\s+", " ", sec_line(issues.part_section(i, secs))).strip()
+        short = issues.short_line(whole)
+        return [short] + ([whole] if short != whole else [])
+    main = [[i, issues.BY_ID[i]["name"], SHORT.get(i, issues.BY_ID[i]["name"]), *line(i)]
             for i in issues.part_issues(head, body, secs) if i not in drop]
     return {"main": main, "secs": [issues.short_line(sec_line(x), 120) for x in secs]}
 
