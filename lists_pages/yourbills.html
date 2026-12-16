@@ -39,6 +39,12 @@
 .ltitle { font: 800 30px/1.1 var(--display); font-stretch: 85%; letter-spacing: 0; text-transform: none; color: var(--ink); margin: 0 0 8px; overflow-wrap: anywhere; }
 @media (max-width: 899.98px) { .ltitle { display: none; } }
 .ltop .lactbox { margin-bottom: 18px; }
+.lrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 24px; }
+.lrow > .lmeta { margin: 0; }
+/* (Following ▾ and Share ▾ open from the right edge, under their links; its items one under another.) */
+.lrow .spopbox { left: auto; right: 0; }
+.lrow .lmenu { justify-items: start; gap: 12px; padding: 12px 14px; }
+@media (max-width: 480px) { .lrow .spopbox { right: auto; } }
 /* (2026-12-11, the owner: "a lot to look at": what you can do with the list on top, as links, with "Write to ..." the one
    button; under a line, the list itself: its news, Sort by, its bills.) */
 .ltop + .wr-wslot { margin: 0 0 16px; padding: 0 0 18px; border-bottom: 1px solid var(--rule); }
@@ -287,8 +293,9 @@ function tabOrder() {
 // A list tab's panel, as the list's own page (2026-12-08, the owner): its name, introduction, line ("A list by ... · 61
 // bills · updated Dec 8") and actions (listview.js), its news, Sort by, its bills (each state's card, drawn by the state's
 // page: embed.js) and, for a list made here, the key for another device.
-const LIST_PANEL = '<div class="ltop"><h2 class="ltitle"></h2><div class="intro"></div><p class="sub lmeta lfacts">Loading…</p>'
-  + '<div class="lactbox" data-emailarea><div class="lacts"></div><div class="emailbox"></div><p class="lmsg2" aria-live="polite"></p></div></div><div class="wr-wslot"></div><div class="lnews"></div><div class="ytop"></div><div class="sbills"></div><div class="lfoot"></div>';
+// (Its line and its actions side by side, 2026-12-15, the owner: "a lot to look at all at once".)
+const LIST_PANEL = '<div class="ltop"><h2 class="ltitle"></h2><div class="intro"></div>'
+  + '<div class="lactbox" data-emailarea><div class="lrow"><p class="sub lmeta lfacts">Loading…</p><div class="lacts"></div></div><div class="emailbox"></div><p class="lmsg2" aria-live="polite"></p></div></div><div class="wr-wslot"></div><div class="lnews"></div><div class="ytop"></div><div class="sbills"></div><div class="lfoot"></div>';
 // Makes a tab and an empty panel for each list, and drops those no longer kept.
 function syncTabs() {
   dropOwnFollows();
@@ -574,6 +581,7 @@ $("panels").addEventListener("click", (e) => {
   const id = e.target.closest("[data-tab]")?.dataset.tab;
   if (listOf(id) && (e.target.closest("button[data-fold]") || (!e.target.closest("a") && e.target.closest("h2.wr-sec-a")))) ListView.click(e, viewCtx(id));
 });
+$("gbar").addEventListener("change", (e) => { if (listOf(CUR)) ListView.change(e, viewCtx(CUR)); });
 $("gbar").addEventListener("click", (e) => {
   if (listOf(CUR) && ListView.click(e, viewCtx(CUR))) return;
   const g = e.target.closest("[data-groupby]");
@@ -650,7 +658,7 @@ const newsEntries = (fresh, all, isAdded) => {
   return fresh.map((x) => ({ key: x.key, kind: x.stage === 5 ? "ok" : x.stage === 6 ? "no" : "", what: isAdded?.(x) ? "Added by list owner" : x.action || x.label || "New",
     num: one ? WatchRows.numText(x.st, x.full || x.num) : x.st === "us" ? `Congress ${rowName(x)}` : rowName(x), title: x.title, date: isAdded?.(x) ? "" : fmtDay(x.news || x.last) }));
 };
-// Above the news: a list just unfollowed (a pressed "Following ✓"): "Stopped following “Clean water”  Undo" (UNFOLLOWED:
+// Above the news: a list just unfollowed ("Stop following" in its "Following ▾" menu): "Stopped following “Clean water”  Undo" (UNFOLLOWED:
 // {slug, entry: its abt:follows entry, seen: its tab's seen mark}; 2026-12-09).
 let UNFOLLOWED = null;
 function drawBulk() {
@@ -1264,8 +1272,8 @@ async function drawFollow(slug) {
 // More or Less on a list's introduction (listview.js).
 $("panels").addEventListener("click", (e) => ListView.introClick(e, (slug) => (FOLLOWSIDES[slug] || readNamed()[slug])?.intro || ""));
 // A followed list's line and actions, as on its own page (2026-12-08, the owner): "A list by Judith Hubbard · 61 bills ·
-// updated Dec 8"; then "Following ✓" (a real button: pressed, the list is unfollowed and leaves Your bills), Add all to
-// my watchlist (or "All on your watchlist", with Take them off) and Share; under them what Add all's Undo or taking its
+// updated Dec 8"; then beside it "Following ▾", a menu holding Add all to
+// my watchlist (or "All on your watchlist", with Take them off) and Stop following; then Share and Email me updates; under them what Add all's Undo or taking its
 // bills off says (common.js's BulkWatch; FMETA[slug]: {ask: the take-off waiting for its confirm, just: the step was taken
 // in this visit, msg: what was said after an Undo, adding: Add all asking first, "Add 61 bills to your watchlist? Add ·
 // Cancel", 2026-12-09}).
@@ -1282,9 +1290,11 @@ function followMeta(slug) {
   const acts = p.querySelector(".lacts");
   // (Not while its Share menu is open.)
   if (!acts.querySelector('[aria-expanded="true"]')) {
-    acts.innerHTML = `<button type="button" class="linkish" data-unfollow="${esc(slug)}" aria-pressed="true" title="Unfollow">Following ✓</button>`
-      // (Only the bills still moving go on: listview.js's addMoving(); 2026-12-09, mock.)
-      + (!bills.length ? "" : missing ? ((am) => (am ? `<button type="button" class="linkish" data-addall="${esc(slug)}">${am.label}</button>` : ""))(ListView.addMoving(bills)) : `<span class="lall">All on your watchlist${off}</span>`)
+    // ("Following ▾", a menu: adding its bills to the watchlist and Stop following; Share and Email me updates beside it.
+    // 2026-12-15, the owner: four links in a row were a lot to look at, and email stays in view.)
+    const add = !bills.length ? "" : missing ? ((am) => (am ? `<button type="button" class="linkish" data-addall="${esc(slug)}">${am.label}</button>` : ""))(ListView.addMoving(bills)) : `<span class="lall">All on your watchlist${off}</span>`;
+    acts.innerHTML = `<span class="spop"><button type="button" class="linkish" data-sharepop aria-expanded="false" aria-haspopup="true">Following ▾</button>`
+      + `<span class="spopbox lmenu" hidden>${add}<button type="button" class="linkish" data-unfollow="${esc(slug)}">Stop following</button></span></span>`
       // (A list followed can be passed on too: the same Share menu as one's own, 2026-12-05, the owner.)
       + sharePop(slug, l.title || "A shared list", l.by) + BillEmails.link(slug);
   }
@@ -1688,6 +1698,7 @@ $("panels").addEventListener("click", (e) => {
   if (a) {
     const slug = a.dataset.addall, l = FOLLOWSIDES[slug];
     if (!l) return;
+    closePops();
     FMETA[slug] = { adding: true };
     followMeta(slug);
     panelOf(`follow:${slug}`)?.querySelector('[data-bulk="add"]')?.focus();
@@ -1698,6 +1709,7 @@ $("panels").addEventListener("click", (e) => {
   if (bk) {
     const slug = bk.dataset.slug, l = FOLLOWSIDES[slug], how = bk.dataset.bulk;
     if (!l) return;
+    closePops();
     const rows = FOLLOWED[slug] || listBills(l), s = (FMETA[slug] ||= {});
     if (how === "add") {
       // (The list's own side only where the list states sides; otherwise no side yet, as any star. Kept for its Undo.)

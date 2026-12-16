@@ -290,6 +290,9 @@
 .wr-bar-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin: 0 0 10px; font-size: 14px; color: var(--ink-2); }
 .wr-bar-top .wr-gby .linkish { font-size: 14px; color: var(--navy); }
 .wr-bar-top .wr-gby .linkish[aria-pressed="true"] { color: var(--ink); font-weight: 700; text-decoration: none; cursor: default; }
+/* A list's Sort by: one menu (listview.js, 2026-12-15). */
+.wr-bar-top .sb-sel { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-2); }
+.wr-bar-top .sb-sel select { font: inherit; font-size: 14px; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 4px 8px; }
 .wr-bar-top .wr-dot { margin: 0 6px; }
 /* (Each choice keeps its "·" before it, so a line never ends with a lone dot; 2026-12-08.) */
 .wr-bar-top .wr-opt { white-space: nowrap; }

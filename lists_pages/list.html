@@ -158,6 +158,7 @@ let ROWS_NOW = [];
 const viewCtx = () => ({ l: LIST, box: $("bills"), bar: $("sortbar"), redraw: () => drawRows(ROWS_NOW), count: "list" });
 $("bills").addEventListener("click", (e) => { if (LIST) ListView.click(e, viewCtx()); });
 $("sortbar").addEventListener("click", (e) => { if (LIST) ListView.click(e, viewCtx()); });
+$("sortbar").addEventListener("change", (e) => { if (LIST) ListView.change(e, viewCtx()); });
 $("intro").addEventListener("click", (e) => ListView.introClick(e, () => LIST?.intro || ""));
 function drawRows(rows) {
   if (!LIST) return;

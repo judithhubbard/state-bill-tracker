@@ -1571,7 +1571,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   so every count and older reader is unchanged. A save from a page that doesn't send `sections` keeps the headings still
   before a bill on the list; a bill taken off moves its heading to the next bill (named.js's `unhead()`). The editor shows
   headings among the bills (rename, "Remove heading", "+ Heading" above a bill; ↑/↓ past a heading moves a bill into the
-  next section). (3) **Sort by** on /list/ and a list's tab on Your bills: Sections · State (a list of several states' bills) · How far
+  next section). (3) **Sort by** on /list/ and a list's tab on Your bills (one menu since 2026-12-15, the owner: "a lot to look at all at once"; on Your bills a followed list's line has "Following ▾", a menu with Add the N still moving to my watchlist and Stop following, then Share ▾ and Email me updates, kept in view, at its right): Sections · State (a list of several states' bills) · How far
   along. (2026-12-09, the owner: every list opens in its author's Sections, else State, else How far along; a choice lasts
   while the page is open and isn't kept (`abt:listsort`, per list until then, is cleared on load); "Coming up", the
   watchlist's groups, is no longer a list's sort: the state Watchlist tab and Your bills' Starred keep their own groups.)

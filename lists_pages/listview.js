@@ -84,7 +84,8 @@ const ListView = (() => {
   function sortBarHtml(l, rows, extra = "") {
     const n = rows.length, m = movingBox(rows);
     if (n < 2 && !extra) return "";
-    const sort = n > 1 ? `<span class="wr-gby" role="group" aria-label="Sort by"><span class="sb-l">Sort by: </span>${ways(l).map(([k, w]) => `<button type="button" class="linkish" data-sort="${k}" aria-pressed="${sortWay(l) === k}">${w}</button>`).join('<span class="wr-dot" aria-hidden="true">·</span>')}</span>` : "";
+    // (One menu, not four links: 2026-12-15, the owner, "a lot to look at all at once".)
+    const sort = n > 1 ? `<label class="wr-gby sb-sel"><span class="sb-l">Sort by</span> <select data-sort>${ways(l).map(([k, w]) => `<option value="${k}"${sortWay(l) === k ? " selected" : ""}>${w}</option>`).join("")}</select></label>` : "";
     const box = m ? `<label class="sb-mov"><input type="checkbox" data-moving${movingOn() ? " checked" : ""}> Only bills still moving (${m})</label>` : "";
     return `<div class="wr-bar-top">${sort}${box}${extra}</div>`;
   }
@@ -212,17 +213,19 @@ const ListView = (() => {
       bar.querySelector("[data-moving]")?.focus();
       return true;
     }
-    const s = e.target.closest("button[data-sort]");
-    if (s && bar?.contains(s)) {
-      if (s.getAttribute("aria-pressed") !== "true") {
-        setSortWay(l, s.dataset.sort);
-        countUse(`${ctx.count}/sorted by ${s.dataset.sort}`);
-        ctx.redraw();
-        bar.querySelector(`[data-sort="${CSS.escape(s.dataset.sort)}"]`)?.focus();
-      }
-      return true;
-    }
     return false;
   }
-  return { introHtml, introClick, factsHtml, sortWay, sortBarHtml, addMoving, heading, what, groupsOf, rowOpt, drawFoldAll, unfold, click };
+  // Sort by chosen (its menu's change event). True when it was one.
+  function change(e, ctx) {
+    const s = e.target.closest?.("select[data-sort]");
+    if (!s || !ctx.bar?.contains(s)) return false;
+    if (s.value !== sortWay(ctx.l)) {
+      setSortWay(ctx.l, s.value);
+      countUse(`${ctx.count}/sorted by ${s.value}`);
+      ctx.redraw();
+      ctx.bar.querySelector("select[data-sort]")?.focus();
+    }
+    return true;
+  }
+  return { introHtml, introClick, factsHtml, sortWay, sortBarHtml, addMoving, heading, what, groupsOf, rowOpt, drawFoldAll, unfold, click, change };
 })();
