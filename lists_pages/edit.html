@@ -455,7 +455,7 @@ const SEARCH = {}, READY = {};
 // (The number search and the words' folding: status.js's BillSearch, shared with the front page's "Find a bill".)
 const { fold, STOP, WORDY, stem, numbersIn, numScore } = BillSearch;
 function prep(d) {
-  for (const s of d.s || []) for (const r of s.b || []) BillSearch.prepRow(r);
+  for (const s of d.s || []) for (const r of s.b || []) BillSearch.prepRow(r, d.st);
   return d;
 }
 function loadSt(st) {

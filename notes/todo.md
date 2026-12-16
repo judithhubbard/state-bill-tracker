@@ -29,7 +29,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
      state"; "Your actions" hidden until there's an action or a starred bill; "Your lists" counts only lists made or
      followed). **Your bills for a first-time visitor:** "Your lists · 2" with nothing starred, and the empty "Your actions" box
      first; a pointer to finding bills (search, a state) would help more.
-  8. **Short forms per state** (TxDOT, CalPERS, PennDOT ...) after the site-wide ones in bill_worker.js's SHORT_FORMS.
+  8. Done 2026-12-16 (STATE_SHORT_FORMS beside SHORT_FORMS in the three copies, check.sh compares them; every state's
+     transportation department and a few more agencies; "DNR" site-wide; a "U.S." or "federal" agency keeps its name).
+     **Short forms per state** (TxDOT, CalPERS, PennDOT ...) after the site-wide ones in bill_worker.js's SHORT_FORMS.
 - **From the owner's look at the abortion pages, 2026-12-15:** built the same day: the Voters box by the result; the
   result as History's last step; "Every action" oldest first; "Official results" and "About the court case" links
   (ballot_results.json's "source" and "more"); Ohio's one-house overrides (HB 258 of 2017 shown as law). **Left:**

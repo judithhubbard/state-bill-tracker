@@ -119,25 +119,73 @@ const SHORT_FORMS = [
   [/automated external defibrillators?/i, "AED"], [/pharmacy benefits? managers?/i, "PBM"],
   [/accessory dwelling units?/i, "ADU"], [/earned income tax credit/i, "EITC"],
   [/children's health insurance program/i, "CHIP"], [/limited liability compan(?:y|ies)/i, "LLC"],
+  [/department of natural resources/i, "DNR"],
 ];
-const withShort = (s) => {
+// The same per state (2026-12-16): its agencies' own short forms ("TxDOT", "CalPERS", "PennDOT"), after the list above;
+// the three copies must match (test/check.sh).
+const STATE_SHORT_FORMS = {
+  ak: [[/department of transportation and public facilities/i, "DOT&PF"]], al: [[/department of transportation/i, "ALDOT"]],
+  ar: [[/department of transportation/i, "ARDOT"]], az: [[/department of transportation/i, "ADOT"], [/corporation commission/i, "ACC"]],
+  ca: [[/department of transportation/i, "Caltrans"], [/public employees'? retirement system/i, "CalPERS"],
+    [/state teachers'? retirement system/i, "CalSTRS"], [/air resources board/i, "CARB"], [/public utilities commission/i, "CPUC"],
+    [/environmental quality act/i, "CEQA"], [/department of forestry and fire protection/i, "CAL FIRE"]],
+  co: [[/department of transportation/i, "CDOT"], [/public utilities commission/i, "PUC"]],
+  ct: [[/department of transportation/i, "CTDOT"], [/department of energy and environmental protection/i, "DEEP"]],
+  de: [[/department of transportation/i, "DelDOT"], [/department of natural resources and environmental control/i, "DNREC"]],
+  fl: [[/department of transportation/i, "FDOT"], [/department of children and famil(?:y|ies)/i, "DCF"],
+    [/department of environmental protection/i, "DEP"]],
+  ga: [[/department of transportation/i, "GDOT"]], hi: [[/department of transportation/i, "HDOT"]],
+  ia: [[/department of transportation/i, "Iowa DOT"]], id: [[/transportation department|department of transportation/i, "ITD"]],
+  il: [[/department of transportation/i, "IDOT"], [/chicago transit authority/i, "CTA"], [/regional transportation authority/i, "RTA"]],
+  in: [[/department of transportation/i, "INDOT"]], ks: [[/department of transportation/i, "KDOT"]],
+  ky: [[/transportation cabinet/i, "KYTC"]], la: [[/department of transportation and development/i, "DOTD"]],
+  ma: [[/department of transportation/i, "MassDOT"], [/massachusetts bay transportation authority/i, "MBTA"]],
+  md: [[/department of transportation/i, "MDOT"]], me: [[/department of transportation/i, "MaineDOT"]],
+  mi: [[/department of transportation/i, "MDOT"], [/department of environment, great lakes,? and energy/i, "EGLE"]],
+  mn: [[/department of transportation/i, "MnDOT"]], mo: [[/department of transportation/i, "MoDOT"]],
+  ms: [[/department of transportation/i, "MDOT"]], mt: [[/department of transportation/i, "MDT"]],
+  nc: [[/department of transportation/i, "NCDOT"]], nd: [[/department of transportation/i, "NDDOT"]],
+  ne: [[/department of transportation/i, "NDOT"]], nh: [[/department of transportation/i, "NHDOT"]],
+  nj: [[/department of transportation/i, "NJDOT"], [/department of environmental protection/i, "DEP"], [/board of public utilities/i, "BPU"],
+    [/economic development authority/i, "EDA"]],
+  nm: [[/department of transportation/i, "NMDOT"]], nv: [[/department of transportation/i, "NDOT"]],
+  ny: [[/department of transportation/i, "NYSDOT"], [/public service commission/i, "PSC"],
+    [/office of children and family services/i, "OCFS"], [/environmental quality review/i, "SEQRA"]],
+  oh: [[/department of transportation/i, "ODOT"], [/public utilities commission/i, "PUCO"]],
+  ok: [[/department of transportation/i, "ODOT"]], or: [[/department of transportation/i, "ODOT"]],
+  pa: [[/department of transportation/i, "PennDOT"], [/state system of higher education/i, "PASSHE"],
+    [/public utility commission/i, "PUC"], [/department of environmental protection/i, "DEP"]],
+  ri: [[/department of transportation/i, "RIDOT"]], sc: [[/department of transportation/i, "SCDOT"]],
+  sd: [[/department of transportation/i, "SDDOT"]], tn: [[/department of transportation/i, "TDOT"]],
+  tx: [[/department of transportation/i, "TxDOT"], [/commission on environmental quality/i, "TCEQ"],
+    [/electric reliability council/i, "ERCOT"], [/education agency/i, "TEA"], [/health and human services commission/i, "HHSC"],
+    [/department of criminal justice/i, "TDCJ"]],
+  ut: [[/department of transportation/i, "UDOT"]], va: [[/department of transportation/i, "VDOT"], [/state corporation commission/i, "SCC"]],
+  vt: [[/agency of transportation/i, "VTrans"]], wa: [[/department of transportation/i, "WSDOT"],
+    [/utilities and transportation commission/i, "UTC"]],
+  wi: [[/department of transportation/i, "WisDOT"]], wv: [[/division of highways/i, "WVDOH"]], wy: [[/department of transportation/i, "WYDOT"]],
+};
+// (A federal agency's name isn't the state's: "U.S. Department of Transportation".)
+const notFederal = (text, i) => !/(?:U\.\s?S\.|United States|federal)\s*$/i.test(text.slice(Math.max(0, i - 16), i));
+const shortsFor = (st) => [...SHORT_FORMS, ...(STATE_SHORT_FORMS[st] || [])];
+const withShort = (s, st) => {
   let out = String(s || "");
-  for (const [re, short] of SHORT_FORMS) {
-    if (new RegExp(`\\b${short}\\b`).test(out)) continue;
-    out = out.replace(re, (m, i, all) => (all.slice(i + m.length).startsWith(" (") ? m : `${m} (${short})`));
+  for (const [re, short] of shortsFor(st)) {
+    if (new RegExp(`\\b${short.replace("&", "\\&")}\\b`).test(out)) continue;
+    out = out.replace(re, (m, i, all) => (all.slice(i + m.length).startsWith(" (") || !notFederal(all, i) ? m : `${m} (${short})`));
   }
   return out;
 };
 // The bill's names, title and description for its page (bill page and fallback alike).
 function naming(st, name, bill, det) {
   const [full, short, , , news, , , , , , , label, , other] = bill.row, last = actionDay(bill.row);
-  const title = withShort((det && det[0]) || short);
+  const title = withShort((det && det[0]) || short, st);
   const lead = `${placeOf(st, name)} ${billName(st, full)}`;
   const head = `${lead} (${spanOf(st, bill)})`;
   const twin = other ? (st === "us" ? billName(st, other) : other) : "";
   const pageTitle = `${head}: ${fitTitle(plainTitle(title), head)}`;
   const where = String(label || news || "").replace(/\.$/, "");
-  const what = det && det[1] ? withShort(firstSentence(String(det[1]).split("\n")[0])) : "";
+  const what = det && det[1] ? withShort(firstSentence(String(det[1]).split("\n")[0]), st) : "";
   // ("Status: Became law (last action Dec 14, 2026).": the word people search with, 2026-12-15, the owner.)
   const desc = `Status: ${where || "In the legislature"}${last ? ` (last action ${fmtDay(last)})` : ""}.${twin ? ` Also ${twin}.` : ""} `
     // (No summary: the whole title, which the page's title may have cut.)

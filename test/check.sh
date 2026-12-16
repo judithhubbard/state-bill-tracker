@@ -26,6 +26,9 @@ import re
 lists = [re.sub(r'\s+', ' ', re.search(r'const SHORT_FORMS = \[.*?\n\s*\];', open(f).read(), re.S).group(0))
          for f in ('tracker.html', 'lists_pages/bill_worker.js', 'lists_pages/status.js')]
 assert len(set(lists)) == 1, 'SHORT_FORMS differ between tracker.html, lists_pages/bill_worker.js and lists_pages/status.js'
+lists = [re.sub(r'\s+', ' ', re.search(r'const STATE_SHORT_FORMS = \{.*?\n\s*\};\n.*?const shortsFor = [^\n]*', open(f).read(), re.S).group(0))
+         for f in ('tracker.html', 'lists_pages/bill_worker.js', 'lists_pages/status.js')]
+assert len(set(lists)) == 1, 'STATE_SHORT_FORMS differ between tracker.html, lists_pages/bill_worker.js and lists_pages/status.js'
 print('Short forms agree.')
 "
 

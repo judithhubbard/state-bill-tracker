@@ -1766,7 +1766,7 @@ drawMine();
   function prep(d) {
     // Each bill's national issues (search_site.py's "t"), so a search naming an issue finds its bills by any wording.
     for (const s of d.s) for (const [id, xs] of Object.entries(s.t || {})) for (const i of xs) if (s.b[i]) (s.b[i].iss ||= []).push(id);
-    for (const s of d.s) for (const r of s.b) BillSearch.prepRow(r);
+    for (const s of d.s) for (const r of s.b) BillSearch.prepRow(r, d.st);
     return d;
   }
   // The words that call up each national issue (search/topics.json: its name, short name and a few more, "7-oh" for
