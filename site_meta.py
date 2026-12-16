@@ -28,8 +28,11 @@ def counter_tag(code, crawlers=None):
     called itself desktop Chrome on Linux loaded 1,500 Massachusetts bill pages in a night, screen and all). Until then
     the page and its events wait; after five seconds with no sign of a person they go to the crawler site instead (and
     an automated browser that says so, headless or driven, always does). Events sent before count.js loads wait too.
-    GoatCounter's count.js reads goatcounter.endpoint at each count when no script carries data-goatcounter, so one
-    page can send to either site."""
+    A reader who sits still also counts as a person (2026-12-15, the owner: the crawler site held about 15 visits a day
+    from Windows, Mac and phones, a quarter of the real count): a page still open, on screen and in the front window
+    after 30 seconds, except on desktop Linux, which the crawlers claim to be (2,694 of the crawler site's 2,724 visits
+    on Dec 14-15). GoatCounter's count.js reads goatcounter.endpoint at each count when no script carries
+    data-goatcounter, so one page can send to either site."""
     crawlers = GOATCOUNTER_CRAWLERS if crawlers is None else crawlers
     main = f"https://{code}.goatcounter.com/count"
     crawl = f"https://{crawlers}.goatcounter.com/count" if crawlers else ""
@@ -44,6 +47,7 @@ def counter_tag(code, crawlers=None):
             "var was=who;who='p';if(was==='c')q=[];flush();}"
             "if(!bot)ev.forEach(function(k){addEventListener(k,person,{capture:true,passive:true});});"
             "setTimeout(function(){if(!who){who='c';flush();}},bot?0:5000);"
+            "if(!bot&&!(/Linux/.test(u)&&!/Android/.test(u)))setTimeout(function(){if(who!=='p'&&document.visibilityState==='visible'&&document.hasFocus())person();},30000);"
             "var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';"
             "s.onload=function(){real=g.count;g.count=function(v){if(who)send(who==='p'?M:C,v);else q.push(v);};flush();};"
             "document.head.appendChild(s);})();</script>\n")
