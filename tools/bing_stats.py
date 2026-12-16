@@ -37,6 +37,11 @@ def day(s):
 
 def table(rows, name, n=25):
     rows = sorted(rows or [], key=lambda r: (-r.get("Impressions", 0), -r.get("Clicks", 0)))
+    if not rows:
+        # (The API gives searches and pages a week at a time, some days after the week ends; Bing's own pages show
+        # them by day sooner: 2026-12-16, the dashboard listed 8 searches while the API had none.)
+        print(f"\n{name}: none from the API yet (it reports them by week, some days late; Bing Webmaster Tools' Search Performance shows them sooner)")
+        return
     print(f"\n{name}: {len(rows)}")
     for r in rows[:n]:
         pos = r.get("AvgImpressionPosition") or r.get("AvgClickPosition") or 0
