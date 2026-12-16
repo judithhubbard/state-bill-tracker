@@ -24,6 +24,8 @@ const BUILD = __BUILD__;
 // The lists Worker's address (state-lists), for shared lists' previews (listPage()).
 const LISTS = __LISTS__;
 // (Nebraska's amendments, LR5CA, and Michigan's lettered joint resolutions, HJRA, too: tracker.html's HASH_NUM.)
+// ---- The shared part: from here to its end (below), also the stored bill page's script (tools/bill_worker.py), which
+// runs it in the browser with a stand-in for env.ASSETS. So nothing here may use what only a Worker has. ----
 const NUM = /^\/([a-z]{2})\/bill\/(?:(\d{4})\/)?([A-Za-z]{1,7}\d{1,6}[A-Za-z]{0,2}|[A-Za-z]{1,4}JR[A-Za-z])\/?$/;
 // (Browsers: a few minutes. Cloudflare's cache: a day, under a key that changes with each publish.)
 const CACHE = "public, max-age=300";
@@ -324,6 +326,50 @@ ${image ? `<meta property="og:image" content="${esc(image)}">
 <nav aria-label="Site"><a href="/">&larr; State Bill Tracker</a><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></nav>`;
 }
 
+// "Coming up" (2026-12-16, the owner): the bill's committee meetings and floor days still to come, from its record's
+// seventh item (build_data.py's status_inputs(): [[when, committee, kind, note]]), worded as the tracker words them
+// (tracker.html's meetHead(), floorWords()): "Hearing: Senate Finance Committee", "Markup (committee vote): ...", "On the
+// agenda: ...", "House floor vote", "On the House calendar" (a calendar listing bills that can come up that day: its days
+// run together as one line, "Dec 16 – Dec 18"). "Still to come": from today in Hawaii's time, so no state's day is cut
+// short. (A Worker has no time zones: the day and time are read from the text as the legislature wrote them.)
+const WEEKDAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const today = () => new Date(Date.now() - 10 * 3600e3).toISOString().slice(0, 10);
+const meetDay = (w, day = true) => {
+  const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(w || "");
+  return m ? `${day ? `${WEEKDAY[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()]}, ` : ""}${MONTH[+m[2] - 1]} ${+m[3]}` : "";
+};
+const meetTime = (w, st) => {
+  const m = /T(\d\d):(\d\d)/.exec(w || "");
+  return m && m[1] + m[2] !== "0000" ? `${+m[1] % 12 || 12}:${m[2]} ${+m[1] < 12 ? "AM" : "PM"}${st === "us" ? " ET" : ""}` : "";
+};
+function comingUp(st, det) {
+  const from = today();
+  const list = ((det && det[6]) || []).filter((x) => Array.isArray(x) && String(x[0]).slice(0, 10) >= from);
+  const out = [];
+  for (const [when, comm, kind, note] of list) {
+    let words;
+    if (kind === "floor") {
+      const house = String(comm).replace(/ floor$/i, "");
+      words = note === "listed" ? `On the ${house} calendar` : /^(Legislature|Council)$/.test(house) ? "Floor vote" : `${house} floor vote`;
+      const prev = out.find((x) => x.listed && x.words === words);
+      if (note === "listed" && prev) { prev.last = when; continue; }
+      out.push({ when, words, listed: note === "listed" });
+      continue;
+    }
+    const head = { markup: "Markup (committee vote)", hearing: "Hearing" }[kind] || "On the agenda";
+    words = `${head}: ${/committee\b/i.test(comm) ? comm : `${comm} Committee`}`;
+    out.push({ when, words });
+  }
+  if (!out.length) return "";
+  return `<section><h2>Coming up</h2><ol>${out.slice(0, 6).map((x) => {
+    const day = x.last && x.last.slice(0, 10) !== x.when.slice(0, 10)
+      ? `${meetDay(x.when, false)}–${x.last.slice(5, 7) === x.when.slice(5, 7) ? +x.last.slice(8, 10) : meetDay(x.last, false)}` : meetDay(x.when);
+    const time = x.last ? "" : meetTime(x.when, st);
+    return `<li><time datetime="${esc(x.when.slice(0, 10))}">${esc(day)}</time><span>${esc(x.words)}${time ? `, ${esc(time)}` : ""}</span></li>`;
+  }).join("")}</ol></section>`;
+}
+
 // The bill's words: the block with where it is and its title, and the sections. Shared by the tracker page's frame.
 function billParts({ st, name, bill, det }) {
   const [full, short, , , news, , , , , , , label, , other] = bill.row, last = actionDay(bill.row);
@@ -341,7 +387,8 @@ function billParts({ st, name, bill, det }) {
   const top = `<p class="where"><a href="/${st}/" style="color: inherit; text-decoration: none">${esc(placeOf(st, name))}</a></p>
 <h1><span class="num">${esc(n.head)}${n.twin ? ` · also ${esc(n.twin)}` : ""}</span>${esc(title)}</h1>
 <p class="status">${where ? `<b>${esc(where)}</b>` : ""}${last ? `${where ? " · " : ""}last action ${esc(fmtDay(last))}` : ""}</p>`;
-  const rest = `${what ? `<section><h2>What it does</h2>${what}</section>` : ""}
+  const rest = `${comingUp(st, det)}
+${what ? `<section><h2>What it does</h2>${what}</section>` : ""}
 ${sponsLine ? `<section><h2>Sponsors</h2><p>${sponsLine}</p></section>` : ""}
 ${steps.length ? `<section><h2>Steps so far</h2><ol>${steps.map(([d, t]) => `<li><time datetime="${esc(d)}">${esc(fmtDay(d))}</time><span>${esc(t)}</span></li>`).join("")}</ol></section>` : ""}`;
   return { top, rest, title, nums, what: det && det[1] ? String(det[1]).split("\n")[0] : "", steps };
@@ -364,6 +411,8 @@ const FRAME_STYLE = `.frameload .ssr { color: var(--ink); max-width: 760px; font
 .ssr .issue { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 12px; margin: 0 0 14px; }
 .ssr .loadnote { margin: 0 0 16px; font-size: 14px; color: var(--ink-2); }
 @media (max-width: 480px) { .ssr h1 { font-size: 21px; } .ssr ol li { grid-template-columns: 7.2em minmax(0, 1fr); } }`;
+
+// ---- The end of the shared part. ----
 
 // The state's tracker page for the bill: its session's page (the index, or 2023.html), from the site's own files, with the
 // bill's title, description, canonical address and preview tags in its head, schema.org's Legislation, the page opened on
@@ -667,6 +716,11 @@ export default {
     // script keeps, 2026-11-29.)
     // (?issue=vouchers: a bill on an issue through one of its sections, shared from that issue: its page and preview name
     // the section, from the issue's parts.json, and the tracker opens with the issue's box; 2026-11-25, the owner.)
+    // (?static=1: the stored bill page, tools/bill_worker.py's copy of the state's page at /<st>/data/billpage/, which
+    // shows the bill's words from the same files in the browser (the part of this file between "The shared part" and
+    // its end). Visitors get it once Cloudflare's rewrite rule sends bill addresses there, and only search engines and
+    // link previews come here: this is for trying it on a preview, 2026-12-16.)
+    if (url.searchParams.get("static") === "1") return env.ASSETS.fetch(new Request(`${url.origin}/${m[1]}/data/billpage/`));
     const issue = /^[a-z0-9-]{1,40}$/.test(url.searchParams.get("issue") || "") ? url.searchParams.get("issue") : "";
     const [, st, session, raw] = m;
     const name = NAMES[st], num = baseNum(raw.toUpperCase());
@@ -675,7 +729,7 @@ export default {
     const idxText = idxRes.ok ? await idxRes.text() : "";
     const ix = idxText ? JSON.parse(idxText) : null;
     const cache = caches.default;
-    const key = new Request(`${url.origin}${url.pathname}?v=${fnv(idxText + BUILD).toString(36)}${issue ? `&issue=${issue}` : ""}`);
+    const key = new Request(`${url.origin}${url.pathname}?v=${fnv(idxText + BUILD).toString(36)}&d=${today()}${issue ? `&issue=${issue}` : ""}`);
     const hit = await cache.match(key);
     if (hit) return hit;
     const bill = ix ? await find(env, url.origin, st, ix, session, num).catch(() => null) : null;

@@ -207,6 +207,18 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   robot: never block it) and a scraper
   spread over home connections and VPNs (exactly 100 bill pages from each address: left alone, since challenging those
   networks would challenge real visitors). Logs ("observability events") stay off, for privacy (the owner).
+- **The stored bill page (2026-12-16, the owner; the rewrite rule not yet on):** the free plan counts every run of the
+  Function, and every bill address runs it, though only search engines and link previews need the page it builds. So
+  tools/bill_worker.py writes a copy of each state's page to /<st>/data/billpage/ (a file: "/*/data/*" is outside
+  _routes.json), whose first script shows the bill's words in the loading frame from the same files as the Function
+  (bill_worker.js's shared part, run in the browser; the sessions inside the page, the bill's two pieces fetched at once)
+  and opens the tracker on it. Measured 2026-12-16 on A11560 (a good phone connection): words at 0.46-0.53 s on a preview
+  deployment against 0.46-0.78 s for the built page, the tracker ready at the same time; the pictures identical. `?static=1`
+  on a bill address shows it through the Function (for trying it on a preview). The plan: a Cloudflare Transform Rule
+  (Rewrite URL) sending /<st>/bill/* to /<st>/data/billpage/ unless the request is a verified bot (`cf.client.bot`) or a
+  link previewer, first for Wyoming, then every state; then the Early Hints probes (about half the runs) and scrapers
+  posing as browsers cost nothing. Switching the rule off restores today's behavior at once.
+
 - **The usage watch (2026-12-14, the owner):** .github/workflows/usage-watch.yml runs tools/cf_usage.py every 30 minutes
   and fails (GitHub emails the owner) once a day at each of 25% (before noon UTC), 50% and 75% of the 100,000 runs. Each
   run's summary and each email name the last hour's top networks on bill pages, leaving out verified crawlers and

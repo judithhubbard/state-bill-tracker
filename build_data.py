@@ -3205,6 +3205,19 @@ def status_inputs(session, recs, agenda_of=None, later_of=None, texts=None, into
                 if m:
                     alias.setdefault(f"{m[1]}S{m[2]}", lead)
         seo[lead] = seo_record(r, (texts or {}).get(lead))
+        # Its meetings and floor days, for the bill page's "Coming up" (2026-12-16, the owner): [[when, committee, kind,
+        # note]], the latest 12; the Function shows those still to come. A seventh item, after the sixth (its sameAs, ""
+        # until write_status() fills it). Left out: committee meetings that name no bills ("meets"), votes only guessed
+        # from the history ("likely"), and floor days once the bill has passed a house (as the tracker's nextFloor()).
+        up = []
+        for a in (agenda_of(r) if agenda_of else []):
+            rest = [k for k in a[2:] if not isinstance(k, dict)]
+            kind, note = (rest + ["", ""])[:2]
+            if kind == "meets" or note == "likely" or (kind == "floor" and r["stage"] > 2):
+                continue
+            up.append([a[1], a[0], kind or "", note or ""])
+        if up:
+            seo[lead] = seo[lead] + [""] * (6 - len(seo[lead])) + [sorted(up)[-12:]]
     return {"rows": rows, "alias": alias, "seo": seo}
 
 
@@ -3590,7 +3603,7 @@ def write_status(session, inputs, page, live, facts=None, labels=None, current=N
     if seo and current:
         leads = [k for k in seo if k in bills]
         urls = dict(zip(leads, light_urls(session, [bills[k][0] for k in leads], current, state_profile_js(P), own=True)))
-        seo = {k: rec + [urls[k]] if urls.get(k) else rec for k, rec in seo.items()}
+        seo = {k: (rec[:5] + [urls[k]] + rec[6:]) if urls.get(k) else rec for k, rec in seo.items()}
     write_status_shards(session, bills, alias, page, live, facts, seo)
 
 

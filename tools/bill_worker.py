@@ -53,11 +53,103 @@ def main(out):
                    "/us/president/*", "/dc/mayor/*"]
         assert len(include) + len(exclude) <= 100
         json.dump({"version": 1, "include": include, "exclude": exclude}, f)
+    stored_pages(out, src)
     os.makedirs(os.path.join(out, "cards"), exist_ok=True)
     for st in NAMES:
         card = os.path.join(HERE, "cards", f"{st}.png")
         if os.path.exists(card):
             shutil.copyfile(card, os.path.join(out, "cards", f"{st}.png"))
+
+
+# The stored bill page (2026-12-16, the owner): a copy of each state's page at /<st>/data/billpage/ (a file, outside the
+# Function's routes: "/*/data/*"), which Cloudflare's rewrite rule (docs/hosting.md) gives every bill address but search
+# engines' and link previews', so ordinary visits, Cloudflare's Early Hints probes and scrapers posing as browsers don't
+# run the Function, which the free plan counts (100,000 a day). Its head starts with <base href="/<st>/"> (the address
+# stays /<st>/bill/<number>) and a script that does what the Function's page does: opens the tracker on the bill alone
+# (html.solo, data-bill-page, "#<number>&share"), and shows the bill's words in the loading frame from the same two small
+# files (the Function's shared part, run here with fetch() for env.ASSETS), so they appear about as soon as the Function's.
+# A bill of an older session goes to that session's page.
+RUN = r"""
+const IX = null;
+const m = NUM.exec(location.pathname);
+if (!m || !NAMES[m[1]]) return;
+const [, st, session, raw] = m;
+const name = NAMES[st], num = baseNum(raw.toUpperCase());
+const sp = new URLSearchParams(location.search);
+const issue = /^[a-z0-9-]{1,40}$/.test(sp.get("issue") || "") ? sp.get("issue") : "";
+const want = (n) => `#${n}&share${issue ? `&issue=${issue}` : ""}`;
+const de = document.documentElement;
+de.classList.add("solo");
+de.setAttribute("data-bill-page", "");
+const fresh = !location.hash;
+if (fresh) try { history.replaceState(null, "", location.pathname + location.search + want(num)); } catch (e) { /* kept */ }
+const env = { ASSETS: { fetch: (r) => fetch(r) } }, origin = location.origin;
+const st0 = document.createElement("style");
+st0.textContent = FRAME_STYLE;
+(document.head || de).appendChild(st0);
+(async () => {
+  // (The state's sessions are in the page (IX, written with it from data/status.json), and a bill of the main session
+  // has its status piece and its record piece fetched at once: one wait instead of three. Else as the Function does.)
+  const ix = IX || await json(env, origin, `/${st}/data/status.json`);
+  if (!ix) return;
+  const cur = Object.keys(ix).find((s) => ix[s].p === "./"), one = cur && ix[cur];
+  let bill = null, det = null;
+  if (one && one.h && one.s && (!session || session === cur)) {
+    const k = hash(num) % (one.h.length / 8), kp = hash(num) % (one.s.length / 8);
+    const [tp, pp] = await Promise.all([
+      json(env, origin, `/${st}/data/v/${cur}.${one.h.slice(8 * k, 8 * k + 8)}.t${k}.json`).catch(() => null),
+      json(env, origin, `/${st}/data/v/${cur}.${one.s.slice(8 * kp, 8 * kp + 8)}.p${kp}.json`).catch(() => null)]);
+    if (tp && tp.bills && tp.bills[num]) { bill = { session: cur, one, row: tp.bills[num], num }; det = (pp && pp[num]) || null; }
+  }
+  if (!bill) bill = await find(env, origin, st, ix, session, num);
+  if (!bill) return;
+  if (bill.one.p !== "./") { location.replace(`/${st}/${bill.one.p}${location.search}${want(bill.num)}`); return; }
+  if (fresh && bill.num !== num && !de.classList.contains("ready")) try { history.replaceState(null, "", location.pathname + location.search + want(bill.num)); } catch (e) { /* kept */ }
+  if (!det) det = await details(env, origin, st, bill).catch(() => null);
+  const parts = billParts({ st, name, bill, det });
+  document.title = naming(st, name, bill, det).pageTitle;
+  const show = () => {
+    const el = document.getElementById("frameLoad");
+    if (el && !de.classList.contains("ready")) el.innerHTML = `<article class="ssr">${parts.top}\n<p class="loadnote">Opening it in the tracker&hellip;</p>${parts.rest}</article>`;
+  };
+  // (As soon as the frame is in the page: DOMContentLoaded waits for the tracker's own scripts.)
+  if (document.getElementById("frameLoad")) show();
+  else {
+    const mo = new MutationObserver(() => { if (document.getElementById("frameLoad")) { mo.disconnect(); show(); } });
+    mo.observe(de, { childList: true, subtree: true });
+    document.addEventListener("DOMContentLoaded", () => { mo.disconnect(); show(); });
+  }
+})().catch(() => {});
+"""
+
+
+def stored_pages(out, src):
+    a = src.index("// ---- The shared part")
+    b = src.index("// ---- The end of the shared part. ----")
+    shared = src[a:b]
+    assert "HTMLRewriter" not in shared and "caches." not in shared, "the shared part uses what only a Worker has"
+    consts = "\n".join(line for line in src.split("\n") if line.startswith(("const ROOT = ", "const NAMES = ")))
+    body = f"(function () {{\n{consts}\n{shared}\n{RUN}\n}})();"
+    assert "</script" not in body.lower(), "the stored bill page's script would end early"
+    script_of = f"<script>{body}</script>"
+    n = 0
+    for st in NAMES:
+        page = os.path.join(out, st, "index.html")
+        if not os.path.exists(page):
+            continue
+        html = open(page, encoding="utf-8").read()
+        try:
+            ix = json.dumps(json.load(open(os.path.join(out, st, "data", "status.json"))), separators=(",", ":"))
+        except (OSError, ValueError):
+            ix = "null"
+        script = script_of.replace("const IX = null;", f"const IX = {ix};", 1)
+        i = html.index("<head>") + len("<head>")
+        os.makedirs(os.path.join(out, st, "data", "billpage"), exist_ok=True)
+        with open(os.path.join(out, st, "data", "billpage", "index.html"), "w", encoding="utf-8") as f:
+            # (First in the head: a script after a stylesheet waits for it, and the fonts' sheet took 0.2 s.)
+            f.write(html[:i] + f'\n<base href="/{st}/">\n{script}\n' + html[i:])
+        n += 1
+    print(f"stored bill pages: {n} states")
 
 
 if __name__ == "__main__":

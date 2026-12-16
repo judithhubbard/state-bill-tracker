@@ -2358,6 +2358,16 @@ wait for certification. Tennessee's three 2026 amendments carry the mark until i
   SHORT_FORMS). The bill sitemaps give each bill's <lastmod>, the day of its latest action (tools/sitemap.py's day()), so
   search engines fetch a bill again when its status changes. The same list (one copy each in bill_worker.js, tracker.html and lists_pages/status.js; test/check.sh fails when they differ) lets both searches find a bill by its short form: the front page's "tompkins ida" and a state's "IDA" find A 7620 (2026-12-15). In a state's search box a word typed in capitals ("IDA", "AI") matches only the whole word, and a word of three letters or fewer the start of a word, so "IDA" no longer finds "guidance".
 
+- **"Coming up" on bill pages (2026-12-16, the owner):** a bill page (/<st>/bill/<number>, the page Google and shared
+  links open) lists the bill's committee meetings and floor days still to come, above "What it does", in the tracker's
+  words: "Hearing: Senate Finance Committee, 10:00 AM", "Markup (committee vote): ...", "On the agenda: ...", "House
+  floor vote", "On the House calendar" (a calendar's days run together: "Dec 16–18"). From the record's seventh item
+  (build_data.py's status_inputs(): the bill's agenda entries, without meetings that name no bills, guessed votes, or floor
+  days after a house passed it) and bill_worker.js's comingUp(), which keeps those from today on (Hawaii's day); a page's
+  cache key carries the day. Found with H.R. 11245 of 2026 (the FISA renewal): the tracker showed its Rules Committee
+  meeting and House calendar days, its bill page only "Introduced". A vote pulled from the floor is in no official record:
+  the bill stays "On the House calendar" until the schedule drops it.
+
 - **"Use my location" (2026-12-15, the owner):** beside "Look up" in Find your legislators, where the browser can give a
   location (a secure page). The latitude and longitude, rounded to four places, go only to the Census geocoder's
   coordinates lookup (home.js's lookUpAt(), the same answer as an address); only the districts are kept. A refusal or a
