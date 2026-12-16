@@ -111,7 +111,34 @@ def networks():
         asn, name = asn_of(table, g["dimensions"]["clientIP"])
         c = by.setdefault(asn, [0, asn, name])
         c[0] += g["count"]
+        # (How many addresses each network's requests came from (2026-12-16): a few, and a per-address rate limit
+        # stops them; thousands, a scraper renting home connections. Counted only: no address is printed.)
+        ADDRS[asn] = ADDRS.get(asn, 0) + 1
     return sorted((tuple(v) for v in by.values()), reverse=True)
+
+
+ADDRS = {}
+# The last hour's bill pages by browser name (user agent), the same filter as NETS (2026-12-16).
+AGENTS = NETS.replace("count dimensions { clientIP }", "count dimensions { userAgent }").replace("limit: 2000", "limit: 8")
+
+
+def agents():
+    """[(count, user agent), ...] for the last hour's bill pages, or a reason it couldn't read them."""
+    token = os.environ.get("CLOUDFLARE_API_TOKEN")
+    if not token or not ZONE:
+        return "no CLOUDFLARE_ZONE_ID"
+    until = datetime.now(timezone.utc).replace(microsecond=0)
+    body = json.dumps({"query": AGENTS, "variables": {"zone": ZONE, "since": (until - timedelta(hours=1)).isoformat(),
+                                                      "until": until.isoformat()}}).encode()
+    req = urllib.request.Request(API, data=body, headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            d = json.load(r)
+        if d.get("errors"):
+            return "Cloudflare said: " + "; ".join(e.get("message", "") for e in d["errors"])[:300]
+        return [(g["count"], g["dimensions"]["userAgent"]) for g in d["data"]["viewer"]["zones"][0]["httpRequestsAdaptiveGroups"]]
+    except Exception as e:
+        return f"couldn't read them ({type(e).__name__})"
 
 
 def asn_table():
@@ -197,8 +224,10 @@ def main():
     # an email needs it.)
     if os.environ.get("CF_STEPS"):
         nets = networks()
-        summary("Bill pages in the last hour by network: " + ("; ".join(f"{name} (ASN {asn}): {c:,}" for c, asn, name in nets[:6])
+        summary("Bill pages in the last hour by network: " + ("; ".join(f"{name} (ASN {asn}): {c:,} from {ADDRS.get(asn, 0):,} addresses" for c, asn, name in nets[:6])
                                                               if isinstance(nets, list) else nets))
+        ags = agents()
+        summary("Bill pages in the last hour by browser name: " + ("; ".join(f"{c:,}: {a[:110]}" for c, a in ags[:6]) if isinstance(ags, list) else ags))
     # (The 30-minute watch alone, CF_STEPS=1, usage-watch.yml: a publish in the same half hour would email twice.)
     if today is not None and os.environ.get("CF_STEPS"):
         before = today - (runs(ask(hours=0.5)) or 0)
