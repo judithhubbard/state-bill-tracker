@@ -185,7 +185,12 @@ function naming(st, name, bill, det) {
   const lead = `${placeOf(st, name)} ${billName(st, full)}`;
   const head = `${lead} (${spanOf(st, bill)})`;
   const twin = other ? (st === "us" ? billName(st, other) : other) : "";
-  const pageTitle = `${head}: ${fitTitle(plainTitle(title), head)}`;
+  // (The page's title, what Google shows: a short label first, "NY A2889 (2017–18)", "U.S. H.R. 10835 (2025–26)", so the
+  // bill's own name fits in the 60 or so characters Google shows; the page's heading keeps the long one. 2026-12-16, the
+  // owner: "U.S. Congress H.R. 10835 (119th Congress): Advanced ..." left one word of the name.)
+  const bn = billName(st, full), sp = / \((\d\w+ special session)\)$/.exec(bn);
+  const tag = `${st === "us" ? "U.S." : st.toUpperCase()} ${sp ? bn.slice(0, sp.index) : bn} (${bill.one.y || bill.session}${sp ? `, ${sp[1]}` : ""})`;
+  const pageTitle = `${tag}: ${fitTitle(plainTitle(title), tag)}`;
   const where = String(label || news || "").replace(/\.$/, "");
   const what = det && det[1] ? withShort(firstSentence(String(det[1]).split("\n")[0]), st) : "";
   // ("Status: Became law (last action Dec 14, 2026).": the word people search with, 2026-12-15, the owner.)
