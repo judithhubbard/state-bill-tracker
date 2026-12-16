@@ -30,7 +30,9 @@ PAUSE = 61
 # its bills are from, and the first day to read (a first run reads from there).
 COUNTIES = [
     {"id": "tompkins", "name": "Tompkins County Legislature", "portal": "https://tompkinscountyny.iqm2.com",
-     "board": "Tompkins County Legislature", "list": "bixerg7g7e", "state": "ny", "since": "2026-12-02"},
+     "board": "Tompkins County Legislature", "list": "bixerg7g7e", "state": "ny", "since": "2027-01-01"},
+    # (The 2026 list is complete, the owner, 2026-12-16: no more meetings in 2026. Its 2027 list replaces "list" once
+    # made; until then nothing is read.)
 ]
 # An item whose title may be about state legislation (budget adjustments, appointments and contracts aren't).
 ABOUT_BILLS = re.compile(r"\b(?:urg\w*|support\w*|oppos\w*|legislation|bills?|governor|senate|assembly|state law|veto\w*|"
