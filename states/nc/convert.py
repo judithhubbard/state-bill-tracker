@@ -485,8 +485,9 @@ def agendas(session):
                 name = f"{house} {short(rest)}"
             if when[:10] >= today and [name, when] not in out.setdefault(bill, []):
                 out[bill].append([name, when])
-        if not out[bill]:
-            del out[bill]
+        # (A bill listed with no meetings at all, 2026-12-16: no entry, not a KeyError that failed the build.)
+        if not out.get(bill):
+            out.pop(bill, None)
     from states import floorcal
     since, cut = floorcal.since(P.TIMEZONE), floorcal.replay()
     for bill, lines in floor_lines(session).items():
