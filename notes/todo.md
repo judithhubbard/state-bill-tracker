@@ -4,7 +4,7 @@ One list of open work. Dated chores for January 2027 are in notes/sessions-2027.
 january-2027-checks memory); the launch steps are
 in docs/hosting.md's launch checklist.
 
-## Open now (reviewed 2026-12-11; finished items move to "Done recently")
+## Open now (reviewed 2026-12-16; finished items move to "Done recently")
 
 Each item says what's left, who it waits on, and when to look again. Detail lives in the notes each names.
 
@@ -82,8 +82,17 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     tools/county_resolutions.py (empty until then: the weekly check reads nothing).
   - **Weekly county check** live (county-resolutions.yml, Wednesdays): look at its first runs' logs (Dec 16 and 23)
     and the suggestions on the Tompkins list.
-  - **Cloudflare "Old Chrome scraper" rule:** in docs/hosting.md (done 2026-12-16). Open, the owner's call: a rule for
-    "nginx-ssl early hints" (about 350 bill pages an hour).
+  - **Stored bill pages (live 2026-12-16, about 23:00 UTC):** the owner's URL Rewrite rule "Stored bill pages" sends
+    visitors' /<st>/bill/ requests to /<st>/data/billpage/ (free static files); search engines, link previewers and the
+    site's checks still get built pages (docs/hosting.md). Left: (1) read the next usage reports: bill-page Function runs
+    should fall from about 3,000 an hour to a few hundred; (2) if they do, suggest the owner remove the Chrome challenge
+    rules (Chrome 48; Chrome 145/159 on /bill/), no longer needed; (3) a bill from an older session (/ny/bill/2017/A435)
+    opens on its session page but the tab title is the session's, not the bill's: fix; (4) Psychz (AS40676) for the
+    "Scraper networks" rule: suggested, no answer. "nginx-ssl early hints" is Cloudflare's own Early Hints probe: never
+    block it (it now gets the stored page, free).
+  - **Done 2026-12-16:** "Coming up" on bill pages; shorter Google titles ("NY A2889 (2017–18): ..."); "Multiply your
+    impact" share line after "Yes, note it" (GoatCounter nudge/share/shown and /clicked: read in a week); the accuracy
+    check reads a failed override as a veto (NC S 50).
   - **Open question, not a task (the owner, 2026-12-16): using the site on two devices.** Starred bills, sides, notes,
     actions and legislators stay in each browser (shared lists already move by their key). Options: a one-time "Move
     to another device" link (the data after "#", never sent to a server; merge: stars and actions combined, the newer
@@ -93,7 +102,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   - **Searches that find nothing** now send their words (search/nothing/<st>/<words>, home/search/nothing/<words>):
     read them in a week and fix what visitors can't find.
   - **Transgender law notes:** research done (scratchpad research/tg, part_a-c); merge, verify, then the list to the
-    owner for approval; issues.py's transgender rule changes (uncommitted) go with it.
+    owner for approval; issues.py's transgender rule changes (uncommitted) go with it. The before/after match comparison
+    ran 2026-12-16 (15 bills gained on transgender, as meant; also gains on homeinsurance, mentalhealth, proptax,
+    initiatives from the curly-apostrophe change, and WV SB 502 lost from colleges): read those side gains before committing.
 - **Cloudflare scrapers (2026-12-14):** the free plan's 100,000 Function runs a day (bill and legislator pages) came near
   twice in one day from scrapers posing as browsers; the owner's "Scraper networks" rule (Managed Challenge on bill pages
   from ASNs 64249 212238 9009 62874 30058 55470 396356 27411 18779 3257) and the DataForSEO/KeenableBot block brought it
@@ -137,9 +148,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   Tennessee's three 2026 amendments are marked unofficial: swap in the certified figures (sos.tn.gov) and drop the
   mark once certified. California's November 2026 results entered 2026-12-15 from the certified Official Declaration of the Vote (Props 1, 2,
   4, 5, 43: SB 417, ACA 20, SB 42, SCA 1 of 2023, ACA 22).
-- **Follow-up emails of Dec 8** (drafts were in the scratchpad's followups-dec8.md, now gone: UT, AL, WV, TN, OK, ME, RI, VA optional; IL, GA, SC
-  about Dec 15): notes/data-requests.md records none of them. The owner, 2026-12-11: none sent yet (Alabama's first request was, 2026-12-02). Utah: the owner chose no follow-up through the form; look again about 2026-12-13. Illinois answered
-  2026-12-07 (abb643c5: FTP only; witness-slip ids stay from Open States).
+- **Follow-up emails: sent 2026-12-16** to Alabama, Virginia, West Virginia and Georgia (notes/data-requests.md). Utah
+  has no email (webmaster form and phone only): skipped, its floor roll calls already come from the journals. Illinois
+  answered 2026-12-07 (FTP only). South Carolina's follow-up: optional. Look for answers about 2026-12-30.
 
 ### The owner's lists: review as new bills are filed (the owner, 2026-12-09)
 - Lists: the AI list (/by/judith-hubbard/ai, slug ai-bills-that-i-m-watching, key in ~/.judith_ai_list), the Earth
@@ -371,10 +382,13 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
 - **2026-12-15:** New York's scheduled last day into data/session_calendar.json (the Assembly calendar; again Jan 6); US
   Congress, a law moving Jan 3; Hawaii's session calendar (again Jan 20) (notes/sessions-2027.md). Ballot results again
   (California's after Dec 11; any still missing above). South Carolina's LSA follow-up. Illinois, Georgia and South
-  Carolina follow-up emails (drafts in followups-dec8.md).
+  Carolina follow-up emails (Georgia sent 2026-12-16; Illinois answered; South Carolina optional).
 - **About 2026-12-20: Arizona's staff summaries backlog** (the az job's "bill summaries: N read now, M left": 1,388 left
   on 2026-12-09 at about 12 a run); then read a few against the documents. After January 2027, when Open States is
   dropped for Arizona, the API listing of file names (fetch.py's call to summaries.api_index) must keep running.
+- **Alabama from Open States (the owner approved 2026-12-16; not built):** Open States is current for Alabama with
+  member-level votes; use it as the fallback, with LegiScan only for what Open States lacks. Build on the pattern of
+  states/ia/openstates.py, before the Dec 22 date below, which it replaces if ready.
 - **2026-12-22: Alabama switches 2027 to the LegiScan backup if alaleg.gov hasn't answered (the owner, 2026-12-08).**
   alaleg.gov/graphql answers 403 since ALISON moved (2026-12-02); the request went to websupport@al-legislature.gov
   2026-12-02, follow-up 2026-12-08. The live site shows a calm "known wait" until 2027-01-15 (bc6decdd); alaleg.gov's
