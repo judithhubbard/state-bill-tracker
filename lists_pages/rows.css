@@ -407,3 +407,9 @@
 .afterlaw.inforce { color: var(--ink-2); }
 details.bill[open] > summary .afterlaw { display: none; }
 p.afterlaw { margin: 0 0 14px; font-size: 14.5px; }
+/* A note's link (watchrows.js's noteLinks()): looks like a link inside the row's button; the real link after the button
+   shows only when the keyboard reaches it. */
+.wrows .wr-nl { color: var(--navy); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.wrows .wr-nl:hover { text-decoration-thickness: 2px; }
+.wrows .wr-nl-a { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wrows .wr-nl-a:focus { position: static; width: auto; height: auto; clip-path: none; display: inline-block; margin: 0 12px 10px 122px; font-size: 13.5px; }

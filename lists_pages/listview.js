@@ -10,15 +10,29 @@ const ListView = (() => {
   // of its first paragraph and "More", which shows it all, then "Less" (2026-12-08, the owner: a collapsed "About this
   // list" took nearly as much room as a one-sentence introduction). The page answers data-intro with introClick().
   const INTRO_MAX = 280;
-  // A web address in an introduction as a link, its site and the start of its path shown ("ithacavoice.org/2026/07/…"),
-  // in a new tab (2026-12-16, the owner: a news story for the Tompkins County list). http and https only; html: already
-  // escaped. (Not in a bill's note, which sits inside the row's button.)
-  const linked = (html) => html.replace(/https?:\/\/[^\s<]+/g, (u) => {
-    const tail = (u.match(/[.,;:!?)\]]+$/) || [""])[0], url = tail ? u.slice(0, -tail.length) : u;
-    let shown = url;
-    try { const x = new URL(url.replace(/&amp;/g, "&")); const path = x.pathname.replace(/\/$/, ""); shown = esc(x.host.replace(/^www\./, "") + (path.length > 18 ? `${path.slice(0, 18)}…` : path)); } catch (e) {}
-    return `<a href="${url}" target="_blank" rel="noopener nofollow">${shown}</a>${tail}`;
-  });
+  // A web address in an introduction as a link, in a new tab (2026-12-16, the owner: a news story for the Tompkins County
+  // list), as in a bill's note (watchrows.js's noteLinks()): words just before it and ending in a colon become the link
+  // ("Ithaca Voice: https://…" shows "Ithaca Voice"); else its site and the start of its path ("ithacavoice.org/2026/07/…").
+  // http and https only; html: already escaped.
+  const linked = (html) => {
+    const parts = html.split(/(https?:\/\/[^\s<]+)/);
+    let out = "";
+    for (let i = 0; i < parts.length; i++) {
+      if (i % 2 === 0) { out += parts[i]; continue; }
+      let u = parts[i];
+      const tail = (u.match(/[.,;:!?)\]]+$/) || [""])[0];
+      if (tail) u = u.slice(0, -tail.length);
+      let label = "";
+      const m = out.match(/(^|[.!?)]\s+|<p>|<br>)([^.!?:<>]{1,48}):\s*$/);
+      if (m) { label = m[2].trim(); out = out.slice(0, m.index + m[1].length); }
+      if (!label) {
+        label = u;
+        try { const x = new URL(u.replace(/&amp;/g, "&")); const path = x.pathname.replace(/\/$/, ""); label = esc(x.host.replace(/^www\./, "") + (path.length > 18 ? `${path.slice(0, 18)}…` : path)); } catch (e) {}
+      }
+      out += `<a href="${u}" target="_blank" rel="noopener nofollow">${label}</a>${tail}`;
+    }
+    return out;
+  };
   function introHtml(slug, text, open) {
     const t = String(text || "").trim();
     if (!t) return "";

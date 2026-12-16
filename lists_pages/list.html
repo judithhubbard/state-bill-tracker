@@ -125,6 +125,8 @@ async function load() {
   if (!key) countOnce(`list/opened/${LIST.slug}`);
   // A group's list opened at an older address (/list/<slug>, /list/#<slug>, an earlier short name): its own address shown.
   if (LIST.by && LIST_PATHS && location.pathname !== `/${LIST.by}`) try { history.replaceState(null, "", `/${LIST.by}`); } catch (e) {}
+  // (A list that moved, read at its old address: the new list's own, when it has no short address.)
+  else if (LIST.slug && slug && LIST.slug !== slug && LIST_PATHS) try { history.replaceState(null, "", `/list/${LIST.slug}`); } catch (e) {}
   const one = LIST.state !== "all";
   document.title = `${LIST.title || "Shared list"} · State Bill Tracker`;
   $("title").textContent = LIST.title || "Shared list";

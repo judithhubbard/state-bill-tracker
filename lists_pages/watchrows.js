@@ -28,6 +28,42 @@ const WatchRows = (() => {
   // (No general note under a heading: the headings say it. A state's own note on a group, with its dates, still shows.)
   const NOTES = {};
   const h = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // A list's note with its web addresses as links, in a new tab (2026-12-16, the owner: each Tompkins County bill's note
+  // links to its resolution). Words just before an address and ending in a colon become its link ("Resolution 2026-57:
+  // https://…" shows "Resolution 2026-57"); else the address is shown short ("ithacavoice.org/2026/07/county-le…").
+  // http and https only.
+  // Returns { html: the note, each link a span (a row is one button, and a link inside a button doesn't work: a click on
+  // the span opens the address, NOTE_CLICK), links: the same as real links, after the button }.
+  function noteLinks(text) {
+    const parts = String(text).split(/(https?:\/\/[^\s<>"]+)/);
+    let out = "", links = "";
+    for (let i = 0; i < parts.length; i++) {
+      if (i % 2 === 0) { out += h(parts[i]); continue; }
+      let u = parts[i];
+      const tail = (u.match(/[.,;:!?)\]]+$/) || [""])[0];
+      if (tail) u = u.slice(0, -tail.length);
+      let label = "";
+      const m = out.match(/(^|[.!?)]\s+|\n)([^.!?:\n<>]{1,48}):\s*$/);
+      // (out is already escaped, so a label taken from it is too.)
+      if (m) { label = m[2].trim(); out = out.slice(0, m.index + m[1].length); }
+      if (!label) {
+        try { const x = new URL(u); const path = x.pathname.replace(/\/$/, ""); label = h(x.host.replace(/^www\./, "") + (path.length > 18 ? `${path.slice(0, 18)}…` : path)); } catch (e) { label = h(u); }
+      }
+      out += `<span class="wr-nl" data-href="${h(u)}">${label}</span>${h(tail)}`;
+      links += `<a class="wr-nl-a" href="${h(u)}" target="_blank" rel="noopener nofollow">${label}</a>`;
+    }
+    return { html: out, links };
+  }
+  // A click on a note's link opens its address in a new tab, not the bill (before the row's own listener: capture).
+  if (!window.NOTE_CLICK) {
+    window.NOTE_CLICK = true;
+    document.addEventListener("click", (e) => {
+      const s = e.target.closest?.(".wr-nl[data-href]");
+      if (!s || !/^https?:\/\//.test(s.dataset.href)) return;
+      e.preventDefault(); e.stopPropagation();
+      window.open(s.dataset.href, "_blank", "noopener");
+    }, true);
+  }
   const today = () => WatchRules.localToday();
   // A bill number as shown (Maine's "HLD307" is "LD 307").
   const numText = BillFacts.numText;  // (billfacts.js, put before this file in every page that has it)
@@ -199,6 +235,9 @@ const WatchRows = (() => {
     const spov = spLinked ? `<span class="wr-spov"><span class="wr-tt wr-ghost" aria-hidden="true">${h(x.title)}</span><span class="wr-sp">${spOf(true)}</span></span>` : "";
     const shown = billHref ? `<span class="wr-n1 wr-ghost" aria-hidden="true">${h(numTxt)}</span><span class="wr-vh">${h(numTxt)} </span>${two}`
       : `<span class="wr-n1">${h(numTxt)}</span>${two}`, note = opt.noteOf?.(x);
+    // A note's web addresses (noteLinks()): shown as links in the note, in its place in the button, and as real links
+    // after the button for the keyboard (hidden until focused).
+    const nl = note && /https?:\/\//.test(note) ? noteLinks(note) : null;
     const numLinks = !billHref ? "" : `<span class="wr-nlinks">${stLink ? stPlain : st ? st.replace('class="wr-st"', 'class="wr-st wr-ghost" aria-hidden="true"') : ""}`
       + `<a class="wr-n1 wr-nlink" href="${h(billHref)}" title="${h(`${numTxt} on its own page`)}">${h(numTxt)}<span class="wr-vh"> on its own page</span></a></span>`;
     // The side, when one is chosen (stars start with none, so a missing tag means none chosen, not "support").
@@ -285,8 +324,8 @@ const WatchRows = (() => {
     const pinName = `${opt.byState || opt.oneState || x.st === "us" ? "" : `${name(x.st)} `}${numText(x.st, x.full || x.num)}`;
     const pin = `<div class="wr-pin" aria-hidden="true"><div class="wr-pin-in" data-pin="${h(id)}" title="Close this bill"><span class="wr-pn">${h(pinName)}</span><span class="wr-pt">${h(x.title)}</span><span class="wr-ps">${h(x.label)}</span><span class="wr-pc">Close ▴</span></div></div>`;
     return `<li class="wr-row${yr ? " wr-yr" : ""}${two ? " wr-two" : ""}${off}${fresh ? " wr-fresh" : ""}" data-key="${h(x.key)}"><button type="button" class="wr-btn rowbtn" data-open="${h(id)}" aria-controls="emb-${h(id)}" aria-expanded="${card != null}">`
-      + `<span class="wr-num">${st}${shown}${yr}${fresh ? '<span class="wr-newmark">New</span>' : ""}</span>${spLine ? `<span class="wr-head"><span class="wr-tt">${h(x.title)}</span><span class="wr-sp${spLinked ? " wr-ghost" : ""}"${spLinked ? ' aria-hidden="true"' : ""}>${spLine}</span></span>` : `<span class="wr-tt">${h(x.title)}</span>`}${note ? `<span class="wr-note">${h(note)}</span>` : ""}${news}${did}${where}</button>`
-      + `${numLinks || stLink}${spov}${btns}${whyLine}${back}<div class="wr-emb" id="emb-${h(id)}"${card != null ? "" : " hidden"}>${pin}${card || ""}</div></li>`;
+      + `<span class="wr-num">${st}${shown}${yr}${fresh ? '<span class="wr-newmark">New</span>' : ""}</span>${spLine ? `<span class="wr-head"><span class="wr-tt">${h(x.title)}</span><span class="wr-sp${spLinked ? " wr-ghost" : ""}"${spLinked ? ' aria-hidden="true"' : ""}>${spLine}</span></span>` : `<span class="wr-tt">${h(x.title)}</span>`}${note ? `<span class="wr-note">${nl ? nl.html : h(note)}</span>` : ""}${news}${did}${where}</button>`
+      + `${nl ? nl.links : ""}${numLinks || stLink}${spov}${btns}${whyLine}${back}<div class="wr-emb" id="emb-${h(id)}"${card != null ? "" : " hidden"}>${pin}${card || ""}</div></li>`;
   }
   // A group's heading: its name and note (when the group is one state's, that state's note on it), and anything the page
   // adds under it (opt.groupExtra(g, xs): the state's "Copy one email about all 3").

@@ -7,7 +7,7 @@ Usage:
   python3 lists_admin.py code-revoke <code>                      # revoke a code (hides that group's lists)
   python3 lists_admin.py lists                                   # list published lists
   python3 lists_admin.py list-hide <slug>                        # hide a list (list-show <slug> shows it again)
-  python3 lists_admin.py list-delete <slug>                      # take a list down
+  python3 lists_admin.py list-delete <slug> [<new slug>]         # take a list down (its address forwarding to the new one)
   python3 lists_admin.py list-short <slug> <short>               # a group list's short name, /by/<group>/<short> ("" clears it)
   python3 lists_admin.py by-backfill [--dry]                     # put lists made before the /by/ pages on their group's page
 
@@ -73,8 +73,9 @@ def main():
         for a in added:
             print(f"{'would add' if dry else 'added'} {a['slug']} to /by/{a['gslug']}")
         print(f"{len(added)} list(s) {'would be ' if dry else ''}added; groups changed: {', '.join(sorted(groups)) or 'none'} ({pages} page(s)).")
-    elif cmd == "list-delete" and len(args) == 2:
-        print(f"Deleted {call('DELETE', f'/admin/lists/{args[1]}')['deleted']}.")
+    elif cmd == "list-delete" and len(args) in (2, 3):
+        q = f"?moved={args[2]}" if len(args) == 3 else ""
+        print(f"Deleted {call('DELETE', f'/admin/lists/{args[1]}{q}')['deleted']}{f', its address forwarding to {args[2]}' if q else ''}.")
     else:
         raise SystemExit(__doc__)
 

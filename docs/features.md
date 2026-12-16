@@ -1774,6 +1774,19 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
     by)`, `sharePop()`) use the short address in the editor and on the list page; Your bills' and the state pages'
     share boxes still give /list/<slug>, which forwards. Feeds stay at /lists/<slug>/feed; a feed's channel link and the
     admin page's View use the short address.
+- **A list that moves keeps its old address (2026-12-16, the owner: the Tompkins County list, shared in a Google Group,
+  became a group list):** a list made again with an invite code gets a new slug and its old one is deleted; both
+  editors (Your bills' and edit.html's "code" action) delete it with `?moved=<new slug>`, and the lists Worker then keeps
+  `moved:<old slug>` -> the new slug (`markMoved()`, only to a group's list that exists; the old list's pending
+  suggestions go along). Reading the old slug gives the new list (`movedList()`, following a few moves), so
+  /list/<old> forwards to the new short address and list.html puts the new address in the address bar.
+  `lists_admin.py list-delete <old> <new>` does the same for the owner.
+- **Links in a group list's notes and introduction (2026-12-16, the owner):** a web address (http, https) becomes a
+  link in a new tab; words just before it ending in a colon are its text ("Resolution 2026-57: https://…"), else the
+  address is shown short. A note's link is a span inside the row's button (a link can't work inside a button):
+  watchrows.js's `noteLinks()` and a capture-phase click listener open it; a real link follows the button for the
+  keyboard, shown only when focused. listview.js's `linked()` does the introduction. The editor's empty note and
+  introduction boxes say how in their placeholder.
 - **Search engines and lists (2026-12-10, the owner):** a group's lists and its "Lists by" page may be indexed (the Function
   drops list.html's noindex when the lists Worker's answer has `gslug`) and are in /sitemap-lists.xml (the Function, from
   the Worker's `GET /by`). A list made without a code, shared by its link alone, stays noindex.

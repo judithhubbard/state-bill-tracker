@@ -285,6 +285,30 @@ async function newGroupSlug(env, group, want) {
 // The first line of an introduction, for the group's page.
 const firstLine = (t) => String(t || "").trim().split(/\n/)[0].trim();
 
+// A list that moved (2026-12-16, the owner: a list made again with a group's invite code gets a new address, and its
+// old one, already shared, must keep working): moved:<old slug> -> the new slug, kept when the old list is deleted with
+// ?moved=<new slug> (the list's editor, or the owner's DELETE /admin/lists/<slug>?moved=). Reading the old address
+// gives the new list (its slug, and its short address, which the site's /list/<slug> forwards to); a list that moved
+// again is followed, a few steps at most. The old list's pending suggestions go with it.
+async function movedList(env, slug) {
+  for (let i = 0, s = slug; i < 4; i++) {
+    s = await env.LISTS.get(`moved:${s}`);
+    if (!s || !SLUG_RE.test(s)) return null;
+    const l = await getJSON(env, `list:${s}`);
+    if (l) return l;
+  }
+  return null;
+}
+// (to: the new list's slug: a group's list that exists. Returns false when it isn't one.)
+async function markMoved(env, old, to) {
+  if (!to || !SLUG_RE.test(to) || to === old) return false;
+  const l = await getJSON(env, `list:${to}`);
+  if (!l || !l.code) return false;
+  const sg = await env.LISTS.get(`suggest:${old}`);
+  if (sg && !(await env.LISTS.get(`suggest:${to}`))) await env.LISTS.put(`suggest:${to}`, sg);
+  await env.LISTS.put(`moved:${old}`, to);
+  return true;
+}
 async function codeActive(env, code) { const c = await getJSON(env, `code:${code}`); return c && c.active ? c : null; }
 // A list is shown unless the owner hid it or its group's code was revoked.
 async function visible(env, l) { return !!l && !l.hidden && (!l.code || !!(await codeActive(env, l.code))); }
@@ -392,6 +416,8 @@ export default {
           return reply(req, { slug: l.slug, hidden: !!l.hidden, short: l.short || "" });
         }
         if (parts[1] === "lists" && parts[2] && req.method === "DELETE") {
+          const to = url.searchParams.get("moved");
+          if (to && !(await markMoved(env, parts[2], to))) return fail(req, 400, "The new list must be a group's list that exists.");
           await leaveGroup(env, await getJSON(env, `list:${parts[2]}`)).catch(() => {});
           await env.LISTS.delete(`list:${parts[2]}`);
           await env.LISTS.delete(`views:${parts[2]}`);
@@ -472,7 +498,7 @@ export default {
       // site's owner (countsAsView). ----
       if (slug && !parts[2] && req.method === "GET") {
         if (!SLUG_RE.test(slug)) return fail(req, 404, "No such list.");
-        const l = await getJSON(env, `list:${slug}`);
+        const l = (await getJSON(env, `list:${slug}`)) || (await movedList(env, slug));
         if (!(await visible(env, l))) return fail(req, 404, "This list isn't available.");
         // (The site's link previews read it too, for /list/<slug>'s preview tags (lists_pages/bill_worker.js): not an opening.)
         if (await countsAsView(req, env, l)) ctx.waitUntil(countView(env, slug).catch(() => {}));
@@ -574,7 +600,7 @@ export default {
         if (!l) return fail(req, 404, "No such list.");
         if (!same(await sha256(req.headers.get("X-Edit-Key") || ""), l.editHash)) return fail(req, 403, "That edit key doesn't match this list.");
         if (l.code && !(await codeActive(env, l.code))) return fail(req, 403, "This group's invite code has been revoked.");
-        if (req.method === "DELETE") { await leaveGroup(env, l).catch(() => {}); await env.LISTS.delete(`list:${slug}`); await env.LISTS.delete(`views:${slug}`); await env.LISTS.delete(`suggest:${slug}`); return reply(req, { deleted: slug }); }
+        if (req.method === "DELETE") { await markMoved(env, slug, url.searchParams.get("moved")).catch(() => {}); await leaveGroup(env, l).catch(() => {}); await env.LISTS.delete(`list:${slug}`); await env.LISTS.delete(`views:${slug}`); await env.LISTS.delete(`suggest:${slug}`); return reply(req, { deleted: slug }); }
         if (Date.now() - Date.parse(l.updated) < MIN_UPDATE_GAP) return fail(req, 429, "Saved a moment ago; try again shortly.");
         const body = await req.json().catch(() => null);
         const fields = cleanList(body, !!l.code);

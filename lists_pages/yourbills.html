@@ -1027,7 +1027,7 @@ function drawShare(keepMsg) {
   const url = listLink(mine.slug), group = !!mine.group;
   el.innerHTML = (group ? `<p class="muted">${esc(mine.group)}&rsquo;s list</p>` : "")
     + `<label>Name<input type="text" id="title" maxlength="${group ? 120 : 60}" value="${esc(mine.title || "")}" placeholder="${esc(DEFAULT_TITLE)}"></label>`
-    + (group ? `<label>Introduction<textarea id="intro" rows="3" maxlength="3000" placeholder="Why these bills matter">${esc(mine.intro || "")}</textarea></label>`
+    + (group ? `<label>Introduction<textarea id="intro" rows="3" maxlength="3000" placeholder="Why these bills matter. To link a page, write its name, a colon and its address: Ithaca Voice: https://…">${esc(mine.intro || "")}</textarea></label>`
       + `<details id="notesBox"><summary>Notes on each bill</summary><div id="notes"></div></details>` : "")
     + `<div class="row"><input type="text" readonly value="${esc(url)}" aria-label="Link to the shared list" id="link"><button type="button" class="btn" data-act="copy">Copy link</button></div>`
     + `<div class="row">${shareIcons(url, mine.title || DEFAULT_TITLE)}<a class="muted" href="${esc(listPath(mine.slug))}">Preview</a></div>`
@@ -1044,7 +1044,7 @@ function drawNotes(mine) {
   const el = $("notes");
   if (!el) return;
   el.innerHTML = ITEMS.filter((x) => x.on).map((x) => `<label>${esc(stName(x.st))} ${esc(numText(x.st, x.full))}: ${esc(x.title)}`
-    + `<textarea rows="2" maxlength="1000" data-note="${esc(x.key)}">${esc((mine.notes || {})[x.key] || "")}</textarea></label>`).join("");
+    + `<textarea rows="2" maxlength="1000" data-note="${esc(x.key)}" placeholder="Why it&rsquo;s here. To link a page: Resolution 12: https://…">${esc((mine.notes || {})[x.key] || "")}</textarea></label>`).join("");
 }
 // Adds a shared list's bills to this browser's watchlists (connecting another device).
 function adopt(l) {
@@ -1075,7 +1075,8 @@ $("share").addEventListener("click", async (e) => {
       if (!title) return say("Give the list a name; it becomes part of its address.", true);
       say("Sharing…");
       const p = payload({ ...(mine || {}), title, group: "x" }), r = await api("/lists", { method: "POST", body: JSON.stringify({ ...p, code }) });
-      if (mine) await api(`/lists/${encodeURIComponent(mine.slug)}`, { method: "DELETE", headers: { "X-Edit-Key": mine.editKey } }).catch(() => {});
+      // (The old list's address, perhaps already shared, forwards to the new one: the Worker's ?moved=.)
+      if (mine) await api(`/lists/${encodeURIComponent(mine.slug)}?moved=${encodeURIComponent(r.slug)}`, { method: "DELETE", headers: { "X-Edit-Key": mine.editKey } }).catch(() => {});
       setMyList({ slug: r.slug, editKey: r.editKey, title, group: r.group, intro: p.intro, notes: p.notes, saved: sig(p) });
       countUse("your-bills/shared for a group");
       if (!mine) THANKS = thanksOnce();

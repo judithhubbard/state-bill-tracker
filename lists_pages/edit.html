@@ -679,7 +679,8 @@ $("share").addEventListener("click", async (e) => {
     if (act === "copykey") return copy(b, `${L.slug} ${L.editKey}`);
     if (act === "havecode") { $("codeRow").hidden = false; $("code").focus(); return; }
     if (act === "code") {
-      // A group's list is made anew with the code (its address comes from the name), and the old one deleted.
+      // A group's list is made anew with the code (its address comes from the name), and the old one deleted; its address
+      // forwards to the new one.
       const code = $("code").value.trim();
       if (!code) return ($("codeMsg").textContent = "Enter the group code.");
       if (!L.title.trim()) { $("codeMsg").textContent = "Give the list a name first; it becomes part of its address."; return $("title").focus(); }
@@ -687,7 +688,8 @@ $("share").addEventListener("click", async (e) => {
       clearTimeout(TIMER); TIMER = null;
       const p = payload({ ...L, group: "x" }), r = await api("/lists", { method: "POST", body: JSON.stringify({ ...p, code }) });
       const old = L.slug, oldKey = L.editKey;
-      await api(`/lists/${encodeURIComponent(old)}`, { method: "DELETE", headers: { "X-Edit-Key": oldKey } }).catch(() => {});
+      // (The old address, perhaps already shared, forwards to the new list: the Worker's ?moved=.)
+      await api(`/lists/${encodeURIComponent(old)}?moved=${encodeURIComponent(r.slug)}`, { method: "DELETE", headers: { "X-Edit-Key": oldKey } }).catch(() => {});
       forget(old);
       Object.assign(L, { slug: r.slug, editKey: r.editKey, group: r.group, gslug: r.gslug || "", short: "", saved: sig(p) });
       LAST_SAVE = Date.now();
