@@ -10,17 +10,30 @@ const ListView = (() => {
   // of its first paragraph and "More", which shows it all, then "Less" (2026-12-08, the owner: a collapsed "About this
   // list" took nearly as much room as a one-sentence introduction). The page answers data-intro with introClick().
   const INTRO_MAX = 280;
+  // A web address in an introduction as a link, its site and the start of its path shown ("ithacavoice.org/2026/07/…"),
+  // in a new tab (2026-12-16, the owner: a news story for the Tompkins County list). http and https only; html: already
+  // escaped. (Not in a bill's note, which sits inside the row's button.)
+  const linked = (html) => html.replace(/https?:\/\/[^\s<]+/g, (u) => {
+    const tail = (u.match(/[.,;:!?)\]]+$/) || [""])[0], url = tail ? u.slice(0, -tail.length) : u;
+    let shown = url;
+    try { const x = new URL(url.replace(/&amp;/g, "&")); const path = x.pathname.replace(/\/$/, ""); shown = esc(x.host.replace(/^www\./, "") + (path.length > 18 ? `${path.slice(0, 18)}…` : path)); } catch (e) {}
+    return `<a href="${url}" target="_blank" rel="noopener nofollow">${shown}</a>${tail}`;
+  });
   function introHtml(slug, text, open) {
     const t = String(text || "").trim();
     if (!t) return "";
     const ps = t.split(/\n\s*\n/);
-    if (ps.length === 1 && t.length <= INTRO_MAX) return paras(t);
+    if (ps.length === 1 && t.length <= INTRO_MAX) return linked(paras(t));
     const btn = (more) => ` <button type="button" class="linkish" data-intro="${esc(slug)}" data-open="${more ? 1 : 0}" aria-expanded="${!more}">${more ? "More" : "Less"}</button>`;
-    if (open) return paras(t).replace(/<\/p>$/, `${btn(false)}</p>`);
+    if (open) return linked(paras(t)).replace(/<\/p>$/, `${btn(false)}</p>`);
     // (The first paragraph, cut at a word to about 200 characters.)
     const first = ps[0].trim().replace(/\s+/g, " "), n = Math.round(INTRO_MAX * 0.72);
-    const cut = first.length > n ? first.slice(0, n).replace(/\s+\S*$/, "").replace(/[\s,;:.–—-]+$/, "") : first;
-    return `<p>${esc(cut)}&hellip;${btn(true)}</p>`;
+    // (Not through a web address: the cut ends before it.)
+    let cut = first.length > n ? first.slice(0, n).replace(/\s+\S*$/, "").replace(/[\s,;:.–—-]+$/, "") : first;
+    const at = cut.search(/https?:\/\//);
+    if (at > 0 && first.length > n) cut = cut.slice(0, at).replace(/[\s,;:.–—(-]+$/, "");
+    // ("…" only where the paragraph was cut: a whole first paragraph ends with its own period.)
+    return `<p>${esc(cut)}${cut === first ? "" : "&hellip;"}${btn(true)}</p>`;
   }
   // More or Less clicked: the introduction drawn again in its box (textOf(slug): the list's introduction).
   function introClick(e, textOf) {
