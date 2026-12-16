@@ -1724,8 +1724,9 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
 - **County resolutions as suggestions (2026-12-16, the owner):** she forgot to add the two bills Tompkins County's
   Resolution 2026-260 urged the Governor to sign. `tools/county_resolutions.py`, weekly (county-resolutions.yml,
   Wednesdays), reads the county Legislature's meetings on its iqm2 portal (robots.txt: one request a minute, kept), its
-  adopted resolutions whose titles speak to legislation, and each one's RESOLVED clauses for New York bill numbers
-  ("S.1004-B (Brouk)/A.5567-B (Simon)" is one bill). A bill not on the county's list (Tompkins: bixerg7g7e) and not
+  adopted resolutions (all but budget adjustments, contracts and appointments: titles needn't sound like legislation),
+  and each one's RESOLVED clauses for New York bill numbers ("S.1004-B (Brouk)/A.5567-B (Simon)" is one bill). A bill
+  not on the county's list (`COUNTIES`' "list": empty until the 2027 list is made; a county with none is skipped) and not
   suggested before goes to the list as a suggestion from "County resolutions check", saying what the resolution asks
   (sign, veto, pass, oppose); it adds nothing itself, since a resolution may oppose a bill. In the suggestions box on
   Your bills, a suggestion with a bill number has "Add to the list" (suggest.js `codeOf()` finds the site's record from

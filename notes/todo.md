@@ -68,13 +68,16 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   Not reached by the script: the "Contact lawmakers" and "Draft ›" steps; look by hand.
 
 - **New 2026-12-16:**
-  - **Tompkins County list as a group list** (the owner's idea): an invite code, /by/<group>/<short>, a /tompkins2026
-    forward (one _redirects line), and a note on each bill from the resolution that backed it (number, day, vote,
-    link). The list was built from some 15 resolutions through 2026 (2026-51, -56, -57, -70, -75, -92, -106, -116, -260
-    ...), not one: their bills are being read (tools/county_resolutions.py's bills_in()). Making a group list from it
-    makes a new slug: the old /list/bixerg7g7e must keep working (forward it), COUNTIES' "list" in
-    county_resolutions.py changes, and the group's name needs the owner's choice (the Legislature's own name implies
-    the body publishes it). Plan to the owner, then build.
+  - **Tompkins County list as a group list: done 2026-12-16.** "Bills the Tompkins County Legislature backed in 2026"
+    under Judith Hubbard's code, /by/judith-hubbard/tompkins2026 and /tompkins2026; 25 bills, each noted with its
+    resolution's day, reason, vote and link (A11560: the July 21 letter of 9 of 16 members, Ithaca Voice). The old
+    /list/bixerg7g7e forwards (the Worker's `moved:`). The owner needs the new list's key on Your bills ("Have a list's
+    key?") and can remove the old entry there. Left off: the two deputies' 20-year retirement bills (2026-119/-120 used
+    laws signed in 2025; they didn't back them).
+  - **January 2027: the Tompkins 2027 list.** Make it under the owner's code once the Legislature backs its first bill
+    (likely the EMS vehicle use tax home rule request, Resolution 2026-292, once a bill number exists), short name
+    tompkins2027, a /tompkins2027 line in build_site.sh's _redirects, and its slug as `COUNTIES`' "list" in
+    tools/county_resolutions.py (empty until then: the weekly check reads nothing).
   - **Weekly county check** live (county-resolutions.yml, Wednesdays): look at its first runs' logs (Dec 16 and 23)
     and the suggestions on the Tompkins list.
   - **Cloudflare "Old Chrome scraper" rule** (the owner added it 2026-12-16 ~11:55 UTC: Managed Challenge on

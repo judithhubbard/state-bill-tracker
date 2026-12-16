@@ -3,8 +3,8 @@ Legislature adopted Resolution 2026-260 urging the Governor to sign S10309 and S
 "Tompkins County 2026 recommended bills" list).
 
 Once a week (.github/workflows/county-resolutions.yml) for each county below: the full Legislature's meetings held since
-the last run (the county's iqm2 meeting portal, its calendar), each meeting's adopted items whose titles speak to state
-legislation ("Urging", "Supporting", "Opposing", "Legislation", a bill ...), and each such resolution's own page, whose
+the last run (the county's iqm2 meeting portal, its calendar), each meeting's adopted items (all but budget adjustments,
+contracts and appointments: a title needn't sound like legislation), and each such resolution's own page, whose
 RESOLVED clauses name the bills ("S.1004-B (Brouk)/A.5567-B (Simon)"). A bill named there that isn't on the county's list
 and wasn't suggested before goes to the list's author as a suggestion (the lists Worker's POST /lists/<slug>/suggest,
 the same as a visitor's), with what the resolution asks (sign, veto, pass ...) and its link. She adds it with one click
@@ -30,13 +30,12 @@ PAUSE = 61
 # its bills are from, and the first day to read (a first run reads from there).
 COUNTIES = [
     {"id": "tompkins", "name": "Tompkins County Legislature", "portal": "https://tompkinscountyny.iqm2.com",
-     "board": "Tompkins County Legislature", "list": "bixerg7g7e", "state": "ny", "since": "2027-01-01"},
-    # (The 2026 list is complete, the owner, 2026-12-16: no more meetings in 2026. Its 2027 list replaces "list" once
-    # made; until then nothing is read.)
+     "board": "Tompkins County Legislature", "list": "", "state": "ny", "since": "2027-01-01"},
+    # (The 2026 list is complete, the owner, 2026-12-16: no more meetings in 2026. It moved to Judith Hubbard's group code,
+    # /by/judith-hubbard/tompkins2026; its old slug, bixerg7g7e, now forwards there, so it can't be the 2027 list. "list":
+    # the 2027 list's slug once it's made, in January (notes/todo.md); until then nothing is read.)
 ]
-# An item whose title may be about state legislation (budget adjustments, appointments and contracts aren't).
-ABOUT_BILLS = re.compile(r"\b(?:urg\w*|support\w*|oppos\w*|legislation|bills?|governor|senate|assembly|state law|veto\w*|"
-                         r"calling (?:on|for)|request\w* (?:that )?the state|memoriali[sz]\w*)\b", re.I)
+# Items never about state legislation: budget adjustments, appointments and contracts.
 NOT_ABOUT = re.compile(r"^(?:budget adjustment|authoriz\w+ to (?:accept|execute|enter)|appoint\w*|re-?appoint\w*|contract)", re.I)
 # New York's bill numbers in a resolution: "S.1004-B", "A.11024", "S 10309", "Senate Bill S.1004".
 # (Not a county budget's account code, "A1230.54400": 2026-12-16, Resolution 2026-8.)
@@ -166,6 +165,9 @@ def main():
     sent = 0
     for c in COUNTIES:
         s = seen.setdefault(c["id"], {"meetings": [], "suggested": []})
+        if not c["list"]:
+            print(f"{c['name']}: no list to suggest to yet; nothing read")
+            continue
         since = date.fromisoformat(since_arg or c["since"])
         p = Portal(c["portal"])
         todo = [(i, d) for i, d in meetings(p.page("/Citizens/Calendar.aspx"), c["board"])
@@ -176,7 +178,10 @@ def main():
             got = items(p.page(f"/Citizens/Detail_Meeting.aspx?ID={mid}"))
             # (Votes not posted yet: read again next week.)
             done = any(x[3] for x in got)
-            found = [x for x in got if x[3].lower().startswith("adopted") and ABOUT_BILLS.search(x[2]) and not NOT_ABOUT.search(x[2])]
+            # (Every adopted resolution but budget adjustments, contracts and appointments is opened, not only those whose
+            # titles sound like legislation: a title such as "Responsible Data Center Development" names no bill or
+            # request, 2026-12-16. About 20 pages a week at one a minute.)
+            found = [x for x in got if x[3].lower().startswith("adopted") and not NOT_ABOUT.search(x[2])]
             print(f"  {day} (meeting {mid}): {len(found)} resolution(s) about legislation{'' if done else '; no votes posted yet'}")
             for fid, res, title, result in found:
                 link = f"{c['portal']}/Citizens/Detail_LegiFile.aspx?ID={fid}"
