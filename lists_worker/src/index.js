@@ -289,10 +289,12 @@ const firstLine = (t) => String(t || "").trim().split(/\n/)[0].trim();
 // old one, already shared, must keep working): moved:<old slug> -> the new slug, kept when the old list is deleted with
 // ?moved=<new slug> (the list's editor, or the owner's DELETE /admin/lists/<slug>?moved=). Reading the old address
 // gives the new list (its slug, and its short address, which the site's /list/<slug> forwards to); a list that moved
-// again is followed, a few steps at most. The old list's pending suggestions go with it.
+// again is followed, a few steps at most. The old list's pending suggestions go with it. (Stored {"to": slug, "at"}.)
 async function movedList(env, slug) {
   for (let i = 0, s = slug; i < 4; i++) {
-    s = await env.LISTS.get(`moved:${s}`);
+    const v = await env.LISTS.get(`moved:${s}`);
+    // (The first one, of 2026-12-16, was the bare slug.)
+    s = v && v[0] === "{" ? JSON.parse(v).to : v;
     if (!s || !SLUG_RE.test(s)) return null;
     const l = await getJSON(env, `list:${s}`);
     if (l) return l;
@@ -306,7 +308,8 @@ async function markMoved(env, old, to) {
   if (!l || !l.code) return false;
   const sg = await env.LISTS.get(`suggest:${old}`);
   if (sg && !(await env.LISTS.get(`suggest:${to}`))) await env.LISTS.put(`suggest:${to}`, sg);
-  await env.LISTS.put(`moved:${old}`, to);
+  // (JSON like every other record: the backup's export reads each one as JSON.)
+  await env.LISTS.put(`moved:${old}`, JSON.stringify({ to, at: new Date().toISOString() }));
   return true;
 }
 async function codeActive(env, code) { const c = await getJSON(env, `code:${code}`); return c && c.active ? c : null; }
