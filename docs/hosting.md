@@ -196,8 +196,11 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   many networks drove about 6,500 Function runs an hour. Custom rule (Security rules), Managed Challenge:
   `(http.user_agent contains "Chrome/145.0.0.0" and http.request.uri.path contains "/bill/") or (http.user_agent contains
   "Chrome/48.0.2564.116")` (the second part added 2026-12-16 about 19:30 UTC, the owner: a 2016 browser name, about 60
-  bill pages an hour; Chrome 159 was current, so "Chrome/159 on Linux" from home networks, about 365 an hour, was left
-  alone). Runs fell to about 1,500
+  bill pages an hour) `or (http.user_agent contains "X11; Linux x86_64" and http.user_agent contains "Chrome/159.0.0.0"
+  and http.request.uri.path contains "/bill/")` (added about 20:45 UTC the same day, the owner: a scraper renting home
+  connections, about two bill pages from each address on RCN, Deutsche Telekom, Free and BT, 365 an hour at 18:45 and 994
+  at 20:30, each followed by an Early Hints probe; real Linux Chrome visitors send the same name and get the challenge on
+  bill pages only). Runs fell to about 1,500
   an hour; the day ended near 58,000. Left at 17:00 UTC, all small: "nginx-ssl early hints" as the browser name (347
   bill pages an hour then, about 800 at 18:45 UTC: **Cloudflare's own Early Hints probe**, which Pages runs on every
   Pages domain and which can't be turned off on Pages (developers.cloudflare.com/pages/platform/early-hints); not a
