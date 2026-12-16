@@ -10456,7 +10456,8 @@ function sisterLine(b) {
 // (Its own height set here doesn't count: only a new width.)
 const CLAMP_W = new WeakMap();
 const CLAMP_RO = typeof ResizeObserver === "function" ? new ResizeObserver((es) => {
-  for (const e of es) { const w = Math.round(e.contentRect.width); if (w && CLAMP_W.get(e.target) !== w) { CLAMP_W.set(e.target, w); fitClamp(e.target); } }
+  // (In the next frame: a height set inside the observer's own call is a "ResizeObserver loop" in Chrome, 2026-12-16.)
+  for (const e of es) { const w = Math.round(e.contentRect.width), el = e.target; if (w && CLAMP_W.get(el) !== w) { CLAMP_W.set(el, w); requestAnimationFrame(() => fitClamp(el)); } }
 }) : null;
 function fitClamp(el) {
   el.style.maxHeight = "";
