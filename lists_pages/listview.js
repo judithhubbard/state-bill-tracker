@@ -42,7 +42,9 @@ const ListView = (() => {
   const hasSections = (l) => Array.isArray(l?.sections) && l.sections.some((s) => s && s.title);
   // (2026-12-12, the owner: "Latest action" too, after How far along, as on Starred: newest first, under Today, This week and
   // Earlier, watchrows.js's latestGroupOf(). Not Deadline or Your side: those are the watchlist's.)
-  const ways = (l) => [...(hasSections(l) ? [["sections", "Sections"]] : []), ...(l.state === "all" ? [["state", "State"]] : []), ["stage", "How far along"], ["latest", "Latest action"]];
+  // (State only where the bills come from two states or more: 2026-12-16, the owner, on a list of New York's bills alone.)
+  const manyStates = (l) => l.state === "all" && new Set((l.bills || []).map((c) => String(c).replace(/^[-+]/, "").split(":")[0])).size > 1;
+  const ways = (l) => [...(hasSections(l) ? [["sections", "Sections"]] : []), ...(manyStates(l) ? [["state", "State"]] : []), ["stage", "How far along"], ["latest", "Latest action"]];
   try { localStorage.removeItem("abt:listsort"); } catch (e) {}
   const SORT_NOW = new Map();
   // (The folds kept, the last 200 lists, newest last.)

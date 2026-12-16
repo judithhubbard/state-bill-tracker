@@ -1853,6 +1853,13 @@ $("acts").addEventListener("click", async (e) => {
   try { await navigator.clipboard.writeText(text); (()=>{const w=b.textContent;b.textContent="Copied";setTimeout(()=>{b.textContent=w;},2000);})(); }
   catch (err) { const t = document.createElement("textarea"); t.className = "draft"; t.rows = 9; t.readOnly = true; t.value = text; b.closest(".wa-sum").after(t); }
 });
+// A list's bills changed on this page (named.js's "abt:named": added from a row's "+ My list", taken off or put back): its
+// count in the column, and its tab's bills when it's been drawn.
+addEventListener("abt:named", (e) => {
+  syncTabs(); recount();
+  const l = readNamed()[e.detail];
+  if (l && TABS.get(`list:${l.slug}`)?.items) drawList(l);
+});
 // A change in another tab (a star on a state's page, a list edited or followed): redraw, and keep the shared list in step.
 addEventListener("storage", (e) => {
   if (/^abt:([a-z]{2}):watch$/.test(e.key || "")) { draw(); redrawAll(); recount(); }

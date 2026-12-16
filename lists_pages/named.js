@@ -41,6 +41,10 @@ window.NamedLists = (() => {
     } catch (e) { return {}; }
   }
   function write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  // A list's bills changed on this page (added, taken off, put back): the page's own listeners hear "abt:named"
+  // ({detail: slug}); other tabs hear the storage event. (2026-12-16, the owner: a bill added from Starred left the list's
+  // count in Your bills' column at 22 until a reload.)
+  function changed(slug) { try { dispatchEvent(new CustomEvent("abt:named", { detail: slug })); } catch (e) {} }
   const bare = (c) => c.replace(/^[-+]/, "");
   // What the Worker keeps, and its signature (the editor's too). Headings only before bills still on the list, one each.
   function payload(l) {
@@ -188,6 +192,7 @@ window.NamedLists = (() => {
     l.updated = new Date().toISOString();
     write(all);
     schedule(slug);
+    changed(slug);
     return true;
   }
 
@@ -201,6 +206,7 @@ window.NamedLists = (() => {
     l.updated = new Date().toISOString();
     write(all);
     schedule(slug);
+    changed(slug);
     refresh(c);
     return true;
   }
@@ -213,6 +219,7 @@ window.NamedLists = (() => {
     l.updated = new Date().toISOString();
     write(all);
     schedule(slug);
+    changed(slug);
     refresh(bare(c));
     return true;
   }
