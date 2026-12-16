@@ -67,6 +67,26 @@ Each item says what's left, who it waits on, and when to look again. Detail live
      day).
   Not reached by the script: the "Contact lawmakers" and "Draft ›" steps; look by hand.
 
+- **New 2026-12-16:**
+  - **Tompkins County list as a group list** (the owner's idea): an invite code, /by/<group>/<short>, a /tompkins2026
+    forward (one _redirects line), and a note on each bill from the resolution that backed it (number, day, vote,
+    link). The list was built from some 15 resolutions through 2026 (2026-51, -56, -57, -70, -75, -92, -106, -116, -260
+    ...), not one: their bills are being read (tools/county_resolutions.py's bills_in()). Making a group list from it
+    makes a new slug: the old /list/bixerg7g7e must keep working (forward it), COUNTIES' "list" in
+    county_resolutions.py changes, and the group's name needs the owner's choice (the Legislature's own name implies
+    the body publishes it). Plan to the owner, then build.
+  - **Weekly county check** live (county-resolutions.yml, Wednesdays): look at its first runs' logs (Dec 16 and 23)
+    and the suggestions on the Tompkins list.
+  - **Cloudflare "Old Chrome scraper" rule** (the owner added it 2026-12-16 ~11:55 UTC: Managed Challenge on
+    `http.user_agent contains "Chrome/145.0.0.0" and http.request.uri.path contains "/bill/"`): 6,500 runs an hour
+    before, ~1,500 after. Write it into docs/hosting.md with the other rules. Logs ("observability events") stay off
+    (the owner asked; privacy: they keep IPs and the lists and alerts Workers handle emails); turn on for one Worker
+    only to diagnose. "nginx-ssl early hints" (3,219 bill-page requests in an hour, Cloudflare's own): check it fell
+    with the scraper.
+  - **Searches that find nothing** now send their words (search/nothing/<st>/<words>, home/search/nothing/<words>):
+    read them in a week and fix what visitors can't find.
+  - **Transgender law notes:** research done (scratchpad research/tg, part_a-c); merge, verify, then the list to the
+    owner for approval; issues.py's transgender rule changes (uncommitted) go with it.
 - **Cloudflare scrapers (2026-12-14):** the free plan's 100,000 Function runs a day (bill and legislator pages) came near
   twice in one day from scrapers posing as browsers; the owner's "Scraper networks" rule (Managed Challenge on bill pages
   from ASNs 64249 212238 9009 62874 30058 55470 396356 27411 18779 3257) and the DataForSEO/KeenableBot block brought it

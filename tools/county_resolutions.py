@@ -37,7 +37,8 @@ ABOUT_BILLS = re.compile(r"\b(?:urg\w*|support\w*|oppos\w*|legislation|bills?|go
                          r"calling (?:on|for)|request\w* (?:that )?the state|memoriali[sz]\w*)\b", re.I)
 NOT_ABOUT = re.compile(r"^(?:budget adjustment|authoriz\w+ to (?:accept|execute|enter)|appoint\w*|re-?appoint\w*|contract)", re.I)
 # New York's bill numbers in a resolution: "S.1004-B", "A.11024", "S 10309", "Senate Bill S.1004".
-NY_BILL = re.compile(r"\b([SA])\.?\s?(\d{1,5})(?:-?[A-Z])?\b")
+# (Not a county budget's account code, "A1230.54400": 2026-12-16, Resolution 2026-8.)
+NY_BILL = re.compile(r"\b([SA])\.?\s?(\d{1,5})(?:-?[A-Z])?\b(?!\.\d)")
 FEDERAL = re.compile(r"\b(?:H\.\s?R\.|U\.S\.|Congress|federal)\b", re.I)
 
 
