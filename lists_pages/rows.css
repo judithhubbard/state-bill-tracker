@@ -124,6 +124,8 @@
    (2026-12-08, the owner lost track of which section she was in); a rule under it while it's stuck (watchrows.js's
    pinNow(): wr-stuck). Above the frames laid over open bills where a browser can't move them (embed.js's #frames). */
 .wrows h2.wr-sec { position: sticky; top: 0; z-index: 6; background: var(--paper); padding: 4px 0; margin-bottom: 4px; }
+/* A row gone to (a title in "news since you last looked") starts below its group's pinned heading. */
+.wrows section li { scroll-margin-top: 48px; }
 .wrows h2.wr-sec.wr-stuck { box-shadow: 0 1px 0 var(--rule), 0 4px 8px -6px rgba(0, 0, 0, .25); }
 .wrows .wr-cus:first-child h2.wr-sec { margin-top: 6px; }
 /* The list's name over a stuck section heading, a small grey line, "AI bills that I'm watching ›" (watchrows.js's

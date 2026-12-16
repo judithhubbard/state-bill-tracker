@@ -695,6 +695,8 @@ $("news").addEventListener("click", (e) => {
   if (!n) return;
   const id = WatchRows.idOf({ tab: "s" }, { key: n.dataset.wnews });
   if (!document.querySelector(`button.rowbtn[data-open="${CSS.escape(id)}"]`)) return;
+  // (A folded group around it opens first.)
+  for (let d = document.querySelector(`button.rowbtn[data-open="${CSS.escape(id)}"]`).closest("details"); d; d = d.parentElement?.closest("details")) d.open = true;
   if (document.querySelector(`button.rowbtn[data-open="${CSS.escape(id)}"]`).getAttribute("aria-expanded") !== "true") { Opener.open(id); opened(id); }
   n.classList.add("read");
   document.querySelector(`button.rowbtn[data-open="${CSS.escape(id)}"]`).closest("li").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1187,6 +1189,8 @@ $("panels").addEventListener("click", (e) => {
   if (!n) return;
   const rid = WatchRows.idOf(t.opt, { key: n.dataset.wnews }), btn = panelOf(id).querySelector(`button.rowbtn[data-open="${CSS.escape(rid)}"]`);
   if (!btn) return;
+  // (Its group opened first if it's folded: in a list folded by "Collapse all" the title did nothing, 2026-12-15, the owner.)
+  if (listOf(id)) for (let s = btn.closest("section"); s; s = s.parentElement?.closest("section")) ListView.unfold(listOf(id), s, rowsBox(id), $("gbar"));
   if (btn.getAttribute("aria-expanded") !== "true") { Opener.open(rid); seenIn(id, t.items.find((x) => x.key === n.dataset.wnews)); }
   n.classList.add("read");
   btn.closest("li").scrollIntoView({ behavior: "smooth", block: "start" });

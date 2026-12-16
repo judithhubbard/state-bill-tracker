@@ -11504,6 +11504,8 @@ function wire() {
     if (nw) {
       const btn = $("wlList").querySelector(`button.rowbtn[data-open="${CSS.escape(WatchRows.idOf({ tab: "w" }, { key: nw.dataset.wnews }))}"]`);
       if (!btn) return;
+      // (A folded group around it opens first, 2026-12-15.)
+      for (let d = btn.closest("details"); d; d = d.parentElement?.closest("details")) { d.open = true; if (d.dataset.wgroup) W_GROUP_OPEN.set(d.dataset.wgroup, true); }
       if (btn.getAttribute("aria-expanded") !== "true") toggleRow(btn, true);
       nw.classList.add("read");
       btn.closest(".wr-row").scrollIntoView({ behavior: "smooth", block: "start" });
