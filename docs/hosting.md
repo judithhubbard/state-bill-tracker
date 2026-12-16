@@ -195,8 +195,10 @@ Moved from CLAUDE.md (2026-12-02), word for word.
 - **"Old Chrome scraper" (2026-12-16, the owner, about 11:55 UTC):** a scraper sending one exact old browser name from
   many networks drove about 6,500 Function runs an hour. Custom rule (Security rules), Managed Challenge:
   `(http.user_agent contains "Chrome/145.0.0.0" and http.request.uri.path contains "/bill/")`. Runs fell to about 1,500
-  an hour; the day ended near 58,000. Left at 17:00 UTC, all small: "nginx-ssl early hints" as the browser name (server
-  software, not a browser: 347 bill pages an hour; a rule on that name would take it, the owner's call) and a scraper
+  an hour; the day ended near 58,000. Left at 17:00 UTC, all small: "nginx-ssl early hints" as the browser name (347
+  bill pages an hour then, about 800 at 18:45 UTC: **Cloudflare's own Early Hints probe**, which Pages runs on every
+  Pages domain and which can't be turned off on Pages (developers.cloudflare.com/pages/platform/early-hints); not a
+  robot: never block it) and a scraper
   spread over home connections and VPNs (exactly 100 bill pages from each address: left alone, since challenging those
   networks would challenge real visitors). Logs ("observability events") stay off, for privacy (the owner).
 - **The usage watch (2026-12-14, the owner):** .github/workflows/usage-watch.yml runs tools/cf_usage.py every 30 minutes
