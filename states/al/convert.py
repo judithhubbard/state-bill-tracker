@@ -44,7 +44,7 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from states.al import profile as P
-from states.al import legiscan_source as LS
+from states.al import fallback as LS   # (Open States' or LegiScan's copy of a year: fallback.py)
 from states.undated import settle
 from states import twins as TW
 
@@ -70,8 +70,8 @@ def sessions():
         if re.fullmatch(r"\d{4}", f) and os.path.exists(os.path.join(P.DATA, f, "bills.json")) \
                 and os.path.exists(os.path.join(P.DATA, f, "history.json")):
             out.append(int(f))
-    # A year whose official copy can't be refreshed, from LegiScan's copy when the switch is on (profile.py's SOURCE;
-    # states/al/legiscan_source.py). Off by default.
+    # A year whose official copy can't be refreshed, from Open States' or LegiScan's copy (profile.py's SOURCE;
+    # states/al/fallback.py).
     return sorted(set(out) | set(LS.years()))
 
 
@@ -524,7 +524,7 @@ def load_session(session):
             whats[p] = what
     _LS_SEATS.clear()
     try:
-        if session not in LS.FORCE:  # (the --compare check never writes over the official year's file)
+        if not LS.forced(session):  # (the --compare check never writes over the official year's file)
             json.dump(whats, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     except OSError:
         pass
@@ -880,7 +880,7 @@ def record(session, b, tx, hist, votes, find, parties, house_names):
     sponsor = lead["name"] if lead else (b.get("sponsor") or "—")
     cos = []
     ids = [x.strip() for x in (b.get("cosponsorIds") or "").split(",") if x.strip()]
-    ls_sponsors = b.get("_sponsors")  # (LegiScan's copy: names, districts and parties of its own; legiscan_source.py)
+    ls_sponsors = b.get("_sponsors")  # (a fallback's copy: names, districts and parties of its own; fallback.py)
     if ls_sponsors is not None:
         lead = ls_sponsors[0] if ls_sponsors else None
         sponsor = lead["name"] if lead else "—"

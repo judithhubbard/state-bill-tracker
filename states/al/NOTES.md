@@ -179,6 +179,34 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   rest amended or carried over to the call of the chair). The Senate's Special Order Calendar is a scanned image (OCR
   needed: not read), and past calendars are only in the GraphQL archive (access asked 2026-12-02).
 
+## Open States as the fallback (the owner, 2026-12-16; ON)
+
+alaleg.gov's API answers programs 403 since 2026-12-02, and the data requests (2026-12-02, follow-ups 2026-12-08 and
+2026-12-16) have no answer, so years without a finished official copy (2027 on) come from Open States: profile.py's
+`SOURCE = "openstates"`. states/al/openstates.py downloads them in Alabama's own job (OPENSTATES_API_KEY; at most 40
+requests a day, `updated_since` from the newest bill read, so a quiet day costs one or two), then reads each bill's
+introduced PDF on alaleg.gov for the synopsis ("What it does"), byline and title (fetch.intro_pdfs(): the PDFs are
+served, and alaleg.gov has no robots.txt). openstates_source.py turns the records into ALISON's shape for convert.py,
+through fallback.py (which also serves LegiScan's copy, the second fallback, if SOURCE is set to "legiscan").
+
+Open States copies ALISON closely: the history lines in the Legislature's own words ("(Education Policy)" added on
+committee steps, taken off into the line's committee), each roll call member by member (yes, no, abstain, not voting:
+ALISON's Y, N, A, P; the member counts match), sponsors with party and district, companions ("companion" related bills:
+17% of bills, as ALISON's), and the text PDFs. It lacks the Act numbers and act summaries of laws (laws show without an
+Act number; How says so), committee hearings, and a few sponsors' full names ("Brock Colvin" for ALISON's "William Brock
+Colvin").
+
+Checked 2026-12-16 against the official 2026 copy (`python3 states/al/openstates.py --year 2026`, then
+`python3 states/al/openstates_source.py --compare 2026`), on the 542 of 1,046 bills read before the shared key's daily
+limit: the differences were the Act numbers (227), twins not yet paired because the partner bill wasn't read yet, and
+sponsor name forms. To finish: the rest of 2026 after the limit resets, then the comparison again; then, when Open
+States lists "2027rs", read a few 2027 bills against alaleg.gov's pages by hand. To switch back when access returns:
+`SOURCE = "alison"` and a full run of the year from the API.
+
+The quota: Open States' free key allows 250 requests a day, shared with Iowa (100), Hawaii (110) and Arizona's
+documents (50); the limit was reached on 2026-12-16 with this check. If Alabama's session (from 2027-03-02) runs short,
+ask Open States for a higher limit.
+
 ## LegiScan as a fallback (prepared 2026-12-03, OFF)
 
 Built so the owner can switch Alabama to LegiScan's copy with one setting if the access request isn't answered in time

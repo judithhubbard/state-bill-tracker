@@ -32,17 +32,23 @@ def session_label(session):
     return str(session)
 
 
-# Where the bills of a year whose official copy can't be refreshed come from (2026-12-03, prepared, OFF): "alison", the
-# Legislature's own GraphQL API (alaleg.gov since 2026-12-02, answering 403 to programs: states/al/NOTES.md), or
-# "legiscan", LegiScan's copy (downloaded only on GitHub by legiscan.py in the LegiScan job, into data/legiscan/al/;
+# Where the bills of a year whose official copy can't be refreshed come from: "alison", the Legislature's own GraphQL
+# API (alaleg.gov since 2026-12-02, answering 403 to programs: states/al/NOTES.md); "openstates", Open States' copy (the
+# owner's choice, 2026-12-16: states/al/openstates.py downloads it in Alabama's own job, openstates_source.py reads it);
+# or "legiscan", LegiScan's copy (downloaded only on GitHub by legiscan.py in the LegiScan job, into data/legiscan/al/;
 # states/al/legiscan_source.py turns it into ALISON's shape for convert.py). The official copies of finished years
 # (data/al/<year>/state.json "finished": 2023-26) are always used; LegiScan's only for a year without a finished one
 # (2027 on). Switching on is this one line, the owner's decision; AL_SOURCE in the environment overrides it (a test build).
-SOURCE = os.environ.get("AL_SOURCE") or "alison"
+SOURCE = os.environ.get("AL_SOURCE") or "openstates"
 
 
 def legiscan_on():
     return SOURCE == "legiscan"
+
+
+def fallback_on():
+    """Whether a year without a finished official copy comes from a fallback (Open States' or LegiScan's)."""
+    return SOURCE in ("openstates", "legiscan")
 
 
 # With LegiScan on, the pages' "updated" time is the LegiScan job's last successful download (build_data.last_checked()).
@@ -52,8 +58,21 @@ if legiscan_on():
 
 def how_html(text):
     """How's "About this data" (states/al/how.html), with a paragraph naming LegiScan for the years read from its copy (its
-    CC BY 4.0 license asks for the credit). Unchanged while the switch is off."""
-    from states.al import legiscan_source as LS
+    CC BY 4.0 license asks for the credit), or Open States for the years read from its copy. Unchanged while the switch
+    is off."""
+    from states.al import legiscan_source as LS, openstates_source as OS
+    os_years = OS.years()
+    if os_years:
+        which = " and ".join(str(y) for y in os_years)
+        para = ("      <p>The Legislature's new website (alaleg.gov) doesn't answer automated requests, so the bills of "
+                f"{which} come from <a href=\"https://openstates.org/\" target=\"_blank\" rel=\"noopener\">Open States</a>, "
+                "which copies them from the Legislature's records: histories, sponsors, roll calls and links to the bill "
+                "texts. \"What it does\" is the synopsis in each bill's text on alaleg.gov. Open States' copy has no Act "
+                "numbers, so laws are shown without one. Earlier years come from the Legislature directly.</p>\n")
+        at = text.find("      <p>Where the data comes from:")
+        end = text.find("</p>", at) if at >= 0 else -1
+        if end >= 0:
+            text = text[:end + 5] + para + text[end + 5:]
     years = LS.years()
     if not years:
         return text

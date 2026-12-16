@@ -505,9 +505,10 @@ def read_texts(s, folder, bills):
     return not left
 
 
-def intro_pdfs(folder):
+def intro_pdfs(folder, bills=None):
     """The introduced PDF's text for bills with no synopsis yet (see the module's docstring), as the run's time allows.
-    Never holds the year back: what isn't read now is read next run."""
+    Never holds the year back: what isn't read now is read next run. (bills: a year read from Open States passes its
+    own [{"instrumentNbr", "introducedFileUrl"}], states/al/openstates.py; its texts start with these.)"""
     if not shutil.which("pdftotext"):
         print("introduced PDFs: pdftotext isn't installed", flush=True)
         return
@@ -515,9 +516,12 @@ def intro_pdfs(folder):
     try:
         with gzip.open(raw_path, "rt", encoding="utf-8") as f:
             raw = json.load(f)
-        bills = (load(os.path.join(folder, "bills.json"), {}) or {}).get("bills") or []
     except (OSError, ValueError):
-        return
+        if bills is None:
+            return
+        raw = {}
+    if bills is None:
+        bills = (load(os.path.join(folder, "bills.json"), {}) or {}).get("bills") or []
     texts, asked = raw.setdefault("texts", {}), raw.setdefault("introPdf", {})
     todo = []
     for b in bills:
@@ -840,17 +844,17 @@ def main():
           + (f"; never downloaded: {' '.join(missing)}" if missing else "; nothing missing"), flush=True)
     if ONLY:
         return
-    # With the LegiScan fallback on (profile.py's SOURCE, the owner's switch; off by default), a year not finished here
-    # comes from LegiScan's copy (states/al/legiscan_source.py): what this run couldn't read of it doesn't hold the
-    # state off the site, and a refusal doesn't fail the job (the LegiScan job's own stamp says how fresh the bills are).
-    if P.legiscan_on():
+    # With a fallback on (profile.py's SOURCE: "openstates", the owner's choice of 2026-12-16, or "legiscan"), a year not
+    # finished here comes from that copy (states/al/fallback.py): what this run couldn't read of it doesn't hold the
+    # state off the site, and a refusal doesn't fail the job.
+    if P.fallback_on():
         done = {y for y in years if (load(os.path.join(DATA, str(y), "state.json"), {}) or {}).get("finished")}
         dropped = [m for m in missing if not (m.split(":")[0].isdigit() and int(m.split(":")[0]) in done)]
         if dropped:
-            print(f"LegiScan fallback on: not holding the state off the site for {' '.join(dropped)}", flush=True)
+            print(f"{P.SOURCE} fallback on: not holding the state off the site for {' '.join(dropped)}", flush=True)
         missing = [m for m in missing if m not in dropped]
         if refused:
-            print("LegiScan fallback on: the refusal is expected; the bills of unfinished years come from LegiScan", flush=True)
+            print(f"{P.SOURCE} fallback on: the refusal is expected; the bills of unfinished years come from {P.SOURCE}", flush=True)
             refused = False
     # A year the window added back (2023) marks only itself (states/window.py).
     missing = W.settle(DATA, missing, years)

@@ -386,10 +386,14 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
 - **About 2026-12-20: Arizona's staff summaries backlog** (the az job's "bill summaries: N read now, M left": 1,388 left
   on 2026-12-09 at about 12 a run); then read a few against the documents. After January 2027, when Open States is
   dropped for Arizona, the API listing of file names (fetch.py's call to summaries.api_index) must keep running.
-- **Alabama from Open States (the owner approved 2026-12-16; not built):** Open States is current for Alabama with
-  member-level votes; use it as the fallback, with LegiScan only for what Open States lacks. Build on the pattern of
-  states/ia/openstates.py, before the Dec 22 date below, which it replaces if ready.
-- **2026-12-22: Alabama switches 2027 to the LegiScan backup if alaleg.gov hasn't answered (the owner, 2026-12-08).**
+- **Alabama from Open States: built and on 2026-12-16** (states/al/NOTES.md, "Open States as the fallback"; it replaces
+  the Dec 22 LegiScan switch below, which stays as the second fallback). Left: (1) Dec 17 or later, after Open States'
+  daily limit resets: `OPENSTATES_AL_DAILY=70 python3 states/al/openstates.py --year 2026`, then
+  `python3 states/al/openstates_source.py --compare 2026` with every bill read: expect only Act numbers and name forms;
+  (2) read the first GitHub run's log ("Open States has no 2027rs session yet" until it appears); (3) when 2027rs
+  appears, check a few bills by hand; (4) the shared key's 250 a day: ask Open States for more if Alabama's session
+  runs short.
+- **(Superseded by Open States, 2026-12-16) 2026-12-22: Alabama switches 2027 to the LegiScan backup if alaleg.gov hasn't answered (the owner, 2026-12-08).**
   alaleg.gov/graphql answers 403 since ALISON moved (2026-12-02); the request went to websupport@al-legislature.gov
   2026-12-02, follow-up 2026-12-08. The live site shows a calm "known wait" until 2027-01-15 (bc6decdd); alaleg.gov's
   pages have no members or committees (dab715ec). If no answer by Dec 22: in states/al/profile.py set `SOURCE =

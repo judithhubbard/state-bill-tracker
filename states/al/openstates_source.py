@@ -1,0 +1,298 @@
+"""Alabama's fallback source (the owner's choice, 2026-12-16; on while profile.py's SOURCE is "openstates"): Open States'
+copy of Alabama's bills, downloaded by states/al/openstates.py into data/al/<year>/openstates/<HB1>.json, turned into
+the shape states/al/convert.py reads from ALISON (bills.json, history.json, votes.json, texts.json), as
+legiscan_source.py does for LegiScan's copy (the second fallback). Finished years (data/al/<year>/state.json
+"finished": 2023-26) always come from the official copy; Open States' only for a year without one (2027 on).
+
+What each Open States field becomes:
+- identifier "HB 1" -> instrumentNbr (House and Senate bills only); title -> shortTitle; subject -> subject;
+  sponsorships (primary first) -> the record's sponsor and co-sponsors with each one's district and party.
+- actions [{date, organization, description, order}] -> history lines {calendarDate, body, matter, committee}: the
+  description is ALISON's own wording, with " (Committee)" added on committee steps ("Read for the Second Time and
+  placed on the Calendar (Education Policy)"), taken off here into the line's committee as ALISON has it. Open States
+  lists a bill's actions newest first; ALISON's order within a day is the reverse of it. An Act number in a line
+  becomes actNbr (Open States' copy usually has none: the law's Act number is missing).
+- votes: each roll call, member by member (yes Y, no N, abstain A, not voting P, as ALISON's), tied to a voting line of
+  the same day and house as legiscan_source.py does: by its "Roll Call N" where the line has one, else by kind.
+- versions (Introduced, Engrossed, Enrolled) -> the PDF links; related bills marked "companion" -> the companion.
+- texts: fetch.py's texts.json for the year when states/al/openstates.py has read the introduced PDFs (synopsis,
+  byline, title), else nothing.
+
+What it lacks: the Act number and act summary of laws, the committee on "Reported Out of Committee" lines (Open
+States adds none there: the bill's last referral stands in), hearings (agendas), and the BIR roll calls not on a line.
+
+Checking it: `python3 states/al/openstates_source.py --compare 2026` builds 2026 from both copies (after
+`python3 states/al/openstates.py --year 2026`) and lists every bill whose stage, passage, votes or sponsor differ.
+"""
+import glob, json, os, re, sys, zlib
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+if __name__ == "__main__":
+    sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")))
+
+from states.al import profile as P
+from states.al import legiscan_source as LSRC   # (the shared line and roll call readers)
+
+FORCE = set()     # years read from Open States' copy whatever the switch says (the --compare check)
+_CACHE = {}
+HOUSE = {"lower": "House", "upper": "Senate"}
+VOTE = {"yes": "Y", "no": "N", "abstain": "A", "not voting": "P"}
+TEXT_FIELD = {"introduced": "introducedFileUrl", "engrossed": "engrossedFileUrl", "enrolled": "enrolledFileUrl",
+              "reenrolled": "reenrolledFileUrl"}
+COMMITTEE_AT_END = re.compile(r"^(.*\S)\s+\(([A-Za-z][A-Za-z ,&'.\-/]*)\)$")
+REFERRED = re.compile(r"referred to the (House|Senate) (?:Committee on|committee on) (.+)$", re.I)
+
+
+def _text(x):
+    return re.sub(r"[ \t]+", " ", str(x or "")).strip()
+
+
+def available():
+    """{year: folder} for the years with Open States records saved."""
+    out = {}
+    for d in glob.glob(os.path.join(P.DATA, "*", "openstates")):
+        y = os.path.basename(os.path.dirname(d))
+        if re.fullmatch(r"\d{4}", y) and glob.glob(os.path.join(d, "*.json")):
+            out[int(y)] = os.path.dirname(d)
+    return dict(sorted(out.items()))
+
+
+def uses(year):
+    """Whether the year is read from Open States' copy: the switch on (or the check's FORCE), records saved, and no
+    finished official copy."""
+    if year in FORCE:
+        return year in available()
+    return P.SOURCE == "openstates" and year in available() and not LSRC.official_finished(year)
+
+
+def years():
+    return [y for y in available() if uses(y)]
+
+
+def fetched(year):
+    """When the year was last read (states/al/openstates.py's "read"), in Alabama's time."""
+    st = LSRC.LC.read_json(os.path.join(P.DATA, str(year), "openstates.json"), {}) or {}
+    try:
+        t = datetime.strptime(st.get("read") or "", "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=ZoneInfo("UTC"))
+    except ValueError:
+        return ""
+    return t.astimezone(ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
+
+
+def records(year):
+    folder = os.path.join(P.DATA, str(year), "openstates")
+    out = []
+    for f in sorted(glob.glob(os.path.join(folder, "*.json"))):
+        b = LSRC.LC.read_json(f, None)
+        if b and re.fullmatch(r"[HS]B\d+", re.sub(r"\s+", "", b.get("identifier") or "")):
+            out.append(b)
+    return out
+
+
+def _district(person):
+    d = ((person or {}).get("current_role") or {}).get("district")
+    return int(d) if str(d or "").isdigit() else None
+
+
+def load(year):
+    """{"bills.json", "history.json", "votes.json", "texts.json"} in ALISON's shape, plus "seats" {(house, name):
+    district} and "folder", from Open States' copy of the year."""
+    if year in _CACHE:
+        return _CACHE[year]
+    folder = os.path.join(P.DATA, str(year))
+    seats, bills, lines, votes = {}, [], [], {}
+    for b in records(year):
+        num = re.sub(r"\s+", "", b["identifier"])
+        origin = num[0]
+        acts = sorted(b.get("actions") or [], key=lambda a: ((a.get("date") or "")[:10], -int(a.get("order") or 0)))
+        mine, act, comms = [], None, []
+        for i, a in enumerate(acts):
+            t = _text(a.get("description"))
+            if not t:
+                continue
+            body = HOUSE.get(((a.get("organization") or {}).get("classification") or ""), "House" if origin == "H" else "Senate")
+            committee = None
+            m = COMMITTEE_AT_END.match(t)
+            if m and not re.search(r"N ?& ?P|Constitutional Amendment", m.group(2)):
+                t, committee = m.group(1), m.group(2)
+            r = REFERRED.search(t)
+            if r:
+                comms.append(f"{_text(r.group(2))} ({r.group(1).title()})")
+            elif committee:
+                comms.append(f"{committee} ({body})")
+            m = LSRC.ACT.search(t)
+            if m:
+                act = m.group(1)
+            mine.append({"id": f"{b['id']}-{i}", "instrumentNbr": num, "calendarDate": (a.get("date") or "")[:10],
+                         "body": body, "matter": t, "committee": committee, "amdSub": None, "voteType": None,
+                         "voteTitle": None, "rollCallNbr": None, "yeas": None, "nays": None})
+        _tie_votes(b, mine, votes, seats)
+        lines += mine
+        links = {}
+        for v in b.get("versions") or []:
+            field = TEXT_FIELD.get(_text(v.get("note")).lower())
+            url = next((l.get("url") for l in v.get("links") or [] if l.get("url")), None)
+            if field and url:
+                links[field] = url
+        same = [re.sub(r"\s+", "", r.get("identifier") or "") for r in b.get("related_bills") or []
+                if (r.get("relation_type") or "") == "companion"]
+        same = [s for s in same if re.fullmatch(r"[HS]B\d+", s) and s[0] != origin]
+        sponsors = []
+        for s in sorted(b.get("sponsorships") or [], key=lambda s: not s.get("primary")):
+            name = _text(s.get("name"))
+            if not name or any(x["name"] == name for x in sponsors):
+                continue
+            p = s.get("person") or {}
+            role = p.get("current_role") or {}
+            house = {"lower": "H", "upper": "S"}.get(role.get("org_classification") or "", origin)
+            sponsors.append({"name": name, "house": house, "district": _district(p), "party": _text(p.get("party"))})
+            if _district(p):
+                seats[(house, name)] = _district(p)
+        last = max((l["calendarDate"] for l in mine if l["calendarDate"]), default="")
+        status = next((l["matter"] for l in reversed(mine) if l["calendarDate"] == last), "") if last else ""
+        bills.append({
+            "id": str(b.get("id")), "sessionYear": year, "instrumentNbr": num, "instrumentType": "B",
+            "body": "House" if origin == "H" else "Senate",
+            "sponsor": sponsors[0]["name"].split()[-1] if sponsors else "", "sponsorId": None, "cosponsorIds": "",
+            "_sponsors": sponsors, "subject": "; ".join(_text(s) for s in b.get("subject") or [] if _text(s)),
+            "shortTitle": _text(b.get("title")), "allCommittees": ", ".join(dict.fromkeys(comms)),
+            "currentStatus": status if status.startswith("Pending Committee Action") else "",
+            "lastAction": status, "lastActionDate": last, "actNbr": act, "actSummary": None,
+            "companionInstrumentNbr": same[0] if len(same) == 1 else None,
+            **{f: None for f in TEXT_FIELD.values()}, **links,
+            "_url": b.get("openstates_url"),
+        })
+    texts = LSRC.LC.read_json(os.path.join(folder, "texts.json"), {}) or {}
+    out = {"bills.json": {"bills": bills}, "history.json": {"lines": lines}, "votes.json": votes, "texts.json": texts,
+           "seats": seats, "folder": folder}
+    _CACHE[year] = out
+    return out
+
+
+def _tie_votes(b, lines, votes, seats):
+    """Tie each of the bill's roll calls to a voting line of the same day and house (legiscan_source.py's rules), giving
+    the line its number and tally, and votes.json its members' votes."""
+    cands = []
+    for l in lines:
+        k = LSRC._kind(l["matter"], False)
+        n = LSRC._roll_no(l["matter"])
+        if k in LSRC.VOTING or n:
+            cands.append([l, k, n, False])
+    order = []
+    for v in b.get("votes") or []:
+        desc = _text(v.get("motion_text"))
+        order.append((LSRC._desc_kind(desc, False) == "other", (v.get("start_date") or "")[:10], desc, v))
+    for _, _, _, v in sorted(order, key=lambda x: x[:3]):
+        day = (v.get("start_date") or "")[:10]
+        house = HOUSE.get((v.get("organization") or {}).get("classification") or "")
+        if not house:
+            continue
+        desc = _text(v.get("motion_text"))
+        n_desc, k_desc = LSRC._roll_no(desc), LSRC._desc_kind(desc, False)
+        day_lines = [c for c in cands if c[0]["calendarDate"] == day and c[0]["body"] == house]
+        here = [c for c in day_lines if not c[3]]
+        numbered = any(c[2] for c in day_lines)
+        if n_desc and numbered:
+            pick = next((c for c in here if c[2] == n_desc), None)
+        elif k_desc == "none":
+            pick = None
+        else:
+            # (an unnumbered roll call whose words are a line's own words goes to that line first: "Third Reading in
+            # House of Origin", the vote ALISON prints on that line)
+            pick = next((c for c in here if c[0]["matter"] == desc and not c[2]), None) \
+                or next((c for c in here if c[1] == k_desc and not c[2]), None) \
+                or next((c for c in here if c[1] == k_desc), None) \
+                or (next((c for c in here if c[1] in LSRC.VOTING and not c[2]), None) if k_desc == "other" else None)
+        if not pick:
+            continue
+        pick[3] = True
+        l = pick[0]
+        counts = {c.get("option"): int(c.get("value") or 0) for c in v.get("counts") or []}
+        n = pick[2] or n_desc or 900000 + zlib.crc32((v.get("id") or desc).encode()) % 99999
+        l["rollCallNbr"], l["yeas"], l["nays"] = n, counts.get("yes", 0), counts.get("no", 0)
+        h = house[0]
+        members = []
+        for m in v.get("votes") or []:
+            code = VOTE.get(m.get("option"))
+            name = _text(m.get("voter_name") or (m.get("voter") or {}).get("name"))
+            if code and name:
+                members.append({"memberName": name, "vote": code})
+                d = _district(m.get("voter"))
+                if d:
+                    seats.setdefault((h, name), d)
+        votes[f"{h}{n}"] = {"yeas": counts.get("yes", 0), "nays": counts.get("no", 0),
+                            "abstains": counts.get("abstain", 0), "passes": counts.get("not voting", 0),
+                            "votes": members}
+
+
+def calendar(year, today=None):
+    """No hearings in Open States' copy of Alabama."""
+    return {}
+
+
+def compare(year, show=40):
+    """The year built from the official copy and from Open States': every bill whose stage, passage, Act number, floor
+    votes or sponsor differ. Returns the number of bills that differ."""
+    from states.al import convert as C
+
+    def build(force):
+        FORCE.discard(year)
+        if force:
+            FORCE.add(year)
+        for k in [k for k in C._CACHE if isinstance(k, tuple) and k[0] == year]:
+            del C._CACHE[k]
+        C._PARTIES.pop(year, None)
+        recs, index, fetched_at, _ = C.load_session(year)
+        return {n: recs[i] for n, i in index.items()}, fetched_at
+
+    official, _ = build(False)
+    ours, when = build(True)
+    FORCE.discard(year)
+    for k in [k for k in C._CACHE if isinstance(k, tuple) and k[0] == year]:
+        del C._CACHE[k]
+    print(f"{year}: official copy {len(official)} bill numbers, Open States' copy {len(ours)} (read {when})")
+    diffs, kinds = [], {}
+    for n in sorted(set(official) | set(ours), key=lambda n: (n[0], int(n[2:]))):
+        a, b = official.get(n), ours.get(n)
+        if not a or not b:
+            diffs.append((n, "only in " + ("Open States' copy" if b else "the official copy")))
+            continue
+        why = []
+        for f in ("stage", "passedS", "passedA", "chapter", "differ"):
+            if a.get(f) != b.get(f):
+                why.append(f"{f} {a.get(f)} -> {b.get(f)}")
+        va = [(v[0], v[3], v[4], v[5]) for v in a.get("votes") or []]
+        vb = [(v[0], v[3], v[4], v[5]) for v in b.get("votes") or []]
+        if va != vb:
+            why.append(f"floor votes {len(va)} -> {len(vb)}" + ("" if len(va) != len(vb) else " (tallies or days differ)"))
+        ma = sum(len(v[6]) for v in a.get("votes") or [])
+        mb = sum(len(v[6]) for v in b.get("votes") or [])
+        if ma != mb:
+            why.append(f"members' no/abstain votes {ma} -> {mb}")
+        if a["vers"][0]["sponsor"] != b["vers"][0]["sponsor"]:
+            why.append(f"sponsor {a['vers'][0]['sponsor']!r} -> {b['vers'][0]['sponsor']!r}")
+        for w in why:
+            kinds[w.split(" ")[0]] = kinds.get(w.split(" ")[0], 0) + 1
+        if why:
+            diffs.append((n, "; ".join(why)))
+    stages = lambda recs: {s: sum(1 for r in {id(r): r for r in recs.values()}.values() if r["stage"] == s) for s in range(7)}
+    print("  stages (official):   ", stages(official))
+    print("  stages (Open States):", stages(ours))
+    print(f"  {len(diffs)} bill numbers differ; by field: {kinds}" + (":" if diffs else ""))
+    for n, why in diffs[:show]:
+        print(f"    {n}: {why}")
+    if len(diffs) > show:
+        print(f"    ... and {len(diffs) - show} more")
+    return len(diffs)
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if len(args) >= 2 and args[0] == "--compare" and args[1].isdigit():
+        if int(args[1]) not in available():
+            sys.exit(f"No Open States copy of {args[1]} (python3 states/al/openstates.py --year {args[1]}).")
+        from states.al import openstates_source as M
+        M.compare(int(args[1]), show=int(args[2]) if len(args) > 2 else 40)
+    else:
+        sys.exit("Usage: python3 states/al/openstates_source.py --compare YEAR [SHOW]")

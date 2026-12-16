@@ -45,7 +45,8 @@ here; add a line here only for a new standing rule. Keep this file under about 2
   Island; Vermont's histories, sponsors and Acts from its own API since 2026-11-30); Arizona (apps.azleg.gov by the
   webmaster's permission since 2026-11-24, Open States for 2023-24 and as a fallback until after January 2027); Hawaii
   (Open States for 2023-26, the Legislature's pages with its IT's permission from 2027); Iowa (official pages, else Open
-  States); DC (the Council's LIMS API since 2026-11-30, LegiScan's last copy as the fallback). Each is in the state's
+  States); DC (the Council's LIMS API since 2026-11-30, LegiScan's last copy as the fallback); Alabama (2027 on from Open
+  States while alaleg.gov refuses programs, 2026-12-16; finished years stay official). Each is in the state's
   NOTES.md.
 - **Blocked sites:** obey robots.txt and bot blocks; when one blocks data the site needs, drop it and ask the owner,
   never work around it, and keep data already gathered. Owner-approved exceptions: Wikidata and Commons (2026-11-22:
