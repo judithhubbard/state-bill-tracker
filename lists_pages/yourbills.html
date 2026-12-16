@@ -193,6 +193,16 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   body.pick-open .yl-add { padding-left: 18px; }
   body.pick-open .yl-hd { opacity: .5; }
 }
+/* A first visit: nothing starred, a way to find bills (2026-12-16, the site review: the empty "Your actions" box came
+   first, then one line). "Your actions" waits until there's an action or a starred bill. */
+#acts:has(.wa-none):has(~ #none:not([hidden])) { display: none; }
+#none > p:first-child { margin: 0 0 18px; font-size: 16px; }
+.nfind { max-width: 560px; margin: 0 0 16px; }
+.nfind label, .nf-st label { display: block; margin: 0 0 6px; font-weight: 600; }
+.nf-row { display: flex; gap: 8px; }
+.nf-row input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 9px 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink); }
+.nf-st { margin: 0; }
+.nf-st select { font: inherit; font-size: 15px; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink); }
 </style>
 </head>
 <body>
@@ -228,7 +238,14 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
           <div id="news"></div>
           <div id="bills"></div>
           <div id="acts" hidden></div>
-          <p id="none" hidden>No starred bills yet. Star &#9734; any bill to follow it here.</p>
+          <div id="none" hidden>
+            <p>No starred bills yet. Star &#9734; any bill to follow it here.</p>
+            <form class="nfind" action="/" method="get" role="search">
+              <label for="nfq">Find a bill</label>
+              <span class="nf-row"><input type="search" id="nfq" name="q" maxlength="100" placeholder="HB 1234 or data centers" autocomplete="off"><button type="submit" class="btn">Search</button></span>
+            </form>
+            <p class="nf-st"><label for="nfst">Or start from a state</label> <select id="nfst"><option value="">Choose&hellip;</option></select></p>
+          </div>
           <section id="shareSec" hidden>
             <div class="panel" id="share"></div>
           </section>
@@ -358,7 +375,10 @@ function drawStrip() {
 // another list has something new.
 function drawPick() {
   const t = TABS.get(CUR), others = [...TABS].some(([id, x]) => id !== CUR && x.fresh);
-  $("pickBtn").innerHTML = `<span class="pk-top">Your lists · ${TABS.size}${others ? '<span class="yl-dot" aria-hidden="true"></span><span class="vh">, some with new bills;</span>' : ""}</span>`
+  // (The lists made or followed, not Starred, Issues and Legislators, always there: "Your lists · 2" on a first visit read
+  // as two lists, 2026-12-15's review. None: no number.)
+  const nLists = [...TABS.keys()].filter((id) => /^(?:list|follow):/.test(id)).length;
+  $("pickBtn").innerHTML = `<span class="pk-top">Your lists${nLists ? ` · ${nLists}` : ""}${others ? '<span class="yl-dot" aria-hidden="true"></span><span class="vh">, some with new bills;</span>' : ""}</span>`
     + `<span class="pk-row"><span class="pk-nm">${CUR === "starred" ? '<span aria-hidden="true">★</span> ' : ""}${esc(t.label)}</span>`
     + `<span class="yl-dot" aria-hidden="true"${t.fresh ? "" : " hidden"}></span><span class="yl-n">${t.count ?? ""}${t.fresh ? `<span class="vh">, ${t.fresh} new</span>` : ""}</span><span class="pk-car" aria-hidden="true"><svg viewBox="0 0 12 8" width="12" height="8"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>`;
 }
@@ -582,6 +602,11 @@ $("panels").addEventListener("click", (e) => {
   if (listOf(id) && (e.target.closest("button[data-fold]") || (!e.target.closest("a") && e.target.closest("h2.wr-sec-a")))) ListView.click(e, viewCtx(id));
 });
 $("gbar").addEventListener("change", (e) => { if (listOf(CUR)) ListView.change(e, viewCtx(CUR)); });
+// A first visit's "Or start from a state": the states and DC by name, then Congress; choosing one opens its page.
+$("nfst").insertAdjacentHTML("beforeend", Object.keys(NAMES).filter((s) => s !== "us").sort((a, b) => stName(a).localeCompare(stName(b)))
+  .concat("us").map((s) => `<option value="${s}">${esc(stName(s))}</option>`).join(""));
+$("nfst").addEventListener("change", (e) => { if (e.target.value) location.href = `/${e.target.value}/`; });
+$("none").querySelector(".nfind").addEventListener("submit", (e) => { if (!$("nfq").value.trim()) { e.preventDefault(); $("nfq").focus(); } else countUse("your-bills/first visit search"); });
 $("gbar").addEventListener("click", (e) => {
   if (listOf(CUR) && ListView.click(e, viewCtx(CUR))) return;
   const g = e.target.closest("[data-groupby]");

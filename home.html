@@ -2134,6 +2134,9 @@ drawMine();
   // The Show menu and the results don't open together.
   show.addEventListener("click", close);
   q.addEventListener("focus", () => openMenu(false));
+  // A search sent from another page (Your bills' "Find a bill" for a first visit, /?q=...: 2026-12-16), run at once.
+  const sent = (new URLSearchParams(location.search).get("q") || "").trim().slice(0, 100);
+  if (sent) { q.value = sent; q.focus(); q.dispatchEvent(new Event("input")); }
 }
 </script>
 </body>

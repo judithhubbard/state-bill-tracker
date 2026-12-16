@@ -25,7 +25,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   5. **Built 2026-12-15 (a "Sent to the voters" group, now_group()'s "v"; screenshot taken): Arizona HCR 2048 on College costs** sits under "Passed a committee" with "Removed from the ballot by court
      order": check its stage (it passed both houses?) and where issue pages group such measures.
   6. Done 2026-12-16 (an opened law's or veto's top line hidden; the box under the steps says it). **Bill pages say "Signed into law · Chapter 432 · Dec 14, 2026" twice** (beside the title and under the steps).
-  7. **Your bills for a first-time visitor:** "Your lists · 2" with nothing starred, and the empty "Your actions" box
+  7. Done 2026-12-16 (nothing starred: "Find a bill", which opens the front page's search at /?q=, and "Or start from a
+     state"; "Your actions" hidden until there's an action or a starred bill; "Your lists" counts only lists made or
+     followed). **Your bills for a first-time visitor:** "Your lists · 2" with nothing starred, and the empty "Your actions" box
      first; a pointer to finding bills (search, a state) would help more.
   8. **Short forms per state** (TxDOT, CalPERS, PennDOT ...) after the site-wide ones in bill_worker.js's SHORT_FORMS.
 - **From the owner's look at the abortion pages, 2026-12-15:** built the same day: the Voters box by the result; the
