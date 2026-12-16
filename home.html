@@ -735,6 +735,14 @@ const PAST_YEARS = Object.keys(past).filter((y) => Object.keys(past[y]).some((k)
 const asOfText = (y) => new Date(past[y]._asOf + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 // Visit counting (GoatCounter, whose tag the build adds once the site is launched): anonymous events by name, never
 // what anyone typed or which bills they follow. countOnce() counts a name at most once per page view.
+// A search that found nothing, its words for the counts (2026-12-16, the owner: what visitors look for and don't find):
+// lowercased, at most 40 characters; none that could be about the person (an email, a phone number, a street address, a
+// run of 6 digits or more) and none longer than six words: "" then. (The same in tracker.html and home.html.)
+function searchSaid(q) {
+  const s = String(q || "").toLowerCase().replace(/\s+/g, " ").trim();
+  if (!s || s.split(" ").length > 6 || /@|\d{6,}|\d{3}[\s.-]\d{3,4}|\b\d+\s+\w+\s+(?:st|street|ave|avenue|rd|road|ln|lane|dr|drive|blvd|way|ct|court|pl|place)\b/.test(s)) return "";
+  return s.slice(0, 40);
+}
 function countUse(name, tries = 0) {
   if (window.goatcounter?.count) { try { window.goatcounter.count({ path: name, title: name, event: true }); } catch (e) {} return; }
   if (document.querySelector("script[data-goatcounter]") && tries < 6) setTimeout(() => countUse(name, tries + 1), 2000);
@@ -2024,7 +2032,7 @@ drawMine();
     if (!busy) {
       clearTimeout(countTimer);
       const key = q.value.trim().toLowerCase();
-      countTimer = setTimeout(() => { if (key !== countedKey) { countedKey = key; countUse(hits.length || who.length ? "home/search/found bills" : "home/search/found nothing"); } }, 1500);
+      countTimer = setTimeout(() => { if (key !== countedKey) { countedKey = key; countUse(hits.length || who.length ? "home/search/found bills" : "home/search/found nothing"); if (!hits.length && !who.length) { const w = searchSaid(key); if (w) countUse(`home/search/nothing/${w}`); } } }, 1500);
     }
   }
   let countTimer = 0, countedKey = "";

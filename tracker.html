@@ -9410,6 +9410,14 @@ function step(name) {
 }
 // Moves between tabs and sections, counted once each per visit.
 const MOVED = new Set();
+// A search that found nothing, its words for the counts (2026-12-16, the owner: what visitors look for and don't find):
+// lowercased, at most 40 characters; none that could be about the person (an email, a phone number, a street address, a
+// run of 6 digits or more) and none longer than six words: "" then. (The same in tracker.html and home.html.)
+function searchSaid(q) {
+  const s = String(q || "").toLowerCase().replace(/\s+/g, " ").trim();
+  if (!s || s.split(" ").length > 6 || /@|\d{6,}|\d{3}[\s.-]\d{3,4}|\b\d+\s+\w+\s+(?:st|street|ave|avenue|rd|road|ln|lane|dr|drive|blvd|way|ct|court|pl|place)\b/.test(s)) return "";
+  return s.slice(0, 40);
+}
 function countOnce(name) { if (MOVED.has(name) || MOVED.size > 40) return; MOVED.add(name); countUse(name); }
 // First steps for visitors (2026-12-05, the owner): one quiet line at the moment a first action fits, never again once
 // taken or dismissed. One site-wide name, abt:nudge ({ follow, near, list }: "done" or "no"), shared with the list page
@@ -11031,7 +11039,11 @@ function wire() {
     state.q = e.target.value.trim(); state.shown = PAGE; render();
     const q = state.q;
     if (q.length >= 3) { countOnce("search/used"); Promise.all([need("rows"), need("search")]).then(() => { if (state.q === q && !BILLS.some((b) => matches(b))) countOnce("search/found nothing"); }, () => {}); }
+    // (Its words once typing has stopped, not each part typed on the way.)
+    clearTimeout(SAID_TIMER);
+    if (q.length >= 3) SAID_TIMER = setTimeout(() => { if (state.q === q && !BILLS.some((b) => matches(b))) { const w = searchSaid(q); if (w) countOnce(`search/nothing/${STATE.code || "ny"}/${w}`); } }, 2500);
   }, 180); });
+  let SAID_TIMER = 0;
   for (const id of ["comm", "progress", "house", "hist", "intro", "sort", "party", "voted", "changed"]) $(id).addEventListener("change", (e) => { state[id] = e.target.value; state.shown = PAGE; render(); });
   // Opening the filters (or "More filters") counts the lists inside.
   for (const id of ["side", "moreFilters"]) $(id).addEventListener("toggle", fillStaleSelects);

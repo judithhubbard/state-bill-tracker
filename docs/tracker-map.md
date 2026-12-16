@@ -329,7 +329,9 @@ ARCHITECTURE.md (repo root) is the map of the whole site: the pipeline from down
     listener counts `contact/<role>/<how>`.
   - `step()` counts pairs of steps within one visit (`steps/opened a bill → starred`, and so on).
     `countOnce()` counts tab moves (`move/`), sections (`stats/`, `how/`), tips (`tip/`) and
-    searches (`search/used`, `search/found nothing`; never the words typed).
+    searches (`search/used`, `search/found nothing`; since 2026-12-16, the owner's yes, a search that found nothing also
+    sends its words, `search/nothing/<st>/<words>`, 2.5 seconds after typing stops, through `searchSaid()`, which drops
+    emails, phone numbers, street addresses, long numbers and more than six words).
   - Event names in use (since 2026-11-23 `starred/`, `opened/` and `watchlist/` name the state: `opened/ny/S896`,
     `watchlist/ny/1-5 bills`): `starred/`, `opened/`, `email-copied/`, `email-copied-several`,
     `share-link-copied`, `list-viewed`, `list-published`, `list-updated`, `list-link-copied`,

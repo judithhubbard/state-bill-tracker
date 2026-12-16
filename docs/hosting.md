@@ -82,7 +82,9 @@ Moved from CLAUDE.md (2026-12-02), word for word.
      in Cloudflare Pages and change the DNS at Porkbun.
   4. Analytics: GoatCounter's code is `statebilltracker` (site_meta.GOATCOUNTER, one for the whole site; counted only
      with LAUNCHED=1). The front page and issue pages count anonymous events too ("home/...", "issue/...": topics, Map or
-     Chart, party filter, search found / found nothing / opened, stars, Your bills, links into states; never typed words).
+     Chart, party filter, search found / found nothing / opened, stars, Your bills, links into states; typed words only for a search that found
+     nothing, since 2026-12-16 with the owner's yes: "home/search/nothing/<words>", after searchSaid() drops anything
+     that could be about the person: emails, phone numbers, street addresses, long numbers, more than six words).
      Cloudflare Web Analytics: turned on 2026-11-23 in the Pages project's Metrics tab (Cloudflare adds its beacon to
      each page at deploy; real visitors' load times, Core Web Vitals). GoatCounter's API (read statistics only, this site
      only) is in ~/.goatcounter_token (GOATCOUNTER_TOKEN on GitHub): /api/v0/stats/hits, sizes, browsers, toprefs.
