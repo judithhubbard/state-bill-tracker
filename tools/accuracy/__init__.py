@@ -209,12 +209,20 @@ def newest(lines, routine=None, today=None):
     return best
 
 
+# A failed attempt to override: the veto stands (North Carolina's "Failed to Override Veto", S 50 of 2025, 2026-12-15,
+# which OVERRIDE and SIGNED read as a law).
+OVERRIDE_FAILED = re.compile(r"fail(?:ed|s)? to override|override (?:attempt |vote )?(?:fail|lost)|not overridden|"
+                             r"veto (?:was |is )?sustained|sustain(?:ed|s)? (?:the )?(?:governor'?s? )?veto", re.I)
+
+
 def level(lines):
     """The decisive outcome the lines show: "law", "veto" (standing), "gov" (sent to the governor, not yet acted on),
     or None. The newest decisive line wins (a veto then an override is a law; a line-item veto of a signed bill a law)."""
     out, overrides = None, 0
     for d, w in sorted(((iso(d), w or "") for d, w in lines), key=lambda x: x[0]):
-        if OVERRIDE.search(w) and not GOV_SIGNED.search(w):
+        if OVERRIDE_FAILED.search(w):
+            out = "veto"
+        elif OVERRIDE.search(w) and not GOV_SIGNED.search(w):
             overrides += 1
             # (Two houses' overrides, or one line saying the bill passed over the veto, make a law; one house's alone
             # leaves it undecided here.)
