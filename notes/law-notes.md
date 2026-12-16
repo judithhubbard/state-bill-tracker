@@ -49,8 +49,11 @@ Once a month, a research pass (and in between, whatever `states/law_notes_due.py
 1. Rechecks every entry: an appeal decided, an injunction lifted, a law repealed or replaced. Pending appeals first
    (Montana HB 544 and 862, Indiana SB 1 of 2022, Tennessee SB 1971, Missouri HB 126, Florida SB 404, Wyoming HB 42/64 and
    HB 126, Kansas).
-2. Searches for new lawsuits against laws on the issue pages, one issue at a time: abortion first, then firearms,
-   transgender people, voting and elections, school vouchers, book bans, immigration, DEI.
+2. Searches for new lawsuits against laws on the issue pages, one issue at a time, in the order the owner agreed
+   (2026-12-16): abortion (done), transgender people (being approved), children online and social media, firearms,
+   climate and clean energy with state investing and boycott rules (ESG), voting and elections with redistricting,
+   immigration, religion in public schools and book bans; then DEI, protest laws, bail, death penalty, oil and gas,
+   plastics and packaging, carbon capture, fluoride, school vouchers.
 3. Writes the proposed changes, each with its source, to a list. Nothing goes on the site until Claude has checked each
    one against its source and the owner has said yes, one state at a time if there are many.
 
