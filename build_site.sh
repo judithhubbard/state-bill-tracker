@@ -279,6 +279,9 @@ printf '/issues/:id/feed.xml\n  Cache-Control: public, max-age=0, must-revalidat
 # dynamic rules (Pages allows 100); Pages applies them to every address the Function (_routes.json) doesn't take. Checked
 # with `wrangler pages dev` (2026-12-05).
 printf '/issues/:id/all.html /issues/:id/#all 301\n/issues/:id/all /issues/:id/#all 301\n/issues/:id/20:y.html /issues/:id/#all-20:y 301\n/issues/:id/20:y /issues/:id/#all-20:y 301\n' > "$OUT/_redirects"
+# Short addresses for group lists printed or said aloud (2026-12-16, the owner: the Tompkins County Legislature's list).
+# 302: a list's short name can still change.
+printf '/tompkins2026 /by/judith-hubbard/tompkins2026 302\n/tompkins2026/ /by/judith-hubbard/tompkins2026 302\n' >> "$OUT/_redirects"
 if [ "${LAUNCHED:-0}" = 1 ]; then
   # (New York was kept out of search engines until it moved here from albanybilltracker.org, 2026-11-22.)
   # The sitemap (tools/sitemap.py): every page search engines should find, at the public address.
