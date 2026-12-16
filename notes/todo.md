@@ -108,7 +108,8 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   sponsors. Pre-existing data_check FAIL: Texas 2025 "37 of 1010 leads from bill texts: boilerplate" (SB2467, HB602).
 - **Offered 2026-12-14, not built:** sitemap lastmod per bill for Google;
   reading Illinois HB 5607's and Michigan HB 6264's texts. Asked, no answer yet: S 6394B on the Earth list.
-- **Texas House elections:** HD 93 and HD 61 still undecided in states/elected_2026.json.
+- **Texas House elections (checked 2026-12-16):** HD 93 vacant until a special election the Governor hasn't called yet;
+  HD 61's recount (Richardson, R, by 7) still unreported, counted R. Look again weekly; update states/elected_2026.json.
 
 ### Overdue (found 2026-12-09)
 - **Who's in office (2026-12-11):** Mondays' "Check who is in office" run (tools/office_check.py) lists differences with Wikipedia. Arkansas Senate 18's special election is December 15 and Kara Armas's House 8 term ends January 11; Maryland's Jen Terrasa isn't confirmed. After January's swearings-in, clear the profiles' VACANT, VACANT_WHO and SEATED, and states/office_known.json.
