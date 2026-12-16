@@ -83,6 +83,12 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     (the owner asked; privacy: they keep IPs and the lists and alerts Workers handle emails); turn on for one Worker
     only to diagnose. "nginx-ssl early hints" (3,219 bill-page requests in an hour, Cloudflare's own): check it fell
     with the scraper.
+  - **Open question, not a task (the owner, 2026-12-16): using the site on two devices.** Starred bills, sides, notes,
+    actions and legislators stay in each browser (shared lists already move by their key). Options: a one-time "Move
+    to another device" link (the data after "#", never sent to a server; merge: stars and actions combined, the newer
+    side wins), or accounts (sign-in by emailed link, building on the alerts Worker's confirmed addresses and D1), which
+    would supersede it. Either needs the same merge step. Accounts change the privacy promise (sides, notes and actions
+    on a server, or encrypted so the site can't read them). Decide together; nothing built yet.
   - **Searches that find nothing** now send their words (search/nothing/<st>/<words>, home/search/nothing/<words>):
     read them in a week and fix what visitors can't find.
   - **Transgender law notes:** research done (scratchpad research/tg, part_a-c); merge, verify, then the list to the
