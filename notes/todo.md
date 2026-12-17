@@ -123,6 +123,25 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 - **Texas House elections (checked 2026-12-16):** HD 93 vacant until a special election the Governor hasn't called yet;
   HD 61's recount (Richardson, R, by 7) still unreported, counted R. Look again weekly; update states/elected_2026.json.
 
+### When the site last checked (the owner said yes, 2026-12-17)
+- **Per-source times, then three views (screenshots to the owner before anything goes live).** The job's
+  data/<st>/last_checked means only "the download job didn't fail": many steps may fail quietly (`|| true`; Arizona's
+  status source, apps.azleg.gov, is one). So: (1) each state's sources grouped by what they tell people (bills and votes;
+  committee agendas; what bills do; contacts), each step writing its own last good read (one shared helper, one file per
+  state), each group with its own schedule ("behind" only when late for it; agendas don't count out of session); a data
+  check fails on a state with no bills-and-votes time. New York and single-source states first (their job time is
+  already right), then the multi-source states one at a time against their NOTES.md. (2) The opened bill: a grey last
+  line of its history, "Checked 40 minutes ago: nothing new since Dec 4" ("Final" for finished sessions); "Checked" a
+  dotted word naming the source; the Watchlist once above its list. (3) The state page's "updated ..." a dotted word:
+  one sentence when all is current ("Checked every 2 hours with the ... records. Everything answered on the last
+  check."), else only what's behind; a known lag in one sentence where there is one (New York: the governor's actions
+  appear a day or two later). (4) A "Data status" page linked from the footer: a table, state by group, late cells
+  marked, rows opening to the actual sources; the front page says nothing unless a state's main source is down over a
+  day ("updates delayed" in its spot). Not for SEO: sitemap lastmod and dateModified stay the day of the last real
+  action. (5) With it: a desk bill past its deadline says "Deadline passed Dec 16 · action not posted yet", not
+  "Deadline: about Dec 16" (NY A1541B, delivered Dec 4: the Senate's API had Dec 14's actions, none for it, on Dec 17;
+  recheck it Dec 18).
+
 ### Overdue (found 2026-12-09)
 - **Who's in office (2026-12-11):** Mondays' "Check who is in office" run (tools/office_check.py) lists differences with Wikipedia. Arkansas Senate 18's special election is December 15 and Kara Armas's House 8 term ends January 11; Maryland's Jen Terrasa isn't confirmed. After January's swearings-in, clear the profiles' VACANT, VACANT_WHO and SEATED, and states/office_known.json.
 - **Special sessions (the owner, 2026-12-10: included, labeled, out of the statistics):** 2023-26 done and live, but
