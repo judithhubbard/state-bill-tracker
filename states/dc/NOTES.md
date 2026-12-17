@@ -132,6 +132,19 @@ Started 2026-11-22. Shared conventions, the data traps list and the site's code 
   history; hearings and mark-ups are `agendas()` (22 bills on 8 upcoming meetings on 2026-11-22). A mark-up held counts as
   the committee's approval unless a cancellation notice follows (LIMS records no committee votes; the committee reports
   do: below).
+- **An act the Mayor returns unsigned is entered a week early (2026-12-17).** "Returned from Mayor" follows every act
+  back from the Mayor, signed or not (it's paperwork, `routine`). When the Mayor returns one unsigned, LIMS at once enters
+  "Enacted without Mayor's Signature with Act Number A26-0507" dated the day after the Mayor's ten days run out, and sets
+  the status to "Enacted" (B26-0594: returned December 16, the enactment line dated December 23; its emergency version
+  B26-0890 and B26-0886's the same). Until that day it's still on the Mayor's desk (stage 4): the converter keeps the
+  line out of the history as any future line, says it on the "Returned" line ("Returned from the Mayor unsigned; becomes
+  an act without the Mayor's signature on Dec 23, 2026 (Act A26-0507)", not `routine`), and an emergency or temporary
+  version's outcome line waits for its day too (`outcome_line()` had no date check: B26-0602's history showed B26-0890's
+  enactment dated December 23, the data check's "step after today" FAIL). tools/accuracy/dc.py reads the "Enacted" status
+  as stage 4 while every enactment line is still to come.
+- **Lines entered days late.** The Clerk enters a meeting's results over several days, back-dated to the meeting
+  (December 16, 2026's final readings of B26-0480 and B26-0819 reached LIMS on the 17th, after the morning's download):
+  the accuracy check can see one as "stale" for a few hours until the next download (every 2 hours) takes it.
 - **Congress's review: the stage choice.** An enacted act is stage 5, like a signed law everywhere on the site (shared
   convention: laws are stage 5 whatever the route; /compare/ counts them), because Congress almost never blocks one (four
   times since 1973; the Revised Criminal Code Act in 2023). Its status words say where it is (`STATE.lawText()`, a new

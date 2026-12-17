@@ -1165,3 +1165,11 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
 - **A file's encoding changes without notice (2026-12-15):** New Hampshire's Members.txt switched to UTF-16; the check that
   it starts with "LastName\t" kept the last copy and counted a failure each run, which the site check's Freshness caught.
   fetch.py decodes by the byte order mark. A download that decodes text should look for a byte order mark first.
+
+- **An outcome entered ahead of its day (2026-12-17, District of Columbia).** When the Mayor returns an act unsigned, LIMS
+  enters "Enacted without Mayor's Signature with Act Number ..." dated the day the Mayor's ten days run out (a week ahead)
+  and sets the status to "Enacted". The converter's own history lines already skipped future dates, but the line it adds
+  for an emergency version's outcome didn't (B26-0602 showed B26-0890's enactment dated 2026-12-23), and the accuracy
+  check read the "Enacted" status as stage 5 against our 4 (B26-0594). Every line a converter adds from another record
+  (a companion, a law library, a second source) needs the same date check as the history's own; the data check's
+  "step after today" FAIL catches it. states/dc/NOTES.md.

@@ -5,6 +5,7 @@ bulk(): one request, the same POST /BulkData/1/<period> every download run makes
 its whole history and status, so every permanent bill is compared (about 480 for the 26th Council). official() (one
 request, LegislationDetails/<B26-0164>) is only used if the list doesn't answer."""
 import json, re
+from datetime import date, datetime
 
 PACE = 4.0
 API = "https://lims.dccouncil.gov/api/v2/PublicData"
@@ -35,7 +36,21 @@ def record(b):
            "url": f"https://lims.dccouncil.gov/Legislation/{b.get('legislationNumber')}"}
     if b.get("status") in STATUS:
         out["stage"] = STATUS[b["status"]]
+        # An act the Mayor returned unsigned has status "Enacted" and its line ("Enacted without Mayor's Signature with
+        # Act Number A26-0507") dated the day the Mayor's ten days run out, a week ahead (B26-0594, 2026-12-16): until
+        # that day it's still on the Mayor's desk, as the site shows it.
+        acts = [day(d) for d, w in lines if re.match(r"Signed by the Mayor|Enacted without Mayor|Law L\d|Override", w)]
+        if out["stage"] == 5 and acts and min(acts) > date.today().isoformat():
+            out["stage"] = 4
     return out
+
+
+def day(s):
+    """"Dec 23, 2026" -> "2026-12-23" ("" if not a date)."""
+    try:
+        return datetime.strptime(re.sub(r"\s+", " ", s or "").strip()[:12], "%b %d, %Y").date().isoformat()
+    except ValueError:
+        return (s or "")[:10] if re.match(r"\d{4}-\d\d-\d\d", s or "") else ""
 
 
 def bulk(session, ctx):

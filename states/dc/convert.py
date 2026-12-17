@@ -379,6 +379,7 @@ def record(session, folder, b, comps, ppl):
     hist = sorted(enumerate(b.get("history") or []), key=lambda x: ((x[1].get("date") or "")[:10], x[0]))
     calls = roll_calls(folder, b)
     steps = []   # (date, kind, text, extra)
+    unsigned = None  # (day, extra): an unsigned act's enactment dated after today
     today = date.today().isoformat()
     recent = (date.today() - timedelta(days=30)).isoformat()
     for _, a in hist:
@@ -387,7 +388,12 @@ def record(session, folder, b, comps, ppl):
         k, extra = decode(t)
         if d > today:
             # A step LIMS lists ahead of time: an upcoming hearing or mark-up (agendas()), or a referral that takes effect
-            # at the next legislative meeting (B26-0883: introduced November 16, 2026, "Referred" December 1).
+            # at the next legislative meeting (B26-0883: introduced November 16, 2026, "Referred" December 1), or an act
+            # the Mayor returned unsigned, entered with its act number dated the day the Mayor's ten days run out
+            # (B26-0594: returned December 16, 2026, "Enacted without Mayor's Signature with Act Number A26-0507" dated
+            # December 23): said on the "Returned" line, and a step only once its day comes.
+            if k == "nosign":
+                unsigned = (d, extra)
             continue
         if k == "markup" and d in (b.get("_markups") or {}) and not b["_markups"][d] and d < recent:
             # (LIMS's details: a mark-up with no committee print or report a month on wasn't the committee's approval.)
@@ -406,6 +412,12 @@ def record(session, folder, b, comps, ppl):
         if k == "overridefail":
             txt = "The Council's vote to override the Mayor's veto failed"
         steps.append((d, k, txt, extra))
+    if unsigned and not {k for _, k, _, _ in steps} & {"signed", "nosign", "veto"}:
+        act = f" (Act {unsigned[1]['act']})" if unsigned[1].get("act") else ""
+        for i, (d, k, t, e) in enumerate(steps):
+            if t == "Returned from the Mayor":
+                steps[i] = (d, k, f"Returned from the Mayor unsigned; becomes an act without the Mayor's signature on"
+                                  f" {fmt(unsigned[0])}{act}", e)
     # The Council's law library (states/dc/laws.py: github.com/DCCouncil/law-xml) where LegiScan's history stops short:
     # the act's enactment and the law's number and effective date (LegiScan's 25th Council ends in January 2025).
     lx = law_table(session).get(b["bill_number"]) or {}
@@ -425,7 +437,7 @@ def record(session, folder, b, comps, ppl):
     # Emergency and temporary versions, named in this bill's history on the day each was enacted.
     for kind, c in comps:
         line = outcome_line(kind, c, session)
-        if line and line[0]:
+        if line and line[0] and line[0][:10] <= today:  # (an act enacted later, unsigned: B26-0890, 2026-12-23)
             steps.append((line[0][:10], "companion", line[1], {"num": c["bill_number"]}))
     steps.sort(key=lambda s: s[0])
 
