@@ -248,6 +248,9 @@ a.act-btn { display: inline-block; text-align: center; text-decoration: none; }
 .ta2-testify .w .tip { margin-left: 4px; }
 .ta2-call { color: var(--ink-2); }
 .ta2-to { color: var(--ink-2); font-size: 13.5px; overflow-wrap: anywhere; }
+.ta2-one { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 13.5px; color: var(--ink-2); }
+.ta2-one span { flex-basis: 100%; }
+.ta2-one button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .ta2-subj { color: var(--ink-2); font-size: 13.5px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
 .ta2-subj b { color: var(--ink); font-weight: 600; }
 .ta2-draft .ta-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -5281,7 +5284,7 @@ function planFor(b, stance = "support") {
     // Still open to an override (2026-12-17, the owner: Congress's H.R. 185, vetoed Dec 16 with the House to vote the next
     // day, asked only that it be filed again): the vote ahead, and your legislators asked to override (or sustain) it.
     const ov = overrideOdds(b);
-    what = `<p class="when">Next: an override vote. ${ov.fact}</p>`;
+    what = `<p class="when">Next: an override vote. ${ov.fact.replace(/by unanimous consent/, (m) => TERM(m, "With no roll call, because no member objected, so the record doesn't show how each one voted."))}</p>`;
     book.reps(BOTH, A("vote to override the veto", "vote to sustain the veto"));
     if (!opp) b.vers.forEach((v) => book.sponsor(v, "press for an override vote"));
   } else if (b.stage === 6) {
@@ -6495,8 +6498,9 @@ function passVoteGap(b, p) {
   if (v) return `${HN}'s roll call doesn't list how ${nameRef(p.name, h)} voted.`;
   // (Unanimous consent: no roll call, but nobody objected; Congress's Senate, 2026-12-17, the owner: "how did Gillibrand and
   // Schumer vote?")
-  if (b.vers.some((x) => x.actions.some(([d, t]) => days.has(d) && /unanimous consent|without objection/i.test(t) && /pass/i.test(t))))
-    return `${HN} passed it by unanimous consent, with no roll call: no ${UNI ? "member" : MEMBER[h].replace(/^state /, "")} objected.`;
+  // (Said in the override's line instead, "by unanimous consent" with its tip: 2026-12-17, the owner found the row
+  // "overwhelming".)
+  if (b.vers.some((x) => x.actions.some(([d, t]) => days.has(d) && /unanimous consent|without objection/i.test(t) && /pass/i.test(t)))) return "";
   const voice = b.vers.some((x) => x.actions.some(([d, t]) => days.has(d) && /voice vote/i.test(t)));
   return voice ? `${HN} passed it by voice vote.` : `${HN}'s record of its passage gives no roll call.`;
 }
@@ -6555,8 +6559,17 @@ function billPhrase(b) {
   return `${n}, which ${said.replace(/(\bthe )?"([^"]+)"/gi, (m, the, q) => `${the || "the "}${q}`)}`;
 }
 // The drafted email for one choice: {subject, greet, line (the ask), to, form (people with only a web form), ps}.
+// A letter to several people where some take it only through a web form goes to one at a time (2026-12-17, the owner: "the
+// message as copied would address all three but they would have to be submitted individually"): the draft's "Write to"
+// buttons pick whom (TA_STATE's one: {k, i}), the first by default. With email for everyone, one letter to all.
+function taOne(b, g, ps) {
+  if (g.gov || ps.length < 2 || ps.every((p) => p.info?.email)) return null;
+  const one = (TA_STATE.get(billKey(b)) || {}).one;
+  return one && one.k === g.k && ps[one.i] ? one.i : 0;
+}
 function taDraft(b, g, stance, all) {
-  const opp = stance === "oppose", n = SN(b.nums[0]), ps = all && g.extra ? [...g.people, ...g.extra] : g.people;
+  const opp = stance === "oppose", n = SN(b.nums[0]), ps0 = all && g.extra ? [...g.people, ...g.extra] : g.people;
+  const oneI = g.kind === "testify" ? null : taOne(b, g, ps0), ps = oneI == null ? ps0 : [ps0[oneI]];
   const what = billPhrase(b);
   const long = (w) => new Date(w).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
   // Testimony to the committee's address (testifyRow()'s g.mail): the bill, the side, the hearing; the reasons are the
@@ -6617,7 +6630,11 @@ function phoneScript(b, g, stance, d, phone, sign) {
   // (Staff of either office answer: with two people, both named, so it reads right to each office. Sponsors: said so.)
   const one = (x) => `${GREET[x.house]} ${shortName(x.name)}`;
   const many = d.ps.length > 1, spons = d.ps.length && d.ps.every((x) => sponsorsIt(b, x));
-  const who = many ? andList(d.ps.map(one)) : p ? one(p) : "them";
+  // (Your own legislators, several: "my senators and representative", which reads right to whichever office answers,
+  // 2026-12-17, the owner: the call named all three to each office.)
+  const mineAll = many && d.ps.every((x) => myReps().some((r) => r.house === x.house && lastName(r.name) === lastName(x.name)));
+  const myWord = (h) => { const k = d.ps.filter((x) => x.house === h).length; return k ? (k > 1 ? `${MEMBER[h]}s` : MEMBER[h]) : ""; };
+  const who = mineAll ? `my ${andList(BOTH.map(myWord).filter(Boolean))}` : many ? andList(d.ps.map(one)) : p ? one(p) : "them";
   const md = g.meet ? ` at the ${new Date(g.meet.when).toLocaleDateString("en-US", { month: "short", day: "numeric" })} meeting` : "";
   const ask = g.please ? (opp ? `vote to sustain the veto if ${EXEC.the} vetoes it` : `vote to override if ${EXEC.the} vetoes it`)
     : g.kind === "vote" ? `vote ${opp ? "no" : "yes"} on ${g.what || "it"}${md || (g.cw ? " when it comes up in committee" : "")}`
@@ -6650,7 +6667,7 @@ const taDidAsk = (b) => `<p class="ta-did loud"><b>Did you send it?</b> <button 
 // The message as written here, kept with the log entry: its To line, subject and text.
 const taMsg = (b, g, stance, all) => { try { const { d, body } = taText(b, g, stance, all); return `${d.to.length ? `To: ${d.to.join(", ")}\n` : ""}Subject: ${d.subject}\n\n${body}`; } catch (e) { return ""; } };
 // Whom a row's action went to, as the log says it, and the people (for a later thank-you).
-const taWho = (g, all) => { const ps = all && g.extra ? [...g.people, ...g.extra] : g.people; return { ps, who: g.gov ? EXEC.the : g.kind === "testify" ? (g.cw || "the committee") : titledList(ps) }; };
+const taWho = (g, all, b) => { const ps0 = all && g.extra ? [...g.people, ...g.extra] : g.people, i = b ? taOne(b, g, ps0) : null, ps = i == null ? ps0 : [ps0[i]]; return { ps, who: g.gov ? EXEC.the : g.kind === "testify" ? (g.cw || "the committee") : titledList(ps) }; };
 // "I did this" opened (TA_STATE's did): how; then, once logged (noted: {k, id, how, who}), "Noted: Emailed Sen. X today ·
 // Undo".
 const TA_HOWS = [["Email", "Emailed"], ["Phone call", "Called"], ["Meeting", "Met"], ["Other", "Other"]];
@@ -6714,7 +6731,10 @@ function taList(b, stance) {
            : phone ? `or call <a class="phone" href="tel:${esc(phone.replace(/[^\d+]/g, ""))}" data-contact="call|ta">${esc(phone)}</a>${phoneWhose ? ` (${esc(phoneWhose)})` : ""}` : ""].filter(Boolean).join(" · ");
       const n = g.extra?.length || 0;
       const more = n ? `<button type="button" class="linkish ta-all" data-ta-all="${b.idx}">${st.all ? `Leave out the ${n} sponsor${n > 1 ? "s" : ""}` : `Also write to the ${n} sponsor${n > 1 ? "s" : ""} on the committee`}</button>` : "";
-      draft = `<div class="ta2-draft">
+      const all0 = st.all && g.extra ? [...g.people, ...g.extra] : g.people, oneI = g.kind === "testify" ? null : taOne(b, g, all0);
+      const pick = oneI == null ? "" : `<p class="ta2-one"><span>One letter each, through their web forms:</span> ${all0.map((p, i) =>
+        `<button type="button" class="act-btn small" data-ta-one="${i}" data-ta-k="${esc(g.k)}" data-idx="${b.idx}" aria-pressed="${i === oneI}">${esc(nameRef(p.name, p.house))}</button>`).join("")}</p>`;
+      draft = `<div class="ta2-draft">${pick}
         <p class="ta2-to">To: ${to}</p>${more}${phone && !g.gov ? phoneScript(b, g, stance, d, phone, sign) : ""}
         <p class="ta2-subj"><b>Subject:</b> ${esc(d.subject)}</p>
         <p>${esc(d.greet)}</p><p>${esc(d.line)}</p>
@@ -11349,7 +11369,7 @@ function wire() {
       if (dd.dataset.taUndo != null) { removeLog(+dd.dataset.taUndo); TA_STATE.set(k, { ...st, noted: null }); redrawWatchButtons(b); return; }
       const g = taGroups(b, dd.closest(".ta")?.dataset.tastance || null).find((x) => x.k === dd.dataset.taK);
       if (!g) return;
-      const { ps, who } = taWho(g, st.all), id = Date.now();
+      const { ps, who } = taWho(g, st.all, b), id = Date.now();
       // (An email whose draft is open here: its text too.)
       const msg = dd.dataset.taHow === "Email" && st.m === g.k ? taMsg(b, g, dd.closest(".ta")?.dataset.tastance || "support", st.all) : "";
       addLog(b, { id, d: isoToday(), how: dd.dataset.taHow, who, note: "", ...(ps.length && !g.gov ? { ps: ps.map((p) => [p.house, p.name]) } : {}), ...(msg ? { msg } : {}) });
@@ -11401,6 +11421,8 @@ function wire() {
       document.querySelector(`.ta[data-ta="${b.idx}"] [data-ta-more]`)?.focus({ preventScroll: true });
       return;
     }
+    const t1 = e.target.closest("[data-ta-one]");
+    if (t1) { const b = BILLS[+t1.dataset.idx], k = billKey(b), st = TA_STATE.get(k) || {}; TA_STATE.set(k, { ...st, one: { k: t1.dataset.taK, i: +t1.dataset.taOne } }); taRedraw(b); return; }
     const ta = e.target.closest("[data-ta-all]");
     if (ta) { const b = BILLS[+ta.dataset.taAll], k = billKey(b), st = TA_STATE.get(k) || {}; TA_STATE.set(k, { ...st, all: !st.all }); taRedraw(b); return; }
     const ts = e.target.closest("[data-ta-send], [data-ta-copy]");
