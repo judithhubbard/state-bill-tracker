@@ -133,6 +133,21 @@ def session(year, sid):
     print(f"{year} ({sid}): {got} bills saved", flush=True)
 
 
+def official_serving(year):
+    """Whether the Legislature's own copy (apps.azleg.gov, states/az/fetch_azleg.py) is serving the year: its bill list
+    read in the last day, or, for a year before this one, its copy whole. Then Open States isn't asked for the year (the
+    owner, 2026-12-16: Open States only while the official download is failing, to keep the shared key's 250 a day for
+    the states that need it); after a day without the list, this download takes the year up again as the fallback."""
+    from states.az import azleg_source as A
+    if year < YEAR and A.complete(year):
+        return True
+    try:
+        st = json.load(open(os.path.join(A.folder(year), "state.json")))
+        return datetime.now(timezone.utc) - datetime.fromisoformat(st["list"]) < timedelta(days=1)
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
 def main():
     if not key():
         raise SystemExit("No Open States API key (~/.openstates_api_key or OPENSTATES_API_KEY)")
@@ -141,6 +156,9 @@ def main():
     try:
         listed = sessions()
         for year, sid in sorted(listed.items(), reverse=True):  # the current session first
+            if official_serving(year):
+                print(f"{year} ({sid}): read from apps.azleg.gov (fetch_azleg.py); Open States not asked", flush=True)
+                continue
             session(year, sid)
     except QuotaUsed as e:
         print(f"Open States' daily limit is used up ({e}); the next run continues")
@@ -175,9 +193,9 @@ def main():
     # later run's update keeps the saved bills (the next run asks again from the same time).
     if INCOMPLETE:
         print(f"not read this run: {' '.join(INCOMPLETE)}")
-    if any(not os.path.exists(os.path.join(DATA, str(y), "state.json")) or
-           not json.load(open(os.path.join(DATA, str(y), "state.json"))).get("complete") for y in range(YEAR - 2, YEAR + 1)
-           if begun(y)):
+    if any((not os.path.exists(os.path.join(DATA, str(y), "state.json")) or
+            not json.load(open(os.path.join(DATA, str(y), "state.json"))).get("complete")) and not official_serving(y)
+           for y in range(YEAR - 2, YEAR + 1) if begun(y)):
         INCOMPLETE.append("first copy")
         open(marker, "w").write(" ".join(INCOMPLETE) + "\n")
     elif os.path.exists(marker):

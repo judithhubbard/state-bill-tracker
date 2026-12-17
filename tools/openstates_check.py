@@ -220,6 +220,18 @@ def main():
     if not key():
         print("LOOK openstates: no Open States API key (OPENSTATES_API_KEY); cross-check skipped")
         return 0
+    # (--once-a-day, the scheduled run's: GitHub starts the daily schedule hours late at times, so two runs fell on
+    # 2026-12-16 UTC, 70 requests each of the key's 250 shared with the downloads; a run within 20 hours of the last is
+    # skipped. A run asked for by hand always goes ahead.)
+    last_path = os.path.join(KEEP, "last_run")
+    if "--once-a-day" in args and not dry:
+        try:
+            last = datetime.fromisoformat(open(last_path).read().strip())
+            if datetime.now() - last < timedelta(hours=20):
+                print(f"openstates: cross-check skipped (last run {last.isoformat(timespec='minutes')}, under 20 hours ago)")
+                return 0
+        except (OSError, ValueError):
+            pass
     status = json.load(open(os.path.join(site, "status.json")))
     try:
         juris = jurisdictions()
@@ -329,6 +341,7 @@ def main():
     if not dry:
         os.makedirs(KEEP, exist_ok=True)
         json.dump(hist, open(hist_path, "w"), indent=0)
+        open(last_path, "w").write(datetime.now().isoformat(timespec="seconds"))
     print(f"openstates: {REQUESTS[0]} requests")
     for level, msg in lines:
         print(f"{level} {msg}")

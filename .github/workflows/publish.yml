@@ -637,7 +637,7 @@ jobs:
         if: ${{ always() && (github.event.schedule == '50 10 * * *' || inputs.checks) }}
         env:
           OPENSTATES_API_KEY: ${{ secrets.OPENSTATES_API_KEY }}
-        run: python3 tools/openstates_check.py --site _site --max 80
+        run: python3 tools/openstates_check.py --site _site --max 80 ${{ github.event.schedule && '--once-a-day' || '' }}
       - name: Keep the Open States check's history
         if: ${{ always() && steps.oscheck.conclusion != 'skipped' }}
         uses: actions/cache/save@v4

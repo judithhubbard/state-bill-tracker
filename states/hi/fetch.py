@@ -242,6 +242,23 @@ def people():
         print(f"people: {type(e).__name__}; kept the last copy", flush=True)
 
 
+def official_serving(year):
+    """Whether the Legislature's own copy (states/hi/capitol.py, from HI_CAPITOL_FROM: 2027) is serving the year: its bill
+    list read in the last day, or, for a year before this one, its copy whole. Then Open States isn't asked for the year
+    (the owner, 2026-12-16: Open States only while the official download is failing, to keep the shared key's 250 a day
+    for the states that need it); after a day without the list, this download takes the year up again as the fallback."""
+    from states.hi import capitol as CAP
+    if year < CAP.FROM:
+        return False
+    if year < YEAR and CAP.complete(year):
+        return True
+    saved = load(os.path.join(CAP.folder(year), "list.json")) or {}
+    try:
+        return datetime.fromisoformat(saved["read"]) > datetime.now() - timedelta(days=1)
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def never_downloaded(ids):
     out = []
     if not os.path.exists(os.path.join(DATA, "openstates_people.csv")):
@@ -253,7 +270,7 @@ def never_downloaded(ids):
             # first weeks (a pass cut short by the quota resumes next run; the converter shows a new Legislature only
             # once a pass over it is whole, and the last one stays current until then).
             continue
-        if not (load(os.path.join(DATA, str(year), "state.json")) or {}).get("complete"):
+        if not (load(os.path.join(DATA, str(year), "state.json")) or {}).get("complete") and not official_serving(year):
             out.append(f"{year}:first copy")
     return out
 
@@ -269,6 +286,9 @@ def main():
     try:
         ids = sessions()
         for year in sorted((y for y in ids if FIRST <= y <= YEAR), reverse=True):  # the current year first
+            if official_serving(year):
+                print(f"{year}: read from the Legislature's own pages (capitol.py); Open States not asked", flush=True)
+                continue
             session(year, ids[year])
     except Stop as e:
         stopped = str(e)
