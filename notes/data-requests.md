@@ -29,6 +29,7 @@ mentions sending one, add it here the same day. (Filled in 2026-11-30 from the s
 | Virginia | lis@dlas.virginia.gov (LIS API) | an API key for statebilltracker.org, saying the terms mention personal, non-commercial use (floor calendars; veto explanations after the reconvened session) | 2026-12-02 (not sent 2026-11-22, when the owner chose likely floor votes instead) | 2026-12-02 9:00 ET: automatic acknowledgment only (DLAS Information Services, 804-786-9631); a reply promised by the next business day. Follow-up 2026-12-16 (the owner, a reply to the acknowledgment: anything more needed; the session starts January 13) |
 | North Carolina | | | not sent: the owner chose not to write (2026-11-01) | |
 | Iowa | | | not sent: the owner chose not to write (2026-11-14) | |
+| New York City Council | the token form at council.nyc.gov/legislation/api | a Legistar Web API token (webapi.legistar.com/v1/nyc/: matters, histories, votes) | 2026-12-17 | 2026-12-17: the owner has the key. Terms in the email: the token as ?token=, and a User-Agent header of "https://statebilltracker.org/" on every request. Key to go in ~/.nyc_council_api_key and a GitHub secret. |
 
 ## Drafts not yet in the doc
 
