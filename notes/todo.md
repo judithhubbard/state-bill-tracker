@@ -406,7 +406,8 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
   backup's first 2026 dataset needs getDataset to work. To switch off when access returns: `SOURCE = "alison"`, then a
   full run of 2027 from the API. Prefiled 2027 bills arrive about January; the session opens 2027-03-02.
 - **End of December:** Oklahoma's older texts, read through LegiScan in December only (legiscan.py's
-  `read_old_texts()`, laws first): check `python3 states/ok/light_texts.py`'s sample titles, then copy
+  `read_old_texts()`, laws first; the title reader checked and fixed on 1,378 bills 2026-12-17; at 2,752 of about 6,400
+  queries then, so about 95% of laws and vetoes by Dec 31): glance at the sample titles again, then copy
   data/ok/light_texts.json over (copy-data.yml, state=legiscan), `python3 states/light.py --what ok`, commit
   (states/LIGHT.md).
 - **The dated list for January is notes/sessions-2027.md's "January 2027 checks" table** (KY's last day Mar 30, MT's

@@ -122,8 +122,12 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   7,500: every law and veto and some bills that passed a house. Kept in data/ok/light_texts.json (the download job's
   cache); then `gh workflow run copy-data.yml -f state=legiscan`, copy data/ok/light_texts.json here, and
   `python3 states/light.py --what ok` (no queries), and commit the four light files. The title reader (`long_title()`:
-  citations and stock items out) was written without a real text to try (none can be read here without a query): read
-  `python3 states/ok/light_texts.py`'s samples after the first December day and fix it before going on.
+  citations and stock items out) was checked 2026-12-17 on the first 1,378 bills read (copy-data.yml, state=legiscan)
+  and fixed: it took the heading ("ENROLLED HOUSE BILL NO. 2939 By: ...") and a "SUBJECT:" line into the title, left
+  citations half removed ("amending, 421, 422"), and found none where the kept opening stops before the enacting clause.
+  Now: the last "An Act relating to" before the clause, "amending <citation>, which relates to X" as "amending the law
+  on X", page headers out, a cut opening read to its last complete item; 1,374 of 1,378 have a title (the 4: a
+  concurrent resolution and 3 texts with no "An Act"). The texts' openings are kept, so a change re-reads them free.
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2019-20: HB 4160, its line-item veto overridden (the governor's list; oklegislature.gov's robots.txt bars all agents, not read). states/ok/light.py's settle(), kept in states/ok/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
 - **Senate floor agenda (2026-12-02; states/ok/floor.py, run in the LegiScan job after vetoes.py; convert.py's

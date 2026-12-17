@@ -197,16 +197,37 @@ def long_title(text):
     for line in (text or "").replace("\f", "\n").splitlines():
         s = line.strip()
         if not s or re.fullmatch(r"\d{1,2}", s) or re.search(r"\bPage \d+(?: of \d+)?\s*$", s) \
-                or re.match(r"Req\. No\.", s):
+                or re.match(r"Req\. No\.", s) or re.fullmatch(r"(?:ENR|ENGR)\.\s*[HS]\.\s*[BJ]\.\s*NO\.\s*\d+", s):
             continue
         lines.append(re.sub(r"^\d{1,2}\s+", "", s))
     body = " ".join(lines)
     body = re.sub(r"(\w)- (\w)", lambda m: m.group(1) + ("-" if m.group(2)[0].isupper() else "") + m.group(2), body)
     body = re.sub(r"\s+", " ", body)
-    m = re.search(r"\b(An Act|AN ACT|A Joint Resolution|A JOINT RESOLUTION)\b\s*(.*?)\s*\bBE IT (?:ENACTED|RESOLVED)\b", body, re.S)
-    if not m:
+    # (The last "An Act relating to ..." before the enacting clause: an enrolled text opens with a bare "An Act" and
+    # the heading, "ENROLLED HOUSE BILL NO. 1003 By: Sanders ... of the Senate", and an amendment repeats the title
+    # it replaces. A text kept only to its first 3,000 characters, with no enacting clause, is read to its last
+    # complete item. The samples of 2026-12-17, 1,378 bills.)
+    end = re.search(r"\bBE IT (?:ENACTED|RESOLVED)\b", body)
+    starts = list(re.finditer(r"\b(?:An Act|AN ACT|A Joint Resolution|A JOINT RESOLUTION)\s+(?=[a-z]|RELATING)",
+                              body[:end.start() if end else len(body)]))
+    if not starts:
         return ""
-    t = CITE.sub("", m.group(2))
+    t = body[starts[-1].end():end.start() if end else len(body)]
+    t = re.split(r"\bSUBJECT:", t)[0]
+    if not end:
+        t = t[:t.rfind(";")] if ";" in t else ""
+    t = re.sub(r"^relating to\b", "relating to", t, flags=re.I)
+    # "amending 43A O.S. 2011, Section 3-428, which relates to intoxicated persons" -> "amending the law on
+    # intoxicated persons"; then any citation left.
+    t = re.sub(r"\b(amending|repealing|renumbering|recreating|reenacting)\b[^;]*?,?\s*which relates? to\b",
+               r"\1 the law on", t)
+    t = re.sub(r"\bwhich relate to\b", "on", t)
+    t = CITE.sub("", t)
+    t = re.sub(r"\(?\b\d*[A-Z]?\s*O\.\s?S\.(?:\s?L\.)?(?:\s+Supp\.)?\s+\d{4}\)?,?(?:\s*(?:Sections?|Chapter)\s+[\w.\-]+"
+               r"(?:\s*(?:,|and|through)\s*[\w.\-]+(?=[,;)\s]))*)*\)?", "", t)
+    t = re.sub(r",?\s*as (?:last )?amended by(?:\s*(?:Sections?|Chapter)\s+[\w.\-]+,?)+", "", t)
+    t = re.sub(r"\bSections?\s+[\w.\-]+,\s*Chapter\s+\d+\b", "", t)
+    t = re.sub(r"\b(amending|repealing)\s*(?:,\s*[\d.\-]+)+(?:\s*,?\s*and\s*[\d.\-]+)?", r"\1", t)
     t = re.sub(r"\s+([,;.])", r"\1", re.sub(r"\s+", " ", t)).strip(" ;,.")
     items = [i.strip(" ,") for i in t.split(";")]
     items = [re.sub(r"^amending\s*,?\s*which relates? to\b", "amending the law on", i) for i in items]
