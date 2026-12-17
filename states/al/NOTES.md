@@ -191,21 +191,29 @@ through fallback.py (which also serves LegiScan's copy, the second fallback, if 
 
 Open States copies ALISON closely: the history lines in the Legislature's own words ("(Education Policy)" added on
 committee steps, taken off into the line's committee), each roll call member by member (yes, no, abstain, not voting:
-ALISON's Y, N, A, P; the member counts match), sponsors with party and district, companions ("companion" related bills:
-17% of bills, as ALISON's), and the text PDFs. It lacks the Act numbers and act summaries of laws (laws show without an
-Act number; How says so), committee hearings, and a few sponsors' full names ("Brock Colvin" for ALISON's "William Brock
-Colvin").
+ALISON's Y, N, A, P; the member counts match), lead sponsors with party and district, companions ("companion" related
+bills: 17% of bills, as ALISON's), and the text PDFs. It lacks the Act numbers and act summaries of laws (laws show
+without an Act number; How says so), committee hearings, cosponsors, and a few members' full names ("Brock Colvin",
+"Mary Moore", "Greg Barnes", "J.T. 'Jabo' Waggoner" for ALISON's "William Brock Colvin", "M. Moore", "Gregory Barnes",
+"J. T. 'Jabo' Waggoner"; the same form in votes and sponsors, and member links go by district).
 
-Checked 2026-12-16 against the official 2026 copy (`python3 states/al/openstates.py --year 2026`, then
-`python3 states/al/openstates_source.py --compare 2026`), on the 542 of 1,046 bills read before the shared key's daily
-limit: the differences were the Act numbers (227), twins not yet paired because the partner bill wasn't read yet, and
-sponsor name forms. To finish: the rest of 2026 after the limit resets, then the comparison again; then, when Open
-States lists "2027rs", read a few 2027 bills against alaleg.gov's pages by hand. To switch back when access returns:
-`SOURCE = "alison"` and a full run of the year from the API.
+Cosponsors come from each bill's own cover instead ("By Representatives Moore (M), Tillman, Givan, Sellers, Datcher",
+in the introduced PDF already read for "What it does"): last names, with an initial where two members share one,
+matched within the chamber against the year's roll calls and lead sponsors (openstates_source.cosponsors()); a name
+matching no member or several is left out. One unnumbered "Third Reading in House of Origin" roll call goes to the
+day's "Motion to Read a Third Time and Pass" line when that line has none (SB371 of 2026).
 
-The quota: Open States' free key allows 250 requests a day, shared with Iowa (100), Hawaii (110) and Arizona's
-documents (50); the limit was reached on 2026-12-16 with this check. If Alabama's session (from 2027-03-02) runs short,
-ask Open States for a higher limit.
+Checked 2026-12-17 on all 1,046 bills of 2026 (`OPENSTATES_AL_DAILY=60 python3 states/al/openstates.py --year 2026`, 28
+requests; then `python3 states/al/openstates_source.py --compare 2026 400`): stages identical (360 laws, 1 veto, every
+stage bill for bill); member votes identical (4 bills list same-day roll calls in another order); cosponsors identical on
+1,044 bills after the name forms (2 lack Cynthia Almond, who left before any roll call); the other differences are the
+Act numbers (434) and the sponsor name forms (23). Left: when Open States lists "2027rs", read a few 2027 bills against
+alaleg.gov's pages by hand. To switch back when access returns: `SOURCE = "alison"` and a full run of the year from the
+API.
+
+The quota: Open States' free key allows 250 requests a day, shared with Iowa, the daily cross-check (about 70) and,
+only while their official downloads fail, Hawaii and Arizona (2026-12-16). If Alabama's session (from 2027-03-02) runs
+short, ask Open States for a higher limit.
 
 ## LegiScan as a fallback (prepared 2026-12-03, OFF)
 

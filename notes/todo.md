@@ -387,10 +387,9 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
   on 2026-12-09 at about 12 a run); then read a few against the documents. After January 2027, when Open States is
   dropped for Arizona, the API listing of file names (fetch.py's call to summaries.api_index) must keep running.
 - **Alabama from Open States: built and on 2026-12-16** (states/al/NOTES.md, "Open States as the fallback"; it replaces
-  the Dec 22 LegiScan switch below, which stays as the second fallback). Left: (1) Dec 17 or later, after Open States'
-  daily limit resets: `OPENSTATES_AL_DAILY=70 python3 states/al/openstates.py --year 2026`, then
-  `python3 states/al/openstates_source.py --compare 2026` with every bill read: expect only Act numbers and name forms;
-  (2) read the first GitHub run's log ("Open States has no 2027rs session yet" until it appears);
+  the Dec 22 LegiScan switch below, which stays as the second fallback). Checked 2026-12-17 on all 1,046 bills of 2026: stages,
+  votes and (after reading them from the bills' covers: Open States has none) cosponsors match; only Act numbers and
+  name forms differ (NOTES.md). Left: (2) read the first GitHub run's log ("Open States has no 2027rs session yet" until it appears);
   Open States' key (250 a day, shared): since 2026-12-16 Hawaii and Arizona ask it only while their official downloads
   are failing ("Open States not asked" in their logs), and the scheduled cross-check skips a run within 20 hours of the
   last (GitHub started one 18 hours late, so two ran on 2026-12-16: 140 requests, the day's limit reached); (3) when 2027rs

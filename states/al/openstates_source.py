@@ -24,7 +24,7 @@ States adds none there: the bill's last referral stands in), hearings (agendas),
 Checking it: `python3 states/al/openstates_source.py --compare 2026` builds 2026 from both copies (after
 `python3 states/al/openstates.py --year 2026`) and lists every bill whose stage, passage, votes or sponsor differ.
 """
-import glob, json, os, re, sys, zlib
+import glob, gzip, json, os, re, sys, zlib
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -95,6 +95,74 @@ def _district(person):
     return int(d) if str(d or "").isdigit() else None
 
 
+SUFFIX = {"jr", "jr.", "sr", "sr.", "ii", "iii", "iv"}
+
+
+def _surname(full):
+    words = [w for w in re.sub(r"\([^)]*\)", " ", full).split() if w.lower() not in SUFFIX]
+    return words[-1].lower() if words else ""
+
+
+def _roster(recs):
+    """{"H"/"S": {full name: district}} from the year's roll calls (every member who voted) and lead sponsors."""
+    out = {"H": {}, "S": {}}
+    for b in recs:
+        for v in b.get("votes") or []:
+            h = {"lower": "H", "upper": "S"}.get((v.get("organization") or {}).get("classification") or "")
+            for m in v.get("votes") or [] if h else []:
+                p = m.get("voter") or {}
+                name = _text(m.get("voter_name") or p.get("name"))
+                if name:
+                    out[h].setdefault(name, _district(p))
+        for s in b.get("sponsorships") or []:  # (members who left before a roll call: Cynthia Almond, 2026)
+            p = s.get("person") or {}
+            h = {"lower": "H", "upper": "S"}.get((p.get("current_role") or {}).get("org_classification") or "")
+            name = _text(s.get("name"))
+            if h and name and not any(_surname(f) == _surname(name) and f.split()[0] == name.split()[0] for f in out[h]):
+                out[h].setdefault(name, _district(p))
+    return out
+
+
+def _texts_raw(folder):
+    try:
+        with gzip.open(os.path.join(folder, "texts_raw.json.gz"), "rt", encoding="utf-8") as f:
+            return (json.load(f) or {}).get("texts") or {}
+    except (OSError, ValueError):
+        return {}
+
+
+BY_LINE = re.compile(r"\bBy ((?:Representatives?|Senators?)\b.{0,3000}?)\s(?:\d+\s+)?(?:RFD|First Read)")
+
+
+def cosponsors(text, roster, lead):
+    """The cosponsors the bill's own cover names, "By Representatives Moore (M), Tillman, Givan, Sellers, Datcher": Open
+    States' copy of Alabama has lead sponsors only (2026-12-17: 379 of 1,046 bills of 2026 have cosponsors in ALISON).
+    Last names (an initial in parentheses where two members share one) matched within the chamber the line names;
+    a name that matches no member, or more than one, is left out. [(house, full name, district)]"""
+    m = BY_LINE.search(text or "")
+    if not m:
+        return []
+    out = []
+    for part in re.split(r"\b(?=Representatives?\b|Senators?\b)", m.group(1)):
+        w = re.match(r"(Representative|Senator)s?\s+(.*)", part.strip(), re.S)
+        if not w:
+            continue
+        h = "H" if w.group(1) == "Representative" else "S"
+        body = re.sub(r"(?<![\w(])\d+(?![\w)])", " ", w.group(2))  # (the page's line numbers)
+        body = re.sub(r"\((?:Constitutional\s+Amendment|N\s*&\s*P)\)", " ", body)
+        for name in re.split(r",|\band\b", body):
+            name = " ".join(name.split())
+            g = re.fullmatch(r"([A-Za-z'\-. ]+?)\s*(?:\(([A-Z])\))?", name)
+            if not g:
+                continue
+            last, initial = g.group(1).lower(), g.group(2)
+            hits = [f for f in roster[h] if _surname(f) == last.split()[-1] and
+                    (not initial or f.split()[0][:1].upper() == initial)]
+            if len(hits) == 1:
+                out.append((h, hits[0], roster[h][hits[0]]))
+    return out[1:] if out and out[0][1] and _surname(out[0][1]) == _surname(lead or "") else out
+
+
 def load(year):
     """{"bills.json", "history.json", "votes.json", "texts.json"} in ALISON's shape, plus "seats" {(house, name):
     district} and "folder", from Open States' copy of the year."""
@@ -102,7 +170,9 @@ def load(year):
         return _CACHE[year]
     folder = os.path.join(P.DATA, str(year))
     seats, bills, lines, votes = {}, [], [], {}
-    for b in records(year):
+    recs = list(records(year))
+    roster, raw = _roster(recs), _texts_raw(folder)
+    for b in recs:
         num = re.sub(r"\s+", "", b["identifier"])
         origin = num[0]
         acts = sorted(b.get("actions") or [], key=lambda a: ((a.get("date") or "")[:10], -int(a.get("order") or 0)))
@@ -149,6 +219,12 @@ def load(year):
             sponsors.append({"name": name, "house": house, "district": _district(p), "party": _text(p.get("party"))})
             if _district(p):
                 seats[(house, name)] = _district(p)
+        doc = raw.get(num) if isinstance(raw.get(num), dict) else {}
+        for h, name, district in cosponsors(doc.get("INTRODUCED") or next(iter(doc.values()), ""),
+                                            roster, sponsors[0]["name"] if sponsors else ""):
+            if not any(x["name"] == name or (_surname(x["name"]) == _surname(name) and x["district"] == district and
+                                             x["house"] == h) for x in sponsors):
+                sponsors.append({"name": name, "house": h, "district": district, "party": ""})
         last = max((l["calendarDate"] for l in mine if l["calendarDate"]), default="")
         status = next((l["matter"] for l in reversed(mine) if l["calendarDate"] == last), "") if last else ""
         bills.append({
@@ -200,7 +276,11 @@ def _tie_votes(b, lines, votes, seats):
         else:
             # (an unnumbered roll call whose words are a line's own words goes to that line first: "Third Reading in
             # House of Origin", the vote ALISON prints on that line)
-            pick = next((c for c in here if c[0]["matter"] == desc and not c[2]), None) \
+            # (but a day's passage line still without a roll call takes an unnumbered third reading first: Open States
+            # names the vote "Third Reading in House of Origin" where ALISON's line is "Motion to Read a Third Time and
+            # Pass - Adopted Roll Call 963", SB371 of 2026)
+            pick = (next((c for c in here if c[1] == "pass"), None) if k_desc == "bir" else None) \
+                or next((c for c in here if c[0]["matter"] == desc and not c[2]), None) \
                 or next((c for c in here if c[1] == k_desc and not c[2]), None) \
                 or next((c for c in here if c[1] == k_desc), None) \
                 or (next((c for c in here if c[1] in LSRC.VOTING and not c[2]), None) if k_desc == "other" else None)
