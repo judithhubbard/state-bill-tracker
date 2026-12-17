@@ -5281,7 +5281,7 @@ function planFor(b, stance = "support") {
     // Still open to an override (2026-12-17, the owner: Congress's H.R. 185, vetoed Dec 16 with the House to vote the next
     // day, asked only that it be filed again): the vote ahead, and your legislators asked to override (or sustain) it.
     const ov = overrideOdds(b);
-    what = `<p class="when">Next: an override vote. ${ov.fact}${govFrom(b)}</p>`;
+    what = `<p class="when">Next: an override vote. ${ov.fact}</p>`;
     book.reps(BOTH, A("vote to override the veto", "vote to sustain the veto"));
     if (!opp) b.vers.forEach((v) => book.sponsor(v, "press for an override vote"));
   } else if (b.stage === 6) {
