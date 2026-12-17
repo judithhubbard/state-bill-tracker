@@ -214,6 +214,11 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   House 287-1515 / 287-1505); the home and cell numbers they showed until December 3 are gone, so the contacts audit of
   December 4 saw five senators lose their own phone (Carney, Haggan, Tepler, Pierce, Nangle): the source's change, to be
   accepted (`contacts_accept=me`), not a fault here.
+  (2026-12-17) The House's member list (/house/MemberProfiles/List) became a table, "Bouchard, Anthony" with the
+  link's class before its href: the name-keyed reading matched no one, and the 60 members new in December lost their page
+  links for a run (returning members kept the 2025 file's). `official()` now takes each link by district (the row's
+  data-order cell), and `sitting()` keeps a member's page, email and phones from the session file's last copy when a
+  read loses them.
 - **Photos (2026-12-03):** the House's member list (legislature.maine.gov/house/MemberProfiles, one page, already the
   133rd's) shows each member's photo with the name as its alt and the district: photos.py's `me_house()`, used only for
   the member of that name. 80 of 184 before, 165 after; the rest are mostly senators (14: the Senate's district pages

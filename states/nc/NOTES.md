@@ -15,7 +15,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   amendments are bills too ("Constitutional Amendment ..."), three-fifths, then the voters. Roll-call pages print "None"
   for an empty vote group. Emails from Open States (the pages hide them behind Cloudflare's script), matched by seat and last name, a degree
   after the name left out ("Grant L. Campbell, MD": three representatives had none until 2026-11-30); members who resigned
-  stay on the member list with a note. "What it does" is the Legislative Analysis Division's bill summary (neutral staff summaries,
+  stay on the member list with a note (contacts.py drops them; the profile's `VACANT`/`VACANT_WHO` mark the seat: Buck
+  Newton, Senate District 4, resigned 2026-12-16, after losing in November; Jess Rivera takes it January 1). "What it does" is the Legislative Analysis Division's bill summary (neutral staff summaries,
   PDFs): fetch.py's `summaries()` runs last, in the time left, and never marks the state incomplete; it reads each heard
   bill's list (/Legislation/Bills/Summaries/<year>/<H4>; unheard bills have none) and each chosen PDF once
   (dashboard.ncleg.gov/api/Services/BillSummary/<year>/<id>; "(e3)", "(CS...)", "(CCS...)", "(sl)" in the id name the

@@ -129,12 +129,22 @@ def official():
     listing = (get(HOUSE_LIST) or b"").decode("utf-8", "replace")
     pages = {name_key(L.text(m.group(2))): m.group(1) for m in re.finditer(
         r'href="(/house/MemberProfiles/Details/\d+)">\s*([^<]+?)\s*</a>', listing)}
+    # (2026-12-17) The list became a table, a row per member: the name as "Bouchard, Anthony" (the link has a class
+    # before its href), then cells whose data-order is the district. The link is taken by district: the export's legal
+    # names ("H. Landry") don't always match the list's spelling. The 60 House members new in December lost their pages
+    # for a day when the name-keyed reading above stopped matching.
+    by_district = {}
+    for row in listing.split("<tr")[1:]:
+        link = re.search(r'href="(/house/MemberProfiles/Details/\d+)"', row)
+        orders = re.findall(r'<td[^>]*data-order="(\d+)"', row)
+        if link and orders:
+            by_district.setdefault(int(orders[0]), link.group(1))
     for r in rows:
         if not (r.get("District") or "").strip().isdigit():
             continue
         tel = phone(r.get("Phone"))
         name = L.text(r["Name"])
-        page = pages.get(name_key(name))
+        page = by_district.get(int(r["District"])) or pages.get(name_key(name))
         seats[f"H:{int(r['District'])}"] = {
             "name": name, "party": L.text(r.get("Party")), "email": L.text(r.get("Email")) or None, "phone": tel,
             "phones": [["Phone", tel]] if tel else [], "position": L.text(r.get("Position")) or None,
@@ -256,6 +266,15 @@ def sitting(session):
                    and int(m.group(1)) < session)
     before = seated.load_people(os.path.join(P.DATA, f"contacts_{older[-1]}.json")) if older else {}
     people = seated.merge(seats, before)
+    # The same member's page, email and phones from this file's last copy, where today's lists lost them (a list's
+    # redesign on 2026-12-17 dropped the new members' pages for a run): a field once read isn't lost to one bad read.
+    last = seated.load_people(os.path.join(P.DATA, f"contacts_{session}.json"))
+    for sid, p in people.items():
+        o = last.get(sid)
+        if o and o.get("key") == p.get("key"):
+            for k in ("url", "email", "phone", "phones"):
+                if not p.get(k) and o.get(k):
+                    p[k] = o[k]
     folder = L.folders(P.DATA).get(session)
     for p in (L.people(folder).values() if folder else ()):  # LegiScan's ids for new members, once it lists them
         h, d = L.person_house(p), L.district_of(p)

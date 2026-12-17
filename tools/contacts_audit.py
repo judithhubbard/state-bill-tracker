@@ -41,6 +41,27 @@ SHARED_LABEL = re.compile(r"switchboard|message|main line|caucus|toll.?free", re
 # Nebraska's Legislature is nonpartisan: no member has a party on the site.
 NO_PARTY = {"ne"}
 FIELDS = ("party", "contact", "phone", "own phone", "page", "photo", "office")
+# Losses checked against the legislature's own pages and found to be the source's change, not ours: {st: (until, why,
+# {field: names})}. Until that day they're listed as explained, not counted (the run's next snapshot drops them from the
+# comparison; an entry past its day does nothing and can be deleted).
+EXPLAINED = {
+    # The biography pages and the Legislative Council's 2027 Senate member list (2027-senate-members.pdf) give these
+    # nine no phone any more (checked 2026-12-17: Schaible's and Lee's pages show only an email).
+    "nd": ("2026-12-31", "their ndlegis.gov pages and the 2027 member list no longer give a phone", {
+        f: {"Donald Schaible", "Jim Grueneich", "Jon Nelson", "Judy Lee", "Keith Kempenich", "Kyle Davison",
+            "Mike Schatz", "Scott Louser", "Vicky Steiner"} for f in ("phone", "own phone")}),
+    # Photos linked unchecked on 2026-12-10 that gc.nh.gov answered 404 when checked (states/nh/NOTES.md, "Photos"):
+    # their member pages show nophoto.jpg (pid=9156 checked again 2026-12-17).
+    "nh": ("2026-12-31", "the General Court has no photo of them (its addresses answer 404; member pages show nophoto.jpg)", {
+        "photo": {"Alissandra Murray", "Billie Butler", "Brian Nadeau", "Buzz Scherr", "Carrie Sorensen", "Connie Lane",
+                  "Dennis Mannion", "Diane Kelley", "Dillon Dumont", "Ellen Rockmore", "Gary Gilmore", "Geoffrey Smith",
+                  "Gregory Hill", "Heather Raymond", "James Thibault", "Jay Markell", "Jeffrey Tenczar", "Jim Kofalt",
+                  "Jim Maggiore", "Jonah Wheeler", "Keith Erf", "Laurel Stavis", "Laurence Miner", "Lily Foss",
+                  "Linda Ryan", "Mark Vallone", "Mary Ford", "Mary Georges", "Mary Murphy", "Megan Murray",
+                  "Melissa Litchfield", "Mike Drago", "Patrick Long", "Rosemarie Rung", "Russell Muirhead",
+                  "Santosh Salvi", "Sayra DeVito", "Stephanie Payeur", "Thomas Schamberg", "Trinidad Tellez",
+                  "Zoe Manos"}}),
+}
 
 
 def contact_gaps():
@@ -143,6 +164,9 @@ def main():
         # Changes since the last audit.
         lost, moved, gone, came, change = {}, [], [], [], ""
         mine = []  # this state's failures
+        until, why, known = EXPLAINED.get(st, ("", "", {}))
+        known = known if until and TODAY.isoformat() <= until else {}
+        explained = set()
         if old:
             was = old["members"]
             # (A file whose source changed is a new list: the members sitting since November's election, which
@@ -163,7 +187,10 @@ def main():
                     if f == "photo" and (o.get("seat") or " ")[0] != m["seat"][0]:
                         continue  # photos are kept by house and member (photos.py finds the new house's next run)
                     if o.get(f) and not m[f]:
-                        lost.setdefault(f, []).append(m["name"])
+                        if m["name"] in known.get(f, ()):
+                            explained.add(m["name"])
+                        else:
+                            lost.setdefault(f, []).append(m["name"])
                 if o.get("seat") != m["seat"]:
                     moved.append(f"{m['name']} ({o.get('seat')} to {m['seat']})")
             gone = [o["name"] for k, o in was.items() if k not in now]
@@ -182,6 +209,9 @@ def main():
                     mine.append(line)
                 else:
                     warns.append(line)
+            if explained:
+                warns.append(f"{st}: {members_text(len(explained))} lost contact details, checked: {why} "
+                             f"(EXPLAINED in tools/contacts_audit.py): {names(explained)}")
             if left:
                 warns.append(f"{st}: {members_text(len(left))} left office ({fname} marks them; their contact details "
                              f"went with them): {names(left)}")

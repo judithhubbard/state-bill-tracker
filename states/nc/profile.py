@@ -48,6 +48,12 @@ LEADERS_NEXT = {
     "S": ("Todd Johnson", "President Pro Tempore of the Senate", "them", "2027-01-13"),
     "H": ("Robert Reives", "Speaker of the House", "them", "2027-01-13"),
 }
+# Seats whose member died or resigned (balance.in_office(); "Find your legislators" says "vacant"). Senate District 4:
+# Buck Newton resigned December 16, 2026 (his ncleg.gov page, /Members/Biography/S/443: "Resigned 12/16/26"; the member
+# list keeps him with that note and contacts.py drops him). Jess Rivera, elected in November, takes the seat January 1,
+# 2027 (the next session's members); checked 2026-12-17.
+VACANT = {"S:4": "2026-12-16"}
+VACANT_WHO = {"S:4": "Buck Newton"}
 
 
 def delegation(session):

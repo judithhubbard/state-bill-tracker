@@ -86,6 +86,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (member.aspx?pid=9156, 10799, 11396, 9909) show nophoto.jpg, so the General Court has no photo of them now; Wikidata is
   asked for them as for any member without one. More such losses come over the next runs until every linked address has
   been checked once; then the audit settles (or the owner accepts with CONTACTS_ACCEPT="nh").
+  (2026-12-17) The 41 photos lost since the audit of 2026-12-11 (Alissandra Murray, Billie Butler ...) are in
+  tools/contacts_audit.py's `EXPLAINED` until 2026-12-31 (member page pid=9156 still shows nophoto.jpg).
 - **Passed both houses in different versions (2026-11-29, the shared `differ`/`conf`):** both passed and the second didn't pass it unchanged (`plain_second` false: "Ought to Pass with Amendment ...: MA", a floor amendment "AA" in the second house), with no concurrence or conference report adopted by both (stage 3 otherwise); `conf` from "Non-Concurs ... and Requests CofC", "Accedes to ... Request for Committee of Conference", conferees, "Conference Committee Report ..." after its passage ("Nonconcur" alone isn't). 15 in 2023 (12 in conference), 40 in 2024 (22), 31 in 2025 (11), 48 in 2026 (25): every such bill. Checked: HB 316 of 2025 (Senate floor amendment, House non-concurs), SB 72 of 2025 (House FLAM adopted, Senate nonconcurs), SB 210 of 2025 (CofC, report not filed).
 - **Light history's "What it does" (2026-11-29):** states/nh/light.py's what() reads the OLS analysis of each 2015-2022
   bill (fetch.py's fetch_text(), id = LSR number + year, one page a bill at the 11-second delay; checked on HB 394 and

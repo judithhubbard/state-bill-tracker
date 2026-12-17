@@ -69,6 +69,17 @@ def norm(d):
     return re.sub(r"[^a-z0-9]", "", (d or "").lower().replace("south east", "southeast"))
 
 
+def same_district(p, o):
+    """LegiScan's district code ("HD-CHI18", "HD-ORA", "SD-CHI") against Open States' district name ("Chittenden-18",
+    "Orange-Washington-Addison"): the code's letters start the name and its number ends it."""
+    m = re.fullmatch(r"[HS]D-([A-Z]+)(\d*)", p.get("district") or "")
+    d = norm(o.get("current_district"))
+    if not m or not d:
+        return False
+    num = re.search(r"(\d+)$", d)
+    return d.startswith(m.group(1).lower()) and (num.group(1) if num else "") == m.group(2)
+
+
 def build(session):
     folder = L.folders(P.DATA)[session]
     ls = [p for p in L.people(folder).values() if L.person_house(p)]
@@ -90,7 +101,11 @@ def build(session):
         sid = f"{h}:{d}{'abcdefgh'[k]}"
         same = [x for x in ls if L.person_house(x) == h and last(x["name"]) == last(o["name"])]
         if len(same) > 1:
-            same = [x for x in same if name_key(x["name"]).split()[0] == name_key(o["name"]).split()[0]] or same[:1]
+            # (Two House members named Hooper: Open States' "Jay Hooper" is LegiScan's "Philip Hooper" of HD-ORA, not
+            # Robert Hooper of HD-CHI18. With no first name in common the district decides; taking the first of the
+            # two gave Jay Hooper the other member's phone for a run, 2026-12-16.)
+            same = ([x for x in same if name_key(x["name"]).split()[0] == name_key(o["name"]).split()[0]]
+                    or [x for x in same if same_district(x, o)] or same[:1])
         p = same[0] if same else {}
         social = (p.get("bio") or {}).get("social") or {}
         tel = phone(o.get("capitol_voice")) or phone(social.get("capitol_phone"))

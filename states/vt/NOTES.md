@@ -35,7 +35,9 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   (New Jersey's scheme, both houses). "Where you live" lists the 255 towns and cities (Census county subdivisions; Essex
   Junction, a city since 2022, is still inside Essex there), split towns by land share. The public site looks up an address
   (the Census geocoder gives district names, "Washington-4", "Chittenden South East", matched to these by `censusDistrict()`). Open States gives Progressives' party as "Democratic/Progressive"
-  (counted with the Democrats) and three independents. Most members' phone is the State House's message line (shown as
+  (counted with the Democrats) and three independents. Two House members named Hooper (Open States' Jay Hooper is LegiScan's Philip Hooper, HD-ORA; Robert Hooper, HD-CHI18):
+  with no first name in common, contacts.py's `same_district()` picks the LegiScan record (2026-12-16 a run gave Jay
+  Hooper the other's phone). Most members' phone is the State House's message line (shown as
   such). Governor 5 days, Sundays excepted; a pocket veto only if the General Assembly adjourns within three days of
   delivery; override two-thirds of members present. Each year's opening and last day are in `STATE.opened`/`dated` (add
   each year's). Leaders: Speaker Jill Krowinski, President pro tempore Philip Baruth (the new General Assembly chooses in

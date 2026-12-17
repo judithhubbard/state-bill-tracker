@@ -70,7 +70,9 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (Senate 41 R, 6 D; House 80 R, 14 D), all with email, 121 with a phone (the 20 without list none on their pages
   or in the Legislative Council's 2027 member lists either, /contact-my-legislators' 2027-house-members.pdf and
   2027-senate-members.pdf, checked 2026-12-02; the Council names no line for reaching members, so none is added); 29 new, 6 who changed seats (Jayme Davis, Jay
-  Fisher and Mary Schneider to the Senate). Once the API lists the 70th with its bills (January), contacts.py builds
+  Fisher and Mary Schneider to the Senate). (2026-12-17) Nine senators' pages (Schaible, Lee, Grueneich, Nelson, Kempenich,
+  Davison, Schatz, Louser, Steiner) and the Council's 2027-senate-members.pdf no longer give a phone: the source's change
+  (tools/contacts_audit.py's `EXPLAINED`); the numbers aren't kept, as the members took them down. Once the API lists the 70th with its bills (January), contacts.py builds
   2027 from its members.json as before and the roster is no longer read. Totals, matching the Session Laws' bill index bill for bill: 2023 599 laws
   (585 regular-session bills with chapters, 14 special-session), 7 vetoes (5 sustained, HB 1416 and HB 1463 overridden),
   item vetoes on SB 2015 and HB 1544; 2025-26 608 laws (597 with chapters, 11 special-session), 4 vetoes (HB 1540, SB 2160,
