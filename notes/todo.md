@@ -600,6 +600,16 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
   Third pass 2026-12-10: Connecticut and Florida's House built (check in a few days that the first copies finished:
   "tally sheets read" and "House committee votes" in the download logs); Arizona 2023 done. Left: Indiana (ask IGA for the vote sheets). DC: built 2026-12-02
   (Can be done now, item 5).
+- **Kentucky: a commercial-use agreement for Pro (the owner, 2026-12-17; to send, before the session opens Jan 5).**
+  KRS 61.874 (and KRS 7.520 for electronic access) make commercial use of the LRC's records unlawful without an agreement:
+  a certified statement of purpose and a contract, the fee set from the Commission's costs (estimated a few hundred
+  dollars a year, possibly nothing, at most a few thousand). The free site needs none. Letter drafted 2026-12-17 (subject
+  "Permission for commercial use of legislative records under KRS 61.874 (statebilltracker.org)": the paid service,
+  how the site reads apps.legislature.ky.gov/record/ at one request a second, asking what's needed, the fee, and whether
+  it covers the current reading). No email published: call the LRC main line, 502-564-8100, for the Business Office's
+  (or the Director's) address; else the form at legislature.ky.gov/Pages/ContactUs.aspx, or mail to LRC, Attn: Business
+  Office, 702 Capital Ave., Frankfort, KY 40601. Log it in notes/data-requests.md when sent. Until signed, Kentucky
+  stays out of Pro (the free site unchanged). Pro's other steps: the pro-plan-history memory and notes/data-terms.md.
 - **Ways to pay for the site, possibly including ads** (owner: to-do, 2026-11-28; 2026-12-01: group invite codes (named
   address, introduction, notes per bill, view counts) stay for now, but the direction is paid accounts for people who want
   to add commentary; anyone can share a plain list without a code; her views so far, 2026-11-24/25: accounts are
