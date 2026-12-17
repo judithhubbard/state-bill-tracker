@@ -6327,7 +6327,7 @@ function taGroupsOf(b, stance) {
       ? g.role.replace(/^Represents? you(, and votes?)?/, (m, v) => `${titledList(g.people)} ${g.people.length > 1 ? "represent" : "represents"} you${v ? `, and ${g.people.length > 1 ? "vote" : "votes"}` : ""}`)
       : g.role) || g.desc;
     // (At the executive's step, where the record doesn't give their passage vote: what it does say, 2026-12-02, the owner.)
-    const unknown = ea && !neutral ? [...new Set(g.people.filter((p) => !repVotes(b, p).some((x) => x.kind === "F")).map((p) => passVoteGap(b, p)).filter(Boolean))].join(" ") : "";
+    const unknown = (ea || (b.stage === 6 && mineRow && vetoOpen(b))) && !neutral ? [...new Set(g.people.filter((p) => !repVotes(b, p).some((x) => x.kind === "F")).map((p) => passVoteGap(b, p)).filter(Boolean))].join(" ") : "";
     if (vl || unknown) g.desc = `${[vl, unknown].filter(Boolean).join(" ")} ${g.desc}`;
     if (spons.length || cosp.length) {
       const backers = spons.length + cosp.length, all = backers === g.people.length, them = all && backers > 1 ? "them" : null;
@@ -6493,6 +6493,10 @@ function passVoteGap(b, p) {
   if (!days.size) return "";
   const v = (b.votes || []).filter((x) => x.kind === "F" && x.house === h && days.has(x.date) && voteCarried(x) && !voteVoice(x)).pop();
   if (v) return `${HN}'s roll call doesn't list how ${nameRef(p.name, h)} voted.`;
+  // (Unanimous consent: no roll call, but nobody objected; Congress's Senate, 2026-12-17, the owner: "how did Gillibrand and
+  // Schumer vote?")
+  if (b.vers.some((x) => x.actions.some(([d, t]) => days.has(d) && /unanimous consent|without objection/i.test(t) && /pass/i.test(t))))
+    return `${HN} passed it by unanimous consent, with no roll call: no ${UNI ? "member" : MEMBER[h].replace(/^state /, "")} objected.`;
   const voice = b.vers.some((x) => x.actions.some(([d, t]) => days.has(d) && /voice vote/i.test(t)));
   return voice ? `${HN} passed it by voice vote.` : `${HN}'s record of its passage gives no roll call.`;
 }
