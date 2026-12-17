@@ -113,3 +113,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 
 Two in the light files, the only two the API lists for 2015-22 ("2018ss1", "2022ss1"): May 2018 (5 bills, all laws, P.L.
 211-215, on from the regular session's) and July-August 2022 (11 bills, 2 laws: SB 1, abortion, P.L. 179(ss), and SB 2).
+- **Planned first readings (2026-12-17):** the API lists a prefiled bill's first reading and referral before the session,
+  dated its second day (2027-01-19 on the 42 bills prefiled for 2027 by 2026-12-17). convert.py's `load_session()` drops
+  steps dated after today (Indiana time), keeping the committee in the bill's committees list and topics, so a prefiled
+  bill shows no history until the day comes (docs/data-traps.md).

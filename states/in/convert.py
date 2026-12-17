@@ -230,6 +230,7 @@ def load_session(session):
     files = glob.glob(os.path.join(folder(session), "bills", "*.json"))
     fetched = datetime.fromtimestamp(max(os.path.getmtime(f) for f in files), ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
     texts, recs, index, raw = {}, [], {}, {}
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
     for f in sorted(files, key=lambda f: (os.path.basename(f)[0], os.path.basename(f)[1], int(re.sub(r"\D", "", os.path.basename(f)) or 0))):
         b = json.load(open(f))
         name = (b.get("billName") or os.path.basename(f)[:-5]).upper()
@@ -253,6 +254,12 @@ def load_session(session):
                 continue  # who signed on, and when: the sponsor lists say it (and it would pass for the bill's latest step)
             for h, t in decode(desc, house_of(a, origin)):
                 steps.append(((a.get("date") or "")[:10], h, t, desc, tally(desc)))
+        # Nothing dated after today is a step (2026-12-17): the API lists a prefiled bill's first reading and referral
+        # ahead of time, dated the session's second day ("First reading: referred to Committee on Elections",
+        # 2027-01-19, on 42 bills prefiled in December 2026). History would show them as done. The committee is kept
+        # (`ahead`: its committees list and topics), as Maryland's are (docs/data-traps.md, "Future-dated steps").
+        ahead = [s_ for s_ in steps if s_[0] > today]
+        steps = [s_ for s_ in steps if not s_[0] > today]
         texts_ = [s[2] for s in steps]
         passed = set()
         for _, h, t, _, _ in steps:
@@ -313,7 +320,8 @@ def load_session(session):
         proper = lambda c: re.sub(r"(?<=\s)(And|Of|The|On|For|To|In)\b", lambda m: m.group(1).lower(), c.title())
         comm = proper(comm) if comm else None
         refs = [(s[1] if s[1] in HOUSE else origin, proper(s[2][len("REFERRED TO "):])) for s in steps if s[2].startswith("REFERRED TO")]
-        comm_list = sorted({f"{h} · {c}" for h, c in refs})
+        refs_ahead = [(s[1] if s[1] in HOUSE else origin, proper(s[2][len("REFERRED TO "):])) for s in ahead if s[2].startswith("REFERRED TO")]
+        comm_list = sorted({f"{h} · {c}" for h, c in refs + refs_ahead})
         title = text(b.get("description")).rstrip(".") or text(b.get("title"))
         if amendment and not re.match(r"constitutional amendment", title, re.I):
             title = f"Constitutional amendment: {title[:1].lower() + title[1:]}"
@@ -330,7 +338,7 @@ def load_session(session):
                 summary = f"{summary} {agreed.group(0)}"
         subjects = [text(s.get("entry")).split(";")[0] for s in (b.get("latestVersion") or {}).get("subjects") or []]
         topics = list(dict.fromkeys((["const"] if amendment else []) +
-                                    [P.COMMITTEE_TOPICS[c] for _, c in refs if c in P.COMMITTEE_TOPICS] +
+                                    [P.COMMITTEE_TOPICS[c] for _, c in refs + refs_ahead if c in P.COMMITTEE_TOPICS] +
                                     [P.SUBJECT_TOPICS[s] for s in subjects if s in P.SUBJECT_TOPICS] +
                                     [k for k in P.TOPIC_WORDS if P.TOPIC_WORDS[k].search(title)]))
         # A bill's first committee: approved (its report adopted), or never heard (Indiana's committees don't vote bills down).

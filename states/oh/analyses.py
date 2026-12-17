@@ -135,6 +135,14 @@ def read(ex, title=""):
         cur = None
 
     for line in ex["raw"].split("\n"):
+        # Older analyses (the 134th and 135th General Assemblies, read 2026-12) mark their items with Wingdings
+        # characters: "\uf0a7" for the first level (now "▪"), "\uf076" (❖), "\uf0b7", "\uf0f0", "\uf07f" or "□" for
+        # lower levels (joined into their item, as SUB's are), and "\uf0e0" as an arrow inside a sentence ("... not
+        # detrimental to the child \uf0e0 issue a modified ... order"): HB 197, HB 508 and HB 1 of 2021, HB 531 of 2023.
+        line = re.sub("^(\\s*)\uf0a7", "\\1" + BULLET, line)
+        line = re.sub("^(\\s*)\uf076", "\\1❖", line)
+        line = re.sub("^(\\s*)[\uf0b7\uf0f0\uf07f\uf0d8\uf0fc□]", "\\1" + SUB, line)
+        line = line.replace("\uf0e0", "→")
         s = line.strip()
         if not s:
             continue

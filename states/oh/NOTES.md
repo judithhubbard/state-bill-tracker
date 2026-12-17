@@ -50,7 +50,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   pdftotext (-layout, first 12 pages) gives the text, and the SUMMARY's lines (layout kept) go into
   data/oh/<session>/analyses.json. texts.py turns them into paragraphs (`read()`): each bullet one paragraph, its
   sub-items ("") joined into its sentence, the summary's headings, page headers and footers, footnotes and footnote
-  numbers left out. An analysis with no SUMMARY (short bills: HB 13 of the 136th, Roy Rogers Day) uses the DETAILED
+  numbers left out (older analyses, 2021-24, use Wingdings marks instead, mapped first: docs/data-traps.md,
+  2026-12-17). An analysis with no SUMMARY (short bills: HB 13 of the 136th, Roy Rogers Day) uses the DETAILED
   ANALYSIS's opening only when it starts "The bill ..."; else the title's purpose stands. Label: "From the Legislative
   Service Commission's analysis of the bill as passed by the House." (the PDF's "Version:" line: "as reported by the
   Senate Addiction and Community Revitalization Committee"), or "... final analysis." Each run reads at most 160 requests

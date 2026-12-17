@@ -22,7 +22,8 @@ day among them):
   history.json, in an Actions cache) and compared with its own median over the last two weeks: a ratio 10% below it is a
   LOOK, 20% below a FAIL (bills lost). Until a state has three days' history, only a ratio under 0.5 is a LOOK.
   Below RATIO_MIN bills on either side (a session just opened) the ratio isn't compared (a LOOK only when 10 or more are
-  missing and the ratio is under 0.5); their newest bills are still compared one by one.
+  missing and the ratio is under 0.5); their newest bills are still compared one by one. Nor is a session that opens next
+  year (prefiled bills; California's 2027-28 in December 2026): only a ratio under 0.5 is a LOOK, and none is kept.
 
 The jurisdiction and session ids come from /jurisdictions?include=legislative_sessions (2 requests), kept in
 .openstates-check/jurisdictions.json and read again weekly. Our session (its first year, 2025 for 2025-26) is Open States'
@@ -317,6 +318,14 @@ def main():
             if theirs:
                 ratio = n / theirs
                 past = [r for d_, r in sorted(hist.get(label, {}).items()) if d_ >= (date.today() - timedelta(days=14)).isoformat() and d_ != today]
+                # A session that opens next year (prefiled bills) has no usual ratio: Open States picks up a new
+                # session's bills in bursts, days behind the legislature's lists, so the ratio swings (CA 2027, 2026-12-17:
+                # ours 270, AB 1-228, ACA 1 and SB 1-41 with none missing, against their 228 on the way up, 1.18 against a
+                # median of 1.50 from days they had fewer: "bills lost?"). Its newest bills are still compared one by one
+                # above (a bill missing from ours shows); its history starts in January.
+                upcoming = int(session) > date.today().year
+                if upcoming:
+                    past = []
                 if min(n, theirs) < RATIO_MIN:
                     # A session that has just opened (prefiled bills: AZ 2027 12 against 13, OK 2027 11 against 18 on
                     # 2026-12-02): a bill or two either way swings the ratio, and their newest bills are compared one by
@@ -331,7 +340,7 @@ def main():
                         lines.append(("LOOK", f"{label}: {n} bills against Open States' {theirs} ({ratio:.2f}; usually {med:.2f})"))
                 elif ratio < 0.5:
                     lines.append(("LOOK", f"{label}: {n} bills against Open States' {theirs} ({ratio:.2f}; no history yet)"))
-                if min(n, theirs) >= RATIO_MIN:  # (a new session's first days would skew its median later)
+                if min(n, theirs) >= RATIO_MIN and not upcoming:  # (a new session's first days would skew its median later)
                     hist.setdefault(label, {})[today] = round(ratio, 4)
                     hist[label] = dict(sorted(hist[label].items())[-30:])
             print(f"  {label}: ours {n} bills, newest {newest} | Open States {theirs} bills, newest {their_day} ({top.get('identifier', '')})",

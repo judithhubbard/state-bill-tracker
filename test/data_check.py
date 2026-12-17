@@ -1749,7 +1749,8 @@ def check(state):
             say(state, "FAIL" if len(about) > max(2, 0.002 * len(T)) else "LOOK",
                 f"{s}: {len(about)} summaries open with a sentence about the document, e.g. {about[:4]}")
         # (A mark starting its own line is a list the page shows as one: Kansas's supplemental notes' "●" items.)
-        marks = [n for n, v in T.items() if re.search(r"[^\s][ \t]*[❖▪■●◆➢►\uf0a7\uf0b7]", v.get("statement") or "")]
+        # (And Wingdings marks: Ohio's older analyses, 2021 and 2023, had \uf0a7, \uf076, \uf0b7 ..., 2026-12-17.)
+        marks = [n for n, v in T.items() if re.search(r"[^\s][ \t]*[❖▪■●◆➢►□\uf0a7\uf0b7\uf076\uf06f\uf0f0\uf07f\uf0e0]", v.get("statement") or "")]
         if marks:
             say(state, "FAIL" if len(marks) > max(2, 0.002 * len(T)) else "LOOK",
                 f"{s}: {len(marks)} summaries keep a document's bullet marks inside a line (❖ ▪ ● ...), e.g. {marks[:4]}")

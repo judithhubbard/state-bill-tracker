@@ -1173,3 +1173,14 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   check read the "Enacted" status as stage 5 against our 4 (B26-0594). Every line a converter adds from another record
   (a companion, a law library, a second source) needs the same date check as the history's own; the data check's
   "step after today" FAIL catches it. states/dc/NOTES.md.
+- **Indiana's planned first readings (2026-12-17).** The API lists a prefiled bill's first reading and referral ahead of
+  time, dated the session's second day ("First reading: referred to Committee on Elections", 2027-01-19, on all 42 bills
+  prefiled for 2027 by 2026-12-17; the "Authored by" lines too). History showed them as done. states/in/convert.py drops
+  steps dated after today, as Maryland's does, and keeps the committee in the bill's committees list and topics. The
+  data check's "in the future" FAIL caught it; any state whose source lists the opening days' steps early will trip it.
+- **Wingdings bullets in Ohio's older analyses (2026-12-17).** The Legislative Service Commission's analyses of the 134th
+  and 135th General Assemblies (2021-24) mark their items with private-use Wingdings characters, not the "▪" of the
+  136th's: U+F0A7 for the first level, U+F076 (❖), U+F0B7, U+F0F0, U+F07F and "□" below it, and U+F0E0 as an arrow
+  inside a sentence. read() in states/oh/analyses.py knew only "▪", so 702 of 2021's and 451 of 2023's summaries ran
+  every bullet into one line with the marks in it. read() now maps them to its own marks first (the arrow to "→");
+  data_check's "bullet marks inside a line" FAIL now also looks for U+F076, U+F06F, U+F0F0, U+F07F, U+F0E0 and "□".
