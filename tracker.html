@@ -9715,14 +9715,23 @@ window.addEventListener("error", (e) => { if (!notOurs(e.filename, e.message)) c
 window.addEventListener("unhandledrejection", (e) => { const m = e.reason?.message || e.reason; if (!notOurs("", m)) countError(m); });
 // Once a day per browser: a first visit or a return, and how big the watchlist is. Only those
 // labels are sent; the browser keeps the date of its last visit to itself.
+// (First or returning is for the whole site, since 2026-12-17, the owner: one person looking at three states was three
+// first visits. A browser that only has a state's older note, from before, is returning. The watchlist's size stays per
+// state, once a day each.)
 function countVisit() {
   if (!ROOT) return;
-  let last = null;
-  try { last = localStorage.getItem(STORE + "lastvisit"); } catch (e) { return; }
+  let last = null, site = null, before = false;
+  try {
+    last = localStorage.getItem(STORE + "lastvisit"); site = localStorage.getItem("abt:lastvisit");
+    before = Object.keys(localStorage).some((k) => /^abt:[a-z]{2}:lastvisit$/.test(k));
+  } catch (e) { return; }
   const today = isoToday();
+  if (site !== today) {
+    try { localStorage.setItem("abt:lastvisit", today); } catch (e) {}
+    countUse(site || before ? "visit/returning" : "visit/first");
+  }
   if (last === today) return;
   try { localStorage.setItem(STORE + "lastvisit", today); } catch (e) {}
-  countUse(last ? "visit/returning" : "visit/first");
   const n = [...WATCH.keys()].filter((k) => k.startsWith(`${DATA.session}:`)).length;
   countUse(`watchlist/${STATE.code}/${n === 0 ? "none" : n <= 5 ? "1-5 bills" : n <= 20 ? "6-20 bills" : "21+ bills"}`);
 }

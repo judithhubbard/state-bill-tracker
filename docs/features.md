@@ -48,7 +48,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   settings). Every watchlist scan (`/^abt:([a-z]{2}):watch$/`) needs the state in the name. Site-wide names stay plain:
   abt:follows, abt:lists, abt:memberfollows (legislators followed), abt:all:published, abt:yourbills:*, abt:tabseen, abt:billseen, abt:groupby, abt:listmoving (a list's "Only bills still moving"), abt:listfold, abt:bulkwatch (Add all's Undo, below), abt:issueview, abt:supportnote, abt:laststate (the
   front page's "Your state" menu: the last state page visited, set by tracker.html and the front page's links),
-  abt:signoff (Take action's "Your name and town", for every state), abt:nudge (the first-step prompts' state, below) and abt:sendwith (how its emails are sent: gmail,
+  abt:lastvisit (the day of the browser's last visit to any state's page, for the visit counts' first or returning, 2026-12-17; each state's own STORE + "lastvisit" gates its watchlist-size count), abt:signoff (Take action's "Your name and town", for every state), abt:nudge (the first-step prompts' state, below) and abt:sendwith (how its emails are sent: gmail,
   outlook, yahoo, app). Per state, STORE + "why": Take action's "Why it matters to you", one per bill; never published.
 - **First steps for visitors (2026-12-05, the owner approved after a mock; engagement: ~135 visits and 27 bills opened a
   week, but no stars, drafts or follows).** Three quiet prompts, each at the moment it fits, each with a ×, never again
