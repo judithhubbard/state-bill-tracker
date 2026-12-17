@@ -5277,6 +5277,13 @@ function planFor(b, stance = "support") {
     const back = STATE.vetoReturns(b);
     what = `<p class="when">${back.what}</p>`;
     if (back.live) book.reps(BOTH, A("vote to override the veto", "vote to sustain the veto"));
+  } else if (b.stage === 6 && live && vetoOpen(b)) {
+    // Still open to an override (2026-12-17, the owner: Congress's H.R. 185, vetoed Dec 16 with the House to vote the next
+    // day, asked only that it be filed again): the vote ahead, and your legislators asked to override (or sustain) it.
+    const ov = overrideOdds(b);
+    what = `<p class="when">Next: an override vote. ${ov.fact}${govFrom(b)}</p>`;
+    book.reps(BOTH, A("vote to override the veto", "vote to sustain the veto"));
+    if (!opp) b.vers.forEach((v) => book.sponsor(v, "press for an override vote"));
   } else if (b.stage === 6) {
     // A two-year session can still take a new bill after a first-year veto.
     const again = live ? "file it again as a new bill this session" : "reintroduce it next session";
@@ -6491,12 +6498,16 @@ function passVoteGap(b, p) {
 }
 // How things turned out, for a thank-you (2026-12-02, the owner): the bill vetoed, a law (over a veto or not), or dead; and,
 // while an override is still possible by the same rules as the rows, the vote to ask for.
+// A vetoed bill still open to an override: nobody has voted on one yet, and overrideOdds() says one could pass.
+function vetoOpen(b) {
+  const tried = (b.votes || []).some((v) => v.kind === "F" && b.dates.vetoed && v.date >= b.dates.vetoed);
+  return !tried && !!overrideOdds(b)?.possible;
+}
 function thankOutcome(b, opp, gov) {
   if (gov) return b.stage === 6 ? "It passed the legislature, and I was glad to see your veto." : b.stage === 5 ? "I'm glad it's law." : "";
   if (b.stage === 6) {
     // (Still open to an override: the session can act, nobody has voted on one yet, and overrideOdds() says it's possible.)
-    const tried = (b.votes || []).some((v) => v.kind === "F" && b.dates.vetoed && v.date >= b.dates.vetoed);
-    const open = !tried && WR.live(WR.standing(b), null) && overrideOdds(b)?.possible;
+    const open = WR.live(WR.standing(b), null) && vetoOpen(b);
     const after = open ? ` If it comes up for an override vote, please ${opp ? "vote to sustain the veto" : "vote to override"}.` : "";
     return `${opp ? `It passed ${BODY} anyway, and I was glad ${EXEC.the} vetoed it.` : `I was disappointed by ${EXEC.the}'s veto.`}${after}`;
   }
