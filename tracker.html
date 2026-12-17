@@ -246,7 +246,7 @@ details.billacts .logged { margin: 6px 0 0; font-size: 14px; }
 /* The state's own testimony or comment form while a hearing is posted (testifyRow()), and the phone script in a draft. */
 a.act-btn { display: inline-block; text-align: center; text-decoration: none; }
 .ta2-testify .w .tip { margin-left: 4px; }
-.ta2-call { color: var(--ink-2); }
+.ta2-call { color: var(--ink-2); background: var(--paper); border-radius: 6px; padding: 8px 10px; margin: 2px 0 10px !important; }  /* (its own box, apart from the email below: 2026-12-17, the owner) */
 .ta2-to { color: var(--ink-2); font-size: 13.5px; overflow-wrap: anywhere; }
 .ta2-one { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 13.5px; color: var(--ink-2); }
 .ta2-one span { flex-basis: 100%; }
@@ -2585,14 +2585,17 @@ function readLinkSide(num_) {
   LINK_SIDE = s === "support" || s === "oppose" ? { num: baseNum(num_.toUpperCase()), side: s } : null;
 }
 const linkSide = (b) => (LINK_SIDE && b && b.nums.some((n) => baseNum(n) === LINK_SIDE.num) ? LINK_SIDE.side : null);
-const linkSideLine = (b) => (linkSide(b) && b.stage < 5 ? `<p class="sharedside">The person who shared this ${linkSide(b) === "oppose" ? "opposes" : "supports"} it.</p>` : "");
+// (A side still matters while the bill can move, or while a veto can still be overridden: vetoOpen(). 2026-12-17, the owner:
+// no "with “I support”" on Congress's H.R. 185, vetoed with an override vote ahead.)
+const sideCounts = (b) => b.stage < 5 || (b.stage === 6 && vetoOpen(b));
+const linkSideLine = (b) => (linkSide(b) && sideCounts(b) ? `<p class="sharedside">The person who shared this ${linkSide(b) === "oppose" ? "opposes" : "supports"} it.</p>` : "");
 // The bill's "Share" button, at the top right of an open bill (2026-12-14, the owner: "Copy link to share" in the quiet
 // row at the bottom was too easy to miss): copies the bill's own address (billLink(); a phone's share sheet where there is
 // one), and, once the visitor has picked a side, "with “I oppose”" beside it. Drawn again when the side changes
 // (refreshCopyLinks()). The click is the document's (wire(): data-copylink).
 const LINK_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.6 9.4a3 3 0 0 0 4.2 0l2.3-2.3a3 3 0 0 0-4.2-4.2L7.8 4"/><path d="M9.4 6.6a3 3 0 0 0-4.2 0L2.9 8.9a3 3 0 0 0 4.2 4.2L8.2 12"/></svg>';
 function copyLinks(b) {
-  const side = b.stage < 5 ? panelStance(b) : null, name = SN(b.nums[0]);
+  const side = sideCounts(b) ? panelStance(b) : null, name = SN(b.nums[0]);
   return `<span class="sharetop" data-cl="${b.idx}"><button class="sharebtn" type="button" data-copylink="${esc(billLink(b))}" data-sharename="${esc(name)}" aria-label="${esc(`Share a link to ${name}`)}">${LINK_ICON}<span class="sl">Share</span></button>`
     + (side ? `<button class="linkish shareside" type="button" data-copylink="${esc(billLink(b, side))}" data-sharename="${esc(name)}" title="${esc(`The link says you ${side} it`)}" aria-label="${esc(`Share a link saying you ${side} ${name}`)}">with “I ${side}”</button>` : "")
     + `</span>`;
@@ -6899,7 +6902,7 @@ function nextHead(b, now) {
 function nextSteps(b, bare = false) {
   // No side chosen yet: the support asks, each "If you support it: ..." (book.html()'s ifSupport). A link shared with a
   // side (linkSide()) suggests it until the visitor picks their own.
-  const ownSide = panelStance(b), side = ownSide || (b.stage < 5 ? linkSide(b) : null), sug = !ownSide && !!side;
+  const ownSide = panelStance(b), side = ownSide || (sideCounts(b) ? linkSide(b) : null), sug = !ownSide && !!side;
   const plan = planFor(b, side || "support");
   // (A past session, or no contacts: the road alone, and where its contents became law.)
   if (!plan) {
@@ -11564,7 +11567,7 @@ function wire() {
   // question is open ("kind of overwhelming"). Once per bill in this browser, never for a law. Its Share button is the
   // bill's own (data-copylink: the list's click).
   const shareNudge = (b, near) => {
-    if (!b || !near || !near.isConnected || b.stage >= 5) return false;
+    if (!b || !near || !near.isConnected || !sideCounts(b)) return false;
     try {
       const seen = JSON.parse(localStorage.getItem(STORE + "sharenudge") || "{}"), k = billKey(b);
       if (seen[k]) return false;
@@ -11780,6 +11783,18 @@ function wire() {
   for (const id of ["list", "openNow", "wlList", "govRec"]) $(id).addEventListener("toggle", (e) => { if (e.target.open && e.target.matches(".bill")) fillDetail(e.target); }, true);
   // (A bill closed with the header's "Find your legislators" in it, wherever it is: the box goes back to the header.)
   document.addEventListener("toggle", (e) => { if (!e.target.open && e.target.matches?.("details.bill") && lostWhere()) homeWhere(); }, true);
+  // A bill closed opens next time as it first did (2026-12-17, the owner: "if I expand parts of a bill and then minimize
+  // the bill, the contents should be minimized the next time I open it"): its folds, "Read more" and an open draft reset;
+  // the side, the letter's words and the log are kept (they're stored apart).
+  document.addEventListener("toggle", (e) => {
+    const el = e.target;
+    if (el.open || !el.matches?.("details.bill")) return;
+    const d = el.querySelector(":scope > .detail");
+    if (!d?.dataset.done) return;
+    const b = BILLS[+el.dataset.idx];
+    if (b) { const k = billKey(b), st = TA_STATE.get(k); if (st) TA_STATE.set(k, { ...st, m: null, did: null, more: false, asked: null }); }
+    delete d.dataset.done;
+  }, true);
   $("wlList").addEventListener("toggle", (e) => {
     if (e.target.matches(".wgroup")) W_GROUP_OPEN.set(e.target.dataset.wgroup, e.target.open);
     if (e.target.matches("details.wsec")) store("wsec", { ...W_SEC_OPEN(), [e.target.dataset.wsec]: e.target.open });
