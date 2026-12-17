@@ -1378,6 +1378,18 @@ ul.impact { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 7
 /* Passed both houses in different versions: "Final version" between the join and the governor. */
 .road.agree { grid-template-columns: auto 116px 14px 80px 26px 112px 14px 94px; }
 .road .rl.mid { align-self: center; }
+/* The override's own row under a vetoed bill's road (overrideRoad()). */
+.ovroad { display: grid; grid-template-columns: auto auto 14px auto 14px auto; align-items: center; justify-content: start; margin: 4px 0 6px; }
+.ovroad .rh { font: 700 11px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); padding-right: 14px; white-space: nowrap; }
+.ovroad .rp { height: 28px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 14px; padding: 0 12px; white-space: nowrap;
+  border: 1.5px solid var(--refer); font: 600 13px/1 var(--body); color: var(--ink-2); }
+.ovroad .rp.done { background: color-mix(in srgb, var(--navy) 15%, transparent); border-color: transparent; color: color-mix(in srgb, var(--navy) 78%, var(--ink)); }
+.ovroad .rp.now { background: var(--gold); border-color: var(--gold); color: #1d1a10; }
+.ovroad .rp.ahead { border-style: dashed; }
+.ovroad .rp.stop { background: color-mix(in srgb, var(--ink-2) 22%, transparent); border-color: transparent; color: var(--ink); }
+.ovroad .rl { height: 1.5px; background: var(--refer); }
+.ovroad .rl.on { background: var(--navy); }
+@container nx (max-width: 420px) { .ovroad { grid-template-columns: auto 14px auto 14px auto; row-gap: 6px; } .ovroad .rh { grid-column: 1 / -1; } .ovroad .rp { padding: 0 10px; } }
 .road .rh { font: 700 11px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); padding-right: 14px; white-space: nowrap; }
 .road .rp { height: 28px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 14px;
   font-size: 13px; font-weight: 600; white-space: nowrap; border: 1.5px solid var(--refer); color: var(--ink-2); }
@@ -2400,7 +2412,29 @@ function pocketNote(b) {
 }
 // A vetoed bill's dated sentence under its road, where standNote() dates the steps of a bill still moving: "Vetoed on Jun
 // 17, 2026." (The decided bill's grey box below no longer says it.)
-const vetoDay = (b) => (b.stage === 6 && b.dates.vetoed ? `<p class="rwnote stand">Vetoed on ${fmtDate(b.dates.vetoed)}.</p>` : "");
+const vetoDay = (b) => (b.stage === 6 && b.dates.vetoed ? `<p class="rwnote stand">Vetoed on ${fmtDate(b.dates.vetoed)}.</p>${overrideRoad(b)}` : "");
+// The override, while one is under way or after one was tried (2026-12-17, the owner, on Congress's H.R. 185): its own
+// short row under the road, "OVERRIDE  [✓ House 415–5] — [Senate] — Law", each house's vote in the order taken; the
+// house that votes next outlined in gold. (A row of its own: two more steps on the road would be too wide for a phone.)
+function overrideRoad(b) {
+  if (b.stage !== 6 || UNI) return "";
+  const vs = vetoVotes(b), open = DATA.current && vetoOpen(b);
+  if (!vs.length && !open) return "";
+  const first = b.vers[0]?.p[0] || LOW, order = [first, first === "S" ? LOW : "S"];
+  const short = (h) => { const n = HOUSE[h] || ""; return n.length > 10 ? n.split(" ")[0] : n; };
+  let next = true;
+  const pills = order.map((h) => {
+    const v = vs.filter((x) => x.house === h).pop();
+    if (v) return `<span class="rp ${voteCarried(v) ? "done" : "stop"}" title="${esc(`${HOUSE[h]}: ${voteCarried(v) ? "voted to override" : "the override failed"} ${fmtDate(v.date)}, ${v.yes}–${v.no}`)}">${voteCarried(v) ? "✓" : "✕"} ${esc(short(h))} ${v.yes}–${v.no}</span>`;
+    const state = open && next ? "now" : "ahead";
+    next = false;
+    return `<span class="rp ${state}" title="${esc(state === "now" ? `The ${HOUSE[h]} votes on the override next` : `Then the ${HOUSE[h]}`)}">${esc(short(h))}</span>`;
+  });
+  const lost = vs.some((v) => !voteCarried(v));
+  const line = (on) => `<span class="rl${on ? " on" : ""}"></span>`;
+  return `<div class="ovroad" role="img" aria-label="${esc(`Override: ${order.map((h) => { const v = vs.filter((x) => x.house === h).pop(); return `${HOUSE[h]} ${v ? `${voteCarried(v) ? "overrode" : "failed"} ${v.yes}–${v.no}` : "not yet"}`; }).join("; ")}`)}">`
+    + `<span class="rh">Override</span>${pills[0]}${line(vs.some((v) => v.house === order[0] && voteCarried(v)))}${pills[1]}${line(false)}<span class="rp ${lost ? "stop" : "ahead"}">${lost ? "Veto stands" : "Law"}</span></div>`;
+}
 // The bill's own veto message, right under its road and its dated sentence (2026-12-07, the owner): plainly titled, a
 // closed row (pfold's style), the whole letter inside; or the pocket-veto line where there's none. A law passed
 // over the veto keeps the message and says so; a line-item veto's is on the law; New Jersey's conditional veto says what
@@ -3172,6 +3206,11 @@ function statusParts(b) {
     // Nevada: a veto after the session goes back to the next regular session (STATE.vetoReturns).
     const back = STATE.vetoReturns?.(b);
     small = (b.veto ? `Memo ${b.veto} · ` : "") + fmtDate(D.vetoed) + (back ? ` · ${back.short}` : "");
+    // (An override under way, 2026-12-17: "House overrode 415–5 · Senate next", or "Override vote next".)
+    if (!back && live && !UNI && vetoOpen(b)) {
+      const done = vetoVotes(b).filter(voteCarried).pop();
+      small = done ? `${HOUSE[done.house]} overrode ${done.yes}–${done.no} · ${HOUSE[done.house === "S" ? LOW : "S"]} next` : `${fmtDate(D.vetoed)} · override vote next`;
+    }
   }
   // (What the break between sessions means for a bill is said once, in the notice and the "Out of time" heading, and
   // in the bill's panel: not on every row.)
