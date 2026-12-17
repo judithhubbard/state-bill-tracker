@@ -5286,9 +5286,17 @@ function planFor(b, stance = "support") {
   } else if (b.stage === 6 && live && vetoOpen(b)) {
     // Still open to an override (2026-12-17, the owner: Congress's H.R. 185, vetoed Dec 16 with the House to vote the next
     // day, asked only that it be filed again): the vote ahead, and your legislators asked to override (or sustain) it.
-    const ov = overrideOdds(b);
-    what = `<p class="when">Next: an override vote. ${ov.fact.replace(/by unanimous consent/, (m) => TERM(m, "With no roll call, because no member objected, so the record doesn't show how each one voted."))}</p>`;
-    book.reps(BOTH, A("vote to override the veto", "vote to sustain the veto"));
+    const ov = overrideOdds(b), done = vetoVotes(b).filter(voteCarried), doneH = new Set(done.map((v) => v.house));
+    const left = UNI ? [] : BOTH.filter((h) => !doneH.has(h));
+    if (done.length && left.length) {
+      // (One house overrode it: the other's vote is next, and only your members of that house are asked.)
+      const v = done[done.length - 1];
+      what = `<p class="when">Next: the ${HOUSE[left[0]]}'s override vote. The ${HOUSE[v.house]} voted ${v.yes}–${v.no} to override on ${fmtDate(v.date)}.</p>`;
+      book.reps(left, A("vote to override the veto", "vote to sustain the veto"));
+    } else {
+      what = `<p class="when">Next: an override vote. ${ov.fact.replace(/by unanimous consent/, (m) => TERM(m, "With no roll call, because no member objected, so the record doesn't show how each one voted."))}</p>`;
+      book.reps(BOTH, A("vote to override the veto", "vote to sustain the veto"));
+    }
     if (!opp) b.vers.forEach((v) => book.sponsor(v, "press for an override vote"));
   } else if (b.stage === 6) {
     // A two-year session can still take a new bill after a first-year veto.
@@ -6509,10 +6517,11 @@ function passVoteGap(b, p) {
 }
 // How things turned out, for a thank-you (2026-12-02, the owner): the bill vetoed, a law (over a veto or not), or dead; and,
 // while an override is still possible by the same rules as the rows, the vote to ask for.
-// A vetoed bill still open to an override: nobody has voted on one yet, and overrideOdds() says one could pass.
+// A vetoed bill still open to an override: no override vote has failed, and overrideOdds() says one could pass. (One
+// house's override that passed leaves the other's ahead: 2026-12-17, Congress's H.R. 185, the House 415-5.)
+const vetoVotes = (b) => (b.votes || []).filter((v) => v.kind === "F" && b.dates.vetoed && v.date >= b.dates.vetoed && !voteVoice(v));
 function vetoOpen(b) {
-  const tried = (b.votes || []).some((v) => v.kind === "F" && b.dates.vetoed && v.date >= b.dates.vetoed);
-  return !tried && !!overrideOdds(b)?.possible;
+  return !vetoVotes(b).some((v) => !voteCarried(v)) && !!overrideOdds(b)?.possible;
 }
 function thankOutcome(b, opp, gov) {
   if (gov) return b.stage === 6 ? "It passed the legislature, and I was glad to see your veto." : b.stage === 5 ? "I'm glad it's law." : "";
