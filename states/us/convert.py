@@ -114,6 +114,7 @@ def raw_bills(congress):
                 continue
             newer_parts(congress, n, b)
             white_house(congress, PREFIX[b.findtext("type")] + b.findtext("number"), b)
+            fast_votes(congress, PREFIX[b.findtext("type")] + b.findtext("number"), b)
             yield PREFIX[b.findtext("type")] + b.findtext("number"), b
     finally:
         for z in zips.values():
@@ -148,6 +149,44 @@ def white_house(congress, num, b):
         ET.SubElement(it, tag).text = val
     ET.SubElement(ET.SubElement(it, "sourceSystem"), "name").text = "White House"
     acts.insert(0, it)  # (newest first, as the file lists them)
+
+
+_FAST = {}
+
+
+def fast_votes(congress, num, b):
+    """A veto override vote from the House Clerk's or the Senate's own roll call (states/us/fastvotes.py:
+    data/us/<congress>/fastvotes.json), added as the action Congress.gov will list, while the bill's actions don't name that
+    roll call yet (2026-12-17: H.R. 185's House override, 415-5, roll call 379, hours before Congress.gov had it). The
+    member-by-member votes come from the saved roll call, as for every vote (_vote())."""
+    if congress not in _FAST:
+        try:
+            _FAST[congress] = [v for v in json.load(open(os.path.join(folder(congress), "fastvotes.json"))).get("votes", [])]
+        except (OSError, ValueError):
+            _FAST[congress] = []
+        from states.us import fastvotes
+        _FAST[congress] = [v for v in _FAST[congress] if fastvotes.OVERRIDE.search(v.get("question") or "")]
+    mine = [v for v in _FAST[congress] if v.get("bill") == num]
+    acts = b.find("actions")
+    if not mine or acts is None:
+        return
+    named = {(rv.findtext("chamber") or "")[:1] + (rv.findtext("rollNumber") or "").lstrip("0") for rv in acts.iter("recordedVote")}
+    for v in mine:
+        if f"{v['h']}{v['roll']}" in named:
+            continue
+        ok = bool(re.match(r"(?:Passed|Agreed|Veto Overridden|Bill Passed)", v.get("result") or "", re.I))
+        where = "House" if v["h"] == "H" else "Senate"
+        it = ET.Element("item")
+        text = (f"On passage, the objections of the President to the contrary notwithstanding {'Passed' if ok else 'Failed'} "
+                f"by the Yeas and Nays: (2/3 required): {v['yes']} - {v['no']} (Roll no. {v['roll']}). "
+                f"(From the {'House Clerk' if v['h'] == 'H' else 'Senate'}'s roll call; Congress.gov doesn't list it yet.)")
+        for tag, val in (("actionDate", v["date"]), ("actionCode", ""), ("type", "Veto"), ("text", text)):
+            ET.SubElement(it, tag).text = val
+        ET.SubElement(ET.SubElement(it, "sourceSystem"), "name").text = "House floor actions" if v["h"] == "H" else "Senate"
+        rv = ET.SubElement(ET.SubElement(it, "recordedVotes"), "recordedVote")
+        for tag, val in (("chamber", where), ("rollNumber", str(v["roll"])), ("url", v["url"]), ("sessionNumber", v["session"]), ("date", v["date"])):
+            ET.SubElement(rv, tag).text = val
+        acts.insert(0, it)
 
 
 def newer_parts(congress, name, b):
