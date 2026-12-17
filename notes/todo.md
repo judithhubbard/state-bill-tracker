@@ -578,6 +578,16 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
   to confirm); write the Legistar reader once so other Legistar cities (Chicago, Seattle, Philadelphia ...) cost little.
   Show local laws only (no resolutions, land use, ceremonial items), council district maps for "Find your council
   member" (NYC Open Data), party features muted where councils are nonpartisan. Read each site's robots.txt and terms first.
+  **Legistar checked 2026-12-17** (webapi.legistar.com: no robots.txt; one request a second, as statebilltracker.org;
+  scratchpad legistar_probe.py): of 46 large cities, 27 answer the open API (Phoenix, Dallas "cityofdallas", Jacksonville
+  "jaxcityc", Fort Worth "fortworthgov", San Jose, Austin "austintexas", Charlotte "charlottenc", Columbus, Seattle,
+  Denver, Nashville, El Paso "elpasotexas", Boston, Louisville, Baltimore, Milwaukee, Albuquerque "cabq", Fresno,
+  Sacramento, Mesa, Kansas City "kansascity", Oakland, Minneapolis "minneapolismn", Pittsburgh, Cleveland
+  "cityofcleveland"; San Antonio, San Francisco, Detroit and Long Beach answer but their newest items are years old);
+  403 (a key needed, or not on Legistar's API) for New York (a free key: to request), Philadelphia, Los Angeles and
+  Chicago (own systems), Houston, San Diego, Indianapolis, Oklahoma City, Las Vegas, Portland, Memphis, Tucson, Atlanta,
+  New Orleans, Honolulu, Cincinnati. Depth varies: Baltimore's ordinances carry the whole path to the mayor's signature
+  (no member votes in the API); Seattle's council bills only two lines. Each city needs its own look before it's added.
 - **"Most watched" bills** (owner: to-do, 2026-11-29). Stars are counted anonymously in GoatCounter as starred/<st>/<num>
   and unstarred/<st>/<num> (state pages, the front page and Your bills, since 2026-11-30). When traffic supports it: a
   daily job reads the last 30 days (GoatCounter API, ~/.goatcounter_token / a GitHub secret), stars minus unstars per
