@@ -2037,7 +2037,7 @@ drawMine();
     if (!busy) {
       clearTimeout(countTimer);
       const key = q.value.trim().toLowerCase();
-      countTimer = setTimeout(() => { if (key !== countedKey) { countedKey = key; countUse(hits.length || who.length ? "home/search/found bills" : "home/search/found nothing"); if (!hits.length && !who.length) { const w = searchSaid(key); if (w) countUse(`home/search/nothing/${w}`); } } }, 1500);
+      countTimer = setTimeout(() => { if (key !== countedKey) { countedKey = key; countUse(hits.length || who.length ? "home/search/found bills" : go.length || iss.length ? "home/search/found a page" : "home/search/found nothing"); if (!hits.length && !who.length && !go.length && !iss.length) { const w = searchSaid(key); if (w) countUse(`home/search/nothing/${w}`); } } }, 1500);
     }
   }
   let countTimer = 0, countedKey = "";
