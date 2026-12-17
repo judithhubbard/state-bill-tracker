@@ -79,6 +79,16 @@ const sp = new URLSearchParams(location.search);
 const issue = /^[a-z0-9-]{1,40}$/.test(sp.get("issue") || "") ? sp.get("issue") : "";
 const want = (n) => `#${n}&share${issue ? `&issue=${issue}` : ""}`;
 const de = document.documentElement;
+// (The page's canonical link is the state page's, /<st>/, copied with it: the bill's own address instead, as the Function's
+// page has it. The visit counter reads it for the page's path: every bill page was counted as its state's front page
+// until 2026-12-17, and H.R. 185, posted that day, showed no visits of its own.)
+const ownUrl = ROOT + location.pathname.replace(/^\//, "");
+const fixCanon = () => { const l = document.querySelector('link[rel="canonical"]'); if (l && l.getAttribute("href") !== ownUrl) l.setAttribute("href", ownUrl); return !!l; };
+if (!fixCanon()) {
+  const mc = new MutationObserver(() => { if (fixCanon()) mc.disconnect(); });
+  mc.observe(de, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", () => { mc.disconnect(); fixCanon(); });
+}
 de.classList.add("solo");
 de.setAttribute("data-bill-page", "");
 const fresh = !location.hash;
