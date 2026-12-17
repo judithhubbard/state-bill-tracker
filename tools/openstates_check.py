@@ -212,6 +212,23 @@ def newest_step(bill):
     return max(days, default="")
 
 
+def site_status(site):
+    """The site's /status.json, or, in the pages kept between builds (built/, the publish's checks job since 2026-12-17,
+    which has no _site), the same from each state's data/status.json, as build_site.sh puts it together."""
+    try:
+        return json.load(open(os.path.join(site, "status.json")))
+    except FileNotFoundError:
+        pass
+    index = {}
+    for name in sorted(os.listdir(site)):
+        f = os.path.join(site, name, "data", "status.json")
+        if len(name) == 2 and os.path.exists(f):
+            index[name] = json.load(open(f))
+    if not index:
+        raise FileNotFoundError(f"no status.json in {site}, nor any state's")
+    return index
+
+
 def main():
     args = sys.argv[1:]
     site = args[args.index("--site") + 1] if "--site" in args else "_site"
@@ -233,7 +250,7 @@ def main():
                 return 0
         except (OSError, ValueError):
             pass
-    status = json.load(open(os.path.join(site, "status.json")))
+    status = site_status(site)
     try:
         juris = jurisdictions()
     except QuotaUsed as e:
