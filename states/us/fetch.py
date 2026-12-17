@@ -588,6 +588,11 @@ def main():
         vetoes()
     except Exception as e:  # noqa: BLE001
         print(f"veto messages: failed ({type(e).__name__}: {e})")
+    try:  # never holds the run back: the President's signings and vetoes from the White House's statements
+        from states.us import whitehouse
+        whitehouse.fetch(os.path.join(DATA, str(max(C.CONGRESSES))), AGENT)
+    except Exception as e:  # noqa: BLE001
+        print(f"White House statements: failed ({type(e).__name__}: {e})")
     try:  # never holds the run back
         floor()
     except Exception as e:  # noqa: BLE001

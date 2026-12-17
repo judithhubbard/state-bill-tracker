@@ -1,0 +1,104 @@
+"""The President's signings and vetoes from the White House's own statements (2026-12-17, the owner: H.R. 185 of the
+119th was vetoed Dec 16, and Congress.gov still showed it "Presented to President" the next day).
+
+The White House posts each one the same day as a statement in "Briefings & Statements": "Congressional Bill H.R. 185
+Vetoed", "Congressional Bills H.R. 973, H.R. 1190, ... and H.R. 1155 Signed into Law". Congress's own record (GovInfo's
+BILLSTATUS, the Congress.gov API) adds the veto or signature only once the message reaches the House or the enrolled bill
+comes back, a day or more later. This reads the statements' titles and dates and keeps them in
+data/us/<congress>/whitehouse.json, {"HR185": {"what": "vetoed", "date": "2026-12-16", "url": ..., "title": ...}};
+convert.py's white_house() adds the action to a bill whose record doesn't yet show one, said as from the White House, and
+drops it once Congress's record has its own.
+
+Sources (whitehouse.gov's robots.txt bars only its search, /*?s=, checked 2026-12-17): the news sitemap
+(news-sitemap.xml, about 8 KB, the last two days' posts with titles and times) every run, and the statements' feed
+(briefings-statements/feed/, about 400 KB, the last 30) once a day, for any gap. The day is the post's in Washington's
+time (a veto posted 11:58 p.m. Dec 16 is Dec 16). Never holds the run back.
+"""
+import html, json, os, re, time, urllib.request
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+from zoneinfo import ZoneInfo
+
+SITE = "https://www.whitehouse.gov"
+ET_ZONE = ZoneInfo("America/New_York")
+TITLE = re.compile(r"^Congressional (?:Bill|Bills|Joint Resolution|Joint Resolutions)\b(.*?)\b(Signed into Law|Vetoed)\s*$", re.I)
+NUM = re.compile(r"(?<![A-Za-z.])(H\.\s?J\.\s?Res\.|S\.\s?J\.\s?Res\.|H\.\s?R\.|S\.)\s?(\d+)", re.I)
+KIND = {"HJRES": "HJRES", "SJRES": "SJRES", "HR": "HR", "S": "S"}
+
+
+def bills_of(title):
+    """("vetoed" or "signed", ["HR185", ...]) for a statement's title, else None."""
+    m = TITLE.match(html.unescape(title).strip())
+    if not m:
+        return None
+    nums = [KIND[re.sub(r"[\s.]", "", k).upper()] + n for k, n in NUM.findall(m.group(1))]
+    return ("vetoed" if m.group(2).lower() == "vetoed" else "signed"), nums
+
+
+def _day(when):
+    return when.astimezone(ET_ZONE).date().isoformat()
+
+
+def _get(url, agent):
+    req = urllib.request.Request(url, headers={"User-Agent": agent})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def posts(agent, feed=False):
+    """[(title, url, day)] from the news sitemap, and the feed too when feed is true."""
+    out = []
+    s = _get(f"{SITE}/news-sitemap.xml", agent)
+    for u in re.findall(r"<url>(.*?)</url>", s, re.S):
+        loc = re.search(r"<loc>(.*?)</loc>", u)
+        t = re.search(r"<news:title>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</news:title>", u, re.S)
+        d = re.search(r"<news:publication_date>(.*?)</news:publication_date>", u)
+        if loc and t and d:
+            out.append((t.group(1), loc.group(1).strip(), _day(datetime.fromisoformat(d.group(1).strip()))))
+    if feed:
+        time.sleep(1)
+        s = _get(f"{SITE}/briefings-statements/feed/", agent)
+        for it in re.findall(r"<item>(.*?)</item>", s, re.S):
+            t = re.search(r"<title>(.*?)</title>", it, re.S)
+            loc = re.search(r"<link>(.*?)</link>", it)
+            d = re.search(r"<pubDate>(.*?)</pubDate>", it)
+            if loc and t and d:
+                out.append((t.group(1), loc.group(1).strip(), _day(parsedate_to_datetime(d.group(1).strip()))))
+    return out
+
+
+def fetch(folder, agent):
+    """Adds new statements to folder/whitehouse.json. Returns how many bills were new."""
+    path = os.path.join(folder, "whitehouse.json")
+    try:
+        have = json.load(open(path))
+    except (OSError, ValueError):
+        have = {}
+    meta = have.pop("_read", {})
+    today = datetime.now(timezone.utc).date().isoformat()
+    feed = meta.get("feed") != today
+    new = 0
+    for title, url, day in posts(agent, feed):
+        got = bills_of(title)
+        if not got:
+            continue
+        what, nums = got
+        for n in nums:
+            if n not in have:
+                new += 1
+            have[n] = {"what": what, "date": day, "url": url, "title": html.unescape(title).strip()}
+    if feed:
+        meta["feed"] = today
+    os.makedirs(folder, exist_ok=True)
+    have["_read"] = meta
+    tmp = path + ".tmp"
+    json.dump(have, open(tmp, "w"), indent=1, sort_keys=True)
+    os.replace(tmp, path)
+    print(f"White House statements: {len(have) - 1} bills signed or vetoed on record, {new} new")
+    return new
+
+
+if __name__ == "__main__":
+    for t in ["Congressional Bill H.R. 185 Vetoed", "Congressional Bills H.R. 973, H.R. 1190, H.R. 2478, H.R. 5235, H.R. 9496, and H.R. 1155 Signed into Law",
+              "Congressional Bill S. 1520 Signed into Law", "Congressional Joint Resolution H.J.Res. 61 Signed into Law", "Presidential Message on Hanukkah"]:
+        print(t, "->", bills_of(t))

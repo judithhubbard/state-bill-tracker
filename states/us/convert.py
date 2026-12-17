@@ -113,10 +113,41 @@ def raw_bills(congress):
             if b is None or b.findtext("type") not in PREFIX:
                 continue
             newer_parts(congress, n, b)
+            white_house(congress, PREFIX[b.findtext("type")] + b.findtext("number"), b)
             yield PREFIX[b.findtext("type")] + b.findtext("number"), b
     finally:
         for z in zips.values():
             z.close()
+
+
+_WH = {}
+
+
+def white_house(congress, num, b):
+    """The White House's statement of a signing or veto (states/us/whitehouse.py: data/us/<congress>/whitehouse.json),
+    added as the President's action while Congress's record doesn't have one yet, for a bill presented to the President
+    (2026-12-17: H.R. 185 of the 119th, vetoed Dec 16, still "Presented to President" on Congress.gov the next day). Its
+    source is "White House", so the step says where it's from; once Congress's record has its own line this adds nothing."""
+    if congress not in _WH:
+        try:
+            _WH[congress] = json.load(open(os.path.join(folder(congress), "whitehouse.json")))
+        except (OSError, ValueError):
+            _WH[congress] = {}
+    w = _WH[congress].get(num)
+    acts = b.find("actions")
+    if not w or acts is None:
+        return
+    texts = [a.findtext("text") or "" for a in acts]
+    if not any(t.startswith("Presented to President") for t in texts):
+        return
+    if any(re.match(r"(?:Signed by President|Vetoed by President|Pocket Vetoed by President|Became (?:Public|Private) Law)", t) for t in texts):
+        return
+    it = ET.Element("item")
+    for tag, val in (("actionDate", w["date"]), ("actionCode", ""), ("type", "President"),
+                     ("text", "Vetoed by President." if w["what"] == "vetoed" else "Signed by President.")):
+        ET.SubElement(it, tag).text = val
+    ET.SubElement(ET.SubElement(it, "sourceSystem"), "name").text = "White House"
+    acts.insert(0, it)  # (newest first, as the file lists them)
 
 
 def newer_parts(congress, name, b):
@@ -196,7 +227,7 @@ def actions(b):
         out.append({
             "date": a.findtext("actionDate") or "", "time": a.findtext("actionTime") or "",
             "code": a.findtext("actionCode") or "", "type": a.findtext("type") or "",
-            "src": "L" if src.startswith("Library") else "H" if src.startswith("House") else "S",
+            "src": "L" if src.startswith("Library") else "H" if src.startswith("House") else "W" if src == "White House" else "S",
             "text": text(a.findtext("text")),
             "comm": [text(c.findtext("name")) for c in a.findall("committees/item")],
             "votes": [(v.findtext("chamber") or "", v.findtext("rollNumber") or "", v.findtext("url") or "",
@@ -1282,7 +1313,12 @@ def record(congress, p, b):
             continue
         if t.startswith("Signed by President"):
             signed = True
-            add(d, "G", "SIGNED BY THE PRESIDENT", "signed")
+            if a["src"] == "W":
+                # (The White House's statement, white_house(): a law, its number not yet known.)
+                law, law_kind = True, law_kind or "Public"
+                add(d, "G", "SIGNED BY THE PRESIDENT (the White House's statement; Congress's record doesn't show it yet)", "signed")
+            else:
+                add(d, "G", "SIGNED BY THE PRESIDENT", "signed")
             continue
         m = re.match(r"Became (Public|Private) Law No: (\d+-\d+)", t)
         if m:
@@ -1297,7 +1333,7 @@ def record(congress, p, b):
             continue
         if t.startswith("Vetoed by President"):
             vetoed = True
-            add(d, "G", "VETOED by the President", "vetoed")
+            add(d, "G", "VETOED by the President" + (" (the White House's statement; Congress's record doesn't show it yet)" if a["src"] == "W" else ""), "vetoed")
             continue
         if a["type"] == "Veto" or codes & {"32000", "33000", "34000", "35000"}:
             if re.search(r"objections of the President to the contrary notwithstanding (?:Passed|Agreed)|Passed (?:House|Senate) over veto", body) \
