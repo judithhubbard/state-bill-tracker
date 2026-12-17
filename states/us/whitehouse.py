@@ -67,6 +67,22 @@ def posts(agent, feed=False):
     return out
 
 
+def message(page):
+    """A statement page's veto message -> (signer's line, day, [paragraphs]) or None."""
+    ps = [html.unescape(re.sub(r"<[^>]+>", "", x)).replace("\xa0", " ").strip() for x in re.findall(r"<p(?:\s[^>]*)?>(.*?)</p>", page, re.S)]
+    i = next((k for k, x in enumerate(ps) if re.fullmatch(r"TO THE (?:HOUSE OF REPRESENTATIVES|SENATE):", x)), None)
+    j = next((k for k, x in enumerate(ps) if i is not None and k > i and re.match(r"THE WHITE HOUSE,?$", x)), None)
+    if i is None or j is None or j + 1 >= len(ps):
+        return None
+    body = [x for x in ps[i + 1:j] if x]
+    signer = body.pop() if body and body[-1].isupper() else ""
+    try:
+        day = datetime.strptime(ps[j + 1].rstrip("."), "%B %d, %Y").date().isoformat()
+    except ValueError:
+        return None
+    return signer, day, body
+
+
 def fetch(folder, agent):
     """Adds new statements to folder/whitehouse.json. Returns how many bills were new."""
     path = os.path.join(folder, "whitehouse.json")
@@ -89,6 +105,21 @@ def fetch(folder, agent):
             have[n] = {"what": what, "date": day, "url": url, "title": html.unescape(title).strip()}
     if feed:
         meta["feed"] = today
+    # Each veto's statement page, once: it is the veto message itself ("TO THE HOUSE OF REPRESENTATIVES: ..."), read by
+    # convert.py's veto_message() until the House prints it as a document.
+    for n, e in have.items():
+        page = os.path.join(folder, "whitehouse", f"{n}.html")
+        if e.get("what") != "vetoed" or os.path.exists(page):
+            continue
+        try:
+            time.sleep(1)
+            s = _get(e["url"], agent)
+        except Exception as x:  # noqa: BLE001
+            print(f"White House statements: {n}'s page not read ({type(x).__name__})")
+            continue
+        if re.search(r"TO THE (?:HOUSE OF REPRESENTATIVES|SENATE):", s):
+            os.makedirs(os.path.dirname(page), exist_ok=True)
+            open(page, "w").write(s)
     os.makedirs(folder, exist_ok=True)
     have["_read"] = meta
     tmp = path + ".tmp"

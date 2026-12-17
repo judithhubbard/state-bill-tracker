@@ -417,7 +417,23 @@ def veto_file(congress, n):
 
 
 def veto_message(congress, b):
-    """The President's veto message ({year, signer, text}) from the House document fetch.py saved, or None."""
+    """The President's veto message ({year, signer, text}) from the House document fetch.py saved, or None; until the
+    House prints it, the White House's statement of the veto (states/us/whitehouse.py, 2026-12-17)."""
+    got = _veto_doc(congress, b)
+    if got:
+        return got
+    num = PREFIX.get(b.findtext("type") or "", "") + (b.findtext("number") or "")
+    page = os.path.join(folder(congress), "whitehouse", f"{num}.html")
+    if os.path.exists(page):
+        from states.us import whitehouse
+        m = whitehouse.message(open(page, encoding="utf-8", errors="replace").read())
+        if m:
+            signer, day, paras = m
+            return {"year": int(day[:4]), "signer": P.governor_on(day), "text": "\n".join(paras)}
+    return None
+
+
+def _veto_doc(congress, b):
     for a in actions(b):
         m = VETO_DOC.search(a["text"])
         if not m or int(m.group(1)) != congress:
@@ -881,6 +897,15 @@ def crs_paragraphs(b):
     raw = re.sub(r"<li[^>]*>", "\n- ", raw, flags=re.I)
     paras = [text(re.sub(r"<[^>]+>", "", x)) for x in raw.split("\n")]
     paras = [x for x in paras if x]
+    # A vehicle bill (its text replaced by another's) can carry two analyses in one summary: "Two analyses are included
+    # below. The first, updated analysis ...", then the old bill's after "The analysis below is based on the bill text as
+    # originally introduced." Only the first, about the bill as it now stands (2026-12-17, the owner: H.R. 185 of the
+    # 119th, the Epstein Files Transparency Act II, also described the "Responsible Legislating Act" it replaced).
+    if paras and re.match(r"(?:Two|Three) analyses are included below", paras[0], re.I):
+        paras = paras[1:]
+        cut = next((i for i, x in enumerate(paras) if re.match(r"The (?:second |next )?analysis below is based on (?:the )?bill text as (?:originally )?introduced", x, re.I)), None)
+        if cut:
+            paras = paras[:cut]
     # The first paragraph is often the bill's short title alone ("<b>Removing Extraneous ... Act</b>").
     if paras and len(paras) > 1 and not re.search(r"[.:;]$", paras[0]) and len(paras[0]) < 300:
         paras = paras[1:]
