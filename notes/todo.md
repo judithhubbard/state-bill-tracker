@@ -600,6 +600,35 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
   Third pass 2026-12-10: Connecticut and Florida's House built (check in a few days that the first copies finished:
   "tally sheets read" and "House committee votes" in the download logs); Arizona 2023 done. Left: Indiana (ask IGA for the vote sheets). DC: built 2026-12-02
   (Can be done now, item 5).
+- **Before Pro (a paid tier: alerts, exports, team lists) can launch (the owner, 2026-12-17).** The plan: the owner's doc
+  "State Bill Tracker Pro: a one-page plan" (claude.ai/artifact/YQ3ZXKJ2m73fcein2rAiKQ); the sources' terms:
+  notes/data-terms.md; the 2026-12-14 discussion: the pro-plan-history memory. A state not cleared by launch stays out of
+  Pro's features at first (the free site unchanged); Pro needn't wait for the slowest one.
+  - *Data permissions:*
+    - Kentucky: the agreement (next item).
+    - LegiScan (TN, OK, ME, RI; VT's and DC's fallbacks): its Terms §3.5 bar reselling "the Services", while the data is
+      CC BY 4.0. Check whether the 2026-12-14 email ("Permission to offer a paid service using LegiScan data") went out:
+      it isn't in notes/data-requests.md. Either way, move ME, RI and TN to Open States' public-domain *bulk* files
+      (measured 2026-12-14, states/LEGISCAN.md: ME no loss, RI loses committee votes, TN loses co-sponsors) unless their
+      legislatures answer first. Oklahoma: keep LegiScan only for its staff summaries, with credit, or get the
+      Legislative Service Bureau's permission (asked 2026-11-24).
+    - Open States' API key is "free for research and civic use". Before Pro, nothing paid may rest on it: Arizona to
+      apps.azleg.gov (after January); Alabama's 2027 copy (read through the API) to the bulk files; openstates_check.py
+      to the bulk files, or ask Plural.
+    - South Carolina ("personal, not commercial, uses") and Alaska (permission to reproduce): ask.
+    - Courtesy notes to the states that gave permission for the free site: Arizona's webmaster, Hawaii's IT, Utah. Reread
+      the DC LIMS and Indiana key terms.
+    - Ballotpedia photos (about 400 legislators, non-commercial only): switch them off in photos.py, or ask
+      editor@ballotpedia.org.
+  - *Credits and conditions carried into Pro:* LegiScan (CC BY 4.0), Utah and Minnesota (credit the source), Commons
+    photo credits, in exports too (or leave photos out). New York Senate data: no use relating to political fundraising,
+    a term Pro's customers accept. Virginia: never the LIS API.
+  - *Ethics (the owner's guardrails, 2026-12-14):* one public price for everyone; no sales to Tompkins County or bodies
+    the Legislature funds; no county staff, time, email or title in the business; list the income on her disclosure;
+    recuse from any vote touching it; a short note to the ethics board.
+  - *The business:* accounts (the site keeps nothing personal now: a privacy policy and terms of service for paid
+    accounts), payments (Stripe, already used for contributions), the paid features themselves, and the wording (never
+    "nonprofit"; the free site stays nonpartisan and uncluttered).
 - **Kentucky: a commercial-use agreement for Pro (the owner, 2026-12-17; to send, before the session opens Jan 5).**
   KRS 61.874 (and KRS 7.520 for electronic access) make commercial use of the LRC's records unlawful without an agreement:
   a certified statement of purpose and a contract, the fee set from the Commission's costs (estimated a few hundred
