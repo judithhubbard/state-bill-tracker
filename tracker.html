@@ -1072,7 +1072,7 @@ table.st col.c-m { width: 80px; }
 .list.folded > .billrow > details > summary .stw { display: none; }
 /* An opened law or veto: the outcome's line under the steps says it, with the governor's page (2026-12-15's review:
    "Signed into law · Chapter 432 · Dec 14, 2026" twice). */
-details[open] > summary .stg:is(.s5, .s6) + .stw { display: none; }
+details[open] > summary .stg:is(.s5, .s6) + .stw:not(.ov) { display: none; }
 /* (Not the bill row inside a card, the bill its contents went into: partHead(), laid out as on the Bills list.) */
 .wcard .wstatus { min-width: 0; }
 .wcard .whead h3 { margin: 4px 0 0; font: 700 17px/1.3 var(--body); }
@@ -1378,6 +1378,13 @@ ul.impact { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 7
 /* Passed both houses in different versions: "Final version" between the join and the governor. */
 .road.agree { grid-template-columns: auto 116px 14px 80px 26px 112px 14px 94px; }
 .road .rl.mid { align-self: center; }
+/* The override on the road itself (roadPic()'s .ovx), on panels wide enough for it; the row under it (.ovroad) otherwise. */
+.road .rp.ovx, .road .rj.ovx { display: none; }
+@container nx (min-width: 660px) {
+  .road.ovr { grid-template-columns: auto 116px 14px 80px 26px 94px 26px 118px 26px 62px; }
+  .road.ovr.agree { grid-template-columns: auto 116px 14px 80px 26px 112px 14px 94px 26px 118px 26px 62px; }
+  .road .rp.ovx { display: flex; } .road .rj.ovx { display: block; } .ovroad.narrow { display: none; }
+}
 /* The override's own row under a vetoed bill's road (overrideRoad()). */
 .ovroad { display: grid; grid-template-columns: auto auto 14px auto 14px auto; align-items: center; justify-content: start; margin: 4px 0 6px; }
 .ovroad .rh { font: 700 11px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); padding-right: 14px; white-space: nowrap; }
@@ -2416,6 +2423,21 @@ const vetoDay = (b) => (b.stage === 6 && b.dates.vetoed ? `<p class="rwnote stan
 // The override, while one is under way or after one was tried (2026-12-17, the owner, on Congress's H.R. 185): its own
 // short row under the road, "OVERRIDE  [✓ House 415–5] — [Senate] — Law", each house's vote in the order taken; the
 // house that votes next outlined in gold. (A row of its own: two more steps on the road would be too wide for a phone.)
+function overrideSteps(b) {
+  if (b.stage !== 6 || UNI) return null;
+  const vs = vetoVotes(b), open = DATA.current && vetoOpen(b);
+  if (!vs.length && !open) return null;
+  const short = (h) => { const n = HOUSE[h] || ""; return n.length > 10 ? n.split(" ")[0] : n; };
+  const first = b.vers[0]?.p[0] || LOW;
+  let next = true;
+  const steps = [first, first === "S" ? LOW : "S"].map((h) => {
+    const v = vs.filter((x) => x.house === h).pop();
+    if (v) return { h, state: voteCarried(v) ? "done" : "stop", label: `${short(h)} ${v.yes}–${v.no}`, tip: `${HOUSE[h]}: ${voteCarried(v) ? "voted to override" : "the override failed"} ${fmtDate(v.date)}, ${v.yes}–${v.no}` };
+    const state = open && next ? "now" : "ahead"; next = false;
+    return { h, state, label: short(h), tip: state === "now" ? `The ${HOUSE[h]} votes on the override next` : `Then the ${HOUSE[h]}` };
+  });
+  return { steps, lost: vs.some((v) => !voteCarried(v)) };
+}
 function overrideRoad(b) {
   if (b.stage !== 6 || UNI) return "";
   const vs = vetoVotes(b), open = DATA.current && vetoOpen(b);
@@ -2432,7 +2454,7 @@ function overrideRoad(b) {
   });
   const lost = vs.some((v) => !voteCarried(v));
   const line = (on) => `<span class="rl${on ? " on" : ""}"></span>`;
-  return `<div class="ovroad" role="img" aria-label="${esc(`Override: ${order.map((h) => { const v = vs.filter((x) => x.house === h).pop(); return `${HOUSE[h]} ${v ? `${voteCarried(v) ? "overrode" : "failed"} ${v.yes}–${v.no}` : "not yet"}`; }).join("; ")}`)}">`
+  return `<div class="ovroad${b.vers.length && !UNI ? " narrow" : ""}" role="img" aria-label="${esc(`Override: ${order.map((h) => { const v = vs.filter((x) => x.house === h).pop(); return `${HOUSE[h]} ${v ? `${voteCarried(v) ? "overrode" : "failed"} ${v.yes}–${v.no}` : "not yet"}`; }).join("; ")}`)}">`
     + `<span class="rh">Override</span>${pills[0]}${line(vs.some((v) => v.house === order[0] && voteCarried(v)))}${pills[1]}${line(false)}<span class="rp ${lost ? "stop" : "ahead"}">${lost ? "Veto stands" : "Law"}</span></div>`;
 }
 // The bill's own veto message, right under its road and its dated sentence (2026-12-07, the owner): plainly titled, a
@@ -3241,7 +3263,8 @@ function commWhere(b) {
 // The status label (colored by stage, lists_pages/rows.css's .stg) and the grey line under it.
 function statusText(b) {
   const [t, small, over] = statusParts(b);
-  return `<span class="stg s${BillFacts.shade(b.stage, t)}${over}">${esc(t)}</span><span class="stw">${esc(small)}</span>`;
+  const ov = b.stage === 6 && DATA.current && !UNI && vetoOpen(b) ? " ov" : "";
+  return `<span class="stg s${BillFacts.shade(b.stage, t)}${over}">${esc(t)}</span><span class="stw${ov}">${esc(small)}</span>`;
 }
 
 // ---- What's next and who to contact (current session only) ----
@@ -5336,7 +5359,8 @@ function planFor(b, stance = "support") {
       what = `<p class="when">Next: an override vote. ${ov.fact.replace(/by unanimous consent/, (m) => TERM(m, "With no roll call, because no member objected, so the record doesn't show how each one voted."))}</p>`;
       book.reps(BOTH, A("vote to override the veto", "vote to sustain the veto"));
     }
-    if (!opp) b.vers.forEach((v) => book.sponsor(v, "press for an override vote"));
+    // (Not a sponsor whose own house has already overridden: nothing left for them to press for there.)
+    if (!opp) b.vers.filter((v) => !doneH.has(v.p[0])).forEach((v) => book.sponsor(v, "press for an override vote"));
   } else if (b.stage === 6) {
     // A two-year session can still take a new bill after a first-year veto.
     const again = live ? "file it again as a new bill this session" : "reintroduce it next session";
@@ -5856,6 +5880,18 @@ function roadPic(b, dead = false) {
       out.push(pill(R.agree, label, tip, "1/6/3/7", ` mid${rw || R.now?.conf ? " two" : ""}`).replace(/<\/span>$/, R.now?.conf ? "<small>then both houses vote on its version</small></span>" : "</span>"), `<span class="rl mid${R.agree === "done" ? " on" : ""}" style="grid-area:1/7/3/8"></span>`);
     }
     out.push(pill(R.gov === "veto" ? "veto" : R.gov, govLabel, govTip, R.agree ? "1/8/3/9" : "1/6/3/7", " mid"));
+    // (The override after "Vetoed", on the same road where the panel is wide enough: a split to each house's vote, joined
+    // again at "Law"; overrideRoad()'s row under the road instead on narrower panels. 2026-12-17, the owner: "I expected
+    // the flowchart to be continuous".)
+    const ov = overrideSteps(b);
+    if (ov) {
+      const c = R.agree ? 9 : 7, [yB, yM, yH] = arrowOn ? [64, 39, 78] : [50, 32, 64];
+      const st = R.lanes.map((l) => ov.steps.find((s) => s.h === l.h));
+      out.push(`<svg class="rj ovx" style="grid-area:1/${c}/3/${c + 1}" viewBox="0 0 26 ${yH}" preserveAspectRatio="none" aria-hidden="true">${st.map((s, i) => `<path class="${s.state === "done" || s.state === "stop" ? "on" : ""}" d="M0 ${yM}C13 ${yM} 13 ${i ? yB : 14} 26 ${i ? yB : 14}"/>`).join("")}</svg>`);
+      st.forEach((s, i) => out.push(pill(s.state, s.label, s.tip, `${i + 1}/${c + 1}`, " ovx")));
+      out.push(`<svg class="rj ovx" style="grid-area:1/${c + 2}/3/${c + 3}" viewBox="0 0 26 ${yH}" preserveAspectRatio="none" aria-hidden="true">${st.map((s, i) => `<path class="${s.state === "done" ? "on" : ""}" d="M0 ${i ? yB : 14}C13 ${i ? yB : 14} 13 ${yM} 26 ${yM}"/>`).join("")}</svg>`);
+      out.push(pill(ov.lost ? "stop" : "ahead", ov.lost ? "Veto stands" : "Law", ov.lost ? "The override failed: the veto stands" : "If both houses override, it becomes law", `1/${c + 3}/3/${c + 4}`, " mid ovx"));
+    }
   } else {
     out.push(`<span class="rl${R.lanes[0].floor === "done" ? " on" : ""}" style="grid-area:1/5"></span>`, pill(R.gov === "veto" ? "veto" : R.gov, govLabel, govTip, "1/6"));
   }
@@ -5864,7 +5900,7 @@ function roadPic(b, dead = false) {
     : R.now?.conf ? "; a conference committee, then both houses vote on its version: next"
     : rw ? `; ${R.agree === "done" ? "the houses agreed on the new text" : "a vote on the new text: next"}`
     : R.now?.step === "final" ? `; ${STATE.engrossedBoth.label.toLowerCase()}: ${R.agree === "stop" ? "never voted" : "next"}` : "; final version: next";
-  return `<div class="road${rows === 1 ? " one" : ""}${R.agree ? " agree" : ""}${asym ? ` asym${R.lanes[0].h === R.now.h ? "" : " low"}` : ""}${rw ? " rw" : ""}${b.stage === 5 ? " law" : ""}${arrowOn ? " arrow" : ""}" role="img" aria-label="${esc(`${rw ? `${HOUSE[rw.h === "S" ? LOW : "S"]}: passed an earlier text; ${HOUSE[rw.h]}: passed its new text` : said}${agreeSaid}; ${R.final}: ${R.gov === "done" ? "done" : R.gov === "veto" ? "vetoed" : R.gov === "now" ? "next" : "not yet"}.`)}">${out.join("")}</div>${rewriteNote(b)}${standNote(b, R)}`;
+  return `<div class="road${rows === 1 ? " one" : ""}${R.agree ? " agree" : ""}${rows === 2 && overrideSteps(b) ? " ovr" : ""}${asym ? ` asym${R.lanes[0].h === R.now.h ? "" : " low"}` : ""}${rw ? " rw" : ""}${b.stage === 5 ? " law" : ""}${arrowOn ? " arrow" : ""}" role="img" aria-label="${esc(`${rw ? `${HOUSE[rw.h === "S" ? LOW : "S"]}: passed an earlier text; ${HOUSE[rw.h]}: passed its new text` : said}${agreeSaid}; ${R.final}: ${R.gov === "done" ? "done" : R.gov === "veto" ? "vetoed" : R.gov === "now" ? "next" : "not yet"}.`)}">${out.join("")}</div>${rewriteNote(b)}${standNote(b, R)}`;
 }
 // The share of past sessions' bills that got through the step the bill is on (build_data.py's insights.steps, and the
 // odds for the governor), as a sentence; "" when too few bills went through it to say. The sentence is billfacts.js's
@@ -5957,6 +5993,12 @@ function repVotes(b, p) {
     const where = v.kind === "C" ? `in the ${commWord(commPlain(v.committee || "committee"))}`
       : first ? `on the ${HOUSE[L.house]}'s version` : `when the ${UNI ? BODY : HOUSE[L.house]} passed it`;
     out.push({ v, how, kind: v.kind, line: `${did} ${where}, ${fmtDate(v.date)}` });
+  }
+  // Their house's vote to override a veto (2026-12-17, the owner: Rep. Riley's thank row named only the House's passage).
+  const ov = b.stage === 6 || overriddenLaw(b) ? vetoVotes(b).filter((v) => v.house === L.house).pop() : null, ox = ov && voteOf(ov, L);
+  if (ox && !/if present/i.test(ox)) {
+    const how = ox === "Yes" ? "yes" : ox === "No" ? "no" : "";
+    out.push({ v: ov, how, kind: "F", line: `${how ? `voted ${how}` : "didn't vote"} to override the veto, ${fmtDate(ov.date)}` });
   }
   return out;
 }
@@ -6591,8 +6633,12 @@ function thankRows(b, stance, rows) {
     const one = xs.every((x) => x.v === xs[0].v), x = xs[0];
     const month = new Date(`${x.v.date}T12:00`).toLocaleDateString("en-US", { month: "long" });
     const where = /^voted \w+ on the/.test(x.line) ? ` (${x.line.replace(/^voted \w+ /, "").replace(/, [A-Z].*$/, "")})` : ` when the ${HOUSE[x.v.house] || BODY} passed it`;
+    // (Their latest vote was on the override, 2026-12-17: thanked for that one.)
+    const ov = one && / the veto, /.test(x.line);
     out.push({ k: "thx:reps", kind: "thanks", label: `Thank your ${ps.length > 1 ? "legislators" : MEMBER[ps[0].house]}, ${titledList(ps)}`,
-      desc: votesLine(b, ps), people: ps, thank: `Thank you for voting ${want === "yes" ? "for" : "against"}`, thankWhen: one ? `${where} in ${month}` : "" });
+      desc: votesLine(b, ps), people: ps, overrode: ov ? x.v.house : "",
+      thank: ov ? `Thank you for voting to ${want === "yes" ? "override" : "sustain"} ${EXEC.the}'s veto of` : `Thank you for voting ${want === "yes" ? "for" : "against"}`,
+      thankWhen: ov ? "" : one ? `${where} in ${month}` : "" });
   }
   // The executive, once they decided as you wanted (a law they signed, a veto).
   const done = b.stage === 5 && signedLaw(b) && !opp ? ["signing", b.dates.signed] : b.stage === 6 && opp ? ["vetoing", b.dates.vetoed] : null;
@@ -6638,7 +6684,12 @@ function taDraft(b, g, stance, all) {
   let subject, line;
   if (g.kind === "vote" && g.what) { subject = `Please vote ${opp ? "no" : "yes"} on ${g.what} of ${n}`; line = `I'm writing to ask you to vote ${opp ? "no" : "yes"} on ${g.what} of ${what}.`; }
   else if (g.kind === "vote") { subject = `Please vote ${opp ? "no" : "yes"} on ${n}${md}`; line = `I'm writing to ask you to vote ${opp ? "no" : "yes"} on ${what}${when || (g.cw ? `, when it comes before ${g.cw}` : ", when it comes to a vote")}.`; }
-  else if (g.kind === "thanks") { subject = `Thank you: ${n}`; line = `${g.thank} ${what}${g.thankWhen || ""}. ${thankOutcome(b, opp, !!g.gov)}`.trim(); }
+  else if (g.kind === "thanks") {
+    // (Thanked for an override vote while the other house hasn't voted: what's hoped of that house, not a request to them.)
+    const other = g.overrode && b.stage === 6 && !UNI && !vetoVotes(b).some((v) => v.house !== g.overrode) ? HOUSE[g.overrode === "S" ? LOW : "S"] : "";
+    const after = other ? (opp ? "" : `I hope the ${other} votes to override too.`) : thankOutcome(b, opp, !!g.gov);
+    subject = `Thank you: ${n}`; line = `${g.thank} ${what}${g.thankWhen || ""}. ${after}`.trim();
+  }
   // The override vote at the executive's step: thanks first when their passage vote was the visitor's side (one message).
   else if (g.please) {
     // (Their passage vote, either way: "Thank you for voting against ..." or "I know you voted for ..., but ...".)
@@ -10959,6 +11010,9 @@ function fillDetail(el) {
   // (Who decides can depend on every bill's history: meetings().)
   if (MISSING.size) return waitIn(d, Promise.all([...MISSING].map((k) => need(k))), again);
   d.dataset.done = "1";
+  // (A veto's override under way is known once its votes are here, from the shards: the row's grey line redrawn,
+  // "House overrode 415–5 · Senate next"; 2026-12-17, the owner saw only "Vetoed" on H.R. 185.)
+  if (b.stage === 6) { const sw = el.querySelector(":scope > summary .bstat"); if (sw) sw.innerHTML = sw.innerHTML.replace(/<span class="stg[\s\S]*$/, statusText(b)); }
   // The panel's headings sit one level below the heading the bill is under (the page's title in the list, the card's
   // title on the watchlist), so a screen reader's outline skips no level.
   const lv = headingLevel(d);
