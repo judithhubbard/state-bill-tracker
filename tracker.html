@@ -127,6 +127,12 @@ html.embed body { padding: 0; background: var(--sheet); }
 .nudge > .nudge-x { position: absolute; top: -2px; right: 0; }
 .nudge .nudge-t { flex: 1 1 200px; min-width: 0; }
 .nudge .nudge-star { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.nudge.actstar { display: block; flex: 1 1 100%; margin: 2px 0 0; padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); }
+.nudge.actstar .nudge-t, .nudge.actstar .nudge-star { display: inline; }
+.nudge.actstar .ns { color: var(--star, var(--gold)); margin-right: 5px; }
+.nudge.actstar .linkish[data-emailme] { margin-left: 6px; }
+.ta-did .emailbox.actmail { flex: 1 1 100%; }
+.ta-did .emailbox.actmail form { margin: 4px 0 2px !important; }
 .nudge .nudge-star .ns { color: var(--star, var(--gold)); text-decoration: none; display: inline-block; margin-right: 5px; }
 .nudge-x { appearance: none; border: 0; background: none; padding: 2px 6px; margin-left: auto; font-size: 18px; line-height: 1; color: var(--ink-2); cursor: pointer; border-radius: 4px; }
 .nudge-x:hover { color: var(--ink); background: rgba(0,0,0,.06); }
@@ -5608,9 +5614,16 @@ function standNote(b, R) {
     : l.floor === "stop" ? (l.held === "rules" ? `the ${H(l.h)} Rules Committee held it, and the full ${H(l.h)} never voted on it`
       : l.comm === "skip" ? `the full ${H(l.h)} never voted on it` : `${full ? `a ${H(l.h)} committee` : "a committee"} approved it, but the full ${H(l.h)} never voted on it`)
     : l.comm === "skip" && l.skipWhy === "c" ? `the ${H(l.h)} put it straight on its calendar, without a committee` : "";
-  const done = R.lanes.filter((l) => l.floor === "done" && l.date).sort((x, y) => (x.date < y.date ? -1 : 1));
+  const fst = (l) => l.first || l.date;
+  const done = R.lanes.filter((l) => l.floor === "done" && l.date).sort((x, y) => (fst(x) < fst(y) ? -1 : 1));
   let out = "";
-  if (done.length >= 2) out = `Passed the ${H(done[0].h)} on ${fmtDate(done[0].date)}${how(done[0])} and the ${H(done[1].h)} on ${fmtDate(done[1].date)}${how(done[1])}.`;
+  if (done.length >= 2) {
+    // (The first house passed it again after the second, which passed it once: it took the second house's changes. Not
+    // where both passed it again, as after a governor's changes.)
+    const [a, z] = done, again = fst(a) < z.date && a.date >= z.date && fst(z) === z.date;
+    out = `Passed the ${H(a.h)} on ${fmtDate(again ? fst(a) : a.date)}${how(a)} and the ${H(z.h)} on ${fmtDate(z.date)}${how(z)}.`
+      + (again ? ` The ${H(a.h)} passed it again ${a.date === z.date ? "the same day" : `on ${fmtDate(a.date)}`}, with the ${H(z.h)}&rsquo;s changes.` : "");
+  }
   else if (done.length === 1) {
     const l = done[0], o = R.lanes.find((x) => x !== l), w = o ? where(o, true) : "";
     out = `Passed the ${H(l.h)} on ${fmtDate(l.date)}${how(l)}.${w ? ` ${w[0].toUpperCase()}${w.slice(1)}.` : ""}`;
@@ -5681,7 +5694,10 @@ function roadOf(b, dead = false) {
   const passed = (h) => { const ds = ((h === "S" && !UNI ? D.passSAll : D.passAAll) || []).filter((d) => !D.died || d > D.died); return ds[ds.length - 1] || ""; };
   const vIn = (h) => (STATE.oneNumber ? b.vers[0] : b.vers.find((v) => v.p[0] === h));
   const inComm = (v) => !!(v && v.committee && /committee/i.test(v.statusDesc || ""));
-  const lanes = houses.map((h) => ({ h, comm: passed(h) ? "done" : "", floor: passed(h) ? "done" : "", v: vIn(h), date: passed(h) }));
+  // (first: the house's first passage, where it passed again later: New Jersey's S4304 of 2026, Senate Oct 22, then again
+  // Dec 17 with the Assembly's changes; "the Senate on Dec 17" alone hid the October vote, 2026-12-17, the owner.)
+  const firstPass = (h) => ((h === "S" && !UNI ? D.passSAll : D.passAAll) || []).filter((d) => !D.died || d > D.died)[0] || "";
+  const lanes = houses.map((h) => ({ h, comm: passed(h) ? "done" : "", floor: passed(h) ? "done" : "", v: vIn(h), date: passed(h), first: firstPass(h) }));
   let now = null;   // {h, step: "comm" | "floor"} or {step: "gov"}
   const lane = (h) => lanes.find((l) => l.h === h);
   // (A stalled pair: the lead's own steps only, stalledLanes().)
@@ -9647,6 +9663,31 @@ function followNudge(b) {
   return `<p class="nudge" data-nudgebox="follow"><button type="button" class="linkish nudge-star" data-nudge="star" data-idx="${b.idx}"><span class="ns" aria-hidden="true">☆</span>Star this bill</button><span class="nudge-t">See it on your Watchlist when it moves.</span><button type="button" class="nudge-x" data-nudge="no" data-which="follow" aria-label="No thanks" title="No thanks">×</button></p>`;
 }
 const FOLLOW_SHOWN_AT = new Set();
+// (d) After a message is copied or sent (2026-12-17, the owner: of the 40 days' 6 copied messages, 1 bill was starred, so
+// people who wrote had no way back to it): a line under the draft to star the bill, saying where it's kept; once starred,
+// "Email me when it moves" (lists_pages/emails.js's sign-up) where the emails are offered. Once per bill in a visit, not on
+// a starred bill; its × ends it for good (abt:nudge's "act"). GoatCounter: nudge/act/shown|starred|dismissed.
+const ACT_STAR_AT = new Set();
+function actStar(b, did) {
+  if (!did || did.querySelector('[data-nudgebox="act"]') || isWatched(b) || nudgeGet("act") === "no" || ACT_STAR_AT.has(billKey(b))) return;
+  ACT_STAR_AT.add(billKey(b));
+  countUse("nudge/act/shown");
+  did.insertAdjacentHTML("beforeend", `<span class="nudge actstar" data-nudgebox="act" data-emailarea><button type="button" class="linkish nudge-star" data-nudge="actstar" data-idx="${b.idx}"><span class="ns" aria-hidden="true">☆</span>Star this bill</button> <span class="nudge-t">to find it again on your Watchlist. It&rsquo;s saved in this browser, no account needed.</span><button type="button" class="nudge-x" data-nudge="no" data-which="act" aria-label="No thanks" title="No thanks">×</button></span>`);
+}
+function actStarred(b, line) {
+  // (Emails already on for starred bills, in this browser: the bill joins them by itself, so it says so; 2026-12-17.)
+  const any = typeof BillEmails !== "undefined" ? BillEmails.link("", false) : "", on = !!any && !BillEmails.link("", true);
+  line.innerHTML = `<span class="nudge-t"><span class="ns" aria-hidden="true">★</span><b>Starred.</b> It&rsquo;s on your Watchlist${on ? ", and you&rsquo;ll get an email when it moves" : ""}.</span>`;
+  // (Not signed up: the address box at once, under it, in the same box, no link to open it: 2026-12-17, the owner.)
+  if (!any || on) return;
+  line.insertAdjacentHTML("afterend", '<div class="emailbox actmail"></div>');
+  if (!BillEmails.offer(line.nextElementSibling, "Email me when it moves, at most one email per day.")) {
+    line.nextElementSibling.remove();
+    line.querySelector(".nudge-t").insertAdjacentHTML("beforeend", ` ${any.replace(">Email me updates<", ">Email me when it moves<")}`);
+    line.closest(".ta-did")?.setAttribute("data-emailarea", "");
+    line.insertAdjacentHTML("afterend", '<div class="emailbox actmail"></div>');
+  }
+}
 // (b) A decision close at hand: the person who decides, their row lit. The governor's desk (the governor can act any day,
 // so the deadline is never the lead: 2026-12-05, the owner), New York's bills waiting to be called for, a floor vote set
 // for the next week, or the bill on a committee's agenda in the next week. { kind, lead, rest } (plain text).
@@ -9678,8 +9719,24 @@ function wireNudges() {
     if (n.dataset.nudge === "no") {
       const which = n.dataset.which;
       nudgeSet(which, "no"); countUse(`nudge/${which}/dismissed`);
+      if (which === "act") { n.closest("[data-nudgebox]")?.remove(); return; }
       if (which === "follow") { document.querySelectorAll('[data-nudgebox="follow"]').forEach((x) => x.remove()); document.querySelectorAll(".nudged").forEach((x) => x.classList.remove("nudged")); }
       else { const b = BILLS[+n.dataset.idx]; if (b) taRedraw(b); }
+      return;
+    }
+    if (n.dataset.nudge === "actstar") {
+      const b = BILLS[+n.dataset.idx], line = n.closest("[data-nudgebox]");
+      if (!isWatched(b)) toggleWatch(b);
+      nudgeSet("follow", "done");
+      countUse("nudge/act/starred");
+      refreshWatchButtons(b);
+      // (Starring redraws the panel: the line goes in the new draft, under "Did you send it?".)
+      let here = line?.isConnected ? line : null;
+      if (!here) {
+        const d = document.querySelector(`.ta[data-ta="${b.idx}"] .ta-did`);
+        if (d) { d.insertAdjacentHTML("beforeend", '<span class="nudge actstar" data-nudgebox="act"></span>'); here = d.lastElementChild; }
+      }
+      if (here) actStarred(b, here);
       return;
     }
     if (n.dataset.nudge === "star") {
@@ -11561,13 +11618,14 @@ function wire() {
         document.body.append(a); a.click(); a.remove();
         countUse(`act/sent/${how}`);
       } else {
-        copyText(ts, `${d.to.length ? `To: ${d.to.join(", ")}\n` : ""}Subject: ${d.subject}\n\n${body}`, true);
+        copyText(ts, `${d.to.length ? `To: ${d.to.join(", ")}\n` : ""}Subject: ${d.subject}\n\n${body}`);
         countUse("act/copied");
       }
       step("contacted");
       TA_STATE.set(k, { ...st, asked: g.k });
       const li = ts.closest("li");
       if (li && !li.querySelector(".ta-did")) li.querySelector(".ta2-draft")?.insertAdjacentHTML("beforeend", `${taDidAsk(b)}`);
+      actStar(b, li?.querySelector(".ta-did"));
       return;
     }
     const ty = e.target.closest("[data-ta-yes], [data-ta-no]");
@@ -11585,7 +11643,10 @@ function wire() {
         countUse("act/noted");
         const host = ty.closest("#list, #openNow, #wlList, #govRec") || document;
         redrawWatchButtons(b);
-        shareNudge(b, host.querySelector(`.ta[data-ta="${b.idx}"]`));
+        // (The draft's "Glad this helped" waits for this answer, and only where the share ask doesn't show: one box at a
+        // time, 2026-12-17, the owner.)
+        const near = host.querySelector(`.ta[data-ta="${b.idx}"]`);
+        if (!shareNudge(b, near)) supportNote(near?.querySelector(".ta2-draft") || near);
       } else ty.closest(".ta-did")?.remove();
       return;
     }

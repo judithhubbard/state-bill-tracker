@@ -21,6 +21,11 @@ const button = (url, t) => `<a href="${esc(url)}" style="display:inline-block;pa
 const SIGN = "State Bill Tracker";
 
 // again: the address is signed up already, so this is signing in another browser (its stars join only after the click).
+// To the site's own inbox when someone confirms (index.js's /emails/confirm), 2026-12-17.
+export function newSubscriberMail(got, n) {
+  const say = `Someone signed up for bill emails, about ${got}. Subscribers now: ${n}.`;
+  return { from: FROM, to: [REPLY], subject: `New email subscriber (${n} in all)`, html: shell(`<p style="margin:0">${esc(say)}</p>`), text: `${say}\n` };
+}
 export function confirmMail(to, n, url, again = false) {
   const ask = again ? (n < 0 ? "You asked for emails about a list, on a browser where you hadn’t signed in." : `You asked to sign in on another browser${n > 0 ? ` and add its ${n === 1 ? "starred bill" : `${n} starred bills`} to your emails` : ""}.`)
     : n < 0 ? "You asked for an email when a bill on a list moves." : n ? `You asked for an email when your ${n === 1 ? "starred bill moves" : `${n} starred bills move`}.` : "You asked for an email when your starred bills move.";
@@ -85,6 +90,9 @@ export function signedUp({ often = "d", stars = 1, lists = [], members = [], gov
   const what = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
   return `You signed up for emails about ${what}, ${often === "w" ? "once a week, on Mondays" : "up to once a day"}.`;
 }
+// The contribution line (2026-12-17, the owner: "Chip in", never "Donate": the site isn't a charity), once a week at
+// most (index.js). The link is site_meta.py's SUPPORT.
+const CHIP = "https://buy.stripe.com/00w6oGfNWcyx4DI9R49EI00", CHIP_WORDS = "State Bill Tracker is free and run by one person.";
 export function alertMail(to, bills, key, today, added = [], who = {}) {
   for (const b of bills) {
     // (The whole title, but for the few that run on past 400 characters: ended at a whole word.)
@@ -124,6 +132,6 @@ export function alertMail(to, bills, key, today, added = [], who = {}) {
     html: shell(items.map(({ b, first, also, next, stop }) => `<div style="padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid ${L}"><p style="margin:0 0 4px;font-size:17px;line-height:1.4"><a href="${esc(b.u)}" style="color:${T};font-weight:600;text-decoration:none;white-space:nowrap">${esc(placed(b))}</a> <b>${esc(first)}</b></p>${b.t ? `<p style="margin:0 0 4px;font-size:15px;color:${M}">${esc(b.t)}</p>` : ""}${also ? `<p style="margin:0 0 4px;font-size:15px">${esc(also)}</p>` : ""}${next ? `<p style="margin:0 0 4px;font-size:15px">Next: ${esc(next)}</p>` : ""}${b.lists && b.lists.length ? `<p style="margin:0 0 4px;font-size:14px;color:${M}">On ${esc(b.lists.join(", "))}</p>` : ""}${b.by && b.by.length ? `<p style="margin:0 0 4px;font-size:14px;color:${M}">By ${esc(b.by.join(" and "))}</p>` : ""}<p style="margin:8px 0 0;font-size:14px">${b.act ? `<a href="${esc(`${b.u}?contact`)}" style="color:${T}">${esc(b.act)}</a><span style="color:${M}"> &nbsp;·&nbsp; </span>` : ""}<a href="${esc(stop)}" style="color:${M}">Stop emails about this bill</a></p></div>`).join("")
       + news.map((x) => line(`<b>${esc(x.head)}:</b> ${x.links.map(([t, u]) => `<a href="${esc(u)}" style="color:${T}">${esc(t)}</a>`).join(", ")}`)).join("")
       // (Two groups: the site, then these emails and what can be done about them; the owner, 2026-12-10.)
-      + `<p style="margin:0 0 20px;font-size:15px"><a href="${SITE}/your-bills/" style="color:${T}">See all your bills</a> on <a href="${SITE}/" style="color:${T}">${SIGN}</a></p><p style="margin:0;color:${M};font-size:14px">${esc(signedUp(who))}<br><a href="${esc(set)}" style="color:${M}">Change the frequency</a> &nbsp;·&nbsp; <a href="${esc(unsub)}" style="color:${M}">Unsubscribe</a></p>`),
-    text: items.map(({ b, changed, next, stop }) => `${placed(b)}${b.lists && b.lists.length ? ` (on ${b.lists.join(", ")})` : ""}${b.by && b.by.length ? ` (by ${b.by.join(" and ")})` : ""}${b.t ? `: ${b.t}` : ""}\n${b.u}\nWhat changed: ${changed}\n${next ? `Next: ${next}\n` : ""}${b.act ? `${b.act}: ${b.u}?contact\n` : ""}Stop emails about this bill: ${stop}\n`).join("\n") + news.map((x) => `${x.head}: ${x.links.map(([t]) => t).join(", ")}\n`).join("") + `\nAll your bills: ${SITE}/your-bills/\n\n${signedUp(who)}\nChange the frequency: ${set}\nUnsubscribe: ${unsub}\n${SIGN}: ${SITE}\n` };
+      + `<p style="margin:0 0 20px;font-size:15px"><a href="${SITE}/your-bills/" style="color:${T}">See all your bills</a> on <a href="${SITE}/" style="color:${T}">${SIGN}</a></p>${who.chip ? `<p style="margin:0 0 20px;font-size:14px;color:${M}">${CHIP_WORDS} <a href="${CHIP}" style="color:${M}">Chip in</a> to keep it going.</p>` : ""}<p style="margin:0;color:${M};font-size:14px">${esc(signedUp(who))}<br><a href="${esc(set)}" style="color:${M}">Change the frequency</a> &nbsp;·&nbsp; <a href="${esc(unsub)}" style="color:${M}">Unsubscribe</a></p>`),
+    text: items.map(({ b, changed, next, stop }) => `${placed(b)}${b.lists && b.lists.length ? ` (on ${b.lists.join(", ")})` : ""}${b.by && b.by.length ? ` (by ${b.by.join(" and ")})` : ""}${b.t ? `: ${b.t}` : ""}\n${b.u}\nWhat changed: ${changed}\n${next ? `Next: ${next}\n` : ""}${b.act ? `${b.act}: ${b.u}?contact\n` : ""}Stop emails about this bill: ${stop}\n`).join("\n") + news.map((x) => `${x.head}: ${x.links.map(([t]) => t).join(", ")}\n`).join("") + `\nAll your bills: ${SITE}/your-bills/\n${who.chip ? `\n${CHIP_WORDS} Chip in to keep it going: ${CHIP}\n` : ""}\n${signedUp(who)}\nChange the frequency: ${set}\nUnsubscribe: ${unsub}\n${SIGN}: ${SITE}\n` };
 }

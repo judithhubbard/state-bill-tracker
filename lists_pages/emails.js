@@ -56,8 +56,9 @@ const BillEmails = (() => {
       btn.replaceWith(s);
     } catch (e) { btn.disabled = false; btn.textContent = "Couldn’t turn on emails. Try again."; }
   }
-  function form(box, slug) {
-    box.innerHTML = `<form class="emailme" style="max-width:460px;margin:8px 0 16px"><label style="display:block;font-size:14px;margin:0 0 6px" for="emailmeto">At most one email a day, only when ${slug ? "a bill on this list" : "a starred bill"} moves</label><span style="display:flex;flex-wrap:wrap;gap:8px"><input id="emailmeto" type="email" required autocomplete="email" placeholder="Your email" style="flex:1 1 220px;min-width:0;min-height:40px;box-sizing:border-box;padding:0 12px;font:inherit;font-size:16px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px"><button class="btn act-btn" style="min-height:40px">Email me</button></span><p role="status" style="margin:8px 0 0"></p></form>`;
+  // (label: the line over the address, when the place says it better; focus: not when the box opens by itself.)
+  function form(box, slug, label = "", focus = true) {
+    box.innerHTML = `<form class="emailme" style="max-width:460px;margin:8px 0 16px"><label style="display:block;font-size:14px;margin:0 0 6px" for="emailmeto">${label || `Email me when ${slug ? "a bill on this list" : "a starred bill"} moves, at most one email per day.`}</label><span style="display:flex;flex-wrap:wrap;gap:8px"><input id="emailmeto" type="email" required autocomplete="email" placeholder="Your email" style="flex:1 1 220px;min-width:0;min-height:40px;box-sizing:border-box;padding:0 12px;font:inherit;font-size:16px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px"><button class="btn act-btn" style="min-height:40px">Email me</button></span><p role="status" style="margin:8px 0 0"></p></form>`;
     const f = box.firstChild, say = f.querySelector("[role=status]");
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -70,7 +71,14 @@ const BillEmails = (() => {
       } catch (err) { say.textContent = "Something went wrong. Please try again."; }
       b.disabled = false;
     });
-    f.querySelector("input").focus();
+    if (focus) f.querySelector("input").focus();
+  }
+  // The address box shown at once, with no link to open it (after a bill is starred from "Did you send it?", 2026-12-17,
+  // the owner): true if shown, false where emails aren't offered or this browser already has them.
+  function offer(box, label) {
+    if (!shown() || rec() || !box) return false;
+    form(box, "", label, false);
+    return true;
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest && e.target.closest("[data-emailme]"), slug = b && b.dataset.emailme;
@@ -87,5 +95,5 @@ const BillEmails = (() => {
     setTimeout(sync, 3000);
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") sync(); });
   }
-  return { link, sync };
+  return { link, sync, offer };
 })();

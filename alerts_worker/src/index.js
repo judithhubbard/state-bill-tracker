@@ -12,7 +12,7 @@
 // (Signing up again with an address already signed up sends a sign-in email instead of a confirming one.)
 // A bill is "ny:2025:S120". Opening a link alone changes nothing (mail scanners open links): each page has a button, or
 // POSTs from its script.
-import { confirmMail, alertMail, page, esc } from "./mail.js";
+import { confirmMail, alertMail, newSubscriberMail, page, esc } from "./mail.js";
 
 const SITE = "https://statebilltracker.org";
 const DAY = 864e5;
@@ -209,8 +209,15 @@ async function handle(req, env) {
     const b = await req.json().catch(() => ({}));
     const ask = await env.DB.prepare("SELECT * FROM asks WHERE hash = ? AND expires > ?").bind(await sha(String(b.t || "")), now).first();
     if (!ask || !allowed(env, ask.email)) return json({ error: "expired" }, 404);
-    await env.DB.prepare("INSERT OR IGNORE INTO people (id, email, created, last_sent, stars) VALUES (?, ?, ?, ?, 0)").bind(random(10), ask.email, now, now).run();
+    const made = await env.DB.prepare("INSERT OR IGNORE INTO people (id, email, created, last_sent, stars) VALUES (?, ?, ?, ?, 0)").bind(random(10), ask.email, now, now).run();
     const p = await env.DB.prepare("SELECT * FROM people WHERE email = ?").bind(ask.email).first();
+    // (A new subscriber: a short note to the site's own inbox, 2026-12-17, the owner. What they signed up for and how many
+    // there are now; not the address, which Resend's log has.)
+    if (made.meta?.changes) {
+      const w = JSON.parse(ask.bills), all = await env.DB.prepare("SELECT COUNT(*) n FROM people").first();
+      const got = [w.stars ? `${(w.bills || []).length} starred bill${(w.bills || []).length === 1 ? "" : "s"}` : "", (w.lists || []).length ? `${w.lists.length} list${w.lists.length === 1 ? "" : "s"}` : ""].filter(Boolean).join(" and ") || "updates";
+      await send(env, [newSubscriberMail(got, all.n)]).catch(() => {});
+    }
     // (The link works for an hour after it's first opened, so a mail scanner that opens it first doesn't use it up.)
     const what = JSON.parse(ask.bills);
     await env.DB.batch([...(what.stars ? [env.DB.prepare("UPDATE people SET stars = 1 WHERE id = ?").bind(p.id), ...addBills(env, p.id, what.bills, now)] : []), ...addLists(env, p.id, what.lists, now), ...(what.stars ? addMembers(env, p.id, memberList(what.members), now) : []), env.DB.prepare("UPDATE asks SET expires = MIN(expires, ?) WHERE hash = ?").bind(now + 36e5, ask.hash)]);
@@ -408,7 +415,10 @@ async function mailFor(env, p, today) {
   const ms = (await env.DB.prepare("SELECT m.member, i.name FROM members m LEFT JOIN member_info i ON i.member = m.member WHERE m.person = ? ORDER BY m.since").bind(p.id).all()).results;
   const gov = (x) => x.member.split("|")[1] === "G", nameOf = (x) => x.name || x.member.split("|")[3] || "";
   const members = ms.filter((x) => !gov(x)).map(nameOf), govs = ms.filter(gov).map(nameOf);
-  return alertMail(p.email, list, await keyFor(env, p.id), today, added, { often: p.often, stars: p.stars, lists, members, govs });
+  // ("Chip in" at the end of at most one email a week per person (2026-12-17, the owner): the hits table keeps when it
+  // last went, as the sign-up limits do.)
+  const chip = !(await over(env, `c${p.id}`, 1, 6.5 * 24));
+  return alertMail(p.email, list, await keyFor(env, p.id), today, added, { often: p.often, stars: p.stars, lists, members, govs, chip });
 }
 export async function morning(env, now = Date.now()) {
   const today = isoDay(now), monday = eastern(now).getUTCDay() === 1;
