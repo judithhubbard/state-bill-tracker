@@ -2419,7 +2419,7 @@ function pocketNote(b) {
 }
 // A vetoed bill's dated sentence under its road, where standNote() dates the steps of a bill still moving: "Vetoed on Jun
 // 17, 2026." (The decided bill's grey box below no longer says it.)
-const vetoDay = (b) => (b.stage === 6 && b.dates.vetoed ? `<p class="rwnote stand">Vetoed on ${fmtDate(b.dates.vetoed)}.</p>${overrideRoad(b)}` : "");
+const vetoDay = (b) => (b.stage === 6 && b.dates.vetoed ? `<p class="rwnote stand">Vetoed by ${EXEC.the} on ${fmtDate(b.dates.vetoed)}.</p>${overrideRoad(b)}` : "");
 // The override, while one is under way or after one was tried (2026-12-17, the owner, on Congress's H.R. 185): its own
 // short row under the road, "OVERRIDE  [✓ House 415–5] — [Senate] — Law", each house's vote in the order taken; the
 // house that votes next outlined in gold. (A row of its own: two more steps on the road would be too wide for a phone.)
@@ -3369,6 +3369,9 @@ const LOW = Object.keys(STATE.houses).find((h) => h !== "S");
 const BOTH = ["S", LOW];
 const TITLE = STATE.titles || { S: "Sen.", [LOW]: "Asm." };
 const MEMBER = STATE.memberWords || { S: "state senator", [LOW]: "Assembly member" };
+// "Your senators" when everyone named sits in one house, "Your legislators" when both (2026-12-17, the owner: a row naming
+// Sens. Gillibrand and Schumer said "Your legislators").
+const yourMembers = (ps) => (ps.length === 1 ? `Your ${MEMBER[ps[0].house]}` : new Set(ps.map((p) => p.house)).size === 1 && MEMBER[ps[0].house] ? `Your ${MEMBER[ps[0].house]}s` : "Your legislators");
 const GREET = STATE.greetings || { S: "Senator", [LOW]: "Assemblymember" };
 // How many years a session runs (two in New York and New Jersey, one in Virginia), and its last year.
 const YEARS = STATE.years || 2;
@@ -4584,7 +4587,7 @@ function moneyRows(b, money, opp, P, mine) {
       if (ps.length) g = { k: "m:leaders", label: `${ps.length > 1 ? "The leaders" : `The ${leaderTitle(Ls[ps[0].house])}`}, ${titledList(ps)}`, people: ps };
     } else if (r.who === "reps") {
       const ps = mine.filter((x) => (!r.house || x.house === r.house) && (!r.houses || r.houses.includes(x.house))).map((x) => P(x.name, x.house));
-      if (ps.length) g = { k: "m:reps", label: `${ps.length > 1 ? "Your legislators" : `Your ${MEMBER[ps[0].house]}`}, ${titledList(ps)}`, people: ps };
+      if (ps.length) g = { k: "m:reps", label: `${yourMembers(ps)}, ${titledList(ps)}`, people: ps };
     } else if (r.who === "sponsors") {
       // Each house's prime sponsor (house-labeled by their titles when there are two).
       const ps = [...new Map(b.vers.filter((v) => v.sponsor).map((v) => [v.p[0], P(v.sponsor, v.p[0])])).values()];
@@ -5816,7 +5819,7 @@ function roadPic(b, dead = false) {
       pill(l.floor, "Floor", floorTip, `${row}/4`, old && l.floor === "done" ? " old" : ""));
   });
   const govTip = R.final === "Voters" ? (amendStep(b) && AMEND_STEPS[amendStep(b)] ? AMEND_STEPS[amendStep(b)][0] : "")
-    : R.gov === "done" ? `${lawLine(b)}${D.signed ? ` ${fmtDate(D.signed)}` : ""}` : R.gov === "veto" ? `Vetoed${D.vetoed ? ` ${fmtDate(D.vetoed)}` : ""}`
+    : R.gov === "done" ? `${lawLine(b)}${D.signed ? ` ${fmtDate(D.signed)}` : ""}` : R.gov === "veto" ? `Vetoed by ${EXEC.the}${D.vetoed ? ` ${fmtDate(D.vetoed)}` : ""}`
     : D.deliv ? `Sent to ${EXEC.the} ${fmtDate(D.deliv)}` : "";
   const govLabel = R.gov === "veto" ? (R.final === "Voters" ? "Rejected" : "Vetoed") : R.final;
   const rows = R.lanes.length;
@@ -6387,7 +6390,7 @@ function taGroupsOf(b, stance) {
       const askText = and([...(on.length ? [`vote ${yn} when it comes up in committee`] : []), ...asks]) || `${opp ? "oppose" : "support"} it`;
       const askLine = asks.length ? `Ask ${them} to ${and(asks)}.`.replace(/sign on as a co-sponsor/, ps.length > 1 ? "sign on as co-sponsors" : "$&") : "";
       const first = mineRows[0];
-      Object.assign(first, { k: "yours", label: `${ps.length > 1 ? "Your legislators" : `Your ${MEMBER[ps[0].house]}`}, ${titledList(ps)}`, people: ps,
+      Object.assign(first, { k: "yours", label: `${yourMembers(ps)}, ${titledList(ps)}`, people: ps,
         kind: "ask", ask: askText, desc: `${onLine}${askLine}`.trim() || `Ask ${them} to ${askText}.`, role: on.length ? `${titledList(on)} ${on.length > 1 ? "sit" : "sits"} on the committee.` : `${ps.length > 1 ? "Represent" : "Represents"} you.`,
         grp: fundNow ? first.grp : "pass", onComm: on.length > 0, what: undefined, cw: first.cw, meet: first.meet, extra: undefined,
         // (Its draft asks each what's theirs, 2026-12-08, the owner: the committee vote only of those on the committee, the
@@ -6575,7 +6578,7 @@ function execAsks(b, book, opp) {
   if (!skipped.length || !ov?.why) return;
   // (Parties named only when everyone in the line has one, the same, and the executive is a Democrat or Republican.)
   const ps = [...new Set(skipped.map((x) => x.p))], named = party && ps.length === 1 && (ps[0] === "D" || ps[0] === "R") && ps[0] !== ep;
-  const who = `${skipped.length > 1 ? "Your legislators" : `Your ${MEMBER[skipped[0].house]}`}, ${titledList(skipped)}, ${skipped.length > 1 ? `are ${PARTY_WORD[ps[0]]}s` : `is a ${PARTY_WORD[ps[0]]}`} and ${EXEC.the} is a ${PARTY_WORD[ep]}. `;
+  const who = `${yourMembers(skipped)}, ${titledList(skipped)}, ${skipped.length > 1 ? `are ${PARTY_WORD[ps[0]]}s` : `is a ${PARTY_WORD[ps[0]]}`} and ${EXEC.the} is a ${PARTY_WORD[ep]}. `;
   EXEC_SKIP = `${named ? who : ""}An override is out of reach: ${ov.why}.`;
 }
 // What the record says about someone's passage vote when it doesn't give theirs (2026-12-02, the owner: "how did this guy
@@ -6635,7 +6638,7 @@ function thankRows(b, stance, rows) {
     const where = /^voted \w+ on the/.test(x.line) ? ` (${x.line.replace(/^voted \w+ /, "").replace(/, [A-Z].*$/, "")})` : ` when the ${HOUSE[x.v.house] || BODY} passed it`;
     // (Their latest vote was on the override, 2026-12-17: thanked for that one.)
     const ov = one && / the veto, /.test(x.line);
-    out.push({ k: "thx:reps", kind: "thanks", label: `Thank your ${ps.length > 1 ? "legislators" : MEMBER[ps[0].house]}, ${titledList(ps)}`,
+    out.push({ k: "thx:reps", kind: "thanks", label: `Thank ${yourMembers(ps).replace(/^Y/, "y")}, ${titledList(ps)}`,
       desc: votesLine(b, ps), people: ps, overrode: ov ? x.v.house : "",
       thank: ov ? `Thank you for voting to ${want === "yes" ? "override" : "sustain"} ${EXEC.the}'s veto of` : `Thank you for voting ${want === "yes" ? "for" : "against"}`,
       thankWhen: ov ? "" : one ? `${where} in ${month}` : "" });
