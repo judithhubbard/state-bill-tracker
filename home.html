@@ -404,6 +404,7 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .panel p { margin: 0 0 8px; font-size: 14px; color: var(--ink-2); }
 .panel p a { color: var(--navy); }
 .panel p.asof { font-size: 13px; margin-top: -4px; }
+.panel p.ctlwhat { margin: -4px 0 10px; font-size: 14px; color: var(--ink-2); }
 /* Party control's tally: one stacked bar, Democratic to Republican, with the counts inside and the totals under its ends. */
 .ctlbar { display: flex; height: 30px; border-radius: 6px; overflow: hidden; margin: 8px 0 6px; gap: 2px; }
 .ctlbar span { display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden;
@@ -1183,7 +1184,7 @@ function partyPanel(a) {
     // How many states each party controls, as the map's colors show them.
     const n = {};
     for (const t of tiles.querySelectorAll("a[data-st]")) {
-      if (t.dataset.st === "us") continue;
+      if (t.dataset.st === "us" || t.dataset.st === "dc") continue;  // (states only: the owner, 2026-12-17)
       const c = (t.className.match(/\bc-(\w+)/) || [])[1];
       if (c) n[c] = (n[c] || 0) + 1;
     }
@@ -1193,7 +1194,11 @@ function partyPanel(a) {
     const words = { D2: "Democratic with a supermajority", D1: "Democratic", X: "Split", R1: "Republican", R2: "Republican with a supermajority" };
     const parts = [["D2", n.D2 || 0], ["D1", n.D1 || 0], ["X", X], ["R1", n.R1 || 0], ["R2", n.R2 || 0]].filter(([, k]) => k);
     const said = `Democratic ${D} (${n.D2 || 0} with a supermajority), split ${X}, Republican ${R} (${n.R2 || 0} with a supermajority)`;
-    body.innerHTML = `<h3>Party control${view === "after" ? ", from January" : view === "past" ? `, ${year}` : ""}</h3>`
+    // (What is counted, said under the heading (the owner, 2026-12-17: "party control of what?"): who holds the
+    // governor's office and each house, in the states; DC and Congress have their own colors on the map but aren't
+    // counted (the owner, 2026-12-17: DC isn't a state).)
+    body.innerHTML = `<h3>State party control${view === "after" ? ", from January" : view === "past" ? `, ${year}` : ""}</h3>`
+      + `<p class="ctlwhat">Governor and legislature in ${R + D + X}&nbsp;states</p>`
       + `<div class="ctlbar" role="img" aria-label="${esc(`States: ${said}`)}">${parts.map(([c, k]) =>
         `<span class="c-${c}" style="flex:${k} 1 0" title="${esc(`${words[c]}: ${k}`)}">${k / all >= 0.06 ? k : ""}</span>`).join("")}</div>`
       + `<p class="ctlkeys" aria-hidden="true"><span>Democratic ${D}${n.D2 ? ` <i>(${n.D2} supermajority)</i>` : ""}</span>`
