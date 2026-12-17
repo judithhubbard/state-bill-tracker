@@ -84,8 +84,8 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     and the suggestions on the Tompkins list.
   - **Stored bill pages (live 2026-12-16, about 23:00 UTC):** the owner's URL Rewrite rule "Stored bill pages" sends
     visitors' /<st>/bill/ requests to /<st>/data/billpage/ (free static files); search engines, link previewers and the
-    site's checks still get built pages (docs/hosting.md). Left: (1) read the next usage reports: bill-page Function runs
-    should fall from about 3,000 an hour to a few hundred; (2) if they do, suggest the owner remove the Chrome challenge
+    site's checks still get built pages (docs/hosting.md). First report after (2026-12-17 ~00:30 UTC): 657 Function runs
+    in the hour against 3,111 before, the day near 15,800 against 66,000. Left: (1) confirm it holds for a full day; (2) if they do, suggest the owner remove the Chrome challenge
     rules (Chrome 48; Chrome 145/159 on /bill/), no longer needed; (3) a bill from an older session (/ny/bill/2017/A435)
     opens on its session page but the tab title is the session's, not the bill's: fix; (4) Psychz (AS40676) for the
     "Scraper networks" rule: suggested, no answer. "nginx-ssl early hints" is Cloudflare's own Early Hints probe: never
