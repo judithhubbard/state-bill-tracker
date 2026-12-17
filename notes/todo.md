@@ -142,6 +142,25 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   "Deadline: about Dec 16" (NY A1541B, delivered Dec 4: the Senate's API had Dec 14's actions, none for it, on Dec 17;
   recheck it Dec 18).
 
+### The same name or compact in other states (the owner, 2026-12-17; after the data status work, about late January)
+- **What:** groups of bills across states held together by their own name: interstate compacts and Uniform acts (about
+  100% right), and acts a bill creates by name in 3+ states (about 75% right; a block list of generic names, "School
+  Safety Act", "Raise the Wage Act"; the ~100 groups reviewed by hand once). Not matches by wording alone (no full
+  texts: real copies scored 0.30-0.46, no better than same-topic bills; about a third right), not amendments or repeals
+  of an act. Said as "same name or compact", never "the same bill". Count states, not bills. Exploration and scripts:
+  scratchpad xstate/ (acts2.py, hybrid.py; samples hand-checked). About 3-5 days; full texts later would be a separate
+  project.
+- **Graphics (mock on real groups first; the owner's simple style):** a small tile map colored by how far each state's
+  bill got (opened bill and group page); a timeline, one row per state (filed, pending, law, veto), on the group's page;
+  a compact's switch-on bar ("7 states needed · 9 joined"; the National Popular Vote Compact counts electoral votes
+  toward 270, by census). Not a similarity axis until full texts exist.
+- **Older history (the owner):** where a compact began before the site's records (the Nurse Licensure Compact, 2000;
+  the National Popular Vote Compact, 2006: about 11 members joined before 2015), show only the successful enactments
+  before then, entered by hand with each state's session law as the source and checked, set apart clearly ("joined
+  before 2015"), with failed earlier attempts left out and said to be. Strictly neutral wording; repeals and referendums
+  (Colorado 2020) shown too. First examples: the Respiratory Care Interstate Compact (all inside 2023-26; confirm the
+  seventh state and date from the states' own records) and the National Popular Vote Compact.
+
 ### Overdue (found 2026-12-09)
 - **Who's in office (2026-12-11):** Mondays' "Check who is in office" run (tools/office_check.py) lists differences with Wikipedia. Arkansas Senate 18's special election is December 15 and Kara Armas's House 8 term ends January 11; Maryland's Jen Terrasa isn't confirmed. After January's swearings-in, clear the profiles' VACANT, VACANT_WHO and SEATED, and states/office_known.json.
 - **Special sessions (the owner, 2026-12-10: included, labeled, out of the statistics):** 2023-26 done and live, but
