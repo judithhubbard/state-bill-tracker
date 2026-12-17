@@ -629,7 +629,7 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
   - *The business:* accounts (the site keeps nothing personal now: a privacy policy and terms of service for paid
     accounts), payments (Stripe, already used for contributions), the paid features themselves, and the wording (never
     "nonprofit"; the free site stays nonpartisan and uncluttered).
-- **Kentucky: a commercial-use agreement for Pro (the owner, 2026-12-17; to send, before the session opens Jan 5).**
+- **Kentucky: a commercial-use agreement for Pro (the owner, 2026-12-17; sent 2026-12-17 through the contact form, notes/data-requests.md; if no answer by about Jan 5, call 502-564-8100).**
   KRS 61.874 (and KRS 7.520 for electronic access) make commercial use of the LRC's records unlawful without an agreement:
   a certified statement of purpose and a contract, the fee set from the Commission's costs (estimated a few hundred
   dollars a year, possibly nothing, at most a few thousand). The free site needs none. Letter drafted 2026-12-17 (subject
