@@ -85,10 +85,11 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   - **Stored bill pages (live 2026-12-16, about 23:00 UTC):** the owner's URL Rewrite rule "Stored bill pages" sends
     visitors' /<st>/bill/ requests to /<st>/data/billpage/ (free static files); search engines, link previewers and the
     site's checks still get built pages (docs/hosting.md). First report after (2026-12-17 ~00:30 UTC): 657 Function runs
-    in the hour against 3,111 before, the day near 15,800 against 66,000. Left: (1) confirm it holds for a full day; (2) if they do, suggest the owner remove the Chrome challenge
-    rules (Chrome 48; Chrome 145/159 on /bill/), no longer needed; (3) a bill from an older session (/ny/bill/2017/A435)
-    opens on its session page but the tab title is the session's, not the bill's: fix; (4) Psychz (AS40676) for the
-    "Scraper networks" rule: suggested, no answer. "nginx-ssl early hints" is Cloudflare's own Early Hints probe: never
+    in the hour against 3,111 before, the day near 15,800 against 66,000. 2026-12-17 10:40 UTC: 9,368 runs so far (about 875 an hour, the day near 21,000).
+    The owner then deleted the "Old Chrome scraper" and "Scraper networks" rules (no longer needed: scrapers get the
+    stored page; they could challenge real visitors and search engines); "Block DataForSEO" kept. Left: (1) 2026-12-18:
+    read the day's total; if it jumps, find the cause before restoring any rule; (2) a bill from an older session
+    (/ny/bill/2017/A435) opens on its session page but the tab title is the session's, not the bill's: fix. "nginx-ssl early hints" is Cloudflare's own Early Hints probe: never
     block it (it now gets the stored page, free).
   - **Done 2026-12-16:** "Coming up" on bill pages; shorter Google titles ("NY A2889 (2017–18): ..."); "Multiply your
     impact" share line after "Yes, note it" (GoatCounter nudge/share/shown and /clicked: read in a week); the accuracy

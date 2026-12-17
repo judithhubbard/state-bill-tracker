@@ -207,6 +207,10 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   robot: never block it) and a scraper
   spread over home connections and VPNs (exactly 100 bill pages from each address: left alone, since challenging those
   networks would challenge real visitors). Logs ("observability events") stay off, for privacy (the owner).
+- **Challenge rules removed (2026-12-17, the owner):** with the stored bill page on (next paragraph), the day ran near
+  21,000 Function runs, so "Old Chrome scraper" and "Scraper networks" (both Managed Challenge, described above) were
+  deleted: scrapers of bill pages now get the free stored copy, and a challenge answers 403 to search engines and can
+  stop real visitors. "Block DataForSEO" (Block) stays.
 - **The stored bill page (2026-12-16, the owner; the rewrite rule on for every state since about 23:00 UTC):** the free plan counts every run of the
   Function, and every bill address runs it, though only search engines and link previews need the page it builds. So
   tools/bill_worker.py writes a copy of each state's page to /<st>/data/billpage/ (a file: "/*/data/*" is outside
