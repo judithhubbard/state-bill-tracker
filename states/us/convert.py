@@ -177,9 +177,12 @@ def fast_votes(congress, num, b):
         ok = bool(re.match(r"(?:Passed|Agreed|Veto Overridden|Bill Passed)", v.get("result") or "", re.I))
         where = "House" if v["h"] == "H" else "Senate"
         it = ET.Element("item")
+        # (Each house's own wording, as Congress.gov writes it later.)
         text = (f"On passage, the objections of the President to the contrary notwithstanding {'Passed' if ok else 'Failed'} "
                 f"by the Yeas and Nays: (2/3 required): {v['yes']} - {v['no']} (Roll no. {v['roll']}). "
-                f"(From the {'House Clerk' if v['h'] == 'H' else 'Senate'}'s roll call; Congress.gov doesn't list it yet.)")
+                "(From the House Clerk's roll call; Congress.gov doesn't list it yet.)") if v["h"] == "H" else (
+                f"{'Passed Senate over veto' if ok else 'Failed of passage in Senate over veto'} by Yea-Nay Vote. "
+                f"{v['yes']} - {v['no']}. Record Vote Number: {v['roll']}. (From the Senate's roll call; Congress.gov doesn't list it yet.)")
         for tag, val in (("actionDate", v["date"]), ("actionCode", ""), ("type", "Veto"), ("text", text)):
             ET.SubElement(it, tag).text = val
         ET.SubElement(ET.SubElement(it, "sourceSystem"), "name").text = "House floor actions" if v["h"] == "H" else "Senate"
@@ -1449,6 +1452,13 @@ def record(congress, p, b):
     overridden = vetoed and overrides >= {"S", "H"}
     if law and vetoed and not overridden:
         overridden = True  # the record names the law; the override lines may be missing
+    # Both houses overrode it: it's law that day, before the record names a law number (2026-12-17, H.R. 185: the House
+    # overrode 415-5 and the Senate 98-1 the same day; "Became Public Law" comes days later).
+    fresh = overridden and not law
+    if fresh:
+        law = True
+        day = max(s[0] for s in steps if s[3] == "override")
+        add(day, "G", "Became law over the President's veto (Congress.gov hasn't given it a law number yet)", "law")
     both = bool(both or presented or law or vetoed) and not (amended_by and not presented and not law and not vetoed)
     if amendment:
         stage = 3 if (both or (passed.get("S") and passed.get("H"))) else 2 if passed else None
@@ -1613,7 +1623,7 @@ def record(congress, p, b):
         rec["narrow"] = "person"
     if stage == 5 and law_kind == "Private":
         rec["vers"][0]["statusDesc"] = f"Became Private Law {law_no}"
-    if overridden and stage == 5:
+    if overridden and stage == 5 and not fresh:
         steps.append((max(s[0] for s in steps if s[3] == "override") if any(s[3] == "override" for s in steps) else rec["last"], "G", "Became law over the President's veto", "lawnote"))
         rec["vers"][0]["actions"] = [[s[0], s[2]] for s in steps]
     return rec, what
