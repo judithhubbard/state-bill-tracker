@@ -142,6 +142,15 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   "Deadline: about Dec 16" (NY A1541B, delivered Dec 4: the Senate's API had Dec 14's actions, none for it, on Dec 17;
   recheck it Dec 18).
 
+### Congress's vetoes from the White House (the owner said yes, 2026-12-17)
+- H.R. 185 (Epstein Files Transparency Act II) was vetoed Dec 16 (whitehouse.gov "Congressional Bill H.R. 185 Vetoed");
+  Congress.gov still showed "Presented to President" on Dec 17. Read the White House's "briefings-statements" veto
+  posts (robots.txt allows them; its sitemap lists them) as a second official source: mark the bill vetoed, said as
+  from the White House, until Congress.gov records it. The same for signings ("signed into law" statements) if they
+  come sooner. When the veto lands, check the opened bill: the override line (House 419-4; the Senate passed it by
+  unanimous consent, no roll call: overrideOdds() must not call that "too few"), the asks to vote to override, and the
+  override votes' labels.
+
 ### The National Popular Vote Compact page (the owner, 2026-12-17: ahead of the general compact feature, right after New York's data status work)
 - One page of its own (catchy now; the timeline matters most): (1) a step chart, years across, electoral votes up, a
   dashed line at 270, each joining a labeled step ("New York +29, 2014"), the 2020 census's change shown with a note;
