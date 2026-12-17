@@ -14,8 +14,8 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   (about 360 deploys a month; Cloudflare's free plan allows 500) and by hand (`gh workflow run publish.yml`, for a design change); it rebuilds only the states whose data, code or
   settings changed (`state_hash.py`, which includes the date, so each state is rebuilt at least daily; a change to page code
   alone reuses what build_data.py worked out from the data, kept in `built/cache/`: ARCHITECTURE.md) and copies the rest
-  from the last build (the `built/` folder, kept in its cache; `ONLY="wy sd" ./build_site.sh` builds a few states locally); the data checks run in its 10:50 UTC run or with `-f checks=true`. A new state needs an
-  entry in states.json and a restore step in publish.yml (check_site.py fails if one is missing); it needs the
+  from the last build (the `built/` folder, kept in its cache; `ONLY="wy sd" ./build_site.sh` builds a few states locally); the data checks run in its 10:50 UTC run or with `-f checks=true`, as a job of their own (`checks`, since 2026-12-17) that starts after the upload and restores the same data and `built/`: publishes no longer wait the hour they take (the Senate's override of H.R. 185 waited behind them). A new state needs an
+  entry in states.json and a restore step in .github/actions/restore-data/action.yml (check_site.py fails if one is missing); it needs the
   secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. The domain stays parked at Porkbun until launch.
   Until then the site is at https://statebilltracker.pages.dev/ (first put up 2026-10-29, built with
   `SITE_BASE=https://statebilltracker.pages.dev/` (each state's SITE_URL is SITE_BASE/<state>/); unlisted, and marked noindex). It's a classic Pages project

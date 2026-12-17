@@ -82,7 +82,7 @@ Copy states/nj or states/va and decide each of these: in profile.py, `YEARS`, `L
 `stageText`/`stageTips`/`pastStageTips`/`outOfTime`, `commPairs`/`commNotes`/`moneyCommittees`/`secondCommittee`,
 `calendar`/`calendarDays`, `tracks`/`unsigned`/`override` (How's picture, `renderHowPic()`: "twins" or "relay"; what a
 bill the governor doesn't sign does, as `law` and `dies` lines with a tip; Nebraska's `trackVote`); and write how.html
-and weighin.html. Add an entry in `.github/states.json` and a restore step in publish.yml (check_site.py fails if one
+and weighin.html. Add an entry in `.github/states.json` and a restore step in .github/actions/restore-data/action.yml (check_site.py fails if one
 is missing). Then run the review: record every tab, Statistics section, How section, bill panels at each stage and a
 watchlist, and grep the text for other states' names and rules.
 

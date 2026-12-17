@@ -1,0 +1,356 @@
+# Every state's downloaded data, from the download jobs' Actions caches (2026-12-17: moved here from publish.yml, so the
+# site's build and the daily checks, now a job of their own, restore the same copies). The path lists must be
+# .github/states.json's, in order: a cache restores only with the paths it was saved with.
+name: Restore every state's data
+description: Restore each state's data/ folder from the download jobs' caches
+inputs:
+  nysenate_api_key:
+    description: New York Senate API key, for bringing New York's old copies up to date when its cache is missing
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Restore New Jersey and Virginia
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/nj\ndata/va"
+        key: nj-data-v2-latest
+        restore-keys: nj-data-v2-
+    - name: Restore California
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/ca"
+        key: ca-data-v1-latest
+        restore-keys: ca-data-v1-
+    - name: Restore Texas
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/tx"
+        key: tx-data-v1-latest
+        restore-keys: tx-data-v1-
+    - name: Restore Illinois
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/il"
+        key: il-data-v1-latest
+        restore-keys: il-data-v1-
+    - name: Restore Washington
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/wa"
+        key: wa-data-v1-latest
+        restore-keys: wa-data-v1-
+    - name: Restore Connecticut
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/ct"
+        key: ct-data-v1-latest
+        restore-keys: ct-data-v1-
+    - name: Restore Oregon
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/or"
+        key: or-data-v1-latest
+        restore-keys: or-data-v1-
+    - name: Restore Ohio
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/oh"
+        key: oh-data-v1-latest
+        restore-keys: oh-data-v1-
+    - name: Restore Massachusetts
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/ma"
+        key: ma-data-v1-latest
+        restore-keys: ma-data-v1-
+    - name: Restore Maryland
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/md"
+        key: md-data-v1-latest
+        restore-keys: md-data-v1-
+    - name: Restore Georgia
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/ga"
+        key: ga-data-v1-latest
+        restore-keys: ga-data-v1-
+    - name: Restore Michigan
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/mi"
+        key: mi-data-v1-latest
+        restore-keys: mi-data-v1-
+    - name: Restore Wisconsin
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/wi"
+        key: wi-data-v1-latest
+        restore-keys: wi-data-v1-
+    - name: Restore Arizona
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/az"
+        key: az-data-v1-latest
+        restore-keys: az-data-v1-
+    - name: Restore North Carolina
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/nc"
+        key: nc-data-v1-latest
+        restore-keys: nc-data-v1-
+    - name: Restore Colorado
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/co"
+        key: co-data-v1-latest
+        restore-keys: co-data-v1-
+    - name: Restore South Dakota
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/sd"
+        key: sd-data-v1-latest
+        restore-keys: sd-data-v1-
+    - name: Restore Wyoming
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/wy"
+        key: wy-data-v1-latest
+        restore-keys: wy-data-v1-
+    - name: Restore Utah
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/ut"
+        key: ut-data-v1-latest
+        restore-keys: ut-data-v1-
+    - name: Restore Indiana
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/in"
+        key: in-data-v1-latest
+        restore-keys: in-data-v1-
+    - name: Restore Arkansas
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/ar"
+        key: ar-data-v1-latest
+        restore-keys: ar-data-v1-
+    - name: Restore Alaska
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/ak"
+        key: ak-data-v1-latest
+        restore-keys: ak-data-v1-
+    - name: Restore the LegiScan states
+      id: legiscan
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          data/legiscan
+          data/tn
+          data/ok
+          data/me
+          data/ri
+          data/vt
+          data/dc
+        key: legiscan-data-v1-latest
+        restore-keys: legiscan-data-v1-
+    # The District joined the LegiScan job on 2026-11-22, which changed its saved copy's paths (a cache restores only with
+    # the paths it was saved with): until the job has saved one with data/dc, the copy from before. Can go after that.
+    - name: Restore the LegiScan states (copy saved before the District joined)
+      if: steps.legiscan.outputs.cache-matched-key == ''
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          data/legiscan
+          data/tn
+          data/ok
+          data/me
+          data/ri
+          data/vt
+        key: legiscan-data-v1-latest
+        restore-keys: legiscan-data-v1-
+    - name: Restore New Hampshire
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/nh"
+        key: nh-data-v1-latest
+        restore-keys: nh-data-v1-
+    - name: Restore Mississippi
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/ms"
+        key: ms-data-v1-latest
+        restore-keys: ms-data-v1-
+    - name: Restore Montana
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/mt"
+        key: mt-data-v1-latest
+        restore-keys: mt-data-v1-
+    - name: Restore North Dakota
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/nd"
+        key: nd-data-v1-latest
+        restore-keys: nd-data-v1-
+    - name: Restore Idaho
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/id"
+        key: id-data-v1-latest
+        restore-keys: id-data-v1-
+    - name: Restore Minnesota
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/mn"
+        key: mn-data-v1-latest
+        restore-keys: mn-data-v1-
+    - name: Restore Delaware
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/de"
+        key: de-data-v1-latest
+        restore-keys: de-data-v1-
+    - name: Restore Alabama
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/al"
+        key: al-data-v1-latest
+        restore-keys: al-data-v1-
+    - name: Restore Kentucky
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/ky"
+        key: ky-data-v1-latest
+        restore-keys: ky-data-v1-
+    - name: Restore Missouri
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/mo"
+        key: mo-data-v1-latest
+        restore-keys: mo-data-v1-
+    - name: Restore Nevada
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/nv"
+        key: nv-data-v1-latest
+        restore-keys: nv-data-v1-
+    - name: Restore West Virginia
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/wv"
+        key: wv-data-v1-latest
+        restore-keys: wv-data-v1-
+    - name: Restore South Carolina
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/sc"
+        key: sc-data-v1-latest
+        restore-keys: sc-data-v1-
+    - name: Restore Nebraska
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/ne"
+        key: ne-data-v1-latest
+        restore-keys: ne-data-v1-
+    - name: Restore New Mexico
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/nm"
+        key: nm-data-v1-latest
+        restore-keys: nm-data-v1-
+    - name: Restore Hawaii
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/hi"
+        key: hi-data-v1-latest
+        restore-keys: hi-data-v1-
+    - name: Restore Iowa
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/ia"
+        key: ia-data-v1-latest
+        restore-keys: ia-data-v1-
+    - name: Restore Kansas
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/ks"
+        key: ks-data-v1-latest
+        restore-keys: ks-data-v1-
+    - name: Restore Florida
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/fl"
+        key: fl-data-v1-latest
+        restore-keys: fl-data-v1-
+    - name: Restore Louisiana
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/la"
+        key: la-data-v1-latest
+        restore-keys: la-data-v1-
+    - name: Restore Pennsylvania
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/pa"
+        key: pa-data-v1-latest
+        restore-keys: pa-data-v1-
+    - name: Restore Congress
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/us"
+        key: us-data-v1-latest
+        restore-keys: us-data-v1-
+
+    # New York (statebilltracker.org/ny/; albanybilltracker.org only forwards here since 2026-11-22):
+    # downloaded by download.yml's "New York" job (states/ny/fetch.py) like every other state. Its files are at the top of data/; past sessions' bills_<year>.json.gz, and the
+    # starting copies of contacts and Assembly votes, are in git. The path list must be states.json's, in order.
+    - name: Restore New York
+      id: ny
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          data/ny
+          data/bills_*.json
+          data/senate_memos_*.json
+          data/texts_*.json
+          data/agendas_*.json
+          data/assembly_votes_*.json
+          data/contacts_*.json
+        key: ny-data-v1-latest
+        restore-keys: ny-data-v1-
+    # Until download.yml's New York job has saved its first copy (2026-11-22): the copies the old steps kept. Can go
+    # once ny-data-v1 exists.
+    - name: Restore New York's old copies (memos)
+      if: steps.ny.outputs.cache-matched-key == ''
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/ny"
+        key: ny-memos-v1-latest
+        restore-keys: ny-memos-v1-
+    - name: Restore New York's old copies (bills)
+      if: steps.ny.outputs.cache-matched-key == ''
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          data/bills_*.json
+          data/senate_memos_*.json
+        key: ny-bills-v1-latest
+        restore-keys: ny-bills-v1-
+    # The light history files (data/<st>/light_<session>.json.gz) are kept in git, but each state's folder is also in
+    # its cache, saved with whatever copy was there then: a restored cache would put back a file git has since corrected
+    # (DC's light_2015 with "2016/11/29", 2026-11-24). Git's copies win.
+    - name: Use git's light history files
+      shell: bash
+      run: git checkout -- $(git ls-files 'data/*/light_*.json.gz' 'data/light_*.json.gz') 2>/dev/null || true
+    - name: Bring New York's old copies up to date
+      if: steps.ny.outputs.cache-matched-key == ''
+      env:
+        NYSENATE_API_KEY: ${{ inputs.nysenate_api_key }}
+      shell: bash
+      run: |
+        NY=$(python3 -c "import datetime; y = datetime.date.today().year; print(y if y % 2 else y - 1)")
+        python3 fetch_bills.py "$NY" --if-changed || echo "New York's bills didn't download"

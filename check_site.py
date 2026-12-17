@@ -555,13 +555,14 @@ for st in OWN_LEADERS:
             problems.append(f"{st}: the legislature's site names {v['name']} ({v.get('role', h)}); the profile has "
                             f"{mine[0]}: update LEADERS (or LEADERS_NEXT) in states/{st}/profile.py")
 
-# Every state in .github/states.json (what download.yml downloads) must be restored by publish.yml, or its saved
+# Every state in .github/states.json (what download.yml downloads) must be restored for publish.yml (its restore steps
+# are in .github/actions/restore-data/action.yml since 2026-12-17, shared by the build and the checks), or its saved
 # copy never reaches the site.
 states_list = json.load(open(os.path.join(HERE, ".github", "states.json")))["states"]
-publish = open(os.path.join(HERE, ".github", "workflows", "publish.yml")).read()
+publish = open(os.path.join(HERE, ".github", "actions", "restore-data", "action.yml")).read()
 for st in states_list:
     if f"restore-keys: {st['key']}-" not in publish:
-        problems.append(f"{st['code']}: in .github/states.json but publish.yml doesn't restore {st['key']}")
+        problems.append(f"{st['code']}: in .github/states.json but .github/actions/restore-data/action.yml doesn't restore {st['key']}")
 
 # New York: its own freshness check (check_fresh.py: bills, Assembly votes, contacts, agendas, the session calendar), with
 # the problems its last download noted (states/ny/fetch.py).
