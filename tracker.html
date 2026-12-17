@@ -6397,12 +6397,22 @@ function overrideOdds(b) {
     const days = new Set((h === "S" && !UNI ? b.dates.passSAll : b.dates.passAAll) || []);
     const vs = (b.votes || []).filter((v) => v.kind === "F" && v.house === h && voteCarried(v) && !voteVoice(v));
     const v = vs.filter((x) => days.has(x.date)).pop() || vs.pop();
+    // (Passed by unanimous consent, with no roll call: nobody objected, so that house is no obstacle (2026-12-17, the
+    // owner: Congress's H.R. 185 passed the Senate so, and no senator was asked to vote to override).)
+    if (!v && b.vers.some((x) => (x.actions || []).some(([d, t]) => days.has(d) && /unanimous consent|without objection/i.test(t) && /pass/i.test(t)))) {
+      per.push({ h, uc: true });
+      continue;
+    }
     if (!v) return { possible: false, unknown: true, fact: "", why: "" };
     const seats = base === "j" ? o.seats.J : o.seats[h];
     const need = frac === null ? Math.floor(seats / 2) + 1 : Math.ceil(frac * (base === "p" ? v.yes + v.no : seats) - 1e-9);
     per.push({ h, yes: v.yes, no: v.no, need, seats });
   }
   // (Alaska's two houses vote together.)
+  const ucs = per.filter((x) => x.uc), counted = per.filter((x) => !x.uc);
+  const byUc = ucs.map((x) => `${UNI ? `the ${BODY.replace(/^the /i, "")}` : `the ${HOUSE[x.h]}`} by unanimous consent`);
+  if (!counted.length) return { possible: true, fact: `Nobody objected when ${andList(byUc)} passed it.`, rate: null, why: "" };
+  per.splice(0, per.length, ...counted);
   const rows = base === "j" ? [{ h: "J", yes: per.reduce((a, x) => a + x.yes, 0), no: per.reduce((a, x) => a + x.no, 0), need: Math.ceil((2 / 3) * o.seats.J), seats: o.seats.J }] : per;
   const where = (x) => (x.h === "J" ? "both houses together" : UNI ? `the ${BODY.replace(/^the /i, "")}` : `the ${HOUSE[x.h]}`);
   const worst = rows.reduce((a, x) => (x.need - x.yes > a.need - a.yes ? x : a)), short = worst.need - worst.yes;
@@ -6420,7 +6430,7 @@ function overrideOdds(b) {
   const r = rec && rec[0] >= 5 ? rec : o.all && o.all[0] >= 5 ? o.all : null;
   const rare = r && r[1] / r[0] < 0.1;
   const years = o.years ? (o.years[0] === o.years[1] ? `${o.years[0]}` : `${o.years[0]}–${String(o.years[1]).slice(-2)}`) : "";
-  const fact = cleared ? `An override takes ${overrideRule(o)}; it passed ${andList(rows.map((x) => `${where(x)} ${x.yes}–${x.no}`))}.`
+  const fact = cleared ? `An override takes ${overrideRule(o)}; it passed ${andList([...rows.map((x) => `${where(x)} ${x.yes}–${x.no}`), ...byUc])}.`
     : near ? `It passed ${where(worst)} ${worst.yes}–${worst.no}, ${NUM_WORD[short]} short of the ${worst.need} an override takes.`
     : `An override takes ${worst.need} of the ${worst.seats} members of ${where(worst)}; it passed ${worst.yes}–${worst.no}, with too few noes to stop one.`;
   // Why not, said once under the rows: the house furthest from the line, or the state's record.
