@@ -142,6 +142,17 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   "Deadline: about Dec 16" (NY A1541B, delivered Dec 4: the Senate's API had Dec 14's actions, none for it, on Dec 17;
   recheck it Dec 18).
 
+### The National Popular Vote Compact page (the owner, 2026-12-17: ahead of the general compact feature, right after New York's data status work)
+- One page of its own (catchy now; the timeline matters most): (1) a step chart, years across, electoral votes up, a
+  dashed line at 270, each joining a labeled step ("New York +29, 2014"), the 2020 census's change shown with a note;
+  (2) 538 squares, one per electoral vote, grouped by state, members filled, 270 marked; (3) what's pending this
+  session in non-member states, with each state's votes and how far its bill got (from the site's records; the
+  "popularvote" issue already finds them). Before 2015 (about 11 joinings, 2007-2014) entered by hand, each checked
+  against the state's session law, in a band "Joined before 2015"; failed earlier attempts left out and said to be.
+  Electoral votes by state for the 2010 and 2020 censuses. Strictly neutral: who joined, when, the count, what's
+  pending, repeals and referendums (Colorado 2020); one plain paragraph on how it works, nothing on whether it should.
+  About 2-3 days with a mock for the owner's yes.
+
 ### The same name or compact in other states (the owner, 2026-12-17; after the data status work, about late January)
 - **What:** groups of bills across states held together by their own name: interstate compacts and Uniform acts (about
   100% right), and acts a bill creates by name in 3+ states (about 75% right; a block list of generic names, "School
