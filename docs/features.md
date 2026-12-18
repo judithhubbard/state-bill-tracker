@@ -2405,3 +2405,9 @@ button. Phones keep the single session menu. build_data.py's sessions_nav() and 
   `list-acted/<slug>/<st>/<number>/<step>` beside the usual `acted/...` (tracker.html's countAct(), EMBED_VIA from the
   list page's message). Counts only, nothing about the person. Plan (chat, 2026-12-18): reach and followers free for every
   author; bill-by-bill actions, a weekly email and the timing chart for Pro; numbers under 5 shown as "fewer than 5".
+
+- **Find a bill on Your bills (2026-12-18, the owner: "I should be able to type into a box to filter my bills").** A box under
+  the tab's count, left of Sort by, on Starred and each list's tab with 6 or more bills (yourbills.html's findBox(),
+  filterRows()). Every word typed must be in the row (number with or without its space, title, sponsor, status, note);
+  other rows and empty groups are hidden, folded groups open, headings say "· 2 of 10". It filters the drawn rows, so an
+  open bill stays open; applied again when rows are redrawn (a MutationObserver), emptied on another tab.

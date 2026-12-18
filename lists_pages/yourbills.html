@@ -51,6 +51,18 @@
 .ltop + .wr-wslot:empty { padding: 0; }
 .ltop + .wr-wslot .wr-writes, .ltop + .wr-wslot .wr-write:last-child { margin-bottom: 0; }
 .ytop > .bystate.lsort { margin-left: 0; flex: 1 1 100%; }
+/* A box to find bills in the tab's rows (2026-12-18, the owner: "I should be able to type into a box to filter my bills"):
+   under the count, at the left of Sort by. While it holds words, the rows without them are hidden, folded groups open, and
+   groups left empty are hidden (filterRows()). */
+.ytop:has(> .yfind:not([hidden])) > .sub { flex: 1 1 100%; }
+.yfind { position: relative; flex: 0 1 260px; }
+.yfind input { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 6px 10px 6px 32px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink); }
+.yfind svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--ink-2); pointer-events: none; }
+.ytop:has(> .yfind:not([hidden])) > .bystate.lsort { flex: 1 1 auto; margin-left: auto; }
+.yf-out { display: none !important; }
+.yf-on .wr-body[hidden] { display: block; }
+.yfnone { margin: 8px 0 18px; }
+@media (max-width: 640px) { .yfind { flex: 1 1 100%; } }
 .ytop:empty { display: none; }
 .ytop > .bystate { margin-left: auto; }
 .ytop > .bystate .wr-bar-top { margin: 0; }
@@ -585,6 +597,48 @@ let GROUP = WatchRows.groupBy(), BY_STATE = GROUP === "state";
 // (State only where the tab in view has bills of more than one state.) A list's tab (2026-12-08, the owner: as on the list's
 // own page): the list's Sort by, kept per list (Sections · State · How far along · Coming up), "Collapse all" where its
 // groups fold (listview.js).
+// The box to find bills in the tab (CSS .yfind): every word typed must be in the row (its number with or without the space,
+// its title, sponsor, status, note). Kept while the tab is open, emptied on another tab; applied again whenever the rows are
+// drawn again (the observer below).
+let FIND_TAB = null;
+function findBox() {
+  let f = $("yfind");
+  if (!f) {
+    f = document.createElement("label");
+    f.className = "yfind"; f.id = "yfind";
+    f.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="search" id="yfq" placeholder="Find a bill" autocomplete="off" aria-label="Find a bill in this tab">';
+    f.querySelector("input").addEventListener("input", () => filterRows());
+  }
+  return f;
+}
+function filterRows() {
+  const panel = panelOf(CUR), q = ($("yfq")?.value || "").toLowerCase().trim();
+  if (!panel) return;
+  const words = q.split(/\s+/).filter(Boolean);
+  panel.classList.toggle("yf-on", words.length > 0);
+  let shown = 0, all = 0;
+  for (const li of panel.querySelectorAll("li.wr-row")) {
+    all++;
+    const s = li.querySelector(":scope > .wr-btn, :scope > .wr-grow")?.textContent.toLowerCase() || li.textContent.toLowerCase();
+    const ok = words.every((w) => s.includes(w) || s.replace(/\s+/g, "").includes(w));
+    li.classList.toggle("yf-out", !ok);
+    if (ok) shown++;
+  }
+  for (const sec of panel.querySelectorAll("section.wr-grp, section.wr-state")) {
+    const n = sec.querySelectorAll("li.wr-row:not(.yf-out)").length;
+    sec.classList.toggle("yf-out", !!words.length && !n);
+    // (Its heading's "· 10 bills" counts the bills shown while filtering.)
+    const c = sec.querySelector(":scope > h2 .wr-n, :scope > .wr-ghd .wr-n, :scope > * .wr-n");
+    if (c) { c.dataset.all ??= c.textContent; c.textContent = words.length ? `\u00b7 ${n} of ${c.dataset.all.replace(/\D+/g, " ").trim().split(" ")[0]}` : c.dataset.all; }
+  }
+  let none = panel.querySelector(".yfnone");
+  if (words.length && all && !shown) {
+    if (!none) { none = document.createElement("p"); none.className = "sub yfnone"; panel.querySelector(".ytop")?.after(none); }
+    none.textContent = `No bills here match “${$("yfq").value.trim()}”.`;
+  } else none?.remove();
+}
+new MutationObserver(() => { if ($("yfq")?.value.trim() && !filterRows.soon) filterRows.soon = requestAnimationFrame(() => { filterRows.soon = 0; filterRows(); }); })
+  .observe($("panels"), { childList: true, subtree: true });
 function drawGbar() {
   const t = TABS.get(CUR), xs = CUR === "starred" ? ITEMS : t?.items || [], l = listOf(CUR);
   const many = new Set(xs.map((x) => x.st)).size > 1;
@@ -592,6 +646,12 @@ function drawGbar() {
   const g = $("gbar"), row = panelOf(CUR)?.querySelector(".ytop");
   if (row) { if (g.parentNode !== row) row.append(g); } else if (g.parentNode !== $("panels").parentNode) $("panels").before(g);
   g.classList.toggle("lsort", !!l);
+  // (The find box beside Sort by, where the tab has enough bills to look through.)
+  const f = findBox();
+  if (FIND_TAB !== CUR) { if (f.querySelector("input").value) { f.querySelector("input").value = ""; for (const p of document.querySelectorAll(".yf-on")) { p.classList.remove("yf-on"); for (const x of p.querySelectorAll(".yf-out")) x.classList.remove("yf-out"); p.querySelector(".yfnone")?.remove(); } } FIND_TAB = CUR; }
+  f.hidden = !row || CUR === "issues" || CUR === "members" || xs.length < 6;
+  if (row && f.parentNode !== row) row.insertBefore(f, g.parentNode === row ? g : null);
+  else if (row && g.parentNode === row && f.nextSibling !== g) row.insertBefore(f, g);
   g.innerHTML = CUR === "issues" || CUR === "members" || !xs.length ? "" : l ? ListView.sortBarHtml(l, xs) : WatchRows.groupBar(GROUP, { states: many });
   if (l) ListView.drawFoldAll(rowsBox(CUR), g);
 }
