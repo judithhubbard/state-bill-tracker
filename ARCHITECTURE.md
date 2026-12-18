@@ -350,7 +350,8 @@ opened (`later()`, `STALE`, `showView()`).
   `~/.state_lists_backup_key`. The repository is public: never print or commit one.
 - **Quotas:** LegiScan 10,000 queries a month (stops at 9,000); Open States 250 requests a day shared by AZ, HI, IA, the daily cross-check (about 55), and
   by local runs; Cloudflare Pages 500 deploys a month and 20,000 files a deploy; KV free tier 1,000 writes a day.
-- **Analytics:** GoatCounter (`statebilltracker`), only once `LAUNCHED=1`.
+- **Analytics:** GoatCounter (`statebilltracker`), only once `LAUNCHED=1`. The owner's readership page reads it (and Search
+  Console, the email Worker's counts and the crawler counter): tools/readership.py, docs/hosting.md "Readership page".
 
 ## 5. Troubleshooting: if X looks wrong, look at Y first
 

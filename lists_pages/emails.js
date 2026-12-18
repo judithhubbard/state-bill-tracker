@@ -66,7 +66,7 @@ const BillEmails = (() => {
       b.disabled = true; say.textContent = "";
       try {
         const r = await fetch("/emails/signup", { method: "POST", body: JSON.stringify(slug ? { email, lists: [slug] } : { email, bills: stars() || [], members: members() || [] }) }), d = await r.json();
-        if (d.ok) { const p = document.createElement("p"); p.textContent = `Check your email: we sent ${email} a link to confirm.`; p.setAttribute("role", "status"); box.replaceChildren(p); return; }
+        if (d.ok) { try { window.countUse?.(slug ? "emails/signed up/list" : "emails/signed up/stars"); } catch (err) {} const p = document.createElement("p"); p.textContent = `Check your email: we sent ${email} a link to confirm.`; p.setAttribute("role", "status"); box.replaceChildren(p); return; }
         say.textContent = d.error || "Something went wrong. Please try again.";
       } catch (err) { say.textContent = "Something went wrong. Please try again."; }
       b.disabled = false;
