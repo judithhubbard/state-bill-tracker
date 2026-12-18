@@ -1184,3 +1184,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   inside a sentence. read() in states/oh/analyses.py knew only "▪", so 702 of 2021's and 451 of 2023's summaries ran
   every bullet into one line with the marks in it. read() now maps them to its own marks first (the arrow to "→");
   data_check's "bullet marks inside a line" FAIL now also looks for U+F076, U+F06F, U+F0F0, U+F07F, U+F0E0 and "□".
+- **An official list's dates wrong, the document's right (Maine's Senate roll calls, 2026-12-18).** The Senate's
+  /132nd-roll-calls page dates some 2026 roll calls 2025 ("#746 (3-10-25)" for March 10, 2026; 2 of 25 sampled, and #707
+  to #710 read first because "2025" sorted them early); the PDFs' own "DATE: March 10, 2026" is right, and LegiScan's
+  copy agrees with it. states/me/rollcalls.py takes the date from the PDF, the list's only where the PDF gives none. The
+  page also isn't uniform HTML (entries #909 on are `<p style=...>` with spans, which a `<p>` reader skipped: 18 roll
+  calls) and the words of a PDF line can come in another order through pdftotext ("ABSENT: 0 Yea Nay Abs Exc EXCUSED:
+  2"), so each total is read on its own. Every PDF read must have members' marks adding up to its own totals, else it
+  isn't kept. data_check FAILs on a roll call from these PDFs whose voter isn't matched to a member, and on a
+  Legislature's calendar (data/me/meetings.json) not read for three days (cancelled meetings would still show).

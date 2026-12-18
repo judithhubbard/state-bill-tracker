@@ -43,7 +43,8 @@ design (legiscan.py, the budget, states/legiscan_convert.py, still the converter
   `lead_from_cosponsors = False`) and one or more cosponsors of about 420.** Topics and earlier-session links that
   differ follow from titles.
   Freshness: Open States rebuilds Maine's file about once a day (its scraper runs every two hours), so the site is up to
-  a day behind; no calendars (agendas), as LegiScan's copy had few for Maine. The fallback: `SOURCE` in profile.py
+  a day behind, except roll calls, read from the Legislature's PDFs the same evening ("Floor roll calls from the Legislature's PDFs"); Open
+  States has no calendars for Maine (committee meetings: "Committee meetings from the Legislature's calendar"). The fallback: `SOURCE` in profile.py
   ("legiscan", or ME_SOURCE=legiscan): LegiScan's 2023-26 copy in data/me/legiscan (kept, never deleted) and legiscan.py's
   download of 2027 on into data/legiscan/me/ (states/LEGISCAN.md); openstates_actions.py's merge then adds Open States'
   lines as before. In the fallback the Maine job's scripts see only data/me (2023-26); the build sees both.
@@ -111,7 +112,51 @@ design (legiscan.py, the budget, states/legiscan_convert.py, still the converter
   one whose 10 days pass veto day has no deadline (it dies unless signed); the break before veto day doesn't hold bills
   (Opinion of the Justices, 2015 ME 107). The governor's contact page and phone haven't
   been checked by the owner.
-- **Committee agendas (2026-11-22):** from each bill's LegiScan `calendar` (its hearings: date, time, room, description), read with the bill (no queries of their own): `agendas()` calls legiscan_convert.agendas() (states/LEGISCAN.md). Today's and later meetings only. LegiScan's calendar has no cancellations; an entry dropped from a notice goes when the bill is next read, which within the daily getBill allowance can be hours after the change. Maine's entries say only "Hearing": the committee is the one the bill was last referred to by that day (`Maine.hearing_committee()`: its history's referral lines, else LegiScan's referrals), named "Joint ...". Tested against 2026's saved calendars (128 bills, all matched). January check: work sessions appear too, not only public hearings.
+- **Committee meetings from the Legislature's calendar (2026-12-18, the owner's approval; robots.txt allows /backend):**
+  `states/me/meetings.py`, in Maine's job after openstates_source.py, two requests a run to the JSON the Legislature's
+  calendar page reads: `backend/breeze/data/getCalendarEventsRawByDayLocation?startDate=2026-03-09&endDate=2026-03-14&OnlyPHWS=true`
+  (each meeting: EventType "PH" public hearing or "WS" work session, Host/CommitteeName the joint committee,
+  FromDateTime in Maine time, Location, Cancelled, Postponed) and `getCalendarEventsBills?startDate=&endDate=` (EventId,
+  LD, PaperNumber "HP1492", Legislature; nominations are SC papers with LD 0, left out). Dates are YYYY-MM-DD and endDate
+  is exclusive (03-09 to 03-13 asks for endDate 03-14; probed on 2026-03-09..13: 40 meetings, 8 hearings and 32 work
+  sessions, one cancelled). The window: three days back to four weeks ahead, kept whole in data/me/meetings.json (a
+  failed read keeps the last). `convert.agendas()` reads it at build time (`meetings.agendas()`): from today on, cancelled
+  and postponed meetings left out, only bills of the Legislature the page is (its "Legislature" number), as "HLD2213"
+  (the paper's house and the LD), each entry ["Joint Transportation", "2026-03-10T13:00:00"(, "hearing" for a public
+  hearing), {"room": "State House, Room 126"}]; a work session has no kind ("On the committee's agenda"). Without the file
+  it falls back to LegiScan's calendars (the fallback source). Compared with LegiScan's saved calendars of 2026-02-17 to
+  03-13: 288 of LegiScan's 296 bill-days are on the Legislature's calendar; the other 8 are meetings the calendar shows
+  cancelled (AFA, Feb 23 and Mar 10) or LegiScan's older days for meetings the calendar has moved (LD 307: LegiScan Feb 24,
+  the calendar Feb 19, Mar 4 and 5). data_check FAILs when the file wasn't read for three days. The first meeting of the
+  133rd: Appropriations' public hearing on LD 1 (SP 8), Dec 21, 2026.
+- **Floor roll calls from the Legislature's PDFs, the same evening (2026-12-18):** `states/me/rollcalls.py`, in Maine's job
+  before openstates_source.py, whose build() adds each saved roll call Open States' file doesn't have yet
+  (`rollcalls.merge()`): a vote file ("source": "legislature", the PDF's address as `state_link`), the bill's "votes"
+  entry and, when the history lacks it, the roll call's history line as the Legislature writes it ("ROLL CALL NO. 699
+  (Yeas 73 - Nays 66 - Absent 11 - Excused 0 - Vacant 1)"; the Senate's "Roll Call Ordered Roll Call Number 955 Yeas 21 -
+  Nays 13 - Excused 1 - Absent 0"), so convert.py ties the vote to its "rollcall" step as before. The bill's stage still
+  waits for Open States' lines (the motion's own line isn't written). Once Open States' file has the roll call (the same
+  house and number, or the same day, LD and tally), its copy is the only one. Sources: the House's list,
+  /house/Documents/RollCalls?Legislature=133 (number, date, paper, motion; its detail links go to LawMakerWeb, never
+  opened), and its PDFs' list, /house/Documents/RollCallPDF?Legislature=133 (020.699.132R2.pdf: legislative day, roll
+  call, Legislature and session; the 132nd's list also holds the 133rd's first; read only when a House PDF is wanted); the
+  Senate's /133rd-roll-calls page ("# 955 (4-14-26) LD 307 - "title" (Motion: ENACTMENT)" linking
+  /uploads/visual_edit/roll-call-955-ld-307.pdf; a corrected copy preferred). House PDFs list "Abdi, M.H." with Y, N, X
+  (absent) or E (excused) and "Mr. Speaker" (pdftotext -raw); Senate PDFs are a table of last names with an X under Yea,
+  Nay, Abs or Exc (pdftotext -bbox, each X to the nearest heading; the totals share the last row). A PDF is kept only when
+  its members' marks add up to its own totals; the date is the PDF's (the Senate's list misdates some 2026 roll calls
+  2025: docs/data-traps.md). Members are matched by house and last name, then first initial (Boyer D.W./M.N., the
+  Whites, the Woods), to the Open States person ids of people.json with a seat in that house during the Legislature; "Mr.
+  Speaker" is `LEADERS["H"]` (**change it when the 133rd's Speaker is known, or the Speaker's votes show unmatched**:
+  data_check FAILs on an unmatched voter). Only the sitting Legislature (the 133rd from December 2026), only roll calls on
+  LDs, only PDFs not read before (data/me/rollcalls_<session>.json; one that can't be read is kept by its address and
+  not read again), at most 4 minutes a run, 2 s apart; the lists are read each run January to June or while roll calls are
+  recent, else once a day. If Open States' file holds fewer than half the listed roll calls before its newest day (its
+  numbers read wrong), nothing is read. Tested 2026-12-18 on 50 random roll calls of 2025-26 (25 House, 25 Senate) against
+  LegiScan's copy: 49 of 50 tallies and 4,639 of 4,640 member votes agree; the other is Senate #238 (May 28, 2025), whose
+  PDF says 20-14 with Senator Bennett voting no, LegiScan 21-13 with him voting yes (the PDF is what the Senate posted).
+  Every name matched (the Speaker included); the 132nd's list has 811 House and 1,006 Senate roll calls (1,542 on LDs).
+- **Committee agendas from LegiScan (2026-11-22, the fallback since 2026-12-18):** from each bill's LegiScan `calendar` (its hearings: date, time, room, description), read with the bill (no queries of their own): `agendas()` calls legiscan_convert.agendas() (states/LEGISCAN.md). Today's and later meetings only. LegiScan's calendar has no cancellations; an entry dropped from a notice goes when the bill is next read, which within the daily getBill allowance can be hours after the change. Maine's entries say only "Hearing": the committee is the one the bill was last referred to by that day (`Maine.hearing_committee()`: its history's referral lines, else LegiScan's referrals), named "Joint ...". Tested against 2026's saved calendars (128 bills, all matched). January check: work sessions appear too, not only public hearings.
 - **Veto messages (2026-12-02):** the governor's Veto Messages page (www.maine.gov) answers 403 to programs and isn't read
   (nor its www3.maine.gov mirror). `states/me/vetoes.py` reads the letters from the Legislature's own records instead
   (legislature.maine.gov; robots.txt bars only the bill search pages and LawMakerWeb): the house where a bill started reads

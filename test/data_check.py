@@ -1988,6 +1988,40 @@ def check(state):
             say(state, "LOOK", f"web service agendas (read {kept.get('read', '?')}): {len(ahead)} meetings ahead, "
                                f"{sum(1 for m in ahead if off(m))} cancelled; agendas.json matches")
 
+    # Maine's committee meetings from the Legislature's calendar (2026-12-18; states/me/meetings.py, data/me/meetings.json)
+    # and its roll calls from the Legislature's PDFs that Open States' file doesn't have yet (states/me/rollcalls.py, added
+    # by openstates_source.py's build() as vote files with "source": "legislature"). A calendar not read for three days
+    # keeps showing meetings that may have been cancelled since; a roll call's member not matched to a person (a name
+    # written a new way, a new member) shows as a made-up "me:H:Name" voter with no seat.
+    if state == "me" and loaded:
+        mp = os.path.join(P.DATA, "meetings.json")
+        if os.path.exists(mp):
+            try:
+                mt = json.load(open(mp))
+            except ValueError as e:
+                mt = {}
+                say(state, "FAIL", f"meetings.json unreadable: {e!r}")
+            read = (mt.get("read") or "")[:10]
+            if read and read < (date.today() - timedelta(days=3)).isoformat():
+                say(state, "FAIL", f"the Legislature's calendar was last read {read}: meetings cancelled since still show")
+            ahead = [e for e in mt.get("events") or [] if (e.get("FromDateTime") or "")[:10] >= date.today().isoformat()]
+            say(state, "LOOK", f"Legislature's calendar (read {mt.get('read', '?')}): {len(ahead)} committee meetings ahead, "
+                               f"{sum(1 for e in ahead if e.get('Cancelled') or e.get('Postponed'))} cancelled or postponed")
+        try:
+            from states.me import openstates_source as MOS
+            folders_ = MOS.folders()
+        except Exception:
+            folders_ = {}
+        for s, f in sorted(folders_.items()):
+            ours = [v for v in (json.load(open(x)).get("roll_call") or {} for x in glob.glob(os.path.join(f, "vote", "*.json")))
+                    if v.get("source") == "legislature"]
+            if not ours:
+                continue
+            odd = sorted({m["people_id"] for v in ours for m in v.get("votes") or [] if str(m["people_id"]).startswith("me:")})
+            if odd:
+                say(state, "FAIL", f"{s}: {len(odd)} voters in the Legislature's roll-call PDFs not matched to a member: {odd[:5]}")
+            say(state, "LOOK", f"{s}: {len(ours)} roll calls from the Legislature's PDFs that Open States' file doesn't have yet")
+
     # Arizona's documents index from the web service (2026-12-05; states/az/summaries.py's service_index()): the service
     # answers with a log of changes (a re-posted file is a "D" row then an "A" row; rows repeat), reduced to the latest
     # row per bill and address. In "bills": no address twice in a bill or under two bills, none whose latest row is a
