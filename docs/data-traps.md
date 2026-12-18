@@ -1222,7 +1222,11 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   FACT SHEET: 01/23/20224 NREW" in the Legislature's documents index (and in Open States' copy of it); the note pattern
   read the year as 2022, so the document sorted as the oldest. summaries.py's `service_note()` reads a five-digit year as
   its first two and last two digits ("2024"); data_check's documents-index check fails on a note dated outside the
-  session's year, the one before and the one after. states/az/NOTES.md.
+  session's year, the one before and the one after. states/az/NOTES.md. Other typos followed the same day ("SENATE FACT
+  SHEET: 03/07/2032 HHS As Vetoed" for SB 1248 of 2023, "06/19/2022 APPROP As Passed COW" for SB 1740 of 2025):
+  `service_note()` now gives a note dated outside those years the day the service posted it (Transaction_Date), when
+  that day is inside them, and reads the log's saved notes again each run; the check is a LOOK for up to three notes
+  still outside (a typo posted outside the years too), a FAIL for more.
 - **A member list that keeps members whose term ended (2026-12-18, Hawaii).** The Legislature's list of legislators
   keeps a member who left beside the successor, with "Term of Office Ended: 02/13/2026" (House 28: Daniel Holt and Cov
   Ratcliffe), and a seat whose new member isn't entered yet shows only the one who left (Senate 18, Michelle Kidani,
@@ -1236,6 +1240,16 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   tying it to the seat. Run on every state, it found one more: North Carolina's 2025 roll calls write "Charles Smith" and
   "Carson Smith" in full (two Smiths in the House), and states/nc/convert.py keyed the full names only of members with
   three words or more, so 162 votes stayed names; it now keys every full name.
+- **A newer session's first bills untie the older session's votes (2026-12-18, Tennessee, Oklahoma, Maine; the
+  District).** The converters on states/legiscan_convert.py tied voters to seats only in the newest session they had
+  ("earlier sessions' seats were held by others"); when LegiScan listed 2027's prefiled bills, the 2025-26 votes, still
+  the main page's, became names (Oklahoma's 41,840, Tennessee's 11,186, Maine's 32,988), missing from members' pages and
+  records. check_sitting_names() found them. Now an earlier session ties its voters by its own contacts file when that
+  file was written within the session's years (`L.own_contacts()`, `of_its_time()`: TN, OK, ME, RI, VT, DC). A file
+  written later (Tennessee's, Maine's and the District's 2023 files, made in November 2026) lists the members of its
+  writing, whose seats then may not be theirs, so that session keeps names, and check_sitting_names() skips a session
+  whose file isn't of its time when none of its voters is tied to a seat (a session with any seated voter is still
+  checked).
 - **A journal's roll call printed its own way (Vermont, 2026-12-18; states/vt/journals.py).** Reading each member's vote
   from the House and Senate Journals, the lists' lengths must equal the tally, and five printings broke that on the first
   biennium read: a town too long for its column runs onto the next line, and pdftotext can put the rest at the top of the

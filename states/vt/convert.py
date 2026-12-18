@@ -664,13 +664,14 @@ _SEATS, _LOADED = {}, {}
 
 def _seats(session):
     """id -> seat for the members holding a seat now (contacts_<session>.json, built by contacts.py), in the current
-    session only: earlier sessions' seats were held by others, so their voters keep their names. The Legislature's
+    session, or an earlier one's own file when it was written in its time (L.own_contacts()); otherwise its voters
+    keep their names (seats then may have been others'). The Legislature's
     PersonID ("37362", contacts' "id" since 2026-12-18) from its own sources; LegiScan's people_id (int, contacts'
     "legiscanId", or "id" in a file written before then) with the fallback."""
     if session not in _SEATS:
         out = {}
-        if session == max(sessions() or [session]):
-            c = L.read_json(os.path.join(P.DATA, f"contacts_{session}.json"), {}) or {}
+        c = L.own_contacts(P.DATA, session, session == max(sessions() or [session]), getattr(P, "YEARS", 2))
+        if c:
             people = (c.get("people") or {}).items()
             mine = c.get("ids") == "legislature"
             if OFFICIAL:

@@ -112,6 +112,9 @@ def members(biennium):
                 "left": clean(p.get("TerminationReason")),
                 "email": page.get("email") or None, "ownEmail": own_email,
                 "phone": page.get("phone") or clean(p.get("HomePhone")) or None,
+                # (The list's own number for the member, where the page gives only the State House's message line: Anne
+                # Donahue's and Michael Marcotte's, 2026-12-18; contacts.py keeps both.)
+                "homePhone": clean(p.get("HomePhone")) or None, "suffix": suffix,
                 "address": page.get("address"), "committees": page.get("committees") or [],
                 "url": f"{SITE.SITE}/people/single/{biennium}/{pid}",
             })

@@ -162,11 +162,12 @@ def roll_calls(folder, b):
 
 def seats(session):
     """people_id -> seat for the members holding a seat now (contacts_<session>.json, built by contacts.py), in the current
-    Council Period only: earlier periods' seats may have been held by others, so their voters keep their names."""
+    Council Period, or an earlier one's own file when it was written in its time (L.own_contacts()); otherwise its
+    voters keep their names (seats then may have been others')."""
     if session not in _SEATS:
         out = {}
-        if session == max(sessions() or [session]):
-            c = L.read_json(os.path.join(P.DATA, f"contacts_{session}.json"), {}) or {}
+        c = L.own_contacts(P.DATA, session, session == max(sessions() or [session]), getattr(P, "YEARS", 2))
+        if c:
             if LIMS:  # (LIMS's people are keyed by name: lims_source.py)
                 out = {p.get("key") or name_key(p.get("name")): sid for sid, p in (c.get("people") or {}).items()}
             else:

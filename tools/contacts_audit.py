@@ -173,8 +173,18 @@ def main():
             # states/seated.py writes over a session file that named the outgoing members, as Oklahoma's contacts_2027.)
             same_file = old["file"] == fname and old.get("source", "") == source
             left = []
+            # (The same member written another way in the same seat, "Christopher Mattos" for "Chris Mattos" or "Anne B.
+            # Donahue" for "Anne Donahue" when Vermont's names came from the Legislature instead of Open States,
+            # 2026-12-18: seated.same_member(); not gone and new.)
+            from states.seated import same_member
+            by_seat = {o.get("seat"): (k, o) for k, o in was.items() if k not in now}
+            renamed = {}
             for k, m in now.items():
-                o = was.get(k)
+                ok, o = by_seat.get(m["seat"], (None, None))
+                if k not in was and o and same_member(o["name"], m["name"]):
+                    renamed[k] = ok
+            for k, m in now.items():
+                o = was.get(renamed.get(k, k))
                 if not o:
                     came.append(m["name"])
                     continue
@@ -193,7 +203,7 @@ def main():
                             lost.setdefault(f, []).append(m["name"])
                 if o.get("seat") != m["seat"]:
                     moved.append(f"{m['name']} ({o.get('seat')} to {m['seat']})")
-            gone = [o["name"] for k, o in was.items() if k not in now]
+            gone = [o["name"] for k, o in was.items() if k not in now and k not in set(renamed.values())]
             who_lost = {x for xs in lost.values() for x in xs}
             what = "; ".join(f"{LABEL.get(f, f)} {len(xs)} ({names(xs, 4)})" for f, xs in lost.items())
             if who_lost:

@@ -2076,7 +2076,7 @@ def check(state):
                 continue
             log = idx.get("service") or {}
             gone = {k for k, v in log.items() if v[2] == "D"}
-            seen, bad = {}, []
+            seen, bad, odd = {}, [], []
             for b, docs in (idx.get("bills") or {}).items():
                 urls = [u for _, u in docs]
                 if len(urls) != len(set(urls)):
@@ -2092,12 +2092,18 @@ def check(state):
                     if not dated.match(note) or not u.startswith("https://www.azleg.gov/legtext/"):
                         bad.append(f"{b}: {note!r} {u}")
                     # (A year typed with a digit too many, "01/23/20224" on eleven Senate fact sheets of 2024, read as
-                    # 2022, 2026-12-18: a note's year is the session's, the one before (prefiling) or the one after.)
+                    # 2022, 2026-12-18: a note's year is the session's, the one before (prefiling) or the one after.
+                    # summaries.py's service_note() gives a note dated outside them the day it was posted; one left is a
+                    # typo whose posting day is outside them too ("03/07/2032", "06/19/2022", 2026-12-18): a LOOK for up
+                    # to three, a FAIL for more, a sign the reading is wrong.)
                     elif not s - 1 <= int(dated.match(note).group(0)[-4:]) <= s + 1:
-                        bad.append(f"{b}: {note!r} dated outside the session")
-            if bad:
-                say(state, "FAIL", f"{s}: documents index from the web service: {len(bad)} problems {bad[:5]}")
+                        odd.append(f"{b}: {note!r} dated outside the session")
+            if bad or len(odd) > 3:
+                say(state, "FAIL", f"{s}: documents index from the web service: {len(bad) + len(odd)} problems {(bad + odd)[:5]}")
             else:
+                if odd:
+                    say(state, "LOOK", f"{s}: documents index: {len(odd)} notes dated outside the session (a typo in the "
+                                       f"Legislature's note, posting day outside it too) {odd}")
                 say(state, "LOOK", f"{s}: documents index from the web service (log to {idx.get('log_until', '?')[:10]}): "
                                    f"{len(seen)} documents for {len(idx.get('bills') or {})} bills, {len(gone)} deleted")
 
@@ -2287,7 +2293,15 @@ def check_sitting_names(state, P, loaded):
         path = os.path.join(P.DATA, f"contacts_{s}.json")
         if not os.path.exists(path):
             continue
-        seated = {(seat[:1], norm(p.get("name"))) for seat, p in json.load(open(path))["people"].items() if not p.get("left")}
+        c = json.load(open(path))
+        # (A file written after the session's term, of_its_time(), lists the members of its writing, and a converter
+        # that ties no voter of that session to a seat leaves them as names on purpose: Tennessee's, Maine's and the
+        # District's 2023 files, written in November 2026, 2026-12-18. A session with any seated voter is still checked.)
+        from states.legiscan_convert import of_its_time
+        if s != newest and not of_its_time(c, s, getattr(P, "YEARS", 2)) and not any(
+                ":" in m for r in recs for v in r.get("votes") or [] if v[1] == "F" for m, _ in v[6] or [] if isinstance(m, str)):
+            continue
+        seated = {(seat[:1], norm(p.get("name"))) for seat, p in c["people"].items() if not p.get("left")}
         loose = collections.Counter(m for r in recs for v in r.get("votes") or [] if v[1] == "F"
                                     for m, _ in v[6] or [] if isinstance(m, str) and m[1:2] == "?" and (m[:1], norm(m[2:])) in seated)
         if loose:

@@ -250,7 +250,17 @@ as "statebilltracker.org".
   "Independent" in the Legislature's list (as the Legislature writes it). contacts' "id" is the PersonID (the journals'
   roll calls carry it as "P<PersonID>", so votes tie to seats; `"ids": "legislature"` marks such a file) and
   "legiscanId" LegiScan's people_id for the fallback. Committees: the members' pages' standing committees ("House
-  Committee on Judiciary" -> "Judiciary") with chairs and vice chairs. Open States' people CSV is no longer read.
+  Committee on Judiciary" -> "Judiciary") with chairs and vice chairs. Open States' people CSV is no longer downloaded.
+  **Names (2026-12-18, the owner: the everyday name people know):** the list gives the legal name, with a nickname in
+  quotes for some ('Christopher "Chris" Pritchard'); contacts.py's `familiar()` shows the quoted nickname when it's a
+  form of the given name, else Open States' given name from its last saved CSV (same house, district and last name: the
+  names the site showed before, "Chris Mattos", "Bill Canfield", "Charlie Kimbell", "Lynn Dickinson", "Anne Donahue",
+  "Penny Demar", "Kevin Christie"), else the last file's for the same PersonID, else the quoted nickname or LegiScan's,
+  else the legal name. The first run of the new source showed the legal names, and the contacts audit counted 49
+  members "gone" and 49 "new"; the audit now pairs a renamed member in the same seat (seated.same_member()).
+  **Phones:** a member's page may give only the State House's message line where the list gives their own number
+  (HomePhone): Anne Donahue's (802) 636-7857 and Michael Marcotte's (802) 334-6302, shown before 2026-12-18 and lost
+  for a run. Both are kept, the member's own first.
 - **Committee agendas (states/vt/agendas.py):** /committee/loadAllMeetings/<biennium> every run (JSON: the meetings to
   come, CommitteeMeetingID, CommName, MeetingDate, TimeSlot, room, Published "1" once the agenda is posted; a meeting
   called off leaves the list), and /committee/agenda/<biennium>/<id> (HTML: "Last Updated", each time slot with its
