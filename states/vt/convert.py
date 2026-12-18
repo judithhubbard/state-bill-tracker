@@ -1,8 +1,11 @@
-"""Vermont's bills, in the shape build_data.py reads: each bill's history, sponsors, Act number and documents from the
-Legislature's own API (states/vt/fetch_api.py, data/vt/api/<biennium>/, since 2026-11-30, with the key its IT office
-gave the owner), and from LegiScan's files (legiscan.py, data/vt/legiscan/<session_id>/) the member-by-member roll calls,
-committee hearings and people, and the history wherever the API's copy is missing or older (`bills()`). The shared
-reading is states/legiscan_convert.py; this file says what's particular to Vermont.
+"""Vermont's bills, in the shape build_data.py reads, from the Legislature's own sources since 2026-12-18 (profile.py's
+SOURCE, "official"): each bill's history, sponsors, Act number, documents and roll-call tallies from its API
+(states/vt/fetch_api.py, data/vt/api/<biennium>/, with the key its IT office gave the owner), each member's vote on a roll
+call from the House and Senate Journals (states/vt/journals.py), the members from its lists and pages
+(states/vt/members.py) and committee agendas from its committees' pages (states/vt/agendas.py). With VT_SOURCE=legiscan,
+the fallback: LegiScan's last copy (data/vt/legiscan/<session_id>/, frozen 2026-12-18) for roll calls, hearings and
+people, with the API's histories over it (`bills()`), as from 2026-11-30. Either way the records are LegiScan-shaped and
+read by the shared states/legiscan_convert.py; this file says what's particular to Vermont.
 
 - What's shown: House and Senate bills (H.1, S.1) of each biennium's regular session. Resolutions (joint, concurrent,
   simple) are left out. Constitutional amendments are "Proposals" (Prop. 1 ...), which LegiScan doesn't carry, so none
@@ -326,11 +329,34 @@ def api_sponsors(rec, people):
     return out
 
 
+def api_bill(session, n, rec, people):
+    """A bill of the API's as a LegiScan-shaped record (bill_id "api:2025:H0141")."""
+    link = f"{SITE}/bill/status/{session + 1}/{rec['BillNumber']}"
+    today = date.today().isoformat()
+    return {"bill_id": f"api:{session}:{n}", "change_hash": None, "bill_number": n,
+            "bill_type": "PR" if n.startswith("PR") else "B",
+            "body": n[0], "current_body": n[0], "title": L.text(rec.get("Title")),
+            "description": L.text(rec.get("Title")), "status": 0, "state_link": link, "url": link,
+            "history": [a for a in api_history(rec) if a["date"] <= today],
+            "sponsors": api_sponsors(rec, people), "texts": [], "votes": [], "calendar": [], "_api": rec}
+
+
 def bills(session, folder):
-    """The biennium's bills: LegiScan's records with the API's history, sponsors (where LegiScan has none) and documents
-    put in (`_api`), and the bills only the API has yet as records of their own. LegiScan's history is kept where it
-    has a later day than the API's copy (a run that couldn't reach the API)."""
+    """The biennium's bills. From the Legislature's own sources (OFFICIAL): every bill the API has, its roll calls
+    member by member from the journals (`official_votes()`), sponsors tied to the Legislature's members. With the
+    LegiScan fallback: LegiScan's records with the API's history, sponsors (where LegiScan has none) and documents put in
+    (`_api`), and the bills only the API has yet as records of their own; LegiScan's history is kept where it has a later
+    day than the API's copy (a run that couldn't reach the API)."""
     recs = api_records(session)
+    if OFFICIAL:
+        people = official_people(session)
+        CHECKS.pop(session, None)
+        out = []
+        for n, rec in sorted(recs.items()):
+            b = api_bill(session, n, rec, people)
+            b["votes"] = official_votes(session, n, rec)
+            out.append(b)
+        return out
     people = L.people(folder) if folder else {}
     out = []
     for b in L.bills(folder) if folder else []:
@@ -342,16 +368,174 @@ def bills(session, folder):
                 b["history"] = hist
             b["_api"] = rec
         out.append(b)
-    today = date.today().isoformat()
     for n, rec in sorted(recs.items()):
-        link = f"{SITE}/bill/status/{session + 1}/{rec['BillNumber']}"
-        out.append({"bill_id": f"api:{session}:{n}", "change_hash": None, "bill_number": n,
-                    "bill_type": "PR" if n.startswith("PR") else "B",
-                    "body": n[0], "current_body": n[0], "title": L.text(rec.get("Title")),
-                    "description": L.text(rec.get("Title")), "status": 0, "state_link": link, "url": link,
-                    "history": [a for a in api_history(rec) if a["date"] <= today],
-                    "sponsors": api_sponsors(rec, people), "texts": [], "votes": [], "calendar": [], "_api": rec})
+        out.append(api_bill(session, n, rec, people))
     return out
+
+
+# ---- The Legislature's own sources (OFFICIAL, since 2026-12-18): members, journal roll calls, agendas ----
+
+OFFICIAL = not P.legiscan_on()
+_PEOPLE, _BY_ID, _LSMAP = {}, {}, {}
+
+
+def api_sessions():
+    """{first year: data/vt/api/<biennium>} for each biennium the API's copy has bills for (fetch_api.py)."""
+    out = {}
+    for f in glob.glob(os.path.join(API_DIR, "*", "list.json")):
+        folder = os.path.dirname(f)
+        bi = os.path.basename(folder)
+        if bi.isdigit() and glob.glob(os.path.join(folder, "bills", "*.json")):
+            out[int(bi) - 1] = folder
+    return dict(sorted(out.items()))
+
+
+def members_of(session):
+    """The biennium's members (states/vt/members.py), everyone who served in it."""
+    if session not in _PEOPLE:
+        from states.vt import members as M
+        _PEOPLE[session] = M.members(session + 1)
+        _BY_ID[session] = {m["id"]: m for m in _PEOPLE[session]}
+    return _PEOPLE[session]
+
+
+def official_people(session):
+    """The members as LegiScan-shaped people (for api_sponsors()): people_id "P37362", the Legislature's PersonID."""
+    out = {}
+    for m in members_of(session):
+        code = "D" if "Democrat" in m["party"] else "R" if "Republican" in m["party"] else "I" if m["party"] else ""
+        out["P" + m["id"]] = {"people_id": "P" + m["id"], "name": m["name"], "first_name": m["first"], "last_name": m["last"],
+                              "party": code, "district": "", "role": "Rep" if m["house"] == "H" else "Sen"}
+    return out
+
+
+def official_parties(session):
+    """{(house, name): "D"/"R"} for the biennium's members, as the sponsors' names are written (api_sponsors())."""
+    out = {}
+    for m in members_of(session):
+        code = "D" if "Democrat" in m["party"] else "R" if "Republican" in m["party"] else None
+        if code:
+            out[(m["house"], m["name"])] = code
+    return out
+
+
+def _legiscan_map(session):
+    """LegiScan's people_id -> "P<PersonID>" for the biennium's members (by house, surname and first name or initial),
+    for roll calls taken from LegiScan's saved copy while a journal isn't read yet."""
+    if session not in _LSMAP:
+        folder = L.folders(P.DATA).get(session)
+        out = {}
+        ms = members_of(session)
+        for pid, p in (L.people(folder) if folder else {}).items():
+            h = L.person_house(p)
+            last = re.sub(r"[^a-z]", "", L.text(p.get("last_name")).lower())
+            first = L.text(p.get("first_name")).lower()
+            pool = [m for m in ms if m["house"] == h and re.sub(r"[^a-z]", "", m["last"].lower()) == last]
+            if len(pool) > 1:
+                pool = [m for m in pool if m["first"].lower().strip('"').startswith(first[:1])] or pool
+            if len(pool) > 1:
+                pool = [m for m in pool if first and first in m["first"].lower()] or pool
+            out[pid] = ("P" + pool[0]["id"]) if len(pool) == 1 else None
+        _LSMAP[session] = out
+    return _LSMAP[session]
+
+
+_LS_CALLS = {}
+
+
+def legiscan_calls(session):
+    """{(house, day, yeas, nays): LegiScan's roll call} from LegiScan's saved copy of the biennium (frozen since
+    2026-12-18), for a roll call whose journal isn't read yet."""
+    if session not in _LS_CALLS:
+        out = {}
+        folder = L.folders(P.DATA).get(session)
+        for f in glob.glob(os.path.join(folder, "vote", "*.json")) if folder else []:
+            r = (L.read_json(f) or {}).get("roll_call")
+            if r and r.get("chamber") in HOUSE:
+                out.setdefault((r["chamber"], r.get("date") or "", int(r.get("yea") or 0), int(r.get("nay") or 0)), r)
+        _LS_CALLS[session] = out
+    return _LS_CALLS[session]
+
+
+VOTE_TEXT = {"yes": "Yea", "no": "Nay", "absent": "Absent"}
+CHECKS = {}  # session -> counts of where the roll calls' names came from (data_check's LOOK lines)
+
+
+def official_votes(session, n, rec):
+    """The bill's roll calls (the API's RollCallVotes: tallies only) as LegiScan-shaped roll calls with each member's
+    vote from that day's journal (states/vt/journals.py), else from LegiScan's saved copy where it has the same roll call
+    (same house, day and tally), else with no names (shown as the tally)."""
+    from states.vt import journals as J
+    out = []
+    bi = session + 1
+    names = J.Names(bi) if (bi not in _NAMES) else _NAMES[bi]
+    _NAMES[bi] = names
+    count = CHECKS.setdefault(session, {"roll calls": 0, "from the journals": 0, "from LegiScan's saved copy": 0,
+                                         "tally only": 0, "journal names not matched": 0})
+    for i, r in enumerate(rec.get("RollCallVotes") or []):
+        h = CHAMBER.get(r.get("Chamber"))
+        day = mdy(r.get("StatusDate"))
+        full = re.sub(r"\s+", " ", (r.get("FullStatus") or "").replace("[", "").replace("]", "")).strip()
+        full = re.sub(r"\s+([,.;:])", r"\1", full)
+        t = TALLY.search(full)
+        if not h or not day or not t:
+            continue
+        y, no = int(t.group(1)), int(t.group(2))
+        votes = []
+        j = J.find(bi, rec.get("BillNumber"), h, day, y, no)
+        if j and j["ok"]:
+            for kind in ("yes", "no", "absent"):
+                for printed in j[kind]:
+                    m = names(h, printed)
+                    if not m:
+                        count["journal names not matched"] += 1
+                    votes.append({"people_id": ("P" + m["id"]) if m else "X:" + printed, "vote_text": VOTE_TEXT[kind]})
+            count["from the journals"] += 1
+        else:
+            ls = legiscan_calls(session).get((h, day, y, no))
+            if ls:
+                mp = _legiscan_map(session)
+                votes = [{"people_id": mp.get(v["people_id"]) or f"L:{v['people_id']}", "vote_text": v.get("vote_text")}
+                         for v in ls.get("votes") or []]
+                count["from LegiScan's saved copy"] += 1
+            else:
+                count["tally only"] += 1
+        count["roll calls"] += 1
+        passed = 0 if re.search(r"\bFailed\b|disagreed", full) else 1 if re.search(r"\bPassed\b|agreed to", full) else None
+        out.append({"roll_call_id": f"vt:{bi}:{n}:{i}", "chamber": h, "date": day, "desc": full, "yea": y, "nay": no,
+                    "passed": passed, "votes": votes})
+    return out
+
+
+_NAMES = {}
+
+
+def member_name(session, pid):
+    """A member's name by the Legislature's PersonID, or LegiScan's people_id ("L:2602") from its saved copy."""
+    if pid.startswith("P"):
+        members_of(session)
+        m = _BY_ID[session].get(pid[1:])
+        return m["name"] if m else pid
+    if pid.startswith("L:"):
+        if ("L", session) not in _PEOPLE:
+            folder = L.folders(P.DATA).get(session)
+            _PEOPLE[("L", session)] = L.people(folder) if folder else {}
+        p = _PEOPLE[("L", session)].get(int(pid[2:])) or {}
+        return L.text(p.get("name")) or pid
+    return pid[2:] if pid.startswith("X:") else pid
+
+
+def fetched_official(session):
+    """When the API's copy of the biennium was last checked, in Vermont's time ("YYYY-MM-DD HH:MM")."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    t = L.read_json(os.path.join(API_DIR, str(session + 1), "last_checked"), 0) or 0
+    if not t:
+        try:
+            t = os.path.getmtime(os.path.join(API_DIR, str(session + 1), "list.json"))
+        except OSError:
+            return ""
+    return datetime.fromtimestamp(t, ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
 
 
 def documents(b):
@@ -444,7 +628,18 @@ class Vermont(L.Rules):
         return b.get("state_link") or b.get("url") or ""
 
     def seat(self, session, pid, house, name):
+        """A member's seat ("H:37a") while they hold it in the current session, else "H?Name". The journals' roll calls
+        name members by the Legislature's PersonID ("P37362"), or as printed ("X:Scheu of Middlebury") when no member
+        matched; LegiScan's (the fallback, or a roll call whose journal isn't read yet) by its people_id."""
+        if isinstance(pid, str):
+            sid = _seats(session).get(pid[1:]) if pid.startswith("P") else None
+            return sid or f"{house}?{member_name(session, pid)}"
         return _seats(session).get(pid)
+
+    def session_folders(self):
+        """{session: folder}: the API's bienniums (data/vt/api/<biennium>/) from the Legislature's own sources, else
+        LegiScan's saved copy (data/vt/legiscan/<session_id>/)."""
+        return api_sessions() if OFFICIAL else L.folders(P.DATA)
 
     def veto_memo(self, session, rec):
         """The governor's letter, as the House or Senate Calendar printed it when the veto came back (states/vt/vetoes.py)."""
@@ -468,19 +663,27 @@ _SEATS, _LOADED = {}, {}
 
 
 def _seats(session):
-    """people_id -> seat for the members holding a seat now (contacts_<session>.json, built by contacts.py), in the
-    current session only: earlier sessions' seats were held by others, so their voters keep their names."""
+    """id -> seat for the members holding a seat now (contacts_<session>.json, built by contacts.py), in the current
+    session only: earlier sessions' seats were held by others, so their voters keep their names. The Legislature's
+    PersonID ("37362", contacts' "id" since 2026-12-18) from its own sources; LegiScan's people_id (int, contacts'
+    "legiscanId", or "id" in a file written before then) with the fallback."""
     if session not in _SEATS:
         out = {}
         if session == max(sessions() or [session]):
             c = L.read_json(os.path.join(P.DATA, f"contacts_{session}.json"), {}) or {}
-            out = {int(p["id"]): sid for sid, p in (c.get("people") or {}).items() if str(p.get("id", "")).isdigit()}
+            people = (c.get("people") or {}).items()
+            mine = c.get("ids") == "legislature"
+            if OFFICIAL:
+                out = {str(p["id"]): sid for sid, p in people if mine and p.get("id")}
+            else:
+                key = lambda p: p.get("legiscanId") if mine else p.get("id")
+                out = {int(key(p)): sid for sid, p in people if str(key(p) or "").isdigit()}
         _SEATS[session] = out
     return _SEATS[session]
 
 
 def sessions():
-    return list(L.folders(P.DATA))
+    return list(RULES.session_folders())
 
 
 BUDGET = re.compile(r"\bappropriations for the support of government\b|\bmaking (?:supplemental |additional )?appropriations\b|\bcapital construction\b|\bTransportation Program\b", re.I)
@@ -490,6 +693,9 @@ def load_session(session):
     """(records, number -> record index, fetched time, delegation), with earlier sessions' versions linked."""
     if session not in _LOADED:
         recs, index, fetched = L.load_session(RULES, session)
+        if OFFICIAL:
+            RULES.parties_[session] = official_parties(session)
+            fetched = fetched_official(session) or fetched
         for r in recs:
             r["budget"] = bool(BUDGET.search(r["summary"]))
             # (A law passed over the veto keeps the governor's reasons; the shared code asks only for vetoes that stand.)
@@ -532,7 +738,7 @@ AMENDED = re.compile(r"proposal of amendment|recommendation of amendment|amendme
 
 def twins(session, recs, index):
     from states import twins as TW
-    folder = L.folders(P.DATA).get(session)
+    folder = RULES.session_folders().get(session)
     cache = T.read()
     norm = lambda t: re.sub(r"[^a-z0-9]", "", L.text(t).lower())
     texts, meta = {}, {}
@@ -565,9 +771,14 @@ def twins(session, recs, index):
 
 
 def agendas(session):
-    """Bills on upcoming committee meetings, from LegiScan's calendar of each bill (legiscan_convert.agendas()), and the
-    House's Action Calendar days the histories name (floor_read())."""
-    out = L.agendas(RULES, session)
+    """Bills on upcoming committee meetings, from the committees' own agendas (states/vt/agendas.py; with the LegiScan
+    fallback, LegiScan's calendar of each bill, legiscan_convert.agendas()), and the House's Action Calendar days the
+    histories name (floor_read())."""
+    if OFFICIAL:
+        from states.vt import agendas as A
+        out = A.for_bills(session + 1, lambda num: RULES.number({"bill_number": api_number(num) or ""}) if api_number(num) else None)
+    else:
+        out = L.agendas(RULES, session)
     # Each committee's testimony address, from its own page (states/committee_emails.py; 2026-12-03, the owner).
     from states import committee_emails
     committee_emails.match("vt", out)

@@ -178,6 +178,40 @@ jobs:
             data/dc
           key: legiscan-data-v1-latest
           restore-keys: legiscan-data-v1-
+      # Vermont left the LegiScan job for its own on 2026-12-18 (states/vt/NOTES.md, "The Legislature's own sources"),
+      # which changed that copy's paths and key again: the first run of each (legiscan-data-v3, vt-data-v1) starts from the
+      # LegiScan job's last copy, legiscan-data-v2 (with data/vt), or, if that was never saved, legiscan-data-v1 (with
+      # data/me and data/vt), so the month's query count, the other states' files and Vermont's (the API's copy, texts,
+      # vetoes, calendars, and LegiScan's copy of 2023-26, the fallback) carry on; each saves only its own folders. Can
+      # go once both have saved a copy.
+      - name: Start the LegiScan states and Vermont from the copy before Vermont left
+        id: before_vt
+        if: (matrix.key == 'legiscan-data-v3' || matrix.key == 'vt-data-v1') && steps.restore.outputs.cache-matched-key == ''
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/legiscan
+            data/tn
+            data/ok
+            data/ri
+            data/vt
+            data/dc
+          key: legiscan-data-v2-latest
+          restore-keys: legiscan-data-v2-
+      - name: Start the LegiScan states and Vermont from the copy before Maine left
+        if: (matrix.key == 'legiscan-data-v3' || matrix.key == 'vt-data-v1') && steps.restore.outputs.cache-matched-key == '' && steps.before_vt.outputs.cache-matched-key == ''
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/legiscan
+            data/tn
+            data/ok
+            data/me
+            data/ri
+            data/vt
+            data/dc
+          key: legiscan-data-v1-latest
+          restore-keys: legiscan-data-v1-
       # The light history files (data/<st>/light_<session>.json.gz) are kept in git, but each state's folder is also in
       # its cache, saved with whatever copy was there then: a restored cache would put back a file git has since corrected
       # (DC's light_2015 with "2016/11/29", 2026-11-24). Git's copies win.

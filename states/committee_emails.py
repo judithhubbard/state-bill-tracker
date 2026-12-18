@@ -80,6 +80,9 @@ def main(st, minutes):
     except (OSError, ValueError):
         have = {}
     stop, today = time.time() + minutes * 60, date.today()
+    # (Vermont's job runs its readers one after another, each its own process: the crawl delay counts from the start.)
+    if st == "vt":
+        time.sleep(site["delay"])
     try:
         listed = committees(st, get(site["list"]))
     except Exception as e:

@@ -270,7 +270,7 @@ def main():
     todo = queue(cache, today)
     print(f"vt texts: {len(todo)} documents to read", file=sys.stderr)
     n = got = errors = 0
-    last = 0.0
+    last = time.time()  # (the script before in the job may have just asked: the crawl delay counts from the start)
     for kind, url in todo:
         if time.time() + GAP > stop or (a.limit and n >= a.limit):
             break

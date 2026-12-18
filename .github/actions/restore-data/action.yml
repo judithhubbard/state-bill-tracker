@@ -195,6 +195,34 @@ runs:
           data/dc
         key: legiscan-data-v2-latest
         restore-keys: legiscan-data-v2-
+    # Vermont left the LegiScan job for its own on 2026-12-18 (legiscan-data-v3 without data/vt, and vt-data-v1): the
+    # copies above first (v1 or v2, with data/vt), then whichever new copies exist over them, newest last. Can go, with
+    # the steps above, once both have saved a copy.
+    - name: Restore the LegiScan states (copy saved after Vermont left)
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          data/legiscan
+          data/tn
+          data/ok
+          data/ri
+          data/dc
+        key: legiscan-data-v3-latest
+        restore-keys: legiscan-data-v3-
+    - name: Restore Vermont
+      id: vermont
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/vt"
+        key: vt-data-v1-latest
+        restore-keys: vt-data-v1-
+    # (A marker an older copy above left in data/vt, "running" from a LegiScan run cut short, isn't Vermont's job's: its
+    # own copy decides. states/vt/fetch_api.py writes data/vt/incomplete only while no recent biennium's list is saved.)
+    - name: Vermont's marker from its own copy
+      if: steps.vermont.outputs.cache-matched-key != ''
+      shell: bash
+      run: |
+        if [ -f data/vt/incomplete ] && ! grep -q "no biennium" data/vt/incomplete; then rm -f data/vt/incomplete; fi
     - name: Restore Maine
       if: steps.maine.outputs.cache-matched-key != ''
       uses: actions/cache/restore@v4

@@ -206,7 +206,25 @@ def main(argv):
         if n % 250 == 0:
             print(f"vt api: {n} of {len(plan)} bills read", file=sys.stderr)
     print(f"vt api: read {n} bills, {failed} failed; {max(0, len(plan) - n - failed)} left for later runs", file=sys.stderr)
+    mark_incomplete()
     return 0
+
+
+def mark_incomplete():
+    """data/vt/incomplete (build_site.sh leaves the state off the site while it's there; legiscan.py wrote it until
+    Vermont left its command on 2026-12-18) only while no biennium of this year or last has a saved list: a new
+    biennium with no bills yet, or a failed refresh, never holds the state off (the last copy stays)."""
+    path = os.path.join(P.DATA, "incomplete")
+    have = [b for b, _ in bienniums() if W.recent(int(b) - 1) or W.recent(int(b))
+            if (read_json(os.path.join(ROOT, b, "list.json"), {}) or {}).get("bills")]
+    if have:
+        if os.path.exists(path):
+            os.remove(path)
+    else:
+        os.makedirs(P.DATA, exist_ok=True)
+        with open(path, "w") as f:
+            f.write("no biennium's bill list saved yet\n")
+        print("VT: incomplete (no biennium's bill list saved yet)", file=sys.stderr)
 
 
 KEY = key()

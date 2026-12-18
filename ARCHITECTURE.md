@@ -23,11 +23,12 @@ download.yml (GitHub, every 2 h)       publish.yml (after each quick-lane downlo
 
 - **One job per state**, in `.github/workflows/download.yml`. The list of jobs is `.github/states.json`: for each, `code`
   (data folder), `key` (its Actions cache), `paths`, `minutes` (time limit of the Download step) and `run` (the shell
-  command). New Jersey's job also downloads Virginia; the `legiscan` job covers TN, OK, ME, RI, VT and the District of
-  Columbia (DC also reads the Council's law library, `states/dc/laws.py`, and dccouncil.gov, `states/dc/contacts.py`).
+  command). New Jersey's job also downloads Virginia; the `legiscan` job covers TN, OK, RI and the District of Columbia
+  (DC also reads the Council's law library, `states/dc/laws.py`, and dccouncil.gov, `states/dc/contacts.py`); Maine
+  (2026-12-17) and Vermont (2026-12-18) have their own.
 - The commands are each state's `states/<st>/fetch.py`, usually followed by `states/<st>/contacts.py` (writes
   `data/<st>/contacts_<session>.json`). Shared downloaders:
-  - `legiscan.py` (TN, OK, ME, RI, VT): LegiScan's API into `data/<st>/legiscan/<session_id>/`. Counts every query in
+  - `legiscan.py` (TN, OK, RI; Maine's and Vermont's copies kept as fallbacks): LegiScan's API into `data/<st>/legiscan/<session_id>/`. Counts every query in
     `data/legiscan/usage.json` and stops at 9,000 a month (`MONTHLY_STOP`; the free tier is 10,000).
   - `states/openstates_bulk.py <st>` (AZ, HI, IA, FL): Open States bulk files as a first copy (files named in
     `states/<st>/bulk.json`); the API then fills in changes (`states/az/fetch.py`, `states/hi/fetch.py`,

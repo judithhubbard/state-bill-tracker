@@ -8,6 +8,16 @@ Moved from CLAUDE.md (2026-11-19). Each state's own notes: states/tn, ok, me, ri
   ME_SOURCE) puts "me" back in legiscan.py's run by itself (`SWITCHED`, as Alabama's), from 2027 into
   data/legiscan/me/<session_id>/ (`OWN_FOLDER`, `FROM_YEAR`); the converter then reads both folders. Its queries (about 13
   master lists a day in session plus full records) come back into the monthly count only while the switch is on.
+- **Vermont left on 2026-12-18 (the owner's approval):** its records come from the Legislature's own sources in its own
+  job (vt-data-v1): the API's histories, sponsors, Acts and roll-call tallies (since 2026-11-30), each member's vote from
+  the House and Senate Journals (states/vt/journals.py), members from the Legislature's lists and pages
+  (states/vt/members.py), committee agendas from its committees' pages (states/vt/agendas.py); states/vt/NOTES.md, "The
+  Legislature's own sources". "vt" left legiscan.py's command, as the District's did; its LegiScan copy of 2023-26
+  (data/vt/legiscan) is kept, frozen, as the fallback: states/vt/profile.py's `SOURCE = "legiscan"` (or VT_SOURCE)
+  builds from it as before, and with the official path it gives the names of a roll call whose journal isn't read yet.
+  data/vt is now saved by Vermont's job, so bringing LegiScan's downloads back would go Maine's way (`SWITCHED`,
+  `OWN_FOLDER` data/legiscan/vt/). Vermont's queries (its master list about 13 times a day in session, and the getBill
+  reads `own_copy()` still ranked first) leave the monthly count.
 - **LegiScan states (2026-11-08): Tennessee, then Oklahoma, Maine, Rhode Island, Vermont.** Their legislatures' sites bar
   automated readers in robots.txt, so `legiscan.py` downloads LegiScan's data (CC BY 4.0; monthly query budget shared and
   counted on GitHub) into data/<st>/legiscan/<session_id>/. Converters read only those files, never the API.

@@ -17,7 +17,7 @@ SITE_URL = os.environ.get("SITE_URL", PUBLIC_URL)
 # A General Assembly is elected every two years and sits for a biennium from the odd year (2025-26): bills are numbered
 # once for the biennium (H.1 to about H.950, S.1 to about S.330), stay alive through both years' sessions (January to
 # May or June) and die when the biennium ends; Acts are numbered through the biennium too (Act 1 of 2025 ... Act 179 of
-# 2026). LegiScan keeps a biennium as one session. So a page is a biennium (decided 2026-11-08).
+# 2026). The Legislature's API (and LegiScan) keep a biennium as one session. So a page is a biennium (decided 2026-11-08).
 YEARS = 2
 LOWER = "H"
 LOWER_NAME = "House"
@@ -30,6 +30,38 @@ def session_of(year):
 
 def session_label(session):
     return f"{session}–{str(session + 1)[2:]}"
+
+
+# Where the records come from (2026-12-18, the owner's approval; states/vt/NOTES.md, "The Legislature's own sources"):
+# "official", the Legislature's own API (histories, sponsors, Acts, roll-call tallies), its journals (roll calls by name,
+# states/vt/journals.py), member lists (states/vt/members.py) and committee agendas (states/vt/agendas.py), all in
+# Vermont's own job; or "legiscan", the fallback: LegiScan's last copy (data/vt/legiscan/, frozen since Vermont left
+# legiscan.py's command on 2026-12-18; never deleted) with the API's histories over it, as before. VT_SOURCE in the
+# environment overrides it (a test build, the comparison).
+SOURCE = os.environ.get("VT_SOURCE") or "official"
+
+
+def legiscan_on():
+    return SOURCE == "legiscan"
+
+
+def how_html(text):
+    """How's "About this data" (states/vt/how.html names the Legislature's own sources): with the fallback on, LegiScan's
+    paragraph instead (its CC BY 4.0 license asks for the credit)."""
+    if not legiscan_on():
+        return text
+    at = text.find("      <p>Where the data comes from:")
+    end = text.find("</p>", at) if at >= 0 else -1
+    if end < 0:
+        return text
+    para = ("      <p>Where the data comes from: <a href=\"https://legiscan.com/\" target=\"_blank\" rel=\"noopener\">LegiScan</a>, "
+            "which collects the Vermont General Assembly's bills, roll-call votes, committee hearings and legislators and "
+            "publishes them under the <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" "
+            "rel=\"noopener\">Creative Commons Attribution 4.0</a> license; histories, sponsors and Acts come from the "
+            "Legislature's own data service. Who holds each seat now, with party, email and phone, comes from the "
+            "<a href=\"https://legislature.vermont.gov/people/\" target=\"_blank\" rel=\"noopener\">Legislature's lists of "
+            "members</a>; towns and cities by district from the Census Bureau's district relationship files.</p>")
+    return text[:at] + para + text[end + 4:]
 
 
 CF_ANALYTICS_TOKEN = ""

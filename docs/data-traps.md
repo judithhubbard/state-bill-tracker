@@ -1236,3 +1236,17 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   tying it to the seat. Run on every state, it found one more: North Carolina's 2025 roll calls write "Charles Smith" and
   "Carson Smith" in full (two Smiths in the House), and states/nc/convert.py keyed the full names only of members with
   three words or more, so 162 votes stayed names; it now keys every full name.
+- **A journal's roll call printed its own way (Vermont, 2026-12-18; states/vt/journals.py).** Reading each member's vote
+  from the House and Senate Journals, the lists' lengths must equal the tally, and five printings broke that on the first
+  biennium read: a town too long for its column runs onto the next line, and pdftotext can put the rest at the top of the
+  next column ("Krasnow of South" ... "Burlington", H.955 of 2026: the list stopped at 90 of 125 yeas); "St. Albans" /
+  "Town*" with no space before the star; the Senate's singular "The Senator who voted in the negative was: Vyhovsky."
+  (S.193, 29-1); a typo, "Yes 11, Nays 19" (H.931); and a tie the Lieutenant Governor broke ("the casting vote of the
+  President, who voted “Nay”", H.772, 15-16 with 15 senators each way). The whole biennium added six more: tallies
+  printed "Yeas 16 , Nays 13 (3/4ths ...", "Yeas, 29 Nays 0 (" and "Yeas 28, Nays. 0."; a list with no closing period
+  ("The Senator absent and not voting was: Morley" then "Adjournment"); a page break stranding a list's last names after
+  its period ("..., Williams." and "Brock, Hardy," at the next page's top); a lone "*" line (a vote explanation's mark
+  wrapped from "Houghton of Essex Junction"); and "*Chittenden" and "Baruth (presiding)" in the Senate's lists. With
+  them all 141 of 2025-26's roll calls read. A roll call whose names don't add up is never
+  used (its record keeps LegiScan's names or the tally), and data_check's check_journals() (the journals' `checks()`)
+  fails when more than 2% of the roll calls in saved journals don't read, or more than 2% of names match no member.

@@ -23,6 +23,10 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   "Start the LegiScan states and Maine from the copy before Maine left"), and restore-data looks the two new keys up
   first (`lookup-only`) and unpacks the old copy only while one is missing, before the new ones, so an older copy is
   never unpacked over a newer one; cache-check.yml falls back the same way. Those steps can go once both new keys exist.
+  **Vermont (2026-12-18)** left the same way: `legiscan-data-v3` (data/legiscan, tn, ok, ri, dc) and `vt-data-v1`
+  (data/vt), each one's first run starting from `legiscan-data-v2` (else v1: download.yml's "Start the LegiScan states and
+  Vermont from the copy before Vermont left"); restore-data unpacks the older copies first and then v3 and Vermont's over
+  them (newest last), and keeps data/vt/incomplete only as Vermont's own copy has it.
   Until then the site is at https://statebilltracker.pages.dev/ (first put up 2026-10-29, built with
   `SITE_BASE=https://statebilltracker.pages.dev/` (each state's SITE_URL is SITE_BASE/<state>/); unlisted, and marked noindex). It's a classic Pages project
   (created with `--force`, which isn't needed again). Deploy by hand from an empty folder, never from

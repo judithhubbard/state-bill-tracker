@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 """Download bills from LegiScan's API (https://api.legiscan.com/) for the states whose legislatures' websites turn
-automated requests away in robots.txt: Tennessee, Oklahoma, Maine, Rhode Island and Vermont. LegiScan's data is
-CC BY 4.0: the pages built from it must credit LegiScan.
+automated requests away in robots.txt: Tennessee, Oklahoma and Rhode Island (Maine left on 2026-12-17 and Vermont on
+2026-12-18 for their own jobs; the District on 2026-11-30). LegiScan's data is CC BY 4.0: the pages built from it must
+credit LegiScan.
+
+Vermont (2026-12-18): built from the Legislature's own sources in its own job (states/vt/NOTES.md, "The Legislature's
+own sources"); "vt" left this job's command, as the District's did, and its last copy (data/vt/legiscan/) stays as the
+frozen fallback (states/vt/profile.py's SOURCE, VT_SOURCE=legiscan). data/vt is now saved by Vermont's job, so bringing
+LegiScan's downloads back would go Maine's way (SWITCHED, OWN_FOLDER: data/legiscan/vt/, read by convert.py beside the
+frozen copy), not by putting "vt" back in the command.
 
 The key (env LEGISCAN_API_KEY, or ~/.legiscan_api_key) travels in the address, so no message here prints an address,
 and every error is scrubbed of the key before it's printed. Never write it to a file in this (public) repository.
