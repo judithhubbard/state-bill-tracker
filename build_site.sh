@@ -290,8 +290,9 @@ if [ "${LAUNCHED:-0}" = 1 ]; then
   # its 100,000 Function runs a day; docs/hosting.md. DataForSeoBot, which lists links for marketers, is told
   # to stay out: the owner, 2026-12-11. ExaSearchBot, 2026-12-18: about 5,000 runs an hour, the same session pages over and
   # over, /or/2025 61 times in 90 seconds. SemrushBot, AhrefsBot, MJ12bot, DotBot and BLEXBot (marketers' link tools, no
-  # readers) told to stay out: the owner, 2026-12-18.)
-  printf 'User-agent: Claude-SearchBot\nCrawl-delay: 10\nAllow: /\n\nUser-agent: ExaSearchBot\nCrawl-delay: 10\nAllow: /\n\nUser-agent: KeenableBot\nCrawl-delay: 30\nAllow: /\n\nUser-agent: DataForSeoBot\nDisallow: /\n\nUser-agent: SemrushBot\nDisallow: /\n\nUser-agent: AhrefsBot\nDisallow: /\n\nUser-agent: MJ12bot\nDisallow: /\n\nUser-agent: DotBot\nDisallow: /\n\nUser-agent: BLEXBot\nDisallow: /\n\n' > "$OUT/robots.txt"
+  # readers) told to stay out: the owner, 2026-12-18. OAI-SearchBot (ChatGPT's search) 3 seconds apart, at most 28,800
+  # pages a day, about 7,000 an hour before: the owner, 2026-12-18, slowed some but not as much as Claude's 10.)
+  printf 'User-agent: Claude-SearchBot\nCrawl-delay: 10\nAllow: /\n\nUser-agent: ExaSearchBot\nCrawl-delay: 10\nAllow: /\n\nUser-agent: OAI-SearchBot\nCrawl-delay: 3\nAllow: /\n\nUser-agent: KeenableBot\nCrawl-delay: 30\nAllow: /\n\nUser-agent: DataForSeoBot\nDisallow: /\n\nUser-agent: SemrushBot\nDisallow: /\n\nUser-agent: AhrefsBot\nDisallow: /\n\nUser-agent: MJ12bot\nDisallow: /\n\nUser-agent: DotBot\nDisallow: /\n\nUser-agent: BLEXBot\nDisallow: /\n\n' > "$OUT/robots.txt"
   printf 'User-agent: *\nAllow: /\nSitemap: %ssitemap.xml\n' "${SITE_BASE:-https://statebilltracker.org/}" >> "$OUT/robots.txt"
 else
   printf 'User-agent: *\nDisallow: /\n' > "$OUT/robots.txt"

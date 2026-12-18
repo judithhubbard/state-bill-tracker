@@ -317,3 +317,6 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   to stay out. Next on top: OAI-SearchBot (OpenAI's search, verified, Microsoft's network), about 7,000 built bill pages an
   hour going through Congress's Senate bills in order: a crawler the site wants, so left alone; Workers Paid ($5 a month)
   is the answer if the search crawlers themselves fill the day.
+  OAI-SearchBot then given Crawl-delay: 3 (the owner: slowed some, not to Claude's 10; not ready for Workers Paid): at most
+  28,800 a day if OpenAI obeys it (it doesn't say whether it does), against about 21,000 for everything else on a day
+  with the stored bill pages: room under 100,000. Check a tail the next day.
