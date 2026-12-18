@@ -1005,7 +1005,7 @@ def load_session(session):
     # (A vote the record says failed with more yeas than nays, short of what the question needs: states/vote_result.py.)
     from states import vote_result
     for r in recs:
-        vote_result.mark(r)
+        vote_result.mark(r, "mt")
     return recs, index, when, {"SENATE": [], "ASSEMBLY": []}
 
 

@@ -4339,6 +4339,12 @@ def compute(prev=None):
     prev = prev or {}
     code_key = _code_key() if CACHE_DIR and GITHUB and os.environ.get("KEEP_SESSIONS") != "off" else None
     loaded = {s: load_session_kept(s, code_key) for s in SESSIONS}
+    # A veto override's result from its count against the state's rule, in every state (states/vote_result.py,
+    # 2026-12-18): Kansas's Senate override of 26-14 (27 needed) and Virginia's House overrides of 50-46 (two-thirds of
+    # those present) were shown carried, read from more yeas than nays.
+    from states import vote_result
+    for s in SESSIONS:
+        vote_result.settle(loaded[s][0], STATE)
     # A number with no title and no dates is a placeholder the source lists before a bill exists: left out. One with
     # dates but no title yet (OH SB 342 of 2023, IL SB 4214 of 2025) gets a stand-in title.
     for s in SESSIONS:

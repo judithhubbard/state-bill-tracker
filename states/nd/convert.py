@@ -271,7 +271,7 @@ def load_session(session):
     # (A vote the record says failed with more yeas than nays, short of what the question needs: states/vote_result.py.)
     from states import vote_result
     for r in recs:
-        vote_result.mark(r)
+        vote_result.mark(r, "nd")
     k_of = {number(b): special(b) for b in bills.values()}
     for i, r in enumerate(recs):
         k = k_of.get(r["nums"][0])

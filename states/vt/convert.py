@@ -184,6 +184,20 @@ def classify(b):
                 st[3]["date"] = filed[:4] + d[4:]
             elif d and filed and d[:4] > filed[:4] and (date.fromisoformat(d) - date.fromisoformat(filed)).days > 180:
                 st[3]["date"] = filed[:4] + d[4:]
+    # The veto again with no day of its own, after the first: the heading of the veto's item on a house's calendar
+    # (H.158 of 2023-24, vetoed June 29, 2023: "Governor vetoed bill" on the Senate's Action Calendar of January 10 and 23,
+    # 2024), not a second veto. Read as one, it dated the veto January 23, 2024, after the House's override of January 4,
+    # which the override road then left out (2026-12-18).
+    # (Nor "Vetoed by Governor & placed on notice calendar for [June 20, 2023]", whose day is the calendar's: S.6 and
+    # S.39 of 2023-24, vetoed June 1 and May 31, 2023.)
+    cal = lambda i: bool(re.search(r"placed on notice calendar", lines[i][0], re.I))
+    vetoes = [(st[3].get("date") or (hist[i].get("date") or "")[:10], i, k) for i, steps in enumerate(out)
+              for k, st in enumerate(steps) if st[1] == "veto"]
+    first = min((v for v in vetoes if not cal(v[1])), default=min(vetoes, default=("",)))[0]
+    for d, i, k in vetoes:
+        st = out[i][k]
+        if d > first and (not st[3].get("date") or cal(i)):
+            out[i][k] = (st[0], None, "Notice Calendar: Governor's veto" if cal(i) else "Action Calendar: Governor's veto", {})
 
     def vote_step(i):
         return next((s for s in out[i] if s[1] in VOTE_KINDS), None)

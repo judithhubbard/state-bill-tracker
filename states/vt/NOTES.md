@@ -25,7 +25,9 @@ LegiScan's last copy stays as the fallback (`VT_SOURCE=legiscan`). Paragraphs be
   (`vote_key()`). Most votes are voice votes: about 60 roll calls a biennium are the bill's own. The governor's lines are
   filed under the journal day the house heard of them, often weeks off: their own wording dates them ("Signed by
   Governor on June 13, 2024"; the shared module's `extra["date"]`), with year slips fixed ("Vetoed ... May 23, 2023" filed
-  in 2024, H.289). The Act number isn't in the history: it's the "As Enacted" text's name ("ACT044", municipal acts
+  in 2024, H.289). The veto is the first veto line: a later "Governor vetoed bill" with no day of its own, or "Vetoed by
+  Governor & placed on notice calendar for [June 20, 2023]", is the veto's item on a house's calendar (2026-12-18: H.158
+  of 2023-24 was dated by the Senate's calendar of January 23, 2024, after the House's override). The Act number isn't in the history: it's the "As Enacted" text's name ("ACT044", municipal acts
   "ACTM003", shown "Act M-3", narrow "place"), added as the last step, and decides: H.890 of 2023-24 (Act 185) has a
   history ending with the Senate sustaining a veto, while the Legislature's status page says the governor approved it June
   28, 2024. Acts 1-N with no gaps; laws match them exactly: 2023-24 185 + 28 municipal = 213 (97 signed in 2023, 116 in

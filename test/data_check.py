@@ -515,6 +515,10 @@ def check(state):
     if not loaded:  # (no session's data at all: the District's folder before its first LegiScan download crashed here)
         say(state, "FAIL", "no session's data to check (download missing?)")
         return
+    # (Override results from their counts, as build_data.py sets them: states/vote_result.py's settle().)
+    for recs in loaded.values():
+        importlib.import_module("states.vote_result").settle(recs, state)
+    check_overrides(state, loaded)
     check_places(state, P, loaded)
     check_refiled(state, loaded)
     # Laws the Legislature referred to the voters (states/referred.py, 2026-12-03), marked as build_data.py marks them:
@@ -2210,6 +2214,62 @@ def check(state):
         hits = sorted(set(re.findall(words, html)))
         if hits:
             say(state, "FAIL", f"{os.path.basename(page)}: New York's names on the page: {hits}")
+
+
+# Override lines: one that carried, one that fell short, in each state's words (lists_pages/billfacts.js's
+# OVERRIDE_CARRIED and OVERRIDE_FAILED), and a line's own tally.
+OVR_CARRIED = re.compile(r"\boverr?ode\b|^(?:veto )?overridden\b|\bveto (?:was )?overridden\b|\bpassed,? notwithstanding the objections\b|\boverride (?:passed|adopted|carried|successful)\b|\bvoted to override\b", re.I)
+OVR_FAILED = re.compile(r"\bfail(?:ed|s)? to override\b|\boverr+ide(?: vote| motion)? failed\b|\bmotion to override (?:the )?(?:governor'?s |president'?s )?veto failed\b|\bveto (?:was |of the governor )?sustained\b|\bsustain(?:ed|s)? (?:the )?(?:governor'?s? )?veto\b|\bfailed of passage\b.*\bover (?:the )?veto\b|\bfailed to (?:pass|become law) notwithstanding\b|\bdid not override\b|override failed\b", re.I)
+OVR_TALLY = re.compile(r"(\d+)-Y\s+(\d+)-N|\bAyes:?\s*(\d+),?\s*Nays:?\s*(\d+)|\bYeas?\s*[-=:]?\s*(\d+),?\s*Nays?\s*[-=:]?\s*(\d+)|\bY\s*(\d+)\s+N\s*(\d+)\b|\b(\d+)\s*-\s*(\d+)\b", re.I)
+
+
+def check_overrides(state, loaded):
+    """Veto overrides decided by their counts (2026-12-18, docs/data-traps.md): Congress's H.R. 185, overridden 415-5 in
+    the House, was written "The House failed to override the veto" and shown "Veto stands"; Kansas's Senate override of
+    26-14 (27 of 40 needed), Virginia's House overrides of 50-46 and Alaska's joint session of 39-20 (40 of 60 needed)
+    were shown carried, read from more yeas than nays. FAIL: an override vote whose result (or more yeas than nays) says
+    the opposite of its count against the state's rule (states/legislatures.json's override, overrideOf, overrideMore;
+    states/vote_result.py's override_results()), and an override line whose own tally says the opposite of its words.
+    LOOK: a law over a veto with an override vote the count says fell short (a vote misread as the override?)."""
+    VR = importlib.import_module("states.vote_result")
+    if not VR.facts(state).get("override"):
+        say(state, "FAIL", "no veto override rule in states/legislatures.json")
+        return
+    lower = next((k for k in VR.facts(state).get("seats") or {} if k != "S"), "H")
+    for s, recs in loaded.items():
+        wrong, words, short, n = [], [], [], 0
+        for r in recs:
+            days = VR.day_lines(r)
+            got = VR.override_results(r, state, days)
+            n += len(VR.override_votes(r, days))
+            for i, ok in got.items():
+                v = r["votes"][i]
+                if ok != carried(v):
+                    wrong.append(f"{r['nums'][0]} {v[0]} {str(v[3])[:10]} {v[4]}-{v[5]}" + (f" ({v[7]})" if len(v) > 7 and v[7] else ""))
+                elif not ok and r.get("stage") == 5 and not any(o and r["votes"][j][0] == v[0] for j, o in got.items()):
+                    short.append(f"{r['nums'][0]} {v[0]} {str(v[3])[:10]} {v[4]}-{v[5]}")
+            for d, ts in days.items():
+                for t in ts:
+                    if not VR.OVERRIDE.search(t) or VR.NOT_OVERRIDE.search(t):
+                        continue
+                    c, f = bool(OVR_CARRIED.search(t)), bool(OVR_FAILED.search(t))
+                    m = OVR_TALLY.search(t)
+                    if c == f or not m:
+                        continue
+                    y, no = [int(x) for x in m.groups() if x is not None][:2]
+                    hm = re.search(r"\b(Senate|House|Assembly)\b", t, re.I)
+                    h = ("S" if hm.group(1).lower() == "senate" else lower) if hm else \
+                        next((v[0] for v in r["votes"] if str(v[3])[:10] == d and v[4] == y and v[5] == no), None)
+                    ok = VR.override_count(state, h, y, no)
+                    if ok is not None and ok != c:
+                        words.append(f"{r['nums'][0]} {d} {y}-{no}: {t[:70]}")
+        if wrong:
+            say(state, "FAIL", f"{s}: {len(wrong)} of {n} override votes shown carried or failed against their count "
+                               f"(states/vote_result.py), e.g. {wrong[:4]}")
+        if words:
+            say(state, "FAIL", f"{s}: {len(words)} override lines whose own count says the opposite of their words, e.g. {words[:3]}")
+        if short:
+            say(state, "LOOK", f"{s}: {len(short)} laws over a veto with an override vote the count says fell short, e.g. {short[:4]}")
 
 
 def check_caps(state, P, C, loaded):

@@ -751,7 +751,7 @@ def house_roll_calls(session, recs):
         out.sort(key=lambda v: v[3] or "")
         r["votes"] = out
         from states import vote_result
-        vote_result.mark(r)
+        vote_result.mark(r, "ok")
     check["names not matched to a member"] = len(unknown)
     if unknown:
         check["e.g. " + ", ".join(sorted(unknown)[:5])] = 1

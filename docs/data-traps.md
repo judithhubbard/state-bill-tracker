@@ -1270,3 +1270,18 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   right after "notwithstanding", which Congress.gov writes after a period. states/us/convert.py now decides an override
   from the vote's own count (two-thirds of those voting); data_check FAILs an override line whose count says the
   opposite of its words.
+- **Override votes read by more yeas than nays (every state, 2026-12-18).** The page's override road (tracker.html's
+  overrideSteps()) reads each house's last floor vote after the veto and calls it carried when its result says so, else
+  when it has more yeas than nays; few converters gave override votes a result, and states/vote_result.py's `mark()`
+  trusted a line's words ("failed") over its count. So Kansas's Senate overrides of 26-14 (27 of 40 needed: 22 votes in
+  2023-26), Virginia's House overrides of 50-46 (two-thirds of those present: 16), South Dakota's House 36-27 (HB 1138 of
+  2026) and Alaska's joint sessions (SB 140 of 2023-24: 39-20, 40 of 60 needed, kept as each house's part, 16-4 and 23-16)
+  were shown as overrides that carried. Now states/legislatures.json gives each state's share and what it is of
+  (`overrideOf`: seats, those present, those voting, Alaska's joint session; `overrideMore` where some bills need more),
+  and `vote_result.settle()` (build_data.py and data_check, every state) gives each override vote its result from its
+  count: one meeting the share by any reading of the rule is never marked failed, one short of it by any reading is,
+  whatever the words; only a count in between is left to the record's words. data_check's check_overrides() FAILs an
+  override vote whose result says the opposite of its count and an override line whose own tally says the opposite of
+  its words, in every state. Vermont's veto day was the last "Governor vetoed bill" line, the heading of the veto's item
+  on a house's calendar (H.158 of 2023-24: January 23, 2024, after the House's override of January 4, which the road
+  then left out); vt/convert.py now reads only the first veto as the veto.
