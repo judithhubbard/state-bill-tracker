@@ -42,8 +42,11 @@ states/me/NOTES.md, "Open States as the source"):
 - roll calls: one file each ("H-RC 699" is the House's roll call 699; desc the motion, "ACC MAJ OTP AS AMENDED REP";
   yes, no and other as Yea, Nay and Absent); a vote row with no person id takes the id another row of the same name in
   the same house has, else a made-up one from the name ("me:H:BAILEY of York");
-- no calendars (Open States has no hearings for Maine: committee agendas aren't shown while Open States is the source),
-  no LegiScan statuses (the stage comes from the history, as before).
+- roll calls Open States' file doesn't have yet (it's up to a day behind): states/me/rollcalls.py reads them from the
+  Legislature's PDFs the same evening, and build() adds them (`rollcalls.merge()`), each with its history line, until
+  Open States' copy has the same roll call;
+- no calendars (Open States has no hearings for Maine: committee meetings come from the Legislature's own calendar,
+  states/me/meetings.py, since 2026-12-18), no LegiScan statuses (the stage comes from the history, as before).
 """
 import csv, glob, gzip, io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, zipfile
 from datetime import date, datetime, timezone
@@ -629,6 +632,25 @@ def build(key, tables=None, db=None, sine_die=None):
                     person(same, {"Sen": "S", "Rep": "H"}.get(p.get("role"), ""), p.get("name") or "")
                 elif str(m["people_id"]) not in recs:
                     recs[str(m["people_id"])] = p
+    # The roll calls the Legislature's PDFs gave that Open States' file doesn't have yet (states/me/rollcalls.py, read the
+    # same evening; Open States' copy wins once it has one: the same house and number, or day, LD and tally).
+    from states.me import rollcalls as RC
+    by_num, by_tally = set(), set()
+    for v in tables["votes"].values():
+        h = house_of_vote.get(v["org"])
+        m = re.search(r"(\d+)", v["identifier"])
+        if h and m:
+            by_num.add((h, str(int(m.group(1)))))
+        ld = re.fullmatch(r"LD\s*0*(\d+)", (tables["bills"].get(v["bill"]) or {}).get("identifier", "").strip())
+        if h and ld:
+            by_tally.add((h, v["date"], ld.group(1), v["counts"].get("yes", 0), v["counts"].get("no", 0)))
+    # (Who sat in each house during the Legislature, by family and given name, as rollcalls.roster_match() reads them.)
+    roster = [(pid, h, p.get("family") or (p.get("name") or "").split()[-1], p.get("given") or (p.get("name") or "").split()[0])
+              for pid, p in persons.items() if (p.get("name") or "").split() for h in sorted(sat.get(pid) or ())]
+    speaker = next((pid for pid, h, _, _ in roster if h == "H" and re.sub(r"\s+", " ", persons[pid].get("name") or "") == P.LEADERS["H"][0]), None)
+    added = RC.merge(key, bills, vote_files, (by_num, by_tally), roster, speaker, person)
+    if added:
+        print(f"me {key}: {added} roll calls from the Legislature's PDFs that Open States' file doesn't have yet", flush=True)
     n = 0
     os.makedirs(out_dir, exist_ok=True)
     for kind, items in (("bill", {k: {"bill": v} for k, v in bills.items()}),

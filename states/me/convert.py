@@ -751,7 +751,12 @@ def add_reports(session, recs, index):
 
 
 def agendas(session):
-    """Bills on upcoming committee meetings, from LegiScan's calendar of each bill (legiscan_convert.agendas())."""
+    """Bills on upcoming committee meetings: the Legislature's own calendar (states/me/meetings.py, data/me/meetings.json:
+    public hearings and work sessions, cancelled and postponed ones left out; 2026-12-18), else LegiScan's calendar of each
+    bill (legiscan_convert.agendas(); empty while Open States is the source)."""
+    from states.me import meetings
+    if meetings.read_file().get("events") is not None:
+        return meetings.agendas(session)
     return L.agendas(RULES, session)
 
 

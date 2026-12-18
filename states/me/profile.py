@@ -66,7 +66,8 @@ def how_html(text):
             "which collects the Maine Legislature's bills, histories, sponsors, roll-call votes and legislators and publishes "
             "them under the <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">Creative "
             "Commons Attribution 4.0</a> license. Laws' signing dates and chapters come from each bill's page on the "
-            "<a href=\"https://legislature.maine.gov/\" target=\"_blank\" rel=\"noopener\">Legislature's website</a>. Who holds "
+            "<a href=\"https://legislature.maine.gov/\" target=\"_blank\" rel=\"noopener\">Legislature's website</a>, and committees' "
+            "public hearings and work sessions from the Legislature's calendar. Who holds "
             "each seat now, with party, email and phone, comes from the Legislature's lists of members; towns, plantations, "
             "unorganized territories and counties by district from the Census Bureau's district relationship files.</p>")
     return text[:at] + para + text[end + 4:]
