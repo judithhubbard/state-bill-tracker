@@ -292,3 +292,11 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
      the same key in ~/.alerts_stats_key and `gh secret set ALERTS_STATS_KEY`. That upload also starts keeping the
      emails sent a day for 400 days (they were kept two), confirming emails a day and unsubscribes a day. Without a
      key, a local run reads the same counts with wrangler (`d1 execute`).
+- **ExaSearchBot (2026-12-18):** with the challenge rules gone and bill pages stored, the day climbed back to 56,000-70,000
+  Function runs. A 90-second tail: 136 of 152 runs were ExaSearchBot (Exa's AI search; Cloudflare verifies it as a search
+  crawler, from Amazon's network) asking for session pages (/or/2025 61 times, /il/2023, /hi/2023 ...), which still pass
+  through the Function (one-segment addresses can't be left out of _routes.json): about 5,000 runs an hour, likely every
+  "/or/2025#HB2001" link read as /or/2025. robots.txt gives it Crawl-delay: 10. If it doesn't slow, add
+  `or (http.user_agent contains "ExaSearchBot" and not http.request.uri.path contains "/bill/")` to "Block DataForSEO".
+  The bill-page counts in usage-watch's summary (Alibaba's 1,960 an hour) are all requests, mostly answered by the free
+  stored page: check a tail before blaming a network for runs.

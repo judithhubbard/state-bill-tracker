@@ -288,8 +288,9 @@ if [ "${LAUNCHED:-0}" = 1 ]; then
   python3 tools/sitemap.py "$OUT" "${SITE_BASE:-https://statebilltracker.org/}"
   # (Crawl-delay for the crawlers that read bill pages about once a second: 2026-12-11 they took the account past 75,000 of
   # its 100,000 Function runs a day; docs/hosting.md. DataForSeoBot, which lists links for marketers, is told
-  # to stay out: the owner, 2026-12-11.)
-  printf 'User-agent: Claude-SearchBot\nCrawl-delay: 10\nAllow: /\n\nUser-agent: KeenableBot\nCrawl-delay: 30\nAllow: /\n\nUser-agent: DataForSeoBot\nDisallow: /\n\n' > "$OUT/robots.txt"
+  # to stay out: the owner, 2026-12-11. ExaSearchBot, 2026-12-18: about 5,000 runs an hour, the same session pages over and
+  # over, /or/2025 61 times in 90 seconds.)
+  printf 'User-agent: Claude-SearchBot\nCrawl-delay: 10\nAllow: /\n\nUser-agent: ExaSearchBot\nCrawl-delay: 10\nAllow: /\n\nUser-agent: KeenableBot\nCrawl-delay: 30\nAllow: /\n\nUser-agent: DataForSeoBot\nDisallow: /\n\n' > "$OUT/robots.txt"
   printf 'User-agent: *\nAllow: /\nSitemap: %ssitemap.xml\n' "${SITE_BASE:-https://statebilltracker.org/}" >> "$OUT/robots.txt"
 else
   printf 'User-agent: *\nDisallow: /\n' > "$OUT/robots.txt"
