@@ -687,38 +687,46 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
   "State Bill Tracker Pro: a one-page plan" (claude.ai/artifact/YQ3ZXKJ2m73fcein2rAiKQ); the sources' terms:
   notes/data-terms.md; the 2026-12-14 discussion: the pro-plan-history memory. A state not cleared by launch stays out of
   Pro's features at first (the free site unchanged); Pro needn't wait for the slowest one.
-  - *Data permissions:*
-    - Kentucky: the agreement (next item).
-    - LegiScan (TN, OK, ME, RI; VT's and DC's fallbacks): its Terms §3.5 bar reselling "the Services", while the data is
-      CC BY 4.0. Check whether the 2026-12-14 email ("Permission to offer a paid service using LegiScan data") went out:
-      it isn't in notes/data-requests.md. Either way, move ME, RI and TN to Open States' public-domain *bulk* files
-      (measured 2026-12-14, states/LEGISCAN.md: ME no loss, RI loses committee votes, TN loses co-sponsors) unless their
-      legislatures answer first. Oklahoma: keep LegiScan only for its staff summaries, with credit, or get the
-      Legislative Service Bureau's permission (asked 2026-11-24).
-    - The owner, 2026-12-18: rather avoid LegiScan for Pro than ask (the 2026-12-14 email was never sent; "I suspect
-      that they will say no"). Pro's features (alerts, team lists, exports) are about bills being tracked now, so
-      finished sessions (the older years' light records, Maine's 2023-24 copy) and the VT and DC fallbacks don't matter
-      for Pro. What remains: TN, RI and OK's current sessions, to move to Open States' public-domain bulk files (a day
-      behind in session) plus the official pieces (RI's floor votes, law numbers, roster; OK's Secretary of State file
-      and House votes), if their legislatures haven't answered by mid-January.
-    - *Possible, not sent (the owner, 2026-12-18: "I won't send the email right now"):* ask Plural for the Commercial
-      API's terms and price (pluralpolicy.com/tools lists a "Commercial API ... commercial licensing terms", no price),
-      to keep TN, RI and OK same-day in Pro instead of a day behind on the bulk files. To contact@openstates.org, subject
-      "Commercial API pricing for a small bill-tracking service (statebilltracker.org)"; the draft is in the
-      2026-12-18 session (free site, bulk files plus the free key, a small paid tier for organizations, a few hundred
-      requests a day in session, the terms and price?). Note: Open States' data page promises the bulk bill and vote
-      files "will update monthly" (seen about daily in practice).
-    - Open States' API key is "free for research and civic use". Before Pro, nothing paid may rest on it: Arizona to
-      apps.azleg.gov (after January); Alabama's 2027 copy (read through the API) to the bulk files; openstates_check.py
-      to the bulk files, or ask Plural.
-    - South Carolina ("personal, not commercial, uses") and Alaska (permission to reproduce): ask.
-    - Courtesy notes to the states that gave permission for the free site: Arizona's webmaster, Hawaii's IT, Utah. Reread
-      the DC LIMS and Indiana key terms.
-    - Ballotpedia photos (about 400 legislators, non-commercial only): switch them off in photos.py, or ask
-      editor@ballotpedia.org.
-  - *Credits and conditions carried into Pro:* LegiScan (CC BY 4.0), Utah and Minnesota (credit the source), Commons
-    photo credits, in exports too (or leave photos out). New York Senate data: no use relating to political fundraising,
-    a term Pro's customers accept. Virginia: never the LIS API.
+  - *Commercial-use review, item by item (2026-12-18; sources' terms in notes/data-terms.md). Each is its own decision:*
+    1. [ ] **LegiScan (TN, RI, OK current sessions only).** The owner, 2026-12-18: avoid rather than ask (the 2026-12-14
+       email was never sent: "I suspect that they will say no"). Finished sessions (older years' light records, Maine
+       2023-24) and the VT and DC fallbacks don't matter for Pro (it's about bills being tracked now). Move TN, RI, OK to
+       Open States' public-domain bulk files (a day behind in session) plus the official pieces (RI's floor votes, law
+       numbers, roster; OK's House votes and, if allowed, the Secretary of State's file), mid-January if their
+       legislatures haven't answered. Losses: TN co-sponsors; RI committee votes; OK staff summaries and Senate
+       committee votes.
+    2. [ ] **Open States' API** ("free for research and civic use"; Plural also sells a "Commercial API", no price
+       posted). Nothing paid may rest on it: Arizona fully on apps.azleg.gov/the service (being built 2026-12-18);
+       Alabama 2027 to the bulk files (or the Legislature's answer); Iowa's first copy (official journals and pages
+       filling in); openstates_check.py to the bulk files. *Possible, not sent (the owner: "I won't send the email right
+       now"):* ask contact@openstates.org for the Commercial API's terms and price, subject "Commercial API pricing for a
+       small bill-tracking service (statebilltracker.org)", to keep TN, RI, OK same-day in Pro. Open States' data page
+       promises bulk bill files "will update monthly" (seen about daily). The bulk files themselves: public domain, fine.
+    3. [ ] **Kentucky** (KRS 61.874, a state law): the agreement, next item. Fallback if never answered: Open States'
+       bulk copy (a lawyer's question whether the law reaches a third party's copy).
+    4. [ ] **South Carolina** ("personal, not commercial, uses"): ask, or SC stays out of Pro.
+    5. [ ] **Alaska** (permission to reproduce): ask, or AK stays out of Pro.
+    6. [ ] **Arizona** (webmaster's permission, 2026-11-24) and **Hawaii** (IT's permission, 2026-12-01): tell them
+       about Pro and ask again; **Utah**: courtesy note (credit in exports too).
+    7. [ ] **Oklahoma's Secretary of State** (execleg.sos.ok.gov): robots.txt ends with the site's own "User-agent: * /
+       Disallow: /" after Cloudflare's Allow (and "Content-Signal: ... use=reference"); the daily download is off
+       until the owner decides (ask the office, or leave it off). Chapters already taken stay.
+    8. [ ] **New York Senate** (CC+: commercial use allowed if it doesn't "relate to political fundraising"). Facts and
+       bill texts are outside it; what it protects is Senate-written prose: New York's "What it does" (the sponsor
+       memo's purpose and summary, states/ny/fetch_bills.py). In Pro that prose travels in email alerts and exports;
+       team lists only show the pages. The site won't fundraise; the owner, 2026-12-18: pass the text on with the
+       original limit stated. So: a line in Pro's terms, in exports carrying that text, and in alert emails' footer for
+       New York bills ("New York Senate summaries may not be used for political fundraising").
+    9. [ ] **Ballotpedia photos** (about 400 legislators, non-commercial only; linked, never copied): Pro members see
+       them on the same pages. Replace them with legislatures' official photos or Commons (photos.py already uses both),
+       which settles Pro and any ads; or ask editor@ballotpedia.org.
+    10. [ ] **Reread** the DC LIMS key terms and Indiana's MyIGA key terms.
+    11. [ ] **Credits carried into Pro and exports:** Utah, Minnesota, Commons photo credits (or leave photos out of
+        exports), LegiScan's CC BY while any LegiScan data remains. Virginia: never the LIS API.
+    12. [ ] **GitHub Actions** (free minutes because the repository is public; Actions are for building and running the
+        project): fine now; if Pro grows, pay for minutes or a small server.
+    Cleared: Congress's sources, the Census Bureau, Open States' bulk files, Texas, California, Illinois and the other
+    legislatures' public files, Ballotpedia's ballot results, Wikidata, GoatCounter, Cloudflare, Stripe.
   - *Ethics (the owner's guardrails, 2026-12-14):* one public price for everyone; no sales to Tompkins County or bodies
     the Legislature funds; no county staff, time, email or title in the business; list the income on her disclosure;
     recuse from any vote touching it; a short note to the ethics board.
