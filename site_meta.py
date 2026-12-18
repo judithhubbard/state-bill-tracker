@@ -48,11 +48,13 @@ def counter_tag(code, crawlers=None):
             # (2026-12-18, the owner: "I want to know unique visitors".) Once per browser each day, week (from Monday) and
             # month, on any page: unique/day, unique/week, unique/month, so a week's unique/week events are its different
             # visitors (tools/readership.py). abt:seen holds the last day, week and month sent; nothing about the person.
+            # One event with the periods that are new for this browser ("unique/dwm", "unique/dw", "unique/d"): three
+            # events sent at once didn't all arrive (2026-12-18: 4 for the week, 6 for the month, both begun that day).
             "function seen(){try{var L=localStorage,t=new Date(),d=t.toISOString().slice(0,10),o=new Date(t);"
             "o.setUTCDate(t.getUTCDate()-(t.getUTCDay()+6)%7);var w=o.toISOString().slice(0,10),s={};"
             "try{s=JSON.parse(L.getItem('abt:seen')||'{}')||{};}catch(x){}"
-            "[['d',d,'day'],['w',w,'week'],['m',d.slice(0,7),'month']].forEach(function(a){if(s[a[0]]!==a[1]){s[a[0]]=a[1];"
-            "g.count({path:'unique/'+a[2],title:'Different visitors this '+a[2],event:true});}});"
+            "var f='';[['d',d],['w',w],['m',d.slice(0,7)]].forEach(function(a){if(s[a[0]]!==a[1]){s[a[0]]=a[1];f+=a[0];}});"
+            "if(f)g.count({path:'unique/'+f,title:'Different visitors',event:true});"
             "L.setItem('abt:seen',JSON.stringify(s));}catch(x){}}"
             "if(!bot)ev.forEach(function(k){addEventListener(k,person,{capture:true,passive:true});});"
             "setTimeout(function(){if(!who){who='c';flush();}},bot?0:5000);"

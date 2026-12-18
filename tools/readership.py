@@ -19,7 +19,7 @@ Worker (docs/hosting.md, "Readership page"). It reads, each where it can:
 A part that can't be read says so in one line and is skipped. Counts only: nothing here names a person.
 
 Usage: python3 tools/readership.py [OUT.html]   (default: readership.html)"""
-import base64, html, json, os, re, subprocess, sys, tempfile, time, urllib.parse, urllib.request
+import base64, collections, html, json, os, re, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -31,7 +31,11 @@ import engagement as E  # noqa: E402
 SITE = "https://statebilltracker.org"
 # When the person check went live (commit 028c2c07, 7:46 a.m. Eastern on 2026-12-14, published within the hour): from
 # here on the people site counts only pages where a person showed up.
-START = "2026-12-14T14:00:00Z"
+START = "2026-12-19T05:00:00Z"  # midnight Eastern, Dec 19: the first whole day of the one-signal counter
+# (2026-12-18, the owner: "I don't like having these mixed and confusing metrics ... we can start the counter now". The
+# page counts from Dec 18's publish, when every page began counting each browser once a day, week and month
+# (unique/...) and each visit's furthest steps (reached/...): one measure for each question. Earlier counts, made other
+# ways, are one line at the end.)
 LAUNCH = "2026-11-21T00:00:00Z"
 TZ = ZoneInfo("America/New_York")
 TOP_PAGES_FOR_REFS = 120  # pages whose own referrers are read (one request each, a second apart)
@@ -310,38 +314,35 @@ def build(gp, cr, gs, em, now):
 
     # Visitors
     visits = sum(r["count"] for r in pages)
-    first_ev, back_ev = ev.get("visit/first"), ev.get("visit/returning")
     pd = by_day(pages)
-    new_d = (first_ev or {}).get("days", {})
-    back_d = (back_ev or {}).get("days", {})
     subs = em["people"]["n"] if isinstance(em, dict) else None
     # Different visitors (the owner, 2026-12-18: "I want to know unique visitors"): the counter on every page sends
     # unique/day, unique/week and unique/month once per browser in each (site_meta.counter_tag(), from 2026-12-18), so
-    # a week's unique/week events are that week's different browsers. Before those, new browsers (visit/first) are the
-    # closest count: since Dec 14 nearly every browser seen was new.
-    def in_period(path, start):
-        return sum(n for d, n in ((ev.get(path) or {}).get("days") or {}).items() if d >= start.isoformat())
+    # a week's unique/week events are that week's different browsers (START is when they began).
+    # (One event a browser sends with the periods new to it, unique/dwm, unique/dw or unique/d, since Dec 18's second
+    # publish; the first that day sent unique/day, unique/week and unique/month apart, and some got lost.)
+    NEW = {"day": "d", "week": "w", "month": "m"}
+    def unique_days(period):
+        out = collections.Counter()
+        for k, r in ev.items():
+            m = re.fullmatch(r"unique/([dwm]+)", k)
+            if (m and NEW[period] in m.group(1)) or k == f"unique/{period}":
+                out.update((r.get("days") or {}))
+        return out
+    def in_period(period, start):
+        return sum(n for d, n in unique_days(period).items() if d >= start.isoformat())
     monday = today - timedelta(days=today.weekday())
-    has_unique = bool(ev.get("unique/week"))
-    if has_unique:
-        tiles = [("Different visitors this week", in_period("unique/week", monday), f"each browser once, since Monday {short(monday.isoformat())}"),
-                 ("This month", in_period("unique/month", today.replace(day=1)), "each browser once")]
-    else:
-        tiles = [("Different visitors", (first_ev or {}).get("count", 0) + 0, f"browsers new to the site since {short(first.isoformat())}; "
-                  "weekly counts of every browser start with the next publish")]
-    tiles += [("New visitors", (first_ev or {}).get("count", 0), "browsers here for the first time"),
-              ("Page visits", visits, "a person reading three pages is three visits")]
+    week_from = max(monday, first)
+    tiles = [("Visitors this week", in_period("week", week_from), f"each browser once, since {short(week_from.isoformat())}"),
+             ("Visitors this month", in_period("month", max(today.replace(day=1), first)), "each browser once"),
+             ("Page visits", visits, "a person reading three pages is three")]
     if subs is not None:
         tiles.append(("Email subscribers", subs, "confirmed addresses now"))
     body = '<div class=tiles>' + "".join(
         f'<div class=tile><div class=lab>{esc(lab)}</div><div class=big>{n:,}</div><div class=note>{esc(note)}</div></div>'
         for lab, n, note in tiles) + "</div>"
-    uday = (ev.get("unique/day") or {}).get("days") or {}
-    if uday:   # different browsers each day, on any page, once there are any
-        new_d, back_d = new_d, {d: max(0, uday.get(d, 0) - new_d.get(d, 0)) for d in span_days}
-    people = [(d, new_d.get(d, 0) + back_d.get(d, 0),
-               f"{short(d)}: {new_d.get(d, 0) + back_d.get(d, 0):,} visitors ({new_d.get(d, 0):,} new), "
-               f"{pd.get(d, 0):,} page visits") for d in span_days]
+    uday = unique_days("day")
+    people = [(d, uday.get(d, 0), f"{short(d)}: {uday.get(d, 0):,} visitors, {pd.get(d, 0):,} page visits") for d in span_days]
     body += '<h3>Visitors a day</h3>' + bars(people, unit="visitors")
     parts.append(section("Visitors", body,
                          "A visitor is a browser: one person on a phone and a laptop counts twice, and a private window "
@@ -349,7 +350,6 @@ def build(gp, cr, gs, em, now):
 
     # How far people went
     steps = [
-        ("Came to a state’s page", lambda p: p in ("visit/first", "visit/returning"), None),
         ("Opened a bill", lambda p: p.startswith("opened/"), "opened"),
         ("Picked a side", lambda p: p.startswith("side/"), "side"),
         ("Opened “Contact lawmakers”", lambda p: p == "act/contact box opened", "box"),
@@ -358,27 +358,15 @@ def build(gp, cr, gs, em, now):
          or p.startswith(("act/sent/", "email-copied/")), "sent"),
         ("Said “I did this”", lambda p: p == "act/noted" or p.startswith(("act/i did this/", "action-logged/")), "did"),
         ("Starred a bill", lambda p: p.startswith("starred/"), "starred"),
-        ("Asked for email alerts", lambda p: p.startswith("emails/signed up/"), None),
     ]
     reach = {k[len("reached/"):]: r["count"] for k, r in ev.items() if k.startswith("reached/")}
-    vals = [(lab, total(ev, t), reach.get(k) if k else None) for lab, t, k in steps]
-    if isinstance(em, dict):   # (sign-ups the Worker confirmed, rather than the page's count of addresses sent)
-        joined_here = sum(x["n"] for x in em.get("joined") or [] if x["day"] >= first.isoformat())
-        vals[-1] = ("Signed up for email alerts", joined_here, None)
-    top = max([v for _, v, _ in vals] + [1])
-    frows = []
-    for lab, v, rv in vals:
-        pct = 100 * v / top
-        frows.append(f'<div class=frow><div class=flab>{esc(lab)}</div><div class=fbar><span style="width:{pct:.1f}%">'
-                     f'</span></div><div class=fn>{v:,}</div>'
-                     + (f'<div class=fn>{"" if rv is None else f"{rv:,}"}</div>' if reach else "") + "</div>")
-    head = ('<div class="frow fhead"><div class=flab></div><div class=fbar></div><div class=fn>Times</div>'
-            + ('<div class=fn>Visits</div>' if reach else "") + "</div>")
-    note = ("Each step counted once a visit for each bill (a visitor opening three bills is three). Not every step "
-            "follows the one before.")
-    note += (" Visits: how many visits got as far as each step." if reach else
-             " How many visits got as far as each step is counted from Dec 18’s publish on.")
-    parts.append(section("How far people went", '<div class=funnel>' + head + "".join(frows) + "</div>", note))
+    vals = [(lab, reach.get(k, 0)) for lab, _, k in steps]
+    top = max([v for _, v in vals] + [1])
+    frows = "".join(f'<div class=frow><div class=flab>{esc(lab)}</div><div class=fbar><span style="width:{100 * v / top:.1f}%">'
+                    f'</span></div><div class=fn>{v:,}</div></div>' for lab, v in vals)
+    head = '<div class="frow fhead"><div class=flab></div><div class=fbar></div><div class=fn>Visits</div></div>'
+    parts.append(section("How far people went", '<div class=funnel>' + head + frows + "</div>",
+                         "Visits that did each at least once. Not every step follows the one before."))
 
     # Bills that moved people to act
     acted = {}
@@ -611,10 +599,11 @@ def build(gp, cr, gs, em, now):
         parts.append(section("Crawlers", cb))
 
     when = now.astimezone(TZ).strftime("%b %-d, %Y, %-I:%M %p").replace("AM", "a.m.").replace("PM", "p.m.")
-    lede = (f"From {short(first.isoformat())}, when the visit counter began leaving out crawlers, to today. "
-            f"Updated {when} (Eastern).")
-    foot = (f"Before {short(first.isoformat())} the counter also counted crawlers: {gp['before']:,} page visits from "
-            f"Nov 21, left out above. From GoatCounter (two counters: people and crawlers), Google Search Console and "
+    lede = ((f"From {short(first.isoformat())}, when the site began counting each visitor once, to today. " if today >= first
+             else f"Counting starts {short(first.isoformat())}; the first numbers appear the morning after. ")
+            + f"Updated {when} (Eastern).")
+    foot = (f"Before {short(first.isoformat())}, counted in other ways (and until Dec 14 with crawlers): "
+            f"{gp['before']:,} page visits from Nov 21, left out above. From GoatCounter (two counters: people and crawlers), Google Search Console and "
             f"the email Worker’s own counts. Counts only: nothing here names a person.")
     return (PAGE.replace("{{lede}}", esc(lede)).replace("{{body}}", "\n".join(parts)).replace("{{foot}}", esc(foot)))
 
