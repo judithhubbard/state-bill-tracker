@@ -63,6 +63,10 @@ when sign-ups near 80.
   (the Worker isn't deployed by workers.yml): from alerts_worker/, `npx -y wrangler@4.152.0 d1 execute state-alerts
   --remote --file=schema.sql` (new tables; the `follows` view is made again), then `npx -y wrangler@4.152.0 deploy`.
   Until then the site's syncs carry the extra fields and the old Worker ignores them.
+- **Counts for the owner (2026-12-18, not uploaded yet):** `GET /emails/stats` with `Authorization: Bearer <STATS_KEY>`
+  answers counts only (subscribers, sign-ups a day, waiting, what they follow, emails a day, bounces, unsubscribes) for
+  tools/readership.py; 404 until the secret STATS_KEY is set. The hits table now keeps `sent<day>`, `mail<day>`
+  (confirming and sign-in emails) and `unsub<day>` for 400 days (sent was kept two). docs/hosting.md, "Readership page".
 - **Not built yet:** the privacy section's text (proposed below, for the owner).
 
 The owner, 2026-12-10: yes to the site holding people's emails and the bills they follow; "let's design it but not put it

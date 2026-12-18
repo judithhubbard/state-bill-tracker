@@ -32,3 +32,5 @@ DAILY_CAP = "95"  # Resend's free plan sends 100 a day; the rest are kept for co
 # Secrets, set once with `wrangler secret put`, never stored here: RESEND_KEY, LINK_SECRET (signs the links in emails),
 # ALLOW (the test: addresses separated by spaces; "*" opens it to everyone), RESEND_WEBHOOK (the signing secret of
 # Resend's webhook to statebilltracker.org/emails/resend, "whsec_..."; until it's set, the webhook's calls are refused).
+# STATS_KEY (2026-12-18, optional): the key tools/readership.py sends to GET /emails/stats (counts only); until it's set
+# that address answers 404. The owner's copy: ~/.alerts_stats_key; GitHub secret ALERTS_STATS_KEY.

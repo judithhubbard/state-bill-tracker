@@ -255,3 +255,40 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
 - **Bing's search numbers (2026-12-15):** `python3 tools/bing_stats.py [--days 30]` reads Bing Webmaster Tools' API
   (times shown, clicks, searches, pages). The key is the owner's, in ~/.bing_webmaster_key (Bing Webmaster Tools, gear,
   API access); never printed or committed. The searches and pages lists lag the dashboard by a few days.
+- **Readership page (2026-12-18, the owner):** `tools/readership.py [OUT.html]` builds one page of who reads the site and
+  what they do, from 2:00 p.m. UTC on 2026-12-14 (when the visit counter began leaving crawlers out; earlier visits are
+  one line at its foot): visits and new/returning visitors a day, how far people went (each step's events, and since
+  2026-12-18 `reached/<step>`, once a page view, so how many visits got that far), the bills that moved people to act
+  (`acted/<st>/<num>/<side|box|write|sent|did>`, tracker.html's `countAct()`, beside the old totals' names), states,
+  bills, issue, legislator, list and other pages, searches and the words that found nothing, where visitors came from
+  and the pages they landed on (each page's own referrers: the site-wide list counts events too), Google Search Console,
+  the email alerts' counts, and the crawler counter on its own. `--save F`/`--load F` keep and reuse what it read, to
+  work on the page without reading again. `.github/workflows/readership.yml` builds it at 10:15 UTC, encrypted with the
+  READERSHIP_KEY secret into an Actions cache (the repository is public); publish.yml decrypts it into
+  `_site/admin/readership/index.html` (noindex, no-store) for each upload. **Both stay off until the repository variable
+  READERSHIP_PUBLISH is "true"**, which waits for Cloudflare Access on that address. The lists Worker's routes were
+  narrowed from /admin/* to /admin/lists*, /admin/codes*, /admin/export*, /admin/by-backfill* so /admin/readership/
+  comes from Pages; after that upload, check Workers Routes and delete a leftover `statebilltracker.org/admin/*`.
+  Going live, in order:
+  1. Cloudflare Access (free for up to 50 users): Zero Trust → Settings → Authentication: "One-time PIN" is on by
+     default. Zero Trust → Access → Applications → Add an application → Self-hosted. Name "Readership"; session 1
+     month; public hostnames `statebilltracker.org` path `admin/readership` and `statebilltracker.pages.dev` path
+     `admin/readership` (the pages.dev copy serves the same files; add `*.statebilltracker.pages.dev` too, for
+     preview addresses). Policy "Owner": Allow, Include → Emails → the owner's address. Save. Open
+     https://statebilltracker.org/admin/readership/ in a private window: it must ask for the email and send a code.
+  2. Secrets and variable: `gh secret set READERSHIP_KEY` (a long random passphrase, e.g. `openssl rand -base64 32`),
+     `gh secret set GOATCOUNTER_CRAWLERS_TOKEN < ~/.goatcounter_crawlers_token` (GOATCOUNTER_TOKEN is already there),
+     then `gh variable set READERSHIP_PUBLISH --body true`, `gh workflow run readership.yml`, and once it's done
+     `gh workflow run publish.yml`.
+  3. Google Search Console (optional): console.cloud.google.com → a project → APIs & Services → enable "Google Search
+     Console API" → Credentials → Create credentials → Service account (no roles) → its Keys tab → Add key → JSON
+     (downloaded once). In Search Console, the statebilltracker.org property → Settings → Users and permissions → Add
+     user → the service account's email (…@….iam.gserviceaccount.com), permission Restricted. Then
+     `gh secret set GSC_SERVICE_ACCOUNT < the-key.json`, keep a copy at ~/.gsc_service_account.json (chmod 600) for
+     local runs, and delete the download. GSC_SITE only if the property isn't sc-domain:statebilltracker.org or
+     https://statebilltracker.org/.
+  4. Email counts (optional): alerts_worker's `GET /emails/stats` (counts only; 404 until its STATS_KEY is set). From
+     alerts_worker/: `npx -y wrangler@4.152.0 secret put STATS_KEY` (a random key), `npx -y wrangler@4.152.0 deploy`;
+     the same key in ~/.alerts_stats_key and `gh secret set ALERTS_STATS_KEY`. That upload also starts keeping the
+     emails sent a day for 400 days (they were kept two), confirming emails a day and unsubscribes a day. Without a
+     key, a local run reads the same counts with wrangler (`d1 execute`).

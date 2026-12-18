@@ -34,9 +34,24 @@ def token():
     return tok.strip()
 
 
-def get(query, tok, tries=3):
-    """One API request; JSON back. Raises RuntimeError with GoatCounter's own error words."""
-    req = urllib.request.Request(SITE + query, headers={"Authorization": "Bearer " + tok, "Accept": "application/json"})
+CRAWLERS = SITE.replace("statebilltracker.", "statebilltracker-crawlers.")  # the crawler site (site_meta.counter_tag())
+
+
+def crawler_token():
+    """The crawler site's read key: GOATCOUNTER_CRAWLERS_TOKEN, else ~/.goatcounter_crawlers_token; "" without one."""
+    tok = os.environ.get("GOATCOUNTER_CRAWLERS_TOKEN") or ""
+    if not tok:
+        try:
+            tok = open(os.path.expanduser("~/.goatcounter_crawlers_token")).read()
+        except OSError:
+            tok = ""
+    return tok.strip()
+
+
+def get(query, tok, tries=3, site=None):
+    """One API request; JSON back. Raises RuntimeError with GoatCounter's own error words. `site`: CRAWLERS for the
+    crawler site."""
+    req = urllib.request.Request((site or SITE) + query, headers={"Authorization": "Bearer " + tok, "Accept": "application/json"})
     for i in range(tries):
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
@@ -60,11 +75,11 @@ def span(days, now=None):
     return ((now - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ"), now.strftime("%Y-%m-%dT%H:%M:%SZ"))
 
 
-def path_ids(tok):
+def path_ids(tok, site=None):
     """Every path's id ever counted, read with the API's own pager (GET paths?limit=200&after=<last id>)."""
     ids, after = [], None
     while True:
-        d = get("paths?limit=200" + (f"&after={after}" if after else ""), tok)
+        d = get("paths?limit=200" + (f"&after={after}" if after else ""), tok, site=site)
         rows = d.get("paths") or []
         ids += [p["id"] for p in rows]
         if not d.get("more") or not rows:
@@ -76,8 +91,17 @@ def path_ids(tok):
 CHUNK = 40
 
 
-def hit_rows(days=30, tok=None, now=None):
-    """[{path, title, event, count}] for every path (pages and events) counted in the last `days` days.
+def row(h):
+    """One path's line from stats/hits, its visitors day by day too."""
+    return {"id": h["path_id"], "path": h.get("path") or "", "title": h.get("title") or "",
+            "event": bool(h.get("event")), "count": h.get("count") or 0,
+            "days": {x["day"]: x.get("daily") or 0 for x in h.get("stats") or [] if x.get("daily")}}
+
+
+def hit_rows(days=30, tok=None, now=None, start=None, end=None, site=None):
+    """[{id, path, title, event, count, days: {day: visitors}}] for every path (pages and events) counted in the last
+    `days` days, or from `start` to `end` (the API's "2026-12-14T14:00:00Z") when given; `site`: CRAWLERS for the
+    crawler site.
 
     The paths are listed first (paths?after=…), then their counts asked for CHUNK ids at a time with include_paths=.
     The old way (exclude_paths= every id already seen) made the address longer each page until GoatCounter answered
@@ -85,23 +109,23 @@ def hit_rows(days=30, tok=None, now=None):
     tok = tok or token()
     if not tok:
         raise RuntimeError("no GOATCOUNTER_TOKEN")
-    start, end = span(days, now)
+    if not (start and end):
+        start, end = span(days, now)
     out, todo = {}, []
-    ids = path_ids(tok)
+    ids = path_ids(tok, site)
     todo = [ids[i:i + CHUNK] for i in range(0, len(ids), CHUNK)]
     while todo:
         part = todo.pop(0)
         time.sleep(PAUSE)
         try:
-            d = get(f"stats/hits?start={start}&end={end}&limit=100&include_paths=" + ",".join(map(str, part)), tok)
+            d = get(f"stats/hits?start={start}&end={end}&limit=100&include_paths=" + ",".join(map(str, part)), tok, site=site)
         except RuntimeError as e:
             if str(e).startswith("HTTP 404") and len(part) > 1:
                 todo[:0] = [part[:len(part) // 2], part[len(part) // 2:]]
                 continue
             raise
         for h in d.get("hits") or []:
-            out[h["path_id"]] = {"path": h.get("path") or "", "title": h.get("title") or "",
-                                 "event": bool(h.get("event")), "count": h.get("count") or 0}
+            out[h["path_id"]] = row(h)
     # (The paths pager misses some: it lists paths in the order of their text but pages with after=<id>, ids above
     # the last one, so ids between are skipped; visit/first and the stars went uncounted until 2026-12-13. The most
     # counted paths are also read straight from stats/hits, a page at a time, leaving out the ones already read on
@@ -109,11 +133,10 @@ def hit_rows(days=30, tok=None, now=None):
     seen = []
     while True:
         time.sleep(PAUSE)
-        d = get(f"stats/hits?start={start}&end={end}&limit=100" + ("&exclude_paths=" + ",".join(map(str, seen)) if seen else ""), tok)
+        d = get(f"stats/hits?start={start}&end={end}&limit=100" + ("&exclude_paths=" + ",".join(map(str, seen)) if seen else ""), tok, site=site)
         for h in d.get("hits") or []:
             seen.append(h["path_id"])
-            out.setdefault(h["path_id"], {"path": h.get("path") or "", "title": h.get("title") or "",
-                                          "event": bool(h.get("event")), "count": h.get("count") or 0})
+            out.setdefault(h["path_id"], row(h))
         if not d.get("more") or not d.get("hits") or len(seen) > 600:
             break
     return sorted(out.values(), key=lambda r: -r["count"])

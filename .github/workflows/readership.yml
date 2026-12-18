@@ -1,0 +1,57 @@
+name: Readership page
+# The owner's readership page (tools/readership.py, 2026-12-18): read each morning from GoatCounter (both counters), Google
+# Search Console and the email Worker's counts, and kept for publish.yml, which puts it at
+# statebilltracker.org/admin/readership/. The repository is public, so the page is never uploaded or logged unencrypted:
+# AES-256 with the READERSHIP_KEY secret, in an Actions cache (as lists-backup.yml does its copies).
+# Off until the owner has put Cloudflare Access on /admin/readership (docs/hosting.md, "Readership page"): nothing runs
+# while the repository variable READERSHIP_PUBLISH isn't "true".
+# Secrets: GOATCOUNTER_TOKEN, GOATCOUNTER_CRAWLERS_TOKEN, READERSHIP_KEY; optional GSC_SERVICE_ACCOUNT (the service
+# account's JSON key) and ALERTS_STATS_KEY (the email Worker's STATS_KEY). A part with no key says so on the page.
+on:
+  schedule:
+    - cron: "15 10 * * *"   # before publish.yml's daily 10:50 run, which then carries it
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write   # to delete the older copies (tools/prune_caches.py)
+concurrency:
+  group: readership
+  cancel-in-progress: false
+jobs:
+  build:
+    if: vars.READERSHIP_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build and encrypt the page
+        env:
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+          GOATCOUNTER_CRAWLERS_TOKEN: ${{ secrets.GOATCOUNTER_CRAWLERS_TOKEN }}
+          GSC_SERVICE_ACCOUNT: ${{ secrets.GSC_SERVICE_ACCOUNT }}
+          ALERTS_STATS_KEY: ${{ secrets.ALERTS_STATS_KEY }}
+          READERSHIP_KEY: ${{ secrets.READERSHIP_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$READERSHIP_KEY" ]; then echo "::error::READERSHIP_KEY secret missing"; exit 1; fi
+          umask 077
+          python3 tools/readership.py "$RUNNER_TEMP/readership.html"
+          printf '%s' "$READERSHIP_KEY" > "$RUNNER_TEMP/rkey.txt"
+          mkdir -p readership
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$RUNNER_TEMP/readership.html" -out readership/page.enc -pass "file:$RUNNER_TEMP/rkey.txt"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in readership/page.enc -pass "file:$RUNNER_TEMP/rkey.txt" | cmp - "$RUNNER_TEMP/readership.html"
+          rm -f "$RUNNER_TEMP/rkey.txt" "$RUNNER_TEMP/readership.html"
+      - name: Keep it for the publish
+        uses: actions/cache/save@v4
+        with:
+          path: readership
+          key: readership-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Drop older copies
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 tools/prune_caches.py readership- "readership-${{ github.run_id }}-${{ github.run_attempt }}"

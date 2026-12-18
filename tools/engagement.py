@@ -31,7 +31,7 @@ SITE = "https://statebilltracker.org"
 # What people did, in the order of the steps: (label, note, test on the event's name). None: not counted by the site.
 ACTIONS = [
     ("Opened a bill", "in any list, on any page", lambda p: p.startswith("opened/")),
-    ("Picked a side", "for or against", None),
+    ("Picked a side", "for or against", lambda p: p.startswith("side/")),
     ("Opened a message to write", "", lambda p: p == "act/write"),
     ("Copied or sent the message", "", lambda p: p in ("act/copied", "email-copied-several", "list/email-copied-several")
      or p.startswith(("act/sent/", "email-copied/"))),
@@ -56,6 +56,9 @@ REFS = [  # (name, test on the referrer's name)
     ("Google Groups", lambda r: r == "groups.google.com"),
     ("Google Sites", lambda r: r == "sites.google.com"),
     ("Google search", lambda r: r == "Google" or re.match(r"(www\.)?google\.[a-z.]+$", r)),
+    ("Reddit", lambda r: "reddit" in r),
+    ("Other search engines", lambda r: re.search(r"(^|\.)(bing\.com|duckduckgo\.com|kagi\.com|search\.yahoo\.com|yahoo\.com|ecosia\.org|search\.brave\.com|startpage\.com)$", r)),
+    ("AI chat", lambda r: re.search(r"(^|\.)(chatgpt\.com|chat\.openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com)$", r)),
     ("Email", lambda r: r == "Email"),
     ("The old Albany Bill Tracker address", lambda r: r.startswith("albanybilltracker.")),
     ("Typed in, bookmarked or from an app", lambda r: r == ""),
@@ -146,7 +149,8 @@ def page_kind(p):
         return "Shared lists", ("A shared list (which one isn’t kept)" if p.rstrip("/") == "/list" else "List " + p.split("/")[2]), p
     if p.startswith("/welcome"):
         return "Other", "Welcome from the old Albany site", p
-    named = {"/about": "About", "/your-bills": "Your bills", "/compare": "Compare states"}
+    named = {"/about": "About", "/your-bills": "Your bills", "/compare": "Compare states",
+             "/your-legislators": "Your legislators", "/lists/edit": "List editor", "/emails/settings": "Email settings"}
     return "Other", named.get(p.rstrip("/"), p), p
 
 

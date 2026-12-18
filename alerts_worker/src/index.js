@@ -9,6 +9,8 @@
 //   GET, POST /emails/unsubscribe?k=        delete the address and its list (also the mail app's one-click button)
 //   POST /emails/signin {k}                 the settings page's "Sign in on this browser"
 //   POST /emails/resend                     Resend's webhook: bounces, spam complaints and suppressed addresses stop at once
+//   GET  /emails/stats                      counts only, for the owner's readership page (tools/readership.py): needs
+//                                           "Authorization: Bearer <STATS_KEY>"; 404 while the secret STATS_KEY isn't set
 // (Signing up again with an address already signed up sends a sign-in email instead of a confirming one.)
 // A bill is "ny:2025:S120". Opening a link alone changes nothing (mail scanners open links): each page has a button, or
 // POSTs from its script.
@@ -71,6 +73,9 @@ const html = (title, body, status = 200) => new Response(page(title, body), { st
   "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'" } });
 const billList = (x, max = MAX_BILLS) => [...new Set((Array.isArray(x) ? x : []).filter((b) => typeof b === "string" && BILL.test(b)))].slice(0, max);
 // Counts a use of k and says whether it's over its limit for the hours given.
+// A day's tally kept 400 days in hits (sent<day>: bill emails; mail<day>: confirming and sign-in emails; unsub<day>), for
+// /emails/stats. (Counts only: nothing about who.)
+const tally = (env, k, n, now) => env.DB.prepare("INSERT INTO hits (k, n, expires) VALUES (?1, ?2, ?3) ON CONFLICT (k) DO UPDATE SET n = n + ?2").bind(k, n, now + 400 * DAY);
 async function over(env, k, limit, hours) {
   const r = await env.DB.prepare("INSERT INTO hits (k, n, expires) VALUES (?1, 1, ?2) ON CONFLICT (k) DO UPDATE SET n = CASE WHEN expires < ?3 THEN 1 ELSE n + 1 END, expires = CASE WHEN expires < ?3 THEN ?2 ELSE expires END RETURNING n")
     .bind(k, Date.now() + hours * 36e5, Date.now()).first();
@@ -188,6 +193,8 @@ async function handle(req, env) {
     return json({ ok: true });
   }
 
+  if (path === "/emails/stats" && req.method === "GET") return stats(req, env, now);
+
   if (path === "/emails/signup" && post) {
     const b = await req.json().catch(() => ({})), email = String(b.email || "").trim().toLowerCase(), bills = billList(b.bills), lists = slugList(b.lists);
     if (email.length > 200 || !EMAIL.test(email)) return json({ error: "That doesn’t look like an email address." }, 400);
@@ -201,6 +208,7 @@ async function handle(req, env) {
     const t = random(20);
     await env.DB.prepare("INSERT INTO asks (hash, email, bills, expires) VALUES (?, ?, ?, ?)").bind(await sha(t), email, JSON.stringify({ bills, lists, stars: !lists.length, again, members: lists.length ? [] : memberList(b.members) }), now + 7 * DAY).run();
     await send(env, [confirmMail(email, lists.length ? -1 : bills.length, `${SITE}/emails/confirm?t=${t}`, again)]);
+    await tally(env, `mail${isoDay(now)}`, 1, now).run();
     return json({ ok: true });
   }
 
@@ -263,6 +271,7 @@ async function handle(req, env) {
     if (path === "/emails/unsubscribe") {
       if (!post) return html("Unsubscribe", `<h1>Unsubscribe?</h1><p>We’ll stop emailing <b>${esc(p.email)}</b> and delete the address. Your stars stay in your browser.</p>${form(`/emails/unsubscribe?k=${q}`, "<button>Unsubscribe and delete my email</button>")}`);
       await forget(env, p.email);
+      await tally(env, `unsub${isoDay(now)}`, 1, now).run();
       return html("Unsubscribed", "<h1>You’re unsubscribed</h1><p>We’ve deleted your address.</p><p><a href='/your-bills/'>Your bills</a></p><script>try { localStorage.removeItem('abt-emails') } catch (e) {}</script>");
     }
     if (path === "/emails/stop") {
@@ -420,6 +429,24 @@ async function mailFor(env, p, today) {
   const chip = !(await over(env, `c${p.id}`, 1, 6.5 * 24));
   return alertMail(p.email, list, await keyFor(env, p.id), today, added, { often: p.often, stars: p.stars, lists, members, govs, chip });
 }
+// The owner's readership page (tools/readership.py, 2026-12-18): counts only, never an address or a bill list of one person.
+async function stats(req, env, now) {
+  const want = env.STATS_KEY || "", got = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!want) return json({ error: "Not found." }, 404);
+  if (!same(await sha(got), await sha(want))) return json({ error: "Not allowed." }, 401);
+  const all = async (q, ...a) => (await env.DB.prepare(q).bind(...a).all()).results;
+  const one = async (q, ...a) => await env.DB.prepare(q).bind(...a).first();
+  return json({
+    day: isoDay(now), cap: +env.DAILY_CAP || 95, open: (env.ALLOW || "").split(/\s+/).includes("*"),
+    people: await one("SELECT COUNT(*) n, COALESCE(SUM(often = 'd'), 0) daily, COALESCE(SUM(often = 'w'), 0) weekly, COALESCE(SUM(stars), 0) stars FROM people"),
+    joined: await all("SELECT date(created / 1000, 'unixepoch') day, COUNT(*) n FROM people GROUP BY day ORDER BY day"),
+    waiting: (await one("SELECT COUNT(*) n FROM asks WHERE expires > ?", now)).n,
+    follow: await one("SELECT (SELECT COUNT(*) FROM bills) bills, (SELECT COUNT(DISTINCT person) FROM lists) list_people, (SELECT COUNT(DISTINCT slug) FROM lists) lists, (SELECT COUNT(DISTINCT person) FROM members) member_people, (SELECT COUNT(DISTINCT member) FROM members) members, (SELECT COUNT(DISTINCT bill) FROM follows) followed"),
+    tallies: await all("SELECT k, n FROM hits WHERE k LIKE 'sent%' OR k LIKE 'mail%' OR k LIKE 'unsub%' ORDER BY k"),
+    blocked: await all("SELECT day, why, COUNT(*) n FROM blocked GROUP BY day, why ORDER BY day"),
+  });
+}
+
 export async function morning(env, now = Date.now()) {
   const today = isoDay(now), monday = eastern(now).getUTCDay() === 1;
   const stale = (await env.DB.prepare("SELECT DISTINCT l.slug FROM lists l LEFT JOIN list_info i ON i.slug = l.slug WHERE i.day IS NULL OR i.day <> ? LIMIT 15").bind(today).all()).results;
@@ -444,7 +471,7 @@ export async function morning(env, now = Date.now()) {
   }
   if (mails.length) await send(env, mails, await sha(`${today}${ids.join()}`));
   if (ids.length) await env.DB.batch([...ids.map((id) => env.DB.prepare("UPDATE people SET last_sent = ? WHERE id = ?").bind(now, id)),
-    env.DB.prepare("INSERT INTO hits (k, n, expires) VALUES (?1, ?2, ?3) ON CONFLICT (k) DO UPDATE SET n = n + ?2").bind(key, mails.length, now + 2 * DAY)]);
+    tally(env, key, mails.length, now)]);
   else await env.DB.batch([
     env.DB.prepare("DELETE FROM asks WHERE expires < ?").bind(now), env.DB.prepare("DELETE FROM hits WHERE expires < ?").bind(now),
     env.DB.prepare("DELETE FROM steps WHERE seen < ? AND day < ?").bind(now - 60 * DAY, isoDay(now - 30 * DAY)), env.DB.prepare("DELETE FROM info WHERE bill NOT IN (SELECT bill FROM follows)"),

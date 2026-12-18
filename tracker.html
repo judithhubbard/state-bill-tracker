@@ -9523,7 +9523,7 @@ function newsBox(rows) {
 // A new star has no side yet: the person picks support or oppose (a decided bill has none to pick).
 // (Starring keeps the side already picked in the bill panel, 2026-11-25, the owner: "I already selected support".)
 function toggleWatch(b) {
-  if (!isWatched(b)) { countUse(`starred/${STATE.code}/${baseNum(b.nums[0])}`); step("starred"); if (FOLLOW_SHOWN && !nudgeGet("follow")) { nudgeSet("follow", "done"); countUse("nudge/follow/starred"); } }
+  if (!isWatched(b)) { countUse(`starred/${STATE.code}/${baseNum(b.nums[0])}`); countReached("starred"); step("starred"); if (FOLLOW_SHOWN && !nudgeGet("follow")) { nudgeSet("follow", "done"); countUse("nudge/follow/starred"); } }
   else countUse(`unstarred/${STATE.code}/${baseNum(b.nums[0])}`);  // (for a "Most watched" list later, 2026-11-29)
   if (isWatched(b) && watchStance(b)) { const all = panelStances(); all[billKey(b)] = watchStance(b); try { localStorage.setItem(STANCE_STORE, JSON.stringify(all)); } catch (e) {} }  // (and unstarring keeps it)
   setWatch(b, isWatched(b) ? null : { seen: b.last || "", stance: panelStances()[billKey(b)] || null });
@@ -9639,6 +9639,14 @@ function searchSaid(q) {
   return s.slice(0, 40);
 }
 function countOnce(name) { if (MOVED.has(name) || MOVED.size > 40) return; MOVED.add(name); countUse(name); }
+// The steps toward writing, bill by bill (2026-12-18, for the owner's readership page, tools/readership.py):
+// "acted/<st>/<num>/<step>", step side, box (the contact box opened), write (a message opened), sent (sent or copied),
+// did ("I did this" or an action logged). Counted beside the totals' own names (side/..., act/write, act/noted ...),
+// which stay as they were so the older counts still add up. countReached(): "reached/<step>" once a page view, so the
+// page can say how many visits got as far as each step (opened, side, box, write, sent, did, starred).
+const REACHED = new Set();
+function countReached(what) { if (REACHED.has(what)) return; REACHED.add(what); countUse(`reached/${what}`); }
+function countAct(b, what) { countReached(what); if (b?.nums?.[0]) countUse(`acted/${STATE.code || "ny"}/${baseNum(b.nums[0])}/${what}`); }
 // First steps for visitors (2026-12-05, the owner): one quiet line at the moment a first action fits, never again once
 // taken or dismissed. One site-wide name, abt:nudge ({ follow, near, list }: "done" or "no"), shared with the list page
 // (lists_pages/list.html). (Storage that can't be read counts as dismissed.)
@@ -11026,7 +11034,7 @@ function fillDetail(el) {
   if (!d._counted) {
     d._counted = true;
     markSeen(b);
-    countUse(`opened/${STATE.code}/${baseNum(b.nums[0])}`);
+    countUse(`opened/${STATE.code}/${baseNum(b.nums[0])}`); countReached("opened");
     step("opened a bill");
   }
   // On a watchlist card, what you can do is the card's own, above. A card opened below its row (inplace) shows the rest
@@ -11400,6 +11408,7 @@ function wire() {
       if (WHERE_AT === b.idx) homeWhere();
       setPanelStance(b, ps.dataset.panelstance);
       countOnce(`side/${ps.dataset.panelstance}`);  // (picking a side, for the engagement page: 2026-12-06)
+      countAct(b, "side");
       const box = ps.closest(".next");
       if (box) {
         // ("+ Log an action", which fillDetail() put in the card, moves to the new one.)
@@ -11495,7 +11504,7 @@ function wire() {
     if (!d.matches?.("details[data-ta-fold]")) return;
     const b = BILLS[+d.dataset.taFold], k = b && billKey(b), st = (k && TA_STATE.get(k)) || {};
     if (!b || !!st.fold === d.open) return;
-    if (d.open) { TA_STATE.set(k, { ...st, fold: true }); countOnce("act/contact box opened"); return; }
+    if (d.open) { TA_STATE.set(k, { ...st, fold: true }); countOnce("act/contact box opened"); countAct(b, "box"); return; }
     TA_STATE.set(k, { ...st, fold: false, m: st.m === "fu" ? st.m : null, did: null, noted: null });
     if (WHERE_AT === b.idx) homeWhere();
     if (st.m || st.did || st.noted) taRedraw(b);
@@ -11551,7 +11560,7 @@ function wire() {
       const msg = dd.dataset.taHow === "Email" && st.m === g.k ? taMsg(b, g, dd.closest(".ta")?.dataset.tastance || "support", st.all) : "";
       addLog(b, { id, d: isoToday(), how: dd.dataset.taHow, who, note: "", ...(ps.length && !g.gov ? { ps: ps.map((p) => [p.house, p.name]) } : {}), ...(msg ? { msg } : {}) });
       TA_STATE.set(k, { ...st, did: null, noted: { k: g.k, id, how: dd.dataset.taHow, who } });
-      countUse(`act/i did this/${dd.dataset.taHow.toLowerCase()}`);
+      countUse(`act/i did this/${dd.dataset.taHow.toLowerCase()}`); countAct(b, "did");
       step("logged an action");
       redrawWatchButtons(b);
       return;
@@ -11584,7 +11593,7 @@ function wire() {
       TA_STATE.set(k, { ...st, m: on ? g : null, asked: null });
       taRedraw(b);
       const box = document.querySelector(`.ta[data-ta="${b.idx}"]`);
-      if (on) { countUse("act/write"); box?.querySelector("[data-ta-why]")?.focus({ preventScroll: true }); }
+      if (on) { countUse("act/write"); countAct(b, "write"); box?.querySelector("[data-ta-why]")?.focus({ preventScroll: true }); }
       else box?.querySelector(`[data-ta-write="${CSS.escape(g)}"]`)?.focus({ preventScroll: true });
       return;
     }
@@ -11616,10 +11625,10 @@ function wire() {
         a.href = taSendUrl(how, d.to, d.subject, body);
         if (how !== "app") { a.target = "_blank"; a.rel = "noopener"; }
         document.body.append(a); a.click(); a.remove();
-        countUse(`act/sent/${how}`);
+        countUse(`act/sent/${how}`); countAct(b, "sent");
       } else {
         copyText(ts, `${d.to.length ? `To: ${d.to.join(", ")}\n` : ""}Subject: ${d.subject}\n\n${body}`);
-        countUse("act/copied");
+        countUse("act/copied"); countAct(b, "sent");
       }
       step("contacted");
       TA_STATE.set(k, { ...st, asked: g.k });
@@ -11640,7 +11649,7 @@ function wire() {
         addLog(b, { d: isoToday(), how: "Email", who: g.gov ? EXEC.the : g.kind === "testify" ? (g.cw || "the committee") : titledList(ps), note: g.fu && g.kind === "thanks" ? "Thank-you" : "",
           ...(ps.length && !g.gov ? { ps: ps.map((p) => [p.house, p.name]) } : {}), msg: taMsg(b, g, stance, st.all) });
         if (g.fu) WatchRows.setSeen(STATE.code, k, g.fu.ev);
-        countUse("act/noted");
+        countUse("act/noted"); countAct(b, "did");
         const host = ty.closest("#list, #openNow, #wlList, #govRec") || document;
         redrawWatchButtons(b);
         // (The draft's "Glad this helped" waits for this answer, and only where the share ask doesn't show: one box at a
@@ -11686,7 +11695,7 @@ function wire() {
     const dr = e.target.closest("[data-draft]");
     if (dr) {
       const b = BILLS[+dr.dataset.draft], h = dr.dataset.house;
-      countUse(`email-copied/${baseNum(b.nums[0])}`); step("contacted");
+      countUse(`email-copied/${baseNum(b.nums[0])}`); countAct(b, "sent"); step("contacted");
       copyText(dr, draftFor(h === "G" ? { gov: true } : { house: h, name: dr.dataset.name }, [{ b, ask: dr.dataset.ask }]), true);
       return;
     }
@@ -11793,7 +11802,7 @@ function wire() {
     const f = e.target.closest?.("[data-logform]"); if (!f) return;
     e.preventDefault();
     const data = new FormData(f), host = f.closest("#wlList, #list, #openNow, #govRec") || document, b = BILLS[+f.dataset.logform];
-    countUse(`action-logged/${(new FormData(f).get("how") || "other").toLowerCase()}`);
+    countUse(`action-logged/${(new FormData(f).get("how") || "other").toLowerCase()}`); countAct(b, "did");
     step("logged an action");
     addLog(b, { d: data.get("d") || isoToday(), who: data.get("who"), how: data.get("how"), note: (data.get("note") || "").trim() });
     redrawWatchButtons(b);
@@ -11903,7 +11912,7 @@ function wire() {
     const btn = e.target.closest("[data-email]"); if (!btn) return;
     const x = $("wlActions")._items.find((i) => i.b.idx === +btn.dataset.email);
     const p = x && ([x.key, ...(x.more || [])][+(btn.dataset.who || 0)] || x.key);
-    if (x) { countUse(`email-copied/${baseNum(x.b.nums[0])}`); step("contacted"); copyText(btn, draftFor(p, [{ b: x.b, ask: p.ask }]), true); }
+    if (x) { countUse(`email-copied/${baseNum(x.b.nums[0])}`); countAct(x.b, "sent"); step("contacted"); copyText(btn, draftFor(p, [{ b: x.b, ask: p.ask }]), true); }
   });
   $("wl").addEventListener("click", async (e) => {
     const pb = e.target.closest("[data-pub]");
