@@ -195,7 +195,6 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 }
 /* A first visit: nothing starred, a way to find bills (2026-12-16, the site review: the empty "Your actions" box came
    first, then one line). "Your actions" waits until there's an action or a starred bill. */
-#acts:has(.wa-none):has(~ #none:not([hidden])) { display: none; }
 #none > p:first-child { margin: 0 0 18px; font-size: 16px; }
 .nfind { max-width: 560px; margin: 0 0 16px; }
 .nfind label, .nf-st label { display: block; margin: 0 0 6px; font-weight: 600; }
@@ -237,7 +236,6 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
           <div id="bulkadd"></div>
           <div id="news"></div>
           <div id="bills"></div>
-          <div id="acts" hidden></div>
           <div id="none" hidden>
             <p>No starred bills yet. Star &#9734; any bill to follow it here.</p>
             <form class="nfind" action="/" method="get" role="search">
@@ -249,6 +247,10 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
           <section id="shareSec" hidden>
             <div class="panel" id="share"></div>
           </section>
+        </section>
+        <!-- (Your actions in the column, its own tab, not under the starred bills: 2026-12-18, the owner.) -->
+        <section role="tabpanel" id="p-actions" data-tab="actions" aria-labelledby="t-actions" hidden>
+          <div id="acts"></div>
         </section>
       </div>
     </div>
@@ -290,7 +292,7 @@ let CUR = "starred";
 const domId = (id) => id.replace(/[^\w-]/g, "_");
 const slugOf = (id) => id.replace(/^(?:list|follow):/, "");
 const panelOf = (id) => $(`p-${domId(id)}`);
-const isList = (id) => id !== "starred" && id !== "issues" && id !== "members";
+const isList = (id) => id !== "starred" && id !== "issues" && id !== "members" && id !== "actions";
 // The column, or the button and its menu (narrower than 900px).
 const WIDE = matchMedia("(min-width: 900px)");
 // The lists this browser made never also show as followed.
@@ -305,7 +307,7 @@ function tabOrder() {
   const own = new Set(named), slugs = NamedLists.ordered([...named, ...Object.keys(readFollows()).filter((s) => !own.has(s) && !editKeyFor(s))]);
   // (Kept as it stands, so each list keeps its place: the first time, newest change first; lists gone drop out.)
   if (JSON.stringify(slugs) !== JSON.stringify(NamedLists.order())) NamedLists.setOrder(slugs);
-  return ["starred", ...(Object.keys(IssueFollow.read()).length ? ["issues"] : []), "members", ...slugs.map((s) => (own.has(s) ? `list:${s}` : `follow:${s}`))];
+  return ["starred", ...(Object.keys(IssueFollow.read()).length ? ["issues"] : []), "members", "actions", ...slugs.map((s) => (own.has(s) ? `list:${s}` : `follow:${s}`))];
 }
 // A list tab's panel, as the list's own page (2026-12-08, the owner): its name, introduction, line ("A list by ... · 61
 // bills · updated Dec 8") and actions (listview.js), its news, Sort by, its bills (each state's card, drawn by the state's
@@ -322,6 +324,7 @@ function syncTabs() {
     if (id === "starred") t.label = "Starred";
     else if (id === "issues") t.label = "Issues";
     else if (id === "members") t.label = "Legislators";
+    else if (id === "actions") { t.label = "Your actions"; t.count = ACTS.length || ""; }
     else if (id.startsWith("list:")) { const l = named[slugOf(id)]; t.label = l.title || "Untitled list"; t.count = OneList.count((l.bills || []).map((c) => c.replace(/^[-+]/, ""))); }
     else { const w = f[slugOf(id)] || {}; t.label = w.title || "A shared list"; t.maker ??= w.group || ""; if (t.count == null && w.known) t.count = w.known.length; }
     TABS.set(id, t);
@@ -367,7 +370,7 @@ function drawStrip() {
   $("tablist").innerHTML = ids.map((id, i) => (i && isList(id) && !isList(ids[i - 1]) ? '<div class="yl-hr" role="none"></div>' : "") + tabHtml(id) + sgLine(id) + (id === CUR ? secLinks(id) : "")).join("");
   drawSecSel();
   for (const p of $("panels").children) p.hidden = p.dataset.tab !== CUR;
-  document.body.classList.toggle("on-issues", CUR === "issues" || CUR === "members");
+  document.body.classList.toggle("on-issues", CUR === "issues" || CUR === "members" || CUR === "actions");
   drawPick();
   if (had && TABS.has(had)) $(`t-${domId(had)}`)?.focus();
 }
@@ -399,7 +402,7 @@ function select(id, how = {}) {
   const t0 = TABS.get(id);
   if (t0?.stale && t0.items && panelOf(id)) { t0.stale = false; OneList.draw(panelOf(id).querySelector(".sbills"), t0.items, t0.opt); listNews(id); }
   if (id === "starred" && ITEMS.length) { drawStarred(ITEMS); drawNews(); }
-  if (how.user) history.replaceState(null, "", id === "starred" || id === "issues" ? `#${id}` : id === "members" ? "#legislators" : `#tab=${encodeURIComponent(slugOf(id))}`);
+  if (how.user) history.replaceState(null, "", id === "starred" || id === "issues" ? `#${id}` : id === "members" ? "#legislators" : id === "actions" ? "#actions" : `#tab=${encodeURIComponent(slugOf(id))}`);
   drawStrip();
   const tab = $(`t-${domId(id)}`);
   if (how.focus) tab?.focus();
@@ -560,6 +563,7 @@ function tabFromHash() {
   if (h === "starred") return "starred";
   if (h === "issues") return TABS.has("issues") ? "issues" : "starred";
   if (h === "legislators") return "members";
+  if (h === "actions") return "actions";
   const m = /^tab=(.+)$/.exec(h);
   if (!m) return "";
   const slug = m[1].trim();
@@ -1855,6 +1859,8 @@ async function drawActs() {
       num: WatchRows.numText(st, x?.full || num), title: x?.title || "", now: x?.found ? x.label : "", x, cur: !!x?.current, sess: x?.sessionLabel || String(session), msg: e.msg || "" };
   }).sort((p, q) => q.d.localeCompare(p.d) || q.eid - p.eid);
   if (ACT_ONLY && !ACTS.some((r) => r.st === ACT_ONLY)) ACT_ONLY = "";
+  const at = TABS.get("actions");
+  if (at) { at.count = ACTS.length || ""; drawStrip(); }
   drawActList();
 }
 function drawActList() {

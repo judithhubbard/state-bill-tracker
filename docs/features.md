@@ -1200,7 +1200,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   top line counts them ("3 to follow up on") in place of "Nothing new". Marking an action: "I did this" under every row's
   "Draft ›" (`taDidBox()`): Emailed, Called, Met or Other, logged for today with whom (`taWho()`) and the bill, then
   "✓ Noted ... · Undo"; "Did you send it?" after a draft sits in a gold box (`taDidAsk()`); an empty "Your actions" says
-  "Actions you mark with “I did this” show up here." Third look (2026-12-03, approved to take forward): "Your actions"
+  "Actions you mark with “I did this” show up here." (Since 2026-12-18, the owner: on /your-bills/ it is its own row in the
+  column, "Your actions" with its count, after Legislators, #actions; no longer a box under the starred bills.) Third look (2026-12-03, approved to take forward): "Your actions"
   shows the current session's and the last three months' actions, older ones under "Earlier (N) ›" by session (rows'
   `cur`, `sess`); each bill's own actions fold "Your actions (N)" just under its rows, in the panel and the card
   (`billActs()`); a logged email keeps the message as written here (`msg`: To, subject and text, `taMsg()`), shown with
