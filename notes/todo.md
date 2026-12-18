@@ -145,6 +145,25 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 - Uncommitted on the owner's computer: issues.py (the transgender rule, item below), and the "last checked" plumbing
   (states/sources.py, tools/checks.py, download.yml, publish.yml's gather step, lists_worker).
 
+- **robots.txt: a middle rule, proposed, NOT active (the owner, 2026-12-18: "keep this in mind ... give the emails a
+  little more time, since I recently sent follow-ups").** The standing rule stays: obey robots.txt, ask when blocked.
+  Proposed for a robots.txt line only (never an active block: 403s, Cloudflare or Sucuri challenges, refused GitHub
+  runners): read the barred pages when (1) the legislature was asked in writing and 30+ days passed with no answer, (2)
+  the site needs the data, (3) gently (one request every few seconds at most, only changed bills, named
+  statebilltracker.org with a contact), (4) stopping at once on a no or a block; each case in the state's NOTES.md with
+  the request's date. Would apply to Maine's LawMakerWeb (asked 2026-11-24, follow-up 12-14, Executive Director 12-17),
+  South Carolina's /votehistory (asked 12-01; follow-up drafted 12-17), Oklahoma's cf_pdf documents (asked 11-24). Look
+  again about mid-January 2027, after the follow-ups have had time; the owner decides.
+- **Other sources for what rests on LegiScan or Open States' API (the owner, 2026-12-18: "consider other options ...
+  like other sources - this has worked sometimes for some classes of data").** For each state that depends on them (TN,
+  OK, RI on LegiScan; ME's freshness on Open States' API; AZ 2023-24 and fallback, HI 2023-26, IA fallback, AL 2027 on
+  Open States; VT and DC fallbacks), list each class of data (bill list and status, history lines, floor roll calls,
+  committee votes, sponsors, texts and summaries, agendas, governor's actions, laws and chapters) and look for an official
+  second source per class, as done before: South Carolina's roll calls from the House and Senate Journals, Maine's
+  signings and chapters from its bill pages, Congress's override votes from the Clerk's and the Senate's roll calls,
+  vetoes from the White House. Survey first (what each legislature publishes openly, robots.txt allowing), then build in
+  order of value.
+
 ### When the site last checked (the owner said yes, 2026-12-17)
 - **Per-source times, then three views (screenshots to the owner before anything goes live).** The job's
   data/<st>/last_checked means only "the download job didn't fail": many steps may fail quietly (`|| true`; Arizona's
