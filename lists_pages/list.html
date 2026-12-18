@@ -154,7 +154,7 @@ async function load() {
 // (A bill shows the list's side only where its author chose one: listBills() gives the others no side; "This list supports",
 // sideWho. 2026-12-06, the owner.)
 const rowOpt = () => ({ listName: LIST.title || "", tab: "l", stance: true, rowOdds: true, sideWho: "list", noteOf: (x) => noteOf(LIST, x),
-  onOpen: () => countUse("list/opened a bill"), ...ListView.rowOpt(LIST, ROWS_NOW) });
+  onOpen: () => countUse("list/opened a bill"), ...ListView.rowOpt(LIST, ROWS_NOW), ...(OWN ? { via: "" } : {}) });
 let ROWS_NOW = [];
 // Sort by, the groups' folds and "Collapse all" (listview.js, the same as a list's tab on Your bills).
 const viewCtx = () => ({ l: LIST, box: $("bills"), bar: $("sortbar"), redraw: () => drawRows(ROWS_NOW), count: "list" });

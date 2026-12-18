@@ -205,7 +205,7 @@ const OneList = (() => {
       // (No star where every bill is the person's own, opt.noStar: Starred and their own lists, 2026-12-05, the owner.)
       buttons: (x) => (opt.noStar ? "" : star(x.st, x.session, x.full || x.num, nameOf(x)))
         + (window.NamedLists?.ready() ? NamedLists.button(NamedLists.code(x.st, x.session, x.full || x.num), nameOf(x)) : ""),
-      onRow: (id, x) => { byId.set(id, x); Opener.row(id, { st: x.st, session: x.session, page: x.page, full: x.full, stance: x.stance, href: x.href, name: nameOf(x), mine: !!opt.mine, own: opt.ownList || "",
+      onRow: (id, x) => { byId.set(id, x); Opener.row(id, { st: x.st, session: x.session, page: x.page, full: x.full, stance: x.stance, href: x.href, name: nameOf(x), mine: !!opt.mine, own: opt.ownList || "", via: opt.ownList ? "" : opt.via || "",  /* (not the author's own clicks on their own list) */
         issue: opt.issue && x.at ? { ...opt.issue, at: x.at } : null }); } });
     box._rows = byId;
     Opener.reopen(open);

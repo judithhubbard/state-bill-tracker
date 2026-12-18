@@ -9305,6 +9305,9 @@ let SHARED = null;      // a watchlist opened from a share link: base number -> 
 // The page's height goes to the list page whenever it changes (embedSend()), so the frame fits.
 // {code (what), num (one bill), stance, list, mine}.
 let EMBED = null, EMBED_ASK = null;
+// (The shared list a bill was opened from, {via: its slug} in the list page's message, so the steps taken on it count
+// for the list too: list-acted/<slug>/<st>/<number>/<step>, 2026-12-18, the owner. Counts only, nothing about the person.)
+let EMBED_VIA = "";
 // ("2026.~A1234": a shared list's bill with no side, 2026-12-06: its card suggests none, noSide.)
 const EMBED_RE = /^(\d{4})(?:\.([-~]?)([A-Z]{1,7}\d{1,6}[A-Z]?)|\.list((?:\.-?[A-Z]{1,7}\d{1,6}[A-Z]?)*)|\.(mine))?$/;
 // What a #embed= code asks for, with SHARED (the bills and their stances) to match; null if it isn't one.
@@ -9662,7 +9665,12 @@ function countOnce(name) { if (MOVED.has(name) || MOVED.size > 40) return; MOVED
 // page can say how many visits got as far as each step (opened, side, box, write, sent, did, starred).
 const REACHED = new Set();
 function countReached(what) { if (REACHED.has(what)) return; REACHED.add(what); countUse(`reached/${what}`); }
-function countAct(b, what) { countReached(what); if (b?.nums?.[0]) countUse(`acted/${STATE.code || "ny"}/${baseNum(b.nums[0])}/${what}`); }
+function countAct(b, what) {
+  countReached(what);
+  if (!b?.nums?.[0]) return;
+  countUse(`acted/${STATE.code || "ny"}/${baseNum(b.nums[0])}/${what}`);
+  if (EMBED_VIA) countUse(`list-acted/${EMBED_VIA}/${STATE.code || "ny"}/${baseNum(b.nums[0])}/${what}`);
+}
 // First steps for visitors (2026-12-05, the owner): one quiet line at the moment a first action fits, never again once
 // taken or dismissed. One site-wide name, abt:nudge ({ follow, near, list }: "done" or "no"), shared with the list page
 // (lists_pages/list.html). (Storage that can't be read counts as dismissed.)
@@ -10535,6 +10543,7 @@ function embedShow(code, extra) {
   if (!DATA) { EMBED_ASK = [code, extra]; return; }
   if (e.session !== DATA.session) return;
   EMBED = e; SHARED = e.shared;
+  EMBED_VIA = typeof extra?.via === "string" && /^[a-z0-9-]{1,60}$/.test(extra.via) ? extra.via : "";
   // One of this browser's own starred bills, on /your-bills/ ({mine}): the person's own card, with their side and log.
   if (e.num && extra?.mine) SHARED = null;
   document.documentElement.classList.toggle("embedlist", !!(e.list || e.mine));

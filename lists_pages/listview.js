@@ -213,7 +213,7 @@ const ListView = (() => {
     const groups = cut && way === "sections" ? sectionGroups(l, all).map((g) => { const xs = g.xs.filter(isMoving); return l.order === "author" ? { ...g, xs } : parted({ name: g.name, xs }); })
       : groupsOf(l, rows, way);
     // (allActs: the last action's words beside its day on every row, a new one too, the same on both pages; 2026-12-09.)
-    return { only: cut ? isMoving : undefined, allActs: true, fullState: true, oneState: l.state !== "all", byState: way === "state", groupBy: "deadline", groups, folded: foldedNow(l, groups, way) };
+    return { via: l.slug || "", only: cut ? isMoving : undefined, allActs: true, fullState: true, oneState: l.state !== "all", byState: way === "state", groupBy: "deadline", groups, folded: foldedNow(l, groups, way) };
   }
   // A click on the bar or the bills: a fold, Collapse all, or a sort. ctx: {l, box (the bills), bar, redraw(), count
   // (the visit counter's prefix: "list", "your-bills/list")}. True when it was one.

@@ -179,7 +179,7 @@ const Opener = (() => {
   // (mine: one of this browser's own stars, shown as the person's own card, with their side and their action log.)
   // (issue: opened from an issue's lists, {id, name, at}: the part of a long "What it does" on it comes first.)
   // (A list's bill with no side, stance null: "~", so the card suggests none; 2026-12-06.)
-  const ask = (x) => ({ sbtShow: `${x.session}.${x.stance === "oppose" ? "-" : x.stance === null ? "~" : ""}${baseNum(x.full)}`, ...(x.mine ? { mine: true } : {}), ...(x.issue ? { issue: x.issue } : {}), ...(x.own ? { ownList: x.own } : {}) });
+  const ask = (x) => ({ sbtShow: `${x.session}.${x.stance === "oppose" ? "-" : x.stance === null ? "~" : ""}${baseNum(x.full)}`, ...(x.mine ? { mine: true } : {}), ...(x.issue ? { issue: x.issue } : {}), ...(x.own ? { ownList: x.own } : {}), ...(x.via ? { via: x.via } : {}) });
   function park(F) {
     F.row = null;
     F.f.classList.remove("over");
@@ -204,6 +204,9 @@ const Opener = (() => {
     const x = ROWS.get(id), btn = btnOf(id), box = boxOf(id);
     if (!x || !x.page || !btn || !box) return;
     const F = frameFor(x);
+    // (A bill opened from a shared list, counted by the list, for its author's numbers later: 2026-12-18, the owner.
+    // The frame counts the steps taken on it the same way, tracker.html's countAct(); EMBED_VIA.)
+    if (x.via && !OPEN.has(id)) window.countUse?.(`list-opened/${x.via}/${x.st}/${baseNum(x.full)}`);
     if (F.row != null && F.row !== id) close(F.row);
     OPEN.add(id);
     btn.setAttribute("aria-expanded", "true");

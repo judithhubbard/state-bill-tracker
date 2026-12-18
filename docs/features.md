@@ -2398,3 +2398,10 @@ with the owner's yes for each change: notes/law-notes.md has the format, the wor
 A state with more than four sessions shows the last three as buttons and the older ones in an "Earlier" menu before them
 (New York's six wrapped onto two lines); on an older session's page the menu shows that session, dark like the current
 button. Phones keep the single session menu. build_data.py's sessions_nav() and tracker.html's foldSessions() agree.
+
+- **A shared list's numbers, counted from 2026-12-18 (the owner: feedback for a list's author, a Pro feature later).** A
+  bill opened from a shared list's rows (list.html, a followed list's tab on Your bills; not the author's own clicks on
+  their own list) counts `list-opened/<slug>/<st>/<number>` (embed.js's Opener), and each step taken in its card counts
+  `list-acted/<slug>/<st>/<number>/<step>` beside the usual `acted/...` (tracker.html's countAct(), EMBED_VIA from the
+  list page's message). Counts only, nothing about the person. Plan (chat, 2026-12-18): reach and followers free for every
+  author; bill-by-bill actions, a weekly email and the timing chart for Pro; numbers under 5 shown as "fewer than 5".
