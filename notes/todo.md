@@ -704,7 +704,8 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
        promises bulk bill files "will update monthly" (seen about daily). The bulk files themselves: public domain, fine.
     3. [ ] **Kentucky** (KRS 61.874, a state law): the agreement, next item. Fallback if never answered: Open States'
        bulk copy (a lawyer's question whether the law reaches a third party's copy).
-    4. [ ] **South Carolina** ("personal, not commercial, uses"): ask, or SC stays out of Pro.
+    4. [ ] **South Carolina** ("personal, not commercial, uses"): asked 2026-12-18 by email to lsa@scstatehouse.gov
+       (with a data feed or the /votehistory permission; notes/data-requests.md). No answer: SC stays out of Pro.
     5. [ ] **Alaska** (permission to reproduce): ask, or AK stays out of Pro.
     6. [ ] **Arizona** (webmaster's permission, 2026-11-24) and **Hawaii** (IT's permission, 2026-12-01): tell them
        about Pro and ask again; **Utah**: courtesy note (credit in exports too).
