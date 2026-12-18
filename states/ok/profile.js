@@ -23,7 +23,7 @@ const STATE = {
   greetings: { S: "Senator", H: "Representative" },
   // How a session is written: 2025–26 (a Legislature, the 60th).
   sessionLabel: (s) => `${s}–${String(s + 1).slice(2)}`,
-  // Laws are chapters of the year's session laws ("Chapter 1, O.S.L. 2025"); LegiScan's data has no chapter numbers.
+  // Laws are chapters of the year's session laws ("Chapter 1, O.S.L. 2025"): from the Secretary of State's file (states/ok/sos.py).
   lawWord: "Chapter",
   // Placeholder bills ("Schools; Education Reform Act of 2026; effective date."): convert.py marks them `shell`.
   shellTip: "A placeholder that only names a new act. Leaders file hundreds of these so they can later rewrite one into a real bill, often late in the session. Most are never used.",

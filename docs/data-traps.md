@@ -1209,3 +1209,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   the source of passages: states/ia/journals.py `passages()`); `rejoin()` keeps both. The check: Iowa's journals.py
   `checks()` (data_check's check_journals) FAILs a journal roll call whose groups don't add up to the house (100, 50, up
   to 3 fewer for vacancies) and LOOKs when more than 1 in 50 name other members than Open States' copy of the same vote.
+- **An official list with its own mistakes (Oklahoma's Secretary of State, 2026-12-18).** The office's file of enrolled
+  measures (states/ok/sos.py) agrees with the records' laws and vetoes in every Legislature from 2015-16 to 2025-26
+  (2025-26: 941 laws, 63 vetoes standing; one 2018 veto, HB 1608, isn't in it), so it gives each law's chapter. But its
+  notes and dates aren't the governor's: five laws of 2025-26 it calls "LWOS" (without signature) LegiScan shows
+  "Approved by Governor", and SB 480 of 2025's signed copy carries the signature; its "date signed" is often the day the
+  office received the bill (HB 1122 of 2025: signed May 3, a Saturday, "05/05/2025"), and some are mistyped
+  ("05/06/205"). So it settles only what the history lacks, and disagreements are listed, not applied: data_check's
+  `official_counts()` LOOK names them, and FAILs when a finished Legislature's laws or vetoes differ from the file's by
+  more than 2.

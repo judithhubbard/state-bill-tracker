@@ -573,6 +573,12 @@ def check(state):
     check_rereferrals(state, loaded)
     check_openstates(state, C, loaded)
     check_law_list(state, C, loaded)
+    # (2026-12-18) A state's own official count of laws and vetoes, where its converter has one (`official_counts()`:
+    # Oklahoma's Secretary of State's file of enrolled measures, states/ok/sos.py).
+    if hasattr(C, "official_counts"):
+        for s, recs in loaded.items():
+            for kind, msg in C.official_counts(s, recs):
+                say(state, kind, msg)
     # A veto overridden later, still shown as a veto (states/overrides.py, docs/data-traps.md, 2026-12-03): Massachusetts
     # 2021-22's light H4005-H4018 (chapters of the session laws), Idaho 2023's H 292 ("Veto OVERRIDDEN by both House and
     # Senate", chapter 200), Kansas's SB 117 and Hawaii's SB 2077 of 2015-16. A vetoed record whose history, after its
