@@ -690,6 +690,12 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
       (measured 2026-12-14, states/LEGISCAN.md: ME no loss, RI loses committee votes, TN loses co-sponsors) unless their
       legislatures answer first. Oklahoma: keep LegiScan only for its staff summaries, with credit, or get the
       Legislative Service Bureau's permission (asked 2026-11-24).
+    - The owner, 2026-12-18: rather avoid LegiScan for Pro than ask (the 2026-12-14 email was never sent; "I suspect
+      that they will say no"). Pro's features (alerts, team lists, exports) are about bills being tracked now, so
+      finished sessions (the older years' light records, Maine's 2023-24 copy) and the VT and DC fallbacks don't matter
+      for Pro. What remains: TN, RI and OK's current sessions, to move to Open States' public-domain bulk files (a day
+      behind in session) plus the official pieces (RI's floor votes, law numbers, roster; OK's Secretary of State file
+      and House votes), if their legislatures haven't answered by mid-January.
     - Open States' API key is "free for research and civic use". Before Pro, nothing paid may rest on it: Arizona to
       apps.azleg.gov (after January); Alabama's 2027 copy (read through the API) to the bulk files; openstates_check.py
       to the bulk files, or ask Plural.
