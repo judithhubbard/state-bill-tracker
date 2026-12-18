@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Hawaii's legislators, written as data/hi/contacts_<session>.json in the shape build_data.py reads, from Open States'
-public-domain people file (data/hi/openstates_people.csv, saved by states/hi/fetch.py; the Legislature's own site turns
-automated requests away). The file has each member's party, district, email and photo, but no phone numbers. Phones
+"""Hawaii's legislators, written as data/hi/contacts_<session>.json in the shape build_data.py reads. Since 2026-12-18 from
+the Legislature's own list of legislators on data.capitol.hawaii.gov (`official()`: party, district, post, room, phone,
+email, page; read once a day by states/hi/capitol.py, the mirror its IT asked programs to use). Before, and now as the
+fallback when that list hasn't been read (`from_openstates()`), from Open States' public-domain people file
+(data/hi/openstates_people.csv, saved by states/hi/fetch.py), which has each member's party, district, email and photo,
+but no phone numbers. Phones
 (and an email the people file lacks) come from the Public Access Room's "Email, Room & Phone Directory", a text PDF the
 Legislative Reference Bureau posts for each Legislature (lrb.hawaii.gov, a different host from capitol.hawaii.gov;
 robots.txt bars only /wp-admin/): `directory()`. Its address changes with each edition, so it's read from the link on
@@ -141,9 +144,78 @@ def directory_match(p, h, entries, used):
     return None
 
 
-def build(session):
+def official(session):
+    """The members from the Legislature's own list of legislators (states/hi/capitol.py's read_legislators(),
+    data/hi/legislators.json, 2026-12-18; the mirror its IT asked programs to use): party, district, post, Capitol room,
+    phone, email and page for each member serving. A member in the last contacts file of the session (same seat, the
+    same person by seated.same_member()) keeps its name ("Sue Lee Loy", "Tim Richards": as Open States wrote them, the
+    form the site has used) and photo; a new one takes the list's name ("Cov Ratcliffe" from "Ratcliffe, M. Cov"). A
+    seat the list has no serving member for (Senate 18 on 2026-12-18: Michelle Kidani's term ended June 30, and her
+    appointed successor, Danielle Bass, isn't listed yet) keeps the last file's member, else Open States' people file's,
+    printed. None when the list was never read or is short: Open States' file then, as before."""
+    from states.seated import same_member
+    from states.hi import capitol as CAP
+    serving = CAP.legislators()
+    if len(serving) < 70:
+        return None
+    try:
+        before = json.load(open(os.path.join(P.DATA, f"contacts_{session}.json"), encoding="utf-8")).get("people") or {}
+    except (OSError, ValueError):
+        before = {}
+    people, notes = {}, []
+    for m in sorted(serving, key=lambda m: (m["house"], m["district"])):
+        sid = f"{m['house']}:{m['district']}"
+        name = f"{CAP.given(m['first'])} {m['last']}".strip()
+        old = before.get(sid)
+        if old and not same_member(old.get("name") or "", name, (old.get("email"), m["email"])):
+            old = None
+        if old:
+            name = old["name"]
+        d = m["phone"]
+        ph = f"{d[:3]}-{d[3:6]}-{d[6:]}" if len(d) == 10 else None
+        post = re.sub(r"^Asst\.\s*", "Assistant ", m["post"]) or None  # ("Asst. Minority Leader": written out)
+        people[sid] = {
+            "name": name, "key": name_key(name), "id": (old or {}).get("id"),
+            "party": {"D": "Democratic", "R": "Republican", "G": "Green", "I": "Independent"}.get(m["party"], m["party"]),
+            "email": m["email"] or (old or {}).get("email") or None, "form": None, "phone": ph,
+            "phones": [["Capitol", ph]] if ph else [],
+            "url": f"https://www.capitol.hawaii.gov/legislature/memberpage.aspx?member={m['member']}" if m["member"] else (old or {}).get("url"),
+            "image": (old or {}).get("image"), "office": f"Room {m['room']}" if m["room"] else "",
+            "position": post, "places": f"District {m['district']}",
+            "dataName": (old or {}).get("dataName") if old else m["last"]}
+    rows = {}
+    try:
+        import csv
+        for r in csv.DictReader(open(os.path.join(P.DATA, "openstates_people.csv"), encoding="utf-8")):
+            h = C.ORG.get(r.get("current_chamber"))
+            if h and (r.get("current_district") or "").isdigit():
+                rows[f"{h}:{int(r['current_district'])}"] = r
+    except OSError:
+        pass
+    for h, n in (("S", 25), ("H", 51)):
+        for i in range(1, n + 1):
+            sid = f"{h}:{i}"
+            if sid in people:
+                continue
+            if sid in before:
+                people[sid] = before[sid]
+                notes.append(f"{sid}: no serving member on the Legislature's list; kept {before[sid].get('name')} from the last contacts")
+            elif sid in rows:
+                r = rows[sid]
+                people[sid] = {"name": r["name"], "key": name_key(r["name"]), "id": None,
+                               "party": r.get("current_party") or "", "email": r.get("email") or None, "form": None,
+                               "phone": None, "phones": [], "url": None, "image": None, "office": "", "position": None,
+                               "places": f"District {i}", "dataName": r.get("family_name") or r["name"].split()[-1]}
+                notes.append(f"{sid}: no serving member on the Legislature's list; {r['name']} from Open States' people file")
+            else:
+                notes.append(f"{sid}: no member found")
+    return people, notes
+
+
+def from_openstates():
+    """Open States' people file (the source until 2026-12-18; now the fallback), with the PAR directory's phones."""
     people = {}
-    for h, seat, full, fam, given, party in C.people():
+    for h, seat, full, fam, given, party in C.people(openstates=True):
         people[seat] = {"name": full, "key": name_key(full), "id": None, "party": {"D": "Democratic", "R": "Republican"}.get(party, party),
                         "email": None, "form": None, "phone": None, "phones": [], "url": None, "image": None, "office": "",
                         "position": None, "places": f"District {seat.split(':')[1]}", "dataName": fam}
@@ -172,6 +244,18 @@ def build(session):
         p["phone"] = f"{d[:3]}-{d[3:6]}-{d[6:]}"
         p["phones"] = [["Capitol", p["phone"]]]
         p["email"] = p["email"] or entries[i][2]
+    return people
+
+
+def build(session):
+    got = official(session)
+    if got:
+        people, notes = got
+        for n in notes:
+            print(f"contacts {session}: {n}")
+    else:
+        print(f"contacts {session}: the Legislature's list of legislators wasn't read; Open States' people file instead")
+        people = from_openstates()
     comms = {"S": {}, "H": {}}
     for (h, name), seats in sorted(committees(session).items()):
         members = sorted(people[s]["name"] for s in seats if s in people)

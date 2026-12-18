@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Arizona's bills and votes from the Legislature's web service (www.azleg.gov/xml/legservice.asmx, states/az/
 legservice.py: the webmaster's credentials and terms, one request every 10 seconds), built beside apps.azleg.gov's copy
-(fetch_azleg.py) to compare before switching (states/az/NOTES.md, "The Legislature's web service", plan step 5;
-2026-12-05). convert.py reads it only with AZ_BILLS=service.
+(fetch_azleg.py) (states/az/NOTES.md, "The Legislature's web service", plan step 5; 2026-12-05). Since 2026-12-18 it is
+the fallback for apps.azleg.gov's copy: convert.py's source() reads a session from here when apps.azleg.gov's copy isn't
+whole or has stopped being read and this one is whole (AZ_BILLS=service reads it wherever it's whole, for comparing).
 
-Per session from FIRST (2025) on, into data/az/legservice/<year>/:
+Per session from FIRST (2023) on, into data/az/legservice/<year>/:
 - The session's logs, kept whole in log.json and reduced when a bill is assembled (`reduce()`):
   - committee actions: StandingBySessionID (one request, 3-4 MB: one row per bill, committee and referral, with the
     action, tally and dates; a record, not a log) once a day, StandingFromDate(the day before the last read) the other runs;
@@ -41,7 +42,9 @@ from states.az import legservice as LS, profile as P
 
 ROOT = os.path.join(P.DATA, "legservice")
 APPS = os.path.join(P.DATA, "azleg_api")
-FIRST = 2025
+# Every session from 2023 on (2025 on since 2026-12-05; 2023-24 since 2026-12-18, as the fallback for apps.azleg.gov's
+# copies of them: convert.py's source()). The first copies of finished sessions come after the sessions kept up to date.
+FIRST = int(os.environ.get("AZ_SERVICE_FROM") or 2023)
 STARTED = time.time()
 _args = sys.argv[1:]
 BUDGET = (float(_args[_args.index("--minutes") + 1]) if "--minutes" in _args else 0) * 60

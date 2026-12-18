@@ -1,5 +1,5 @@
 """Hawaii's bills (downloaded by states/hi/fetch.py from Open States, and first from its bulk files by
-states/openstates_bulk.py; from 2027 by states/hi/capitol.py from the Legislature's own pages on data.capitol.hawaii.gov,
+states/openstates_bulk.py; from 2023 on, since 2026-12-18, by states/hi/capitol.py from the Legislature's own pages on data.capitol.hawaii.gov,
 with its permission of 2026-12-01, each year once that copy is whole: `official()`) in the shape build_data.py reads.
 
 A page is a two-year Legislature, named by its first year (2025 is the 33rd Legislature, 2025-26): bill numbers run
@@ -39,7 +39,8 @@ Laws are numbered each year: "Act 250 of 2025" (chapter "250 of 2025").
 Votes: committee votes and floor passages member by member, from the history lines' own lists (Open States' vote
 records split "Lee, M." into two names, and have no House floor votes). The House's floor lines don't give the ayes:
 they're the House's 51 seats less those voting no and excused. Names are surnames ("Lee, M." where two share one), tied
-to today's members (data/hi/openstates_people.csv) within the house; for 2023-24 only names that also vote in the current
+to today's members (the Legislature's list of legislators, data/hi/legislators.json; Open States' people file as the
+fallback) within the house; for 2023-24 only names that also vote in the current
 Legislature, so a new member with a departed one's surname isn't credited with the old votes; the rest stay names
 ("H?Saiki").
 
@@ -151,9 +152,19 @@ def us_date(s):
 
 # ---- Members ----
 
-def people():
-    """Today's legislators from Open States' people file: [(house, seat, name, family, given, party)]."""
-    if "people" not in _CACHE:
+def people(openstates=False):
+    """Today's legislators: [(house, seat, name, family, given, party)], from the Legislature's own list of legislators
+    (capitol.py's read_legislators(), data/hi/legislators.json, 2026-12-18: "Alcos III, David" is family "Alcos", given
+    "David"; members whose term ended left out), else Open States' people file (the source before, now the fallback)."""
+    key = "people-openstates" if openstates else "people"
+    if key not in _CACHE:
+        out = []
+        for m in ([] if openstates else CAP.legislators()):
+            g = CAP.given(m["first"])
+            out.append((m["house"], f"{m['house']}:{m['district']}", f"{g} {m['last']}".strip(), m["last"], g, m["party"]))
+        if len(out) >= 70:
+            _CACHE[key] = out
+            return out
         out = []
         try:
             rows = list(csv.DictReader(open(os.path.join(P.DATA, "openstates_people.csv"), encoding="utf-8")))
@@ -165,8 +176,8 @@ def people():
                 continue
             party = {"Democratic": "D", "Republican": "R"}.get(r.get("current_party"), (r.get("current_party") or "")[:1])
             out.append((h, f"{h}:{int(r['current_district'])}", r["name"], r.get("family_name") or "", r.get("given_name") or "", party))
-        _CACHE["people"] = out
-    return _CACHE["people"]
+        _CACHE[key] = out
+    return _CACHE[key]
 
 
 def split_names(s):

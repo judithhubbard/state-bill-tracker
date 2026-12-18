@@ -6,7 +6,7 @@ should look at. Add a check here whenever a new trap goes on the list.
 FAIL: a trap is present (exit status 1). LOOK: numbers or examples to read over (official totals, odd wording).
 Usage: python3 test/data_check.py [state ...]   (default: every state with data; New York's own data isn't checked)
 """
-import collections, glob, importlib, json, os, re, sys
+import collections, glob, importlib, json, os, re, sys, unicodedata
 from datetime import date, timedelta
 
 HERE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -549,6 +549,7 @@ def check(state):
     wording(state, loaded)
     check_caps(state, P, C, loaded)
     check_name_suffix(state, loaded)
+    check_sitting_names(state, P, loaded)
     check_specials(state, loaded)
     # A clerk's test entry kept as a bill (Rhode Island's H 9999 of 2023-25 in LegiScan's copy, "JUST A TEST"; 2026-12-02):
     # states/legiscan_convert.py's test_bill() leaves them out.
@@ -2028,6 +2029,18 @@ def check(state):
             if odd:
                 say(state, "FAIL", f"{s}: {len(odd)} voters in the Legislature's roll-call PDFs not matched to a member: {odd[:5]}")
             say(state, "LOOK", f"{s}: {len(ours)} roll calls from the Legislature's PDFs that Open States' file doesn't have yet")
+    # Hawaii's list of legislators (2026-12-18; states/hi/capitol.py's read_legislators()) keeps a member whose term ended
+    # beside the successor ("Term of Office Ended: 02/13/2026"): the members it shows serving are one a seat.
+    if state == "hi":
+        from states.hi import capitol as HCAP
+        serving = HCAP.legislators()
+        by_seat = collections.Counter(f"{m['house']}:{m['district']}" for m in serving)
+        twice = sorted(s for s, n in by_seat.items() if n > 1)
+        if twice:
+            say(state, "FAIL", f"the Legislature's list of legislators shows two members serving in {twice[:5]}")
+        elif serving:
+            say(state, "LOOK", f"the Legislature's list of legislators: {len(serving)} serving of 76 seats "
+                               f"(empty: {sorted(set(f'{h}:{d}' for h, n in (('S', 25), ('H', 51)) for d in range(1, n + 1)) - set(by_seat))})")
 
     # Arizona's documents index from the web service (2026-12-05; states/az/summaries.py's service_index()): the service
     # answers with a log of changes (a re-posted file is a "D" row then an "A" row; rows repeat), reduced to the latest
@@ -2063,6 +2076,10 @@ def check(state):
                         bad.append(f"{b}: {u} not in the log")
                     if not dated.match(note) or not u.startswith("https://www.azleg.gov/legtext/"):
                         bad.append(f"{b}: {note!r} {u}")
+                    # (A year typed with a digit too many, "01/23/20224" on eleven Senate fact sheets of 2024, read as
+                    # 2022, 2026-12-18: a note's year is the session's, the one before (prefiling) or the one after.)
+                    elif not s - 1 <= int(dated.match(note).group(0)[-4:]) <= s + 1:
+                        bad.append(f"{b}: {note!r} dated outside the session")
             if bad:
                 say(state, "FAIL", f"{s}: documents index from the web service: {len(bad)} problems {bad[:5]}")
             else:
@@ -2237,6 +2254,30 @@ def check_name_suffix(state, loaded):
                         bad.add(nm)
         if bad:
             say(state, "FAIL", f"{s}: {len(bad)} names start with their suffix (write it last: \"Donald S. Beyer Jr.\"), e.g. {sorted(bad)[:4]}")
+
+
+def check_sitting_names(state, P, loaded):
+    """Roll-call names left as text ("H?Stephanie Stahl-Hamilton") that are a member the session's contacts file seats in that
+    house, the name written another way: Arizona's apps.azleg.gov writes "Stahl-Hamilton", Open States' people data "Stahl
+    Hamilton" (2026-12-18). The vote then doesn't show on the member's page or count in their record: FAIL."""
+    files = sorted(glob.glob(os.path.join(P.DATA, "contacts_*.json")))
+    if not files:
+        return
+    norm = lambda n: " ".join(w for w in re.sub(r"[^a-z]+", " ", unicodedata.normalize("NFKD", n or "").encode(
+        "ascii", "ignore").decode().lower()).split() if w not in ("jr", "sr", "ii", "iii", "iv"))
+    newest = max(loaded) if loaded else None
+    for s, recs in loaded.items():
+        # (The session's own contacts file only: another year's members are other seats, Maine's 2023 roll calls against
+        # its 2027 members, New Hampshire's 2026 against its 2027.)
+        path = os.path.join(P.DATA, f"contacts_{s}.json")
+        if not os.path.exists(path):
+            continue
+        seated = {(seat[:1], norm(p.get("name"))) for seat, p in json.load(open(path))["people"].items() if not p.get("left")}
+        loose = collections.Counter(m for r in recs for v in r.get("votes") or [] if v[1] == "F"
+                                    for m, _ in v[6] or [] if isinstance(m, str) and m[1:2] == "?" and (m[:1], norm(m[2:])) in seated)
+        if loose:
+            say(state, "FAIL", f"{s}: {sum(loose.values())} floor votes by members of its contacts file left as names, not seats "
+                               f"(a name written another way?), e.g. {loose.most_common(3)}")
 
 
 def check_vacant(state):

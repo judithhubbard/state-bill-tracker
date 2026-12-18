@@ -5,7 +5,8 @@ www.capitol.hawaii.gov, turns automated requests away (a Cloudflare block, even 
 data.capitol.hawaii.gov serves the same site under another name without the block, so the owner decided (2026-11-13) to
 use Open States' public-domain data, as for Arizona. Neither capitol.hawaii.gov host is read here. The bills' version
 links and sources point at them (for visitors to follow). (Since 2026-12-01 the Legislature allows automated reading of
-data.capitol.hawaii.gov: states/hi/capitol.py reads it from 2027 on, and this download stays as the fallback.)
+data.capitol.hawaii.gov: states/hi/capitol.py reads it, from 2023 on since 2026-12-18, and this download stays as the
+fallback until each year's copy there is whole.)
 
 Hawaii's Legislature sits for two years (2025-26 is the 33rd), with a regular session each year from the third Wednesday
 of January to early May; bills not passed carry over from the first year to the second. Open States keeps a session per
@@ -243,7 +244,7 @@ def people():
 
 
 def official_serving(year):
-    """Whether the Legislature's own copy (states/hi/capitol.py, from HI_CAPITOL_FROM: 2027) is serving the year: its bill
+    """Whether the Legislature's own copy (states/hi/capitol.py, from HI_CAPITOL_FROM: 2023) is serving the year: its bill
     list read in the last day, or, for a year before this one, its copy whole. Then Open States isn't asked for the year
     (the owner, 2026-12-16: Open States only while the official download is failing, to keep the shared key's 250 a day
     for the states that need it); after a day without the list, this download takes the year up again as the fallback."""

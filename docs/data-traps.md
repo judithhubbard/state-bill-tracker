@@ -1218,3 +1218,21 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   ("05/06/205"). So it settles only what the history lacks, and disagreements are listed, not applied: data_check's
   `official_counts()` LOOK names them, and FAILs when a finished Legislature's laws or vetoes differ from the file's by
   more than 2.
+- **A year typed with a digit too many (2026-12-18, Arizona).** Eleven Senate fact sheets of 2024 are described "SENATE
+  FACT SHEET: 01/23/20224 NREW" in the Legislature's documents index (and in Open States' copy of it); the note pattern
+  read the year as 2022, so the document sorted as the oldest. summaries.py's `service_note()` reads a five-digit year as
+  its first two and last two digits ("2024"); data_check's documents-index check fails on a note dated outside the
+  session's year, the one before and the one after. states/az/NOTES.md.
+- **A member list that keeps members whose term ended (2026-12-18, Hawaii).** The Legislature's list of legislators
+  keeps a member who left beside the successor, with "Term of Office Ended: 02/13/2026" (House 28: Daniel Holt and Cov
+  Ratcliffe), and a seat whose new member isn't entered yet shows only the one who left (Senate 18, Michelle Kidani,
+  ended June 30). capitol.py keeps the end date; the contacts and the vote names use only members serving, and a seat
+  with none keeps the last contacts' member. data_check (hi) fails when two members listed as serving share a seat.
+- **A hyphen one source writes and another doesn't (2026-12-18, Arizona).** apps.azleg.gov's roll calls write "Stephanie
+  Stahl-Hamilton", Open States' people data (which convert.py matches roll-call names to) "Stahl Hamilton": in the
+  2023-24 records read from apps.azleg.gov her votes stayed a name, not her seat (House 21), so they'd have been missing
+  from her page and record. `_key()` now reads a hyphen as a space. data_check's `check_sitting_names()` fails, in every
+  state, when a floor vote names a member the session's contacts file seats in that house without
+  tying it to the seat. Run on every state, it found one more: North Carolina's 2025 roll calls write "Charles Smith" and
+  "Carson Smith" in full (two Smiths in the House), and states/nc/convert.py keyed the full names only of members with
+  three words or more, so 162 votes stayed names; it now keys every full name.

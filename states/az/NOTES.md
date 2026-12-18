@@ -668,3 +668,60 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   bill that usually passes; the line's rate is still right for the group.
 - **Each January:** the Senate's money committee's name (`moneyCommittees.S`, "Appropriations, Transportation and
   Technology" in 2026, "Appropriations" in 2025); a new Legislature (2027) may rename it.
+
+## Fully official (2026-12-18, the owner's decision)
+
+- **Every year from the Legislature.** fetch_azleg.py's `FIRST` is 2023 (AZ_APPS_FROM; 2025 before), so apps.azleg.gov's
+  bill lists and records of 2023 and 2024 (SessionId 127, 128) are read as 2025-26's were, within the webmaster's terms.
+  Order in a run: the sessions kept up to date first (this year's, next year's, and any whose copy is whole: their
+  changed bills), then the first copies of finished sessions, the newest first; within each, laws and vetoes, then bills
+  that passed a house, then the rest. A finished session's committee roll calls already read for the Open States records
+  (`older_committee_votes()`, committee/<HB2001>.json, same BillId) are reused, not asked again: about 1,650 requests
+  saved. First copy of 2023-24: about 3,450 bills at 3-6 requests each, some 30 hours at 10 seconds; the az job had
+  about 80 idle minutes a run (its log of 2026-12-18 09:00: "0 bills to read"), so about two days of runs.
+  `chapter_lists()` and `older_committee_votes()` now have no session before FIRST to read; their saved files stay for
+  the Open States fallback (convert.py's `chapters()`, `dispositions()` and `substitutions()` also read a session's
+  list.json).
+- **The fallback order (convert.py's `source()`):** apps.azleg.gov's copy once whole; else, or when its bill list hasn't
+  been read for 2 days (9 for a finished session, read weekly) while the web service's change list has, the web
+  service's copy (fetch_service.py, now also from 2023: AZ_SERVICE_FROM) once whole; else Open States' (the 2023-24 bulk
+  files and the API's 2025-26 copies, kept as they are). fetch.py asks Open States' API for a year only when neither
+  official copy is serving it (`official_serving()`: apps.azleg.gov's list read in the last day, or the service's copy
+  whole and its change list read in the last day, or, for a past year, either copy whole). data_check prints a LOOK for
+  each session not read from apps.azleg.gov, with how far each official copy is. AZ_SOURCE=openstates and AZ_BILLS=service
+  still force a source for comparing.
+- **The documents index from the web service for 2023-24 too** (summaries.py's `SERVICE_FROM` 2023): DocumentsByDocType
+  replaces the bulk files' index once (one request a session); the bulk index stays only for a year the service never
+  listed. Compared 2026-12-18 (two requests): 2023, the same 830 bills, all 3,709 of the bulk index's documents and 16
+  more (HB 2016's transmitted summary, HB 2226, HB 2325, HB 2445, HB 2618 ...), 61 notes dated a day or a few apart
+  ("03/16/2023" in Open States' copy, "03/15/2023" in the service's: the service's later description), and the picked
+  document changes for 4 bills (HB 2016, HB 2325, SB 1032, SB 1258); 2024, the same 955 bills, all 3,809 and 7 more,
+  picked document changes for 2 (HB 2022, SB 1289). Trap found: eleven 2024 fact sheets typed "01/23/20224"
+  (docs/data-traps.md; `service_note()` reads it as 2024, data_check fails on a note dated outside the session).
+- **Contacts from the web service** (contacts.py's `from_service()`; Open States' people file only as the fallback and
+  for the Open States ids and names of members the last contacts file didn't have): MembersBySessionID's members with
+  Status "A", the page link from azleg.gov's member rosters. Compared 2026-12-18 with the old build over the same day's
+  files: the same 90 seats, names, keys, ids, parties, emails, phones, rooms and posts; only the page links changed (all
+  90: the 57th Legislature's roster pages, where Open States' file linked 2021-24 pages, "legislature=55"). The people
+  file is still saved by fetch.py (photos.py reads it; the fallback). convert.py ties a roll-call or sponsor name the
+  people data (states/az/people.json) doesn't know to today's member of that house with the same name (`seat_by_name()`):
+  the 58th Legislature's new members from January 2027 aren't in people.json. people.json (Open States' public-domain
+  people data, committed) is still how 2023-26's names are told apart by day and seat: the one Open States dependence
+  left besides the fallbacks.
+- **Compared 2026-12-18, apps.azleg.gov's 2023-24 records against Open States' (81 bills read locally, 360 requests at
+  10 seconds: laws, vetoes, the referrals, constitutional amendments, failed floor votes, bills held in committee; 2023's
+  list answered this time, 1,655 measures, where it gave HTTP 500 three times on 2026-11-30; 2024's 1,772):** of the 77
+  records both copies have (43 of 2024, 34 of 2023), every chapter, passage, "differ" and conference the same, and every
+  stage but 4: HB 2732 and SB 1705 of 2023, SB 1287 and SB 1695 of 2024 are "reported" (1) in Open States' copy and "in
+  committee" (0) in the Legislature's, right: each passed its first committee and was then held in Rules (or
+  Appropriations), a referral Open States' copy doesn't record. Substitutions: the Legislature's list merges SB 1075 of
+  2023 into HB 2826 ("Substituted House Bill on Third Reading"), which Open States' copy kept apart. Floor votes: 74 of 77
+  bills' tallies the same; 3 differ because apps.azleg.gov's reader asks only for third-reading and final votes, as for
+  2025-26, and Open States' copy also kept procedural roll calls (HB 2677's three failed motions of April 24, 2024, HB
+  2172's Senate motion of March 26, 2024, HB 2378's House motion of February 21, 2023). Names: the same seats on every
+  roll call once a hyphen was read as a space (`_key()`: "Stahl-Hamilton", docs/data-traps.md); members not seated now
+  stay names, as the Legislature writes them ("Charles Lucking", "David Marshall", "David Cook" where Open States had
+  "Charles W Lucking", "David Marshall, Sr.", "David L Cook"), and on one roll call of 2024-01-25 the Legislature marks the seat Athena Salman had left vacant, where Open States' copy has her absent.
+  Titles: 4 differ (the Legislature's later short titles: SB 1335 of 2024's strike-everything "Public notice; municipal
+  land sales", HB 2096 "Cottage homes", HB 2624 "...; appropriation"; HB 2137's words in another order). New: each
+  committee's roll call (200 on the 77 bills), which Open States' records lack.

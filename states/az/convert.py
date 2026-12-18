@@ -1,5 +1,7 @@
-"""Arizona's bills (downloaded by states/az/fetch.py from Open States, the owner's decision 2026-10-31) in the shape
-build_data.py reads. House and Senate bills of each regular session (one a year), and the concurrent resolutions (HCR, SCR) that propose
+"""Arizona's bills in the shape build_data.py reads, from the Legislature's own records (2026-12-18, the owner: Arizona
+fully official; `source()`): apps.azleg.gov's (states/az/fetch_azleg.py, azleg_source.py), else the web service's
+(fetch_service.py), else Open States' (states/az/fetch.py's API copies and 2023-24's bulk files, the source from
+2026-10-31 until the official copies were whole; their record shape is the one azleg_source.py builds). House and Senate bills of each regular session (one a year), and the concurrent resolutions (HCR, SCR) that propose
 constitutional amendments or refer a law to the voters ("enacting and ordering the submission to the people of a measure",
 the record's `ballot`, as Colorado's referred bills; 2026-12-10): both go to the voters, not the governor. Other
 resolutions and memorials are left out. Which resolutions are which comes from their official titles, read from azleg.gov by states/az/azleg.py into
@@ -11,7 +13,7 @@ house passes it again, "final read", after agreeing to the other's amendments), 
 ("Transmit to Governor"), "executive-signature", "executive-veto". Votes are member by member with Open States person
 ids, which the contacts file also uses. "What it does" comes from the research staffs (books.py, summaries.py), else from the bill's own text (billtext.py).
 """
-import glob, json, os, re, unicodedata
+import glob, json, os, re, time, unicodedata
 from collections import defaultdict
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -64,6 +66,20 @@ def source_checks(loaded):
         if short:
             out.append(("LOOK", f"{s}: {len(short)} floor votes shown as passed with fewer yes votes than a majority of "
                                 f"the house's members (a failed vote, or a motion?), e.g. {short[:4]}"))
+    # Where each session's bills come from (2026-12-18: apps.azleg.gov, else the web service, else Open States' copy, the
+    # last fallback): a session not on apps.azleg.gov says how far the official copies are.
+    for s in sorted(loaded):
+        src = source(s)
+        if src == A.APPS:
+            continue
+        n = lambda root: len(glob.glob(os.path.join(A.folder(s, root), "bills", "*.json")))
+        try:
+            listed = len(json.load(open(os.path.join(A.folder(s, A.APPS), "list.json"))))
+        except (OSError, ValueError):
+            listed = "?"
+        out.append(("LOOK", f"{s}: read from {'the web service' if src == A.SERVICE else 'Open States'}' copy; apps.azleg.gov's "
+                            f"{'whole' if A.complete(s, A.APPS) else f'{n(A.APPS)} of {listed} bills read'}, the web "
+                            f"service's {'whole' if A.complete(s, A.SERVICE) else f'{n(A.SERVICE)} built'}"))
     if A.UNKNOWN:
         out.append(("LOOK", "apps.azleg.gov action codes read only as their code: "
                     + ", ".join(f"{k} ({n})" for k, n in A.UNKNOWN.most_common(8))))
@@ -88,10 +104,37 @@ def source_checks(loaded):
     return out
 
 
+_SOURCES = {}
+
+
+def source(session):
+    """The folder a session's bills are read from (2026-12-18, the owner: Arizona fully official): apps.azleg.gov's copy
+    (fetch_azleg.py, data/az/azleg_api/) once it's whole; else, or when apps.azleg.gov has stopped answering (its bill
+    list not read for 2 days, 9 for a finished session, read weekly) while the web service still does, the web service's
+    copy (fetch_service.py, data/az/legservice/) once that's whole; else None: Open States' files (data/az/<year>/bills,
+    the bulk files' 2023-24 and the API's copies), the last fallback. AZ_SOURCE=openstates keeps Open States everywhere;
+    AZ_SOURCE=azleg uses a partial apps.azleg.gov copy (AZ_BILLS=service: the service's) for testing."""
+    if (session, SOURCE) in _SOURCES:
+        return _SOURCES[(session, SOURCE)]
+    out = None
+    if SOURCE != "openstates":
+        first = A.ROOT  # (apps.azleg.gov's, or the service's with AZ_BILLS=service)
+        other = A.SERVICE if first == A.APPS else None
+        mine = A.available(session, first) and (A.complete(session, first) or SOURCE == "azleg")
+        theirs = other and A.complete(session, other)
+        limit = (2 if session >= CURRENT else 9) * 86400
+        stale = lambda root: time.time() - A.last_read(session, root) > limit
+        if mine and theirs and stale(first) and not stale(other):
+            out = other
+        else:
+            out = first if mine else other if theirs else None
+    _SOURCES[(session, SOURCE)] = out
+    return out
+
+
 def azleg(session):
-    if SOURCE == "openstates":
-        return False
-    return A.available(session) and (A.complete(session) or SOURCE == "azleg")
+    """Whether a session is built from the Legislature's own records (apps.azleg.gov's or the web service's)."""
+    return source(session) is not None
 
 
 def chapters(session):
@@ -113,9 +156,16 @@ def chapters(session):
 def dispositions(session):
     """Bill number -> the Legislature's final disposition ("Held awaiting Concurrence or Conference", "Held in House"), from
     apps.azleg.gov's bill list, for a session built from Open States (fetch_azleg.py's chapters.json, 2026-12-01)."""
+    folder_ = os.path.join(P.DATA, "azleg_api", str(session))
     try:
-        return json.load(open(os.path.join(P.DATA, "azleg_api", str(session), "chapters.json"))).get("disposition") or {}
-    except (OSError, ValueError):
+        return json.load(open(os.path.join(folder_, "chapters.json")))["disposition"]
+    except (OSError, ValueError, KeyError):
+        pass
+    # (Else the session's own list, read since 2026-12-18 for 2023-24 too: a copy still filling, Open States' records used.)
+    try:
+        return {x["Number"]: x["FinalDisposition"].strip() for x in json.load(open(os.path.join(folder_, "list.json")))
+                if (x.get("FinalDisposition") or "").strip()}
+    except (OSError, ValueError, KeyError):
         return {}
 
 
@@ -185,7 +235,7 @@ def settle_differ(rec, disp, origin, session, official):
 def records(session):
     """The session's bills, Open States-shaped, from whichever source it uses."""
     if azleg(session):
-        return A.bills(session)
+        return A.bills(session, source(session))
     out = []
     # Open States' records have no committee votes: apps.azleg.gov's committee roll calls for these sessions
     # (fetch_azleg.py's older_committee_votes(), 2026-12-02), by bill number.
@@ -204,7 +254,8 @@ def sessions():
     # they're mostly there.
     years = {int(os.path.basename(f)) for f in glob.glob(os.path.join(P.DATA, "[0-9]" * 4))
              if len(glob.glob(os.path.join(f, "bills", "*.json"))) > (0 if int(os.path.basename(f)) >= CURRENT else 500)}
-    years |= {int(os.path.basename(f)) for f in glob.glob(os.path.join(A.ROOT, "[0-9]" * 4)) if azleg(int(os.path.basename(f)))}
+    years |= {int(os.path.basename(f)) for root in (A.APPS, A.SERVICE) for f in glob.glob(os.path.join(root, "[0-9]" * 4))
+              if azleg(int(os.path.basename(f)))}
     return sorted(years)
 
 
@@ -308,10 +359,11 @@ def earlier(session, b):
 
 
 def _key(name):
-    """"Denise “Mitzi” Epstein", "David Marshall, Sr.", "Andrés Cano" -> "denise mitzi epstein", "david marshall",
-    "andres cano"."""
+    """"Denise “Mitzi” Epstein", "David Marshall, Sr.", "Andrés Cano", "Stephanie Stahl-Hamilton" -> "denise mitzi
+    epstein", "david marshall", "andres cano", "stephanie stahl hamilton" (apps.azleg.gov writes the hyphen, Open States'
+    people data doesn't: 2026-12-18)."""
     n = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode().lower()
-    words = [w for w in re.sub(r"[^a-z\s-]", " ", n.replace(".", "")).split() if w not in ("jr", "sr", "ii", "iii", "iv")]
+    words = [w for w in re.sub(r"[^a-z\s]", " ", n.replace(".", "")).split() if w not in ("jr", "sr", "ii", "iii", "iv")]
     return " ".join(words)
 
 
@@ -445,6 +497,18 @@ def load_session(session):
         path = paths[-1] if paths else ""
     people = json.load(open(path))["people"] if path else {}
     seat_of = {p["id"]: sid for sid, p in people.items() if p.get("id")}
+    # A name the people data (states/az/people.json, Open States' of 2023-26) doesn't know, as the Legislature's records
+    # write it, tied to today's member of that house with the same name (2026-12-18: the contacts come from the web
+    # service, and a member first seated after people.json was made, the 58th Legislature's from January 2027, is found
+    # only this way). Never a name the people data knows as someone not seated now.
+    by_name = {}
+    for sid, p in people.items():
+        for n in (p.get("name"), p.get("dataName")):
+            if n:
+                by_name.setdefault((sid[0], _key(n)), sid)
+
+    def seat_by_name(h, name):
+        return by_name.get((h, _key(name)))
     parties = _PARTIES.setdefault(session, {})
     resolve = roster(session)
 
@@ -483,9 +547,11 @@ def load_session(session):
             hit = resolve(h, name, day)
             if hit:
                 pid, name = hit["id"], hit["name"]
+            elif seat_by_name(h, name):
+                return seat_by_name(h, name)
         return seat_of.get(pid) or f"{h}?{name}"
     bills_ = records(session)
-    stamp = A.fetched_mtime(session) if azleg(session) else \
+    stamp = A.fetched_mtime(session, source(session)) if azleg(session) else \
         max((os.path.getmtime(f) for f in glob.glob(os.path.join(folder(session), "bills", "*.json"))), default=None)
     fetched = datetime.fromtimestamp(stamp, ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
     recs, index = [], {}
@@ -677,6 +743,8 @@ def load_session(session):
                 if not seat_of.get(hit["id"]):
                     s = dict(s, name=hit["name"])
             sid = seat_of.get(person.get("id"))
+            if not sid and not hit and not person.get("id"):
+                sid = seat_by_name(origin, text(s.get("name"))) or seat_by_name(other, text(s.get("name")))
             name = people[sid]["name"] if sid else text(s.get("name"))
             party = (person.get("party") or "")[:1]
             role = ((person.get("current_role") or {}).get("org_classification") or "")

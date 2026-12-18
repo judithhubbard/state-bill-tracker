@@ -8,8 +8,9 @@ Provisions) and the Senate's "fact sheet" (.../summary/S.1829JUDE_ASPASSEDCOW.DO
 amendments, the votes). robots.txt allows /legtext/ (Crawl-delay: 120), but its folder listing answers 403 and
 /DocumentsForBill.asp is disallowed, so the file names come from Open States' records, whose "documents" list them
 ("HOUSE SUMMARY: 02/21/2024 House Engrossed", "SENATE FACT SHEET: 02/05/2024 GOV As Passed COW"):
-- 2023 and 2024 from Open States' bulk files (BULK, the same files states/openstates_bulk.py reads; no API request);
-- 2025 on from the Legislature's web service (states/az/legservice.py, since 2026-12-05; `service_index()`, called from
+- every year from the Legislature's web service (2023-24 too since 2026-12-18; 2023 and 2024 came from Open States'
+  bulk files before, BULK, the same files states/openstates_bulk.py reads, kept only as the fallback for a year the
+  service hasn't listed yet) (states/az/legservice.py, since 2026-12-05; `service_index()`, called from
   states/az/fetch.py before Open States): a session's whole list once with DocumentsByDocType(session, "S") (one request,
   about 1.5 MB), then DocumentsFromDate(session, the day before the last row seen) every run for the current session and
   once a day for older ones. The answers are a log of changes (Transaction_Type A added, U updated, D deleted; a re-posted
@@ -92,7 +93,9 @@ def bulk_index(fetch_zip):
     """The bulk years' documents, once per file (fetch_zip: openstates_bulk.fetch). A failure is tried again next run."""
     for year, name in BULK.items():
         path = index_path(year)
-        if _load(path, {}).get("bulk") == name:
+        saved = _load(path, {})
+        # (A year the web service has listed keeps the service's index: the bulk file is only the fallback, 2026-12-18.)
+        if saved.get("bulk") == name or saved.get("source") == "service":
             continue
         try:
             z = zipfile.ZipFile(io.BytesIO(fetch_zip(name)))
@@ -160,8 +163,8 @@ def api_index(get, sessions, skip=()):
         print(f"az summaries: {year}: {got} bills' documents listed" + ("" if st.get("complete") else f", page {st.get('page')} next"), flush=True)
 
 
-SERVICE_FROM = 2025  # (2023 and 2024 come whole from the bulk files)
-LOOSE = re.compile(r"^(HOUSE SUMMARY|SENATE FACT SHEET):\s*(?:(\d{1,2})/(\d{1,2})/(\d{4}))?\s*(.*)$")
+SERVICE_FROM = 2023  # (every year since 2026-12-18; the bulk files' index of 2023 and 2024 is replaced once)
+LOOSE = re.compile(r"^(HOUSE SUMMARY|SENATE FACT SHEET):\s*(?:(\d{1,2})/(\d{1,2})/(\d{4,5}))?\s*(.*)$")
 
 
 def service_note(desc, posted):
@@ -172,7 +175,8 @@ def service_note(desc, posted):
     if not m:
         return note
     if m[4]:
-        mo, d, y = int(m[2]), int(m[3]), m[4]
+        # (A year typed with a digit too many, "01/23/20224" on eleven Senate fact sheets of 2024, is the year: "2024".)
+        mo, d, y = int(m[2]), int(m[3]), m[4] if len(m[4]) == 4 else m[4][:2] + m[4][-2:]
     elif re.match(r"\d{4}-\d\d-\d\d", posted or ""):
         y, mo, d = posted[:4], int(posted[5:7]), int(posted[8:10])
     else:
@@ -212,7 +216,8 @@ def bills_of(log):
 
 
 def service_index(years, call=None, partial=None):
-    """The documents index of 2025 on from the Legislature's web service. years: the sessions to keep (fetch.py's list,
+    """The documents index from the Legislature's web service (2025 on since 2026-12-05, 2023-24 since 2026-12-18, when
+    each year's bulk-file index is replaced by the service's whole list once). years: the sessions to keep (fetch.py's list,
     plus any year with a bills folder). Returns the years brought up to date this run (Open States' api_index() then
     skips them; partial: a set filled as it goes, so the years done before a failure are known); raises LS.Stop when the
     service refuses or fails (the years left go to Open States)."""
@@ -220,7 +225,7 @@ def service_index(years, call=None, partial=None):
     today = date.today()
     done = partial if partial is not None else set()
     for year in sorted(years, reverse=True):
-        if year < SERVICE_FROM or year in BULK or (year > today.year and not os.path.isdir(os.path.join(DATA, str(year), "bills"))):
+        if year < SERVICE_FROM or (year > today.year and not os.path.isdir(os.path.join(DATA, str(year), "bills"))):
             continue
         path = index_path(year)
         st = _load(path, {})

@@ -168,7 +168,7 @@ def _load_session(session):
         bare = re.sub(r",?\s+(?:Jr|Sr|II|III|MD)\.?$", "", p["name"]).split()
         last = bare[-1]
         by_name.setdefault((sid[0], last), set()).add(sid)
-        if len(bare) > 2:  # "von Haefen", "Carson Smith"
+        if len(bare) > 1:  # "von Haefen", "Carson Smith" (the full name of a two-word one: the roll calls write "Charles Smith" and "Carson Smith", 2025)
             by_name.setdefault((sid[0], " ".join(bare[-2:])), set()).add(sid)
         by_name[(sid[0], f"{p['name'][0]}. {last}")] = {sid}
     by_name = {k: next(iter(v)) for k, v in by_name.items() if len(v) == 1}

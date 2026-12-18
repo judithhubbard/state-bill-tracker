@@ -216,3 +216,47 @@ Record any answer in notes/data-requests.md.
   amended and passed again in the special session and signed as its Acts 6, 9 and 8, so they showed vetoed. An Act dated
   after the last veto is now the law. Light: 2015-16 507 / 15 (SB 2077, overridden July 20, 2016, from LegiScan's lines),
   2019-20 360 / 25 (SB 126, Act 9 of 2020), 2021-22 565 / 43. 2023-26 unchanged (checked: no stage changed).
+
+- **2023-26 and the members from the Legislature's own pages (2026-12-18, the owner's decision: Hawaii fully official).**
+  capitol.py's `FROM` (HI_CAPITOL_FROM) is now 2023, the shared window's first year: besides 2027 on, it reads each
+  Legislature's second-year list and pages, 2026 (5,309 bills) and 2024 (5,536), the newest first after this year's,
+  from the archive pages (session/archives/measure_indiv_Archives.aspx, which a past year's status page redirects to).
+  2026's pages, unreadable on 2026-12-01 (above), answer again: its list named 5,309 bills on 2026-12-18, exactly Open
+  States' 2026 folder. About 10,850 pages at 2.1 seconds is about 6.3 hours: some 26 runs of 15 minutes
+  (HI_CAPITOL_MINUTES), resuming from read.json; a year switches to the Legislature's copy (`complete`) once every listed
+  bill has been read once, and Open States' copy is read until then (fetch.py's `official_serving()` stops asking the
+  API for a year whose list capitol.py read in the last day; 2023-26's Open States copies are finished and stay as they
+  are). A Legislature's first year (2023, 2025) is never read: its bills are all in the second year's pages, and convert.py's
+  `keys()` takes each bill from the second year's folder.
+  **Compared 2026-12-18 (`python3 -m states.hi.compare_sources 2024 2026`, 93 requests 2.1 s apart):** 89 bills read from
+  both (51 of 2026 by Open States' stage: 9 committee, 9 passed, 9 conference, 9 laws, 2 vetoes and others; 38 of 2024,
+  with HB 2802, SB 2927, HB 2509, SB 921, SB 1311, SB 2487): all 2,213 history lines the same (date, house, text, order),
+  and the converter's records the same in stage, passages, Act, veto, line-item veto, conference, committees, key dates
+  and all 423 votes. Differences, as on 2026-12-01: the descriptions now write "Hawaii" where Open States' copy has
+  "Hawaiʻi" and single spaces after a period (6 bills; titles and summaries follow), report-title subjects split only at
+  semicolons (5), and introducers in the Legislature's order (4: HB 1343 of 2026 lists Woodson first, Open States Souza;
+  HB 428 Nakamura, Open States Cochran; the first introducer is the bill's sponsor on the page).
+- **Members from the Legislature's list of legislators (2026-12-18).** data.capitol.hawaii.gov/legislature/
+  legislators.aspx?chamber=all (one page; photos.py already read it for photos): a card per member of the Legislature
+  now sitting, "Alcos III, David (R)", the post ("Asst. Minority Leader"), "House District 41", the Capitol room, phone
+  ("Phone:" for representatives, "Phone/Fax:" for senators), email and memberpage id; a member whose term ended early
+  stays on the list with "Term of Office Ended: 02/13/2026" beside the successor (Daniel Holt and Cov Ratcliffe, House
+  28; Michelle Kidani, Senate 18, ended 06/30/2026, and her appointed successor Danielle Bass isn't on the list yet).
+  capitol.py's `read_legislators()` reads it once a day, first in its run, into data/hi/legislators.json (`ended` kept;
+  fewer than 70 serving keeps the last copy). convert.py's `people()` (the names votes and sponsors are tied to) takes
+  the serving members from it, family name without "III" or "Jr." and the name a member goes by (a quoted nickname,
+  else the first name that isn't an initial: "M. Cov" is Cov, 'Herbert M. "Tim"' is Tim); Open States' people file only
+  when the list was never read. contacts.py's `official()` builds each Legislature's contacts from it: party, district,
+  post (the leaders' and whips' posts, "Asst." written out; the Speaker and President stay the profile's LEADERS),
+  "Room 324", the Capitol phone, email and the member's page (www.capitol.hawaii.gov/legislature/memberpage.aspx?
+  member=249); a member already in the session's contacts file keeps the name the site has used ("Sue Lee Loy", "Tim
+  Richards", not "Sue L. Keohokapu-Lee Loy") and photo; a seat with no serving member keeps the last file's member (S:18,
+  Bass), printed. `from_openstates()` is the old build (the people file and the PAR directory's phones), the fallback.
+  The next Legislature's contacts (sitting(), from election day) are unchanged: the Office of Elections' results and the
+  PAR's 2027 directory until the list shows the 34th Legislature.
+  **Compared 2026-12-18 with the old build over the same day's files:** the same 76 seats, names, keys, parties and
+  photos; votes and sponsors tied to the same seats in every 2023-24 and 2025-26 record (10,810 and 13,262 floor-vote
+  entries); new: 75 rooms (none before), 25 posts (Vice Speaker Ichiyama, Majority Leader Quinlan, Minority Leader
+  Matsumoto ...), 9 phones the PAR directory lacked (the members leaving in 2027: Cochran, Gedeon, Sayama, Belatti,
+  Shimizu, Pierick, Ihara, Rhoads, Fevella), Sue Lee Loy's email as the Legislature writes it (repkeohokapuleeloy@), and 10
+  members' page links that pointed at 2019 addresses.
