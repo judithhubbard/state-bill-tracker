@@ -6407,7 +6407,9 @@ function taGroupsOf(b, stance) {
       : null;
     decide ||= rows.find((g) => asking(g) && (g.gov || (g.people?.length && !g.people.every(isMineP))));
     const dh = decide && !decide.gov ? hOf(decide) : null;
-    const press = rows.find((g) => g !== decide && g.pr === "sponsor" && (!dh || hOf(g) === dh));
+    // (When a sponsor is the first row, asked to reintroduce it or file it again, the other house's sponsor comes next:
+    // 2026-12-18, the owner, the New York Health Act's Assembly sponsor folded under "More people to ask".)
+    const press = rows.find((g) => g !== decide && g.pr === "sponsor" && (!dh || hOf(g) === dh || decide?.pr === "sponsor"));
     // Your legislators' rows as one (unless the executive's step gives each their own words): who sits on the committee
     // said first, then every ask once. ("Ask them to vote yes when it comes up and sign on as a co-sponsor.")
     const mineRows = rows.filter((g) => g !== decide && g !== press && asking(g) && !g.gov && g.people?.length && g.people.every(isMineP) && !execAsk(g)?.desc);
