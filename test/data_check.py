@@ -572,6 +572,7 @@ def check(state):
     check_governor_days(state, loaded)
     check_rereferrals(state, loaded)
     check_openstates(state, C, loaded)
+    check_law_list(state, C, loaded)
     # A veto overridden later, still shown as a veto (states/overrides.py, docs/data-traps.md, 2026-12-03): Massachusetts
     # 2021-22's light H4005-H4018 (chapters of the session laws), Idaho 2023's H 292 ("Veto OVERRIDDEN by both House and
     # Senate", chapter 200), Kansas's SB 117 and Hawaii's SB 2077 of 2015-16. A vetoed record whose history, after its
@@ -2564,6 +2565,48 @@ def check_openstates(state, C, loaded):
                     break
         if wrong:
             say(state, "FAIL", f"{s}: {len(wrong)} bills Open States shows as law aren't laws here, e.g. {wrong[:4]}")
+
+
+def check_law_list(state, C, loaded):
+    """A state whose converter reads the legislature's own list of laws (`law_list()`: Rhode Island's Law Revision Office
+    lists, states/ri/laws.py, 2026-12-18) against the laws worked out here, bill by bill. LOOK: the counts (the list's
+    chapters and local acts; the laws here, records plus pairs both law, which should be the same) and the rows held back
+    until their chapter's page is read (a row whose bill is listed twice, has no date, or never reached the governor in
+    LegiScan's copy: the lists have typing slips). FAIL: a bill the list says is law that isn't one here (a veto
+    overridden that the history lacks: H 7183 / S 2260 of 2026 before Open States' lines), a law here with a public-law
+    chapter in the list but no chapter on its record, and, for a finished year, a law here the list doesn't have (this
+    year's list can trail the signing by days: LOOK)."""
+    fn = getattr(C, "law_list", None)
+    if not fn:
+        return
+    this_year = date.today().year
+    for s, recs in loaded.items():
+        got = fn(s, recs)
+        if got is None:
+            say(state, "LOOK", f"{s}: no list of laws read")
+            continue
+        rows, use, held = got["rows"], got["use"], got["held"]
+        status = {v["p"]: v["statusDesc"] for r in recs if not r.get("xs") for v in r["vers"]}
+        laws_here = {n for n, d in status.items() if d == "Became law"}
+        pub = sum(1 for e in rows if e["kind"] == "public")
+        recs_law = [r for r in recs if r["stage"] == 5 and not r.get("xs")]
+        twin = sum(r.get("twinLaws") or 0 for r in recs if not r.get("xs"))
+        say(state, "LOOK", f"{s}: the list has {pub} chapters + {len(rows) - pub} local acts = {len(rows)}; here {len(recs_law)} "
+                           f"laws + {twin} pairs both law = {len(recs_law) + twin} ({len(laws_here)} bills); "
+                           f"{len(set(use) & laws_here)} bills both; {len(held)} rows held back"
+            + (f", e.g. {[(e['num'], e['listed'], e['date']) for e in held[:4]]}" if held else ""))
+        notlaw = sorted(n for n in use if n not in laws_here)
+        if notlaw:
+            say(state, "FAIL", f"{s}: {len(notlaw)} bills the list of laws has aren't laws here, e.g. "
+                               f"{[(n, status.get(n), use[n][0]['num']) for n in notlaw[:4]]}")
+        unlisted = sorted(laws_here - set(use) - {e["bill"] for e in held})
+        if unlisted:
+            say(state, "FAIL" if s < this_year else "LOOK",
+                f"{s}: {len(unlisted)} laws here aren't in the list of laws, e.g. {unlisted[:6]}")
+        bare = [r["nums"][0] for r in recs_law if not r.get("chapter") and
+                any(e["kind"] == "public" for n in r["nums"] for e in use.get(n) or [])]
+        if bare:
+            say(state, "FAIL", f"{s}: {len(bare)} laws with a chapter in the list but none on the record, e.g. {bare[:4]}")
 
 
 def check_light(state):

@@ -21,8 +21,9 @@ const STATE = {
   // One session a year; bills that don't become law die when it ends.
   years: 1,
   sessionLabel: (s) => String(s),
-  // Laws are numbered "Public Law 2025-123", but the data doesn't carry the numbers.
-  lawWord: "Public Law",
+  // Each public law is a chapter of the year's Public Laws ("Chapter 297", cited "P.L. 2025, ch. 297"), from the Law
+  // Revision Office's lists (states/ri/laws.py, 2026-12-18); both bills of an identical House and Senate pair have one.
+  lawWord: "Chapter",
   // A joint resolution proposing an amendment to the Rhode Island Constitution passes by a majority of each house's
   // members and goes to the voters at the next general election (even Novembers); never to the governor (Rhode Island
   // Constitution, Art. XIV).

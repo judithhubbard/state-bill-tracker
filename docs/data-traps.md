@@ -1193,3 +1193,14 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   2"), so each total is read on its own. Every PDF read must have members' marks adding up to its own totals, else it
   isn't kept. data_check FAILs on a roll call from these PDFs whose voter isn't matched to a member, and on a
   Legislature's calendar (data/me/meetings.json) not read for three days (cancelled meetings would still show).
+=======
+- **An official list of laws typed by hand (2026-12-18).** Rhode Island's Law Revision Office lists (states/ri/laws.py)
+  agree with LegiScan's laws bill for bill once their slips are read past: rows with another bill's number (2025's
+  chapter 334 "S0983aa" is S 893; 2026's chapters 75 and 76 both "H8230"), dates of another year ("06/19/27", "04/20/16"),
+  no date, a link to another chapter's page, a chapter left out (2024's 81). laws.py reads the chapter's own page for
+  every row in doubt (its bill listed twice, its date missing or of another year, a number missing, or a bill LegiScan's
+  copy never sent to the governor) and the page's bill and day win; the converter holds back any doubtful row whose page
+  isn't read yet. The pages also showed LegiScan's copy missing a law's whole passage (2024's H 7044 and H 7154 end at
+  "held for further study" in January; both are chapters, Sub A). data_check's check_law_list() compares the list with
+  the laws here bill by bill (FAIL: a listed bill that isn't a law here, a law of a finished year not in the list, a
+  listed chapter missing from its record), for any state whose converter has `law_list()`.

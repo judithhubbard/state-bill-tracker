@@ -9,8 +9,10 @@
   doesn't list yet keeps Open States' email with no phone.
 - Seat ids "S:18" (38 Senate districts), "H:75" (75 House districts); one member a district, the two houses' districts
   drawn separately.
-- Committees: none. Neither LegiScan nor Open States has committee members or chairs, and the General Assembly's site
-  (rilegislature.gov) asks automated readers not to read it.
+- Committees: none. Neither LegiScan nor Open States has committee members or chairs. www.rilegislature.gov's
+  robots.txt ("Updated: August 2026") bars only committee testimony and agenda PDFs, so its committee pages
+  (CommitteeMembers.aspx, SenateCommitteeMembers.aspx) could give them; states/committee_emails.py already reads them
+  weekly for each committee's address. (status.rilegislature.gov, bill status and agendas, still bars everything.)
 - Leaders: P.LEADERS (the Speakers), for the current session only.
 Usage: python3 states/ri/contacts.py [session]
 """

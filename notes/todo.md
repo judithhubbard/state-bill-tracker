@@ -177,7 +177,8 @@ Each item says what's left, who it waits on, and when to look again. Detail live
      "Content-Signal: search=yes,ai-train=no,use=reference", and bars AI crawlers by name: the owner to confirm. S.
   4. Oklahoma House floor and committee roll calls: former.okhouse.gov/<NN>LEG/OKH#####.TXT and
      /<NN>LEG/COMMVOTES/<DIR>/OKH#####.TXT (no robots.txt; "former" site may be retired). S-M.
-  5. Rhode Island public-law numbers and dates: webserver.rilegislature.gov/Lawrevision/plshort/pl<yyyy>bil.htm (to 2002). S.
+  5. Rhode Island public-law numbers and dates: built 2026-12-18 (states/ri/laws.py, states/ri/NOTES.md); goes live with
+     the branch. Older years (to 2002) could fill the light records' chapters later.
   6. Vermont off LegiScan: roll calls from the Journals (/Documents/<bien>/Docs/JOURNAL/hj<yymmdd>.pdf, sj...), agendas
      from /committee/loadAllMeetings/<bien> and /committee/agenda/<bien>/<id>, members from /people/loadAll/<bien>/House
      and /Senate (30 s crawl delay). M.
@@ -190,7 +191,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   Also: Oklahoma Senate contacts from accessible.oksenate.gov/senators (answered 12-18; check from GitHub); Rhode Island
   roster and committee chairs from rilegislature.gov; RI floor votes from votes.rilegislature.gov; Maine sponsors from the
   LD PDFs texts.py already reads. Tennessee: nothing open (all barred or 403); waits on OLIS. Out of date: the "asks
-  automated readers not to read it" comments in states/vt/contacts.py and states/ri/contacts.py; states/ok/NOTES.md's
+  automated readers not to read it" comment in states/vt/contacts.py (states/ri/contacts.py's fixed 2026-12-18); states/ok/NOTES.md's
   Sucuri note and "no chapter numbers". Owner's: LawMakerWeb is also at www.mainelegislature.org, whose robots.txt bars
   only AI crawlers: not used (it would sidestep legislature.maine.gov's bar), part of the mid-January decision.
 
