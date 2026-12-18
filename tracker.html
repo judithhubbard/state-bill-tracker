@@ -1386,10 +1386,24 @@ ul.impact { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 7
 .road .rl.mid { align-self: center; }
 /* The override on the road itself (roadPic()'s .ovx), on panels wide enough for it; the row under it (.ovroad) otherwise. */
 .road .rp.ovx, .road .rj.ovx { display: none; }
-@container nx (min-width: 660px) {
-  .road.ovr { grid-template-columns: auto 116px 14px 80px 26px 94px 26px 118px 26px 62px; }
-  .road.ovr.agree { grid-template-columns: auto 116px 14px 80px 26px 112px 14px 94px 26px 118px 26px 62px; }
-  .road .rp.ovx { display: flex; } .road .rj.ovx { display: block; } .ovroad.narrow { display: none; }
+/* (Its columns add up to about 625px with the houses' names, 750px with the step where a house agrees to the other's
+   changes: 630 lets the watchlist's panel, 639px at most, show it too. 2026-12-18, the owner: "why does this show as two
+   flowcharts?") */
+@container nx (min-width: 630px) {
+  .road.ovr:not(.agree):not(.lost) { grid-template-columns: auto 116px 14px 80px 26px 94px 26px 118px 26px 62px; }
+  .road.ovr:not(.agree):not(.lost) .rp.ovx { display: flex; } .road.ovr:not(.agree):not(.lost) .rj.ovx { display: block; }
+  .road.ovr:not(.agree):not(.lost) ~ .ovroad.narrow, .road.ovr:not(.agree):not(.lost) ~ * .ovroad.narrow { display: none; }
+}
+/* (A failed override ends in "Veto stands", wider than "Law".) */
+@container nx (min-width: 690px) {
+  .road.ovr.lost:not(.agree) { grid-template-columns: auto 116px 14px 80px 26px 94px 26px 118px 26px auto; }
+  .road.ovr.lost:not(.agree) .rp.ovx { display: flex; } .road.ovr.lost:not(.agree) .rj.ovx { display: block; }
+  .road.ovr.lost:not(.agree) ~ .ovroad.narrow, .road.ovr.lost:not(.agree) ~ * .ovroad.narrow { display: none; }
+}
+@container nx (min-width: 820px) {
+  .road.ovr.agree { grid-template-columns: auto 116px 14px 80px 26px 112px 14px 94px 26px 118px 26px auto; }
+  .road.ovr.agree .rp.ovx { display: flex; } .road.ovr.agree .rj.ovx { display: block; }
+  .road.ovr.agree ~ .ovroad.narrow, .road.ovr.agree ~ * .ovroad.narrow { display: none; }
 }
 /* The override's own row under a vetoed bill's road (overrideRoad()). */
 .ovroad { display: grid; grid-template-columns: auto auto 14px auto 14px auto; align-items: center; justify-content: start; margin: 4px 0 6px; }
@@ -5922,7 +5936,7 @@ function roadPic(b, dead = false) {
     : R.now?.conf ? "; a conference committee, then both houses vote on its version: next"
     : rw ? `; ${R.agree === "done" ? "the houses agreed on the new text" : "a vote on the new text: next"}`
     : R.now?.step === "final" ? `; ${STATE.engrossedBoth.label.toLowerCase()}: ${R.agree === "stop" ? "never voted" : "next"}` : "; final version: next";
-  return `<div class="road${rows === 1 ? " one" : ""}${R.agree ? " agree" : ""}${rows === 2 && overrideSteps(b) ? " ovr" : ""}${asym ? ` asym${R.lanes[0].h === R.now.h ? "" : " low"}` : ""}${rw ? " rw" : ""}${b.stage === 5 ? " law" : ""}${arrowOn ? " arrow" : ""}" role="img" aria-label="${esc(`${rw ? `${HOUSE[rw.h === "S" ? LOW : "S"]}: passed an earlier text; ${HOUSE[rw.h]}: passed its new text` : said}${agreeSaid}; ${R.final}: ${R.gov === "done" ? "done" : R.gov === "veto" ? "vetoed" : R.gov === "now" ? "next" : "not yet"}.`)}">${out.join("")}</div>${rewriteNote(b)}${standNote(b, R)}${b.stage === 5 ? overrideRoad(b) : ""}`;
+  return `<div class="road${rows === 1 ? " one" : ""}${R.agree ? " agree" : ""}${rows === 2 && overrideSteps(b) ? ` ovr${overrideSteps(b).lost ? " lost" : ""}` : ""}${asym ? ` asym${R.lanes[0].h === R.now.h ? "" : " low"}` : ""}${rw ? " rw" : ""}${b.stage === 5 ? " law" : ""}${arrowOn ? " arrow" : ""}" role="img" aria-label="${esc(`${rw ? `${HOUSE[rw.h === "S" ? LOW : "S"]}: passed an earlier text; ${HOUSE[rw.h]}: passed its new text` : said}${agreeSaid}; ${R.final}: ${R.gov === "done" ? "done" : R.gov === "veto" ? "vetoed" : R.gov === "now" ? "next" : "not yet"}.`)}">${out.join("")}</div>${rewriteNote(b)}${standNote(b, R)}${b.stage === 5 ? overrideRoad(b) : ""}`;
 }
 // The share of past sessions' bills that got through the step the bill is on (build_data.py's insights.steps, and the
 // odds for the governor), as a sentence; "" when too few bills went through it to say. The sentence is billfacts.js's
