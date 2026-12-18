@@ -300,3 +300,10 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   `or (http.user_agent contains "ExaSearchBot" and not http.request.uri.path contains "/bill/")` to "Block DataForSEO".
   The bill-page counts in usage-watch's summary (Alibaba's 1,960 an hour) are all requests, mostly answered by the free
   stored page: check a tail before blaming a network for runs.
+- **The visit counter's person test (site_meta.py's counter_tag()):** a page counts in GoatCounter's people site once a
+  person shows they're there (mouse move, touch, click, key, wheel; or 30 seconds open and in front, except desktop
+  Linux); else after 5 seconds it goes to the crawler site, and an automated browser that says so always does.
+  **2026-12-18 (the owner):** desktop Linux counts only on a click, key, touch or wheel, not a mouse move alone: a scraper
+  calling itself Chrome 159 on Linux, from rented home connections, gets the stored bill page since the challenge rules
+  went, moves the mouse, and was counted (about 80% of one hour's visits, from Google, one bill each). Its visits now land
+  on the crawler site: check there that they're that pattern, not real readers.

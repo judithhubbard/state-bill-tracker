@@ -42,7 +42,10 @@ def counter_tag(code, crawlers=None):
             "function send(e,v){if(!e)return;g.endpoint=e;try{real(v);}catch(x){}}"
             "function flush(){if(!real||!who)return;var e=who==='p'?M:C;send(e,undefined);while(q.length)send(e,q.shift());}"
             "g.count=function(v){if(real&&who)send(who==='p'?M:C,v);else q.push(v);};"
-            "var ev=['pointerdown','pointermove','touchstart','keydown','wheel'];"
+            # (Desktop Linux counts on a click, key, touch or wheel, not a mouse move alone (2026-12-18, the owner): a scraper
+            # calling itself Chrome 159 on Linux, from rented home connections, moves the mouse and was counted.)
+            "var lin=/Linux/.test(u)&&!/Android/.test(u);"
+            "var ev=lin?['pointerdown','touchstart','keydown','wheel']:['pointerdown','pointermove','touchstart','keydown','wheel'];"
             "function person(){if(who==='p'||bot)return;ev.forEach(function(k){removeEventListener(k,person,true);});"
             "var was=who;who='p';if(was==='c')q=[];flush();seen();}"
             # (2026-12-18, the owner: "I want to know unique visitors".) Once per browser each day, week (from Monday) and
@@ -58,7 +61,7 @@ def counter_tag(code, crawlers=None):
             "L.setItem('abt:seen',JSON.stringify(s));}catch(x){}}"
             "if(!bot)ev.forEach(function(k){addEventListener(k,person,{capture:true,passive:true});});"
             "setTimeout(function(){if(!who){who='c';flush();}},bot?0:5000);"
-            "if(!bot&&!(/Linux/.test(u)&&!/Android/.test(u)))setTimeout(function(){if(who!=='p'&&document.visibilityState==='visible'&&document.hasFocus())person();},30000);"
+            "if(!bot&&!lin)setTimeout(function(){if(who!=='p'&&document.visibilityState==='visible'&&document.hasFocus())person();},30000);"
             "var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';"
             "s.onload=function(){real=g.count;g.count=function(v){if(who)send(who==='p'?M:C,v);else q.push(v);};flush();};"
             "document.head.appendChild(s);})();</script>\n")
