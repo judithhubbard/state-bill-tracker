@@ -1403,12 +1403,23 @@ def record(congress, p, b):
             add(d, "G", "VETOED by the President" + (" (the White House's statement; Congress's record doesn't show it yet)" if a["src"] == "W" else ""), "vetoed")
             continue
         if a["type"] == "Veto" or codes & {"32000", "33000", "34000", "35000"}:
-            if re.search(r"objections of the President to the contrary notwithstanding (?:Passed|Agreed)|Passed (?:House|Senate) over veto", body) \
+            # (The vote's own count decides, where the line gives one: two-thirds of those voting carries it. 2026-12-18,
+            # H.R. 185: the House's 415-5 override, written "... notwithstanding. Passed by the Yeas and Nays: (2/3
+            # required): 415 - 5", was shown as a failed override, and the bill as "Veto stands" though both houses had
+            # overridden it.)
+            tally = re.search(r"\(2/3 required\):\s*(\d+)\s*-\s*(\d+)|Yea-Nay Vote\.\s*(\d+)\s*-\s*(\d+)", body)
+            carried = None
+            if tally:
+                y, nn = (int(x) for x in (tally.group(1) or tally.group(3), tally.group(2) or tally.group(4)))
+                carried = y > 0 and 3 * y >= 2 * (y + nn)
+            if carried is True or carried is None and re.search(
+                    r"objections of the President to the contrary notwithstanding\.? (?:Passed|Agreed)|Passed (?:House|Senate) over veto", body) \
                     and not re.search(r"Failed", body):
                 overrides.add(h)
                 add(d, h, f"The {H} voted to override the veto: {body}", "override")
                 _vote(a, h, votes, congress, "Veto override")
-            elif re.search(r"Failed of passage .* over veto|objections of the President to the contrary notwithstanding Failed|over veto.*Failed|Failed.*over veto", t):
+            elif carried is False or carried is None and re.search(
+                    r"Failed of passage .* over veto|objections of the President to the contrary notwithstanding\.? Failed|over veto.*Failed|Failed.*over veto", t):
                 sustained = True
                 add(d, h, f"The {H} failed to override the veto: {body}", "sustain")
                 _vote(a, h, votes, congress, "Veto override (failed)")

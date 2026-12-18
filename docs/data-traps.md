@@ -1250,3 +1250,9 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   them all 141 of 2025-26's roll calls read. A roll call whose names don't add up is never
   used (its record keeps LegiScan's names or the tally), and data_check's check_journals() (the journals' `checks()`)
   fails when more than 2% of the roll calls in saved journals don't read, or more than 2% of names match no member.
+- **An override counted the wrong way round (Congress, 2026-12-18).** H.R. 185's House override, 415-5, reached the site
+  as "The House failed to override the veto: ... notwithstanding. Passed by the Yeas and Nays: (2/3 required): 415 - 5",
+  and the bill read "Veto stands" though both houses overrode it (Public Law 119-164). The words were read for "Passed"
+  right after "notwithstanding", which Congress.gov writes after a period. states/us/convert.py now decides an override
+  from the vote's own count (two-thirds of those voting); data_check FAILs an override line whose count says the
+  opposite of its words.

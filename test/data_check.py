@@ -838,6 +838,21 @@ def check(state):
                                         + (f" (adds {', '.join(r['differHow']['add'][:2])})" if (r.get('differHow') or {}).get('add') else "")
                                         for r in differ[:4]))
         if state == "us":
+            # (An override line whose own count says the opposite of its words: 2026-12-18, H.R. 185's House override,
+            # 415-5, written "The House failed to override the veto", and the bill shown as "Veto stands" though law.)
+            wrong = []
+            for r in recs:
+                for v in r.get("vers") or []:
+                    for a in v.get("actions") or []:
+                        txt = str(a[1] if len(a) > 1 else "")
+                        m = re.match(r"The (?:House|Senate) (voted|failed) to override the veto", txt)
+                        tl = m and re.search(r"\(2/3 required\):\s*(\d+)\s*-\s*(\d+)|Yea-Nay Vote\.\s*(\d+)\s*-\s*(\d+)", txt)
+                        if tl:
+                            y, nn = int(tl.group(1) or tl.group(3)), int(tl.group(2) or tl.group(4))
+                            if (m.group(1) == "voted") != (3 * y >= 2 * (y + nn)):
+                                wrong.append(f"{v.get('p') or r['nums'][0]} {y}-{nn} '{m.group(1)}'")
+            if wrong:
+                say(state, "FAIL", f"{s}: {len(wrong)} override lines whose own count says the opposite, e.g. {wrong[:4]}")
             # (A passage of the last 30 days is a LOOK: GovInfo posts the engrossed amendment days to weeks after the vote,
             # and fetch.py reads it once BILLSTATUS lists it. HR 4931 of the 119th, passed by the Senate with an amendment on
             # 2026-12-07, had no "Engrossed Amendment Senate" text on 2026-12-08.)
