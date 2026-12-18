@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Arizona's legislators, written as data/az/contacts_<session>.json in the shape build_data.py reads, from Open States'
-public-domain people file (data/az/openstates_people.csv, saved by states/az/fetch.py; the owner's decision 2026-10-31)
-and committees from data/az/committees.json when azleg.gov's committee pages have been read (one request every two
-minutes, its robots.txt crawl delay).
+"""Arizona's legislators, written as data/az/contacts_<session>.json in the shape build_data.py reads. Since 2026-12-18 the
+members come from the Legislature's web service (`from_service()`: MembersBySessionID, saved weekly by azleg.py's
+service_members(): name, house, district, party, email, phone, room, leader and whip posts) with each member's page from
+azleg.gov's member rosters; Open States' public-domain people file (data/az/openstates_people.csv, saved by
+states/az/fetch.py) is the fallback when the service's list is missing (`from_openstates()`, the source until then), and
+gives only the Open States ids and names of members the last contacts file didn't have (the Open States years' votes
+carry the ids). Committees from data/az/committees.json when azleg.gov's committee pages have been read, else the web
+service's (chairs and vice-chairs) and the roll calls.
 
 Arizona has 30 districts, each electing one senator and two representatives. As in New Jersey, a district's senator and
 both representatives are its legislators: seat ids "S:12", "H:12a", "H:12b". "id" is the Open States person id the
@@ -166,7 +170,99 @@ def committees(people, today):
     return comms
 
 
-def build(session):
+def roster_links():
+    """Name key -> the member's page on www.azleg.gov, from the member rosters azleg.py reads weekly (roster_H.html,
+    roster_S.html: "House-member/?legislature=57&session=130&legislator=2366")."""
+    out = {}
+    for h in "HS":
+        try:
+            page = open(os.path.join(P.DATA, "azleg", f"roster_{h}.html"), encoding="utf-8").read()
+        except OSError:
+            continue
+        for url, name in re.findall(r'<a href="(https://www\.azleg\.gov/[^"]*-member/\?[^"]*legislator=\d+)"\s+class="roster-tooltip">([^<]+)<', page):
+            out[(h, name_key(name))] = url.replace("&amp;", "&")
+    return out
+
+
+def plain(full):
+    """The service's full name as people use it: a quoted nickname is the first name ("Denise “Mitzi” Epstein" ->
+    "Mitzi Epstein", 'Timothy "Tim" Dunn' -> "Tim Dunn")."""
+    full = " ".join((full or "").split())
+    m = re.match(r'^(\S+)\s+["“]([^"”]+)["”]\s+(.+)$', full)
+    return f"{m.group(2)} {m.group(3)}" if m else full
+
+
+def from_service(session, today):
+    """The members from the Legislature's web service (members_service.json, azleg.py's service_members(), weekly), the
+    base of the contacts since 2026-12-18 (Open States' people file before): each member with Status "A" (one whose
+    Vacant date has passed is kept and printed: an empty seat is the profile's VACANT, by hand), in seats "S:12",
+    "H:12a"/"H:12b" (a district's two representatives by name, as before). A member in the last contacts file (same
+    house and district, the same person by seated.same_member()) keeps its name as the bills spell it, key, Open States
+    id (the API years' and the bulk files' votes carry it) and photo; a new member takes the name and id Open States'
+    people file gives them when it lists them (data/az/openstates_people.csv, still saved for the photos and the Open
+    States fallback), else the service's name. The page link is the member roster's (www.azleg.gov). None when the
+    service's list is missing or short (fewer than 80 members): the caller falls back to Open States' file."""
+    from states.seated import same_member
+    got = [m for m in _service("members_service.json").get("members") or []
+           if m.get("Status") == "A" and m.get("Body") in ("H", "S") and (m.get("District") or "").isdigit()]
+    if len(got) < 80:
+        return None
+    try:
+        before = json.load(open(os.path.join(P.DATA, f"contacts_{session}.json"), encoding="utf-8")).get("people") or {}
+    except (OSError, ValueError):
+        before = {}
+    try:
+        rows = list(csv.DictReader(open(os.path.join(P.DATA, "openstates_people.csv"), encoding="utf-8")))
+    except OSError:
+        rows = []
+    links = roster_links()
+    rooms = roster()
+    by = defaultdict(list)
+    for m in got:
+        h, d = m["Body"], int(m["District"])
+        email = (m.get("Email") or "").strip().lower()
+        name = plain(m.get("Full_Name"))
+        old = next((p for sid, p in before.items() if sid[0] == h and int(re.sub(r"\D", "", sid)) == d
+                    and same_member(p.get("name") or "", name, (p.get("email"), email))), None)
+        row = next((r for r in rows if r.get("current_chamber") == ("upper" if h == "S" else "lower")
+                    and r.get("current_district") == str(d) and (name_key(r["name"]) == name_key(name)
+                    or name_key(r["name"]).split()[-1:] == name_key(name).split()[-1:])), None)
+        if old:
+            name = old["name"]
+        elif row:
+            name = row["name"]  # (the form the bills and the Open States years use: "Alex Kolodin")
+        ph = phone(m.get("Phone"))
+        room = (m.get("Room") or "").strip()
+        room = f"Room {room}" if re.fullmatch(r"\d+\w?", room) else room
+        if not ph or not room:
+            r_room, r_ph = rooms.get((h, name_key(name))) or ("", "")
+            ph, room = ph or r_ph, room or r_room
+        by[(h, d)].append({
+            "name": name, "key": name_key(name), "id": (old or {}).get("id") or (row or {}).get("id") or None,
+            "party": {"D": "Democratic", "R": "Republican", "I": "Independent"}.get(m.get("Party"), m.get("Party") or ""),
+            "email": email if re.fullmatch(r"[a-z0-9._+-]+@azleg\.gov", email) else ((old or {}).get("email") or (row or {}).get("email") or None),
+            "form": None, "phone": ph or None, "phones": [["Phoenix", ph]] if ph else [],
+            "url": links.get((h, name_key(name))) or links.get((h, name_key(m.get("Full_Name")))) or (old or {}).get("url") or None,
+            "image": (old or {}).get("image") or None, "office": room,
+            "position": next((role for k, role in POSTS if m.get(k) == "1"), None),
+            "places": f"District {d}", "dataName": name, "_vacant": (m.get("Vacant") or "")[:10]})
+    people, notes = {}, []
+    for (h, d), ms in sorted(by.items()):
+        for i, p in enumerate(sorted(ms, key=lambda p: p["name"])):
+            sid = f"S:{d}" if h == "S" else f"H:{d}{'abc'[i]}"
+            gone = p.pop("_vacant")
+            if gone and gone <= today:
+                notes.append(f"{sid} {p['name']}: the service shows the seat vacant since {gone}")
+            people[sid] = p
+    if len([s for s in people if s[0] == "S"]) != 30 or len([s for s in people if s[0] == "H"]) != 60:
+        notes.append(f"{len(people)} seats from the service (30 Senate and 60 House expected)")
+    notes.insert(0, f"members from the web service: {len(people)} ({sum(1 for p in people.values() if p['id'])} with an Open "
+                    f"States id for the Open States years' votes, {sum(1 for p in people.values() if p['url'])} with a roster page)")
+    return people, notes
+
+
+def from_openstates():
+    """The fallback (and the source until 2026-12-18): Open States' people file, with the roster pages' rooms and phones."""
     rows = list(csv.DictReader(open(os.path.join(P.DATA, "openstates_people.csv"))))
     by_district = defaultdict(list)
     for r in rows:
@@ -189,8 +285,18 @@ def build(session):
                 "url": links[0] if links else None, "image": r.get("image") or None, "office": room, "position": None,
                 "places": f"District {d}", "dataName": r["name"],
             }
+    return people
+
+
+def build(session):
     today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
-    notes = official(people, today)
+    got = from_service(session, today)
+    if got:
+        people, notes = got
+    else:
+        print("legservice: the service's member list is missing or short; Open States' people file instead", flush=True)
+        people = from_openstates()
+        notes = official(people, today)
     by_name = {p["key"]: p["name"] for p in people.values()}
     comms = {"S": {}, "H": {}}
     try:

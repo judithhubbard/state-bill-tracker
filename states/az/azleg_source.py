@@ -16,11 +16,12 @@ import collections, json, os, re
 
 from states.az import profile as P
 
-ROOT = os.path.join(P.DATA, "azleg_api")
-# AZ_BILLS=service reads the same records as built from the Legislature's web service (states/az/fetch_service.py,
-# data/az/legservice/, 2026-12-05: built beside apps.azleg.gov's copy to compare, not switched).
-if os.environ.get("AZ_BILLS") == "service":
-    ROOT = os.path.join(P.DATA, "legservice")
+APPS = os.path.join(P.DATA, "azleg_api")
+# The same records as built from the Legislature's web service (states/az/fetch_service.py, data/az/legservice/,
+# 2026-12-05): the fallback when apps.azleg.gov's copy of a session isn't whole or has stopped being read (convert.py's
+# source(), 2026-12-18). AZ_BILLS=service reads the service's copy wherever it's whole (for comparing).
+SERVICE = os.path.join(P.DATA, "legservice")
+ROOT = SERVICE if os.environ.get("AZ_BILLS") == "service" else APPS
 HOUSE = {"H": "House", "S": "Senate"}
 ORG = {"H": "lower", "S": "upper", "G": "executive"}
 # Action codes read only as their bare code (none of the cases below knew them), by kind: the data check lists them, so
@@ -31,16 +32,28 @@ FLOOR = {"COW", "ADDCOW", "THIRD", "FINAL", "CONCUR", "RECON", "RECON_3RD", "REC
 PASS_CODE = re.compile(r"^(DP|DPA|C&P|PFC|PFCA|DPA/SE|DP/SE|DPA/SO|DPAA)\b", re.I)
 
 
-def folder(year):
-    return os.path.join(ROOT, str(year))
+def folder(year, root=None):
+    return os.path.join(root or ROOT, str(year))
 
 
-def complete(year):
-    return os.path.exists(os.path.join(folder(year), "complete"))
+def complete(year, root=None):
+    return os.path.exists(os.path.join(folder(year, root), "complete"))
 
 
-def available(year):
-    return os.path.isdir(os.path.join(folder(year), "bills"))
+def available(year, root=None):
+    return os.path.isdir(os.path.join(folder(year, root), "bills"))
+
+
+def last_read(year, root=None):
+    """When the copy's source last answered for the session (seconds since the epoch, or 0): apps.azleg.gov's bill list
+    (fetch_azleg.py's state.json "list"), the web service's change list (fetch_service.py's state.json "updated")."""
+    from datetime import datetime
+    try:
+        with open(os.path.join(folder(year, root), "state.json"), encoding="utf-8") as fh:
+            st = json.load(fh)
+        return datetime.fromisoformat(st.get("updated" if (root or ROOT) == SERVICE else "list")).timestamp()
+    except (OSError, ValueError, TypeError):
+        return 0
 
 
 def day(s):
@@ -263,7 +276,7 @@ def older_cvotes(year):
     none): fetch_azleg.py's older_committee_votes() keeps each bill's BillStatusStandingAction answer in
     azleg_api/<year>/committee/; each row is both the committee's action (code, tally, day) and its roll call."""
     out = {}
-    base = os.path.join(P.DATA, "azleg_api", str(year), "committee")  # (apps.azleg.gov's, whichever ROOT)
+    base = os.path.join(APPS, str(year), "committee")  # (apps.azleg.gov's, whichever ROOT)
     for f in sorted(os.listdir(base)) if os.path.isdir(base) else []:
         try:
             with open(os.path.join(base, f), encoding="utf-8") as fh:
@@ -294,10 +307,10 @@ def bill(rec, year):
             "chapter": d.get("ChapterNumber"), "_azleg": True, "_cvotes": _committee_votes(rec), "_disposition": (d.get("FinalDisposition") or "").strip()}
 
 
-def bills(year):
+def bills(year, root=None):
     """Every saved record of a session, Open States-shaped."""
     out = []
-    base = os.path.join(folder(year), "bills")
+    base = os.path.join(folder(year, root), "bills")
     for f in sorted(os.listdir(base)) if os.path.isdir(base) else []:
         if f.endswith(".json"):
             try:
@@ -308,7 +321,7 @@ def bills(year):
     return out
 
 
-def fetched_mtime(year):
-    base = os.path.join(folder(year), "bills")
+def fetched_mtime(year, root=None):
+    base = os.path.join(folder(year, root), "bills")
     ts = [os.path.getmtime(os.path.join(base, f)) for f in os.listdir(base)] if os.path.isdir(base) else []
     return max(ts, default=None)

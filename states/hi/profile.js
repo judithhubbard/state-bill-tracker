@@ -177,7 +177,7 @@ const STATE = {
   },
   waitingHead: "Waiting for the governor",
   govYearsNote: "",
-  partySource: "Party from Open States' list of legislators",
+  partySource: "Party from the Legislature's list of legislators",
   openUntil: (s) => `the governor acts on the last bills in July ${s + 1}`,
 
   commIntro: [

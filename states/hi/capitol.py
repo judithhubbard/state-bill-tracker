@@ -22,9 +22,11 @@ into data/hi/capitol/<year>/: list.json (the list's rows), read.json (bill -> th
 and complete (written once every listed bill has been read once; convert.py uses this copy for that year only then, Open
 States' otherwise: HI_SOURCE=openstates keeps Open States everywhere, HI_SOURCE=capitol uses a partial copy for testing).
 
-Years: from HI_CAPITOL_FROM (default 2027, the 34th Legislature: 2023-24 and 2025-26 stay Open States' finished, checked
-copies) through this year; of a two-year Legislature only its latest listed year is read (the second year's pages hold
-the whole history). `--year 2025` reads another year (for comparing), `--bills HB1,SB2` only those, `--limit N` at most N
+Years: from HI_CAPITOL_FROM (default 2023, the shared window's first year, since 2026-12-18; 2027 before, when 2023-24
+and 2025-26 stayed Open States' copies) through this year; of a two-year Legislature only its latest listed year is read
+(the second year's pages hold the whole history): 2024 and 2026 (about 5,500 pages each, archived pages), the newest
+first, after this year's. A finished year's first copy fills over many runs (about 11,000 pages at 2.1 seconds: some 26
+runs of 15 minutes), resuming from read.json; until a year's copy is whole, convert.py reads Open States' copy of it. `--year 2025` reads another year (for comparing), `--bills HB1,SB2` only those, `--limit N` at most N
 pages. The run stops HI_CAPITOL_MINUTES (default 15) after it starts, or 5 minutes before FETCH_MINUTES, with its place
 saved: so Hawaii's job stays in the quick lane while a first copy (about 3,000-5,500 pages, 3 seconds each) fills over
 several runs. A failure here never marks Hawaii incomplete: Open States' copy is the fallback.
@@ -41,7 +43,9 @@ HOST = "https://data.capitol.hawaii.gov"
 DATA = os.path.normpath(os.path.join(HERE, "..", "..", "data", "hi", "capitol"))
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 DELAY = float(os.environ.get("HI_CAPITOL_DELAY") or 2.0)
-FROM = int(os.environ.get("HI_CAPITOL_FROM") or 2027)
+# From the shared window's first year (2023) since 2026-12-18 (the owner: Hawaii's 2023-26 from the Legislature's own pages
+# too; 2027 on before). HI_CAPITOL_FROM=2027 goes back to reading only the 34th Legislature on.
+FROM = int(os.environ.get("HI_CAPITOL_FROM") or 2023)
 TODAY = date.today()
 YEAR = TODAY.year
 START = time.time()
@@ -255,6 +259,79 @@ def from_row(year, key, row):
     }
 
 
+# ---- The members (2026-12-18) ----
+
+LEGISLATORS = os.path.join(os.path.dirname(DATA), "legislators.json")
+SUFFIX = re.compile(r"^(?:Jr|Sr|II|III|IV)\.?$", re.I)
+
+
+def parse_legislators(text):
+    """The Legislature's list of legislators (/legislature/legislators.aspx?chamber=all): one card per member who served
+    in the Legislature now sitting, with the name as "Last, First (P)" ("Alcos III, David (R)", 'Richards, III, Herbert
+    M. "Tim" (D)'), the post ("Asst. Minority Leader"), "House District 41", the Capitol room, phone and fax, email, the
+    member's page (memberpage.aspx?member=249), and for one whose term ended early "Term of Office Ended: 02/13/2026"
+    (Daniel Holt, House 28, beside his successor Cov Ratcliffe). [{house, district, listed, last, first, party, post,
+    room, phone, fax, email, member, ended}]."""
+    out = []
+    for card in re.split(r'<div id="MainContent_MembersActive_RepeaterActive_memberDiv_\d+"', text)[1:]:
+        nm = re.search(r'<h2 class="namecard"><strong>(.*?)</strong></h2>(.*?)</a>', card, re.S)
+        d = re.search(r"(House|Senate) District (\d+)", card)
+        if not nm or not d:
+            continue
+        listed = clean(nm.group(1))
+        party = re.search(r"\((\w)\)\s*$", listed)
+        listed = re.sub(r"\s*\(\w\)\s*$", "", listed)
+        parts = [x.strip() for x in listed.split(",")]
+        last = re.sub(r"\s+(?:Jr|Sr|II|III|IV)\.?$", "", parts[0], flags=re.I)
+        first = " ".join(x for x in parts[1:] if not SUFFIX.match(x))
+        addr = re.search(r"<address>(.*?)</address>", card, re.S)
+        a = clean(addr.group(1)) if addr else ""
+        room = re.search(r"\bRoom (\w+)", a)
+        phone = re.search(r"Phone(?:/Fax)?:\s*([\d() .-]{10,})", a)
+        fax = re.search(r"\bFax:\s*([\d() .-]{10,})", a)
+        email = re.search(r"mailto:([^'\"\s]+@[^'\"\s]+)", card)
+        member = re.search(r"memberpage\.aspx\?member=(\d+)", card)
+        ended = re.search(r"Term of Office Ended:\s*(\d{1,2}/\d{1,2}/\d{4})", card)
+        out.append({"house": d.group(1)[0], "district": int(d.group(2)), "listed": listed, "last": last, "first": first,
+                    "party": party.group(1) if party else "", "post": clean(nm.group(2)),
+                    "room": room.group(1) if room else "", "phone": re.sub(r"\D", "", phone.group(1))[-10:] if phone else "",
+                    "fax": re.sub(r"\D", "", fax.group(1))[-10:] if fax else "",
+                    "email": email.group(1).strip().lower() if email else "", "member": member.group(1) if member else "",
+                    "ended": iso(ended.group(1)) if ended else ""})
+    return out
+
+
+def given(first):
+    """The name a member goes by, from the list's first names: a quoted nickname ('Herbert M. "Tim"' -> "Tim"), else the
+    first that isn't an initial ("M. Cov" -> "Cov", "Andrew Takuya" -> "Andrew")."""
+    q = re.search(r'["“]([^"”]+)["”]', first or "")
+    if q:
+        return q.group(1).strip()
+    words = [w for w in (first or "").split() if not re.fullmatch(r"(?:[A-Z]\.)+[A-Z]?\.?|[A-Z]", w)]
+    return words[0] if words else (first or "").split()[0] if first else ""
+
+
+def read_legislators():
+    """The list of legislators, once a day (one request, at the run's pace), into data/hi/legislators.json ({"read",
+    "members"}); a failure, or an answer with fewer than 70 members serving, keeps the last copy."""
+    saved = load(LEGISLATORS, {})
+    if saved.get("read", "")[:10] == TODAY.isoformat() and saved.get("members"):
+        return
+    url, text = get("/legislature/legislators.aspx?chamber=all")
+    got = parse_legislators(text or "")
+    serving = [m for m in got if not m["ended"]]
+    if len(serving) < 70:
+        print(f"legislators: {len(serving)} members serving on the list; kept the last copy", flush=True)
+        return
+    save({"read": datetime.now().isoformat(timespec="seconds"), "members": got}, LEGISLATORS)
+    print(f"legislators: {len(serving)} serving ({len(got) - len(serving)} whose term ended)", flush=True)
+
+
+def legislators():
+    """The members serving now, from the saved list ([] when it was never read)."""
+    return [m for m in load(LEGISLATORS, {}).get("members") or [] if not m.get("ended") or m["ended"] > TODAY.isoformat()]
+
+
 # ---- The download ----
 
 def read_list(year, force=False):
@@ -336,6 +413,8 @@ def main():
     limit = int(args[args.index("--limit") + 1]) if "--limit" in args else None
     stopped = ""
     try:
+        if not year and not only:
+            read_legislators()  # (the contacts' members, 2026-12-18: once a day, before the bills)
         for y in ([year] if year else sorted(years(), reverse=True)):
             # A Legislature's first year is read only until its second year's list has bills (which hold everything).
             if not year and y % 2 == 1 and y + 1 <= YEAR and load(os.path.join(folder(y + 1), "list.json"), {}).get("bills"):

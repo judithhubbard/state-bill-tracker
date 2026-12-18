@@ -117,7 +117,7 @@ const STATE = {
   },
   waitingHead: "On the way to the governor",
   govYearsNote: "",
-  partySource: "Party from Open States",
+  partySource: "Party from the Legislature's records",
   openUntil: (s) => `the governor acts on the last bills after the ${s} session`,
 
   commIntro: [

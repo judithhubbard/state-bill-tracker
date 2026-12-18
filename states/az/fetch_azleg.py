@@ -4,7 +4,8 @@
 the session's member list; only bills changed since the last run, plus the session's bill list; one request every 10
 seconds, identified as statebilltracker.org. (Its robots.txt is "Disallow: /": nothing else there is read.)
 
-For each regular session from FIRST (2025, the 57th Legislature) on (2023 and 2024 stay Open States' finished copies):
+For each regular session from FIRST on (2023 since 2026-12-18, the owner's decision to read Arizona fully from the
+Legislature; 2025, the 57th Legislature, before, when 2023 and 2024 stayed Open States' finished copies):
 - GET /api/Bill/?sessionId=<id>: the session's bill list (every measure, about 2,000, with its reading dates, the
   governor's action, chapter, final disposition ...), compressed, about 7 MB: read at most every LIST_EVERY hours (a
   finished session once a week). Each entry also carries the public's Request to Speak positions (names of people and
@@ -21,11 +22,15 @@ For each regular session from FIRST (2025, the 57th Legislature) on (2023 and 20
   the changed bills, one request each (`--no-committee` skips that).
   Order (so a partial copy is right where it matters): laws and vetoes first, then bills that passed a house or failed
   on the floor, then the rest; within each, the newest activity first.
-The first copy of 2025-26 is about 10,600 requests (about 30 hours at the 10-second pace), over many runs; then a run
-reads the list and the few bills it shows changed. A session's copy is whole (data/az/azleg_api/<year>/complete) once
+The first copy of 2025-26 was about 10,600 requests (about 30 hours at the 10-second pace), over many runs; 2023-24's
+about as many, read after each run's changed bills (the sessions kept up to date first, then the first copies, the
+newest session first); then a run reads the lists and the few bills they show changed. (2023's list answered HTTP 500
+three times on 2026-11-30: a failed list is asked again the next run, and the session waits; the web service's copy,
+fetch_service.py, is the fallback meanwhile.) A session's copy is whole (data/az/azleg_api/<year>/complete) once
 every bill on its list has been read; convert.py uses this source for that session only then.
 
-For the sessions before FIRST (Open States'), only the bill list, once a month, for the laws' chapter numbers and
+For the sessions before FIRST (Open States'; none in the window since 2026-12-18, so these two steps now do nothing
+unless AZ_APPS_FROM is set later), only the bill list, once a month, for the laws' chapter numbers and
 each bill's final disposition (chapter_lists(): azleg_api/<year>/chapters.json; `--chapters` does only that); and, last
 in a run, their committee roll calls, a few hundred bills a run (older_committee_votes(): azleg_api/<year>/committee/;
 `--older` does only that).
@@ -43,7 +48,10 @@ from states.az import profile as P
 API = "https://apps.azleg.gov/api"
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 DELAY = 10.0  # the terms granted: one request every 10 seconds, never faster
-FIRST = 2025  # the 57th Legislature (2025-26) on; 2023-24 stay Open States'
+# Every session from 2023 (the shared window's first year) on: the 57th Legislature (2025-26) since 2026-11-24, the 56th
+# (2023-24) since 2026-12-18 (the owner: Arizona fully official; Open States' bulk copies of 2023-24 stay only as the
+# fallback until these copies are whole). AZ_APPS_FROM=2025 goes back to reading only 2025 on.
+FIRST = int(os.environ.get("AZ_APPS_FROM") or 2023)
 ROOT = os.path.join(P.DATA, "azleg_api")
 LIST_EVERY = 4 * 3600  # the bill list at most this often (a session finished: a week)
 STARTED = time.time()
@@ -188,7 +196,13 @@ def read_bill(year, sid, e):
             if got is None:
                 return None
             votes[str(h["BillStatusActionId"])] = got
-    committee = committee_votes(detail)
+    # (A finished session's committee roll calls already read for its Open States records, older_committee_votes(): the
+    # same answer for the same BillId, kept in committee/<HB2001>.json; 2023-24's, about 1,650 requests saved.)
+    old = load(os.path.join(ROOT, str(year), "committee", f"{num}.json"), {})
+    if year < datetime.now().year and old.get("id") == detail["BillId"] and old.get("rows") is not None:
+        committee = old["rows"] if tallied(detail) else []
+    else:
+        committee = committee_votes(detail)
     if committee is None:
         return None
     return {"detail": detail, "sponsors": sponsors, "votes": votes, "committee": committee, "sig": sig(e), "read": now()}
@@ -353,9 +367,13 @@ def main():
             saved = load(path, {}) if os.path.exists(path) else {}
             if saved.get("sig") != sig(e) and (only is None or e["Number"] in only):
                 todo.append((rank(e), activity(e), year, sid, e, path))
-    # Laws and vetoes first, then passed a house, then the rest; the newest activity first within each.
+    # The sessions being kept up to date first (this year's and next, and any whose copy is whole: their changed bills),
+    # then the first copies of finished sessions (2023-24's backlog, 2026-12-18), the newest session first; within each,
+    # laws and vetoes first, then passed a house, then the rest, the newest activity first.
+    this = datetime.now().year
+    backlog = lambda y: 0 if y >= this or os.path.exists(os.path.join(ROOT, str(y), "complete")) else this - y
     todo.sort(key=lambda t: t[1], reverse=True)
-    todo.sort(key=lambda t: t[0])
+    todo.sort(key=lambda t: (backlog(t[2]), t[0]))
     # Then the committee roll calls of bills read before they were asked for (2026-12-02): one request each, the newest
     # session first, laws and vetoes first; only bills with a committee tally.
     backfill = []

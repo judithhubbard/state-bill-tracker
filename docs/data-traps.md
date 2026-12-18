@@ -1184,3 +1184,13 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   inside a sentence. read() in states/oh/analyses.py knew only "▪", so 702 of 2021's and 451 of 2023's summaries ran
   every bullet into one line with the marks in it. read() now maps them to its own marks first (the arrow to "→");
   data_check's "bullet marks inside a line" FAIL now also looks for U+F076, U+F06F, U+F0F0, U+F07F, U+F0E0 and "□".
+- **A year typed with a digit too many (2026-12-18, Arizona).** Eleven Senate fact sheets of 2024 are described "SENATE
+  FACT SHEET: 01/23/20224 NREW" in the Legislature's documents index (and in Open States' copy of it); the note pattern
+  read the year as 2022, so the document sorted as the oldest. summaries.py's `service_note()` reads a five-digit year as
+  its first two and last two digits ("2024"); data_check's documents-index check fails on a note dated outside the
+  session's year, the one before and the one after. states/az/NOTES.md.
+- **A member list that keeps members whose term ended (2026-12-18, Hawaii).** The Legislature's list of legislators
+  keeps a member who left beside the successor, with "Term of Office Ended: 02/13/2026" (House 28: Daniel Holt and Cov
+  Ratcliffe), and a seat whose new member isn't entered yet shows only the one who left (Senate 18, Michelle Kidani,
+  ended June 30). capitol.py keeps the end date; the contacts and the vote names use only members serving, and a seat
+  with none keeps the last contacts' member. data_check (hi) fails when two members listed as serving share a seat.

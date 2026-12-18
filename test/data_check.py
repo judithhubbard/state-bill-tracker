@@ -1988,6 +1988,19 @@ def check(state):
             say(state, "LOOK", f"web service agendas (read {kept.get('read', '?')}): {len(ahead)} meetings ahead, "
                                f"{sum(1 for m in ahead if off(m))} cancelled; agendas.json matches")
 
+    # Hawaii's list of legislators (2026-12-18; states/hi/capitol.py's read_legislators()) keeps a member whose term ended
+    # beside the successor ("Term of Office Ended: 02/13/2026"): the members it shows serving are one a seat.
+    if state == "hi":
+        from states.hi import capitol as HCAP
+        serving = HCAP.legislators()
+        by_seat = collections.Counter(f"{m['house']}:{m['district']}" for m in serving)
+        twice = sorted(s for s, n in by_seat.items() if n > 1)
+        if twice:
+            say(state, "FAIL", f"the Legislature's list of legislators shows two members serving in {twice[:5]}")
+        elif serving:
+            say(state, "LOOK", f"the Legislature's list of legislators: {len(serving)} serving of 76 seats "
+                               f"(empty: {sorted(set(f'{h}:{d}' for h, n in (('S', 25), ('H', 51)) for d in range(1, n + 1)) - set(by_seat))})")
+
     # Arizona's documents index from the web service (2026-12-05; states/az/summaries.py's service_index()): the service
     # answers with a log of changes (a re-posted file is a "D" row then an "A" row; rows repeat), reduced to the latest
     # row per bill and address. In "bills": no address twice in a bill or under two bills, none whose latest row is a
@@ -2022,6 +2035,10 @@ def check(state):
                         bad.append(f"{b}: {u} not in the log")
                     if not dated.match(note) or not u.startswith("https://www.azleg.gov/legtext/"):
                         bad.append(f"{b}: {note!r} {u}")
+                    # (A year typed with a digit too many, "01/23/20224" on eleven Senate fact sheets of 2024, read as
+                    # 2022, 2026-12-18: a note's year is the session's, the one before (prefiling) or the one after.)
+                    elif not s - 1 <= int(dated.match(note).group(0)[-4:]) <= s + 1:
+                        bad.append(f"{b}: {note!r} dated outside the session")
             if bad:
                 say(state, "FAIL", f"{s}: documents index from the web service: {len(bad)} problems {bad[:5]}")
             else:

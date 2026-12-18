@@ -134,18 +134,17 @@ def session(year, sid):
 
 
 def official_serving(year):
-    """Whether the Legislature's own copy (apps.azleg.gov, states/az/fetch_azleg.py) is serving the year: its bill list
-    read in the last day, or, for a year before this one, its copy whole. Then Open States isn't asked for the year (the
-    owner, 2026-12-16: Open States only while the official download is failing, to keep the shared key's 250 a day for
-    the states that need it); after a day without the list, this download takes the year up again as the fallback."""
+    """Whether the Legislature's own copy is serving the year, so Open States isn't asked for it (the owner, 2026-12-16:
+    Open States only while the official downloads are failing, to keep the shared key's 250 a day for the states that
+    need it): apps.azleg.gov's (states/az/fetch_azleg.py) when its bill list was read in the last day, or, for a year
+    before this one, its copy is whole; else the web service's (states/az/fetch_service.py, the fallback since
+    2026-12-18) when its copy is whole and its change list was read in the last day, or the year is past. After a day
+    without either, this download takes the year up again as the last fallback."""
     from states.az import azleg_source as A
-    if year < YEAR and A.complete(year):
+    fresh = lambda root: time.time() - A.last_read(year, root) < 86400
+    if year < YEAR and (A.complete(year, A.APPS) or A.complete(year, A.SERVICE)):
         return True
-    try:
-        st = json.load(open(os.path.join(A.folder(year), "state.json")))
-        return datetime.now(timezone.utc) - datetime.fromisoformat(st["list"]) < timedelta(days=1)
-    except (OSError, ValueError, KeyError, TypeError):
-        return False
+    return fresh(A.APPS) or (A.complete(year, A.SERVICE) and fresh(A.SERVICE))
 
 
 def main():
@@ -157,7 +156,7 @@ def main():
         listed = sessions()
         for year, sid in sorted(listed.items(), reverse=True):  # the current session first
             if official_serving(year):
-                print(f"{year} ({sid}): read from apps.azleg.gov (fetch_azleg.py); Open States not asked", flush=True)
+                print(f"{year} ({sid}): read from the Legislature (fetch_azleg.py, fetch_service.py); Open States not asked", flush=True)
                 continue
             session(year, sid)
     except QuotaUsed as e:
