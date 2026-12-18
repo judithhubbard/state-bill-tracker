@@ -1,5 +1,5 @@
 """Rhode Island's bills from LegiScan's files (downloaded by legiscan.py into data/ri/legiscan/<session_id>/; the General
-Assembly's own site, rilegislature.gov, asks automated readers not to), in the shape build_data.py reads. The shared
+Assembly's bill status site, status.rilegislature.gov, asks automated readers not to), in the shape build_data.py reads. The shared
 reading is states/legiscan_convert.py; this file says what's particular to Rhode Island.
 
 - What's shown: House and Senate bills of each year's regular ("January") session, and the joint resolutions proposing
@@ -24,7 +24,11 @@ reading is states/legiscan_convert.py; this file says what's particular to Rhode
   Governor", "Signed by Governor", "Effective without Governor's signature" (a law), "Vetoed by Governor". Some lines'
   chamber field names the wrong house ("Senate passed as amended in concurrence" filed under the House): a house named
   in the text decides.
-- Laws have no numbers in the data (the official "Public Law 2025-123" isn't in LegiScan's records).
+- Law numbers (2026-12-18): LegiScan's records have none. The Law Revision Office's lists (states/ri/laws.py) give each
+  public law's chapter and each local act's number, with the enactment day: a line "Chapter 297 of the Public Laws of
+  2025" (or "Local Act 30 of 2025") is added to the bill's history on that day (`law_lines()`), so a law LegiScan's copy
+  doesn't show yet becomes one, and its day is the law's where no signing line says. A pair's record carries both
+  chapters ("chapter", "chapter2") and "twinLaws" (states/twins.py's meaning): `finish()`.
 - Votes: floor roll calls ("Passage", "Passage In Concurrence", "Passage As Amended") and committee votes ("Senate
   Committee on Judiciary: Passage of Sub A"). Senate committees also vote to hold bills ("Be held for further study") or
   postpone them indefinitely; those votes aren't shown (the page lists committee votes as votes to approve). The history
@@ -65,6 +69,9 @@ def house_named(a, h):
 
 def decode(a, h, b, kind):
     """One history line -> [(house, kind, text shown, extra)]."""
+    m = LAW_LINE.match(a)
+    if m:  # (law_lines()'s, from the Law Revision Office's lists)
+        return [("G", "chapter", a, {"num": int(m.group(2)) if m.group(1) == "Chapter" else f"LA{m.group(2)}"})]
     h = house_named(a, h)
     low = a.lower()
     origin = (b.get("bill_number") or "H")[0]
@@ -119,6 +126,62 @@ def decode(a, h, b, kind):
     if re.match(r"withdrawn at sponsor'?s request", low):
         return [(h, "withdrawn", "Withdrawn at the sponsor's request", {})]
     return [(h, None, a, {})]
+
+
+LAW_LINE = re.compile(r"(Chapter|Local Act) (\d+) of (?:the Public Laws of )?(\d{4})$")
+LAWS = {}  # session -> ({bill number: [the list's entries]}, [entries held back]): states/ri/laws.py's applied()
+
+
+def law_lines(session, bs):
+    """Each law's line from the Law Revision Office's lists (states/ri/laws.py), on its enactment day: "Chapter 297 of the
+    Public Laws of 2025", "Local Act 30 of 2025", added to the bill's history unless already there. Kept in LAWS for the
+    record's numbers (finish()) and test/data_check.py's count."""
+    from states.ri import laws as RL
+    gov = {L.number(b.get("bill_number") or ""): any(RL.GOVERNOR.search(L.text(a.get("action"))) for a in b.get("history") or [])
+           for b in bs}
+    use, held = RL.applied(session, gov)
+    LAWS[session] = (use, held)
+    for b in bs:
+        for e in use.get(L.number(b.get("bill_number") or "")) or []:
+            line = (f"Chapter {e['num']} of the Public Laws of {session}" if e["kind"] == "public"
+                    else f"Local Act {e['num']} of {session}")
+            hist = list(b.get("history") or [])
+            if e["date"] and not any(L.text(a.get("action")) == line for a in hist):
+                b["history"] = hist + [{"date": e["date"], "action": line, "chamber": "", "chamber_id": 0, "importance": 0,
+                                        "lawrevision": True}]
+
+
+def finish(session, recs, index):
+    """Each law's chapter numbers: a pair of identical House and Senate bills that both became law is two chapters in Rhode
+    Island's own count ("chapter", "chapter2"; "twinLaws": 1), as states/twins.py's pairs; a pair both vetoed is two
+    vetoes ("twinVetoes"). A local act's number isn't shown (the page's "Chapter" would be wrong for it)."""
+    if L.SP.is_special(session):
+        return
+    use = (LAWS.get(session) or ({}, []))[0]
+    for r in recs:
+        if len(r["nums"]) == 2:
+            descs = [v["statusDesc"] for v in r["vers"]]
+            r["twinLaws"] = int(r["stage"] == 5 and descs.count("Became law") == 2)
+            if r["stage"] == 6 and descs.count("Vetoed") == 2:
+                r["twinVetoes"] = 1
+        if r["stage"] != 5:
+            continue
+        chs = sorted(e["num"] for n in r["nums"] for e in use.get(n) or [] if e["kind"] == "public")
+        if chs:
+            r["chapter"] = chs[0]
+            if len(chs) > 1:
+                r["chapter2"] = chs[1]
+
+
+def law_list(session, recs):
+    """For test/data_check.py's check_law_list(): {"rows": the year's chapters and local acts (states/ri/laws.py's read()),
+    "use": {bill number: its entries}, "held": rows held back}, or None when the year's lists haven't been read."""
+    from states.ri import laws as RL
+    rows = RL.read().get(session)
+    if not rows:
+        return None
+    use, held = LAWS.get(session) or ({}, [])
+    return {"rows": rows, "use": use, "held": held}
 
 
 def parts(b):
@@ -191,6 +254,12 @@ class RhodeIsland(L.Rules):
     lower = "H"
     gates = set()
     votes_by_version = True
+
+    def bills(self, session, folder):
+        bs = super().bills(session, folder)
+        if not L.SP.is_special(session):
+            law_lines(session, bs)
+        return bs
 
     def veto_memo(self, session, rec):
         """The governor's letter, copied by hand into states/ri/vetoes_by_hand.json (states/letters.py's by_hand()): the
@@ -339,7 +408,7 @@ def sessions():
 def load_session(session):
     """(records, number -> record index, fetched time, delegation), with earlier years' versions linked."""
     if session not in _LOADED:
-        recs, index, fetched = L.load_all(RULES, session)
+        recs, index, fetched = L.load_all(RULES, session, finish)
         older = {s: load_session(s)[0] for s in sessions() if session - 2 <= s < session}
         L.link_earlier(RULES, session, recs, older)
         _LOADED[session] = (recs, index, fetched)

@@ -20,8 +20,8 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   Calendar committee (`gates` empty): the Speaker and the Senate President schedule. History lines have no tallies, so
   floor roll calls go to that day's passage in the bill they're filed under (`votes_by_version`, a shared-module option;
   when there are more roll calls than passages that day, the earlier ones were floor amendments, also labeled "Passage");
-  Senate committees' votes to hold or postpone aren't shown (the page reads committee votes as approvals). Laws have no
-  numbers in the data ("Public Law 2025-123" isn't in LegiScan). Totals by bill number, matching LegiScan's statuses and the
+  Senate committees' votes to hold or postpone aren't shown (the page reads committee votes as approvals). Law numbers
+  aren't in LegiScan; since 2026-12-18 they come from the Law Revision Office (below). Totals by bill number, matching LegiScan's statuses and the
   news (Rhode Island Current: 513 bills sent in 2025, two pairs vetoed; five pairs in 2024; one pair in 2026): sent to the
   governor 509 / 507 / 480 bills (2024/25/26), laws 499 / 503 / 478 (signed 398/382/349, without signature
   101/121/129), vetoed 10 / 4 / 2; as records 307 / 318 / 280 laws and 5 / 2 / 1 vetoes. Governor 6 days, Sundays excepted
@@ -157,3 +157,42 @@ stated.
   House", "Senate sustains the action of the House", "Effective Notwithstanding Governor's veto"), shown as vetoed until
   then; now stage 5, "Became law over the governor's veto", with the governor's letter (vetoes_by_hand.json). `decode()`
   and `decode_line()` read the override lines; the House and Senate need three-fifths of those present.
+
+## Law numbers from the Law Revision Office (2026-12-18, the owner's approval)
+
+states/ri/laws.py reads the Law Revision Office's lists on webserver.rilegislature.gov (no robots.txt) in the LegiScan job,
+after contacts.py: public laws, /Lawrevision/plshort/pl<yyyy>bil.htm ("CHAPTER NUMBER", "BILL NUMBER" with its version,
+"TITLE", "ENACTMENT DATE"), and local acts, /Lawrevision/localact/act<yyyy>bil.htm ("ACT NUMBER", numbered on their own:
+charters, town bonds, fire districts, charters restored, solemnizations). Each year of the window: this calendar year's
+lists once a day, an earlier year's once more after its year ended, then never (two requests a year, 2 s apart). The
+chapter's own page (/PublicLaws/law25/law25297.htm: "Chapter 297 2025 -- H 5017 SUBSTITUTE A Enacted 06/26/2025"; local
+acts /PublicLaws/law25/acts25/act25030.htm, "LA 030 2025 -- H 6086") is read once for each row in doubt, and wins: its
+bill listed twice, its date missing or of another year, a number missing between 1 and the highest, or its bill never
+reaching the governor in LegiScan's copy. 28 pages for 2023-26 on the first run (2023's rows not sent to the governor
+are checked on GitHub, where its LegiScan copy
+is). A page not there is asked again a week later. Kept in data/ri/laws_raw.json (cached with data/ri). The veto lists (/Lawrevision/veto<yyyy>.htm) aren't read:
+2025's is an empty form. The per-year pages pl<yyyy>nu.htm (by number) and sub.htm (by subject) hold the same rows.
+
+The converter (`law_lines()`) adds a line "Chapter 297 of the Public Laws of 2025" ("Local Act 30 of 2025") to each listed
+bill's history on its enactment day: a law LegiScan's copy doesn't show becomes one, dated by the list where no signing
+line says. `finish()` puts the public-law chapters on the record, both of a pair ("Chapters 297 and 298": "chapter",
+"chapter2"), and marks the pairs as states/twins.py's are ("twinLaws": 1 when both became law, "twinVetoes"), so
+Statistics and /compare/ say how many laws passed twice. A local act's number isn't shown (the page would call it a
+chapter). `lawWord` is now "Chapter" (the pages' own word; cited "P.L. 2025, ch. 297"), not "Public Law".
+
+Matched 2026-12-18 (data_check's check_law_list(), on the main checkout's LegiScan copy, which has 2024-26):
+- 2024: 457 chapters + 44 local acts = 501; here 308 laws + 193 pairs both law = 501, every bill the same. Two laws are
+  laws only through the list: H 7044 (defibrillators, chapter 388) and H 7154 (youth camps, chapter 348, with S 2174's
+  349), whose LegiScan histories end "held for further study" in January 2024 (chapter 388's page says "H 7044 SUBSTITUTE A": it moved again later). Chapter
+  81 (H 7427) is missing from the list; its page filled it in.
+- 2025: 473 + 30 = 503; here 318 + 185 = 503, every bill the same.
+- 2026: 429 + 51 = 480; here 280 + 198 = 478: the two left are H 7183 / S 2260 (chapters 428 and 429, 2026-12-01, the
+  veto override), which this copy shows vetoed because it lacks Open States' lines; on GitHub they're laws.
+- Days: the list's enactment day equals the history's signing or law-without-signature day for 499 of 499 (2024), 502
+  of 503 (2025: S 188, signed 07-02, listed 07-03) and 477 of 478 (2026: H 8527, signed 06-26, listed 06-18); the history's
+  day stays where it has one.
+- The lists' slips (each settled by the page): 2023 chapter 272 (S 401) no date; 2024 chapters 35 and 392 no date, local
+  act 39 "H8261" is H 8264; 2025 chapter 237 "H6086A" is H 6066, 334 "S0983aa" is S 893, 336 "S1143" is S 1142, 272 and
+  224 no date, 220 dated 2026 and linked to chapter 230's page, 235 dated 2026, 191 dated 2024, local act 9 dated 2024;
+  2026 chapter 378 "H2632Aaa" is S 2632, 152 "S3832" is S 2832, 75 "H8230" is S 2994, 84 (the budget) no date, 389 dated
+  2027, 14 dated 2016, local act 9 "H8505" is H 8507, local act 20 dated 2025.
