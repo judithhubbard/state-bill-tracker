@@ -4,7 +4,7 @@ One list of open work. Dated chores for January 2027 are in notes/sessions-2027.
 january-2027-checks memory); the launch steps are
 in docs/hosting.md's launch checklist.
 
-## Open now (reviewed 2026-12-16; finished items move to "Done recently")
+## Open now (reviewed 2026-12-17; finished items move to "Done recently")
 
 Each item says what's left, who it waits on, and when to look again. Detail lives in the notes each names.
 
@@ -101,7 +101,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     would supersede it. Either needs the same merge step. Accounts change the privacy promise (sides, notes and actions
     on a server, or encrypted so the site can't read them). Decide together; nothing built yet.
   - **Searches that find nothing** now send their words (search/nothing/<st>/<words>, home/search/nothing/<words>):
-    read them in a week and fix what visitors can't find.
+    first read 2026-12-17 (fixed what could be); read again about Dec 28.
   - **Transgender law notes:** research done (scratchpad research/tg, part_a-c); merge, verify, then the list to the
     owner for approval; issues.py's transgender rule changes (uncommitted) go with it. The before/after match comparison
     ran 2026-12-16 (15 bills gained on transgender, as meant; also gains on homeinsurance, mentalhealth, proptax,
@@ -123,6 +123,28 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 - **Texas House elections (checked 2026-12-16):** HD 93 vacant until a special election the Governor hasn't called yet;
   HD 61's recount (Richardson, R, by 7) still unreported, counted R. Look again weekly; update states/elected_2026.json.
 
+### New 2026-12-17
+- **H.R. 185's lessons, for every state** (the override went live on the House Clerk's and senate.gov's roll calls,
+  states/us/fastvotes.py, hours before Congress.gov): (1) a data_check rule: a bill with a veto and an override vote
+  passed in each house but not law, every state; (2) before the spring veto sessions (about March), look at each state's
+  override screens on a real bill: the road, the status line, the thank-you and ask rows; (3) a "hot bill" fast lane:
+  a bill many people open or star gets read every run (ask the owner before building). Also: lists and watchlist rows
+  don't show override votes (they're in the shards, not the list part).
+- **Read in a few days:** GoatCounter's bill pages (/<st>/bill/<number>, counted as /<st>/ until 2026-12-17's fix in
+  tools/bill_worker.py: every older bill-page total is low) and visit/first (once a site, abt:lastvisit, since the same
+  day); the star line after "Did you send it?" (nudge/act/shown|starred|dismissed); the first new-subscriber notes to
+  statebilltracker@gmail.com; the emails' weekly "Chip in" (mail.js CHIP).
+- **The checks job** (publish.yml's `checks`, its own job since 2026-12-17): its first runs failed only on the Open
+  States cross-check's missing built/status.json (fixed: openstates_check.py's site_status()). Read the 10:50 UTC run on
+  2026-12-18.
+- **Email capacity:** the alerts Worker stops at DAILY_CAP (95 a day; D1's hits row `sent<day>` counts each day's sends).
+  Offered: a warning in the daily checks at 70 a day or 2,000 a month. Not needed at 2 subscribers.
+- **Vermont:** Rep. Jay Hooper's own phone left the Legislature's data 2026-12-17 (the audit keeps the last copy). Look
+  again Dec 20.
+- **Maine to Open States' bulk files** (no loss measured 2026-12-14): proposed to start now; no answer yet.
+- Uncommitted on the owner's computer: issues.py (the transgender rule, item below), and the "last checked" plumbing
+  (states/sources.py, tools/checks.py, download.yml, publish.yml's gather step, lists_worker).
+
 ### When the site last checked (the owner said yes, 2026-12-17)
 - **Per-source times, then three views (screenshots to the owner before anything goes live).** The job's
   data/<st>/last_checked means only "the download job didn't fail": many steps may fail quietly (`|| true`; Arizona's
@@ -142,8 +164,9 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   "Deadline: about Dec 16" (NY A1541B, delivered Dec 4: the Senate's API had Dec 14's actions, none for it, on Dec 17;
   recheck it Dec 18).
 
-### Congress's vetoes from the White House (the owner said yes, 2026-12-17)
-- H.R. 185 (Epstein Files Transparency Act II) was vetoed Dec 16 (whitehouse.gov "Congressional Bill H.R. 185 Vetoed");
+### Congress's vetoes from the White House (the owner said yes, 2026-12-17): done 2026-12-17
+- Built (states/us/whitehouse.py, then fastvotes.py for override roll calls); H.R. 185 showed vetoed, then law over the
+  veto, before Congress.gov. Kept for the record: H.R. 185 (Epstein Files Transparency Act II) was vetoed Dec 16 (whitehouse.gov "Congressional Bill H.R. 185 Vetoed");
   Congress.gov still showed "Presented to President" on Dec 17. Read the White House's "briefings-statements" veto
   posts (robots.txt allows them; its sitemap lists them) as a second official source: mark the bill vetoed, said as
   from the White House, until Congress.gov records it. The same for signings ("signed into law" statements) if they
@@ -207,9 +230,12 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   Tennessee's three 2026 amendments are marked unofficial: swap in the certified figures (sos.tn.gov) and drop the
   mark once certified. California's November 2026 results entered 2026-12-15 from the certified Official Declaration of the Vote (Props 1, 2,
   4, 5, 43: SB 417, ACA 20, SB 42, SCA 1 of 2023, ACA 22).
-- **Follow-up emails: sent 2026-12-16** to Alabama, Virginia, West Virginia and Georgia (notes/data-requests.md). Utah
-  has no email (webmaster form and phone only): skipped, its floor roll calls already come from the journals. Illinois
-  answered 2026-12-07 (FTP only). South Carolina's follow-up: optional. Look for answers about 2026-12-30.
+- **Follow-up emails: sent 2026-12-16** to Alabama, Virginia, West Virginia and Georgia (notes/data-requests.md). Look
+  for answers about 2026-12-30 (or Jan 5). Illinois answered 2026-12-07 (FTP only). Drafted 2026-12-17, the owner may
+  send: South Carolina (to Jon Postiglione, the LSA's Chief of Technology, 2026 Legislative Manual; no email printed:
+  call (803) 212-4490 for it) and Utah (no named contact published: the OLRGC staff directory in a browser, or (801)
+  538-1408). Kentucky's KRS 61.874 request went 2026-12-17 (below). Ask the owner whether the 2026-12-14 LegiScan email
+  went out.
 
 ### The owner's lists: review as new bills are filed (the owner, 2026-12-09)
 - Lists: the AI list (/by/judith-hubbard/ai, slug ai-bills-that-i-m-watching, key in ~/.judith_ai_list), the Earth
@@ -387,8 +413,9 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
     Arizona 2017-22's topics and 22 for Minnesota's older years on 2026-12-01) with GitHub's count. Noted with the ballot
     results (2026-11-30), not yet looked at: "Delaware's explainer says 'the Legislature'; CT and HI's alternative routes
     drawn as one passage."
-16a. Done 2026-12-15: email alerts open to everyone (notes/email-alerts.md). Watch sign-ups against Resend's free
-    plan (100 a day). Was: **Email alerts: built, hidden, tested by the owner only** (notes/email-alerts.md; not to be public until she says so).
+16a. Done 2026-12-15: email alerts open to everyone (notes/email-alerts.md); Resend's webhook works (a bounce removed
+    2026-12-15); the privacy wording is live. 2026-12-17: 2 subscribers; the Worker caps sends at 95 a day; the owner
+    gets a note per new subscriber. The history below is kept for reference. Was: **Email alerts: built, hidden, tested by the owner only** (notes/email-alerts.md; not to be public until she says so).
     She approved the email's look 2026-12-10. Built 2026-12-11 (hidden as before): the link in an opened bill; the
     button opening the contact box; meetings moved or gone from an agenda (the data can't say "canceled"); signing in on
     another browser; bounces and complaints; bills that died when their session ended. Left for her: set up Resend's
@@ -425,7 +452,8 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
   site's own words, unlike "What it does", which names an official source), how it's kept current, and where it shows
   in the panel. Mock first.
 - **First steps for visitors:** the prompts went live 2026-12-05 (a1cf0ec5: star nudge, a decision near, follow a
-  list). Read the engagement page about Dec 19 (tools/engagement.py: did they turn visits into stars, follows,
+  list). Read 2026-12-17 (40 days, people only): 11 contact boxes opened, 9 drafts, 6 copied, 5 to the governor's form,
+  but 5 stars and 2 actions logged; so the star line after a copied message went live that day. Read the engagement page about Dec 19 (tools/engagement.py: did they turn visits into stars, follows,
   drafts?); the design question (what a first-time visitor sees) waits for real traffic and February's re-weighting
   (`python3 tools/goatcounter.py --days 30`).
 
@@ -437,11 +465,12 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
 - **Bing Webmaster Tools: done 2026-12-15.** The sitemap read successfully 2026-12-13 (475.8K addresses, no errors or
   warnings); pages show "Discovered but not crawled" or "Not discovered" in URL Inspection while Bing works through them.
   Look at Search Performance in January.
-- **About 2026-12-13:** Utah's data request (no answer recorded; the owner chose no follow-up through the form).
+- **About 2026-12-13:** Utah's data request (no answer recorded; the owner chose no follow-up through the form; a
+  follow-up drafted 2026-12-17, above).
 - **2026-12-15:** New York's scheduled last day into data/session_calendar.json (the Assembly calendar; again Jan 6); US
   Congress, a law moving Jan 3; Hawaii's session calendar (again Jan 20) (notes/sessions-2027.md). Ballot results again
-  (California's after Dec 11; any still missing above). South Carolina's LSA follow-up. Illinois, Georgia and South
-  Carolina follow-up emails (Georgia sent 2026-12-16; Illinois answered; South Carolina optional).
+  (California's after Dec 11; any still missing above). South Carolina's LSA follow-up (drafted 2026-12-17, above). Illinois, Georgia and South
+  Carolina follow-up emails (Georgia sent 2026-12-16; Illinois answered).
 - **About 2026-12-20: Arizona's staff summaries backlog** (the az job's "bill summaries: N read now, M left": 1,388 left
   on 2026-12-09 at about 12 a run); then read a few against the documents. After January 2027, when Open States is
   dropped for Arizona, the API listing of file names (fetch.py's call to summaries.api_index) must keep running.
@@ -535,7 +564,7 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
   the owner about switching (AZ_BILLS=service); conference committees aren't in the service (ask the webmaster, or keep
   apps.azleg.gov for those few bills).
 - **South Carolina's roll calls:** robots.txt bars /votehistory (found 2026-12-01; fetch.py's VOTES_PAUSED, every vote
-  kept). The owner asked the LSA 2026-12-01; follow up about **Dec 15**. Since 2026-12-06 the House and Senate Journals
+  kept). The owner asked the LSA 2026-12-01; the follow-up is drafted (to Jon Postiglione, above). Since 2026-12-06 the House and Senate Journals
   give the roll calls (states/sc/journals.py; 99.7% found). Left for the LSA's answer: excused vs not voting.
 - **West Virginia: www.wvlegislature.gov answers GitHub again.** The download of 2026-12-09 made 16 requests with no
   failures and listed every session's bills (it had refused GitHub's runners since about 2026-11-23; the owner emailed
