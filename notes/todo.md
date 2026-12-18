@@ -697,6 +697,13 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
       for Pro. What remains: TN, RI and OK's current sessions, to move to Open States' public-domain bulk files (a day
       behind in session) plus the official pieces (RI's floor votes, law numbers, roster; OK's Secretary of State file
       and House votes), if their legislatures haven't answered by mid-January.
+    - *Possible, not sent (the owner, 2026-12-18: "I won't send the email right now"):* ask Plural for the Commercial
+      API's terms and price (pluralpolicy.com/tools lists a "Commercial API ... commercial licensing terms", no price),
+      to keep TN, RI and OK same-day in Pro instead of a day behind on the bulk files. To contact@openstates.org, subject
+      "Commercial API pricing for a small bill-tracking service (statebilltracker.org)"; the draft is in the
+      2026-12-18 session (free site, bulk files plus the free key, a small paid tier for organizations, a few hundred
+      requests a day in session, the terms and price?). Note: Open States' data page promises the bulk bill and vote
+      files "will update monthly" (seen about daily in practice).
     - Open States' API key is "free for research and civic use". Before Pro, nothing paid may rest on it: Arizona to
       apps.azleg.gov (after January); Alabama's 2027 copy (read through the API) to the bulk files; openstates_check.py
       to the bulk files, or ask Plural.
