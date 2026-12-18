@@ -45,6 +45,10 @@ def session_label(session):
 SOURCE = os.environ.get("ME_SOURCE") or "openstates"
 
 
+# Finished Legislatures kept on LegiScan's copy whatever SOURCE says (convert.py's session_folders()).
+LEGISCAN_KEPT = {2023}
+
+
 def legiscan_on():
     return SOURCE == "legiscan"
 

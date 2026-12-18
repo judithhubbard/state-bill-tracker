@@ -446,7 +446,13 @@ class Maine(L.Rules):
         LegiScan job's folder: laws.py, texts.py, reports.py and vetoes.py read the bills to choose pages)."""
         from states.me import openstates_source as OS
         if not P.legiscan_on():
-            return OS.folders()
+            # (A finished Legislature in P.LEGISCAN_KEPT stays on LegiScan's copy, already downloaded and credited under CC
+            # BY: Open States' file of 2023-24 lacks 84 bills' sponsors and about 420 bills' cosponsors. The owner,
+            # 2026-12-18.)
+            out = dict(OS.folders())
+            kept = L.folders(P.DATA)
+            out.update({s: f for s, f in kept.items() if s in P.LEGISCAN_KEPT})
+            return dict(sorted(out.items()))
         out = dict(OS.folders())
         out.update(L.folders(P.DATA))
         out.update(L.folders(P.DATA, os.path.join(os.path.dirname(P.DATA), "legiscan", "me")))
