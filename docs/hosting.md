@@ -17,6 +17,12 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   from the last build (the `built/` folder, kept in its cache; `ONLY="wy sd" ./build_site.sh` builds a few states locally); the data checks run in its 10:50 UTC run or with `-f checks=true`, as a job of their own (`checks`, since 2026-12-17) that starts after the upload and restores the same data and `built/`: publishes no longer wait the hour they take (the Senate's override of H.R. 185 waited behind them). A new state needs an
   entry in states.json and a restore step in .github/actions/restore-data/action.yml (check_site.py fails if one is missing); it needs the
   secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. The domain stays parked at Porkbun until launch.
+  **Moving a state between jobs changes cache keys (Maine, 2026-12-17):** a cache restores only with the exact paths it
+  was saved with, so Maine's leaving the LegiScan job made two new keys: `legiscan-data-v2` (data/legiscan, tn, ok, ri,
+  vt, dc) and `me-data-v1` (data/me). Each one's first run starts from the old `legiscan-data-v1` copy (download.yml's
+  "Start the LegiScan states and Maine from the copy before Maine left"), and restore-data looks the two new keys up
+  first (`lookup-only`) and unpacks the old copy only while one is missing, before the new ones, so an older copy is
+  never unpacked over a newer one; cache-check.yml falls back the same way. Those steps can go once both new keys exist.
   Until then the site is at https://statebilltracker.pages.dev/ (first put up 2026-10-29, built with
   `SITE_BASE=https://statebilltracker.pages.dev/` (each state's SITE_URL is SITE_BASE/<state>/); unlisted, and marked noindex). It's a classic Pages project
   (created with `--force`, which isn't needed again). Deploy by hand from an empty folder, never from

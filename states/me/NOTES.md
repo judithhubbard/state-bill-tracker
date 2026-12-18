@@ -1,7 +1,52 @@
 # Maine
 
 Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and the site's code notes stay there.
-This state's data comes from LegiScan: the shared design (legiscan.py, the budget, states/legiscan_convert.py) is in states/LEGISCAN.md.
+This state's data came from LegiScan until 2026-12-17 and now comes from Open States (next section); the shared LegiScan
+design (legiscan.py, the budget, states/legiscan_convert.py, still the converter) is in states/LEGISCAN.md.
+
+- **Open States as the source (2026-12-17, the owner's decision):** `states/me/openstates_source.py`, in Maine's own job
+  (`.github/states.json` "me", cache me-data-v1). Once a day one API request (Open States' jurisdiction with its sessions,
+  OPENSTATES_API_KEY, through openstates_actions.py) gives the bulk files' names; each Legislature in the window whose
+  file changed is downloaded from data.openstates.org/csv/latest/ (public domain, no API request), kept compactly as
+  data/me/openstates/tables_<session>.json.gz, and made into LegiScan's folder shape in data/me/openstates/<session>/
+  (bill/, vote/, people/, meta.json), so convert.py, laws.py, texts.py, reports.py, vetoes.py and contacts.py read it as
+  they read LegiScan's (`Maine.session_folders()`). Members' party and seats: Open States' people repository on GitHub
+  (data/me/openstates/people.json, listed weekly, each YAML read again only when its sha changes) and the current members'
+  CSV. The adapter, each part checked against LegiScan's copy of 2023-24 and 2025-26:
+  - history lines as LegiScan writes them: committee ("J") lines with "Committee: text", the governor's ("G"), a roll
+    call's number and count joined into one line, same-day committee lines first. Open States has "Signed by Governor"
+    and "Became Law without Governor's Signature" lines LegiScan lacks: `decode_bill()` reads them as the governor's act
+    (no step of their own), so laws.py's page dates still win.
+  - cosponsors in the Legislature's order (Open States' file lists them reversed: 1,159 of 1,159 and 850 of 850 bills);
+    a voter or sponsor with no person id matched by house and last name (then first initial); a member's seat from the
+    role in the house they voted in (Scott Cyrway has a House and a Senate role for 2023-24 in the repository).
+  - titles: Open States capitalizes every word and keeps the title a bill was printed with; `title_case()` writes the
+    small words lower case, and laws.py now reads each bill's current title from its page (`<h2 class="ldTitle">`,
+    "title"/"title_day" in laws.json; every bill that passed a house, again after a new history line; a one-time read of
+    pages read before titles were kept), which `prepare()` puts on Open States' records. About 400 bills a Legislature
+    were retitled by amendment.
+  - texts: the 132nd's version notes name each document ("LD 2116 HP 1431", "Amendment C-A (H-917)", "Chapter 699");
+    the 131st's name only the page's tabs, so an adopted amendment's number comes from the history's ADOPTED lines in
+    order when the counts agree (853 bills, all right against LegiScan; 192 left unnumbered).
+  - the citizens' initiatives, which Open States leaves out (2023-24: LD 1610, 1611, 1677, 1772, 2232; 2025-26: LD
+    1149, 1378, 2239), are copied from LegiScan's kept copy with their roll calls. **A later Legislature's initiatives
+    will be missing** until another source is found (their bill pages, as laws.py reads, are one).
+  Compared 2026-12-17 (records, stages): the same counts in 2023-24 (2,291; 892 laws, 47 vetoes); 2025-26 the same but
+  for LD 1221 (Open States still had the constitutional-amendment title the amendment replaced: stage 3 "amendment"
+  until laws.py reads its page; LegiScan: a law, Resolve) and LD 35 (stage 0, not 1: Open States orders the committee's
+  report before its re-referral that day, which is right). LD 1223 of 2025-26 is a House paper in Open States, a Senate
+  record with no history in LegiScan's. Other differences, each read: LegiScan's routine "Unfinished Business" lines
+  (2,600) are not in Open States', which has committee lines LegiScan lacks (work sessions, some carry-overs: earlier
+  "first action" dates on a few bills); same-day order of roll calls; four 2023-24 House tallies differ by one to three
+  votes; sponsors' names are Open States' common names ("Jan Dodge" for Janice Dodge, "Tiffany Roberts" for
+  Roberts-Lovell); **Open States' 2023-24 file lacks the sponsor of 84 bills (shown "—", not a cosponsor promoted:
+  `lead_from_cosponsors = False`) and one or more cosponsors of about 420.** Topics and earlier-session links that
+  differ follow from titles.
+  Freshness: Open States rebuilds Maine's file about once a day (its scraper runs every two hours), so the site is up to
+  a day behind; no calendars (agendas), as LegiScan's copy had few for Maine. The fallback: `SOURCE` in profile.py
+  ("legiscan", or ME_SOURCE=legiscan): LegiScan's 2023-26 copy in data/me/legiscan (kept, never deleted) and legiscan.py's
+  download of 2027 on into data/legiscan/me/ (states/LEGISCAN.md); openstates_actions.py's merge then adds Open States'
+  lines as before. In the fallback the Maine job's scripts see only data/me (2023-26); the build sees both.
 
 - **Maine (built 2026-11-08 from LegiScan):** `states/me/convert.py` (the `Maine` rules), `contacts.py` (run after
   legiscan.py), `towns.py` (run once). A page is a two-year Legislature (the 132nd is 2025-26; `YEARS = 2`): LD numbers

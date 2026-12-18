@@ -39,6 +39,10 @@ LegiScan's rules (breaking them gets the key suspended), kept as hard limits:
   whose queries the month doesn't otherwise need): after the bills and the supplements, within the day's paced
   allowance and counted in it, never past OLD_TEXT_TOTAL queries in all (usage.json's "oldTexts"); none in January.
 
+Maine (2026-12-17, OFF): built from Open States' bulk files in its own job (states/me/openstates_source.py,
+states/me/NOTES.md); its switch (states/me/profile.py's SOURCE = "legiscan", or ME_SOURCE) brings it back here as
+Alabama's below, from its 2027 session, in data/legiscan/me/<session_id>/.
+
 Alabama (prepared 2026-12-03, OFF): its own API refuses programs since 2026-12-02 (states/al/NOTES.md). When the owner
 switches it on (states/al/profile.py's SOURCE = "legiscan"), every run of this job adds "al" by itself: its 2026 session
 (one dataset, for the comparison with the official copy: states/al/legiscan_source.py --compare 2026) and 2027 on
@@ -73,7 +77,7 @@ the workflow) stops the run five minutes before it.
 allowance and how many full records it would read), with no key, no queries and nothing written; --today=YYYY-MM-DD
 pretends another day.
 
-Usage: python3 legiscan.py [--dry-run [--today=YYYY-MM-DD]] tn [ok me ri vt]
+Usage: python3 legiscan.py [--dry-run [--today=YYYY-MM-DD]] tn [ok ri vt dc]
 """
 import base64, io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, zipfile
 from collections import defaultdict
@@ -88,11 +92,13 @@ USAGE = os.path.join(SHARED, "usage.json")
 API = "https://api.legiscan.com/"
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 STATES = ("tn", "ok", "me", "ri", "vt", "dc", "al")
-# Alabama's copy is read only while its switch is on (states/al/profile.py's SOURCE), and lives in data/legiscan/al/ (this
-# job's saved copy) rather than data/al/legiscan/ (the Alabama job's); only its 2026 session and later.
-SWITCHED = {"al": lambda: __import__("states.al.profile", fromlist=["x"]).legiscan_on()}
-OWN_FOLDER = {"al": os.path.join(SHARED, "al")}
-FROM_YEAR = {"al": 2026}
+# Alabama's and Maine's copies are read only while their switches are on (states/al/profile.py's and states/me/profile.py's
+# SOURCE), and live in data/legiscan/<st>/ (this job's saved copy) rather than data/<st>/legiscan/ (the state's own job's);
+# only Alabama's 2026 session and later, Maine's 2027 and later (its 2023-26 copy stays in data/me/legiscan/, kept).
+SWITCHED = {"al": lambda: __import__("states.al.profile", fromlist=["x"]).legiscan_on(),
+            "me": lambda: __import__("states.me.profile", fromlist=["x"]).legiscan_on()}
+OWN_FOLDER = {"al": os.path.join(SHARED, "al"), "me": os.path.join(SHARED, "me")}
+FROM_YEAR = {"al": 2026, "me": 2027}
 # The states whose special sessions are kept (2026-12-14): their own LegiScan sessions, in the window's years. Not Vermont
 # (its bills come from its own API, and it has had none since 2021), the District (no special sessions) or Alabama.
 SPECIAL_STATES = ("tn", "ok", "me", "ri")

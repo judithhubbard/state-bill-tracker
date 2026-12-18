@@ -37,7 +37,7 @@ const STATE = {
   // The governor's office (not checked by the owner yet).
   govReach: `<a href="https://www.maine.gov/governor/mills/contact" target="_blank" rel="noopener" data-contact="online|governor">Contact the governor</a> · Augusta <a class="phone" href="tel:+12072873531" data-contact="call|governor">(207) 287-3531</a>`,
 
-  // Each bill's page on the Legislature's site (v.link, from LegiScan's record) and on LegiScan. Record numbers carry the
+  // Each bill's page on the Legislature's site (v.link, from the record; no LegiScan link since 2026-12-17). Record numbers carry the
   // house in front ("HLD1328" is LD 1328, a House paper).
   ld: (p) => p.replace(/^[HS]LD/, ""),
   billUrl: (p, session = DATA.session) => `https://legislature.maine.gov/legis/bills/display_ps.asp?LD=${STATE.ld(p)}&snum=${132 + (session - 2025) / 2}`,
@@ -45,7 +45,7 @@ const STATE = {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
     // (A special session's bill, "HLDXA12": its own page from LegiScan's record, and no LegiScan link built here.)
     return b.vers.map((v) => SN(v.p) !== v.p ? link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p).replace(/^[HS]LD /, "LD "))}: status, text and amendments`) :
-      `${link(v.link || STATE.billUrl(v.p), `LD ${esc(STATE.ld(v.p))}: status, text and amendments`)} · ${link(`https://legiscan.com/ME/bill/LD${STATE.ld(v.p)}/${DATA.session}`, "on LegiScan")}`).join("<br>");
+      link(v.link || STATE.billUrl(v.p), `LD ${esc(STATE.ld(v.p))}: status, text and amendments`)).join("<br>");
   },
   oneNumber: true,
 
@@ -177,7 +177,7 @@ const STATE = {
   },
   waitingHead: "On the way to the governor",
   govYearsNote: "",
-  partySource: "Party from LegiScan and Open States",
+  partySource: "Party from Open States and the Legislature's lists of members",
   openUntil: (s) => `the ${span(s)} Legislature ends in December ${s + 1}`,
 
   commIntro: [

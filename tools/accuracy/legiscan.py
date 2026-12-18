@@ -8,7 +8,9 @@ cover that.
 
 LegiScan's status codes: 1 introduced, 2 engrossed (passed its first house), 3 enrolled (passed both), 4 passed (law),
 5 vetoed, 6 failed (not compared). Maine's "passed" bills the governor held until the Legislature ended are pocket
-vetoes on our site (states/me/laws.py reads the Law Library's history): compared by the lines only."""
+vetoes on our site (states/me/laws.py reads the Law Library's history): compared by the lines only. Since 2026-12-17
+Maine's records are made from Open States' files in LegiScan's shape (states/me/openstates_source.py, status 0): read the
+same way, compared by the lines only."""
 import glob, importlib, json, os, re, sys
 
 import accuracy as A

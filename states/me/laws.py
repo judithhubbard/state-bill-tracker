@@ -58,6 +58,13 @@ def parse(page):
     """A bill page -> {"gov": "Signed", "date": "2026-04-15", "enacted": "2026-04-15", "series": "Public Law",
     "chapter": 699} (what the page says; missing parts left out)."""
     out = {}
+    # The bill's title as it stands, a new one included ("(TITLE CHANGE)" beside it): Open States keeps the title a bill
+    # was printed with (convert.py's prepare(), 2026-12-17).
+    t = re.search(r'<h2 class="ldTitle">(.*?)</h2>', page, re.S)
+    if t:
+        title = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", t.group(1)))).strip()
+        if title:
+            out["title"] = title
     m = re.search(r'class="story_heading">Final Disposition</span>(.*?)</p>', page, re.S)
     if m:
         box = html.unescape(re.sub(r"<[^>]+>", " ", m.group(1)))
@@ -183,6 +190,33 @@ def others_lacking(cache, today):
     return out
 
 
+def titles_lacking(cache, today):
+    """(session, LD number) for the bills whose title the page should give (2026-12-17, while Open States is the source:
+    its records keep the title a bill was printed with, and about 400 bills a Legislature get a new one with an amendment;
+    profile.py's SOURCE): each bill that passed a house, read when its page hasn't given a title since the bill's newest
+    history line (a finished Legislature's once). Then any bill whose page was read before titles were kept. Newest
+    session first."""
+    from states.me import convert as C
+    if P.legiscan_on():
+        return []
+    out = []
+    for session in sorted(C.sessions(), reverse=True):
+        if session + 1 < W.first_year():
+            continue
+        for b in L.bills(C.RULES.session_folders()[session]):
+            if C.RULES.include(b) != "bill":
+                continue
+            ld = L.number(b["bill_number"])[2:]
+            x = cache.get(str(session), {}).get(ld) or {}
+            newest = max(((a.get("date") or "")[:10] for a in b.get("history") or []), default="")
+            if x.get("title_day") and (x["title_day"] >= newest or (b.get("session") or {}).get("sine_die")):
+                continue
+            kinds = {k for line in C.decode_bill(b, "bill", {}) for _, k, _, _ in line}
+            if "pass" in kinds or (x and not x.get("title_day")):
+                out.append((session, ld))
+    return out
+
+
 def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": AGENT, "Accept": "text/html"})
     with urllib.request.urlopen(req, timeout=60) as r:
@@ -198,9 +232,12 @@ def main():
     cache = read()
     todo = laws_lacking(cache, today)
     others = others_lacking(cache, today)
-    print(f"me laws: {len(todo)} law pages to read, then {len(others)} others", file=sys.stderr)
+    titles = [x for x in titles_lacking(cache, today) if x not in set(todo) | set(others)]
+    print(f"me laws: {len(todo)} law pages to read, then {len(others)} others, then {len(titles)} for titles", file=sys.stderr)
     todo += others
     others = set(others)
+    titles_only = set(titles)
+    todo += titles
     n = got = 0
     last, wait, slow, errors = 0.0, GAP, 0, 0
     for session, ld in todo:
@@ -230,8 +267,15 @@ def main():
         n += 1
         x = parse(page)
         x["checked"] = today
-        cache.setdefault(str(session), {})[ld] = x
-        got += done(x) and (session, ld) not in others
+        old = cache.setdefault(str(session), {}).get(ld)
+        if (session, ld) in titles_only and old:
+            # (Read for its title: the facts read before stay, the Law Library's among them.)
+            old["title"], old["title_day"] = x.get("title") or old.get("title"), today
+            x = old
+        else:
+            x["title_day"] = today
+        cache[str(session)][ld] = x
+        got += done(x) and (session, ld) not in others and (session, ld) not in titles_only
         if n % 25 == 0:
             save(cache)
         if slow >= 10:

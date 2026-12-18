@@ -41,8 +41,9 @@ here; add a line here only for a new standing rule. Keep this file under about 2
 ## Standing decisions
 
 - **Official sources (2026-10-29):** every state is built from its own legislature's official files and done
-  thoroughly, not from Open States. Exceptions, each the owner's: the LegiScan states (Tennessee, Oklahoma, Maine, Rhode
-  Island; Vermont's histories, sponsors and Acts from its own API since 2026-11-30); Arizona (apps.azleg.gov by the
+  thoroughly, not from Open States. Exceptions, each the owner's: the LegiScan states (Tennessee, Oklahoma, Rhode
+  Island; Vermont's histories, sponsors and Acts from its own API since 2026-11-30); Maine (Open States' bulk files since
+  2026-12-17, in its own job; LegiScan's copy of 2023-26 kept as the fallback, `SOURCE` in its profile.py); Arizona (apps.azleg.gov by the
   webmaster's permission since 2026-11-24, Open States for 2023-24 and as a fallback until after January 2027); Hawaii
   (Open States for 2023-26, the Legislature's pages with its IT's permission from 2027); Iowa (official pages, else Open
   States); DC (the Council's LIMS API since 2026-11-30, LegiScan's last copy as the fallback); Alabama (2027 on from Open

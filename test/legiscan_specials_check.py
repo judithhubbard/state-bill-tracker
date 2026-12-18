@@ -56,8 +56,8 @@ check("Oklahoma: the window's special sessions are kept (not 2022's)", {d["sessi
 check("Oklahoma: regular sessions first, then the finished special sessions",
       [d["session_id"] for d in w] == [2269, 2219, 2165, 2055, 1983, 2145, 2131, 2100, 2051])
 check("Vermont: no special sessions", not any(L.special(d) for d in L.wanted(VT_LIST, "vt")))
-check("Tennessee, Maine, Rhode Island take them too", all(L.special(L.wanted([sess(9, 2025, 2025, 1, "1st Special Session")], st)[0])
-                                                      for st in ("tn", "me", "ri")))
+check("Tennessee, Rhode Island take them too, and Maine from 2027 (its fallback, FROM_YEAR)", all(L.special(L.wanted([sess(9, y, y, 1, "1st Special Session")], st)[0])
+                                                      for st, y in (("tn", 2025), ("me", 2027), ("ri", 2025))))
 check("a special session never holds a state back", not L.holds_back("ok", sess(2145, 2026, 2026, 1, "1st Special Session", 0)))
 check("a running special session is read between Sundays (begun, running)",
       L.begun("ok", sess(1, 2027, 2027, 1)) and L.running(sess(1, 2026, 2026, 1, sine_die=0)))

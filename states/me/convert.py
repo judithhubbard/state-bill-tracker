@@ -1,6 +1,10 @@
-"""Maine's bills from LegiScan's files (downloaded by legiscan.py into data/me/legiscan/<session_id>/), with each law's
-signing date and chapter from its page on legislature.maine.gov (states/me/laws.py, data/me/laws.json), in the shape
-build_data.py reads. The shared reading is states/legiscan_convert.py; this file says what's particular to Maine.
+"""Maine's bills from Open States' public-domain CSV bulk files (states/me/openstates_source.py, made into LegiScan's
+folder shape in data/me/openstates/<session>/; since 2026-12-17) or, with profile.py's SOURCE = "legiscan" (the
+fallback), LegiScan's files (data/me/legiscan/<session_id>/, and data/legiscan/me/ for sessions the LegiScan job
+downloads while the fallback is on), with each law's signing date and chapter from its page on legislature.maine.gov
+(states/me/laws.py, data/me/laws.json), in the shape build_data.py reads. The shared reading is
+states/legiscan_convert.py; this file says what's particular to Maine. Both sources carry the Legislature's own history
+lines, so the rules below read either (states/me/NOTES.md, "Open States as the source", for what differs).
 
 - What's shown: the Legislative Documents (LDs) of each two-year Legislature's regular sessions: bills ("An Act to ..."),
   resolves ("Resolve, ...": laws with a limited purpose or time, numbered separately as "Resolves 2025, chapter 12") and
@@ -23,8 +27,9 @@ build_data.py reads. The shared reading is states/legiscan_convert.py; this file
   from the engrossments alone), and enactment by both houses is "passed both houses". Bills that cost money are usually
   placed on the Senate's Special Appropriations Table pending enactment, and those not funded when the session ends die
   there, after the House enacted them.
-- The governor: the history doesn't record a bill reaching the governor or being signed, nor its chapter number. A bill
-  enacted by both houses whose chaptered text LegiScan holds (texts[].type "Chaptered") became law: it's marked as signed
+- The governor: the history doesn't record a bill reaching the governor, nor its chapter number; Open States adds the
+  signing ("Signed by Governor", the governor's own line), LegiScan doesn't. A bill enacted by both houses whose chaptered
+  text the source holds (texts[].type "Chaptered"), or that the governor signed, became law: it's marked as signed
   on the day its page gives ("Governor's Action: Signed, Apr 15, 2026"), with its chapter ("Public Law, chapter 699"),
   or, until laws.py has read the page, as law on the day of its final enactment. Vetoes appear when the house of origin reconsiders the bill ("This Bill, having been
   returned by the Governor, together with objections ..."), with the vote ("...the veto was sustained", or "...become a
@@ -81,6 +86,9 @@ OVERRIDE = re.compile(r"vote of the (?:House|Senate) that the (?:Bill|Resolve) b
 LAW_SERIES = ("Public Law", "Private and Special Law", "Resolve")
 PAGE_NOTE = " (from the bill's page on legislature.maine.gov; LegiScan's history lacks this line)"
 ROLL = re.compile(r"ROLL CALL (?:NO\.|Number)\s*(\d+)V?\b", re.I)
+# The governor's action as Open States' lines say it (LegiScan's have neither): decode_bill() reads them as facts.
+GOV_SIGNED = re.compile(r"Signed by (?:the )?Governor\b", re.I)
+GOV_NOSIGN = re.compile(r"Became Law without (?:the )?Governor'?s Signature", re.I)
 
 
 def comm(c):
@@ -143,10 +151,16 @@ def decode_bill(b, kind, facts=None):
     hist = b.get("history") or []
     origin = b.get("body") if b.get("body") in HOUSE else "H"
     lines = [((a.get("date") or "")[:10], a.get("chamber") if a.get("chamber") in HOUSE else "", L.text(a.get("action"))) for a in hist]
-    # A law: LegiScan holds its chaptered text, or (for bills enacted on a session's last day, whose chaptered texts
-    # LegiScan's 2023-24 copy lacks) LegiScan's status is "Passed".
+    # The governor's action as Open States records it ("Signed by Governor", the governor's line; "Became Law without
+    # Governor's Signature", filed under a house), read as a fact like the law page's: the step comes below, from the page
+    # once laws.py has read it, else this day.
+    gov_line = next(((d, "Unsigned" if re.match(GOV_NOSIGN, t) else "Signed") for d, h, t in lines
+                     if (re.match(GOV_SIGNED, t) and not h) or re.match(GOV_NOSIGN, t)), ("", ""))
+    signed_line = gov_line[0]
+    # A law: the source holds its chaptered text, the governor signed it, or (for bills enacted on a session's last day,
+    # whose chaptered texts LegiScan's 2023-24 copy lacks) LegiScan's status is "Passed".
     chaptered = any((t.get("type") or "") == "Chaptered" for t in b.get("texts") or []) or int(b.get("status") or 0) == 4 or \
-        page_law(facts_of(b, facts))
+        page_law(facts_of(b, facts)) or bool(signed_line)
     out = [[] for _ in lines]
     comm_house, last_report = origin, None
     enacted = {"S": False, "H": False}
@@ -157,6 +171,8 @@ def decode_bill(b, kind, facts=None):
     for i, (d, h, t) in enumerate(lines):
         nxt = [x for x in lines[i + 1:i + 3] if x[0] == d and x[1] == h]
         steps = out[i]
+        if (not h and re.match(GOV_SIGNED, t)) or re.match(GOV_NOSIGN, t):
+            continue  # (read above as the governor's action: no step of its own)
         if not h:
             # The joint committee's lines.
             m = re.match(r"Reported Out:\s*(.+)$", t, re.I)
@@ -312,6 +328,8 @@ def decode_bill(b, kind, facts=None):
             # its own day, the chapter with it. A Public Law's number is the record's chapter; private and special laws and
             # resolves are numbered in series of their own, so theirs is only in the line.
             when = f.get("date") if f.get("date") and not vetoed else ""
+            if not when and signed_line and not vetoed:
+                when, gov = signed_line, gov or gov_line[1]  # (Open States' line, until laws.py reads the law's page)
             where = {"date": when} if when else {}
             if when and re.search(r"Unsigned|without", gov, re.I):
                 out[i].append(("G", "nosign", "Became law without the governor's signature", where))
@@ -389,11 +407,14 @@ def page_lines(b, kind, facts=None):
 
 class Maine(L.Rules):
     data_dir = P.DATA
-    openstates = True  # Open States adds the lines LegiScan lacks (states/openstates_actions.py)
+    # Open States adds the lines LegiScan lacks (states/openstates_actions.py), only while LegiScan's copy is the source
+    # (and only to bills read from it: `bills()`).
+    openstates = P.legiscan_on()
     timezone = P.TIMEZONE
     lower = "H"
     gates = set()
     vote_kinds = ("rollcall",)
+    lead_from_cosponsors = False  # (Open States' 2023-24 copy lacks 84 bills' sponsors: "—", not a cosponsor)
 
     @staticmethod
     def differs(after):
@@ -418,6 +439,30 @@ class Maine(L.Rules):
         super().__init__()
         self._lines = {}
 
+    def session_folders(self):
+        """{session: folder}: Open States' sessions (data/me/openstates/<session>/), or, with the fallback on, LegiScan's
+        (data/me/legiscan/, then data/legiscan/me/, the LegiScan job's download of later sessions while the fallback is
+        on), with Open States' for a session LegiScan's copy here lacks (in Maine's own job, which has no copy of the
+        LegiScan job's folder: laws.py, texts.py, reports.py and vetoes.py read the bills to choose pages)."""
+        from states.me import openstates_source as OS
+        if not P.legiscan_on():
+            return OS.folders()
+        out = dict(OS.folders())
+        out.update(L.folders(P.DATA))
+        out.update(L.folders(P.DATA, os.path.join(os.path.dirname(P.DATA), "legiscan", "me")))
+        return dict(sorted(out.items()))
+
+    def specials(self, session):
+        """LegiScan's own special sessions, only while its copy is the source (Maine has had none since 2023; Open States'
+        special sessions aren't downloaded)."""
+        return super().specials(session) if P.legiscan_on() else []
+
+    def bills(self, session, folder):
+        """The session's bills; Open States' lines are merged only into LegiScan's records (`openstates`)."""
+        from states.me import openstates_source as OS
+        self.openstates = P.legiscan_on() and not os.path.normpath(folder).startswith(os.path.normpath(OS.BASE) + os.sep)
+        return super().bills(session, folder)
+
     def include(self, b):
         n = b.get("bill_number") or ""
         if not n.startswith("LD") or b.get("bill_type") != "B":
@@ -438,7 +483,12 @@ class Maine(L.Rules):
         return f"Joint {c}" if c else None
 
     def prepare(self, b, kind):
-        """The lines LegiScan's record lacks that the bill's page settles (`page_lines()`)."""
+        """The lines LegiScan's record lacks that the bill's page settles (`page_lines()`); for Open States' records,
+        the title the bill's page gives (laws.py: a new title an amendment gave it; Open States keeps the first)."""
+        if b.get("source") == "openstates":
+            t = facts_of(b).get("title")
+            if t:
+                b["title"] = b["description"] = t
         extra = page_lines(b, kind)
         if extra:
             b["history"] = list(b.get("history") or []) + extra
@@ -543,7 +593,7 @@ class Maine(L.Rules):
         return b.get("state_link") or b.get("url") or ""
 
     def seat(self, session, pid, house, name):
-        return _seats(int(session)).get(pid)  # (a special session's: its Legislature's seats)
+        return _seats(int(session)).get(str(pid))  # (a special session's: its Legislature's seats)
 
     def earlier_key(self, b, kind):
         t = re.sub(r"^(?:An Act|Resolve,?|RESOLUTION,?)\s+(?:to\s+)?", "", L.text(b.get("title")), flags=re.I).lower()
@@ -561,13 +611,14 @@ def _seats(session):
         out = {}
         if session == max(sessions() or [session]):
             c = L.read_json(os.path.join(P.DATA, f"contacts_{session}.json"), {}) or {}
-            out = {int(p["id"]): sid for sid, p in (c.get("people") or {}).items() if str(p.get("id", "")).isdigit()}
+            # (LegiScan's people_id, or Open States' person id "ocd-person/..." since 2026-12-17.)
+            out = {str(p["id"]): sid for sid, p in (c.get("people") or {}).items() if p.get("id")}
         _SEATS[session] = out
     return _SEATS[session]
 
 
 def sessions():
-    return list(L.folders(P.DATA))
+    return list(RULES.session_folders())
 
 
 def load_session(session):

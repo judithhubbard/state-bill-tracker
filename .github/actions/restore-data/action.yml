@@ -143,8 +143,33 @@ runs:
         path: "data/ak"
         key: ak-data-v1-latest
         restore-keys: ak-data-v1-
-    - name: Restore the LegiScan states
+    # Maine left the LegiScan job for its own on 2026-12-17 (legiscan-data-v2 without data/me, and me-data-v1): until both
+    # have saved a copy, the LegiScan job's copy from before (legiscan-data-v1, with data/me) first, then whichever new
+    # copies exist over it. (Only looked up here, so an older copy is never unpacked over a newer one.) Can go after that.
+    - name: Look for the LegiScan states' copy
       id: legiscan
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          data/legiscan
+          data/tn
+          data/ok
+          data/ri
+          data/vt
+          data/dc
+        key: legiscan-data-v2-latest
+        restore-keys: legiscan-data-v2-
+        lookup-only: true
+    - name: Look for Maine's copy
+      id: maine
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/me"
+        key: me-data-v1-latest
+        restore-keys: me-data-v1-
+        lookup-only: true
+    - name: Restore the LegiScan states and Maine (copy saved before Maine left)
+      if: steps.legiscan.outputs.cache-matched-key == '' || steps.maine.outputs.cache-matched-key == ''
       uses: actions/cache/restore@v4
       with:
         path: |
@@ -157,21 +182,26 @@ runs:
           data/dc
         key: legiscan-data-v1-latest
         restore-keys: legiscan-data-v1-
-    # The District joined the LegiScan job on 2026-11-22, which changed its saved copy's paths (a cache restores only with
-    # the paths it was saved with): until the job has saved one with data/dc, the copy from before. Can go after that.
-    - name: Restore the LegiScan states (copy saved before the District joined)
-      if: steps.legiscan.outputs.cache-matched-key == ''
+    - name: Restore the LegiScan states
+      if: steps.legiscan.outputs.cache-matched-key != ''
       uses: actions/cache/restore@v4
       with:
         path: |
           data/legiscan
           data/tn
           data/ok
-          data/me
           data/ri
           data/vt
-        key: legiscan-data-v1-latest
-        restore-keys: legiscan-data-v1-
+          data/dc
+        key: legiscan-data-v2-latest
+        restore-keys: legiscan-data-v2-
+    - name: Restore Maine
+      if: steps.maine.outputs.cache-matched-key != ''
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/me"
+        key: me-data-v1-latest
+        restore-keys: me-data-v1-
     - name: Restore New Hampshire
       uses: actions/cache/restore@v4
       with:

@@ -4,8 +4,10 @@
 - Who holds each seat now, with party and email: Open States' public-domain list of current legislators
   (data.openstates.org/people/current/me.csv; the last copy when the download fails). LegiScan's people for the session
   (data/me/legiscan/<id>/people/, CC BY 4.0) include members who left; Open States says who serves now.
-- Ids, phones and offices: LegiScan's person record for the same seat and last name ("id" is LegiScan's people_id, which
-  the roll calls use; phones are the numbers the Legislature lists for each member, often a home or cell phone, since
+- Ids, phones and offices: the bill records' person for the same seat and last name ("id" is the people_id the roll calls
+  use: Open States' person id since 2026-12-17, LegiScan's number with the fallback, profile.py's SOURCE; LegiScan's
+  records carry phones, Open States' don't, so a past session rebuilt here has none; the current Legislature's come from
+  its own lists, `sitting()`; phones are the numbers the Legislature lists for each member, often a home or cell phone, since
   Maine's legislators have no Capitol office lines). A member LegiScan doesn't list yet keeps Open States' email with no
   phone.
 - Seat ids "S:18" (35 Senate districts), "H:75" (151 House districts; the two kinds differ). The tribal representatives
@@ -61,13 +63,20 @@ def last(name):
     return parts[-1] if parts else ""
 
 
+def folders():
+    """{session: folder} of the bill records' source (profile.py's SOURCE: Open States' files, or LegiScan's as the
+    fallback); their people carry the ids the roll calls use (Open States' "ocd-person/..." ids, or LegiScan's numbers)."""
+    from states.me import convert as C
+    return C.RULES.session_folders()
+
+
 def phone(x):
     d = re.sub(r"\D", "", x or "")
     return f"({d[:3]}) {d[3:6]}-{d[6:10]}" if len(d) == 10 else None
 
 
 def build(session):
-    folder = L.folders(P.DATA)[session]
+    folder = folders()[session]
     ls = L.people(folder)
     by_seat = {}
     for p in ls.values():
@@ -275,11 +284,15 @@ def sitting(session):
             for k in ("url", "email", "phone", "phones"):
                 if not p.get(k) and o.get(k):
                     p[k] = o[k]
-    folder = L.folders(P.DATA).get(session)
-    for p in (L.people(folder).values() if folder else ()):  # LegiScan's ids for new members, once it lists them
+    folder = folders().get(session)
+    ppl = L.people(folder) if folder else {}
+    known = {str(p.get("people_id")) for p in ppl.values()}
+    for p in ppl.values():  # the records' ids for new members, once they list them
         h, d = L.person_house(p), L.district_of(p)
         x = people.get(f"{h}:{d}")
-        if x and not x.get("id") and seated.same_person(x["name"], p.get("name", "")):
+        # (An id the records don't use is replaced: LegiScan's numbers carried from an older file, once Open States'
+        # files are the source, 2026-12-17.)
+        if x and (not x.get("id") or str(x["id"]) not in known) and seated.same_person(x["name"], p.get("name", "")):
             x["id"], x["dataName"] = str(p["people_id"]), L.text(p.get("name")) or x["dataName"]
     leaders = {}
     for sid, p in people.items():
@@ -295,7 +308,7 @@ def main(session):
     from datetime import date
     today = date.today()
     nxt = P.session_of(today.year + 1)  # (the Legislature elected last November, in December)
-    if nxt > session and nxt not in L.folders(P.DATA) and balance.in_office_from("me", nxt) <= today:
+    if nxt > session and nxt not in folders() and balance.in_office_from("me", nxt) <= today:
         if sitting(nxt) is None:
             print(f"{nxt}: the sitting members' lists couldn't be read; kept the last copy")
     if session > P.session_of(today.year):
@@ -317,9 +330,9 @@ def main(session):
     json.dump(out, open(path, "w"), indent=1, ensure_ascii=False)
     ppl = out["people"].values()
     print(f"{path}: {len(out['people'])} legislators ({sum(1 for p in ppl if p['email'])} with email, "
-          f"{sum(1 for p in ppl if p['phone'])} with a phone, {sum(1 for p in ppl if p['id'])} matched to LegiScan), "
+          f"{sum(1 for p in ppl if p['phone'])} with a phone, {sum(1 for p in ppl if p['id'])} matched to the bill records' people), "
           f"leaders {sorted(out['leaders'])}")
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else max(L.folders(P.DATA)))
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else max(folders()))

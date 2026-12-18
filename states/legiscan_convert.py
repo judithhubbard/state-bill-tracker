@@ -68,13 +68,14 @@ def read_json(path, default=None):
         return default
 
 
-def folders(data_dir):
+def folders(data_dir, base=None):
     """{first year: folder} for each regular session downloaded with at least 100 bills, or with any bills when it
-    starts this year or later (the next Legislature's prefiled bills, a session's first weeks)."""
+    starts this year or later (the next Legislature's prefiled bills, a session's first weeks). base: the folder of the
+    sessions when it isn't data_dir/legiscan (a fallback copy in the LegiScan job's own folder, data/legiscan/<st>/)."""
     out = {}
     from datetime import date
     this_year = date.today().year
-    for f in glob.glob(os.path.join(data_dir, "legiscan", "*", "meta.json")):
+    for f in glob.glob(os.path.join(base or os.path.join(data_dir, "legiscan"), "*", "meta.json")):
         meta = read_json(f, {}) or {}
         s = meta.get("session") or {}
         folder = os.path.dirname(f)
@@ -233,6 +234,10 @@ class Rules:
     # True: lines LegiScan's copy lacks or has late are added from Open States' bulk files (states/openstates_actions.py:
     # Tennessee, Oklahoma, Maine, Rhode Island, 2026-12-14).
     openstates = False
+    # A bill with cosponsors and no primary sponsor: True shows the first cosponsor as its sponsor; False shows no sponsor
+    # ("—") and keeps them all cosponsors (Maine from Open States' files, whose 2023-24 copy lacks 84 bills' sponsors,
+    # 2026-12-17).
+    lead_from_cosponsors = True
 
     def __init__(self):
         self.parties_ = {}   # session -> {(house, name): "D"/"R"}
@@ -807,6 +812,8 @@ def load_session(R, session):
             cos = [s for s in sp if s not in primes]
             names = [text(s.get("name")) for s in primes + cos]
             names = list(dict.fromkeys(x for x in names if x))
+            if not primes and names and not R.lead_from_cosponsors:
+                names = ["—"] + names  # (no sponsor named: the cosponsors stay cosponsors)
             for s in sp:
                 if s.get("party") in ("D", "R"):
                     parties[(person_house(s, n[0]), text(s.get("name")))] = s["party"]

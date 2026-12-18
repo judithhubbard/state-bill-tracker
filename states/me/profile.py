@@ -37,6 +37,37 @@ def session_label(session):
     return f"{session}–{str(session + 1)[2:]}"
 
 
+# Where the bills come from (the owner's decision of 2026-12-17, states/me/NOTES.md "Open States as the source"):
+# "openstates", Open States' public-domain CSV bulk files (states/me/openstates_source.py, Maine's own job, made into
+# LegiScan's folder shape in data/me/openstates/<session>/); or "legiscan", the fallback: LegiScan's copy (the copy kept
+# in data/me/legiscan/ for 2023-26, never deleted, and, while this is on, the LegiScan job's download of later sessions
+# into data/legiscan/me/, as Alabama's). ME_SOURCE in the environment overrides it (a test build, the comparison).
+SOURCE = os.environ.get("ME_SOURCE") or "openstates"
+
+
+def legiscan_on():
+    return SOURCE == "legiscan"
+
+
+def how_html(text):
+    """How's "About this data" (states/me/how.html names Open States): with the fallback on, LegiScan's paragraph instead
+    (its CC BY 4.0 license asks for the credit)."""
+    if not legiscan_on():
+        return text
+    at = text.find("      <p>Where the data comes from:")
+    end = text.find("</p>", at) if at >= 0 else -1
+    if end < 0:
+        return text
+    para = ("      <p>Where the data comes from: <a href=\"https://legiscan.com/\" target=\"_blank\" rel=\"noopener\">LegiScan</a>, "
+            "which collects the Maine Legislature's bills, histories, sponsors, roll-call votes and legislators and publishes "
+            "them under the <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">Creative "
+            "Commons Attribution 4.0</a> license. Laws' signing dates and chapters come from each bill's page on the "
+            "<a href=\"https://legislature.maine.gov/\" target=\"_blank\" rel=\"noopener\">Legislature's website</a>. Who holds "
+            "each seat now, with party, email and phone, comes from the Legislature's lists of members; towns, plantations, "
+            "unorganized territories and counties by district from the Census Bureau's district relationship files.</p>")
+    return text[:at] + para + text[end + 4:]
+
+
 CF_ANALYTICS_TOKEN = ""
 GOATCOUNTER_CODE = ""
 

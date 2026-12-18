@@ -30,8 +30,8 @@ jobs:
           import json, os
           want = os.environ["WANT"].strip().lower()
           states = json.load(open(".github/states.json"))["states"]
-          # A state saved in another's copy (Virginia in New Jersey's, "nj"; Tennessee, Oklahoma, Maine, Rhode Island,
-          # Vermont and the District in the LegiScan states', "legiscan") is found by its folder: that whole copy is
+          # A state saved in another's copy (Virginia in New Jersey's, "nj"; Tennessee, Oklahoma, Rhode Island,
+          # Vermont and the District in the LegiScan states', "legiscan"; Maine has its own since 2026-12-17) is found by its folder: that whole copy is
           # restored (a cache is restored only with the paths it was saved with), and only its folder handed over.
           s = next((s for s in states if s["code"] == want), None)
           up = s["paths"] if s else None

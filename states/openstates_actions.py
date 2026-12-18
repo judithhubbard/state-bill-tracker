@@ -5,7 +5,10 @@ LegiScan's copy stays the base (votes, sponsors, texts, calendars, every line it
 LegiScan's copy lacks or has late. The trigger: Rhode Island's H 7183 / S 2260 of 2026, vetoed 2026-06-24 and made law
 over the veto on 2026-12-01 ("Effective Notwithstanding Governor's veto" in Open States), still shown as vetoed.
 
-Download (`python3 states/openstates_actions.py [--minutes N] tn ok me ri`, in the LegiScan job after legiscan.py): once a
+Maine since 2026-12-17: Open States' files are its source (states/me/openstates_source.py, its own job, which downloads
+them and writes this module's lines file too); this merge adds lines only when its LegiScan fallback is on.
+
+Download (`python3 states/openstates_actions.py [--minutes N] tn ok ri`, in the LegiScan job after legiscan.py): once a
 day a state (data/<st>/openstates/state.json's "checked"; once more that day after a failed download), one API request (/jurisdictions/<id>?include=
 legislative_sessions: the sessions and their bulk files' names; the owner's free key, OPENSTATES_API_KEY or
 ~/.openstates_api_key, never printed), then each regular session that is live, about to start (prefiled bills) or ended
