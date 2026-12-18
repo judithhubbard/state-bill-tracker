@@ -345,6 +345,9 @@ def main(session):
         # The Legislature that took office last December: its own lists say who sits until Open States catches up
         # (LegiScan's people for it come with its first bills, before most members have a record there).
         return
+    if session not in folders():
+        print(f"{session}: no bill records yet; members list not built")
+        return
     out = build(session)
     if len(out["people"]) < 170:
         raise SystemExit(f"only {len(out['people'])} legislators; kept the last contacts")

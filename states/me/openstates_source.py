@@ -744,7 +744,8 @@ def fetch(minutes=8):
             sessions = []
         for s in sessions:
             key = key_of(s.get("identifier"))
-            if key is None or key + 1 < W.first_year(today) or s.get("classification", "primary") != "primary":
+            # (Open States leaves "classification" blank for Maine's regular sessions: read as primary, 2026-12-18.)
+            if key is None or key + 1 < W.first_year(today) or (s.get("classification") or "primary") != "primary":
                 continue
             dl = next((d for d in s.get("downloads") or [] if d.get("data_type") == "csv"), None)
             if not dl:
