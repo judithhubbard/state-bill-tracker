@@ -164,6 +164,36 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   vetoes from the White House. Survey first (what each legislature publishes openly, robots.txt allowing), then build in
   order of value.
 
+- **Survey of official sources, done 2026-12-18** (three read-only agents; robots.txt respected, no LegiScan or Open
+  States API use). Ranked builds:
+  1. Maine committee hearings and work sessions from the calendar backend JSON
+     (legislature.maine.gov/backend/breeze/data/getCalendarEventsRawByDayLocation?startDate=&endDate=&OnlyPHWS=true, with
+     Cancelled/Postponed; getCalendarEventsBills links events to LDs). Maine has had no agendas since leaving LegiScan. S.
+  2. Maine floor roll calls the same evening: House index /house/Documents/RollCalls?Legislature=N, PDFs
+     /house/Repository/Documents/<leg>/RollCalls/<day>.<rc>.<leg>R2.pdf; Senate index /132nd-roll-calls, PDFs
+     /uploads/visual_edit/roll-call-<n>-ld-<ld>.pdf. M.
+  3. Oklahoma: the Secretary of State's execleg.sos.ok.gov/json/dataLegislation.json (every enrolled measure since 2001:
+     chapter, signed/filed dates, LWOS, veto, pocket veto, override; signed PDFs). Its robots.txt allows all, with
+     "Content-Signal: search=yes,ai-train=no,use=reference", and bars AI crawlers by name: the owner to confirm. S.
+  4. Oklahoma House floor and committee roll calls: former.okhouse.gov/<NN>LEG/OKH#####.TXT and
+     /<NN>LEG/COMMVOTES/<DIR>/OKH#####.TXT (no robots.txt; "former" site may be retired). S-M.
+  5. Rhode Island public-law numbers and dates: webserver.rilegislature.gov/Lawrevision/plshort/pl<yyyy>bil.htm (to 2002). S.
+  6. Vermont off LegiScan: roll calls from the Journals (/Documents/<bien>/Docs/JOURNAL/hj<yymmdd>.pdf, sj...), agendas
+     from /committee/loadAllMeetings/<bien> and /committee/agenda/<bien>/<id>, members from /people/loadAll/<bien>/House
+     and /Senate (30 s crawl delay). M.
+  7. Arizona fully official: 2023-24 from apps.azleg.gov or the web service, the service as fallback, drop the people
+     CSV. Low.
+  8. Iowa passage roll calls by name from the Journals (journals.py already reads them for committee votes). Low-M.
+  9. Hawaii 2023-26 from the capitol mirror (HI_CAPITOL_FROM=2023; 2026's archive pages answer again), contacts from
+     legislators.aspx. Low.
+  10. Alabama Act numbers from "Fiscal Note: Enacted" PDFs. Low.
+  Also: Oklahoma Senate contacts from accessible.oksenate.gov/senators (answered 12-18; check from GitHub); Rhode Island
+  roster and committee chairs from rilegislature.gov; RI floor votes from votes.rilegislature.gov; Maine sponsors from the
+  LD PDFs texts.py already reads. Tennessee: nothing open (all barred or 403); waits on OLIS. Out of date: the "asks
+  automated readers not to read it" comments in states/vt/contacts.py and states/ri/contacts.py; states/ok/NOTES.md's
+  Sucuri note and "no chapter numbers". Owner's: LawMakerWeb is also at www.mainelegislature.org, whose robots.txt bars
+  only AI crawlers: not used (it would sidestep legislature.maine.gov's bar), part of the mid-January decision.
+
 ### When the site last checked (the owner said yes, 2026-12-17)
 - **Per-source times, then three views (screenshots to the owner before anything goes live).** The job's
   data/<st>/last_checked means only "the download job didn't fail": many steps may fail quietly (`|| true`; Arizona's
