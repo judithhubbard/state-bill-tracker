@@ -721,7 +721,9 @@ def fetch(minutes=8):
     from states import openstates_actions as OSA
     deadline = time.time() + minutes * 60
     today = date.today()
-    sp = os.path.join(BASE, "state.json")
+    # (Its own record of the day's check: state.json is states/openstates_actions.py's, which the LegiScan job wrote in
+    # the same folder that morning, so Maine's first run skipped its download, 2026-12-18.)
+    sp = os.path.join(BASE, "source_state.json")
     state = read_json(sp, {}) or {}
     files = state.setdefault("files", {})
     tries = state.get("tries") or {}

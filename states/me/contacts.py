@@ -85,7 +85,29 @@ def build(session):
             by_seat.setdefault(f"{h}:{d}", []).append(p)
     now = session >= P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
     people = {}
-    for o in open_states():
+    # (A finished Legislature: its own members, from the bill records' people, so its roll calls tie to seats. Open
+    # States' list is who sits now, and matched only 137 of 2023-24's 186 seats, 2026-12-18.)
+    for sid, cands in (() if now else by_seat.items()):
+        p = cands[-1]
+        social = (p.get("bio") or {}).get("social") or {}
+        tel = phone(social.get("capitol_phone"))
+        people[sid] = {
+            "name": L.text(p.get("name")), "key": name_key(p.get("name") or ""), "id": str(p.get("people_id") or ""),
+            "party": {"D": "Democratic", "R": "Republican", "I": "Independent"}.get(p.get("party"), p.get("party") or ""),
+            "email": social.get("email") or None, "form": None, "phone": tel,
+            "phones": [["Senate caucus office" if tel in CAUCUS else "Phone", tel]] if tel else [],
+            "url": social.get("biography") or None, "image": None, "office": OFFICE if tel else None, "position": None,
+            "places": "", "dataName": L.text(p.get("name")),
+        }
+    if not now:
+        # (Members still sitting keep Open States' email and page, when it's the same person in the same seat.)
+        for o in open_states():
+            h = "S" if o.get("current_chamber") == "upper" else "H"
+            x = people.get(f"{h}:{int(o['current_district'])}") if (o.get("current_district") or "").isdigit() else None
+            if x and last(x["name"]) == last(o["name"]):
+                x["email"] = x["email"] or o.get("email") or None
+                x["url"] = x["url"] or next((u for u in (o.get("links") or "").split(";") if "legislature.maine.gov" in u), None)
+    for o in (open_states() if now else ()):
         if not (o.get("current_district") or "").isdigit():
             continue
         h = "S" if o["current_chamber"] == "upper" else "H"
@@ -335,4 +357,7 @@ def main(session):
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else max(folders()))
+    # (The Legislature sitting now; not the newest folder, which was 2023-24's on Maine's first Open States run, when
+    # 2025-26 wasn't built yet, and remade 2023-24's members list from today's members, 2026-12-18.)
+    from datetime import date
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else P.session_of(date.today().year))
