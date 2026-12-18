@@ -392,11 +392,12 @@ _SEATS, _LOADED = {}, {}
 
 def _seats(session):
     """people_id -> seat for the members holding a seat now (contacts_<session>.json, built by contacts.py), in the
-    current session only: earlier sessions' seats were held by others, so their voters keep their names."""
+    current session, or an earlier one's own file when it was written in its time (L.own_contacts()); otherwise its
+    voters keep their names (seats then may have been others')."""
     if session not in _SEATS:
         out = {}
-        if session == max(sessions() or [session]):
-            c = L.read_json(os.path.join(P.DATA, f"contacts_{session}.json"), {}) or {}
+        c = L.own_contacts(P.DATA, session, session == max(sessions() or [session]), getattr(P, "YEARS", 2))
+        if c:
             out = {int(p["id"]): sid for sid, p in (c.get("people") or {}).items() if str(p.get("id", "")).isdigit()}
         _SEATS[session] = out
     return _SEATS[session]

@@ -698,6 +698,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   document changes for 4 bills (HB 2016, HB 2325, SB 1032, SB 1258); 2024, the same 955 bills, all 3,809 and 7 more,
   picked document changes for 2 (HB 2022, SB 1289). Trap found: eleven 2024 fact sheets typed "01/23/20224"
   (docs/data-traps.md; `service_note()` reads it as 2024, data_check fails on a note dated outside the session).
+  Two more the same day, "03/07/2032" (SB 1248 of 2023, "As Vetoed") and "06/19/2022" (SB 1740 of 2025): a note
+  dated outside the session's years now takes the day the service posted it; data_check LOOKs at up to three left.
 - **Contacts from the web service** (contacts.py's `from_service()`; Open States' people file only as the fallback and
   for the Open States ids and names of members the last contacts file didn't have): MembersBySessionID's members with
   Status "A", the page link from azleg.gov's member rosters. Compared 2026-12-18 with the old build over the same day's

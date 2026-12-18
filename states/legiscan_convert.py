@@ -68,6 +68,23 @@ def read_json(path, default=None):
         return default
 
 
+def of_its_time(contacts, session, years=2):
+    """Whether a contacts_<session>.json names that session's own members: written ("fetched") no later than the session's
+    last year. One written afterwards (Tennessee's, Maine's and the District's 2023 files, made in November 2026) lists
+    the members of its writing, whose seats then may not be theirs."""
+    f = str((contacts or {}).get("fetched") or "")[:4]
+    return f.isdigit() and int(f) <= session + years - 1
+
+
+def own_contacts(data_dir, session, newest, years=2):
+    """The contacts file that ties a session's voters to seats: the newest session's always; an earlier one's own file
+    when it is of its time (of_its_time()), else {} and its voters keep their names. (Until 2026-12-18 only the newest
+    session's: when LegiScan listed 2027's prefiled bills, Tennessee's, Oklahoma's and Maine's 2025-26 votes, still the
+    main page's, lost their seats; test/data_check.py's check_sitting_names() found it.)"""
+    c = read_json(os.path.join(data_dir, f"contacts_{session}.json"), {}) or {}
+    return c if newest or of_its_time(c, session, years) else {}
+
+
 def folders(data_dir, base=None):
     """{first year: folder} for each regular session downloaded with at least 100 bills, or with any bills when it
     starts this year or later (the next Legislature's prefiled bills, a session's first weeks). base: the folder of the

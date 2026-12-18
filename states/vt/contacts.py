@@ -64,6 +64,66 @@ def legiscan_ids(session):
     return out
 
 
+def legiscan_people(session):
+    """{people_id: LegiScan's person record} from its saved copy of the session, if any (for nicknames)."""
+    folder = L.folders(P.DATA).get(session)
+    return {str(p["people_id"]): p for p in (L.people(folder) if folder else {}).values()}
+
+
+def open_states_given():
+    """{(house, last name, district): [given names]} from Open States' people list, if a copy is saved (data/vt/
+    openstates_people.csv, the source of the names until 2026-12-18): "Chris" for Christopher Mattos."""
+    import csv
+    path = os.path.join(P.DATA, "openstates_people.csv")
+    out = {}
+    try:
+        for r in csv.DictReader(open(path, encoding="utf-8")):
+            h = {"upper": "S", "lower": "H"}.get(r.get("current_chamber"))
+            if h and r.get("given_name"):
+                out.setdefault((h, last(r.get("family_name") or r.get("name") or ""), norm(r.get("current_district"))), []).append(r["given_name"].strip())
+    except OSError:
+        pass
+    return out
+
+
+def one_of(m, given):
+    """The one of Open States' given names (open_states_given()) that is this member's: the only one, or where a district
+    has two members of one last name (Grand Isle-Chittenden's Leland and Mike Morgan) the one that can be the member's
+    given name (seated.same_given()); "" if none or several."""
+    from states import seated
+    given = given or []
+    if len(given) == 1:
+        return given[0]
+    hits = [g for g in given if seated.same_given(f"{m['first']} {m['last']}", f"{g} {m['last']}")]
+    return hits[0] if len(hits) == 1 else ""
+
+
+def familiar(m, open_states="", before="", legiscan=""):
+    """The name the site shows: the everyday one people know (the owner, 2026-12-18), not always the Legislature's,
+    which is the legal name with a nickname in quotes for some ('Christopher "Chris" Pritchard'). In order:
+    - the quoted nickname when it's a form of the given name (seated.same_given(): "Chris Pritchard", "Tony Micklus");
+    - Open States' given name for the member of that house, district and last name (the site's names until 2026-12-18):
+      "Chris" for Christopher Mattos, "Bill" for William Canfield, "Charlie" for Charles Kimbell, "Lynn" for Eileen
+      Dickinson, "Anne" for "Anne B." Donahue, "Penny" for Allen "Penny" Demar, but "Kevin" for Kevin "Coach" Christie;
+    - the last file's first name for the same member (same PersonID), so a name once chosen stays when Open States'
+      copy is gone;
+    - any other quoted nickname, then LegiScan's nickname for the member;
+    - else the Legislature's name."""
+    from states import seated
+    tail = m["last"] + (f" {m['suffix']}" if m.get("suffix") else "")
+    clean = lambda c: re.sub(r'["“”]', "", c or "").strip()
+    q = re.search(r'["“]([^"”]+)["”]', m["first"] or "")
+    q = clean(q.group(1)) if q else ""
+    legal = re.sub(r'\s*["“][^"”]*["”]', "", m["first"] or "").strip()
+    if q and legal and seated.same_given(f"{legal} {m['last']}", f"{q} {m['last']}"):
+        return f"{q} {tail}"
+    for c in (open_states, before, q, legiscan):
+        c = clean(c)
+        if c and len(c.split()) == 1:
+            return f"{c} {tail}"
+    return m["name"]
+
+
 def committee_name(full):
     """"House Committee on Judiciary" -> ("H", "Judiciary"); joint and special committees -> None."""
     m = re.match(r"(House|Senate) Committee on (?:the )?(.+)$", full.strip())
@@ -77,12 +137,15 @@ def build(session):
     number = {h: {norm(n): int(i) for i, n in names[h].items()} for h in names}
     now = session >= P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
     ls = legiscan_ids(session)
+    ls_people, os_given = legiscan_people(session), open_states_given()
     # The last file's email and phone for a member whose page isn't read yet (a new General Assembly's pages come over several
     # runs; until 2026-12-18 the file's emails were Open States'), by house and name.
-    before = {}
-    for sid, x in ((json.load(open(os.path.join(P.DATA, f"contacts_{session}.json"))) or {}).get("people") or {}).items() \
-            if os.path.exists(os.path.join(P.DATA, f"contacts_{session}.json")) else ():
+    before, before_id = {}, {}
+    last_file = L.read_json(os.path.join(P.DATA, f"contacts_{session}.json"), {}) or {}
+    for sid, x in (last_file.get("people") or {}).items():
         before[(sid[0], last(x.get("name") or ""), (x.get("key") or " ")[0])] = x
+        if x.get("id") and last_file.get("ids") == "legislature":
+            before_id[str(x["id"])] = x  # (the same member by PersonID: familiar())
         # (and by surname alone where it's the only one: "Rey Garofano" is "Golrang \"Rey\" Garofano" in the list)
         k = (sid[0], last(x.get("name") or ""), "")
         before[k] = None if k in before else x
@@ -99,12 +162,17 @@ def build(session):
     for h, d, m in rows:
         k = seen[(h, d)] = seen.get((h, d), -1) + 1
         sid = f"{h}:{d}{'abcdefgh'[k]}"
-        prev = before.get((h, last(m["name"]), name_key(m["name"])[:1])) or before.get((h, last(m["name"]), "")) or {}
+        prev = before_id.get(str(m["id"])) or before.get((h, last(m["name"]), name_key(m["name"])[:1])) or before.get((h, last(m["name"]), "")) or {}
         tel = phone(m.get("phone")) or prev.get("phone")
         first = re.sub(r'^"|"$', "", m["first"].split()[0]) if m["first"] else ""
         lid = ls.get((h, last(m["last"]), first[:1].lower())) or ls.get((h, last(m["last"]), ""))
+        was = before_id.get(str(m["id"])) or {}
+        shown = familiar(m, one_of(m, os_given.get((h, last(m["last"]), norm(m["district"])))),
+                         (was.get("name") or "").split()[0] if last(was.get("name") or "") == last(m["last"]) else "",
+                         L.text((ls_people.get(str(lid)) or {}).get("nickname")) if lid else "")
+        home = phone(m.get("homePhone"))
         people[sid] = {
-            "name": m["name"], "key": name_key(m["name"]), "id": m["id"], "party": m["party"],
+            "name": shown, "key": name_key(shown), "id": m["id"], "party": m["party"], "_home": home,
             **({"legiscanId": str(lid)} if lid else {}),
             "email": m.get("email") or prev.get("email") or m.get("ownEmail") or None, "form": None,
             "phone": tel, "phones": [["Phone", tel]] if tel else [],
@@ -117,21 +185,26 @@ def build(session):
                 continue
             e = comms[h].setdefault(committee_key(c[1]), {"name": c[1], "chair": None, "viceChair": None,
                                                          "rankingMinority": None, "meets": None, "members": []})
-            e["members"].append(m["name"])
+            e["members"].append(shown)
             r = role.lower()
             if r == "chair":
-                e["chair"] = m["name"]
+                e["chair"] = shown
             elif r in ("vice chair", "vice-chair"):
-                e["viceChair"] = m["name"]
+                e["viceChair"] = shown
     for h in comms:
         for e in comms[h].values():
             e["members"].sort(key=lambda n: name_key(n).split()[-1])
     # A line many members share is the State House's message line (the House's Sergeant at Arms, the Senate's office).
     shared = {t for t in (x["phone"] for x in people.values()) if t and sum(1 for y in people.values() if y["phone"] == t) > 5}
     for x in people.values():
+        home = x.pop("_home")
         if x["phone"] in shared:
             x["phones"] = [["State House (messages)", x["phone"]]]
             x["office"] = OFFICE
+            if home and home not in shared:
+                # (The member's own number, which the list gives where the page names only the message line: Anne
+                # Donahue's and Michael Marcotte's, shown before 2026-12-18 and lost for a run.)
+                x["phone"], x["phones"] = home, [["Phone", home]] + x["phones"]
     leaders = {}
     for h, (name, role, _) in (P.LEADERS.items() if now else ()):
         hit = next((x for sid, x in people.items() if sid[0] == h and last(x["name"]) == last(name)), None)

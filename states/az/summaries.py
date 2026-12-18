@@ -167,27 +167,38 @@ SERVICE_FROM = 2023  # (every year since 2026-12-18; the bulk files' index of 20
 LOOSE = re.compile(r"^(HOUSE SUMMARY|SENATE FACT SHEET):\s*(?:(\d{1,2})/(\d{1,2})/(\d{4,5}))?\s*(.*)$")
 
 
-def service_note(desc, posted):
+def service_note(desc, posted, year=None):
     """The service's Description -> the note Open States wrote: "SENATE FACT SHEET: 2/24/2026 HHS As Vetoed" padded to
-    "02/24/2026", an undated one ("HOUSE SUMMARY: Natural Resources, Energy & Water") given the day it was posted."""
+    "02/24/2026", an undated one ("HOUSE SUMMARY: Natural Resources, Energy & Water") given the day it was posted. year:
+    the session's; a note dated outside it, the year before or the year after is given the day it was posted instead,
+    when that day is in them ("SENATE FACT SHEET: 03/07/2032 HHS As Vetoed" for SB 1248 of 2023, "06/19/2022" for
+    SB 1740 of 2025, 2026-12-18): a mistyped year would sort the document first or last. Run again on a note already
+    made, it changes nothing else."""
     note = re.sub(r"\s+", " ", desc or "").strip()
     m = LOOSE.match(note)
     if not m:
         return note
+    has_day = bool(re.match(r"\d{4}-\d\d-\d\d", posted or ""))
     if m[4]:
         # (A year typed with a digit too many, "01/23/20224" on eleven Senate fact sheets of 2024, is the year: "2024".)
         mo, d, y = int(m[2]), int(m[3]), m[4] if len(m[4]) == 4 else m[4][:2] + m[4][-2:]
-    elif re.match(r"\d{4}-\d\d-\d\d", posted or ""):
+        if year is not None and not year - 1 <= int(y) <= year + 1 and has_day and year - 1 <= int(posted[:4]) <= year + 1:
+            y, mo, d = posted[:4], int(posted[5:7]), int(posted[8:10])
+    elif has_day:
         y, mo, d = posted[:4], int(posted[5:7]), int(posted[8:10])
     else:
         return note
     return f"{m[1]}: {mo:02d}/{d:02d}/{y} {m[5]}".strip()
 
 
-def apply_log(log, rows):
+def apply_log(log, rows, year=None):
     """Reduces the service's change log into log ({"HB2001 https://...": [note, item, type, posted]}): the latest row
     (highest Item) per bill and address wins; staff summaries and fact sheets (Document_Type "S") only. Returns the
-    number of rows that changed something."""
+    number of rows that changed something. year: the session's (service_note()); the notes already in the log are read
+    again with it, so a rule added later reaches rows the log kept."""
+    if year is not None:
+        for v in log.values():
+            v[0] = service_note(v[0], v[3], year)
     changed = 0
     for r in sorted(rows, key=lambda r: int(r.get("Item") or 0)):
         if r.get("Document_Type") != "S" or not r.get("Bill_Number") or not r.get("URL"):
@@ -198,7 +209,7 @@ def apply_log(log, rows):
         if k in log and log[k][1] >= item:
             continue
         posted = r.get("Transaction_Date") or ""
-        log[k] = [service_note(r.get("Description"), posted), item, r.get("Transaction_Type") or "A", posted]
+        log[k] = [service_note(r.get("Description"), posted, year), item, r.get("Transaction_Type") or "A", posted]
         changed += 1
     return changed
 
@@ -243,7 +254,7 @@ def service_index(years, call=None, partial=None):
             el = call("DocumentsFromDate", SessionID=sid, StartDate=start)
             log = st["service"]
         rows = [d.attrib for d in el] if el is not None else []
-        changed = apply_log(log, rows)
+        changed = apply_log(log, rows, year)
         bills = bills_of(log)
         if whole and year < today.year and not bills:
             raise LS.Stop(f"documents of {year}: the service listed none")  # (a past session has hundreds: keep the last copy)
