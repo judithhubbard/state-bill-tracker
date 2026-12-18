@@ -11,14 +11,15 @@ What each Open States field becomes:
   description is ALISON's own wording, with " (Committee)" added on committee steps ("Read for the Second Time and
   placed on the Calendar (Education Policy)"), taken off here into the line's committee as ALISON has it. Open States
   lists a bill's actions newest first; ALISON's order within a day is the reverse of it. An Act number in a line
-  becomes actNbr (Open States' copy usually has none: the law's Act number is missing).
+  becomes actNbr (Open States' copy usually has none); else the Act number the law's enacted fiscal note names
+  (states/al/acts.py, data/al/<year>/acts.json: about half of the laws).
 - votes: each roll call, member by member (yes Y, no N, abstain A, not voting P, as ALISON's), tied to a voting line of
   the same day and house as legiscan_source.py does: by its "Roll Call N" where the line has one, else by kind.
 - versions (Introduced, Engrossed, Enrolled) -> the PDF links; related bills marked "companion" -> the companion.
 - texts: fetch.py's texts.json for the year when states/al/openstates.py has read the introduced PDFs (synopsis,
   byline, title), else nothing.
 
-What it lacks: the Act number and act summary of laws, the committee on "Reported Out of Committee" lines (Open
+What it lacks: the act summary of laws, the Act number of laws without an enacted fiscal note, the committee on "Reported Out of Committee" lines (Open
 States adds none there: the bill's last referral stands in), hearings (agendas), and the BIR roll calls not on a line.
 
 Checking it: `python3 states/al/openstates_source.py --compare 2026` builds 2026 from both copies (after
@@ -170,6 +171,8 @@ def load(year):
         return _CACHE[year]
     folder = os.path.join(P.DATA, str(year))
     seats, bills, lines, votes = {}, [], [], {}
+    from states.al import acts as ACTS
+    act_nbrs = ACTS.numbers(year)  # from the laws' enacted fiscal notes (states/al/acts.py)
     recs = list(records(year))
     roster, raw = _roster(recs), _texts_raw(folder)
     for b in recs:
@@ -234,7 +237,7 @@ def load(year):
             "_sponsors": sponsors, "subject": "; ".join(_text(s) for s in b.get("subject") or [] if _text(s)),
             "shortTitle": _text(b.get("title")), "allCommittees": ", ".join(dict.fromkeys(comms)),
             "currentStatus": status if status.startswith("Pending Committee Action") else "",
-            "lastAction": status, "lastActionDate": last, "actNbr": act, "actSummary": None,
+            "lastAction": status, "lastActionDate": last, "actNbr": act or act_nbrs.get(num), "actSummary": None,
             "companionInstrumentNbr": same[0] if len(same) == 1 else None,
             **{f: None for f in TEXT_FIELD.values()}, **links,
             "_url": b.get("openstates_url"),

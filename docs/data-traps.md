@@ -1193,7 +1193,6 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   2"), so each total is read on its own. Every PDF read must have members' marks adding up to its own totals, else it
   isn't kept. data_check FAILs on a roll call from these PDFs whose voter isn't matched to a member, and on a
   Legislature's calendar (data/me/meetings.json) not read for three days (cancelled meetings would still show).
-=======
 - **An official list of laws typed by hand (2026-12-18).** Rhode Island's Law Revision Office lists (states/ri/laws.py)
   agree with LegiScan's laws bill for bill once their slips are read past: rows with another bill's number (2025's
   chapter 334 "S0983aa" is S 893; 2026's chapters 75 and 76 both "H8230"), dates of another year ("06/19/27", "04/20/16"),
@@ -1204,3 +1203,9 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   "held for further study" in January; both are chapters, Sub A). data_check's check_law_list() compares the list with
   the laws here bill by bill (FAIL: a listed bill that isn't a law here, a law of a finished year not in the list, a
   listed chapter missing from its record), for any state whose converter has `law_list()`.
+- **A two-word surname run onto its neighbor in a roll call (Iowa, 2026-12-18).** Open States' 2023-24 Iowa Senate roll
+  calls write "Dawson De Witt" as one voter; states/ia/convert.py's `rejoin()` kept "Dawson" and dropped Rocky De Witt, so
+  45 roll calls (De Witt absent) named one member too few. Found by comparing with the Senate Journal's roll calls (now
+  the source of passages: states/ia/journals.py `passages()`); `rejoin()` keeps both. The check: Iowa's journals.py
+  `checks()` (data_check's check_journals) FAILs a journal roll call whose groups don't add up to the house (100, 50, up
+  to 3 fewer for vacancies) and LOOKs when more than 1 in 50 name other members than Open States' copy of the same vote.

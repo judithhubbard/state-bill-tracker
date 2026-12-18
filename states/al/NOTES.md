@@ -192,8 +192,8 @@ through fallback.py (which also serves LegiScan's copy, the second fallback, if 
 Open States copies ALISON closely: the history lines in the Legislature's own words ("(Education Policy)" added on
 committee steps, taken off into the line's committee), each roll call member by member (yes, no, abstain, not voting:
 ALISON's Y, N, A, P; the member counts match), lead sponsors with party and district, companions ("companion" related
-bills: 17% of bills, as ALISON's), and the text PDFs. It lacks the Act numbers and act summaries of laws (laws show
-without an Act number; How says so), committee hearings, cosponsors, and a few members' full names ("Brock Colvin",
+bills: 17% of bills, as ALISON's), and the text PDFs. It lacks the Act numbers (about half come from the laws' enacted fiscal notes since 2026-12-18,
+below; How says so) and act summaries of laws, committee hearings, cosponsors, and a few members' full names ("Brock Colvin",
 "Mary Moore", "Greg Barnes", "J.T. 'Jabo' Waggoner" for ALISON's "William Brock Colvin", "M. Moore", "Gregory Barnes",
 "J. T. 'Jabo' Waggoner"; the same form in votes and sponsors, and member links go by district).
 
@@ -214,6 +214,24 @@ API.
 The quota: Open States' free key allows 250 requests a day, shared with Iowa, the daily cross-check (about 70) and,
 only while their official downloads fail, Hawaii and Arizona (2026-12-16). If Alabama's session (from 2027-03-02) runs
 short, ask Open States for a higher limit.
+
+**Act numbers from the enacted fiscal notes (2026-12-18, owner-approved; states/al/acts.py).** Open States' records link
+each bill's fiscal notes (documents "Fiscal Note: Introduced" ... "Fiscal Note: Enacted"), PDFs on alaleg.gov/files/
+(no robots.txt; not the /graphql endpoint): the Fiscal Division's note on the law as enacted names the Act in its first
+sentence, "Senate Bill 173 (Act 2026-532) as enacted, ...", also written "(Act2026-600)", "Act 2026-603" and "Act
+(2026-611)". openstates.py, after the texts, reads each enacted note once (a second apart; a failure or a note naming no
+Act asked again after a week) into data/al/<year>/acts.json; openstates_source.py gives the bill that Act number when
+its history has none, so the law shows "Became law: Act 2026-532" and links the Secretary of State's act page
+(arc-sos.state.al.us bars all programs in robots.txt: linked only, never read). Checked on 2026 (`python3
+states/al/acts.py 2026 --fetch --check`, 197 requests from this computer): 197 of 1,046 bills have an enacted note, all
+197 read, every Act number the same as the official copy's; `openstates_source.py --compare 2026` then differs on 188
+laws' Act numbers (none: no enacted note) instead of 434, and on no other Act number: 172 of 360 laws (48%) get theirs.
+The rest stay without one (local bills and others the Fiscal Division wasn't asked to note). Not a source of Act numbers:
+the Legislature's "Executive Amendments" page (alaleg.gov/legislation-and-laws/executive-amendments, served as HTML: 2024
+SB63, HB275, SB289, SB157; 2025 SB25, SB310, HJR273; 2026 SB228, HB95, HJR4) links the governor's messages
+(".../2026RS/ExecutiveAMDT-HB95.pdf", "returning House Bill 95 ... without my signature and with the below executive
+amendment"), which come before any Act and name none; not read by the programs. Bill-number PDFs weren't probed to
+rebuild status (not decided).
 
 ## LegiScan as a fallback (prepared 2026-12-03, OFF)
 

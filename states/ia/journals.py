@@ -21,6 +21,7 @@ one (the Senate's histories have none: the journal's counts are the vote's), and
 its count.
 """
 import os, re
+from collections import Counter
 from datetime import date, timedelta
 
 GROUPS = {"yeas": "Y", "ayes": "Y", "nays": "N", "noes": "N", "excused": "E", "absent": "A", "present": "B",
@@ -209,6 +210,157 @@ def committee_bill_days(secs):
     return out
 
 
+def passage_days(secs):
+    """The days a history records a floor vote on a bill, by house: {("H", "2026-02-23"): {"HF2498", ...}} ("Passed House,
+    yeas 89, nays 0.", "Failed to pass Senate, ..."): that day's journal prints the roll call member by member."""
+    out = {}
+    for k, s in secs.items():
+        for d, h, t in s.get("actions") or []:
+            m = re.match(r"(?:Passed|Failed to pass) (House|Senate)\b", t or "")
+            if d and m:
+                out.setdefault((m.group(1)[0], d), set()).add(k)
+    return out
+
+
 def next_days(day, n=7):
     d = date.fromisoformat(day)
     return [(d + timedelta(days=i)).isoformat() for i in range(1, n + 1) if (d + timedelta(days=i)).weekday() < 5]
+
+
+# ---- Floor roll calls (2026-12-18) ----
+# Each passage is printed member by member: "On the question “Shall the bill pass?” (S.F. 137), the vote was: / Yeas,
+# 47: / Alons   Bisignano   Blake ... / Nays, none. / Absent, 3: / Bennett   Celsi   Koelker" (the Senate) or "On the
+# question “Shall the bill pass?” (H.F. 2498) / The ayes were, 89: / Andrews   Baeth ... Grassley, Spkr. ... Wills, /
+# Presiding / The nays were, none. / Absent or not voting, 11: / Amos Jr. ..." (the House): names in columns two or more
+# spaces apart. Joint resolutions: "Shall the joint resolution be adopted?" (and, for a few, "Shall the resolution be
+# adopted?" with "(S.J.R. 9)"). A veto override would read "Shall the bill pass, the objections of the Governor to the
+# contrary notwithstanding?"; none in 2023-26.
+
+QUESTION = re.compile(r"On the question\s+[“\"]Shall the (bill|joint resolution|resolution) (?:pass|be adopted)"
+                      r"(?P<rest>[^”\"]*?)\??[”\"]\s*,?\s*\((?P<bill>[HS]\.\s*(?:F|J\.\s*R)\.\s*\d+)\)")
+FLOOR_GROUP = re.compile(r"^\s*(?:The\s+)?(Yeas|ayes|nays|yeas|Nays|Absent or not voting|Absent|Excused|Present|Not voting|"
+                         r"Rule 76 invoked)(?:\s+were)?\s*,\s*(none|\d+)\s*[:.]?\s*$", re.I)
+# "Rule 76 invoked, 1: Jones": a House member excused from voting for a conflict of interest (House Rule 76).
+FLOOR_CODE = {"yeas": "Y", "ayes": "Y", "nays": "N", "absent or not voting": "A", "absent": "A", "not voting": "A",
+              "excused": "E", "present": "B", "rule 76 invoked": "B"}
+FLOOR_END = re.compile(r"^\s*(?:On the question|The (?!ayes|nays|yeas)\w|[A-Z][A-Za-z.' -]+ (?:of [A-Z][a-z]+ )?(?:moved|asked)\b|"
+                       r"(?:House|Senate) (?:File|Joint Resolution) \d+\s*$|[A-Z][A-Z ,&'\-]{8,}$)")
+
+
+def floor_names(lines):
+    """A grid of names, columns two or more spaces apart -> ["Alons", "Trone Garriott", "Grassley", "Johnson, C.", ...]
+    ("Grassley, Spkr." and "Wills, / Presiding", the presiding officer, lose their titles)."""
+    out = []
+    for ln in lines:
+        for tok in re.split(r"\s{2,}", ln.strip()):
+            tok = tok.strip()
+            if not tok:
+                continue
+            if re.fullmatch(r"Presiding|President|Spkr\.?|Speaker", tok):
+                continue  # the line after "Wills,"
+            tok = re.sub(r",\s*(?:Spkr\.?|Speaker|Presiding|President|Pres\.)$", "", tok).rstrip(",").strip()
+            if tok:
+                out.append(tok)
+    return out
+
+
+def passages(text, h, day):
+    """One journal's floor roll calls on bills and joint resolutions: ([{"bill": "SF137", "day": the journal's day,
+    "house": h, "override": bool, "counts": {"Y": 47, "N": 0, "A": 3}, "names": {"Y": [...], "N": [], "A": [...]}}],
+    the number left out because a group's names don't add up to its count)."""
+    lines = [ln for ln in (text or "").replace("\f", "\n").split("\n") if not PAGE_HEAD.match(ln)]
+    out, bad = [], 0
+    i = 0
+    while i < len(lines):
+        if not re.match(r"\s*On the question", lines[i]):
+            i += 1
+            continue
+        # The question can run onto the next lines: "... be adopted and agreed to?” (H.J.R. 2004)".
+        m = QUESTION.match(re.sub(r"\s+", " ", " ".join(x.strip() for x in lines[i:i + 3])))
+        if not m:
+            i += 1
+            continue
+        bill = re.sub(r"[\s.]", "", m.group("bill")).upper()
+        override = "objections" in (m.group("rest") or "").lower()
+        counts, names, cur = {}, {}, None
+        j = i + 1
+        while j < len(lines) and j < i + 80:
+            ln = lines[j]
+            g = FLOOR_GROUP.match(ln)
+            if g:
+                cur = FLOOR_CODE[g.group(1).lower()]
+                counts[cur] = counts.get(cur, 0) + (0 if g.group(2).lower() == "none" else int(g.group(2)))
+                names.setdefault(cur, [])
+            elif cur and ln.strip() and FLOOR_END.match(ln):
+                break
+            elif cur and ln.strip():
+                names[cur] += floor_names([ln])
+            j += 1
+        if "Y" in counts and all(len(names.get(c, [])) == n for c, n in counts.items()):
+            out.append({"bill": bill, "day": day, "house": h, "override": override, "counts": counts, "names": names})
+        else:
+            bad += 1
+        i = max(j, i + 1)
+    return out, bad
+
+
+def checks(session):
+    """test/data_check.py's checks of the floor roll calls (check_journals()): [(kind, message)]. Every roll call's groups
+    add up to the house (100, 50; up to 3 fewer for vacant seats); few are left out; every name has a seat; where Open States has the same vote (same bill,
+    house and day), the tallies and each member who didn't vote yes agree (2023-24's Open States copy dropped Rocky De
+    Witt from "Dawson De Witt": 45 roll calls, docs/data-traps.md)."""
+    from states.ia import convert as C
+    got, bad = read_passages(C.folder(session))
+    out = []
+    n = sum(len(v) for v in got.values())
+    if not n:
+        return out
+    size = {"H": 100, "S": 50}  # a vacant seat isn't listed: the Senate's 49 on HF 2801 of October 2026
+    off = [(b, e["house"], e["day"], sum(e["counts"].values())) for b, es in got.items() for e in es
+           if not size[e["house"]] - 3 <= sum(e["counts"].values()) <= size[e["house"]]]
+    if off:
+        out.append(("FAIL", f"{session}: {len(off)} journal roll calls don't add up to the house, e.g. {off[:3]}"))
+    if bad > max(2, n // 100):
+        out.append(("LOOK", f"{session}: {bad} journal roll calls left out (a group's names don't add up to its count), {n} read"))
+    jf = C.journal_floor(session)
+    loose = Counter(m[0] for es in jf.values() for e in es for m in e["members"] if "?" in m[0])
+    if sum(loose.values()) > n // 10:
+        out.append(("LOOK", f"{session}: names in journal roll calls with no seat: {loose.most_common(5)}"))
+    _, secs = C.chains(session)
+    both = differ = 0
+    eg = []
+    for bill, es in jf.items():
+        if bill not in secs:
+            continue
+        osv = C.os_votes(session, secs[bill])
+        for e in es:
+            o = [v for v in osv if v["h"] == e["h"] and v["day"] == e["day"] and (v["y"], v["n"]) == (e["y"], e["n"])]
+            if not o:
+                continue
+            both += 1
+            if not any(sorted(map(tuple, v["members"])) == sorted(map(tuple, e["members"])) for v in o):
+                differ += 1
+                eg.append((bill, e["h"], e["day"]))
+    if differ > max(2, both // 50):
+        out.append(("LOOK", f"{session}: {differ} of {both} journal roll calls name other members than Open States' copy "
+                            f"of the same vote, e.g. {eg[:3]}"))
+    return out
+
+
+def read_passages(folder):
+    """Every journal's floor roll calls on bills: ({"SF137": [entry, ...]}, how many were left out)."""
+    out, bad = {}, 0
+    d = os.path.join(folder, "journals")
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        m = re.fullmatch(r"([HS])(\d{4})(\d\d)(\d\d)\.txt", f)
+        if not m:
+            continue
+        try:
+            text = open(os.path.join(d, f), encoding="utf-8", errors="replace").read()
+        except OSError:
+            continue
+        got, b = passages(text, m.group(1), f"{m.group(2)}-{m.group(3)}-{m.group(4)}")
+        bad += b
+        for e in got:
+            out.setdefault(e["bill"], []).append(e)
+    return out, bad

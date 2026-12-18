@@ -60,9 +60,10 @@ the next one once its prefiled bills are listed, into data/ia/<first year>/ (202
 - journals/<H20260219>.txt: the House or Senate Journal of a day (/docs/publications/HJNL/20260219_HJNL.pdf, SJNL for
   the Senate, as text by pdftotext -layout), read once (2026-11-22): their committee reports print each committee's
   final vote member by member ("Final Vote: Yeas, 18: Bousselot, ... Nays, 2: Knox and Schultz. Excused, none."; the
-  House's only since 2025). The days of the histories' committee reports (`journal_days()`, states/ia/journals.py), the
-  newest first; EARLY_JOURNALS (6) requests each run before the histories' backfill, the rest with the extras. About
-  500 for the 90th and 91st General Assemblies. A day without a journal (404) is noted and not asked again.
+  House's only since 2025), and every floor vote member by member (since 2026-12-18). The days the histories record a
+  passage (both houses, both General Assemblies) first, then the days of their committee reports (`journal_days()`,
+  states/ia/journals.py), each group newest first; EARLY_JOURNALS (6) requests each run before the histories' backfill,
+  the rest with the extras. About 600 for the 90th and 91st General Assemblies. A day without a journal (404) is noted and not asked again.
 - state.json: each bill's signal ("sig", its last action and date) when its history was read, the day it was read
   ("read"), bills that answer 404 ("absent"), texts read or absent, and when the lists were read.
 And into data/ia/members/<first year>/: house.html and senate.html (/legislators/house?ga=91: name, district, party,
@@ -578,7 +579,12 @@ def journal_days(ga, folder):
         out.add((h, day))
         if h == "H":
             out |= {(h, d) for d in J.next_days(day, 3)[:2]}
-    return sorted(((h, d) for h, d in out if d <= TODAY.isoformat()), key=lambda x: (x[1], x[0]), reverse=True)
+    # Floor roll calls by member (2026-12-18): every day a history records a passage, both houses and both General
+    # Assemblies, and these first (newest first): most days with a committee report also have passages.
+    floor = set(J.passage_days(secs))
+    out |= floor
+    return sorted(((h, d) for h, d in out if d <= TODAY.isoformat()),
+                  key=lambda x: ((x in floor), x[1], x[0]), reverse=True)
 
 
 def journals(ga, folder, state, limit=None):
