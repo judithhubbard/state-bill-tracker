@@ -660,8 +660,8 @@ const BillFacts = (() => {
   // accompanying veto message to the Committee on ...", Mississippi's "The veto was referred to the ... Committee",
   // Kansas's "No override vote in the House: the veto stands", Kentucky's "The veto stands: the bill and the veto message
   // went to the Secretary of State", South Carolina's "The House tabled the veto (no override vote)", Oregon's "Motion to
-  // lay bill, together with Governor's message, on the table", Vermont's "Notice Calendar: Governor's Veto", Virginia's
-  // "Requires 67 affirmative votes to override Governor's veto", Idaho's "The Senate voted on overriding the veto" (the
+  // lay bill, together with Governor's message, on the table", Vermont's "Notice Calendar: Governor's Veto" and "Text of
+  // Governor's message", Virginia's "Requires 67 affirmative votes to override Governor's veto", Idaho's "The Senate voted on overriding the veto" (the
   // vote's own line names the result), Nevada's "The governor's veto message was read in the Assembly" and the VETO_AUTO
   // lines. (Never on the veto's own day, vetoPaper(): there the veto outranks them, WEIGHT.)
   const VETO_PAPER = new RegExp([
@@ -670,7 +670,7 @@ const BillFacts = (() => {
     "^veto received\\b", "governor'?s veto message entered", "veto message (?:was )?(?:referred|sent) to", "sent the veto message to committee",
     "motion to refer the bill and (?:the )?accompanying veto message", "^the veto was referred to", "^no override vote\\b",
     "veto stands: the bill and the veto message", "tabled the veto", "together with (?:the )?governor'?s message, on the table",
-    "^(?:notice|action) calendar: governor.s veto", "^requires [\\d/]+ (?:affirmative votes|members present)",
+    "^(?:notice|action) calendar: governor.s veto", "^text of (?:the )?governor.s (?:veto )?message", "^requires [\\d/]+ (?:affirmative votes|members present)",
     "voted on overriding the veto", "took up the governor'?s veto", "^total veto stands\\b",
     VETO_AUTO.source,
   ].join("|"), "i");

@@ -2457,7 +2457,9 @@ function overrideSteps(b) {
     const state = open && next ? "now" : "ahead"; next = false;
     return { h, state, label: short(h), tip: state === "now" ? `The ${HOUSE[h]} votes on the override next` : `Then the ${HOUSE[h]}` };
   });
-  return { steps, lost: b.stage === 6 && vs.some((v) => !voteCarried(v)), law: b.stage === 5 };
+  // (The veto stands once no more votes can come, whatever was voted: Vermont's H.158 of 2023-24, overridden by the House
+  // 112-32 and sustained by the Senate 17-13 in a roll call not among its votes, read "Law" ahead.)
+  return { steps, lost: b.stage === 6 && (vs.some((v) => !voteCarried(v)) || !open), law: b.stage === 5 };
 }
 function overrideRoad(b) {
   const os = overrideSteps(b);
@@ -2473,7 +2475,7 @@ function overrideRoad(b) {
     next = false;
     return `<span class="rp ${state}" title="${esc(state === "now" ? `The ${HOUSE[h]} votes on the override next` : `Then the ${HOUSE[h]}`)}">${esc(short(h))}</span>`;
   });
-  const lost = vs.some((v) => !voteCarried(v));
+  const lost = os.lost;
   const line = (on) => `<span class="rl${on ? " on" : ""}"></span>`;
   return `<div class="ovroad${b.vers.length && !UNI ? " narrow" : ""}${os.law ? " law" : ""}" role="img" aria-label="${esc(`Override: ${order.map((h) => { const v = vs.filter((x) => x.house === h).pop(); return `${HOUSE[h]} ${v ? `${voteCarried(v) ? "overrode" : "failed"} ${v.yes}–${v.no}` : "not yet"}`; }).join("; ")}`)}">`
     + `<span class="rh">Override</span>${pills[0]}${line(vs.some((v) => v.house === order[0] && voteCarried(v)))}${pills[1]}${line(false)}<span class="rp ${os.law ? "done" : lost ? "stop" : "ahead"}">${os.law ? "✓ Law" : lost ? "Veto stands" : "Law"}</span></div>`;

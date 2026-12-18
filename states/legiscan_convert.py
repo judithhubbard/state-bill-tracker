@@ -930,7 +930,7 @@ def load_session(R, session):
     # (A vote the record says failed with more yeas than nays, short of what the question needs: states/vote_result.py.)
     from states import vote_result
     for r in recs:
-        vote_result.mark(r)
+        vote_result.mark(r, os.path.basename(os.path.normpath(R.data_dir)))
     return recs, index, fetched(S.folder, R.timezone)
 
 
