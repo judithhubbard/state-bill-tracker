@@ -2194,7 +2194,8 @@ pst.addEventListener("click", (e) => {{
 // the page shown again, the one clicked keeping the focus.
 function toggleStar(b) {{
   const [session, num, last] = b.dataset.k.split("|"), w = readWatch(b.dataset.st), k = `${{session}}:${{baseNum(num)}}`;
-  if (k in w) delete w[k]; else {{ w[k] = {{ seen: last, stance: null }}; countUse("issue/starred"); countUse(`issue/starred${{location.pathname}}`); countUse(`starred/${{b.dataset.st}}/${{baseNum(num)}}`); }}
+  if (k in w) delete w[k]; else {{ w[k] = {{ seen: new Date().toISOString().slice(0, 10), stance: null }};  // (A new star is seen now, 2026-12-18, the owner: a bill just starred showed as news on Your bills, the page it was starred on knowing an older last step.)
+  countUse("issue/starred"); countUse(`issue/starred${{location.pathname}}`); countUse(`starred/${{b.dataset.st}}/${{baseNum(num)}}`); }}
   writeWatch(b.dataset.st, w);
   const label = b.getAttribute("aria-label").replace(/^(On|Add to) your watchlist: /, ""), inRow = !!b.closest("ul.bills");
   for (const s of document.querySelectorAll(`button.star[data-st="${{b.dataset.st}}"][data-k="${{CSS.escape(b.dataset.k)}}"]`)) s.outerHTML = starBtn(b.dataset.st, b.dataset.k, label);

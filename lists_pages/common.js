@@ -329,7 +329,7 @@ const BulkWatch = (() => {
     for (const x of rows) {
       const w = readWatch(x.st), k = `${x.session}:${x.num}`;
       if (k in w) continue;
-      w[k] = { seen: x.last || day, stance: explicitSide(l, x) };
+      w[k] = { seen: day || new Date().toISOString().slice(0, 10), stance: explicitSide(l, x) };  // (A new star is seen now, 2026-12-18, the owner: a bill just starred showed as news on Your bills, the page it was starred on knowing an older last step.)
       writeWatch(x.st, w);
       (entries[x.st] ||= {})[k] = w[k];
     }

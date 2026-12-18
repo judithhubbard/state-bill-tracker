@@ -31,6 +31,9 @@ main { max-width: 760px; margin: 0 auto; }
 a { color: var(--navy); }
 a:hover { color: var(--hover); }
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--hover); outline-offset: 2px; border-radius: 2px; }
+/* (A box to type in shows focus quietly, in the site's own color: it is focused for typing as soon as a form opens, and a
+   thick gold ring read as a warning. 2026-12-18, the owner, the "Email me updates" box on Your bills.) */
+input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):focus-visible, textarea:focus-visible { outline: 2px solid var(--navy); outline-offset: 1px; border-radius: 8px; }
 .back { margin: 0 0 14px; font: 600 14px/1.2 var(--body); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
 /* The site links at the right, as on the state pages and the front page (2026-12-13, the owner). */
 .back .sitenav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }

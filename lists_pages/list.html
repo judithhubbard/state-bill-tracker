@@ -330,7 +330,8 @@ $("bills").addEventListener("click", (e) => {
   const x = ROWS.find((r) => r.st === st && +r.session === +session && baseNum(r.full || r.num) === num);
   const on = !(k in w);
   // (A star never picks a side, 2026-12-05, the owner: "no side yet" until the person picks one in the bill's card.)
-  if (on) { w[k] = { seen: x?.last || today(), stance: null }; countUse("list/starred"); } else { delete w[k]; countUse("list/unstarred"); }
+  if (on) { w[k] = { seen: today(), stance: null };  // (A new star is seen now, 2026-12-18, the owner: a bill just starred showed as news on Your bills, the page it was starred on knowing an older last step.)
+  countUse("list/starred"); } else { delete w[k]; countUse("list/unstarred"); }
   writeWatch(st, w);
   for (const s2 of document.querySelectorAll(`button[data-star="${CSS.escape(b.dataset.star)}"]`)) {
     s2.setAttribute("aria-pressed", String(on));
