@@ -1184,3 +1184,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   inside a sentence. read() in states/oh/analyses.py knew only "▪", so 702 of 2021's and 451 of 2023's summaries ran
   every bullet into one line with the marks in it. read() now maps them to its own marks first (the arrow to "→");
   data_check's "bullet marks inside a line" FAIL now also looks for U+F076, U+F06F, U+F0F0, U+F07F, U+F0E0 and "□".
+- **An official list with its own mistakes (Oklahoma's Secretary of State, 2026-12-18).** The office's file of enrolled
+  measures (states/ok/sos.py) agrees with the records' laws and vetoes in every Legislature from 2015-16 to 2025-26
+  (2025-26: 941 laws, 63 vetoes standing; one 2018 veto, HB 1608, isn't in it), so it gives each law's chapter. But its
+  notes and dates aren't the governor's: five laws of 2025-26 it calls "LWOS" (without signature) LegiScan shows
+  "Approved by Governor", and SB 480 of 2025's signed copy carries the signature; its "date signed" is often the day the
+  office received the bill (HB 1122 of 2025: signed May 3, a Saturday, "05/05/2025"), and some are mistyped
+  ("05/06/205"). So it settles only what the history lacks, and disagreements are listed, not applied: data_check's
+  `official_counts()` LOOK names them, and FAILs when a finished Legislature's laws or vetoes differ from the file's by
+  more than 2.

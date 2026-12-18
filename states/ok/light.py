@@ -25,4 +25,22 @@ def what(session, data=None):
 # vetoes names it (57th Legislature); by hand into states/ok/light_outcomes_2019.json (states/light_settle.py's kept()).
 # oklegislature.gov's robots.txt bars every agent ("Disallow: /"), so its pages aren't read.
 from states import light_settle as _LS
-settle = _LS.kept("ok")
+_kept = _LS.kept("ok")
+
+
+def settle(session, recs, data):
+    """The kept outcomes, then each law's chapter from the Secretary of State's file of enrolled measures
+    (states/ok/sos.py, data/ok/sos/legislation.json; 2026-12-18): `python3 states/light.py --settle ok` writes them
+    in, no download. Checked then: the laws and vetoes of 2015-2021 match the file's (794, 715, 683, 1,000 laws; one veto
+    the file lacks, HB 1608 of 2018)."""
+    _kept(session, recs, data)
+    from states.ok import sos as SOS
+    by = {}
+    for (y, c, n), xs in SOS.index().items():
+        if y in (session, session + 1) and c.endswith("R"):
+            by.setdefault(n, []).extend(xs)
+    for r in recs:
+        if r.get("stage") == 5 and not r.get("chapter") and not r.get("xs"):
+            c = next((SOS.chapter(x) for n in r.get("nums") or [] for x in by.get(n, []) if SOS.chapter(x)), None)
+            if c:
+                r["chapter"] = c

@@ -175,8 +175,12 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   3. Oklahoma: the Secretary of State's execleg.sos.ok.gov/json/dataLegislation.json (every enrolled measure since 2001:
      chapter, signed/filed dates, LWOS, veto, pocket veto, override; signed PDFs). Its robots.txt allows all, with
      "Content-Signal: search=yes,ai-train=no,use=reference", and bars AI crawlers by name: the owner to confirm. S.
+     **Built 2026-12-18** (states/ok/sos.py; states/ok/NOTES.md): chapters for every law, the governor's action where
+     LegiScan has none, the count check. Its robots.txt also ends with the site's own "User-agent: * / Disallow: /"
+     after Cloudflare's lines (RFC 9309 merges the two groups and the Allow wins): the owner to confirm before it runs.
   4. Oklahoma House floor and committee roll calls: former.okhouse.gov/<NN>LEG/OKH#####.TXT and
      /<NN>LEG/COMMVOTES/<DIR>/OKH#####.TXT (no robots.txt; "former" site may be retired). S-M.
+     **Built 2026-12-18** (states/ok/house_votes.py; first fill over about 35 runs).
   5. Rhode Island public-law numbers and dates: webserver.rilegislature.gov/Lawrevision/plshort/pl<yyyy>bil.htm (to 2002). S.
   6. Vermont off LegiScan: roll calls from the Journals (/Documents/<bien>/Docs/JOURNAL/hj<yymmdd>.pdf, sj...), agendas
      from /committee/loadAllMeetings/<bien> and /committee/agenda/<bien>/<id>, members from /people/loadAll/<bien>/House
@@ -191,7 +195,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   roster and committee chairs from rilegislature.gov; RI floor votes from votes.rilegislature.gov; Maine sponsors from the
   LD PDFs texts.py already reads. Tennessee: nothing open (all barred or 403); waits on OLIS. Out of date: the "asks
   automated readers not to read it" comments in states/vt/contacts.py and states/ri/contacts.py; states/ok/NOTES.md's
-  Sucuri note and "no chapter numbers". Owner's: LawMakerWeb is also at www.mainelegislature.org, whose robots.txt bars
+  Sucuri note and "no chapter numbers" (fixed 2026-12-18). Owner's: LawMakerWeb is also at www.mainelegislature.org, whose robots.txt bars
   only AI crawlers: not used (it would sidestep legislature.maine.gov's bar), part of the mid-January decision.
 
 ### When the site last checked (the owner said yes, 2026-12-17)

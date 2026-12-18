@@ -31,8 +31,8 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   2023-26, e.g. SB 123 of 2023, 45-0 in the Senate; the row reads "Override failed", docs/data-traps.md); checked
   2026-12-08 against the journals: the House's at former.okhouse.gov/Journals/HJ2025/2025%20HLeg%20Day65.pdf (no
   robots.txt), the Senate's at accessible.oksenate.gov/sites/default/files/<month>/sj20250529.pdf (allowed); in each
-  the second house received it and never voted before sine die. No chapter numbers, summaries or committee members in
-  the data; "What it does" isn't shown. Committee roll calls are dated the day before (or a weekend before) the history's
+  the second house received it and never voted before sine die. No chapter numbers (since 2026-12-18 from the Secretary
+  of State's file, below), summaries or committee members in the data; "What it does" isn't shown. Committee roll calls are dated the day before (or a weekend before) the history's
   report line, so `comm_vote_days = 4` (a shared option, default 0). 2023-24's Senate committee votes don't say
   "Committee" ("Senate: Judiciary: DO PASS"). Shell bills ("Schools; Education Reform Act of 2026; effective date."; about
   1,250-1,450 a Legislature) that never got past a committee are `shell` (`STATE.shellTip`/`shellNote` word them), and
@@ -165,8 +165,9 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   Representatives page's data (a Next.js page: slug, name, district, party, title "Representative-Elect", leadership) and
   each new member's page for email, Capitol phone and room (data/ok/house_pages.json, weekly): 75 R and 26 D, 25 new, as
   the House's own November 17 release and states/elected_2026.json. Returning members keep their LegiScan ids and names
-  (states/seated.py). The Senate stays build()'s (Open States and LegiScan): oksenate.gov and accessible.oksenate.gov
-  answer a Sucuri firewall page, and the State Election Board's results site (results.okelections.us) answers 403;
+  (states/seated.py). The Senate stays build()'s (Open States and LegiScan): oksenate.gov answers a Sucuri firewall
+  page (accessible.oksenate.gov did too on 2026-12-02, but answered its /senators page on 2026-12-18: reading the
+  Senate's roster there is on notes/todo.md, to be checked from GitHub's runners first), and the State Election Board's results site (results.okelections.us) answers 403;
   oklahoma.gov's results page only links to it, and its officer roster for 2026 isn't posted (2024's is). Half the Senate
   held over and no seat changed party, but a senator new in 2026 isn't shown until Open States lists them (check weekly).
   The leaders: the House's Speaker from okhouse.gov (Kyle Hilbert), the Senate's from P.LEADERS.
@@ -191,3 +192,62 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   2025-26 Legislature, keyed 2025 here). On the copy of 2026-06-28: 15 lines on 7 bills, e.g. HB 4126 of 2026, whose
   LegiScan record stops at the committee report of 2026-02-26 though it passed the House 91-5 on 03-25, and four
   conference bills' "Died in conference" (2026-05-14). Laws over a veto now keep the governor's reasons (`veto_memo()`).
+
+- **Chapters and the governor's actions from the Secretary of State (2026-12-18, the owner's).** states/ok/sos.py reads
+  the office's file of enrolled measures, execleg.sos.ok.gov/json/dataLegislation.json (one JSON list, about 4.9 MB,
+  14,271 entries since 2001: chamber, type, number, chapter, date signed, date filed, Legislature, year, session "1R"/
+  "2R"/"1S"..., and a note: "" signed, "LWOS", "VETO" or "VETO 04-23-24", "VETO-Override", "Pocket Veto", "LIV",
+  "SQ847"), in the LegiScan job after floor.py, at most once a day and only when it changed (ETag and Last-Modified:
+  a 304 otherwise), into data/ok/sos/legislation.json (the ETag and last try in file_times.json there, a name
+  state_hash.py leaves out of the build's key); a failure or a file that doesn't look like the list keeps the
+  last copy. Its robots.txt is Cloudflare's managed file: "User-agent: * / Content-Signal: search=yes,ai-train=no,
+  use=reference / Allow: /", AI crawlers barred by name, then the site's own closing "User-agent: * / Disallow: /"
+  (the two "*" groups merge under RFC 9309 and the Allow wins; the owner approved reading it). convert.py's
+  `settle_lines()` (a shared hook run after Open States' lines, states/legiscan_convert.py) adds to each law "Filed with
+  the Secretary of State as Chapter 160, O.S.L. 2025" on the day the office got it (the record's `chapter`), and, where
+  neither LegiScan's nor Open States' copy has the governor's action, the file's: signed (its date), without signature,
+  vetoed, pocket veto, line-item veto, and override lines a veto it shows overridden lacks, each marked "(the Secretary
+  of State's record)". Checked 2026-12-18 on the file as it stood: laws and vetoes standing agree exactly in every
+  Legislature, 2023-24 830 and 63 (25 laws over a veto, 5 pocket vetoes, 2 line-item), 2025-26 941 and 63 (51 over a
+  veto, 8 pocket, 1 line-item), and in the light years (2015 794 and 21, 2017 715 and 35, 2019 683 and 24, 2021 1,000 and
+  30; the file lacks one veto, HB 1608 of 2018); every law has a chapter (1,771 in 2023-26; the light years' through
+  states/ok/light.py's settle(), `python3 states/light.py --settle ok`, no download). No record's stage or dates changed;
+  762 records' latest step is now the filing. Where the two disagree nothing changes, and the data check lists them:
+  the file calls five laws "LWOS" that LegiScan shows approved (SB 418, SB 480, SB 657 of 2025; HB 3372, HB 4321 of
+  2026), and SB 480's signed copy (execleg.sos.ok.gov/documents/legislation/60th/2025/1R/SB/0480.pdf, a scan) carries
+  the governor's signature of May 14; and the file's "date signed" is often the day the office got the bill (HB 1122 of
+  2025: the copy says approved May 3, the file "05/05/2025"; and "05/06/205" for SB 991), so the governor's day stays
+  LegiScan's. The check: test/data_check.py's `official_counts()` hook (convert.py) LOOKs at the counts and the disputes
+  and FAILs when a finished Legislature's laws or vetoes differ from the file's by more than 2 (docs/data-traps.md).
+- **The House's own roll calls (2026-12-18, the owner's).** states/ok/house_votes.py reads former.okhouse.gov's plain-text
+  roll calls (no robots.txt: /robots.txt is a 404): floor, /<NN>LEG/OKH#####.TXT, numbered through the Legislature (the
+  60th's ran to 1971; the floor index, Legislation/ShowVotes.aspx, gives the newest number), and committee,
+  /<NN>LEG/COMMVOTES/<folder>/OKH#####.TXT, numbered within each committee's folder (folders aren't listed: 403; the
+  committee index, Committees/ShowVotes.aspx, an ASP.NET grid 20 rows a page, newest first, one year at a time, gives
+  each vote's folder and file; the year and the next page are form posts). Each file is read once, 1.5 s apart, at most
+  8 minutes a run when the LegiScan job has 15 minutes left, into data/ok/house_votes/<NN>.json.gz (the raw texts, so
+  the parser can change without reading them again; written only when they change; the index times in file_times.json
+  there, out of the build's key); newest Legislature first. The first fill, about 4,000 floor and
+  3,000 committee files for 2023-26 plus a few hundred index pages, takes about 35 runs (three days). Then: the
+  current year's index pages until one holds only files already read, every run from February to May and daily
+  otherwise; a finished year's index once. The "former" site may be retired (www.okhouse.gov has no roll calls yet): a
+  failure keeps what was read and never holds the run back, and the converter uses what's saved. convert.py's
+  `house_roll_calls()` (run on each regular session's records) matches each House file to its bill and to LegiScan's
+  vote: floor, the same day and a tally within 3, for third and fourth readings and veto overrides only (the emergency
+  clause, amendments, motions to reconsider are left out, as LegiScan's floor_vote() leaves them); committee, within
+  `comm_vote_days` (4) of the file's day, the nearest. The House's names and tally then replace LegiScan's; a passage
+  vote LegiScan lacks is added when the record has a step that day (a tally-only vote, `tally_votes`, gets its names);
+  a committee vote LegiScan lacks is added; a LegiScan House vote with no House file stays, counted (the data check's
+  LOOK; once a Legislature's committee index is read through, those are the ones to read over). Measured on samples
+  read 2026-12-18 (70 floor files at random through 2023-26, 115 committee files from the indexes' newest pages,
+  2023-24's Joint Committee on Appropriations and Budget and 2025-26's): every floor vote both have agreed, 66 of 66 on
+  the tally and 63 of 63 on the names (the other three were the history's tally alone, and got the names: HB 2827 of
+  2023, whose LegiScan roll call is described "House: , THIRD READING" and wasn't taken; HB 1910 of 2025's failed
+  third reading, 44-40, which LegiScan lacks; and HB 1576 of 2025's override, 76-12, whose LegiScan line is a day late); every
+  committee vote both have agreed, 81 of 81, tally and names; one committee vote was missing from the record (SB 1172 of
+  2023's in the Joint Committee on Appropriations and Budget, 27-5, May 27, 2024, which LegiScan has but whose history
+  has no committee step), added. So the "about one in ten" of LegiScan's committee votes off wasn't seen in these
+  samples; nothing LegiScan has is dropped. Names: "West (J)", "Caldwell (C)", "Crosswhite Hader"
+  match LegiScan's people by last name and the first name's or nickname's letters; a bare name two members shared
+  ("Lowe" after Jason Lowe left in 2025) is the one in LegiScan's ten newest House roll calls; "Mr. Speaker" is the
+  member no floor roll call names. Unmatched names stay as written ("H?Name"); the data check FAILs above 3.

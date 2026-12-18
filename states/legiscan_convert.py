@@ -256,6 +256,11 @@ class Rules:
         """A hook run on each included bill before its history is read: a state can add lines its own official source
         settles and LegiScan's record lacks (Maine's bill pages: `page_lines()` in states/me/convert.py)."""
 
+    def settle_lines(self, b, kind):
+        """A hook run on each included bill after Open States' lines are added: a state adds what an official record of
+        the outcome settles that both copies lack (Oklahoma's Secretary of State's file: each law's chapter, and the
+        governor's action where neither has it; states/ok/sos.py, 2026-12-18)."""
+
     def decode(self, action, chamber, b, kind):
         """One history line -> [(house, kind, text, extra)]; house "" where the line names none. extra may carry
         "tally": (yes, no) when the line's tally isn't written "Ayes N, Nays N" (tally_of), and "date" when the line's
@@ -727,6 +732,7 @@ def load_session(R, session):
                 from states import openstates_actions as OSA
                 got = OSA.merge(R, st, session, b, k, number(b["bill_number"]))
                 os_lines, os_bills = os_lines + got, os_bills + bool(got)
+            R.settle_lines(b, k)
             n = R.number(b)
             by_num[n], kinds[n] = b, k
     parties = {}
