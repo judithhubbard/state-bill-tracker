@@ -723,7 +723,7 @@ def fetch(minutes=8):
     today = date.today()
     # (Its own record of the day's check: state.json is states/openstates_actions.py's, which the LegiScan job wrote in
     # the same folder that morning, so Maine's first run skipped its download, 2026-12-18.)
-    sp = os.path.join(BASE, "source_state.json")
+    sp = os.path.join(BASE, "source_state_v2.json")
     state = read_json(sp, {}) or {}
     files = state.setdefault("files", {})
     tries = state.get("tries") or {}
@@ -777,7 +777,9 @@ def fetch(minutes=8):
             files[str(key)] = {"file": name, "updated_at": upd, "read": read}
             changed.append(key)
             print(f"me {key}: {name} ({len(data) // 1_000_000} MB), {len(tables['bills'])} records, {len(tables['votes'])} roll calls", flush=True)
-        if done:
+        # (Only when a session was found: a run that read none, as on 2026-12-18 when blank classifications were
+        # skipped, mustn't stop the day's later runs.)
+        if done and files:
             state["checked"] = today.isoformat()
     write_if_changed(sp, state)
     # Every saved session's folder, made again from its tables (only changed files are written): new tables, a new
