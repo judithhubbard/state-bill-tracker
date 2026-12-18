@@ -311,3 +311,9 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   every 4-7 hours, and a step emailed only if it was passed in the half hour before a run. Now each step (25% before noon
   UTC, 50%, 75%) emails once a UTC day whenever a run first sees it passed (cf_steps.txt in the Actions cache, key
   cfsteps-<day>-), and every publish (about hourly) starts the watch (publish.yml's "Start the usage watch").
+- **More crawlers (2026-12-18, the owner):** "Block DataForSEO" now also blocks ExaSearchBot everywhere but bill pages
+  (`or (http.user_agent contains "ExaSearchBot" and not http.request.uri.path contains "/bill/")`); within the hour it was
+  gone from a 90-second tail. robots.txt tells SemrushBot, AhrefsBot, MJ12bot, DotBot and BLEXBot (marketers' link tools)
+  to stay out. Next on top: OAI-SearchBot (OpenAI's search, verified, Microsoft's network), about 7,000 built bill pages an
+  hour going through Congress's Senate bills in order: a crawler the site wants, so left alone; Workers Paid ($5 a month)
+  is the answer if the search crawlers themselves fill the day.
