@@ -222,6 +222,14 @@ def main(year):
         # (A warning, not a failure: failing here marked the whole download failed, so the bills' updates weren't saved
         # either; 2026-12-14/15, the General Court's legislators file at 237 while the new House changed over.)
         print(f"::warning::nh: only {len(out['people'])} legislators in the General Court's file; kept the last contacts")
+        # (Marked in the kept file, so check_site.py tells "kept on purpose, looked at today" from "not refreshed":
+        # 2026-12-18, the publish check failed on "last refreshed 2026-12-14" while the file was short.)
+        path = os.path.join(P.DATA, f"contacts_{year}.json")
+        if os.path.exists(path):
+            d = json.load(open(path))
+            d["kept"] = {"checked": date.today().isoformat(), "since": (d.get("kept") or {}).get("since") or date.today().isoformat(),
+                         "why": f"the General Court's file lists only {len(out['people'])} legislators"}
+            json.dump(d, open(path, "w"), indent=1, ensure_ascii=False)
         return
     path = os.path.join(P.DATA, f"contacts_{year}.json")
     json.dump(out, open(path, "w"), indent=1, ensure_ascii=False)

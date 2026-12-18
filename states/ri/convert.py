@@ -270,7 +270,11 @@ class RhodeIsland(L.Rules):
 
     def include(self, b):
         n = b.get("bill_number") or ""
-        if b.get("bill_type") == "B" and re.match(r"[HS]\d+$", n):
+        # (A resolution LegiScan types as a bill: 2023's H 6510 and S 1120, "Concurrent Resolution Relating To Approval
+        # For A Submerged Land Lease ...", shown as laws until the Law Revision Office's list, which hasn't them, showed
+        # it, 2026-12-18. Resolutions are left out like the others.)
+        if b.get("bill_type") == "B" and re.match(r"[HS]\d+$", n) and not re.match(
+                r"\s*(?:concurrent\s+|joint\s+)?resolution\b", L.text(b.get("title") or b.get("description") or ""), re.I):
             return "bill"
         if b.get("bill_type") == "JR" and AMENDMENT.search(L.text(b.get("title"))) and not re.search(r"UNITED STATES", L.text(b.get("title")), re.I):
             return "amendment"

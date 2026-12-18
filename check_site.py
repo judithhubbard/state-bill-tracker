@@ -350,8 +350,16 @@ def contacts(state, session, at_least):
         return
     d = json.load(open(path))
     day = datetime.strptime(d.get("fetched", "1970-01-01")[:10], "%Y-%m-%d").date()
+    kept = d.get("kept") or {}
     if (TODAY - day).days > 3:
-        problems.append(f"{state}: legislators last refreshed {day} (more than 3 days ago)")
+        # (Kept on purpose by the state's contacts.py while its source is short, and looked at within 3 days: a note
+        # for 30 days, then a problem again. New Hampshire's new House, December 2026.)
+        ck, since = kept.get("checked", ""), kept.get("since", "")
+        if ck and (TODAY - datetime.strptime(ck, "%Y-%m-%d").date()).days <= 3 and since and \
+                (TODAY - datetime.strptime(since, "%Y-%m-%d").date()).days <= 30:
+            print(f"Note: {state}: legislators kept from {day} since {since}: {kept.get('why', '')}")
+        else:
+            problems.append(f"{state}: legislators last refreshed {day} (more than 3 days ago)")
     if len(d.get("people", {})) < at_least and not new:
         problems.append(f"{state}: only {len(d.get('people', {}))} legislators (expected at least {at_least})")
 
