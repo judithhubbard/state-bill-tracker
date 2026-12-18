@@ -359,10 +359,11 @@ def earlier(session, b):
 
 
 def _key(name):
-    """"Denise “Mitzi” Epstein", "David Marshall, Sr.", "Andrés Cano" -> "denise mitzi epstein", "david marshall",
-    "andres cano"."""
+    """"Denise “Mitzi” Epstein", "David Marshall, Sr.", "Andrés Cano", "Stephanie Stahl-Hamilton" -> "denise mitzi
+    epstein", "david marshall", "andres cano", "stephanie stahl hamilton" (apps.azleg.gov writes the hyphen, Open States'
+    people data doesn't: 2026-12-18)."""
     n = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode().lower()
-    words = [w for w in re.sub(r"[^a-z\s-]", " ", n.replace(".", "")).split() if w not in ("jr", "sr", "ii", "iii", "iv")]
+    words = [w for w in re.sub(r"[^a-z\s]", " ", n.replace(".", "")).split() if w not in ("jr", "sr", "ii", "iii", "iv")]
     return " ".join(words)
 
 
@@ -500,14 +501,14 @@ def load_session(session):
     # write it, tied to today's member of that house with the same name (2026-12-18: the contacts come from the web
     # service, and a member first seated after people.json was made, the 58th Legislature's from January 2027, is found
     # only this way). Never a name the people data knows as someone not seated now.
-    named = {}
+    by_name = {}
     for sid, p in people.items():
         for n in (p.get("name"), p.get("dataName")):
             if n:
-                named.setdefault((sid[0], _key(n)), sid)
+                by_name.setdefault((sid[0], _key(n)), sid)
 
     def seat_by_name(h, name):
-        return named.get((h, _key(name)))
+        return by_name.get((h, _key(name)))
     parties = _PARTIES.setdefault(session, {})
     resolve = roster(session)
 

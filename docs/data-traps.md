@@ -1194,3 +1194,11 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   Ratcliffe), and a seat whose new member isn't entered yet shows only the one who left (Senate 18, Michelle Kidani,
   ended June 30). capitol.py keeps the end date; the contacts and the vote names use only members serving, and a seat
   with none keeps the last contacts' member. data_check (hi) fails when two members listed as serving share a seat.
+- **A hyphen one source writes and another doesn't (2026-12-18, Arizona).** apps.azleg.gov's roll calls write "Stephanie
+  Stahl-Hamilton", Open States' people data (which convert.py matches roll-call names to) "Stahl Hamilton": in the
+  2023-24 records read from apps.azleg.gov her votes stayed a name, not her seat (House 21), so they'd have been missing
+  from her page and record. `_key()` now reads a hyphen as a space. data_check's `check_sitting_names()` fails, in every
+  state, when a floor vote names a member the session's contacts file seats in that house without
+  tying it to the seat. Run on every state, it found one more: North Carolina's 2025 roll calls write "Charles Smith" and
+  "Carson Smith" in full (two Smiths in the House), and states/nc/convert.py keyed the full names only of members with
+  three words or more, so 162 votes stayed names; it now keys every full name.

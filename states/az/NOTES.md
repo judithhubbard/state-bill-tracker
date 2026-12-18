@@ -708,3 +708,20 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   the 58th Legislature's new members from January 2027 aren't in people.json. people.json (Open States' public-domain
   people data, committed) is still how 2023-26's names are told apart by day and seat: the one Open States dependence
   left besides the fallbacks.
+- **Compared 2026-12-18, apps.azleg.gov's 2023-24 records against Open States' (81 bills read locally, 360 requests at
+  10 seconds: laws, vetoes, the referrals, constitutional amendments, failed floor votes, bills held in committee; 2023's
+  list answered this time, 1,655 measures, where it gave HTTP 500 three times on 2026-11-30; 2024's 1,772):** of the 77
+  records both copies have (43 of 2024, 34 of 2023), every chapter, passage, "differ" and conference the same, and every
+  stage but 4: HB 2732 and SB 1705 of 2023, SB 1287 and SB 1695 of 2024 are "reported" (1) in Open States' copy and "in
+  committee" (0) in the Legislature's, right: each passed its first committee and was then held in Rules (or
+  Appropriations), a referral Open States' copy doesn't record. Substitutions: the Legislature's list merges SB 1075 of
+  2023 into HB 2826 ("Substituted House Bill on Third Reading"), which Open States' copy kept apart. Floor votes: 74 of 77
+  bills' tallies the same; 3 differ because apps.azleg.gov's reader asks only for third-reading and final votes, as for
+  2025-26, and Open States' copy also kept procedural roll calls (HB 2677's three failed motions of April 24, 2024, HB
+  2172's Senate motion of March 26, 2024, HB 2378's House motion of February 21, 2023). Names: the same seats on every
+  roll call once a hyphen was read as a space (`_key()`: "Stahl-Hamilton", docs/data-traps.md); members not seated now
+  stay names, as the Legislature writes them ("Charles Lucking", "David Marshall", "David Cook" where Open States had
+  "Charles W Lucking", "David Marshall, Sr.", "David L Cook"), and on one roll call of 2024-01-25 the Legislature marks the seat Athena Salman had left vacant, where Open States' copy has her absent.
+  Titles: 4 differ (the Legislature's later short titles: SB 1335 of 2024's strike-everything "Public notice; municipal
+  land sales", HB 2096 "Cottage homes", HB 2624 "...; appropriation"; HB 2137's words in another order). New: each
+  committee's roll call (200 on the 77 bills), which Open States' records lack.
