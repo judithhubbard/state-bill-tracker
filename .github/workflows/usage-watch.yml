@@ -32,11 +32,27 @@ jobs:
           if [ ! -s ip2asn-v4.tsv.gz ] || [ -n "$(find ip2asn-v4.tsv.gz -mtime +7)" ]; then
             curl -sfL -A "statebilltracker.org usage check" -o ip2asn-v4.tsv.gz.new https://iptoasn.com/data/ip2asn-v4.tsv.gz && mv ip2asn-v4.tsv.gz.new ip2asn-v4.tsv.gz || echo "network table not downloaded; the last copy is used"
           fi
+      # (The steps already emailed today, cf_steps.txt: one email per step per UTC day whenever a run first sees it
+      # passed; 2026-12-18.)
+      - name: Today's emails already sent
+        id: day
+        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with:
+          path: cf_steps.txt
+          key: cfsteps-${{ steps.day.outputs.day }}-${{ github.run_id }}
+          restore-keys: cfsteps-${{ steps.day.outputs.day }}-
       - name: Check Cloudflare's daily runs
         env:
+          CF_STEPS_FILE: cf_steps.txt
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
           CF_STEPS: "1"
           CF_ASN_DB: ip2asn-v4.tsv.gz
         run: python3 tools/cf_usage.py
+      - uses: actions/cache/save@v4
+        if: ${{ always() && hashFiles('cf_steps.txt') != '' }}
+        with:
+          path: cf_steps.txt
+          key: cfsteps-${{ steps.day.outputs.day }}-${{ github.run_id }}

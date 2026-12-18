@@ -307,3 +307,7 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   calling itself Chrome 159 on Linux, from rented home connections, gets the stored bill page since the challenge rules
   went, moves the mouse, and was counted (about 80% of one hour's visits, from Google, one bill each). Its visits now land
   on the crawler site: check there that they're that pattern, not real readers.
+- **The usage watch missed 50% (2026-12-18, the owner: 55,847 with no email):** GitHub ran the "every 30 minutes" watch
+  every 4-7 hours, and a step emailed only if it was passed in the half hour before a run. Now each step (25% before noon
+  UTC, 50%, 75%) emails once a UTC day whenever a run first sees it passed (cf_steps.txt in the Actions cache, key
+  cfsteps-<day>-), and every publish (about hourly) starts the watch (publish.yml's "Start the usage watch").

@@ -229,10 +229,20 @@ def main():
         ags = agents()
         summary("Bill pages in the last hour by browser name: " + ("; ".join(f"{c:,}: {a[:110]}" for c, a in ags[:6]) if isinstance(ags, list) else ags))
     # (The 30-minute watch alone, CF_STEPS=1, usage-watch.yml: a publish in the same half hour would email twice.)
+    # (2026-12-18: GitHub ran the "every 30 minutes" watch every 4-7 hours, so "passed in the last half hour" never saw
+    # 50,000 pass. Now each step emails once a day whenever it's first seen passed: the steps already sent are kept in
+    # CF_STEPS_FILE (usage-watch.yml keeps it in the Actions cache, one file a UTC day).)
     if today is not None and os.environ.get("CF_STEPS"):
-        before = today - (runs(ask(hours=0.5)) or 0)
+        mark = os.environ.get("CF_STEPS_FILE") or "cf_steps.txt"
+        day = now.strftime("%Y-%m-%d")
+        try:
+            sent = set(open(mark).read().split())
+        except OSError:
+            sent = set()
         for step in (75000, 50000, 25000):
-            if before < step <= today and (step > 25000 or now.hour < 12):
+            if step <= today and f"{day}:{step}" not in sent and (step > 25000 or now.hour < 12):
+                with open(mark, "a") as f:
+                    f.write("".join(f"{day}:{s}\n" for s in (75000, 50000, 25000) if s <= step))
                 nets = networks()
                 top = "; ".join(f"{name} (ASN {asn}): {c:,}" for c, asn, name in nets[:5]) if isinstance(nets, list) else nets
                 new = [asn for c, asn, name in (nets if isinstance(nets, list) else []) if c >= 0.15 * max(hour or 1, 1) and asn not in RULE and asn]

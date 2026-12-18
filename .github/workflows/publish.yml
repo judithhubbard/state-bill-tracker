@@ -265,6 +265,13 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
         run: python3 tools/cf_usage.py
+      # (GitHub runs usage-watch.yml's "every 30 minutes" every 4-7 hours: each publish, about hourly, starts it too, so its
+      # emails at 25%, 50% and 75% come in time; 2026-12-18. It emails each step once a day, whoever starts it.)
+      - name: Start the usage watch
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run usage-watch.yml -R "$GITHUB_REPOSITORY" || echo "usage watch not started"
 
   # The daily data checks (the 10:50 UTC run, or `gh workflow run publish.yml -f checks=true`), a job of their own since
   # 2026-12-17: they take about an hour, and while they were part of the publish, the next publish (carrying the
