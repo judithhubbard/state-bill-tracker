@@ -166,3 +166,39 @@ of 3,440 (2023-24), the ceiling. No headline: the notes' "Fiscal Impact" is pros
 2021's two (the maps, and COVID vaccination) were already in the light file, numbered on from the regular session's bills;
 states/special.py marks them by the day they came in: October 5 (SF 620, the first map) and October 28 (HF 901, HF 902, SF
 621, SF 622; HF 902 and SF 621 are laws).
+
+## Floor roll calls from the journals (2026-12-18, owner-approved)
+
+The House and Senate Journals that fetch.py already reads for committee votes print every floor vote member by member:
+the Senate's "On the question “Shall the bill pass?” (S.F. 137), the vote was: / Yeas, 47: / Alons   Bisignano ... /
+Nays, none. / Absent, 3: / Bennett   Celsi   Koelker", the House's "On the question “Shall the bill pass?” (H.F. 2498) /
+The ayes were, 89: / ... Grassley, Spkr. ... Wills, / Presiding / The nays were, none. / Absent or not voting, 11: / Amos
+Jr. ..." (names in columns two or more spaces apart; "Rule 76 invoked, 1: Jones", a member excused from voting for a
+conflict of interest, is shown as abstaining; "Open" is a vacant seat, counted, not named). Joint resolutions: "Shall the
+joint resolution be adopted?" (a few "Shall the resolution be adopted?" with "(S.J.R. 9)"). Concurrence is followed by
+another "Shall the bill pass?", which the history records as "Passed House" again. A veto override would ask "Shall the
+bill pass, the objections of the Governor ... notwithstanding?" (parsed, marked `override`; none in 2023-26).
+states/ia/journals.py `passages()` reads them; a roll call is kept only when each group's names add up to its count.
+convert.py's `journal_floor()` gives each to the history's "Passed House"/"Passed Senate"/"Failed to pass" line of the
+same bill (the roll call names it), house, day and tally, ahead of Open States' copy (matched by day and tally only).
+
+Measured on GitHub's copy of 2026-12-10 (266 journals of 2025-26, 129 of 2023-24, all Senate for 2023-24, whose House
+journals weren't wanted for committee votes): 2025-26, 1,050 roll calls on bills, 1,049 read (S 2026-03-02's one has
+"Absent, 6:" with no names, a printing slip); 2023-24, 446 of 446. **Agreement with Open States:** 2025-26, 1,044 of the
+1,049 are also in Open States' copy: all 1,044 the same tally and the same members not voting yes, seat by seat;
+2023-24, 440 in both, same tallies, 395 the same members and the other 45 differ only by Rocky De Witt (absent in the
+journal, missing from Open States': `rejoin()` dropped him from "Dawson De Witt"; fixed, now 440 of 440 the same;
+docs/data-traps.md).
+Passages (history lines) by source after the change: 2025-26 1,046 journal, 126 Open States, 11 tally only (before:
+1,168 Open States, 15 tally only); 2023-24 441 journal, 584 Open States, 0 tally only (before: 1,020 and 5). Names not tied
+to a seat: "H?Scheetz" (40 votes of 2025: Sami Scheetz isn't in the sitting House's list; as Open States' copy).
+`python3 -m states.ia.convert votes 2025` prints these.
+
+**Fetching:** fetch.py's `journal_days()` now also wants every day a history records a floor vote (journals.py
+`passage_days()`), both houses, both General Assemblies, and asks for those first (newest first), then the committee-only
+days; still EARLY_JOURNALS (6) requests each run before the histories' backfill and the rest with the extras, each
+journal once, a 404 noted. On the 2026-12-10 copy: 91st, 128 passage days, 120 read (8 to go); 90th, 112 passage days, 46
+read (66 to go, mostly House days of 2023-24); about 75 requests, a few days of runs. From January 2027 each new floor day
+joins at the front. The checks (journals.py `checks()`, run by data_check): every roll call adds up to its house (100,
+50; up to 3 fewer for vacancies: the Senate's 49 on HF 2801 of October 2026), few left out, names tied to seats, and
+agreement with Open States where both have the vote.

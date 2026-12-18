@@ -1184,3 +1184,9 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   inside a sentence. read() in states/oh/analyses.py knew only "▪", so 702 of 2021's and 451 of 2023's summaries ran
   every bullet into one line with the marks in it. read() now maps them to its own marks first (the arrow to "→");
   data_check's "bullet marks inside a line" FAIL now also looks for U+F076, U+F06F, U+F0F0, U+F07F, U+F0E0 and "□".
+- **A two-word surname run onto its neighbor in a roll call (Iowa, 2026-12-18).** Open States' 2023-24 Iowa Senate roll
+  calls write "Dawson De Witt" as one voter; states/ia/convert.py's `rejoin()` kept "Dawson" and dropped Rocky De Witt, so
+  45 roll calls (De Witt absent) named one member too few. Found by comparing with the Senate Journal's roll calls (now
+  the source of passages: states/ia/journals.py `passages()`); `rejoin()` keeps both. The check: Iowa's journals.py
+  `checks()` (data_check's check_journals) FAILs a journal roll call whose groups don't add up to the house (100, 50, up
+  to 3 fewer for vacancies) and LOOKs when more than 1 in 50 name other members than Open States' copy of the same vote.

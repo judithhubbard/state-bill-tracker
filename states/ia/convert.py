@@ -50,10 +50,12 @@ The history:
   the 91st General Assembly's first session) or in Open States' documents (2023-24).
 Lines aren't always in date order (they're in journal order): sorted by day, the source's order kept within a day.
 
-Votes: each passage member by member from Open States' roll call ("Shall the bill pass?") of that house, day and tally,
-else the history's tally (Open States has roll calls for about half of the passages; fetch.py's roll-call PDFs aren't
-read here yet). 2025-26's roll calls name each voter's Open States person, with district; 2023-24's give surnames, tied to
-this General Assembly's members within the house when only one has that surname. Committee votes: the history's tallies
+Votes: each passage member by member from that day's House or Senate Journal ("On the question “Shall the bill pass?”
+(S.F. 137)", states/ia/journals.py `passages()`, `journal_floor()`: the same bill, house, day and tally), else Open
+States' roll call of that house, day and tally, else the history's tally (2026-12-18). Journal names are surnames, with
+an initial where two share one ("Johnson, C."), tied to the house's members as below. Open States' 2025-26 roll calls
+name each voter's Open States person, with district; 2023-24's give surnames, tied to this General Assembly's members
+within the house when only one has that surname. `python3 -m states.ia.convert votes 2025` compares the two. Committee votes: the history's tallies
 (the House's, since 2025), with members' names from the House and Senate Journals' committee reports when fetch.py has
 read that day's journal (`committee_names()`, states/ia/journals.py); the Senate's histories give no tallies, so its
 committee votes come only from the journals.
@@ -81,6 +83,8 @@ AMENDMENT = re.compile(r"^A joint resolution proposing (?:an amendment|amendment
 MONTHS = {m: i for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July", "August",
                                       "September", "October", "November", "December"], 1)}
 _CACHE, _PARTIES = {}, {}
+JOURNAL_FLOOR = True  # the journals' floor roll calls (`journal_floor()`); `votes` below turns it off to compare
+TAKEN = Counter()  # each passage's roll call by source, (session, "journal" | "openstates" | "tally only")
 
 
 def load(path, default=None):
@@ -604,7 +608,9 @@ def rejoin(session, h, names):
             continue
         m = re.match(r"^(.+?) (De Witt)$", n)
         if m and fold(m.group(1)) in lasts:
-            out.append((m.group(1), opt, person))
+            # Both are in the same group of the roll call ("Dawson De Witt" absent: both absent; until 2026-12-18 De Witt
+            # was dropped, 45 of the 2023-24 Senate's roll calls the journals print).
+            out += [(m.group(1), opt, None), (m.group(2), opt, None)]
             continue
         out.append((n, opt, person))
     return out
@@ -613,6 +619,28 @@ def rejoin(session, h, names):
 def dedupe(listed, h):
     c = Counter(s for s, _ in listed if "?" not in s)
     return [[s if c[s] <= 1 else f"{h}?{s}", code] for s, code in listed]
+
+
+def journal_floor(session):
+    """The journals' floor roll calls on bills (states/ia/journals.py `passages()`), by bill, in os_votes()' shape:
+    {"SF137": [{h, day, y, n, members: [[seat, code]], src: "journal"}]}. "Open" (a vacant seat) is counted, not named."""
+    k = ("journal_floor", session)
+    if not JOURNAL_FLOOR:
+        return {}
+    if k not in _CACHE:
+        from states.ia import journals as J
+        got, _ = J.read_passages(folder(session))
+        out = {}
+        for bill, es in got.items():
+            for e in es:
+                h = e["house"]
+                listed = [[seat_of(session, h, n, e["day"]), code] for code, ns in e["names"].items() if code != "Y"
+                          for n in ns if not re.fullmatch(r"Open|Vacant|Vacancy", n)]
+                out.setdefault(bill, []).append({"h": h, "day": e["day"], "y": e["counts"].get("Y", 0),
+                                                 "n": e["counts"].get("N", 0), "members": dedupe(listed, h),
+                                                 "src": "journal", "override": e["override"]})
+        _CACHE[k] = out
+    return _CACHE[k]
 
 
 def journal_votes(session):
@@ -712,19 +740,33 @@ def record(session, chain, secs, parties):
     vote_of = []  # the chain's number each vote in fvotes is under (its line's section)
     pool, used = [], set()
     chapter = None
+    jf = journal_floor(session)
     for k in chain:
+        # The journal's roll call (the official record, every voter named) before Open States' copy of the same vote.
+        pool += [(k, v) for v in jf.get(k, [])]
         pool += [(k, v) for v in os_votes(session, secs[k])]
         if secs[k].get("chapter"):
             chapter = secs[k]["chapter"]
     committee_sponsor = next((comm_name(n[0]) for k in chain for n in secs[k]["sponsors"] if re.search(r"COMMITTEE", n[0], re.I)), None)
 
-    def take(h, d, y, n):
-        for i, (k, v) in enumerate(pool):
+    def take(h, d, y, n, k=None):
+        # A journal's roll call is on this line's own bill ("(S.F. 137)") with the same tally; Open States' by day and
+        # tally (within 2: its counts sometimes differ from the history's).
+        for i, (kk, v) in enumerate(pool):
             if i in used or v["h"] != h or v["day"] != d:
+                continue
+            if v.get("src") == "journal" and (kk != k or (v["y"], v["n"]) != (y, n)):
                 continue
             if (v["y"], v["n"]) != (y, n) and abs(v["y"] - y) + abs(v["n"] - n) > 2:
                 continue
             used.add(i)
+            # Open States' copy of the same vote isn't taken again by a later line.
+            if v.get("src") == "journal":
+                for i2, (k2, v2) in enumerate(pool):
+                    if i2 not in used and v2.get("src") != "journal" and v2["h"] == h and v2["day"] == d \
+                            and (v2["y"], v2["n"]) == (y, n):
+                        used.add(i2)
+                        break
             return v
         return None
 
@@ -847,7 +889,8 @@ def record(session, chain, secs, parties):
             if m:
                 hv = "H" if m.group(2) == "House" else "S"
                 y, n = (int(m.group(3)), int(m.group(4))) if m.group(3) else (0, 0)
-                v = take(hv, d, y, n)
+                v = take(hv, d, y, n, k)
+                TAKEN[(session, (v or {}).get("src", "openstates") if v else "tally only")] += 1
                 fvotes.append([hv, "F", None, d, (v or {}).get("y", y) if v else y, (v or {}).get("n", n) if v else n,
                                v["members"] if v else []])
                 vote_of.append(k)
@@ -1445,8 +1488,57 @@ def compare(session):
     return n, diff
 
 
+def vote_check(session):
+    """The journals' floor roll calls against Open States' (same bill, house and day): tallies and the members who didn't
+    vote yes, seat by seat; and the passages with names before and after the journals."""
+    global JOURNAL_FLOOR
+    _, secs = chains(session)
+    jf = journal_floor(session)
+    out = Counter()
+    differ = []
+    for bill, es in jf.items():
+        osv = [v for k, s in secs.items() if k == bill for v in os_votes(session, s)]
+        for e in es:
+            out["journal roll calls"] += 1
+            o = [v for v in osv if v["h"] == e["h"] and v["day"] == e["day"]]
+            if not o:
+                continue
+            o = min(o, key=lambda v: abs(v["y"] - e["y"]) + abs(v["n"] - e["n"]))
+            out["also in Open States"] += 1
+            same_tally = (o["y"], o["n"]) == (e["y"], e["n"])
+            out["same tally"] += same_tally
+            a = {tuple(x) for x in e["members"]}
+            b = {tuple(x) for x in o["members"]}
+            if same_tally and a == b:
+                out["same tally and members"] += 1
+            elif same_tally and {x for x, _ in a} == {x for x, _ in b}:
+                out["same members, a code differs"] += 1
+                differ.append((bill, e["h"], e["day"], sorted(a ^ b)))
+            else:
+                differ.append((bill, e["h"], e["day"], (e["y"], e["n"]), (o["y"], o["n"]), sorted(a - b)[:6], sorted(b - a)[:6]))
+    named = lambda: {src: n for (s, src), n in TAKEN.items() if s == session}
+    JOURNAL_FLOOR = False
+    _CACHE.clear()
+    TAKEN.clear()
+    load_session(session)
+    before = named()
+    JOURNAL_FLOOR = True
+    _CACHE.clear()
+    TAKEN.clear()
+    after_recs = load_session(session)[0]
+    after = named()
+    unnamed_seats = Counter(m[0] for r in after_recs for v in r["votes"] if v[1] == "F" for m in v[6] if "?" in m[0])
+    return dict(out), differ, {"passages before": dict(before), "after": dict(after),
+                               "names not tied to a seat": unnamed_seats.most_common(12)}
+
+
 if __name__ == "__main__":
-    if len(sys.argv) > 2 and sys.argv[1] == "compare":
+    if len(sys.argv) > 2 and sys.argv[1] == "votes":
+        counts, differ, named = vote_check(int(sys.argv[2]))
+        print(json.dumps(counts), json.dumps(named), f"{len(differ)} differ", sep="\n")
+        for d in differ[:40]:
+            print(" ", d)
+    elif len(sys.argv) > 2 and sys.argv[1] == "compare":
         n, diff = compare(int(sys.argv[2]))
         print(f"{n} bills compared; {len(diff)} differ")
         for d in diff:

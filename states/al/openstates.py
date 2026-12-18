@@ -8,6 +8,7 @@ never read here.
 
 Open States copies ALISON: the history lines in the Legislature's own words (with "(Committee)" added on committee
 steps), each roll call member by member, sponsors with party and district, and links to the bill texts on alaleg.gov.
+It has no Act numbers: states/al/acts.py reads them from the laws' enacted fiscal notes, which its records link.
 states/al/openstates_source.py turns these records into ALISON's shape for convert.py.
 
 Into data/al/<year>/openstates/<HB1>.json, each bill (session "<year>rs") with sponsorships, actions, votes, versions,
@@ -219,6 +220,11 @@ def main(argv):
             year_(y, known)
             if not forced and not out_of_time():
                 texts(y)
+            # The laws' Act numbers from their enacted fiscal notes on alaleg.gov (states/al/acts.py; no Open States
+            # requests), each read once.
+            if not forced and not out_of_time():
+                from states.al import acts as ACTS
+                ACTS.fetch(y, out_of_time)
     except Stop as e:
         stopped = str(e)
     print(f"run: {STATS['requests']} requests ({STATS['bills']} bills), {round((time.time() - START) / 60)} min; "

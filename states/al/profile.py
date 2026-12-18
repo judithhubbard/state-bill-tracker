@@ -68,7 +68,9 @@ def how_html(text):
                 f"{which} come from <a href=\"https://openstates.org/\" target=\"_blank\" rel=\"noopener\">Open States</a>, "
                 "which copies them from the Legislature's records: histories, sponsors, roll calls and links to the bill "
                 "texts. \"What it does\" is the synopsis in each bill's text on alaleg.gov. Open States' copy has no Act "
-                "numbers, so laws are shown without one. Earlier years come from the Legislature directly.</p>\n")
+                "numbers: a law's comes from its fiscal note as enacted, from the Legislature's Fiscal Division, where "
+                "there is one (about half of the laws); the others are shown without one. Earlier years come from the "
+                "Legislature directly.</p>\n")
         at = text.find("      <p>Where the data comes from:")
         end = text.find("</p>", at) if at >= 0 else -1
         if end >= 0:
