@@ -32,7 +32,22 @@ jobs:
           key: wy-data-v1-latest
           restore-keys: wy-data-v1-
       - name: Restore the LegiScan states
+        id: legiscan3
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/legiscan
+            data/tn
+            data/ok
+            data/ri
+            data/dc
+          key: legiscan-data-v3-latest
+          restore-keys: legiscan-data-v3-
+      # (Vermont left that job on 2026-12-18 and Maine on 2026-12-17: the copies from before, until the job has saved
+      # one without data/vt.)
+      - name: Restore the LegiScan states (copy saved before Vermont left)
         id: legiscan
+        if: steps.legiscan3.outputs.cache-matched-key == ''
         uses: actions/cache/restore@v4
         with:
           path: |
@@ -44,9 +59,8 @@ jobs:
             data/dc
           key: legiscan-data-v2-latest
           restore-keys: legiscan-data-v2-
-      # (Maine left that job on 2026-12-17: the copy from before, until the job has saved one without data/me.)
       - name: Restore the LegiScan states (copy saved before Maine left)
-        if: steps.legiscan.outputs.cache-matched-key == ''
+        if: steps.legiscan3.outputs.cache-matched-key == '' && steps.legiscan.outputs.cache-matched-key == ''
         uses: actions/cache/restore@v4
         with:
           path: |

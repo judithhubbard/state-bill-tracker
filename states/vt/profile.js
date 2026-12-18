@@ -39,15 +39,13 @@ const STATE = {
   // The governor's office (not checked by the owner yet).
   govReach: `<a href="https://governor.vermont.gov/contact-us-requests" target="_blank" rel="noopener" data-contact="online|governor">Contact the governor</a> · Montpelier <a class="phone" href="tel:+18028283333" data-contact="call|governor">(802) 828-3333</a>`,
 
-  // Each bill's page on the Legislature's site (v.link, from LegiScan's record) and on LegiScan.
-  // (A Proposal, "SPR3", is "PR.3" there; LegiScan doesn't carry Proposals.)
+  // Each bill's page on the Legislature's site (v.link, from the record; no LegiScan link since 2026-12-18, when the
+  // records came from the Legislature's own sources). (A Proposal, "SPR3", is "PR.3" there.)
   dotted: (p) => p.replace(/^S?PR(?=\d)/, "PR.").replace(/^([HS])(?=\d)/, "$1."),
   billUrl: (p, session = DATA.session) => `https://legislature.vermont.gov/bill/status/${session + 1}/${STATE.dotted(p)}`,
-  padded: (p) => p.replace(/^([A-Z]+)(\d+)$/, (m, k, n) => k + n.padStart(4, "0")),
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
-    return b.vers.map((v) => `${link(v.link || STATE.billUrl(v.p), `${esc(STATE.dotted(v.p))}: status, text and amendments`)}` +
-      (/^S?PR\d/.test(v.p) ? "" : ` · ${link(`https://legiscan.com/VT/bill/${STATE.padded(v.p)}/${DATA.session}`, "on LegiScan")}`)).join("<br>");
+    return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(STATE.dotted(v.p))}: status, text and amendments`)).join("<br>");
   },
 
   // The General Assembly convenes the Wednesday after the first Monday of January in odd years (Vermont Constitution,
@@ -146,7 +144,7 @@ const STATE = {
   },
   waitingHead: "On the way to the governor",
   govYearsNote: "",
-  partySource: "Party from Open States and LegiScan",
+  partySource: "Party from the Legislature's lists of members",
   openUntil: (s) => `the ${span(s)} General Assembly ends in January ${s + 2}`,
 
   commIntro: [

@@ -1,7 +1,10 @@
 # Vermont
 
 Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and the site's code notes stay there.
-This state's data comes from LegiScan: the shared design (legiscan.py, the budget, states/legiscan_convert.py) is in states/LEGISCAN.md.
+Since 2026-12-18 this state's data comes from the Legislature's own sources, in Vermont's own job ("The Legislature's own
+sources" below); until then from LegiScan (with the Legislature's API for histories since 2026-11-30), whose shared design
+(legiscan.py, the budget, states/legiscan_convert.py, which the converter still uses for the stages) is in states/LEGISCAN.md.
+LegiScan's last copy stays as the fallback (`VT_SOURCE=legiscan`). Paragraphs below that say "LegiScan" describe that path.
 
 - **Vermont (built 2026-11-08 from LegiScan):** `states/vt/convert.py` (the `Vermont` rules), `contacts.py` (run after
   legiscan.py), `towns.py` (run once). A page is a biennium (`YEARS = 2`; 2025-26 is one): bills are numbered once for it,
@@ -44,7 +47,7 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   January 2027). Next (`LEADERS_NEXT`, from 2027-01-06): Andrew Perchlik (Senate Democrats, Nov 2026) and Lori Houghton
   (House Democrats' nominee, 81-19 on 2026-12-05; Vermont Public); the floor votes are on January 6. If the governor elected in November 2026 isn't Phil Scott, add them to `GOVERNORS` and legislatures.json.
   The governor's phone and contact page haven't been checked by the owner.
-- **Committee agendas (2026-11-22):** from each bill's LegiScan `calendar` (its hearings: date, time, room, description), read with the bill (no queries of their own): `agendas()` calls legiscan_convert.agendas() (states/LEGISCAN.md). Today's and later meetings only. LegiScan's calendar has no cancellations; an entry dropped from a notice goes when the bill is next read, which within the daily getBill allowance can be hours after the change. Vermont's committees take bills up many times (testimony, walk-throughs); each is a meeting. Tested against 2026's saved calendars (203 bills, all matched).
+- **Committee agendas (2026-11-22; with the fallback only since 2026-12-18, when the committees' own agendas replaced them: below):** from each bill's LegiScan `calendar` (its hearings: date, time, room, description), read with the bill (no queries of their own): `agendas()` calls legiscan_convert.agendas() (states/LEGISCAN.md). Today's and later meetings only. LegiScan's calendar has no cancellations; an entry dropped from a notice goes when the bill is next read, which within the daily getBill allowance can be hours after the change. Vermont's committees take bills up many times (testimony, walk-throughs); each is a meeting. Tested against 2026's saved calendars (203 bills, all matched).
 - **"What it does" (2026-11-22):** the Office of Legislative Counsel's own words, read by `states/vt/texts.py` (run in the
   LegiScan job after Maine's laws) into data/vt/texts_raw.json; convert.py's `what()` picks the best one a bill has.
   Every bill as introduced opens with "Statement of purpose of bill as introduced: This bill proposes to ..." ("H-0091 As
@@ -77,7 +80,8 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   LegiScan record the API's history (brackets dropped: the same words as LegiScan's copy) unless LegiScan's has a later
   day, the Act number from the API's "enacted" document or ActNo (`act_of()`), and adds bills only the API has yet
   (sponsors matched to LegiScan's people by name and house). texts.py asks only for the PDFs the API lists (`documents()`),
-  so a summary not yet written costs no request. Still from LegiScan: roll calls with names, hearings (`calendar`), people.
+  so a summary not yet written costs no request. Still from LegiScan until 2026-12-18: roll calls with names, hearings
+  (`calendar`), people (since then from the journals, agendas and member lists: below).
   **The first copy, finished 2026-12-01** (GitHub's LegiScan job, about 6 runs, 0 failed): every bill the API lists, 2023-24's 1,207 and 2025-26's 1,288, saved with its record; since then each run reads 0. The next biennium's list ("2028", asked from November of an even year) answers HTTP 500 until its bills are numbered (prefiling): expected, and skipped.
   **Compared 2026-11-30** (every bill, with and without the API): the same records, laws (213 and 191) and vetoes; it
   corrects H.890 of 2023-24, whose LegiScan history is another bill's (a commerce bill whose veto was sustained): the API's
@@ -193,3 +197,73 @@ Committee Assistant as a PDF at least 24 hours ahead and "will be posted to the 
 Two in the light files, from the Legislature's API ("Biennium" 2018.1 and 2021.1): 2018's (24 bills, 11 laws, Acts 1-11;
 the budget H.13 vetoed, H.16 law without a signature) and November 2021's (S.1, Act 1). The API's lines for 2018 write "Read
 Third time and Passed" and "Allowed to go into effect without the signature", which convert.py now reads.
+
+## The Legislature's own sources (2026-12-18, the owner's approval)
+
+Vermont no longer needs LegiScan's download: everything comes from legislature.vermont.gov, in Vermont's own job
+(.github/states.json "vt", cache vt-data-v1; until then it was in the LegiScan job). profile.py's `SOURCE` ("official";
+`VT_SOURCE=legiscan` builds from LegiScan's last copy, data/vt/legiscan/, frozen and never deleted, with the API's
+histories over it, exactly as before). robots.txt (read 2026-12-18): "Crawl-delay: 30" and only /bill/loadBillDetailedStatus/,
+/bill/loadBillRollCalls/, /bill/loadBillRollCallDetails/ and /bill/loadBillsIntroduced/ barred (states/vt/site.py refuses
+them); every reader asks one page every 30.5 seconds, counted from its start (the job's scripts run one after another),
+as "statebilltracker.org".
+
+- **The records (convert.py, `OFFICIAL`):** every bill the API has (api_bill(): the same LegiScan-shaped record the
+  API-only bills had, so the shared states/legiscan_convert.py reads them unchanged), sessions from the API's bienniums
+  with bills (`api_sessions()`, data/vt/api/<biennium>/ as the session's folder); sponsors matched to the Legislature's
+  members by house and name (people_id "P<PersonID>"); parties from the member lists (`official_parties()`); "updated"
+  from the API's last check. Compared 2026-12-18 with the LegiScan path: the same 1,207 and 1,288 records and the same
+  stages (2023-24: 213 laws, 5 vetoes; 2025-26: 191 and 13), 4 more floor roll calls a biennium (ones LegiScan never had).
+- **Roll calls by member (states/vt/journals.py):** the API's RollCallVotes give each roll call's house, day and tally;
+  the House or Senate Journal of that day (/Documents/<biennium>/Docs/JOURNAL/hj250206.pdf, sj250225.pdf) prints the
+  names. Only those days' journals are read (about 90 a biennium, both houses), newest first, at most 8 minutes a run
+  (about 15 journals), kept as text (data/vt/journals/<biennium>/hj250206.txt.gz) with their Last-Modified in
+  file_times.json. Reissues: each journal is asked again with If-Modified-Since (a 304 costs nothing) weekly for 60 days,
+  monthly for a year, then yearly, and weekly for 90 days while a roll call the API names that day isn't found in it; a
+  journal not posted yet (404) is asked again after 12 hours for two weeks, then weekly. The House lists "Surname of
+  Town" in three columns ("Those who voted in the affirmative are:", "... negative ...", "Those members absent with
+  leave of the House and not voting are:"), the Senate surnames ("Those Senators who voted in the affirmative were:
+  Baruth, Bongartz, ..."); each list must add up to its tally, or the roll call isn't used. A journal roll call is tied
+  to the API's by house, day and tally (the bill's own heading where two share a tally); names to members
+  (states/vt/members.py) by surname and town ("Morgan, L. of Milton" by the initial too). The traps found reading
+  2025-26 (docs/data-traps.md): column-wrapped towns read at the next column's top, "Town*", the Senate's singular
+  "The Senator who voted in the negative was:", a typo "Yes 11", the Lieutenant Governor's casting vote in a tie, and
+  more (docs/data-traps.md).
+  A roll call whose journal isn't read yet takes LegiScan's saved names for the same house, day and tally (its people
+  matched to members by house, surname and first name), else shows the tally: convert.py's `official_votes()`.
+  **Compared with LegiScan's roll calls of 2025-26 (2026-12-18, `python3 states/vt/journals.py --compare 2026`):**
+  all 141 roll calls the API names in 2025-26 were found in the journals (88 journal days read, both houses);
+  136 of them are also in LegiScan's copy, and all 136 agree member by member (12,583 of 12,583 members' votes the same,
+  no name unmatched); the other 5 LegiScan never had.
+  `checks()` puts this in data_check's LOOK lines and FAILs when more than 2% of the roll calls in saved journals don't
+  read or more than 2% of names match no member. 2023-24's 94 journal days come with GitHub's runs (about 7 runs).
+- **Members (states/vt/members.py; contacts.py):** /people/loadAll/<biennium>/House and /Senate (JSON: PersonID, names,
+  Town, District, Party, TerminationReason for those who left, addresses, the member's own email and phone where given),
+  daily for the running biennium, once for a finished one (the next answers 404 until it convenes), and each sitting
+  member's page /people/single/<biennium>/<PersonID> monthly (the legislative email, the phone the Legislature lists,
+  the mailing address, committees with "Chair"/"Vice Chair"), at most 5 minutes a run, so a new General Assembly's 180
+  pages take about 18 runs; until a member's page is read, contacts.py keeps the email the last contacts file had. The
+  Legislature's parties: "Democrat", "Republican", "Independent", "Progressive/Democrat" and "Democrat/Progressive" (shown
+  "Democratic/Progressive", counted with the Democrats, as Open States wrote them), "Republican/Democrat" (three House
+  Republicans who won both nominations in 2024: shown "Republican", their caucus; build_data.py's party_letter() reads
+  any "Democrat" as D). Two House members Open States listed as Republicans, Anne Donahue and Joseph Parsons, are
+  "Independent" in the Legislature's list (as the Legislature writes it). contacts' "id" is the PersonID (the journals'
+  roll calls carry it as "P<PersonID>", so votes tie to seats; `"ids": "legislature"` marks such a file) and
+  "legiscanId" LegiScan's people_id for the fallback. Committees: the members' pages' standing committees ("House
+  Committee on Judiciary" -> "Judiciary") with chairs and vice chairs. Open States' people CSV is no longer read.
+- **Committee agendas (states/vt/agendas.py):** /committee/loadAllMeetings/<biennium> every run (JSON: the meetings to
+  come, CommitteeMeetingID, CommName, MeetingDate, TimeSlot, room, Published "1" once the agenda is posted; a meeting
+  called off leaves the list), and /committee/agenda/<biennium>/<id> (HTML: "Last Updated", each time slot with its
+  business and witnesses, the livestream page) when first posted, when its list entry changes, and once a day for
+  meetings in the next two days, at most 6 minutes a run, soonest first; past agendas are dropped after 30 days.
+  `for_bills()` gives convert.py's agendas() each bill an agenda names ("H.141"), at the time of the slot it's under, with
+  the room and livestream ({"room", "live"}); committee_emails.match() adds the testimony address as before. A meeting no
+  longer listed, or whose agenda says "Canceled", isn't shown. A committee's agenda page is its week's ("February 3, 2026 - February 6, 2026" with each day's
+  heading), and every meeting of the week opens it: page_facts() keeps each item's day and for_bills() takes only the
+  meeting's own day (tested on House Judiciary's week of 2026-02-03: H.566 on the 3rd at 2:45, H.744 and H.572 on the
+  4th). So a week's page is read once for each of its meeting days (about 120 pages a week in session, plus a daily
+  look at the next two days', within the 6 minutes a run). Not used yet: /committee/loadHistoryByCommittee/<biennium>/
+  ?committee=<PermanentID>&sessionId=<n> (JSON, one request a committee: each meeting's items with BillNumber,
+  TimeSlot and witnesses), seen for past meetings only; if it holds posted upcoming ones too it would be cheaper.
+- **Not from the Legislature (yet):** LegiScan's names for roll calls whose journal isn't read (see above), and the light
+  files of 2015-22 (states/vt/light.py, LegiScan's datasets, already built). Neither needs LegiScan's download.

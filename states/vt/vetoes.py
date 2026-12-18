@@ -85,7 +85,7 @@ def _save_state(biennium, st):
         json.dump(st, f, indent=0, sort_keys=True)
 
 
-_LAST = [0.0]
+_LAST = [time.time()]  # (the script before in the job may have just asked: the crawl delay counts from the start)
 
 
 def _get(url, gap=GAP):

@@ -450,7 +450,7 @@ if not os.path.exists(os.path.join(DATA, "nh", "incomplete")):
 if not os.path.exists(os.path.join(DATA, "ri", "incomplete")):
     contacts("ri", TODAY.year, 100)
 
-# Vermont: two-year bienniums starting in odd years (from LegiScan).
+# Vermont: two-year bienniums starting in odd years (the Legislature's member lists since 2026-12-18).
 if not os.path.exists(os.path.join(DATA, "vt", "incomplete")):
     contacts("vt", TODAY.year if TODAY.year % 2 else TODAY.year - 1, 170)
 
