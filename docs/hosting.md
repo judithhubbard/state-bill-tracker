@@ -263,23 +263,19 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   bills, issue, legislator, list and other pages, searches and the words that found nothing, where visitors came from
   and the pages they landed on (each page's own referrers: the site-wide list counts events too), Google Search Console,
   the email alerts' counts, and the crawler counter on its own. `--save F`/`--load F` keep and reuse what it read, to
-  work on the page without reading again. `.github/workflows/readership.yml` builds it at 10:15 UTC, encrypted with the
-  READERSHIP_KEY secret into an Actions cache (the repository is public); publish.yml decrypts it into
-  `_site/admin/readership/index.html` (noindex, no-store) for each upload. **Both stay off until the repository variable
-  READERSHIP_PUBLISH is "true"**, which waits for Cloudflare Access on that address. The lists Worker's routes were
-  narrowed from /admin/* to /admin/lists*, /admin/codes*, /admin/export*, /admin/by-backfill* so /admin/readership/
-  comes from Pages; after that upload, check Workers Routes and delete a leftover `statebilltracker.org/admin/*`.
-  Going live, in order:
-  1. Cloudflare Access (free for up to 50 users): Zero Trust → Settings → Authentication: "One-time PIN" is on by
-     default. Zero Trust → Access → Applications → Add an application → Self-hosted. Name "Readership"; session 1
-     month; public hostnames `statebilltracker.org` path `admin/readership` and `statebilltracker.pages.dev` path
-     `admin/readership` (the pages.dev copy serves the same files; add `*.statebilltracker.pages.dev` too, for
-     preview addresses). Policy "Owner": Allow, Include → Emails → the owner's address. Save. Open
-     https://statebilltracker.org/admin/readership/ in a private window: it must ask for the email and send a code.
-  2. Secrets and variable: `gh secret set READERSHIP_KEY` (a long random passphrase, e.g. `openssl rand -base64 32`),
-     `gh secret set GOATCOUNTER_CRAWLERS_TOKEN < ~/.goatcounter_crawlers_token` (GOATCOUNTER_TOKEN is already there),
-     then `gh variable set READERSHIP_PUBLISH --body true`, `gh workflow run readership.yml`, and once it's done
-     `gh workflow run publish.yml`.
+  work on the page without reading again. Since 2026-12-18 it also leads with different visitors: site_meta.counter_tag()
+  sends unique/day, unique/week and unique/month once per browser in each (localStorage `abt:seen`), and shows stars
+  and follows item by item (starred/<st>/<num>, followed-person/<st>/<slug>, list/followed/<slug>,
+  issue/starred/issues/<issue>/) and where people said they live (lookup/..., county-in/<st>/<county>).
+  **Where it lives (the owner chose a password over Cloudflare Access, 2026-12-18):** `.github/workflows/readership.yml`
+  builds it at 10:15 UTC and PUTs it to the state-lists Worker (`/admin/readership`, LISTS_ADMIN_TOKEN), which keeps it
+  in KV (`readership:page`, left out of the lists backup's export) and shows it at
+  https://statebilltracker.org/admin/readership/ only after the password (the Worker's READERSHIP_PASSWORD secret; a
+  30-day cookie holding the password's hash, ten wrong tries an hour from one address). Never on the Pages site.
+  Going live:
+  1. The owner sets the password: from lists_worker/, `npx -y wrangler@4.152.0 secret put READERSHIP_PASSWORD`.
+  2. `gh secret set GOATCOUNTER_CRAWLERS_TOKEN < ~/.goatcounter_crawlers_token` (GOATCOUNTER_TOKEN and
+     LISTS_ADMIN_TOKEN are already there), then `gh workflow run readership.yml`.
   3. Google Search Console (optional): console.cloud.google.com → a project → APIs & Services → enable "Google Search
      Console API" → Credentials → Create credentials → Service account (no roles) → its Keys tab → Add key → JSON
      (downloaded once). In Search Console, the statebilltracker.org property → Settings → Users and permissions → Add

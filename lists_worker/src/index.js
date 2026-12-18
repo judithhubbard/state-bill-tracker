@@ -316,6 +316,49 @@ async function codeActive(env, code) { const c = await getJSON(env, `code:${code
 // A list is shown unless the owner hid it or its group's code was revoked.
 async function visible(env, l) { return !!l && !l.hidden && (!l.code || !!(await codeActive(env, l.code))); }
 
+// ---- The owner's readership page (2026-12-18, tools/readership.py): readership.yml puts it here each morning (PUT
+// /admin/readership with the admin token, below); GET /admin/readership/ shows it to a browser that gave the password
+// (the READERSHIP_PASSWORD secret, chosen by the owner) and keeps a cookie for 30 days. Not on the public Pages site.
+// Ten wrong passwords an hour from one address, then a wait. ----
+const RS_PAGE = "readership:page";
+function rsForm(msg) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Readership</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:22rem;margin:18vh auto;padding:0 1rem;color:#222;background:#fafaf8}
+@media (prefers-color-scheme:dark){body{color:#eee;background:#1b1b1b}input{background:#2a2a2a;color:#eee;border-color:#555}}
+h1{font-size:1.4rem;margin:0 0 1rem}input{width:100%;box-sizing:border-box;font:inherit;padding:.55rem .7rem;border:1px solid #bbb;border-radius:6px}
+button{margin-top:.8rem;font:inherit;padding:.5rem 1.1rem;border:0;border-radius:6px;background:#2d5b8c;color:#fff;cursor:pointer}p{color:#a33;margin:.6rem 0 0}</style></head>
+<body><h1>Readership</h1><form method="post" action="/admin/readership/"><label for="pw">Password</label>
+<input id="pw" name="password" type="password" autocomplete="current-password" autofocus required>
+<button type="submit">Open</button>${msg ? `<p>${msg}</p>` : ""}</form></body></html>`;
+}
+function rsHtml(body, status = 200, extra = {}) {
+  return new Response(body, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store",
+    "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'self'; frame-ancestors 'none'",
+    ...extra } });
+}
+async function readershipPage(req, env) {
+  if (!env.READERSHIP_PASSWORD) return rsHtml("Not set up yet.", 404);
+  const want = await sha256(`${env.READERSHIP_PASSWORD}|readership`);
+  const cookie = (req.headers.get("Cookie") || "").split(/;\s*/).find((c) => c.startsWith("rs="))?.slice(3) || "";
+  if (req.method === "POST") {
+    const ip = req.headers.get("CF-Connecting-IP") || "?", hour = new Date().toISOString().slice(0, 13);
+    const rk = `rate:rs:${ip}:${hour}`, tries = Number((await env.LISTS.get(rk)) || 0);
+    if (tries >= 10) return rsHtml(rsForm("Too many tries. Wait an hour."), 429);
+    const pw = String((await req.formData()).get("password") || "");
+    if (!same(await sha256(`${pw}|readership`), want)) {
+      await env.LISTS.put(rk, String(tries + 1), { expirationTtl: 3700 });
+      return rsHtml(rsForm("That isn't the password."), 401);
+    }
+    return new Response(null, { status: 303, headers: { Location: "/admin/readership/", "Cache-Control": "no-store",
+      "Set-Cookie": `rs=${want}; Path=/admin/readership; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict` } });
+  }
+  if (req.method !== "GET") return rsHtml("Not allowed.", 405);
+  if (!same(cookie, want)) return rsHtml(rsForm(""));
+  const page = await env.LISTS.get(RS_PAGE);
+  return rsHtml(page || "The page hasn't been built yet: it's made each morning.", page ? 200 : 404);
+}
+
 export default {
   async fetch(req, env, ctx) {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(req) });
@@ -328,6 +371,7 @@ export default {
         return new Response(ADMIN_PAGE, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store",
           "X-Robots-Tag": "noindex", "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'" } });
       }
+      if (parts[0] === "admin" && parts[1] === "readership" && req.method !== "PUT") return await readershipPage(req, env);
       // ---- Admin: the site's owner, with the admin token. ----
       if (parts[0] === "admin") {
         const token = (req.headers.get("Authorization") || "").replace(/^Bearer /, "");
@@ -338,7 +382,8 @@ export default {
         if (parts[1] === "export" && req.method === "GET") {
           const out = {};
           const page = await env.LISTS.list({ cursor: url.searchParams.get("cursor") || undefined, limit: 200 });
-          for (const k of page.keys) if (!k.name.startsWith("rate:")) out[k.name] = await getJSON(env, k.name);
+          // (Not the readership page: it isn't JSON, and it's remade each morning.)
+          for (const k of page.keys) if (!k.name.startsWith("rate:") && k.name !== RS_PAGE) out[k.name] = await getJSON(env, k.name);
           return reply(req, { exported: new Date().toISOString(), keys: out, cursor: page.list_complete ? null : page.cursor });
         }
         // The group pages' index for lists made before it (2026-12-08): POST /admin/by-backfill[?cursor=...][&dry=1], a page
@@ -426,6 +471,13 @@ export default {
           await env.LISTS.delete(`views:${parts[2]}`);
           await env.LISTS.delete(`suggest:${parts[2]}`);
           return reply(req, { deleted: parts[2] });
+        }
+        // The readership page, from readership.yml each morning: PUT /admin/readership with the page's HTML.
+        if (parts[1] === "readership" && req.method === "PUT") {
+          const text = await req.text();
+          if (!text.startsWith("<!") || text.length > 5_000_000) return fail(req, 400, "Not a page.");
+          await env.LISTS.put(RS_PAGE, text);
+          return reply(req, { saved: text.length });
         }
         return fail(req, 404, "Unknown admin request.");
       }

@@ -247,7 +247,7 @@ function followList() {
   else {
     f[LIST.slug] = { title: LIST.title, group: LIST.group || "", known: ROWS.map((x) => x.key), since: today() };
     msg = `It&rsquo;s in <a href="/your-bills/#tab=${esc(encodeURIComponent(LIST.slug))}">Your bills</a>.`;
-    countUse("list/followed");
+    countUse("list/followed"); countUse(`list/followed/${LIST.slug}`);
   }
   writeFollows(f);
   ASK = null; JUST = false; ADDING = false;

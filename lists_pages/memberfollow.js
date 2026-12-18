@@ -79,6 +79,8 @@ const MemberFollow = (() => {
     const o = read(), id = idOf(m.st, m.slug, m.house, m.name);
     o[id] = { st: m.st, slug: m.slug, house: m.house, name: m.name, title: m.title || "", since: o[id]?.since || day(), seen: day(), known: null };
     write(o);
+    // (Which legislator, for the owner's readership page: their page is /<st>/<slug>/, 2026-12-18.)
+    try { window.countUse?.(`followed-person/${m.st}/${m.slug || "governor"}`); } catch (e) {}
     await see(id);
     return id;
   }

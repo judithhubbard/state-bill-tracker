@@ -44,7 +44,16 @@ def counter_tag(code, crawlers=None):
             "g.count=function(v){if(real&&who)send(who==='p'?M:C,v);else q.push(v);};"
             "var ev=['pointerdown','pointermove','touchstart','keydown','wheel'];"
             "function person(){if(who==='p'||bot)return;ev.forEach(function(k){removeEventListener(k,person,true);});"
-            "var was=who;who='p';if(was==='c')q=[];flush();}"
+            "var was=who;who='p';if(was==='c')q=[];flush();seen();}"
+            # (2026-12-18, the owner: "I want to know unique visitors".) Once per browser each day, week (from Monday) and
+            # month, on any page: unique/day, unique/week, unique/month, so a week's unique/week events are its different
+            # visitors (tools/readership.py). abt:seen holds the last day, week and month sent; nothing about the person.
+            "function seen(){try{var L=localStorage,t=new Date(),d=t.toISOString().slice(0,10),o=new Date(t);"
+            "o.setUTCDate(t.getUTCDate()-(t.getUTCDay()+6)%7);var w=o.toISOString().slice(0,10),s={};"
+            "try{s=JSON.parse(L.getItem('abt:seen')||'{}')||{};}catch(x){}"
+            "[['d',d,'day'],['w',w,'week'],['m',d.slice(0,7),'month']].forEach(function(a){if(s[a[0]]!==a[1]){s[a[0]]=a[1];"
+            "g.count({path:'unique/'+a[2],title:'Different visitors this '+a[2],event:true});}});"
+            "L.setItem('abt:seen',JSON.stringify(s));}catch(x){}}"
             "if(!bot)ev.forEach(function(k){addEventListener(k,person,{capture:true,passive:true});});"
             "setTimeout(function(){if(!who){who='c';flush();}},bot?0:5000);"
             "if(!bot&&!(/Linux/.test(u)&&!/Android/.test(u)))setTimeout(function(){if(who!=='p'&&document.visibilityState==='visible'&&document.hasFocus())person();},30000);"

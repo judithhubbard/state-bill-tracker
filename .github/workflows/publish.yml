@@ -150,34 +150,6 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: python3 tools/prune_caches.py built-pages- "built-pages-${{ github.run_id }}"
 
-      # The owner's readership page (tools/readership.py, 2026-12-18): readership.yml builds it each morning and keeps it
-      # encrypted (READERSHIP_KEY) in a cache; it goes into the upload at /admin/readership/ only while the repository
-      # variable READERSHIP_PUBLISH is "true", which waits until Cloudflare Access guards that address on both
-      # statebilltracker.org and statebilltracker.pages.dev (docs/hosting.md, "Readership page"). Never in built/ (cached).
-      - name: Restore the readership page
-        if: vars.READERSHIP_PUBLISH == 'true' && steps.build.outcome == 'success'
-        continue-on-error: true
-        uses: actions/cache/restore@v4
-        with:
-          path: readership
-          key: readership-latest
-          restore-keys: readership-
-      - name: Add the readership page
-        if: vars.READERSHIP_PUBLISH == 'true' && steps.build.outcome == 'success'
-        continue-on-error: true
-        env:
-          READERSHIP_KEY: ${{ secrets.READERSHIP_KEY }}
-        run: |
-          set -euo pipefail
-          if [ ! -f readership/page.enc ] || [ -z "$READERSHIP_KEY" ]; then echo "No readership page yet (or no READERSHIP_KEY)"; exit 0; fi
-          umask 077
-          printf '%s' "$READERSHIP_KEY" > "$RUNNER_TEMP/rkey.txt"
-          mkdir -p _site/admin/readership
-          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in readership/page.enc -out _site/admin/readership/index.html -pass "file:$RUNNER_TEMP/rkey.txt"
-          rm -f "$RUNNER_TEMP/rkey.txt"
-          chmod 644 _site/admin/readership/index.html
-          printf '/admin/*\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-store\n' >> _site/_headers
-
       # The deploy log (2026-11-29): one line per upload (tools/schedule.py), for the month's count against Cloudflare
       # Pages' deploys a month, and "pending" when pages were built but not uploaded (held back by the monthly budget in
       # .github/schedule.json, or an upload that failed), so the next publish uploads them even if no state is rebuilt

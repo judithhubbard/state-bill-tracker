@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The owner's readership page (2026-12-18): one self-contained HTML page, rebuilt each day by .github/workflows/
-readership.yml and shown at statebilltracker.org/admin/readership/ behind Cloudflare Access (docs/hosting.md,
-"Readership page"). It reads, each where it can:
+readership.yml and shown at statebilltracker.org/admin/readership/ behind the owner's password, by the state-lists
+Worker (docs/hosting.md, "Readership page"). It reads, each where it can:
 
 - GoatCounter's people site (tools/goatcounter.py; GOATCOUNTER_TOKEN, else ~/.goatcounter_token) from START, when the
   counter began leaving crawlers out (site_meta.counter_tag(), 2026-12-14); earlier visits are one line at the end.
@@ -315,21 +315,37 @@ def build(gp, cr, gs, em, now):
     new_d = (first_ev or {}).get("days", {})
     back_d = (back_ev or {}).get("days", {})
     subs = em["people"]["n"] if isinstance(em, dict) else None
-    tiles = [("Page visits", visits, "a person reading three pages is three visits"),
-             ("New visitors", (first_ev or {}).get("count", 0), "browsers here for the first time"),
-             ("Returning visitors", (back_ev or {}).get("count", 0), "browsers seen on an earlier day")]
+    # Different visitors (the owner, 2026-12-18: "I want to know unique visitors"): the counter on every page sends
+    # unique/day, unique/week and unique/month once per browser in each (site_meta.counter_tag(), from 2026-12-18), so
+    # a week's unique/week events are that week's different browsers. Before those, new browsers (visit/first) are the
+    # closest count: since Dec 14 nearly every browser seen was new.
+    def in_period(path, start):
+        return sum(n for d, n in ((ev.get(path) or {}).get("days") or {}).items() if d >= start.isoformat())
+    monday = today - timedelta(days=today.weekday())
+    has_unique = bool(ev.get("unique/week"))
+    if has_unique:
+        tiles = [("Different visitors this week", in_period("unique/week", monday), f"each browser once, since Monday {short(monday.isoformat())}"),
+                 ("This month", in_period("unique/month", today.replace(day=1)), "each browser once")]
+    else:
+        tiles = [("Different visitors", (first_ev or {}).get("count", 0) + 0, f"browsers new to the site since {short(first.isoformat())}; "
+                  "weekly counts of every browser start with the next publish")]
+    tiles += [("New visitors", (first_ev or {}).get("count", 0), "browsers here for the first time"),
+              ("Page visits", visits, "a person reading three pages is three visits")]
     if subs is not None:
         tiles.append(("Email subscribers", subs, "confirmed addresses now"))
     body = '<div class=tiles>' + "".join(
         f'<div class=tile><div class=lab>{esc(lab)}</div><div class=big>{n:,}</div><div class=note>{esc(note)}</div></div>'
         for lab, n, note in tiles) + "</div>"
+    uday = (ev.get("unique/day") or {}).get("days") or {}
+    if uday:   # different browsers each day, on any page, once there are any
+        new_d, back_d = new_d, {d: max(0, uday.get(d, 0) - new_d.get(d, 0)) for d in span_days}
     people = [(d, new_d.get(d, 0) + back_d.get(d, 0),
                f"{short(d)}: {new_d.get(d, 0) + back_d.get(d, 0):,} visitors ({new_d.get(d, 0):,} new), "
                f"{pd.get(d, 0):,} page visits") for d in span_days]
     body += '<h3>Visitors a day</h3>' + bars(people, unit="visitors")
     parts.append(section("Visitors", body,
-                         "GoatCounter counts visits, not people. New and returning visitors count each browser once a "
-                         "day, when it opens a state’s page; front-page-only visitors aren’t in them."))
+                         "A visitor is a browser: one person on a phone and a laptop counts twice, and a private window "
+                         "counts again. Nothing is kept that could tell who anyone is."))
 
     # How far people went
     steps = [
@@ -402,21 +418,47 @@ def build(gp, cr, gs, em, now):
     srows = sorted(set(st_pages) | set(st_open), key=lambda s: -(sum(r["count"] for r in st_pages.get(s, [])) + st_open.get(s, 0)))
     state_t = table("State", [(link(f"/{s}/", NAMES[s]), sum(r["count"] for r in st_pages.get(s, [])), st_open.get(s, 0))
                               for s in srows[:12]], ["Page visits", "Bills opened"])
-    brows = sorted(opened.items(), key=lambda x: -x[1])[:12]
-    bill_t = table("Bill", [(bill_label(st, n), c) for (st, n), c in brows], ["Times opened"])
+    # Stars and follows, item by item (2026-12-18): starred/<st>/<num> (state pages, Your bills, and issue pages from
+    # Dec 18), followed-person/<st>/<slug>, list/followed/<slug>, issue/starred/issues/<issue>/ (bills starred there).
+    def per(rx):
+        out = {}
+        for k, r in ev.items():
+            m = re.match(rx, k)
+            if m and (len(m.groups()) < 2 or m.group(1) in NAMES):
+                key = m.groups() if len(m.groups()) > 1 else m.group(1)
+                out[key] = out.get(key, 0) + r["count"]
+        return out
+    starred = per(r"^starred/([a-z]{2})/(.+)$")
+    pfollow = per(r"^followed-person/([a-z]{2})/(.+)$")
+    lfollow = per(r"^list/followed/([a-z0-9-]+)$")
+    istar = per(r"^issue/starred(/issues/.+)$")
+    brows = sorted(set(opened) | set(starred), key=lambda b: (-opened.get(b, 0), -starred.get(b, 0)))[:12]
+    bill_t = table("Bill", [(bill_label(st, n), opened.get((st, n), 0), starred.get((st, n), 0)) for st, n in brows],
+                   ["Times opened", "Starred"])
 
-    def page_table(kind, head, namer, top_n=10):
+    def page_table(kind, head, namer, top_n=10, extra=None):
+        """extra: (column name, {path: count}) for a count beside the visits (follows, stars)."""
         got = {}
         for r, k in kinds.get(kind, []):
             key = namer(r, k)
             if key:
                 got.setdefault(key, []).append(r)
         rs = sorted(got.items(), key=lambda x: -sum(r["count"] for r in x[1]))[:top_n]
-        return table(head, [(link(rr[0]["path"], lab), *counts(rr)) for lab, rr in rs], cols)
+        if not extra:
+            return table(head, [(link(rr[0]["path"], lab), *counts(rr)) for lab, rr in rs], cols)
+        name, by_path = extra
+        def ex(rr):
+            return sum(by_path.get(r["path"].rstrip("/") + "/", 0) for r in rr)
+        return table(head, [(link(rr[0]["path"], lab), *counts(rr), ex(rr)) for lab, rr in rs], cols + [name])
 
-    issue_t = page_table("Issues", "Issue page", lambda r, k: clean_title(titles.get(r["path"], "")) or k[1])
-    legs_t = page_table("Legislator and governor pages", "Legislator or governor",
-                        lambda r, k: clean_title(titles.get(r["path"], "")) or k[1])
+    issue_t = page_table("Issues", "Issue page", lambda r, k: clean_title(titles.get(r["path"], "")) or k[1],
+                         extra=("Bills starred", {p.rstrip("/") + "/": n for p, n in istar.items()}))
+    def leg_name(r, k):
+        st = r["path"].split("/")[1]
+        name = clean_title(titles.get(r["path"], "")) or k[1]
+        return f"{name} ({NAMES[st]})" if st in NAMES and NAMES[st] not in name else name
+    legs_t = page_table("Legislator and governor pages", "Legislator or governor", leg_name,
+                        extra=("Followed", {f"/{st}/{slug}/": n for (st, slug), n in pfollow.items()}))
 
     lists = {}
     for r, k in kinds.get("Shared lists", []):
@@ -437,13 +479,31 @@ def build(gp, cr, gs, em, now):
             return clean_title(titles.get("/by/" + slug[3:], "")) or slug[3:]
         return E.list_title(slug) or clean_title(titles.get(f"/list/{slug}", "")) or f"List {slug}"
     lrows = sorted(lists.items(), key=lambda x: -sum(x[1]))[:10]
-    list_t = table("Shared list", [(link("/by/" + s[3:] if s.startswith("by:") else f"/list/{s}", list_name(s)), a, b)
-                                   for s, (a, b) in lrows], ["Page visits", "Opened"])
+    list_t = table("Shared list", [(link("/by/" + s[3:] if s.startswith("by:") else f"/list/{s}", list_name(s)), a, b,
+                                    lfollow.get(s, 0)) for s, (a, b) in lrows], ["Page visits", "Opened", "Followed"])
     other_t = page_table("Other", "Other pages", lambda r, k: k[1])
     front = sum(r["count"] for r, _ in kinds.get("Front page", []))
     parts.append(section("What people looked at",
                          f"<div class=two>{state_t}{bill_t}{issue_t}{legs_t}{list_t}{other_t}</div>",
-                         f"The front page: {front:,} visits. “Times opened” counts a bill opened in any list."))
+                         f"The front page: {front:,} visits. “Times opened” counts a bill opened in any list. Stars and follows are "
+                         f"counted one by one from Dec 18; bills starred on issue pages from Dec 18."))
+
+    # Where people said they live (2026-12-18): the address lookup (found or not; "Use my location" is lookup/here-...),
+    # a county chosen (county-in/<st>/<county> from Dec 18; county/<county> before, without the state), and Your
+    # legislators. Counts only: the address itself is never sent anywhere but the Census Bureau's lookup.
+    look = {w: total(ev, lambda p, w=w: p == f"lookup/{w}") for w in ("found", "not-found", "here-found", "here-not-found")}
+    yl = {w: total(ev, lambda p, w=w: p == f"your-legislators/{w}") for w in ("found", "not-found")}
+    counties = per(r"^county-in/([a-z]{2})/(.+)$")
+    old_c = {k[7:]: r["count"] for k, r in ev.items() if k.startswith("county/")}
+    crow = sorted(counties.items(), key=lambda x: -x[1])[:12]
+    ctable = (table("County chosen", [(f"{esc(c)} ({NAMES[st]})", n) for (st, c), n in crow], ["Times"]) if crow else
+              table("County chosen", [(esc(c), n) for c, n in sorted(old_c.items(), key=lambda x: -x[1])[:12]], ["Times"],
+                    "No county chosen yet."))
+    wbody = (f"<p>Address lookups on state pages: {look['found']:,} found the person’s legislators, {look['not-found']:,} didn’t. "
+             f"“Use my location”: {look['here-found']:,} found, {look['here-not-found']:,} didn’t. "
+             f"On Your legislators: {yl['found']:,} found, {yl['not-found']:,} didn’t.</p>" + ctable)
+    parts.append(section("Where people said they live", wbody,
+                         "Counts only. Addresses go to the Census Bureau’s lookup and are never kept or counted."))
 
     # Searches
     used, nothing = total(ev, lambda p: p == "search/used"), total(ev, lambda p: p == "search/found nothing")

@@ -3469,7 +3469,7 @@ function countyReps(county) {
 }
 function setCounty(county) {
   HOME = county; HOMES = null;
-  countUse(`county/${county}`);
+  countUse(`county/${county}`); countUse(`county-in/${STATE.code || "ny"}/${county}`);
   try { localStorage.setItem(STORE + "county", HOME); localStorage.setItem(STORE + "picked", String(Date.now())); } catch (e) {}
   // Keep a chosen legislator who represents part of the new county; otherwise use its largest district.
   const d = countyDistricts(county), c = chosenReps();
