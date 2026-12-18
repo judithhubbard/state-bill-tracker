@@ -767,7 +767,8 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
   Denver, Nashville, El Paso "elpasotexas", Boston, Louisville, Baltimore, Milwaukee, Albuquerque "cabq", Fresno,
   Sacramento, Mesa, Kansas City "kansascity", Oakland, Minneapolis "minneapolismn", Pittsburgh, Cleveland
   "cityofcleveland"; San Antonio, San Francisco, Detroit and Long Beach answer but their newest items are years old);
-  403 (a key needed, or not on Legistar's API) for New York (a free key: to request), Philadelphia, Los Angeles and
+  403 (a key needed, or not on Legistar's API) for New York (a free key: the owner has it since 2026-12-17; its requests
+  must send the User-Agent "GovMeetingsLegistarAPI", Granicus's required name, per the Council's email of 2026-12-18), Philadelphia, Los Angeles and
   Chicago (own systems), Houston, San Diego, Indianapolis, Oklahoma City, Las Vegas, Portland, Memphis, Tucson, Atlanta,
   New Orleans, Honolulu, Cincinnati. Depth varies: Baltimore's ordinances carry the whole path to the mayor's signature
   (no member votes in the API); Seattle's council bills only two lines. Each city needs its own look before it's added.
