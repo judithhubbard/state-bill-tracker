@@ -412,7 +412,7 @@ def build(gp, cr, gs, em, now):
         st_open[st] = st_open.get(st, 0) + n
     srows = sorted(set(st_pages) | set(st_open), key=lambda s: -(sum(r["count"] for r in st_pages.get(s, [])) + st_open.get(s, 0)))
     state_t = table("State", [(link(f"/{s}/", NAMES[s]), sum(r["count"] for r in st_pages.get(s, [])), st_open.get(s, 0))
-                              for s in srows[:12]], ["Page visits", "Bills opened"])
+                              for s in srows[:12]], ["Main page visits", "Bills opened"])   # (the state's own page and its sessions; bill pages are their own kind: 2026-12-19, the owner)
     # Stars and follows, item by item (2026-12-18): starred/<st>/<num> (state pages, Your bills, and issue pages from
     # Dec 18), followed-person/<st>/<slug>, list/followed/<slug>, issue/starred/issues/<issue>/ (bills starred there).
     def per(rx):
