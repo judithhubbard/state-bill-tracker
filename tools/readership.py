@@ -353,7 +353,8 @@ def build(gp, cr, gs, em, now):
     body += '<h3>Visitors a day</h3>' + bars(people, unit="visitors")
     parts.append(section("Visitors", body,
                          "A visitor is a browser: one person on a phone and a laptop counts twice, and a private window "
-                         "counts again. Nothing is kept that could tell who anyone is."))
+                         "counts again. Desktop Linux isn’t counted (from Dec 19: a scraper claims to be it), so its few real readers are missing. "
+                         "Nothing is kept that could tell who anyone is."))
 
     # How far people went
     steps = [

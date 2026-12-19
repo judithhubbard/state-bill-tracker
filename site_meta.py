@@ -62,7 +62,10 @@ def counter_tag(code, crawlers=None):
             "var f='';[['d',d],['w',w],['m',d.slice(0,7)]].forEach(function(a){if(s[a[0]]!==a[1]){s[a[0]]=a[1];f+=a[0];}});"
             "if(f)g.count({path:'unique/'+f,title:'Different visitors',event:true});"
             "L.setItem('abt:seen',JSON.stringify(s));}catch(x){}}"
-            "if(!bot)ev.forEach(function(k){addEventListener(k,person,{capture:true,passive:true});});"
+            # (Desktop Linux not at all, from 2026-12-19: the Chrome 159 scraper on rented home connections now clicks and
+            # scrolls too, 77% of the people counter's day. Its visits go to the crawler counter with the rest; the few real
+            # people on desktop Linux are left out of the people counts, which say so.)
+            "if(!bot&&!lin)ev.forEach(function(k){addEventListener(k,person,{capture:true,passive:true});});"
             "setTimeout(function(){if(!who){who='c';flush();}},bot?0:5000);"
             "if(!bot&&!lin)setTimeout(function(){if(who!=='p'&&document.visibilityState==='visible'&&document.hasFocus())person();},30000);"
             # (A click on any contribute link, with where it was: support/clicked/footer, /about (the About page's own

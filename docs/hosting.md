@@ -353,3 +353,7 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   other pages (the Function's runs), and a pace heading past 80,000 emails once a day, naming them. The owner's rule
   "Chrome 145 scraper": `(ip.src.asnum in {395092 40676}) or (http.user_agent contains "Chrome/145.0.0.0" and
   http.user_agent contains "X11; Linux x86_64")`, Managed Challenge: by its browser name, so a new host doesn't help it.
+- **Desktop Linux not counted as people (2026-12-19):** a scraper calling itself Chrome 159 on Linux, from about 150
+  rented home and proxy addresses (Cox, AT&T, Charter, Datacamp, HostRoyale), began clicking and scrolling and made
+  77% of the people counter's day (GoatCounter's Systems: Linux 421 of 548). site_meta.counter_tag() now sends every
+  desktop Linux visit to the crawler counter; the readership page says real Linux readers are left out.
