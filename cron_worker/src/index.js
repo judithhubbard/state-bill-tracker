@@ -8,22 +8,32 @@
 // write", with no expiry (the owner, 2026-12-19). If it's revoked the timer fails quietly (Cloudflare's Workers >
 // state-cron > Logs).
 
-const WORKFLOW_URL =
-  "https://api.github.com/repos/judithhubbard/state-bill-tracker/actions/workflows/usage-watch.yml/dispatches";
+const RUN = (wf) => `https://api.github.com/repos/judithhubbard/state-bill-tracker/actions/workflows/${wf}/dispatches`;
+
+// New York's governor's year-end decisions (2026-12-19, the owner: the site should show them soon after they're
+// announced): on these UTC days New York is downloaded every hour, not every two. The quick lane takes it at odd hours
+// (:21, about 45 minutes); this starts it alone at even hours (:07), and its publish follows. Ends by itself.
+const NY_HOURLY = [["2026-12-19", "2026-12-23"], ["2026-12-28", "2027-01-02"]];
+
+async function start(env, wf, inputs) {
+  const r = await fetch(RUN(wf), {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+      Accept: "application/vnd.github+json",
+      "User-Agent": "statebilltracker.org",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
+    body: JSON.stringify(inputs ? { ref: "main", inputs } : { ref: "main" }),
+  });
+  if (!r.ok) throw new Error(`GitHub said ${r.status} for ${wf}: ${(await r.text()).slice(0, 300)}`);
+}
 
 export default {
   async scheduled(event, env) {
     if (!env.GITHUB_TOKEN) throw new Error("no GITHUB_TOKEN secret");
-    const r = await fetch(WORKFLOW_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.GITHUB_TOKEN}`,
-        Accept: "application/vnd.github+json",
-        "User-Agent": "statebilltracker.org",
-        "X-GitHub-Api-Version": "2022-11-28",
-      },
-      body: JSON.stringify({ ref: "main" }),
-    });
-    if (!r.ok) throw new Error(`GitHub said ${r.status}: ${(await r.text()).slice(0, 300)}`);
+    const now = new Date(event.scheduledTime), day = now.toISOString().slice(0, 10);
+    await start(env, "usage-watch.yml");
+    if (now.getUTCHours() % 2 === 0 && NY_HOURLY.some(([a, b]) => day >= a && day <= b)) await start(env, "download.yml", { states: "ny" });
   },
 };
