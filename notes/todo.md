@@ -96,6 +96,13 @@ Each item says what's left, who it waits on, and when to look again. Detail live
     read the day's total; if it jumps, find the cause before restoring any rule; (2) a bill from an older session
     (/ny/bill/2017/A435) opens on its session page but the tab title is the session's, not the bill's: fix. "nginx-ssl early hints" is Cloudflare's own Early Hints probe: never
     block it (it now gets the stored page, free).
+  - **2026-12-19:** the day reached ~78,000 runs (Chrome 145 Linux on Psychz, then Huawei and Tencent clouds). The
+    owner's Managed Challenge rule now covers ASNs 395092 40676 55990 136907 132203 45090 plus Chrome 145 on Linux
+    (docs/hosting.md). Desktop Linux goes to GoatCounter's crawler counter (a Chrome 159 scraper on home proxies clicked
+    and scrolled). Open: (1) "nginx-ssl early hints" ~1,650 an hour on *non-bill* pages (session and legislator pages,
+    which cost runs): ask the owner about turning Cloudflare's Early Hints off (Speed > Optimization) and compare the
+    next day; (2) Chrome 156 on Linux, ~1,200 an hour: watch its networks; (3) Dec 19's people counts before 3:30 p.m.
+    are inflated (no per-visit data then; individual pageviews stored since ~5 p.m.).
   - **Done 2026-12-16:** "Coming up" on bill pages; shorter Google titles ("NY A2889 (2017–18): ..."); "Multiply your
     impact" share line after "Yes, note it" (GoatCounter nudge/share/shown and /clicked: read in a week); the accuracy
     check reads a failed override as a veto (NC S 50).
