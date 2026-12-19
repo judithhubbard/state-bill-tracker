@@ -59,11 +59,11 @@ jobs:
           key: cfsteps-${{ steps.day.outputs.day }}-${{ github.run_id }}
       # (The readership page is remade every hour (2026-12-19, the owner); GitHub's hourly timer for readership.yml comes
       # late or not at all, as this watch's did, so each watch run (about hourly: every publish starts one) starts it when
-      # none has started in the last 50 minutes.)
+      # none has started in the last 30 minutes.)
       - name: Start the readership page if it hasn't run this hour
         if: ${{ always() }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          n=$(gh run list -R "$GITHUB_REPOSITORY" --workflow readership.yml --created ">=$(date -u -d '50 minutes ago' +%Y-%m-%dT%H:%M:%SZ)" --json databaseId -q length || echo 1)
+          n=$(gh run list -R "$GITHUB_REPOSITORY" --workflow readership.yml --created ">=$(date -u -d '30 minutes ago' +%Y-%m-%dT%H:%M:%SZ)" --json databaseId -q length || echo 1)
           if [ "$n" = "0" ]; then gh workflow run readership.yml -R "$GITHUB_REPOSITORY" || echo "not started"; fi
