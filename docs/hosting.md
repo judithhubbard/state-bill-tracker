@@ -357,3 +357,8 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   rented home and proxy addresses (Cox, AT&T, Charter, Datacamp, HostRoyale), began clicking and scrolling and made
   77% of the people counter's day (GoatCounter's Systems: Linux 421 of 548). site_meta.counter_tag() now sends every
   desktop Linux visit to the crawler counter; the readership page says real Linux readers are left out.
+- **Chinese cloud networks challenged (2026-12-19):** Huawei Cloud (AS55990, AS136907) and Tencent (AS132203, AS45090),
+  about 1,300 of the Function's runs an hour from ~130 addresses, were added by the owner to the Managed Challenge rule
+  ("Shock Hosting scraper"): `(ip.src.asnum in {395092 40676 55990 136907 132203 45090}) or (Chrome/145 on X11 Linux)`.
+  China Mobile (a phone network) left alone. Also seen: "nginx-ssl early hints" (~1,700 an hour), apparently
+  Cloudflare's own Early Hints fetches; turning Early Hints off was suggested, not done.
