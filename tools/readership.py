@@ -375,6 +375,24 @@ def build(gp, cr, gs, em, now):
     parts.append(section("How far people went", '<div class=funnel>' + head + frows + "</div>",
                          "Visits that did each at least once. Not every step follows the one before."))
 
+    # What people read in a bill (2026-12-19, the owner): the folds opened in a bill (fold/<name>, once per bill shown)
+    # and the links out to the legislature's own pages (read/<kind>), each against the bills opened.
+    n_open = sum(r["count"] for k, r in ev.items() if k.startswith("opened/")) or 0
+    OUT = {"bill-text": "The bill’s text, on the legislature’s site", "summary": "The legislature’s summary",
+           "bill-page": "The bill’s page on the legislature’s site", "fiscal-note": "Its fiscal note",
+           "veto-copy": "The veto letter’s source", "budget": "The budget", "budget-amendment": "A budget amendment"}
+    folds = sorted(((k[len("fold/"):], r["count"]) for k, r in ev.items() if k.startswith("fold/")), key=lambda x: -x[1])
+    outs = sorted(((OUT.get(k[len("read/"):], k[len("read/"):]), r["count"]) for k, r in ev.items() if k.startswith("read/")),
+                  key=lambda x: -x[1])
+    pct = lambda n: f"{100 * n / n_open:.0f}%" if n_open else "–"
+    rb = (f'<p>{plural(n_open, "bill")} opened.</p><div class=two>'
+          + table("Part opened", [(esc(k), n, pct(n)) for k, n in folds[:20]], ["Bills", "Of bills opened"],
+                  "Counted from Dec 19; none yet.")
+          + table("Went on to", [(esc(k), n, pct(n)) for k, n in outs[:12]], ["Clicks", "Of bills opened"], "None yet.")
+          + "</div>")
+    parts.append(section("What people read in a bill", rb,
+                         "A part counts once for each bill it was opened in. “Went on to”: links out to the legislature’s own pages."))
+
     # Bills that moved people to act
     acted = {}
     for k, r in ev.items():

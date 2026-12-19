@@ -2424,3 +2424,9 @@ button. Phones keep the single session menu. build_data.py's sessions_nav() and 
 - **Sticky headings on Your bills (2026-12-18, the owner).** Starred's group headings and, sorted by state, each state's
   heading stay at the top while their bills scroll (yourbills.html's CSS), as a list's section headings already did; an
   open bill's pinned bar sticks under them (watchrows.js's pinTop(), HEADS).
+- **What people read in a bill (2026-12-19, the owner).** Each fold opened in a bill's panel is counted once per bill
+  shown, as fold/<name> (tracker.html's foldName(): the panel's folds by name, "Every section", "What it does: a part",
+  "Veto letter", "A hearing or meeting", "Others to contact", a memo by its label without numbers; a main part's "More"
+  as "A main part, whole"; the contact box counts itself as act/contact box opened). The readership page's "What people
+  read in a bill" shows them, and the links out (read/bill-text, summary, bill-page, fiscal-note…), against the bills
+  opened.

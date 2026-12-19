@@ -10989,6 +10989,21 @@ function vdiffBody(v, r) {
   }
   return h + `</div>`;
 }
+// The name a bill's fold is counted under (fold/<name>): the panel's folds by their own name; the rest by kind, or their
+// label without numbers or dates ("Every section (212)" → "Every section"). Folds outside a bill panel aren't counted.
+const FOLD_SEEN = new WeakMap();
+function foldName(d) {
+  if (d.matches(".vetobox")) return "Veto letter";
+  if (d.matches(".meet")) return "A hearing or meeting";
+  if (d.matches(".dg")) return "What it does: a part";
+  if (d.matches(".dg-rest")) return "What it does: the rest";
+  if (d.matches("[data-secs]")) return "Every section";
+  if (d.matches(".others")) return "Others to contact";
+  const s = d.querySelector(":scope > summary");
+  const lab = (s?.querySelector(".pfn") || s)?.textContent || "";
+  const name = lab.replace(/\(.*?\)/g, "").replace(/,.*$/, "").replace(/\d[\d,.]*/g, "").replace(/\s+/g, " ").trim();
+  return name && name.length <= 60 ? name : "";
+}
 function pfold(name, hint, body) {
   if (!body || !body.trim()) return "";
   return `<details class="pfold"><summary><span class="pfn">${name}</span>${hint ? `<span class="pfh"> · ${esc(hint)}</span>` : ""}</summary>`
@@ -11495,10 +11510,21 @@ function wire() {
     if (btn && name) btn.textContent = `Open in ${name}`;
     countUse(`act/send with/${sel.value}`);
   });
+  // What people read in an open bill (2026-12-19, the owner): each fold opened, counted once per bill shown, as
+  // fold/<its name> (foldName()); the readership page's "What people read in a bill". The contact box counts itself.
+  document.addEventListener("toggle", (e) => {
+    const d = e.target;
+    if (!d.open || !d.matches?.("details") || d.matches(".bill, [data-ta-fold]")) return;
+    const bill = d.closest("details.bill, .billpage, .wr-emb"), name = bill && foldName(d);
+    if (!name) return;
+    const seen = (FOLD_SEEN.get(bill) || FOLD_SEEN.set(bill, new Set()).get(bill));
+    if (!seen.has(name)) { seen.add(name); countUse(`fold/${name}`); }
+  }, true);
   // A main part's line cut short: its whole sentence, or back (bill panel's "Its main parts").
   document.addEventListener("click", (e) => {
     const m = e.target.closest?.("button[data-secmore]");
     if (!m) return;
+    if (m.getAttribute("aria-expanded") !== "true") { const bill = m.closest("details.bill, .billpage, .wr-emb"); const seen = bill && (FOLD_SEEN.get(bill) || FOLD_SEEN.set(bill, new Set()).get(bill)); if (seen && !seen.has("A main part, whole")) { seen.add("A main part, whole"); countUse("fold/A main part, whole"); } }
     const s = m.previousElementSibling, open = m.getAttribute("aria-expanded") !== "true";
     if (!s?.dataset.whole) return;
     s.textContent = open ? s.dataset.whole : s.dataset.short;
