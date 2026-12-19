@@ -5,7 +5,7 @@ name: Deploy Cloudflare Workers
 # - state-lists (lists_worker/): shared lists, their feeds, the admin page. Its lists are in its KV namespace
 #   (STATE_LISTS), not in the code, so an upload doesn't touch them.
 # - state-ga-relay (ga_relay_worker/): fetches Georgia's public documents for the download.
-# Not state-cron (cron_worker/): switched off on purpose (CLAUDE.md). Never albany-lists or albany-cron: each folder's
+# Not state-cron (cron_worker/): uploaded by hand (docs/hosting.md). Never albany-lists or albany-cron: each folder's
 # wrangler.toml names its Worker, and this workflow only runs from those two folders.
 # Needs CLOUDFLARE_API_TOKEN with "Workers Scripts: Edit" (as well as Pages: Edit, for publish.yml) and
 # CLOUDFLARE_ACCOUNT_ID. Secrets (ADMIN_TOKEN, RELAY_KEY) are set once with `wrangler secret put` and stay.

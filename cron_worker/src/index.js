@@ -1,49 +1,29 @@
-// Albany Bill Tracker: starts the GitHub "Update bill tracker" workflow on time.
+// state-cron (2026-12-19, the owner): starts the usage watch every hour.
 //
-// GitHub's own scheduled runs often start an hour or more late, and some are skipped. Cloudflare's
-// timer fires every hour at :05; this decides (in New York time) whether an update is due, then asks
-// GitHub to run the workflow now. GitHub's schedule in update.yml stays as a backup.
+// GitHub's scheduled runs start late or are skipped (the usage watch's 30-minute schedule ran every 4-7 hours), so
+// Cloudflare's timer starts .github/workflows/usage-watch.yml each hour at :07; that run checks the day's Cloudflare use
+// and starts the readership page when it hasn't run in the last 30 minutes. GitHub's own schedules stay as a backup.
 //
-// GITHUB_TOKEN is a secret (wrangler secret put GITHUB_TOKEN < ~/.albany_cron_token): a
-// fine-grained token for judithhubbard/ny-bill-tracker with only "Actions: read and write".
+// GITHUB_TOKEN is a secret: a fine-grained token for judithhubbard/state-bill-tracker with only "Actions: read and
+// write". When it expires the timer fails quietly (Cloudflare's Workers > state-cron > Logs); the expiry is in
+// notes/todo.md.
 
 const WORKFLOW_URL =
-  "https://api.github.com/repos/judithhubbard/state-bill-tracker/actions/workflows/update.yml/dispatches";
-
-// Same times as update.yml, in Eastern time:
-//   every day at 6 a.m.;
-//   January-June, weekdays, every hour from 8 a.m. to 7 p.m. (agendas, floor votes);
-//   July-December, weekdays, every two hours from 9 a.m. to 7 p.m. (the governor's requests and actions).
-function due(now) {
-  const p = Object.fromEntries(
-    new Intl.DateTimeFormat("en-US", {
-      timeZone: "America/New_York", hourCycle: "h23", month: "numeric", hour: "numeric", weekday: "short",
-    }).formatToParts(now).map((x) => [x.type, x.value]),
-  );
-  const month = +p.month, hour = +p.hour, weekday = !["Sat", "Sun"].includes(p.weekday);
-  if (hour === 6) return true;
-  if (!weekday) return false;
-  if (month <= 6) return hour >= 8 && hour <= 19;
-  return hour >= 9 && hour <= 19 && hour % 2 === 1;
-}
-
-async function startUpdate(env) {
-  const r = await fetch(WORKFLOW_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.GITHUB_TOKEN}`,
-      Accept: "application/vnd.github+json",
-      "User-Agent": "albany-cron",
-      "X-GitHub-Api-Version": "2022-11-28",
-    },
-    // "timed" makes the run behave like a scheduled one: it publishes only if something changed.
-    body: JSON.stringify({ ref: "main", inputs: { timed: "true" } }),
-  });
-  if (!r.ok) throw new Error(`GitHub said ${r.status}: ${(await r.text()).slice(0, 300)}`);
-}
+  "https://api.github.com/repos/judithhubbard/state-bill-tracker/actions/workflows/usage-watch.yml/dispatches";
 
 export default {
   async scheduled(event, env) {
-    if (due(new Date(event.scheduledTime))) await startUpdate(env);
+    if (!env.GITHUB_TOKEN) throw new Error("no GITHUB_TOKEN secret");
+    const r = await fetch(WORKFLOW_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+        Accept: "application/vnd.github+json",
+        "User-Agent": "statebilltracker.org",
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
+      body: JSON.stringify({ ref: "main" }),
+    });
+    if (!r.ok) throw new Error(`GitHub said ${r.status}: ${(await r.text()).slice(0, 300)}`);
   },
 };

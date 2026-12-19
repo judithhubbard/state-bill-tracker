@@ -1,12 +1,12 @@
-# Copied from ny-bill-tracker. Renamed, with no timer, so a deploy from here can't touch the live
-# NY timer. Add crons once this project deploys a site of its own.
+# state-cron: Cloudflare's timer for this repository (2026-12-19, the owner). GitHub's own schedules start late or not
+# at all, so every hour at :07 this starts the usage watch (usage-watch.yml), which also starts the readership page.
+# Uploaded by hand from this folder (`npx -y wrangler@4.152.0 deploy`); never under the name albany-cron.
 name = "state-cron"
 main = "src/index.js"
 compatibility_date = "2025-09-01"
 workers_dev = false
 
-# Fires hourly; src/index.js decides (in New York time) whether an update is due.
 [triggers]
-crons = []
+crons = ["7 * * * *"]
 
-# GITHUB_TOKEN is a secret (wrangler secret put GITHUB_TOKEN); it is never stored here.
+# GITHUB_TOKEN is a secret (`npx -y wrangler@4.152.0 secret put GITHUB_TOKEN` in this folder); never stored here.
