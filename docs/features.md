@@ -2430,3 +2430,7 @@ button. Phones keep the single session menu. build_data.py's sessions_nav() and 
   as "A main part, whole"; the contact box counts itself as act/contact box opened). The readership page's "What people
   read in a bill" shows them, and the links out (read/bill-text, summary, bill-page, fiscal-note…), against the bills
   opened.
+
+**Issue counts on a bill (2026-12-19, the owner):** the "Issue:" line at the bottom of an opened bill gives each issue's
+size, "Artificial intelligence · 887 bills in 46 states ›", from issues/counts.json (issues_site.py, the year the issue
+pages open on), read once when a bill first opens. The owner turned down a box or line in the middle of the bill as too busy.

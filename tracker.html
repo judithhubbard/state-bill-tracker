@@ -1607,6 +1607,7 @@ textarea.ta-fld { resize: vertical; min-height: 4.6em; }
 .wb-tags b { color: var(--ink); font-weight: 600; }
 .wb-tags a { color: var(--navy); }
 .wb-tags .sep { margin: 0 3px; }
+.wb-tags .isn { color: var(--ink-2); }
 /* The fiscal note (fiscalNote()): its headline, then who wrote it and the link, quieter. */
 .fnbox .fn-c { margin: 0 0 2px; }
 .fnbox .fn-v { color: var(--ink-2); font-size: 14px; }
@@ -10790,6 +10791,17 @@ function whatBox(body) {
 // national issues it's on (its shard's ids, build_data.py's issue_ids(); public site only), each linked to the issue's page
 // at this state; inside an issue's page, that issue first and not a link. A large bill whose main parts already name their
 // issues lists only the others. Topics: the 14 shared ones, each linked to this state's Bills list with that topic.
+let ISSUE_COUNTS = null, ISSUE_COUNTS_ASKED = false;
+const issueCount = (k) => { const n = ISSUE_COUNTS?.n?.[k]; return n ? ` · ${num(n[0])} bills in ${num(n[1])} states ›` : ""; };
+function issueCounts(top) {
+  if (ISSUE_COUNTS_ASKED) return;
+  ISSUE_COUNTS_ASKED = true;
+  fetch(`${top}issues/counts.json`, { priority: "low" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+    if (!d?.n) return;
+    ISSUE_COUNTS = d;
+    for (const s of document.querySelectorAll("[data-isn]")) s.textContent = issueCount(s.dataset.isn);
+  }).catch(() => {});
+}
 function topicLine(b) {
   const names = DATA.issueNames || {}, top = ROOT ? new URL("../", ROOT).href : "";
   let here = "";
@@ -10797,8 +10809,12 @@ function topicLine(b) {
   const main = new Set((mainParts(b)?.main || []).map((x) => x[0]));
   const ids = top ? (b.iss || []).map((k) => [k.replace(/^~/, ""), k[0] === "~"]).filter(([k]) => names[k] && !main.has(k)) : [];
   ids.sort((x, y) => (y[0] === here) - (x[0] === here));
+  // (Each issue with its size across the states, "Artificial intelligence · 887 bills in 46 states in 2026 ›", from the
+  // issue pages' counts.json, read once when a bill first opens: 2026-12-19, the owner, so a reader arriving on one bill
+  // sees there are many like it; the year the issue pages open on. issueCounts() fills the line in place when the file arrives.)
   const iss = ids.map(([k, part]) => (k === here ? `${esc(names[k])} (this page)`
-    : `<a href="${esc(`${top}issues/${k}/#${STATE.code}`)}">${esc(names[k])}</a>${part ? " (one part)" : ""}`));
+    : `<a href="${esc(`${top}issues/${k}/#${STATE.code}`)}">${esc(names[k])}<span class="isn" data-isn="${esc(k)}">${issueCount(k)}</span></a>${part ? " (one part)" : ""}`));
+  if (ids.length && top && !ISSUE_COUNTS) issueCounts(top);
   const tops = (b.topics || []).filter((t) => TOPICS[t]).map((t) => `<a href="${esc(viewHref(`topics=${t}`))}" data-topiclink="${esc(t)}">${esc(TOPICS[t])}</a>`);
   const line = (head, xs) => (xs.length ? `<span class="wbt"><b>${head}:</b> ${xs.join(' <span class="sep" aria-hidden="true">·</span> ')}</span>` : "");
   const out = [line(main.size ? "Other issues" : `Issue${iss.length > 1 ? "s" : ""}`, iss), line(`Topic${tops.length > 1 ? "s" : ""}`, tops)].filter(Boolean);

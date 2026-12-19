@@ -2484,6 +2484,11 @@ def main(site):
                "default": default, "open": opened, "nodata": nodata, "groups": issues.GROUPS, "issues": summary},
               open(os.path.join(site, "issues", "summary.json"), "w"), ensure_ascii=False, separators=(",", ":"))
     json.dump(thin_y, open(os.path.join(site, "issues", "summary-early.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+    # (Each issue's bills and states in the year the issue pages open on, for a bill's "Issue: Artificial intelligence ·
+    # 887 bills in 46 states ›" (tracker.html's topicLine(); 2026-12-19, the owner): a small file, not summary.json.)
+    json.dump({"year": default, "n": {s["id"]: [s["y"][str(default)]["bills"], s["y"][str(default)]["states"]] for s in summary
+                                      if s["y"].get(str(default), {}).get("bills")}},
+              open(os.path.join(site, "issues", "counts.json"), "w"), separators=(",", ":"))
     print("issues:", ", ".join(f"{s['name']} {s['y'][str(default)]['bills']}" for s in summary), "; years", years,
           "; fewer states and titles only:", ", ".join(f"{y} ({cover[str(y)][0]} states, {cover[str(y)][1]} light)" for y in thin_years),
           f"; {len(spans)} states with fewer years; {state_pages} state pages; feeds: {len(summary)} national, {feed_n} issue-state pairs with bills (made on request)")
