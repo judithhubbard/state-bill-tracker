@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: write   # (to start the readership page once a day, below)
 jobs:
   usage:
     runs-on: ubuntu-latest
@@ -56,3 +57,14 @@ jobs:
         with:
           path: cf_steps.txt
           key: cfsteps-${{ steps.day.outputs.day }}-${{ github.run_id }}
+      # (GitHub's daily 10:15 UTC start of readership.yml can come hours late or not at all, as this watch's did: from
+      # 10:00 UTC, the first watch run that finds no readership run started that day starts one; 2026-12-18.)
+      - name: Start the readership page if it hasn't run today
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date -u +%H)" -ge 10 ]; then
+            n=$(gh run list -R "$GITHUB_REPOSITORY" --workflow readership.yml --created ">=$(date -u +%F)" --json databaseId -q length || echo 1)
+            if [ "$n" = "0" ]; then gh workflow run readership.yml -R "$GITHUB_REPOSITORY" || echo "not started"; fi
+          fi
