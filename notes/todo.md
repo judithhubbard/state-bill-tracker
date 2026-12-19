@@ -737,7 +737,8 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
        team lists only show the pages. The site won't fundraise; the owner, 2026-12-18: pass the text on with the
        original limit stated. So: a line in Pro's terms, in exports carrying that text, and in alert emails' footer for
        New York bills ("New York Senate summaries may not be used for political fundraising").
-    9. [ ] **Ballotpedia photos** (about 400 legislators, non-commercial only; linked, never copied): Pro members see
+    9. [ ] **Ballotpedia photos** (2026-12-19: photos.py now looks past them for the member's own page and
+       Wikidata/Commons, and each state's photos step prints "Ballotpedia photos left"; Maine 6 → 2. about 400 legislators, non-commercial only; linked, never copied): Pro members see
        them on the same pages. Replace them with legislatures' official photos or Commons (photos.py already uses both),
        which settles Pro and any ads; or ask editor@ballotpedia.org.
     10. [ ] **Reread** the DC LIMS key terms and Indiana's MyIGA key terms.

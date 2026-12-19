@@ -13,7 +13,9 @@ For the rest this fills in a web address from:
   thumbnails (s3.amazonaws.com/ballotpedia-api4/files/thumbs/200/300/..., cdn.ballotpedia.org), kept only when there's
   no official one (the legislature's own address, `PATTERNS`, wins; so do the contacts' own). Ballotpedia asks that its
   person photos be reused only non-commercially, with credit: they're linked, never copied (`ballotpedia()`), and the
-  page's "About this data" names them.
+  page's "About this data" names them. Since 2026-12-19 (the owner, before a paid tier) a Ballotpedia photo counts as
+  missing (`not_official()`): the member's own page and Wikidata/Commons are tried for it too, and replace it when found;
+  each run prints "Ballotpedia photos left".
 Photos are linked, not copied (as NJ's and the other states' own are), except heavy ones: a photo over HEAVY (500 KB;
 Georgia's and the Oklahoma Senate's are 5-10 MB originals) is downloaded once, made 240 pixels wide (JPEG, `shrink()`),
 and kept in data/<state>/photos/<hash>.jpg (the state's cache); photos.json's "small" names it, and build_data.py
@@ -1214,8 +1216,10 @@ def refresh(folder, force=False):
     images = build(folder, st, src, check, roster, fallback)
     if st in PAGES:
         people = json.load(open(contacts_files(folder)[-1])).get("people", {})
-        more = member_pages(folder, st, [(seat, p) for seat, p in people.items()
-                                         if not p.get("image") and f"{seat[0]}|{p.get('key')}" not in images])
+        # (A Ballotpedia photo counts as missing (2026-12-19, the owner): its non-commercial terms don't suit a paid
+        # tier, so the member's own page is tried for an official one first.)
+        more = member_pages(folder, st, [(seat, p) for seat, p in people.items() if not p.get("image")
+                                         and not_official(images.get(f"{seat[0]}|{p.get('key')}"))])
         if more:
             images = build(folder, st, src, check, {**roster, **more}, fallback)
     check.save()
@@ -1271,6 +1275,8 @@ def refresh(folder, force=False):
             json.dump(out, f, indent=0, sort_keys=True)
         os.replace(path + ".tmp", path)
     print(f"{st}: {len(images)} photos added{'' if not same else ' (unchanged)'}")
+    # (For the move off Ballotpedia's photos before a paid tier (notes/todo.md): how many are left.)
+    print(f"{st}: Ballotpedia photos left: {sum(1 for u in images.values() if ballotpedia(u))}")
 
 
 # ---- Wikidata and Wikimedia Commons: the last resort ----
@@ -1769,7 +1775,7 @@ def add_wikidata(folder, st, images, budget=WD_SECONDS):
         session = int(re.search(r"(\d{4})", os.path.basename(path)).group(1))
         for seat, p in sorted(json.load(open(path)).get("people", {}).items()):
             k = f"{seat[0]}|{p.get('key')}"
-            if p.get("image") or k in images or k in seen or not p.get("key"):
+            if p.get("image") or not not_official(images.get(k)) or k in seen or not p.get("key"):
                 continue
             seen.add(k)
             wanted.append((seat, p, session))
@@ -1783,7 +1789,7 @@ def add_wikidata(folder, st, images, budget=WD_SECONDS):
             credits[i["src"]] = {"file": f, "page": i["page"], "author": i["author"], "license": i["license"]}
     w.save(getattr(w, "names_asked", set()), {f for f, _ in found.values()}, getattr(w, "titled_asked", set()))
     if wanted:
-        print(f"{st}: {len(credits)} of {len(wanted)} members without a photo found on Wikidata")
+        print(f"{st}: {len(credits)} of {len(wanted)} members without a photo (or with only Ballotpedia's) found on Wikidata")
     return credits
 
 
@@ -1983,6 +1989,11 @@ def image_of(folder, seat, p, local=None):
     url = p.get("image") or load(folder).get(f"{seat[0]}|{p.get('key')}")
     name = _read(folder).get("small", {}).get(url)
     return local(name) if local and name and name in small_copies(folder) else url
+
+
+def not_official(url):
+    """No photo, or only Ballotpedia's (non-commercial: looked past since 2026-12-19, the owner)."""
+    return not url or ballotpedia(url)
 
 
 def uses_ballotpedia(folder):
