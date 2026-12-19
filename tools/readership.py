@@ -64,7 +64,17 @@ def gc_people(tok, end):
             if lab:   # (not a link from the site's own pages)
                 got = landed.setdefault(lab, {})
                 got[r["path"]] = got.get(r["path"], 0) + (x.get("count") or 0)
-    return {"rows": rows, "landed": landed,
+    # US states (GoatCounter's region, from the visit's internet address; 2026-12-19, the owner): all time from START,
+    # and the last 7 days.
+    states = {}
+    for key, s in (("all", START), ("wk", (datetime.fromisoformat(end.replace("Z", "+00:00")) - timedelta(days=7)).strftime("%Y-%m-%dT%H:00:00Z"))):
+        time.sleep(G.PAUSE)
+        try:
+            d = G.get(f"stats/locations/US?start={max(s, START)}&end={end}&limit=60", tok)
+            states[key] = {x.get("name") or "": x.get("count") or 0 for x in d.get("stats") or []}
+        except RuntimeError:
+            states[key] = None
+    return {"rows": rows, "landed": landed, "states": states,
             "before": (before.get("total") or 0) - (before.get("total_events") or 0)}
 
 
@@ -644,6 +654,15 @@ def build(gp, cr, gs, em, now):
             irows.append((link("/issues/", "All issues") if i == "all" else link(f"/issues/{i}/", page_name(f"/issues/{i}/", titles)),) + counts([r]))
     parts.append(section("Front page: the issues line", table("Clicked", irows, cols, "No clicks yet."),
                          "The links under the front page’s search box (from Dec 19)."))
+
+    # Where readers are: US states
+    st_all, st_wk = (gp.get("states") or {}).get("all"), (gp.get("states") or {}).get("wk") or {}
+    if st_all is not None:
+        srows = [(esc(n or "State not known"), c) + ((st_wk.get(n, 0),) if two else ())
+                 for n, c in sorted(st_all.items(), key=lambda x: (x[0] == "", -x[1]))]
+        parts.append(section("Where readers are", table("US state", srows, cols, "No visits yet."),
+                             "From each visit’s internet connection, not anything the reader entered: phone networks and VPNs "
+                             "often place people at a hub, so states with big network hubs (Virginia, Illinois) run high."))
 
     # Where visitors came from
     rrows = []
