@@ -347,3 +347,9 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   watchlist/<st>/<size>; what people do on Watchlist tabs and Your bills; the copy link), On a state's page (tabs, filters,
   Find your legislators, explained words, Statistics and How sections) and Legislators' and the governor's pages (bills
   opened from them, person/opened a bill; follows; contacts), from counts the pages already sent.
+- **The usage watch after stored bill pages (2026-12-19):** a scraper ("Chrome 145 on Linux", Shock Hosting, then Ace
+  Data Centers ASN 40676 within hours) took the day to 61,000 on session pages while the watch named only the networks
+  reading stored bill pages (free) and said nothing past its 50% email. Now its network and browser lists count the
+  other pages (the Function's runs), and a pace heading past 80,000 emails once a day, naming them. The owner's rule
+  "Chrome 145 scraper": `(ip.src.asnum in {395092 40676}) or (http.user_agent contains "Chrome/145.0.0.0" and
+  http.user_agent contains "X11; Linux x86_64")`, Managed Challenge: by its browser name, so a new host doesn't help it.

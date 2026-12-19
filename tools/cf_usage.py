@@ -72,13 +72,16 @@ def ask(hours=24, since=None):
         return {"errors": [{"message": f"{type(e).__name__}: {e}"}]}
 
 
-# The networks sending the most bill-page requests in the last hour (not verified crawlers such as Google's or Claude's
+# (2026-12-19: bill pages are stored copies since Dec 17 and cost nothing; the Function's runs are now the session and
+# legislator pages, so these count the pages that aren't bill pages. Until then the alarm named the networks reading
+# stored bill pages, and missed a scraper on session pages: the owner saw 61,000 before it said so.)
+# The networks sending the most requests for other pages in the last hour (not verified crawlers such as Google's or Claude's
 # search, and not requests a rule already blocked or challenged) (zone analytics: needs "Zone: Analytics: Read" on the
 # token, else it says so), for the alarm's message: the culprit and the rule to paste (2026-12-14, the owner).
 NETS = """query($zone: String!, $since: Time!, $until: Time!) {
   viewer { zones(filter: {zoneTag: $zone}) {
     httpRequestsAdaptiveGroups(limit: 2000, orderBy: [count_DESC], filter: {datetime_geq: $since, datetime_lt: $until,
-      clientRequestPath_like: "%/bill/%", verifiedBotCategory: "",
+      clientRequestPath_notlike: "%/bill/%", verifiedBotCategory: "",
       securityAction_notin: ["block", "managed_challenge", "challenge", "jschallenge"]}) {
       count dimensions { clientIP } } } } }"""
 ZONE = os.environ.get("CLOUDFLARE_ZONE_ID", "")
@@ -231,6 +234,24 @@ def main():
         # otherwise email again and again.)
         if heading > PROJECT and hour * 24 > RATE:
             print(f"::warning::Heading for {heading:,} today at the last hour's rate.")
+            # (And once a day, an email: the steps alone said "50%" and nothing while the pace took the day toward 98,000,
+            # 2026-12-19. Named: the networks and browser names now taking the runs.)
+            if os.environ.get("CF_STEPS"):
+                mark = os.environ.get("CF_STEPS_FILE") or "cf_steps.txt"
+                day = now.strftime("%Y-%m-%d")
+                try:
+                    sent = set(open(mark).read().split())
+                except OSError:
+                    sent = set()
+                if f"{day}:heading" not in sent:
+                    with open(mark, "a") as f:
+                        f.write(f"{day}:heading\n")
+                    nets, ags = networks(), agents()
+                    top = "; ".join(f"{name} (ASN {asn}): {c:,}" for c, asn, name in nets[:4]) if isinstance(nets, list) else nets
+                    tops = "; ".join(f"{c:,}: {a[:90]}" for c, a in ags[:3]) if isinstance(ags, list) else ags
+                    print(f"::error::Cloudflare runs are heading for {heading:,} today ({today:,} by {et(now)} Eastern, {hour:,} in the "
+                          f"last hour; the limit is {LIMIT:,}, until {reset_et()} Eastern). Most from: {top}. Browser names: {tops}.")
+                    return 1
     # Steps of the day's allowance (2026-12-14, the owner: "check before we get to 75%: 25%, 50%"): the first run past
     # each step that day fails once (an email), naming the networks. (25% only before noon UTC: at that pace the day
     # passes 50,000; ordinary days pass 25,000 in the evening.) Once: the count 30 minutes ago was under the step.
@@ -238,10 +259,10 @@ def main():
     # an email needs it.)
     if os.environ.get("CF_STEPS"):
         nets = networks()
-        summary("Bill pages in the last hour by network: " + ("; ".join(f"{name} (ASN {asn}): {c:,} from {ADDRS.get(asn, 0):,} addresses" for c, asn, name in nets[:6])
+        summary("Other pages (the Function's runs) in the last hour by network: " + ("; ".join(f"{name} (ASN {asn}): {c:,} from {ADDRS.get(asn, 0):,} addresses" for c, asn, name in nets[:6])
                                                               if isinstance(nets, list) else nets))
         ags = agents()
-        summary("Bill pages in the last hour by browser name: " + ("; ".join(f"{c:,}: {a[:110]}" for c, a in ags[:6]) if isinstance(ags, list) else ags))
+        summary("Other pages in the last hour by browser name: " + ("; ".join(f"{c:,}: {a[:110]}" for c, a in ags[:6]) if isinstance(ags, list) else ags))
     # (The 30-minute watch alone, CF_STEPS=1, usage-watch.yml: a publish in the same half hour would email twice.)
     # (2026-12-18: GitHub ran the "every 30 minutes" watch every 4-7 hours, so "passed in the last half hour" never saw
     # 50,000 pass. Now each step emails once a day whenever it's first seen passed: the steps already sent are kept in
@@ -261,7 +282,7 @@ def main():
                 top = "; ".join(f"{name} (ASN {asn}): {c:,}" for c, asn, name in nets[:5]) if isinstance(nets, list) else nets
                 new = [asn for c, asn, name in (nets if isinstance(nets, list) else []) if c >= 0.15 * max(hour or 1, 1) and asn]
                 rule = ("(ip.src.asnum in {" + " ".join(str(a) for a in new) + "})") if new else ""
-                summary(f"Bill pages in the last hour by network: {top}")
+                summary(f"Other pages in the last hour by network: {top}")
                 print(f"::error::Cloudflare runs passed {step * 100 // LIMIT}% of today's {LIMIT:,} ({today:,} by {et(now)} Eastern; "
                       f"{hour or 0:,} in the last hour). Top networks: {top}."
                       + (f" A network that stands out (look before blocking: a hosting company, not people?): a custom rule {rule}, Managed Challenge, as for Shock Hosting (docs/hosting.md)." if rule else " No new network stands out."))
