@@ -321,3 +321,6 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   OAI-SearchBot then given Crawl-delay: 3 (the owner: slowed some, not to Claude's 10; not ready for Workers Paid): at most
   28,800 a day if OpenAI obeys it (it doesn't say whether it does), against about 21,000 for everything else on a day
   with the stored bill pages: room under 100,000. Check a tail the next day.
+- **Contribute clicks (2026-12-19, the owner):** the visit counter (site_meta.counter_tag()) counts a click on any
+  buy.stripe.com link as support/clicked/footer, /about, /note or /other; the readership page's Contributions section
+  shows them with the About page's visits and the "Glad this helped" note's support/shown and support/give.

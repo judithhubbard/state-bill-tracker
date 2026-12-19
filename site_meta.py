@@ -62,6 +62,11 @@ def counter_tag(code, crawlers=None):
             "if(!bot)ev.forEach(function(k){addEventListener(k,person,{capture:true,passive:true});});"
             "setTimeout(function(){if(!who){who='c';flush();}},bot?0:5000);"
             "if(!bot&&!lin)setTimeout(function(){if(who!=='p'&&document.visibilityState==='visible'&&document.hasFocus())person();},30000);"
+            # (A click on any contribute link, with where it was: support/clicked/footer, /about (the About page's own
+            # link), /note (the "Glad this helped" note) or /other; 2026-12-19, the owner. Counts only.)
+            "addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href*=\"buy.stripe.com\"]');if(!a)return;"
+            "var w=a.closest('footer')?'footer':a.closest('.supportnote')?'note':/^\\/about/.test(location.pathname)?'about':'other';"
+            "g.count({path:'support/clicked/'+w,title:'Contribute link clicked',event:true});},true);"
             "var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';"
             "s.onload=function(){real=g.count;g.count=function(v){if(who)send(who==='p'?M:C,v);else q.push(v);};flush();};"
             "document.head.appendChild(s);})();</script>\n")

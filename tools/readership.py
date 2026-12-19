@@ -584,6 +584,18 @@ def build(gp, cr, gs, em, now):
     else:
         parts.append(skipped("Email alerts", em))
 
+    # Contributions (2026-12-19, the owner): the About page's visits, the "Glad this helped" note (shown once in 90 days
+    # after someone acts: support/shown, support/give its "chip in"), and clicks on any contribute link by where it was
+    # (site_meta.counter_tag(): support/clicked/footer, about, note, other; from Dec 19). Counts only; Stripe has the money.
+    evc = lambda k: (ev.get(k) or {}).get("count", 0)
+    about = sum(r["count"] for r in pages if r["path"].rstrip("/") == "/about")
+    places = {"footer": "Footers", "about": "The About page", "note": "The “Glad this helped” note", "other": "Elsewhere"}
+    crow = [(lab, evc(f"support/clicked/{k}")) for k, lab in places.items()]
+    cb = (f'<p>About page: {plural(about, "visit")}. The “Glad this helped” note was shown {plural(evc("support/shown"), "time")}, '
+          f'and its “chip in” link clicked {plural(evc("support/give"), "time")}.</p>'
+          + table("Contribute link clicked from", crow, ["Clicks"]))
+    parts.append(section("Contributions", cb, "Clicks counted from Dec 19. Contributions themselves are in Stripe."))
+
     # Crawlers
     if cr is None:
         parts.append(skipped("Crawlers", "Not read: no key for the crawler counter."))
