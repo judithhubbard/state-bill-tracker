@@ -715,6 +715,12 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
        now"):* ask contact@openstates.org for the Commercial API's terms and price, subject "Commercial API pricing for a
        small bill-tracking service (statebilltracker.org)", to keep TN, RI, OK same-day in Pro. Open States' data page
        promises bulk bill files "will update monthly" (seen about daily). The bulk files themselves: public domain, fine.
+       *Rechecked 2026-12-19:* /data/ still says "public domain dedication"; the session file lists now need a login
+       (the files stay public at data.openstates.org); the login's terms, open.pluralpolicy.com/tos/ (2021): "No
+       attribution is required ... We make no copyright claim over any of the data", nothing on commercial use. Plural's
+       own terms (pluralpolicy.com/terms-and-conditions/, 2026-09-29) bar commercially exploiting or scraping "Services"
+       but don't name Open States, and /data/ links the Open States terms, not them. New bulk file names come from the
+       API (openstates_actions.py's legislative_sessions): for Pro, read them from the logged-in list or ask.
     3. [ ] **Kentucky** (KRS 61.874, a state law): the agreement, next item. Fallback if never answered: Open States'
        bulk copy (a lawyer's question whether the law reaches a third party's copy).
     4. [ ] **South Carolina** ("personal, not commercial, uses"): asked 2026-12-18 by email to lsa@scstatehouse.gov
