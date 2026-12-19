@@ -10,10 +10,19 @@
 
 const RUN = (wf) => `https://api.github.com/repos/judithhubbard/state-bill-tracker/actions/workflows/${wf}/dispatches`;
 
-// New York's governor's year-end decisions (2026-12-19, the owner: the site should show them soon after they're
-// announced): on these UTC days New York is downloaded every hour, not every two. The quick lane takes it at odd hours
-// (:21, about 45 minutes); this starts it alone at even hours (:07), and its publish follows. Ends by itself.
-const NY_HOURLY = [["2026-12-19", "2026-12-23"], ["2026-12-28", "2027-01-02"]];
+// Busy weeks, downloaded every hour, not every two (2026-12-19, the owner: the site should show news soon after it's
+// out): on these UTC days each state named is started alone at even hours (:07), the lanes taking it at odd hours, and
+// its publish follows; a second run of a state waits for the first (download.yml's concurrency). Ends by itself. Only
+// states whose download asks for what changed (not Ohio's or Massachusetts', which read hundreds to 1,500 records every
+// run, nor the District's, inside the LegiScan job): docs/hosting.md.
+const HOURLY = [
+  // New York: the governor's year-end decisions.
+  { states: ["ny"], from: "2026-12-19", to: "2026-12-23" },
+  { states: ["ny"], from: "2026-12-28", to: "2027-01-02" },
+  // Congress's last weeks (the 119th ends Jan 3) and the 120th's first bills; Michigan's year-end session (ends Dec 31)
+  // and the governor's 14 days after.
+  { states: ["us", "mi"], from: "2026-12-19", to: "2027-01-16" },
+];
 
 async function start(env, wf, inputs) {
   const r = await fetch(RUN(wf), {
@@ -34,6 +43,8 @@ export default {
     if (!env.GITHUB_TOKEN) throw new Error("no GITHUB_TOKEN secret");
     const now = new Date(event.scheduledTime), day = now.toISOString().slice(0, 10);
     await start(env, "usage-watch.yml");
-    if (now.getUTCHours() % 2 === 0 && NY_HOURLY.some(([a, b]) => day >= a && day <= b)) await start(env, "download.yml", { states: "ny" });
+    if (now.getUTCHours() % 2 !== 0) return;
+    const sts = [...new Set(HOURLY.filter((w) => day >= w.from && day <= w.to).flatMap((w) => w.states))];
+    if (sts.length) await start(env, "download.yml", { states: sts.join(",") });
   },
 };

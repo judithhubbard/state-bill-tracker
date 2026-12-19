@@ -358,6 +358,7 @@ def build(gp, cr, gs, em, now):
     # How far people went
     steps = [
         ("Opened a bill", lambda p: p.startswith("opened/"), "opened"),
+        ("Opened a part of a bill", lambda p: p.startswith("fold/"), "read"),   # (from Dec 19: reached/read)
         ("Picked a side", lambda p: p.startswith("side/"), "side"),
         ("Opened “Contact lawmakers”", lambda p: p == "act/contact box opened", "box"),
         ("Opened a message", lambda p: p == "act/write", "write"),

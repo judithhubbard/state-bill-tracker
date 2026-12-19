@@ -135,9 +135,12 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   hours late. Its secret GITHUB_TOKEN is a fine-grained token for this repository with only Actions: read and write,
   no expiry (the owner's choice; kept only in Cloudflare; revoke it on GitHub's token page if it ever leaks; a new one:
   `npx -y wrangler@4.152.0 secret put GITHUB_TOKEN` in cron_worker/).
-  From 2026-12-19 (the owner) it also starts New York's download alone at even UTC hours on the days in its NY_HOURLY
-  (Dec 19-23 and Dec 28-Jan 2: the governor's year-end decisions), so New York is read every hour then; it ends by
-  itself. Add dates there for another such week. Never deploy them
+  From 2026-12-19 (the owner) it also starts, at even UTC hours, the states named in its HOURLY windows, so they're read
+  every hour then: New York Dec 19-23 and Dec 28-Jan 2 (the governor's year-end decisions), Congress and Michigan Dec
+  19-Jan 16 (Congress's last weeks and the 120th's first bills; Michigan's year-end session and the governor's 14
+  days). Each window ends by itself; add one for another busy week. Only states whose download asks for what changed:
+  not Ohio (about 1,500 requests every run, no change feed), Massachusetts (every bill active in 60 days, every run) or
+  the District (inside the LegiScan job). Never deploy them
   under the names `albany-lists` or `albany-cron`. A third, `state-ga-relay` (ga_relay_worker/, 2026-11-22; no KV, secret
   `RELAY_KEY`), fetches only public www.legis.ga.gov/api/document/ files for Georgia's download, because GitHub's runners
   can't reach that server (Cloudflare can; states/ga/NOTES.md). `state-lists` (https://state-lists.lists-worker.workers.dev, deployed

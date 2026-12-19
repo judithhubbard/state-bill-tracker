@@ -11519,13 +11519,13 @@ function wire() {
     const bill = d.closest("details.bill, .billpage, .wr-emb"), name = bill && foldName(d);
     if (!name) return;
     const seen = (FOLD_SEEN.get(bill) || FOLD_SEEN.set(bill, new Set()).get(bill));
-    if (!seen.has(name)) { seen.add(name); countUse(`fold/${name}`); }
+    if (!seen.has(name)) { seen.add(name); countUse(`fold/${name}`); countReached("read"); }
   }, true);
   // A main part's line cut short: its whole sentence, or back (bill panel's "Its main parts").
   document.addEventListener("click", (e) => {
     const m = e.target.closest?.("button[data-secmore]");
     if (!m) return;
-    if (m.getAttribute("aria-expanded") !== "true") { const bill = m.closest("details.bill, .billpage, .wr-emb"); const seen = bill && (FOLD_SEEN.get(bill) || FOLD_SEEN.set(bill, new Set()).get(bill)); if (seen && !seen.has("A main part, whole")) { seen.add("A main part, whole"); countUse("fold/A main part, whole"); } }
+    if (m.getAttribute("aria-expanded") !== "true") { const bill = m.closest("details.bill, .billpage, .wr-emb"); const seen = bill && (FOLD_SEEN.get(bill) || FOLD_SEEN.set(bill, new Set()).get(bill)); if (seen && !seen.has("A main part, whole")) { seen.add("A main part, whole"); countUse("fold/A main part, whole"); countReached("read"); } }
     const s = m.previousElementSibling, open = m.getAttribute("aria-expanded") !== "true";
     if (!s?.dataset.whole) return;
     s.textContent = open ? s.dataset.whole : s.dataset.short;
