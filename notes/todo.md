@@ -683,6 +683,14 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
   Third pass 2026-12-10: Connecticut and Florida's House built (check in a few days that the first copies finished:
   "tally sheets read" and "House committee votes" in the download logs); Arizona 2023 done. Left: Indiana (ask IGA for the vote sheets). DC: built 2026-12-02
   (Can be done now, item 5).
+- **Pro: sign in and sync (the owner, 2026-12-18).** The free site stays without accounts: everything in the browser, and
+  "Saved in this browser" on Your bills copies it once to another device (a link; nothing stored). Sign-in with email and
+  syncing stars, sides, actions and lists across devices is for Pro. Design talked over 2026-12-18: stars readable by the
+  server (the emails need them); sides and actions end-to-end encrypted (a new device approved from one already signed in;
+  lose every device and they're gone), so neither the owner nor a leak or a legal demand can read who opposes what or whom
+  they contacted; little kept, deleted when unused or on sign-out; "new sign-in" emails and "sign out everywhere"; sync
+  only on change. One-page description for the owner to approve before building. The bill emails' existing star sync
+  between signed-up browsers stays as is, unadvertised.
 - **Before Pro (a paid tier: alerts, exports, team lists) can launch (the owner, 2026-12-17).** The plan: the owner's doc
   "State Bill Tracker Pro: a one-page plan" (claude.ai/artifact/YQ3ZXKJ2m73fcein2rAiKQ); the sources' terms:
   notes/data-terms.md; the 2026-12-14 discussion: the pro-plan-history memory. A state not cleared by launch stays out of
