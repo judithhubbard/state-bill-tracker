@@ -13,6 +13,19 @@ Usage: python3 tools/cf_usage.py   (CF_USAGE_MOCK=file.json reads a saved API an
 """
 import json, os, sys, urllib.request
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+# Times in the messages are Eastern (2026-12-19, the owner). Cloudflare's day still runs midnight to midnight UTC: 7 p.m.
+# to 7 p.m. Eastern (8 p.m. in summer).
+ET = ZoneInfo("America/New_York")
+
+
+def et(t):
+    return t.astimezone(ET).strftime("%-I:%M %p").replace("AM", "a.m.").replace("PM", "p.m.")
+
+
+def reset_et():
+    return datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0).astimezone(ET).strftime("%-I %p").replace("AM", "a.m.").replace("PM", "p.m.")
 
 WARN, FAIL, LIMIT, PROJECT, RATE = 30000, 70000, 100000, 80000, 50000
 API = "https://api.cloudflare.com/client/v4/graphql"
@@ -69,7 +82,8 @@ NETS = """query($zone: String!, $since: Time!, $until: Time!) {
       securityAction_notin: ["block", "managed_challenge", "challenge", "jschallenge"]}) {
       count dimensions { clientIP } } } } }"""
 ZONE = os.environ.get("CLOUDFLARE_ZONE_ID", "")
-# The ASNs already in the "Scraper networks" rule (docs/hosting.md): the message's rule adds the new ones to these.
+# (The ASNs of the "Scraper networks" rule, deleted 2026-12-17 when bill pages became stored copies; kept for the record.
+# An alarm now names a network that stands out on its own, for a narrow rule like Shock Hosting's: docs/hosting.md.)
 RULE = [64249, 212238, 9009, 62874, 30058, 55470, 396356, 27411, 18779, 3257]
 
 
@@ -210,7 +224,7 @@ def main():
     if today is not None and hour is not None:
         left = 24 - now.hour - now.minute / 60
         heading = int(today + hour * left)
-        summary(f"Today (UTC) so far: {today:,}; last hour: {hour:,}; at that rate the day ends near {heading:,}.")
+        summary(f"Cloudflare's day so far (since {reset_et()} Eastern): {today:,}; last hour: {hour:,}; at that rate the day ends near {heading:,}.")
         # (Only when the current rate is itself too high, past RATE a day: a day already high from earlier hours, its
         # cause dealt with, would fail every run until midnight otherwise.)
         # (The steps below send the emails, once each; this line only reports the pace, as every 30 minutes would
@@ -245,15 +259,15 @@ def main():
                     f.write("".join(f"{day}:{s}\n" for s in (75000, 50000, 25000) if s <= step))
                 nets = networks()
                 top = "; ".join(f"{name} (ASN {asn}): {c:,}" for c, asn, name in nets[:5]) if isinstance(nets, list) else nets
-                new = [asn for c, asn, name in (nets if isinstance(nets, list) else []) if c >= 0.15 * max(hour or 1, 1) and asn not in RULE and asn]
-                rule = ("(ip.src.asnum in {" + " ".join(str(a) for a in RULE + new) + "} and http.request.uri.path contains \"/bill/\")") if new else ""
+                new = [asn for c, asn, name in (nets if isinstance(nets, list) else []) if c >= 0.15 * max(hour or 1, 1) and asn]
+                rule = ("(ip.src.asnum in {" + " ".join(str(a) for a in new) + "})") if new else ""
                 summary(f"Bill pages in the last hour by network: {top}")
-                print(f"::error::Cloudflare runs passed {step * 100 // LIMIT}% of today's {LIMIT:,} ({today:,} by {now:%H:%M} UTC; "
+                print(f"::error::Cloudflare runs passed {step * 100 // LIMIT}% of today's {LIMIT:,} ({today:,} by {et(now)} Eastern; "
                       f"{hour or 0:,} in the last hour). Top networks: {top}."
-                      + (f" New network(s) to add: paste into \"Scraper networks\": {rule}" if rule else " No new network stands out."))
+                      + (f" A network that stands out (look before blocking: a hosting company, not people?): a custom rule {rule}, Managed Challenge, as for Shock Hosting (docs/hosting.md)." if rule else " No new network stands out."))
                 return 1
     if total > FAIL:
-        print(f"::warning::{line}. Bill pages stop working past {LIMIT:,} until 00:00 UTC.")
+        print(f"::warning::{line}. Bill pages stop working past {LIMIT:,} until {reset_et()} Eastern.")
     if total > WARN:
         print(f"::warning::{line}")
     return 0

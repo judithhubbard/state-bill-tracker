@@ -417,6 +417,99 @@ def build(gp, cr, gs, em, now):
                                "Counted bill by bill from Dec 18’s publish on; none yet."),
                          "Side: picked one. Box: opened “Contact lawmakers”. Message: opened a message to a lawmaker. Did it: said “I did this” or logged an action."))
 
+    # Watchlists, state pages and people's pages (2026-12-19, the owner): what visitors did there, from the counts the
+    # pages already send. Each table: the action's plain name, and how many times (most are once a page view).
+    def did(rows_spec):
+        out = []
+        for lab, test in rows_spec:
+            n = sum(r["count"] for k, r in ev.items() if test(k))
+            if n:
+                out.append((esc(lab), n))
+        return out
+    def by_prefix(prefix, names=None, skip=()):
+        res = collections.Counter()
+        for k, r in ev.items():
+            if k.startswith(prefix) and not any(k.startswith(s) for s in skip):
+                rest = k[len(prefix):]
+                res[(names or {}).get(rest, rest[:1].upper() + rest[1:])] += r["count"]
+        return [(esc(k), n) for k, n in res.most_common(15)]
+
+    # Watchlists: each browser reports its watchlist's size once a day per state (watchlist/<st>/<size>).
+    sizes = collections.Counter()
+    for k, r in ev.items():
+        m = re.fullmatch(r"watchlist/[a-z]{2}/(none|1-5 bills|6-20 bills|21\+ bills)", k)
+        if m:
+            sizes[m.group(1)] += r["count"]
+    with_stars = sum(n for s, n in sizes.items() if s != "none")
+    wl = did([
+        ("Opened a state’s Watchlist tab", lambda k: k.startswith("move/") and k.endswith("→ watch")),
+        ("Opened a bill on a Watchlist tab", lambda k: k == "watchlist/opened a bill"),
+        ("Changed how a Watchlist tab is grouped", lambda k: k.startswith("watchlist/group by")),
+        ("Opened Your bills", lambda k: k == "your-bills/opened"),
+        ("Opened a bill on Your bills", lambda k: k == "your-bills/opened a bill"),
+        ("Switched tabs on Your bills", lambda k: k.startswith("your-bills/tab ")),
+        ("Changed how Your bills is grouped", lambda k: k.startswith("your-bills/group by")),
+        ("Marked all seen", lambda k: k == "your-bills/marked all seen"),
+        ("Shared their bills", lambda k: k in ("your-bills/shared", "your-bills/shared for a group") or k.startswith("your-bills/share by")),
+        ("Opened “Use on another device”", lambda k: k == "copy/opened"),
+        ("Copied or shared that link", lambda k: k in ("copy/copied", "copy/shared")),
+        ("Starred a bill", lambda k: k.startswith("starred/")),
+        ("Unstarred a bill", lambda k: k.startswith("unstarred/")),
+    ])
+    wb = (f'<p>Visits to a state’s page by a browser with starred bills there: {with_stars:,} '
+          f'({", ".join(f"{s}: {sizes[s]:,}" for s in ("1-5 bills", "6-20 bills", "21+ bills") if sizes[s]) or "none yet"}); '
+          f'with none: {sizes["none"]:,}. Counted once a day for each state a browser visits.</p>'
+          + table("What they did", wl, ["Times"], "Nothing yet."))
+    parts.append(section("Watchlists", wb, "Starred bills are kept in each browser; your own visits aren’t counted."))
+
+    # On a state's page: its tabs, filters and searches, Statistics and How, finding one's legislators, the tips.
+    tabs = collections.Counter()
+    TAB = {"bills": "Bills", "watch": "Watchlist", "stats": "Statistics", "how": "How laws are made", "person": "A person’s page", "act": "Weigh in"}
+    for k, r in ev.items():
+        m = re.fullmatch(r"move/(\w+) → (\w+)", k)
+        if m:
+            tabs[TAB.get(m.group(2), m.group(2))] += r["count"]
+    sp = did([
+        ("Filtered by topic or issue", lambda k: k.startswith("filter/")),
+        ("Opened “Find your legislators”", lambda k: k == "where/opened"),
+        ("Found their legislators (from a bill or the box)", lambda k: k.startswith("where/") and k not in ("where/opened", "where/cleared")),
+        ("Opened the legislators list", lambda k: k == "legislators/opened"),
+        ("Read an explained word", lambda k: k.startswith("tip/")),
+        ("Copied a bill’s link", lambda k: k == "bill-link-copied"),
+        ("Added a calendar date", lambda k: k.startswith("calendar/")),
+        ("Opened a “What changed” comparison", lambda k: k.startswith("vdiff/")),
+    ])
+    stat = by_prefix("stats/")
+    how = by_prefix("how/")
+    spb = ('<div class=two>'
+           + table("Went to the tab", [(esc(k), n) for k, n in tabs.most_common()], ["Times"], "Nothing yet.")
+           + table("What they did", sp, ["Times"], "Nothing yet.")
+           + "</div><div class=two>"
+           + table("Statistics section", stat, ["Times"], "None yet.")
+           + table("How laws are made section", how, ["Times"], "None yet.")
+           + "</div>")
+    parts.append(section("On a state’s page", spb, "Tabs: switching from another tab (each once a page view)."))
+
+    # Legislators' and the governor's pages.
+    pp = did([
+        ("Opened a bill from a person’s page", lambda k: k == "person/opened a bill"),
+        ("Searched a person’s bills", lambda k: k == "governor/searched"),
+        ("Picked a kind of the governor’s record", lambda k: k.startswith("governor/") and k not in ("governor/searched",)),
+        ("Followed a legislator or the governor", lambda k: k.startswith("followed-person/")),
+        ("Followed their own legislators", lambda k: k == "your-legislators/followed"),
+        ("Unfollowed", lambda k: k.endswith("/unfollowed")),
+        ("Contacted a lawmaker (call, email, form)", lambda k: k.startswith("contact/")),
+    ])
+    who = collections.Counter()
+    for k, r in ev.items():
+        m = re.fullmatch(r"contact/([^/]+)/([^/]+)", k)
+        if m:
+            who[f"{m.group(1)[:1].upper() + m.group(1)[1:]} by {m.group(2)}"] += r["count"]
+    ppb = ('<div class=two>' + table("What they did", pp, ["Times"], "Nothing yet.")
+           + table("Contacts", [(esc(k), n) for k, n in who.most_common(10)], ["Times"], "None yet.") + "</div>")
+    parts.append(section("Legislators’ and the governor’s pages", ppb,
+                         "Visits to these pages are under “What people looked at”. Contacts are clicks on a phone number, email or form, from any page."))
+
     # What people looked at
     kinds = {}
     for r in pages:

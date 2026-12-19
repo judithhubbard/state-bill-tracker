@@ -53,8 +53,11 @@ def counter_tag(code, crawlers=None):
             # visitors (tools/readership.py). abt:seen holds the last day, week and month sent; nothing about the person.
             # One event with the periods that are new for this browser ("unique/dwm", "unique/dw", "unique/d"): three
             # events sent at once didn't all arrive (2026-12-18: 4 for the week, 6 for the month, both begun that day).
-            "function seen(){try{var L=localStorage,t=new Date(),d=t.toISOString().slice(0,10),o=new Date(t);"
-            "o.setUTCDate(t.getUTCDate()-(t.getUTCDay()+6)%7);var w=o.toISOString().slice(0,10),s={};"
+            # (Days, weeks and months are Eastern, as GoatCounter's and the readership page's are: 2026-12-19, the owner;
+            # UTC before, so a visit at 6 p.m. and another at 8 p.m. Eastern were two days.)
+            "function seen(){try{var L=localStorage,t=new Date(),d;try{d=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(t);}catch(x){}"
+            "if(!/^\\d{4}-\\d\\d-\\d\\d$/.test(d||''))d=new Date(t-5*36e5).toISOString().slice(0,10);var o=new Date(d+'T12:00:00Z');"
+            "o.setUTCDate(o.getUTCDate()-(o.getUTCDay()+6)%7);var w=o.toISOString().slice(0,10),s={};"
             "try{s=JSON.parse(L.getItem('abt:seen')||'{}')||{};}catch(x){}"
             "var f='';[['d',d],['w',w],['m',d.slice(0,7)]].forEach(function(a){if(s[a[0]]!==a[1]){s[a[0]]=a[1];f+=a[0];}});"
             "if(f)g.count({path:'unique/'+f,title:'Different visitors',event:true});"

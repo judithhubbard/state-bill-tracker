@@ -1,7 +1,7 @@
 # Cloudflare's daily allowance (100,000 Function runs: bill and legislator pages) every 30 minutes, apart from the
 # publishes (2026-12-14, the owner: scrapers took a day near the limit between two checks). tools/cf_usage.py fails the
 # run (GitHub emails the owner) when the day is heading past 80,000 at the last hour's rate, naming the biggest new
-# network and the "Scraper networks" rule to paste (docs/hosting.md). One small query a run; nothing else.
+# network that stands out, for a narrow rule (docs/hosting.md). Times in its messages are Eastern. One small query a run; nothing else.
 name: Watch Cloudflare usage
 on:
   schedule:

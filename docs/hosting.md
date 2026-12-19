@@ -333,3 +333,11 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   the "Linux" visits in GoatCounter. The owner added the custom rule "Shock Hosting scraper", `(ip.src.asnum eq 395092)`,
   Managed Challenge (a person on a VPN there can pass; Block if it keeps coming). Narrow, by one network: not the broad
   "Scraper networks" rule deleted 2026-12-17. After it: about 1,750 runs an hour, mostly OAI-SearchBot obeying its delay.
+- **Eastern time everywhere (2026-12-19, the owner):** the visit counter's "unique" days, weeks (from Monday) and months
+  are Eastern (site_meta.counter_tag()), as GoatCounter's and the readership page's days are; the usage watch's messages
+  give Eastern times, and Cloudflare's day (UTC) as "since 7 p.m. Eastern" (8 p.m. in summer). Its alarm now names a
+  network that stands out for a narrow rule, not the deleted "Scraper networks" rule.
+- **Readership page sections (2026-12-19, the owner):** Watchlists (browsers coming back with starred bills, from
+  watchlist/<st>/<size>; what people do on Watchlist tabs and Your bills; the copy link), On a state's page (tabs, filters,
+  Find your legislators, explained words, Statistics and How sections) and Legislators' and the governor's pages (bills
+  opened from them, person/opened a bill; follows; contacts), from counts the pages already sent.

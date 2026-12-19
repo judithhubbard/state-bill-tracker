@@ -648,13 +648,31 @@ const WatchRows = (() => {
     ws = (ws || []).filter((w) => w && w.n);
     if (!ws.length) return "";
     const id = `wbox${++WID}`;
-    const pill = (w, i) => `<button type="button" class="wr-wpill" data-wwrite="${h(w.k)}" aria-expanded="${w.k === open}" aria-controls="${id}-${i}">${h(w.label)}<span class="wr-wn"> · ${w.n}</span></button>`;
+    // (Drafts from more than one state: a line for each state, its name then its pills, "New Jersey [Legislators · 2]
+    // [Governor Sherrill · 1]", Congress first, then A to Z; 2026-12-19, the owner: one row of mixed states wrapped
+    // awkwardly. The pills keep their order in ws, so the boxes' ids stay.)
+    const stOf = (w) => w.k.split(":")[0], placeOf = (w) => w.place || stOf(w).toUpperCase();
+    const sts = [...new Set(ws.map(stOf))];
+    const grouped = sts.length > 1;
+    const short = (w) => {
+      if (!grouped || w.gov) return w.label;
+      const p = placeOf(w), l = w.label.startsWith(p + " ") ? w.label.slice(p.length + 1) : w.label;
+      return l.charAt(0).toUpperCase() + l.slice(1);
+    };
+    const pill = (w, i) => `<button type="button" class="wr-wpill" data-wwrite="${h(w.k)}" aria-expanded="${w.k === open}" aria-controls="${id}-${i}">${h(short(w))}<span class="wr-wn"> · ${w.n}</span></button>`;
     const box = (w, i) => {
       const href = w.to?.length ? `mailto:${w.to.map(encodeURIComponent).join(",")}?subject=${encodeURIComponent(w.subject || "")}&body=${encodeURIComponent(w.text)}` : "";
       return `<div class="wr-wbox" id="${id}-${i}" data-wk="${h(w.k)}"${w.k === open ? "" : " hidden"}><p class="wr-wto">To ${h((w.who || []).join(", "))}</p><textarea class="draft" rows="9" readonly aria-label="${h(`The message to ${w.label}`)}">${h(w.text)}</textarea>`
         + `<p class="wr-wgo">${href ? `<a class="btn small" href="${h(href)}">Email them</a>` : ""}<button type="button" class="btn small quiet" data-wcopy>Copy</button>${w.gov && w.reach ? `<span class="wr-wreach">${w.reach}</span>` : ""}</p></div>`;
     };
-    return `<div class="wr-write"><p class="wr-wrow"><span class="wr-wlab">Write one message to:</span> ${ws.map(pill).join(" ")}</p>${ws.map(box).join("")}</div>`;
+    if (!grouped) return `<div class="wr-write"><p class="wr-wrow"><span class="wr-wlab">Write one message to:</span> ${ws.map(pill).join(" ")}</p>${ws.map(box).join("")}</div>`;
+    const ix = new Map(ws.map((w, i) => [w, i]));
+    const order = sts.sort((a, b) => (a === "us" ? -1 : b === "us" ? 1 : placeOf(ws.find((w) => stOf(w) === a)).localeCompare(placeOf(ws.find((w) => stOf(w) === b)))));
+    const rows = order.map((st) => {
+      const mine = ws.filter((w) => stOf(w) === st);
+      return `<p class="wr-wrow wr-wst"><span class="wr-wplace">${h(placeOf(mine[0]))}</span> ${mine.map((w) => pill(w, ix.get(w))).join(" ")}</p>`;
+    }).join("");
+    return `<div class="wr-write"><p class="wr-wlab wr-whead">Write one message to:</p>${rows}${ws.map(box).join("")}</div>`;
   }
   // The key of the draft open in a box of drafts ("" for none), to draw it open again.
   const writeOpen = (el) => el?.querySelector(".wr-wpill[aria-expanded=true]")?.dataset.wwrite || "";
