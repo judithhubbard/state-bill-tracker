@@ -367,14 +367,19 @@ def build(gp, cr, gs, em, now):
         ("Said “I did this”", lambda p: p == "act/noted" or p.startswith(("act/i did this/", "action-logged/")), "did"),
         ("Starred a bill", lambda p: p.startswith("starred/"), "starred"),
     ]
-    reach = {k[len("reached/"):]: r["count"] for k, r in ev.items() if k.startswith("reached/")}
-    vals = [(lab, reach.get(k, 0)) for lab, _, k in steps]
-    top = max([v for _, v in vals] + [1])
-    frows = "".join(f'<div class=frow><div class=flab>{esc(lab)}</div><div class=fbar><span style="width:{100 * v / top:.1f}%">'
-                    f'</span></div><div class=fn>{v:,}</div></div>' for lab, v in vals)
-    head = '<div class="frow fhead"><div class=flab></div><div class=fbar></div><div class=fn>Visits</div></div>'
+    # (Since the start and, once there's more than a week, the last 7 days beside it: 2026-12-19, the owner. The bars
+    # are the last 7 days' then, so a week's change shows.)
+    reach = {k[len("reached/"):]: r for k, r in ev.items() if k.startswith("reached/")}
+    vals = [(lab, (reach.get(k) or {}).get("count", 0), n7(reach[k]) if k in reach else 0) for lab, _, k in steps]
+    top = max([(w if two else v) for _, v, w in vals] + [1])
+    frows = "".join(f'<div class=frow><div class=flab>{esc(lab)}</div><div class=fbar><span style="width:{100 * (w if two else v) / top:.1f}%">'
+                    f'</span></div>' + (f'<div class=fn>{w:,}</div>' if two else "") + f'<div class=fn>{v:,}</div></div>' for lab, v, w in vals)
+    since = f"Since {short(first.isoformat())}"
+    head = ('<div class="frow fhead"><div class=flab></div><div class=fbar></div>' + ('<div class=fn>Last 7 days</div>' if two else "")
+            + f'<div class=fn>{since if two else "Visits"}</div></div>')
     parts.append(section("How far people went", '<div class=funnel>' + head + frows + "</div>",
-                         "Visits that did each at least once. Not every step follows the one before."))
+                         "Visits that did each at least once. Not every step follows the one before."
+                         + (" The last 7 days appear beside the total from Dec 26." if not two else "")))
 
     # What people read in a bill (2026-12-19, the owner): the folds opened in a bill (fold/<name>, once per bill shown)
     # and the links out to the legislature's own pages (read/<kind>), each against the bills opened.
