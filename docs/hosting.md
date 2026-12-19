@@ -133,7 +133,8 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   `state-cron` (cron_worker/, uploaded by hand) is, since 2026-12-19 (the owner), the hourly timer: at :07 it starts
   usage-watch.yml (which starts the readership page when none ran in 30 minutes), because GitHub's own schedules run
   hours late. Its secret GITHUB_TOKEN is a fine-grained token for this repository with only Actions: read and write,
-  expiring 2027-12-19 (kept only in Cloudflare; notes/todo.md). Never deploy them
+  no expiry (the owner's choice; kept only in Cloudflare; revoke it on GitHub's token page if it ever leaks; a new one:
+  `npx -y wrangler@4.152.0 secret put GITHUB_TOKEN` in cron_worker/). Never deploy them
   under the names `albany-lists` or `albany-cron`. A third, `state-ga-relay` (ga_relay_worker/, 2026-11-22; no KV, secret
   `RELAY_KEY`), fetches only public www.legis.ga.gov/api/document/ files for Georgia's download, because GitHub's runners
   can't reach that server (Cloudflare can; states/ga/NOTES.md). `state-lists` (https://state-lists.lists-worker.workers.dev, deployed

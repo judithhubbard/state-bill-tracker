@@ -5,8 +5,8 @@
 // and starts the readership page when it hasn't run in the last 30 minutes. GitHub's own schedules stay as a backup.
 //
 // GITHUB_TOKEN is a secret: a fine-grained token for judithhubbard/state-bill-tracker with only "Actions: read and
-// write". When it expires the timer fails quietly (Cloudflare's Workers > state-cron > Logs); the expiry is in
-// notes/todo.md.
+// write", with no expiry (the owner, 2026-12-19). If it's revoked the timer fails quietly (Cloudflare's Workers >
+// state-cron > Logs).
 
 const WORKFLOW_URL =
   "https://api.github.com/repos/judithhubbard/state-bill-tracker/actions/workflows/usage-watch.yml/dispatches";

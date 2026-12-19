@@ -6,10 +6,6 @@ in docs/hosting.md's launch checklist.
 
 ## Open now (reviewed 2026-12-17; finished items move to "Done recently")
 
-- **Renew the state-cron token by 2027-12-19.** The Cloudflare timer state-cron (hourly usage watch and readership
-  page) uses a fine-grained GitHub token (state-bill-tracker only, Actions: read and write) made 2026-12-19. Before it
-  expires: make a new one the same way, then `npx -y wrangler@4.152.0 secret put GITHUB_TOKEN` in cron_worker/
-  (docs/hosting.md). If it lapses, the usage watch falls back to GitHub's late schedule.
 
 Each item says what's left, who it waits on, and when to look again. Detail lives in the notes each names.
 
