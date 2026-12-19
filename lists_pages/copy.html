@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Copy to this browser · State Bill Tracker</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+:root { --paper: #f5f7f8; --ink: #132a2e; --ink-2: #46575c; --navy: #00777e; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #0f1515; --ink: #e4eded; --ink-2: #a2b3b5; --navy: #4cc3be; color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #0f1515; --ink: #e4eded; --ink-2: #a2b3b5; --navy: #4cc3be; color-scheme: dark; }
+body { margin: 0; padding: 48px 20px; background: var(--paper); color: var(--ink); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 520px; margin: 0 auto; }
+h1 { font-size: 26px; line-height: 1.2; margin: 0 0 12px; }
+p { margin: 0 0 14px; }
+.muted { color: var(--ink-2); font-size: 15px; }
+a.b { display: inline-block; margin-top: 6px; padding: 10px 18px; border-radius: 8px; background: var(--navy); color: var(--paper); font-weight: 600; text-decoration: none; }
+a { color: var(--navy); }
+</style>
+</head>
+<body>
+<main>
+<h1 id="h">Copying to this browser…</h1>
+<p id="msg"></p>
+<p id="go" hidden><a class="b" href="/your-bills/">See your bills</a></p>
+</main>
+<script>
+// Your bills' "Saved in this browser" (yourbills.html's copyLink(), 2026-12-18, the owner): the starred bills, sides,
+// actions, lists, draft reasons and sign-off and other settings of one browser, carried to another: /copy/#<id>.<key>.
+// The lists Worker keeps the copy, locked (AES-GCM), for 15 minutes under <id> (GET LISTS_API/copy/<id> -> {iv, data});
+// the key is only here, after "#", which no server sees; it leaves the address straight away. Unlocked: gzipped JSON,
+// {v: 2, keys: {name: value}}, every localStorage name starting "abt:" but the visit counter's.
+// Merged with what this browser has: watchlists joined (the newer "last seen" kept), action logs joined by entry id,
+// lists and sets joined, other settings taken only where this browser has none. (lists_pages/welcome-ny.html did the
+// same for albanybilltracker.org's New York settings.)
+(function () {
+  "use strict";
+  var API = "LISTS_API_URL".replace(/\/$/, "");
+  var m = /^#([a-z2-9]{10})\.([A-Za-z0-9_-]{22})$/.exec(location.hash);
+  try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  var $ = function (id) { return document.getElementById(id); };
+  function done(head, text) { $("h").textContent = head; $("msg").textContent = text; $("go").hidden = false; }
+  function unb64(s) {
+    s = s.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var bin = atob(s), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  // (The copy was just saved; Cloudflare's storage can take up to a minute to reach every place, so a "not found" is
+  // asked again a few times before it's believed.)
+  function fetchCopy(id, tries) {
+    return fetch(API + "/copy/" + id).then(function (r) {
+      if (r.status === 404 && tries > 0) return new Promise(function (ok) { setTimeout(ok, 5000); }).then(function () { return fetchCopy(id, tries - 1); });
+      if (r.status === 404) throw new Error("gone");
+      if (!r.ok) throw new Error("failed");
+      return r.json();
+    });
+  }
+  function unpack(id, k) {
+    return fetchCopy(id, 12).then(function (c) {
+      return crypto.subtle.importKey("raw", unb64(k), "AES-GCM", false, ["decrypt"]).then(function (key) {
+        return crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(c.iv) }, key, unb64(c.data));
+      });
+    }).then(function (zip) {
+      return new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    });
+  }
+  var parse = function (s) { try { return JSON.parse(s); } catch (e) { return undefined; } };
+  var isObj = function (v) { return !!v && typeof v === "object" && !Array.isArray(v); };
+  var entry = function (v) { return typeof v === "string" ? { seen: v, stance: null } : v; };
+  // The merged value for one name, or null to leave this browser's value alone.
+  function merge(name, mine, theirs) {
+    if (mine === null) return theirs;
+    var a = parse(mine), b = parse(theirs);
+    if (/^abt:(?:[a-z]{2}:)?watch$/.test(name) && isObj(a) && isObj(b)) {
+      Object.keys(b).forEach(function (k) {
+        var x = a[k] && entry(a[k]), y = entry(b[k]);
+        if (!x) a[k] = y;
+        else if (y && String(y.seen || "") > String(x.seen || "")) a[k] = { seen: y.seen, stance: y.stance != null ? y.stance : x.stance };
+        else if (y && x.stance == null && y.stance != null) x.stance = y.stance;
+      });
+      return JSON.stringify(a);
+    }
+    if (/^abt:(?:[a-z]{2}:)?log$/.test(name) && isObj(a) && isObj(b)) {
+      Object.keys(b).forEach(function (k) {
+        if (!Array.isArray(b[k])) return;
+        var list = Array.isArray(a[k]) ? a[k] : (a[k] = []), ids = {};
+        list.forEach(function (e) { if (e) ids[e.id] = 1; });
+        b[k].forEach(function (e) { if (e && !ids[e.id]) { list.push(e); ids[e.id] = 1; } });
+      });
+      return JSON.stringify(a);
+    }
+    // Anything else saved as a set or a map (lists, follows, sides on unstarred bills, the watchlist's order): theirs
+    // added where this browser has none.
+    if (Array.isArray(a) && Array.isArray(b)) {
+      var seen = {};
+      a.forEach(function (x) { seen[JSON.stringify(x)] = 1; });
+      b.forEach(function (x) { if (!seen[JSON.stringify(x)]) a.push(x); });
+      return JSON.stringify(a);
+    }
+    if (isObj(a) && isObj(b)) {
+      Object.keys(b).forEach(function (k) { if (!(k in a) || a[k] === "" || a[k] === null) a[k] = b[k]; });
+      return JSON.stringify(a);
+    }
+    return null;
+  }
+  if (!m) return done("Nothing to copy", "This link isn’t whole. Make a new one on your other device: Your bills, “Saved in this browser”.");
+  unpack(m[1], m[2]).then(function (text) {
+    var got = parse(text);
+    if (!got || got.v !== 2 || !isObj(got.keys)) throw new Error("not settings");
+    var stars = 0, acts = 0;
+    Object.keys(got.keys).forEach(function (name) {
+      var theirs = got.keys[name];
+      if (name.indexOf("abt:") !== 0 || typeof theirs !== "string") return;
+      var v = parse(theirs);
+      if (/:watch$/.test(name) && isObj(v)) stars += Object.keys(v).length;
+      if (/:log$/.test(name) && isObj(v)) Object.keys(v).forEach(function (k) { if (Array.isArray(v[k])) acts += v[k].length; });
+      try { var m = merge(name, localStorage.getItem(name), theirs); if (m !== null) localStorage.setItem(name, m); } catch (e) {}
+    });
+    var parts = [stars + " starred bill" + (stars === 1 ? "" : "s")];
+    if (acts) parts.push(acts + " action" + (acts === 1 ? "" : "s"));
+    done("Copied to this browser", "Copied " + parts.join(" and ") + ", with your sides, lists and settings, and added to what this browser had. Changes from now on stay on the browser where you make them.");
+  }).catch(function (e) {
+    if (e && e.message === "gone") done("This link has run out", "Links work for 15 minutes. Make a new one on your other device: Your bills, “Saved in this browser”.");
+    else done("Couldn’t copy", "This link didn’t work in this browser. Try a current version of Chrome, Safari, Firefox or Edge, or make a new link on your other device.");
+  });
+})();
+</script>
+</body>
+</html>

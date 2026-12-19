@@ -440,8 +440,10 @@ const WatchRows = (() => {
   // ---- Kept in sight while scrolling (2026-12-08, the owner): a shared list's section heading (h2.wr-sec, position:
   // sticky in rows.css) until the next one takes its place, and under it the open bill's pinned bar (.wr-pin). ----
   // Where a row's pinned bar sticks: under its section's heading (its height), else at the top of the window.
+  // (Starred's group and state headings stick too on Your bills, 2026-12-18, the owner: yourbills.html's CSS.)
+  const HEADS = ".wrows h2.wr-sec, .wrows .wr-grp > h2.wr-ghd, .wrows .wr-state > h3";
   function pinTop(li) {
-    const hd = li?.closest(".wr-cus")?.querySelector(":scope > h2.wr-sec");
+    const sec = li?.closest(".wr-cus, .wr-grp, .wr-state"), hd = sec?.querySelector(":scope > h2.wr-sec, :scope > h2.wr-ghd, :scope > h3");
     return hd && getComputedStyle(hd).position === "sticky" ? hd.offsetHeight : 0;
   }
   // Each open bill's bar, shown once its row has scrolled up under the heading, and until the end of its card; each heading
@@ -449,7 +451,7 @@ const WatchRows = (() => {
   let PIN_RAF = 0;
   function pinNow() {
     PIN_RAF = 0;
-    for (const hd of document.querySelectorAll(".wrows h2.wr-sec")) {
+    for (const hd of document.querySelectorAll(HEADS)) {
       const sec = hd.parentElement, r = sec.getBoundingClientRect();
       hd.classList.toggle("wr-stuck", r.top < 0 && r.bottom > hd.offsetHeight + 4 && !sec.querySelector(":scope > .wr-body[hidden]"));
     }

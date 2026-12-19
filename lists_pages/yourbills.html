@@ -60,6 +60,20 @@
 .yfind svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--ink-2); pointer-events: none; }
 .ytop:has(> .yfind:not([hidden])) > .bystate.lsort { flex: 1 1 auto; margin-left: auto; }
 .yf-out { display: none !important; }
+/* Starred's group headings ("Out of time this session") and, sorted by state, each state's heading stay at the top of
+   the window while their bills scroll by, as a list's section headings do (rows.css's h2.wr-sec; 2026-12-18, the owner);
+   a rule under them while stuck (watchrows.js's pinNow(): wr-stuck), and an open bill's bar sticks under them. */
+#panels .wr-grp > h2.wr-ghd { position: sticky; top: 0; z-index: 6; background: var(--paper); padding: 6px 0; margin-bottom: 0; }
+#panels .wr-grp > h2.wr-ghd.wr-stuck { box-shadow: 0 1px 0 var(--rule), 0 4px 8px -6px rgba(0, 0, 0, .25); }
+#panels .wr-state > h3 { position: sticky; top: 0; z-index: 6; background: var(--sheet); border-radius: 8px 8px 0 0; }
+#panels .wr-state > h3.wr-stuck { border-radius: 0; box-shadow: 0 4px 8px -6px rgba(0, 0, 0, .25); }
+/* "Saved in this browser" (2026-12-18, the owner): where the starred bills are kept, and a link to copy them to another
+   device (copyLink(), /copy/). */
+.copybox { margin: 8px 0 0; font-size: 15px; }
+.copybox p { margin: 0 0 10px; }
+.copybox p:last-child { margin-bottom: 0; }
+.copybox .cbtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.copybox .small { font-size: 14px; color: var(--ink-2); }
 .yf-on .wr-body[hidden] { display: block; }
 .yfnone { margin: 8px 0 18px; }
 @media (max-width: 640px) { .yfind { flex: 1 1 100%; } }
@@ -232,6 +246,9 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
           <button type="button" class="btn" id="listConnect">Connect</button>
           <div id="listWhich" hidden></div>
           <p class="muted err" id="listMsg" aria-live="polite"></p></details>
+        <!-- (Where the bills are kept, and a link to copy them to another device: in the sidebar, folded, 2026-12-18, the
+             owner: on the count line it was busy.) -->
+        <details id="copyDevice" class="yl-key"><summary>Use on another device</summary><div id="copybox" class="copybox"></div></details>
         <p id="moveHow" hidden>Alt and the up or down arrow moves it.</p>
         <p class="vh" id="moveSay" aria-live="polite"></p>
       </nav>
@@ -597,6 +614,49 @@ let GROUP = WatchRows.groupBy(), BY_STATE = GROUP === "state";
 // (State only where the tab in view has bills of more than one state.) A list's tab (2026-12-08, the owner: as on the list's
 // own page): the list's Sort by, kept per list (Sections · State · How far along · Coming up), "Collapse all" where its
 // groups fold (listview.js).
+// "Saved in this browser" (2026-12-18, the owner: people need to know where their bills are kept, and a way to take them to
+// another device; not a sync: sign-in and syncing are for Pro). Every "abt:" setting but the visit counter's (stars,
+// sides, actions, lists, the draft's reasons and sign-off), gzipped and locked here (AES-GCM, a new random key each time),
+// sent to the lists Worker (POST /copy), which keeps the locked copy 15 minutes without the key; the key is only in the
+// short link's part after "#", which no server sees: /copy/#<id>.<key> (lists_pages/copy.html opens it).
+const b64u = (bytes) => { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+async function copyLink() {
+  const keys = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith("abt:") && k !== "abt:seen" && !/lastvisit$/.test(k)) keys[k] = localStorage.getItem(k);
+  }
+  const zip = new Uint8Array(await new Response(new Blob([JSON.stringify({ v: 2, keys })]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+  const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 128 }, true, ["encrypt"]), iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, zip));
+  const r = await fetch(LISTS_API + "/copy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ iv: b64u(iv), data: b64u(data) }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.id) throw new Error(d.error || "Couldn’t make the link. Please try again.");
+  return `${location.origin}/copy/#${d.id}.${b64u(new Uint8Array(await crypto.subtle.exportKey("raw", key)))}`;
+}
+$("copyDevice").addEventListener("toggle", (e) => { if (e.target.open) { drawCopy(); window.countUse?.("copy/opened"); } });
+function drawCopy() {
+  const box = $("copybox"), share = !!navigator.share && matchMedia("(pointer: coarse)").matches;
+  box.innerHTML = `<p>Your starred bills, sides, actions, lists and drafts are saved in this browser only. To copy them to another phone or computer, send yourself this link and open it there within 15 minutes.</p>`
+    + `<p class="cbtns"><button type="button" class="btn" data-copylink>Copy link</button>${share ? '<button type="button" class="btn quiet" data-sharelink>Share…</button>' : ""}<span role="status" class="small"></span></p>`
+    + `<p class="small">Only someone with the link can open the copy.</p>`;
+}
+document.addEventListener("click", async (e) => {
+  const t = e.target.closest?.("[data-copylink], [data-sharelink]");
+  if (!t) return;
+  const say = $("copybox").querySelector("[role=status]");
+  t.disabled = true; say.textContent = "";
+  try {
+    // (Safari lets a page write to the clipboard after a wait only through a ClipboardItem given the promise at once.)
+    const made = copyLink();
+    if (t.hasAttribute("data-sharelink")) await navigator.share({ title: "My bills on State Bill Tracker", url: await made });
+    else if (window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({ "text/plain": made.then((u) => new Blob([u], { type: "text/plain" })) })]);
+    else await navigator.clipboard.writeText(await made);
+    if (!t.hasAttribute("data-sharelink")) say.textContent = "Copied. Open it on your other device within 15 minutes.";
+    window.countUse?.(t.hasAttribute("data-sharelink") ? "copy/shared" : "copy/copied");
+  } catch (err) { if (err?.name !== "AbortError") say.textContent = err?.message && !/clipboard|denied|allowed/i.test(err.message) ? err.message : "Couldn’t make the link. Please try again."; }
+  t.disabled = false;
+});
 // The box to find bills in the tab (CSS .yfind): every word typed must be in the row (its number with or without the space,
 // its title, sponsor, status, note). Kept while the tab is open, emptied on another tab; applied again whenever the rows are
 // drawn again (the observer below).

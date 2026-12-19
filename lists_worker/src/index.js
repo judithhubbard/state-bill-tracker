@@ -372,6 +372,29 @@ export default {
           "X-Robots-Tag": "noindex", "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'" } });
       }
       if (parts[0] === "admin" && parts[1] === "readership" && req.method !== "PUT") return await readershipPage(req, env);
+      // ---- "Saved in this browser" (Your bills, 2026-12-18, the owner): one browser's bills and settings, locked in that
+      // browser with a key only its link carries (after "#", never sent here), kept 15 minutes for another device to
+      // fetch: POST /copy {iv, data} (base64url) -> {id}; GET /copy/<id> -> {iv, data}. Unreadable here; a few dozen a day
+      // from one address; at most 300 KB. ----
+      if (parts[0] === "copy" && ((parts.length === 1 && req.method === "POST") || (parts.length === 2 && req.method === "GET"))) {
+        if (req.method === "GET") {
+          const v = /^[a-z2-9]{10}$/.test(parts[1]) ? await env.LISTS.get(`copy:${parts[1]}`) : null;
+          return v ? reply(req, JSON.parse(v)) : fail(req, 404, "This link has run out. Make a new one on your other device.");
+        }
+        const text = await req.text();
+        if (text.length > 300000) return fail(req, 413, "That's too much to copy at once.");
+        let b = null;
+        try { b = JSON.parse(text); } catch (e) {}
+        if (!b || typeof b.iv !== "string" || typeof b.data !== "string" || !/^[A-Za-z0-9_-]{16}$/.test(b.iv) || !/^[A-Za-z0-9_-]{20,}$/.test(b.data))
+          return fail(req, 400, "Couldn't save the copy.");
+        const ip = await sha256(`cp:${req.headers.get("CF-Connecting-IP") || "unknown"}`), day = new Date().toISOString().slice(0, 10);
+        const n = Number((await env.LISTS.get(`rate:${ip}:${day}`)) || 0);
+        if (n >= 30) return fail(req, 429, "Too many copies today. Try again tomorrow.");
+        await env.LISTS.put(`rate:${ip}:${day}`, String(n + 1), { expirationTtl: 2 * 86400 });
+        const id = randomToken(10);
+        await env.LISTS.put(`copy:${id}`, JSON.stringify({ iv: b.iv, data: b.data }), { expirationTtl: 900 });
+        return reply(req, { id });
+      }
       // ---- Admin: the site's owner, with the admin token. ----
       if (parts[0] === "admin") {
         const token = (req.headers.get("Authorization") || "").replace(/^Bearer /, "");
@@ -383,7 +406,7 @@ export default {
           const out = {};
           const page = await env.LISTS.list({ cursor: url.searchParams.get("cursor") || undefined, limit: 200 });
           // (Not the readership page: it isn't JSON, and it's remade each morning.)
-          for (const k of page.keys) if (!k.name.startsWith("rate:") && k.name !== RS_PAGE) out[k.name] = await getJSON(env, k.name);
+          for (const k of page.keys) if (!k.name.startsWith("rate:") && !k.name.startsWith("copy:") && k.name !== RS_PAGE) out[k.name] = await getJSON(env, k.name);
           return reply(req, { exported: new Date().toISOString(), keys: out, cursor: page.list_complete ? null : page.cursor });
         }
         // The group pages' index for lists made before it (2026-12-08): POST /admin/by-backfill[?cursor=...][&dry=1], a page

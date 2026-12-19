@@ -2411,3 +2411,16 @@ button. Phones keep the single session menu. build_data.py's sessions_nav() and 
   filterRows()). Every word typed must be in the row (number with or without its space, title, sponsor, status, note);
   other rows and empty groups are hidden, folded groups open, headings say "· 2 of 10". It filters the drawn rows, so an
   open bill stays open; applied again when rows are redrawn (a MutationObserver), emptied on another tab.
+
+- **Use on another device (2026-12-18, the owner).** The free site keeps everything in the browser (no accounts; sign-in and
+  sync are for Pro: notes/todo.md). Your bills' sidebar, under "Have a list's key?", has a fold "Use on another device":
+  everything is saved in this browser only, and a link copies it to another phone or computer. The link (yourbills.html's
+  copyLink()) gzips every "abt:" setting but the visit counter's (stars, sides, actions, lists, the drafts' reasons and
+  sign-off), locks it with a new AES-GCM key, and sends the locked copy to the lists Worker (POST /copy), kept 15 minutes
+  (KV expirationTtl 900; left out of the backups); the key is only in the short link's part after "#":
+  /copy/#<id>.<key> (lists_pages/copy.html fetches it, retrying a minute for KV to spread, unlocks it and merges it in:
+  stars joined, logs by entry id, the rest added where missing). Copy link, and Share… on phones. Counts copy/opened,
+  copy/copied, copy/shared.
+- **Sticky headings on Your bills (2026-12-18, the owner).** Starred's group headings and, sorted by state, each state's
+  heading stay at the top while their bills scroll (yourbills.html's CSS), as a list's section headings already did; an
+  open bill's pinned bar sticks under them (watchrows.js's pinTop(), HEADS).
