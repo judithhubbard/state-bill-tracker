@@ -2434,3 +2434,9 @@ button. Phones keep the single session menu. build_data.py's sessions_nav() and 
 **Issue counts on a bill (2026-12-19, the owner):** the "Issue:" line at the bottom of an opened bill gives each issue's
 size, "Artificial intelligence · 887 bills in 46 states ›", from issues/counts.json (issues_site.py, the year the issue
 pages open on), read once when a bill first opens. The owner turned down a box or line in the middle of the bill as too busy.
+
+**Front page issues line (2026-12-19, the owner):** under the search box, "Issues: AI · Data centers · Energy costs ·
+Housing · Kids online · Property taxes · All 82 issues ›" (home.html's .isrow; the count filled in by build_site.sh). The
+owner's pick of issues people are talking about, not a rule ("most bills" doesn't say which bills matter); revisited each
+January and mid-session (notes/todo.md). Clicks count as home/issues line/<id> (readership: "Front page: the issues line").
+The beside-the-map finder says "Find an issue"; the small "All issues" link above the map was removed.

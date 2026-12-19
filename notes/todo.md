@@ -4,7 +4,11 @@ One list of open work. Dated chores for January 2027 are in notes/sessions-2027.
 january-2027-checks memory); the launch steps are
 in docs/hosting.md's launch checklist.
 
-## Open now (reviewed 2026-12-17; finished items move to "Done recently")
+## Open now
+
+- **Front page issues line (home.html .isrow):** the owner's six (AI, Data centers, Energy costs, Housing, Kids online,
+  Property taxes, 2026-12-19). Propose changes when sessions open in January and again mid-session; change only with her yes.
+  Clicks: readership's "Front page: the issues line". (reviewed 2026-12-17; finished items move to "Done recently")
 
 
 Each item says what's left, who it waits on, and when to look again. Detail lives in the notes each names.

@@ -123,6 +123,9 @@ page = site_fonts.swap_google(open("home.html").read())
 desc = re.search(r'<meta name="description" content="([^"]*)">\n', page)
 page = page.replace(desc.group(0), desc.group(0) + site_meta.tags("State Bill Tracker", html.unescape(desc.group(1)), site_meta.root()) + site_meta.analytics(), 1)
 page = page.replace("SUPPORT_URL", site_meta.SUPPORT)
+# "All 82 issues ›" under the search box (home.html's .isrow).
+import issues
+page = page.replace("ISSUE_COUNT", str(len(issues.ISSUES)), 1)
 # The named lists' button and menu beside each star (lists_pages/named.js), saving to the lists Worker (LISTS_API).
 page = page.replace("/*named.js*/", open("lists_pages/named.js").read() + open("lists_pages/emails.js").read(), 1)
 # The status words and "New" (billfacts.js), starred bills and where each bill is (status.js): the same copies as the list pages'.

@@ -635,6 +635,16 @@ def build(gp, cr, gs, em, now):
              + table("Searched for, found nothing", wrows, ["Times"]))
     parts.append(section("Searches", sbody))
 
+    # The front page's issues line (home.html's .isrow, from 2026-12-19): which links people followed.
+    irows = []
+    for k, r in sorted(ev.items(), key=lambda x: -x[1]["count"]):
+        m = re.fullmatch(r"home/issues line/([a-z0-9-]+)", k)
+        if m:
+            i = m.group(1)
+            irows.append((link("/issues/", "All issues") if i == "all" else link(f"/issues/{i}/", page_name(f"/issues/{i}/", titles)),) + counts([r]))
+    parts.append(section("Front page: the issues line", table("Clicked", irows, cols, "No clicks yet."),
+                         "The links under the front page’s search box (from Dec 19)."))
+
     # Where visitors came from
     rrows = []
     for lab, got in sorted(gp["landed"].items(), key=lambda x: -sum(x[1].values()))[:14]:
