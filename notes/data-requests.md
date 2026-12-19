@@ -32,6 +32,7 @@ mentions sending one, add it here the same day. (Filled in 2026-11-30 from the s
 | North Carolina | | | not sent: the owner chose not to write (2026-11-01) | |
 | Iowa | | | not sent: the owner chose not to write (2026-11-14) | |
 | New York City Council | the token form at council.nyc.gov/legislation/api | a Legistar Web API token (webapi.legistar.com/v1/nyc/: matters, histories, votes) | 2026-12-17 | 2026-12-17: the owner has the key. 2026-12-18: requests must now send the User-Agent "GovMeetingsLegistarAPI" (Granicus's, replacing the registered app name). Terms in the email: the token as ?token=, and a User-Agent header of "https://statebilltracker.org/" on every request. That exact header is turned away by the API's firewall (Akamai "Access Denied", 403, even for Seattle's open data), so requests say "statebilltracker.org", which works (checked 2026-12-17). Key in ~/.nyc_council_api_key and the GitHub secret NYC_COUNCIL_KEY. |
+| Open States (Plural) | contact@openstates.org | for Pro: (1) confirm the public-domain bulk session files may be used in a paid service; (2) a stable way to find each session's newest file (the lists now need a login), or permission to fetch the list with the owner's account daily; (3) the Commercial API's price for ~100-300 requests a day in 3-4 states (TN, RI, OK same-day). Subject: "Permission to use bulk data in a paid service, and Commercial API pricing (statebilltracker.org)" | 2026-12-19 | none yet |
 
 ## Drafts not yet in the doc
 

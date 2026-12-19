@@ -711,8 +711,8 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
     2. [ ] **Open States' API** ("free for research and civic use"; Plural also sells a "Commercial API", no price
        posted). Nothing paid may rest on it: Arizona fully on apps.azleg.gov/the service (being built 2026-12-18);
        Alabama 2027 to the bulk files (or the Legislature's answer); Iowa's first copy (official journals and pages
-       filling in); openstates_check.py to the bulk files. *Possible, not sent (the owner: "I won't send the email right
-       now"):* ask contact@openstates.org for the Commercial API's terms and price, subject "Commercial API pricing for a
+       filling in); openstates_check.py to the bulk files. *Sent 2026-12-19 (notes/data-requests.md), widened to the bulk files' use in Pro and finding new file names; before
+       that, not sent (the owner: "I won't send the email right now"):* ask contact@openstates.org for the Commercial API's terms and price, subject "Commercial API pricing for a
        small bill-tracking service (statebilltracker.org)", to keep TN, RI, OK same-day in Pro. Open States' data page
        promises bulk bill files "will update monthly" (seen about daily). The bulk files themselves: public domain, fine.
        *Rechecked 2026-12-19:* /data/ still says "public domain dedication"; the session file lists now need a login
