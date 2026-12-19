@@ -324,3 +324,8 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
 - **Contribute clicks (2026-12-19, the owner):** the visit counter (site_meta.counter_tag()) counts a click on any
   buy.stripe.com link as support/clicked/footer, /about, /note or /other; the readership page's Contributions section
   shows them with the About page's visits and the "Glad this helped" note's support/shown and support/give.
+- **Shock Hosting scraper (2026-12-19, the owner):** a scraper posing as Chrome 145 on Linux, from 232 addresses of
+  Shock Hosting (ASN 395092), read about 6,400 stored bill pages and 600 session pages (Function runs) an hour, and was
+  the "Linux" visits in GoatCounter. The owner added the custom rule "Shock Hosting scraper", `(ip.src.asnum eq 395092)`,
+  Managed Challenge (a person on a VPN there can pass; Block if it keeps coming). Narrow, by one network: not the broad
+  "Scraper networks" rule deleted 2026-12-17. After it: about 1,750 runs an hour, mostly OAI-SearchBot obeying its delay.
