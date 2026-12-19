@@ -342,6 +342,13 @@ def build(gp, cr, gs, em, now):
         f'<div class=tile><div class=lab>{esc(lab)}</div><div class=big>{n:,}</div><div class=note>{esc(note)}</div></div>'
         for lab, n, note in tiles) + "</div>"
     uday = unique_days("day")
+    # Today so far (since midnight Eastern), the page being remade every hour (2026-12-19, the owner): from the same rows,
+    # whose days are GoatCounter's (Eastern) days.
+    ti = today.isoformat()
+    opened = (ev.get("reached/opened") or {}).get("days", {}).get(ti, 0)
+    if today >= first:
+        body += (f'<p class=today><b>Today so far</b> (since midnight Eastern): {plural(uday.get(ti, 0), "visitor")}, '
+                 f'{plural(pd.get(ti, 0), "page visit")}, {plural(opened, "bill")} opened.</p>')
     people = [(d, uday.get(d, 0), f"{short(d)}: {uday.get(d, 0):,} visitors, {pd.get(d, 0):,} page visits") for d in span_days]
     body += '<h3>Visitors a day</h3>' + bars(people, unit="visitors")
     parts.append(section("Visitors", body,
@@ -600,7 +607,7 @@ def build(gp, cr, gs, em, now):
 
     when = now.astimezone(TZ).strftime("%b %-d, %Y, %-I:%M %p").replace("AM", "a.m.").replace("PM", "p.m.")
     lede = ((f"From {short(first.isoformat())}, when the site began counting each visitor once, to today. " if today >= first
-             else f"Counting starts {short(first.isoformat())}; the first numbers appear the morning after. ")
+             else f"Counting starts {short(first.isoformat())}; the first numbers appear within the hour. ")
             + f"Updated {when} (Eastern).")
     foot = (f"Before {short(first.isoformat())}, counted in other ways (and until Dec 14 with crawlers): "
             f"{gp['before']:,} page visits from Nov 21, left out above. From GoatCounter (two counters: people and crawlers), Google Search Console and "
@@ -629,6 +636,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system
 main{max-width:900px;margin:0 auto;padding:32px 16px 48px}
 h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
 .lede{color:var(--mute);margin:0 0 32px}
+.today{margin:4px 0 20px}
 h2{font-size:19px;margin:0 0 6px;letter-spacing:-.005em}
 h3{font-size:13px;color:var(--mute);font-weight:600;margin:18px 0 4px}
 section{margin:0 0 40px}

@@ -272,7 +272,8 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   and follows item by item (starred/<st>/<num>, followed-person/<st>/<slug>, list/followed/<slug>,
   issue/starred/issues/<issue>/) and where people said they live (lookup/..., county-in/<st>/<county>).
   **Where it lives (the owner chose a password over Cloudflare Access, 2026-12-18):** `.github/workflows/readership.yml`
-  builds it at 10:15 UTC and PUTs it to the state-lists Worker (`/admin/readership`, LISTS_ADMIN_TOKEN), which keeps it
+  builds it every hour (from 2026-12-19, the owner: with "Today so far" under the tiles; the usage watch starts it when
+  GitHub's hourly timer is late; about 100 GoatCounter requests a run, one a second) and PUTs it to the state-lists Worker (`/admin/readership`, LISTS_ADMIN_TOKEN), which keeps it
   in KV (`readership:page`, left out of the lists backup's export) and shows it at
   https://statebilltracker.org/admin/readership/ only after the password (the Worker's READERSHIP_PASSWORD secret; a
   30-day cookie holding the password's hash, ten wrong tries an hour from one address). Never on the Pages site.

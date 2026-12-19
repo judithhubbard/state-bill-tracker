@@ -1,5 +1,5 @@
 name: Readership page
-# The owner's readership page (tools/readership.py, 2026-12-18): read each morning from GoatCounter (both counters), Google
+# The owner's readership page (tools/readership.py, 2026-12-18): read every hour (from 2026-12-19) from GoatCounter (both counters), Google
 # Search Console and the email Worker's counts, and sent to the state-lists Worker (PUT /admin/readership with the admin
 # token), which shows it at statebilltracker.org/admin/readership/ only after the owner's password (the Worker's
 # READERSHIP_PASSWORD secret; the owner chose a password over Cloudflare Access, 2026-12-18). The repository is public:
@@ -8,7 +8,7 @@ name: Readership page
 # account's JSON key) and ALERTS_STATS_KEY (the email Worker's STATS_KEY). A part with no key says so on the page.
 on:
   schedule:
-    - cron: "15 10 * * *"   # 5:15 a.m. Eastern
+    - cron: "15 * * * *"   # every hour (2026-12-19, the owner; the usage watch starts it too when GitHub's timer is late)
   workflow_dispatch:
 permissions:
   contents: read
