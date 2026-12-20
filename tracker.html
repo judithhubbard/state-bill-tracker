@@ -2801,6 +2801,10 @@ function parseQuery(q) {
 // "fluoridate"): a short form typed in capitals ("IDA", "AI", "DMV") matches the whole word; a short word ("ida", "tax")
 // the start of a word ("taxes"); anything longer, anywhere ("insulin", "A7620").
 function termTest(typed, term) {
+  // A bill number written with leading zeros, as the Assembly's site writes them ("A02726", 2026-12-20: the readership
+  // page's "found nothing"), is the bill without them ("A2726").
+  const z = /^([a-z]{1,4})\.?\s?0+(\d{1,5}[a-z]?)$/i.exec(typed);
+  if (z) { const k = (z[1] + z[2]).toLowerCase(); return (hay) => hay.includes(k); }
   if (/^[A-Z]{2,5}$/.test(typed)) { const re = new RegExp(`\\b${term}\\b`); return (hay) => re.test(hay); }
   if (/^[a-z]{1,3}$/i.test(typed)) { const re = new RegExp(`\\b${term}`); return (hay) => re.test(hay); }
   return (hay) => hay.includes(term);

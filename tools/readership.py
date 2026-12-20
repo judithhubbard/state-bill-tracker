@@ -358,12 +358,16 @@ def link(path, label):
     return f'<a href="{esc(SITE + path)}">{esc(label)}</a>'
 
 
+def sid(title):
+    return re.sub(r"[^a-z]+", "-", title.lower()).strip("-")
+
+
 def section(title, body, note=""):
-    return f'<section><h2>{esc(title)}</h2>{f"<p class=note>{note}</p>" if note else ""}{body}</section>'
+    return f'<section id="{sid(title)}"><h2>{esc(title)}</h2>{f"<p class=note>{note}</p>" if note else ""}{body}</section>'
 
 
 def skipped(title, why):
-    return f'<section><h2>{esc(title)}</h2><p class=dim>{esc(why)}</p></section>'
+    return f'<section id="{sid(title)}"><h2>{esc(title)}</h2><p class=dim>{esc(why)}</p></section>'
 
 
 # ---------- the page ----------
@@ -386,6 +390,7 @@ def build(gp, cr, gs, em, now):
         return (sum(r["count"] for r in rs),) + ((sum(n7(r) for r in rs),) if two else ())
 
     parts = []
+    glance = []   # (the headline numbers at the top, each a link to its section: 2026-12-20, the owner)
     # (2026-12-20, the owner: five questions in turn, who came, what for, did they find something, did they act, what else
     # they used; rows with nothing in them left out, unused features named in one line.)
     evc = lambda k: (ev.get(k) or {}).get("count", 0)
@@ -415,8 +420,8 @@ def build(gp, cr, gs, em, now):
     uday = unique_days("day")
     back_days = unique_days("day", returning=True)
     back_wk = sum(n for d, n in back_days.items() if d >= week_from.isoformat())
-    tiles = [("Visitors this week", in_period("week", week_from), f"each browser once, since {short(week_from.isoformat())}"),
-             ("Visitors this month", in_period("month", max(today.replace(day=1), first)), "each browser once"),
+    glance.append(("Visitors this week", in_period("week", week_from), f"each browser once, since {short(week_from.isoformat())}", "who-came"))
+    tiles = [("Visitors this month", in_period("month", max(today.replace(day=1), first)), "each browser once"),
              ("Came back this week", back_wk, "visitors seen earlier this month, once a day"),
              ("Page visits", visits, "a person reading three pages is three")]
     body = '<div class=tiles>' + "".join(
@@ -440,11 +445,10 @@ def build(gp, cr, gs, em, now):
     place_t = ""
     if st_all is not None:
         known = sorted(((n, c) for n, c in st_all.items() if n), key=lambda x: -x[1])
-        srows = [(esc(n), c) + ((st_wk.get(n, 0),) if two else ()) for n, c in known[:10]]
-        rest = known[10:]
-        place_t = (table("Where they are (US state)", srows, cols, "No visits yet.")
-                   + (f'<p class=note>Also: {", ".join(f"{esc(n)} {c:,}" for n, c in rest)}.' if rest else "<p class=note>")
-                   + f' State not known: {st_all.get("", 0):,}. From the internet connection, not anything the reader entered: '
+        place_t = ('<div class=tw><table><thead><tr><th>Where they are (US state)</th><th class=n>Page visits</th></tr></thead></table>'
+                   + '<ul class=cols2>' + "".join(f'<li><span>{esc(n)}</span><span class=n>{c:,}</span></li>' for n, c in known)
+                   + "</ul></div><p class=note>"
+                   + f'State not known: {st_all.get("", 0):,}. From the internet connection, not anything the reader entered: '
                    f'phone networks and VPNs often place people at a hub (Virginia, Illinois).</p>')
     # Where visits start (2026-12-20, the owner): each page's visits that arrived from outside the site (gp["landed"],
     # by source), added up by page, with the sources beside each.
@@ -456,7 +460,7 @@ def build(gp, cr, gs, em, now):
     land_rows = [(link(pth, page_name(pth, titles)) + f'<div class=sub>{esc(", ".join(f"{s} {c:,}" for s, c in src.most_common(3)))}</div>',
                   sum(src.values())) for pth, src in srt]
     body += ('<div class=two>' + table("Where visits start", land_rows, ["Visits"], "None yet.")
-             + table("Came from, and the pages they landed on most", rrows, ["Visits"]) + "</div>" + place_t)
+             + "<div>" + table("Came from, and the pages they landed on most", rrows, ["Visits"]) + place_t + "</div></div>")
     parts.append(section("Who came", body,
                          "A visitor is a browser: one person on a phone and a laptop counts twice, and a private window "
                          "counts again. Desktop Linux isn’t counted (from Dec 19: a scraper claims to be it), so its few real readers are missing. "
@@ -473,7 +477,7 @@ def build(gp, cr, gs, em, now):
             opened[(m.group(1), m.group(2))] = opened.get((m.group(1), m.group(2)), 0) + r["count"]
 
     def bill_label(st, n):
-        t = clean_title(titles.get(f"/{st}/bill/{n}", ""))
+        t = clean_title(titles.get(f"/{st}/bill/{n}", "")) or live_title(st, n)
         t = re.sub(r"^.*?\(\d{4}(?:[–-]\d{2,4})?\):\s*", "", t)   # ("New York S8544 (2025–26): Excludes ...")
         lab = f"{st.upper()} {n}"
         return link(f"/{st}/bill/{n}", lab) + (f'<div class=sub>{esc(cut(t))}</div>' if t and t != lab else "")
@@ -573,29 +577,28 @@ def build(gp, cr, gs, em, now):
                                              lfollow.get(s, 0)) for s, (a, b) in lrows], ["Page visits", "Opened", "Followed"]))
     tables.append(page_table("Other", "Other pages", lambda r, k: k[1]))
     front = sum(r["count"] for r, _ in kinds.get("Front page", []))
-    parts.append(section("What they came for", f"<div class=two>{''.join(x for x in tables if x)}</div>",
-                         f"The front page: {front:,} visits. State: any of its pages (bills, legislators). Visitors: each "
+    parts.append(section("What they came for", f'<p class=today><b>Front page:</b> {plural(front, "visit")}.</p>'
+                         f"<div class=two>{''.join(x for x in tables if x)}</div>",
+                         f"State: any of its pages (bills, legislators). Visitors: each "
                          f"browser once a day for each state. Page visits: each visit once, however many times it reloads. “Times opened” counts a bill opened in any list."))
 
-    # Where they went next (gc_flows()).
+    # Where they went next (gc_flows()): a row for each kind of first page, a column for each outcome (2026-12-20, the
+    # owner: "could be better presented").
     fl = gp.get("flows")
     if isinstance(fl, dict) and fl.get("flows"):
-        ONE = {"Bill pages": "a bill page", "State pages": "a state’s page", "Front page": "the front page", "Issues": "an issue page",
-               "Legislator and governor pages": "a legislator’s or governor’s page", "Shared lists": "a shared list", "Other": "another page"}
-        def said(k, kind):
-            if k not in ONE:
-                return k
-            w = ONE[k]
-            return ("another " + w.split(" ", 1)[1]) if k == kind and w.startswith("a ") else w[:1].upper() + w[1:]
+        OUT = [("Left", "Left"), ("Stayed and opened a bill there", "Opened a bill"), ("Stayed and used the page", "Used the page")]
         frows = []
         for kind, o in sorted(fl["flows"].items(), key=lambda x: -x[1]["n"]):
-            parts_ = "; ".join(f'{esc(said(k, kind))} {100 * c / o["n"]:.0f}%'
-                               for k, c in sorted(o["next"].items(), key=lambda x: -x[1])[:5])
-            frows.append((esc(kind), o["n"], parts_))
-        since = fl.get("since", "")[:16].replace("T", " ")
-        parts.append(section("Where they went next", table("Started on", [(f'{k}<div class=sub>{p}</div>', n) for k, n, p in frows], ["Visits"]),
-                             f"Each visit’s first page and what it did next: another kind of page, or stayed (opened a bill or used the "
-                             f"page), or left. From GoatCounter’s single page views, kept since {esc(since)} UTC; a visit is GoatCounter’s "
+            pct = lambda c: f'{100 * c / o["n"]:.0f}%' if c else '<span class=dim>–</span>'
+            went = sorted(((k, c) for k, c in o["next"].items() if k not in dict(OUT)), key=lambda x: -x[1])
+            on = sum(c for _, c in went)
+            where = ", ".join(("another " + k.lower().rstrip("s").replace(" page", "") + " page" if k == kind else
+                               {"Front page": "the front page", "Other": "another page"}.get(k, k.lower().rstrip("s"))) + f" {c:,}" for k, c in went)
+            frows.append((esc(kind), o["n"], *[pct(o["next"].get(k, 0)) for k, _ in OUT],
+                          pct(on) + (f'<div class=sub>{esc(where)}</div>' if where else "")))
+        since = short(fl.get("since", "")[:10]) if fl.get("since") else ""
+        parts.append(section("Where they went next", table("Started on", frows, ["Visits"] + [l for _, l in OUT] + ["Went on to"]),
+                             f"Each visit’s first page and what it did next. Since {esc(since)}; a visit is GoatCounter’s "
                              f"short-lived session, naming no one."))
     elif isinstance(fl, str):
         parts.append(skipped("Where they went next", fl))
@@ -641,6 +644,9 @@ def build(gp, cr, gs, em, now):
           table("Searched for, found nothing", wrows, ["Times"]) if wrows else ""]
     if any(ft):
         fb += f"<div class=two>{''.join(x for x in ft if x)}</div>"
+    glance.insert(1, ("Visits from Google", sum((gp["landed"].get("Google search") or {}).values()),
+                      f"since {short(first.isoformat())}; other searches and AI chats in Who came", "who-came"))
+    glance.append(("Bills opened", n_open, f"since {short(first.isoformat())}", "did-they-find-something"))
     parts.append(section("Did they find something", fb,
                          f"{plural(n_open, 'bill')} opened in all. A part counts once for each bill it was opened in."))
 
@@ -741,6 +747,7 @@ def build(gp, cr, gs, em, now):
                                 int(r["clicks"]), int(r["impressions"])) for r in gs["pages"]], ["Clicks", "Shown"])
               + "</div>")
         parts.append(section("Google search", gb))
+
     else:
         parts.append(skipped("Google search", gs))
 
@@ -783,6 +790,8 @@ def build(gp, cr, gs, em, now):
                + (" Emails a day before the Worker’s next upload: only the last two days were kept." if not conf else "")
                + "</p>")
         parts.append(section("Email alerts", eb))
+        glance.append(("Email subscribers", p["n"], f'{sum(n for d, n in joined.items() if d in wk):,} joined this week; '
+                       f'{sent.get(tday, 0):,} alerts sent today', "email-alerts"))
     else:
         parts.append(skipped("Email alerts", em))
 
@@ -796,6 +805,7 @@ def build(gp, cr, gs, em, now):
     cb = (f'<p>About page: {plural(about, "visit")}. The “Glad this helped” note was shown {plural(evc("support/shown"), "time")}, '
           f'and its “chip in” link clicked {plural(evc("support/give"), "time")}.</p>'
           + table("Contribute link clicked from", crow, ["Clicks"]))
+    glance.append(("Contribute clicks", sum(c for _, c in crow), f"About page: {plural(about, 'visit')}", "contributions"))
     parts.append(section("Contributions", cb, "Clicks counted from Dec 19. Contributions themselves are in Stripe."))
 
     # Crawlers
@@ -826,7 +836,30 @@ def build(gp, cr, gs, em, now):
     foot = (f"Before {short(first.isoformat())}, counted in other ways (and until Dec 14 with crawlers): "
             f"{gp['before']:,} page visits from Nov 21, left out above. From GoatCounter (two counters: people and crawlers), Google Search Console and "
             f"the email Worker’s own counts. Counts only: nothing here names a person.")
+    parts.insert(0, '<div class="tiles glance">' + "".join(
+        f'<a class=tile href="#{h}"><div class=lab>{esc(lab)}</div><div class=big>{n:,}</div><div class=note>{esc(note)}</div></a>'
+        for lab, n, note, h in glance) + "</div>")
     return (PAGE.replace("{{lede}}", esc(lede)).replace("{{body}}", "\n".join(parts)).replace("{{foot}}", esc(foot)))
+
+
+_LIVE_TITLES = {}
+
+
+def live_title(st, n):
+    """A bill's title from its page on the site, for bills opened only in lists (GoatCounter has titles only for pages
+    visited): 2026-12-20, the owner asked why some bills had titles and others not."""
+    k = (st, n)
+    if k not in _LIVE_TITLES:
+        _LIVE_TITLES[k] = ""
+        try:
+            req = urllib.request.Request(f"https://statebilltracker.org/{st}/bill/{urllib.parse.quote(n)}/",
+                                         headers={"User-Agent": "statebilltracker.org"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                m = re.search(r"<title>([^<]*)</title>", r.read(200_000).decode("utf-8", "replace"))
+            _LIVE_TITLES[k] = clean_title(html.unescape(m.group(1))) if m else ""
+        except Exception:
+            pass
+    return _LIVE_TITLES[k]
 
 
 def page_name(path, titles):
@@ -858,8 +891,13 @@ p{margin:0 0 12px}
 .note{color:var(--mute);font-size:13px;margin:0 0 12px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:8px 0 4px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+a.tile{color:inherit;text-decoration:none}a.tile:hover{border-color:var(--link,#4a7fc1)}.glance{margin:4px 0 28px}
+.two>div>.tw+.tw,.two>div>.note+.tw{margin-top:16px}
+.cols2{list-style:none;margin:0;padding:4px 14px 8px;columns:2;column-gap:28px}
+.cols2 li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.tw table+.cols2{border-top:0}
 .lab{font-weight:600;font-size:14px}.big{font-size:30px;font-weight:650;line-height:1.1;margin:4px 0 2px;font-variant-numeric:tabular-nums}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin-bottom:16px}.two>div>table+table,.two>div>.note+table{margin-top:16px}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 th,td{overflow-wrap:anywhere;padding:7px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
 tbody tr:last-child td{border-bottom:0}
