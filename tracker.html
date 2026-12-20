@@ -3412,7 +3412,9 @@ const WR = WatchRules.make(STATE, () => ({ session: DATA.session, current: DATA.
 // What a bill's history says about where it is (lists_pages/billfacts.js, shared with the build, which words every bill the
 // same way for the pages that show it without this one: the front page, issue pages, /your-bills/).
 const BF = BillFacts.make(STATE, { WR, facts: () => ({ session: DATA.session, current: DATA.current, upcoming: DATA.upcoming }), today: isoToday, fmtDate: (d) => fmtDate(d) });
-const lastYear = (s) => s + YEARS - 1;
+// (A session's own last year: New York City's run 2, 2 or 4 years, STATE.lastYear(); elsewhere every session is YEARS long.)
+const lastYear = (s) => (STATE.lastYear ? STATE.lastYear(s) : s + YEARS - 1);
+const sessYears = (s) => lastYear(s) - s + 1;
 // When a bill that didn't pass both houses dies, once floor votes are over.
 // The session a bill was carried over to, where a state allows it (Virginia's even-year committees can continue
 // a bill to the next year), else null.
@@ -3831,7 +3833,7 @@ function renderGov() {
   const pastRows = past.map((r) => {
     const [s, , start, reached, , vetoed, over, unsigned] = r, signed = pastSigned(r), law = pastLaw(r);
     // A governor who took office during the session: only their part of it.
-    const part = start > `${s}-01-31` && start <= `${s + YEARS - 1}-12-31` ? ` <small>from ${fmtDate(start)}</small>` : "";
+    const part = start > `${s}-01-31` && start <= `${lastYear(s)}-12-31` ? ` <small>from ${fmtDate(start)}</small>` : "";
     return `<tr><td>${url(s) ? `<a href="${esc(url(s))}">${esc(span(s))}</a>` : esc(span(s))}${part}</td><td class="n">${num(reached)}</td>${hasSigned ? `<td class="n">${num(signed)}</td>` : ""}
       ${hasLaw ? `<td class="n">${num(law)}</td>` : ""}${noSig ? `<td class="n">${num(unsigned)}</td>` : ""}<td class="n">${num(vetoed)}${over ? ` <small>(${num(over)} overridden)</small>` : ""}</td><td class="n">${pctOf(vetoed, signed + law + vetoed + unsigned)}%</td></tr>`;
   }).join("");
@@ -10216,7 +10218,7 @@ const sittingMember = (name, house) => !LEGS.length || !DATA.current || LEGS.som
 const titleOf = (p) => (p.gov ? EXEC.office : /\b(?:Committee|Board)\b/.test(p.name) ? p.name : `${TITLE[p.house]} ${p.name}`);
 // When the next session opens, for "reintroduce it in January 2027": the month and year of that day (California's 2027
 // session opens December 7, 2026: "December 2027" took the year from the session's name, 2026-12-06).
-const reintroWhen = () => { const d = STATE.opens?.(DATA.session + YEARS); return d ? new Date(`${d}T12:00`).toLocaleString("en-US", { month: "long", year: "numeric" }) : `January ${DATA.session + YEARS}`; };
+const reintroWhen = () => { const d = STATE.opens?.(lastYear(DATA.session) + 1); return d ? new Date(`${d}T12:00`).toLocaleString("en-US", { month: "long", year: "numeric" }) : `January ${DATA.session + YEARS}`; };
 // A bill that's out of time this session can come back next session only if its sponsors reintroduce it.
 function reintroAsk(b, stance, brief = false) {
   if (stance === "oppose" || WR.special(b) === "live" || !floorVotesOver() || b.stage >= 3 || continuedTo(b) || lawTwin(b) || foldTarget(b)) return "";
@@ -10672,7 +10674,7 @@ function redrawWatchButtons(b) {
 
 // The filter lists, with counts that follow every other active filter (so they agree with "Where it is now").
 function selectOptions() {
-  const years = YEARS > 1 ? [DATA.session, DATA.session + 1] : [];
+  const years = sessYears(DATA.session) > 1 ? Array.from({ length: sessYears(DATA.session) }, (_, i) => DATA.session + i) : [];
   return {
     progress: ["Any", Object.entries(PROGRESS).map(([k, p]) => [k, p.label, p.test])],
     party: ["Any", Object.entries(PARTIES).map(([k, l]) => [k, l, (b) => partyKey(b) === k])],
@@ -12710,7 +12712,7 @@ function renderHowComm() {
 function renderHowCal() {
   if (later("how", "cal", renderHowCal, "howCal")) return;
   // The timeline runs the session's years, plus the January days some states' sessions run into (STATE.calendarDays).
-  const Y = DATA.session, start = Date.UTC(Y, 0, 1), span_ = Date.UTC(Y + YEARS, 0, 1 + (STATE.calendarDays || 0)) - start;
+  const Y = DATA.session, start = Date.UTC(Y, 0, 1), span_ = Date.UTC(lastYear(Y) + 1, 0, 1 + (STATE.calendarDays || 0)) - start;
   const pos = (d) => +(((Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) - start) / span_) * 100).toFixed(2);
   const MD = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "long", day: "numeric" });
   // The last floor vote of each year marks the end of that year's session.
@@ -12722,12 +12724,12 @@ function renderHowCal() {
   const events = cal.events.sort((a, b) => (a[0] < b[0] ? -1 : 1));
   const bar = (cls, a, z, text) => `<b${cls ? ` class="${cls}"` : ""} style="left:${pos(a)}%;width:${(pos(z) - pos(a)).toFixed(2)}%">${text}</b>`;
   const today = new Date().toISOString().slice(0, 10);
-  const now = DATA.current && today < `${Y + YEARS}` ? `<span class="now" style="left:${pos(today)}%;top:${LEG - 4}px;height:${GOV + H - LEG + 8}px"><i>Today</i></span>` : "";
+  const now = DATA.current && today < `${lastYear(Y) + 1}` ? `<span class="now" style="left:${pos(today)}%;top:${LEG - 4}px;height:${GOV + H - LEG + 8}px"><i>Today</i></span>` : "";
   const BOTTOM = 220;
   $("howCal").innerHTML = `<div class="tl">
     <span class="rl" style="top:${LEG}px">${BODY_CAP.replace(/^The /, "")}</span><span class="rl" style="top:${GOV}px">${EXEC.title}</span>
     <div class="plot">
-      <div class="yrs">${YEARS > 1 ? `<span style="left:0">${Y}</span><span style="left:50%">${Y + 1}</span>`
+      <div class="yrs">${sessYears(Y) > 1 ? Array.from({ length: sessYears(Y) }, (_, i) => `<span style="left:${i ? `${+((100 * i) / sessYears(Y)).toFixed(2)}%` : 0}">${Y + i}</span>`).join("")
         : [[`January ${Y}`, `${Y}-01-01`], ["April", `${Y}-04-01`], ["July", `${Y}-07-01`], ["October", `${Y}-10-01`]].map(([t, d]) => `<span style="left:${pos(d)}%">${t}</span>`).join("")}</div>
       <div class="track leg" style="top:${LEG}px">${cal.leg.map((b) => bar(...b)).join("")}</div>
       <div class="track gov" style="top:${GOV}px">${cal.gov.map((b) => bar(...b)).join("")}</div>

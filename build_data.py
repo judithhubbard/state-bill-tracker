@@ -381,6 +381,12 @@ LOW = getattr(P, "LOWER", "A")
 TITLES = getattr(P, "TITLES", {"S": "Sen.", LOW: "Asm."})
 # How many years a session runs (two in New York and New Jersey, one in Virginia).
 YEARS = getattr(P, "YEARS", 2)
+
+
+def span(s):
+    """A session's years: the profile's session_years(s) where they differ (New York City's 2022-23, 2024-25, then
+    2026-29, 2026-12-20), else YEARS (the longest, for the monthly tables)."""
+    return P.session_years(s) if hasattr(P, "session_years") else YEARS
 # The current session by the calendar (P.session_of), as the workflow works it out,
 # or the newest one downloaded if that hasn't started yet. A later session in data/ is upcoming:
 # its prefiled bills get their own page before it opens.
@@ -679,7 +685,7 @@ def _parties(session, recs):
                 by_last[(seat[0], name_key(h["last"]).split()[-1])].add(h["party"])
 
     def held(h):
-        return (not h["start"] or h["start"] <= str(session + YEARS - 1)) and (not h["end"] or h["end"] >= str(session))
+        return (not h["start"] or h["start"] <= str(session + span(session) - 1)) and (not h["end"] or h["end"] >= str(session))
 
     out = {}
     for r in recs:
@@ -1534,7 +1540,7 @@ def insights(loaded, hist, current):
     # Timing: how much floor action comes at the very end of each year's session.
     timing = []
     for s in past:
-        for year in range(s, s + YEARS):
+        for year in range(s, s + span(s)):
             dates = [d for r in loaded[s][0] for i in (1, 2) for d in r["keyDates"][i].split(";") if d.startswith(str(year))]
             if not dates:
                 continue
@@ -1589,7 +1595,7 @@ def insights(loaded, hist, current):
                     persist[t][4] += 1
     comeback = {t: [0, 0, 0] for t in topics}  # died in committee; reintroduced next session; later became law
     for s in hpast[:-1]:
-        nxt = s + YEARS
+        nxt = s + span(s)
         for i, r in enumerate(loaded[s][0]):
             if r["stage"] != 0:
                 continue
@@ -1627,13 +1633,13 @@ def insights(loaded, hist, current):
                 if has(r, t):
                     c = comm_fate[t][r["commFate"]]
                     c[0] += 1
-                    c[1] += any(e[0] == s + YEARS for e in later)
+                    c[1] += any(e[0] == s + span(s) for e in later)
                     c[2] += any(e[2] == 5 for e in later)
 
     # What happened to bills that died, by how far they got: [died, back next session, later law].
     fate = {t: {k: [0, 0, 0] for k in ("committee", "floor", "oneHouse", "vetoed")} for t in topics}
     for s in hpast[:-1]:
-        nxt = s + YEARS
+        nxt = s + span(s)
         for i, r in enumerate(loaded[s][0]):
             k = {0: "committee", 1: "floor", 2: "oneHouse", 6: "vetoed"}.get(r["stage"])
             if not k:
@@ -1705,7 +1711,7 @@ def insights(loaded, hist, current):
                         # A veto counts as one even when overridden; the override isn't the governor signing it.
                         "signed": k[5] if r["stage"] == 5 and not k[6] else "", "vetoed": k[6] or ""}
                 for key, d in when.items():
-                    if len(d) < 7 or d[:4] > str(s + YEARS - 1):
+                    if len(d) < 7 or d[:4] > str(s + span(s) - 1):
                         continue
                     # Bills prefiled in late fall count as introduced when the session opens.
                     if d[:4] < str(s):
@@ -1868,7 +1874,7 @@ def write_compare(done, hist, current, insight):
         recs = loaded[s][0]
         odds, cfate, fate, paired = defaultdict(lambda: [0, 0]), {}, {}, 0
         left = {"shell": sum(1 for r in done[s][0] if r.get("shell")), "narrow": 0, "const": 0}
-        nxt = s + YEARS in loaded and s not in LIGHT  # (a light session has no links to the next one's bills)
+        nxt = s + span(s) in loaded and s not in LIGHT  # (a light session has no links to the next one's bills)
         for i, r in enumerate(recs):
             if narrow_bill(r):
                 left["narrow"] += 1
@@ -1889,7 +1895,7 @@ def write_compare(done, hist, current, insight):
                     odds[p][1] += got["law"]
             paired += (r.get("twinLaws") or 0) if got["law"] else 0
             later = [e for e in hist_[s][i].values() if e[0] > s]
-            back, law = any(e[0] == s + YEARS for e in later), any(e[2] == 5 for e in later)
+            back, law = any(e[0] == s + span(s) for e in later), any(e[2] == 5 for e in later)
             if r["stage"] == 0:
                 c = cfate.setdefault(r["commFate"], [0, 0, 0])
                 c[0] += 1
@@ -2956,7 +2962,7 @@ def write_issues(session, inputs, page, current, labels=None, light=None):
     chapter = inputs.get("chapter") or {}
     chs = {b[2]: chapter[i] for b, i in zip(bills, idx) if b[4] == 5 and chapter.get(i)}
     notes = law_notes(session)
-    out = {"state": STATE, "name": P.STATE_NAME, "session": session, "years": getattr(P, "YEARS", 2),
+    out = {"state": STATE, "name": P.STATE_NAME, "session": session, "years": span(session),
            "upcoming": session > current,
            "label": P.session_label(session), "page": page, "total": inputs["total"], "active": inputs["active"], "bills": bills,
            **({"light": True, "titles": extra_["titles"]} if extra_ else {}), **({"first": firsts} if firsts else {}),
@@ -3334,6 +3340,8 @@ def person_words(leg, inputs, legs, session, each=5):
     house = leg["house"]
     if STATE == "dc":
         seat = "Council of the District of Columbia"
+    elif hasattr(P, "seat_line"):  # (the whole line: New York City's "Council District 5 (Manhattan)")
+        seat = P.seat_line(house, leg["district"])
     elif hasattr(P, "seat_name"):
         seat = f'{"Senate" if house == "S" else getattr(P, "LOWER_NAME", "Assembly")}, {P.seat_name(house, leg["district"])}'
     else:
@@ -4739,7 +4747,7 @@ def compute(prev=None):
             # Past pages don't carry co-sponsor names, so their network is worked out here.
             "network": session_network(session, [r for r in recs if not apart(r)]) if session < current else None,
             # Date of the last floor vote in either house this session.
-            "sessionEnd": {y: d for y, d in SESSION_END.items() if session <= int(y) < session + YEARS},
+            "sessionEnd": {y: d for y, d in SESSION_END.items() if session <= int(y) < session + span(session)},
             # The state's time zone, for meeting times in calendar files (tracker.html's icsFile()).
             "tz": P.TIMEZONE,
             "lastVote": max((d for r in recs if not r.get("xs") for i in (1, 2) for d in r["keyDates"][i].split(";")), default=""),

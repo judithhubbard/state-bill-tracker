@@ -739,7 +739,7 @@ const BillFacts = (() => {
     const DATA = { session, current: !!F.c, upcoming: !!F.u };
     const fmtDate = (d) => (d ? new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "");
     const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const lastYear = (s) => s + ((S && S.years) || 2) - 1;
+    const lastYear = (s) => (S && S.lastYear ? S.lastYear(s) : s + ((S && S.years) || 2) - 1);  // (New York City's own lengths)
     const span = (s) => (S && S.sessionLabel ? S.sessionLabel(s) : String(s));
     const monthDay = (d) => new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)).toLocaleDateString("en-US", { month: "long", day: "numeric" });
     try {

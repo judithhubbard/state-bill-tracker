@@ -38,8 +38,9 @@ DAY = 86400
 
 
 def sessions():
-    """The sessions in the window: even years (2026 is 2026-27)."""
-    return [y for y in range(W.first_session(first_years_odd=False), date.today().year + 1, 2)]
+    """The sessions in the window (profile.py's terms: 2022-23, 2024-25, 2026-29): any of whose years is in it."""
+    first = W.first_year()
+    return [s for s in P.starts(date.today().year) if P.session_end(s) >= first]
 
 
 def save(path, data):
@@ -62,7 +63,7 @@ def out_of_time(limit):
 
 
 def matters(c, session):
-    start, end = f"{session}-01-01", f"{session + 2}-01-01"
+    start, end = f"{session}-01-01", f"{P.session_end(session) + 1}-01-01"
     return c.all_pages("matters", **{
         "$filter": f"MatterTypeName eq 'Introduction' and MatterIntroDate ge datetime'{start}' and MatterIntroDate lt datetime'{end}'",
         "$orderby": "MatterId"})
@@ -89,7 +90,7 @@ def due(m, meta, current, now):
     had = meta.get(str(m["MatterId"]))
     if not had:
         return "new"
-    mod, read = had
+    mod, read = had[0], had[1]  # (and had[2], the last action's day: below)
     if (m.get("MatterLastModifiedUtc") or "") != mod:
         return "changed"
     age = now - datetime.fromisoformat(read).timestamp()
@@ -115,7 +116,7 @@ def main(args):
 
     # Members, once a day.
     if not meta.get("people") or now - datetime.fromisoformat(meta["people"]).timestamp() > DAY:
-        orc = c.all_pages("officerecords", **{"$filter": f"OfficeRecordEndDate ge datetime'{W.first_session(first_years_odd=False)}-01-01'"})
+        orc = c.all_pages("officerecords", **{"$filter": f"OfficeRecordEndDate ge datetime'{min(sessions())}-01-01'"})
         save(os.path.join(ROOT, "officerecords.json"), orc)
         save(os.path.join(ROOT, "bodies.json"), c.all_pages("bodies"))
         ids = sorted({r["OfficeRecordPersonId"] for r in orc if r.get("OfficeRecordBodyName") == "City Council"})

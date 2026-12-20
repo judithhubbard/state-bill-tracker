@@ -25,15 +25,19 @@ const STATE = {
   // The picture at the top of How (tracker.html's renderHowPic()).
   trackVote: ["The Council votes", "at a Stated Meeting"],
   unsigned: [{ law: "No action in 30 days: law", tip: "A bill the Mayor neither signs nor vetoes within 30 days becomes law without the signature. That's the most common route." }],
-  override: { t: "Two-thirds can override", tip: "Two-thirds of all the Council Members, 34 of 51, within 30 days of the veto." },
+  override: { t: "Two-thirds can override", tip: "Two-thirds of all the Council Members, 34 of 51, within 30 days of the veto reaching the Council." },
   howCap: "The Council has one house, so a bill takes one track: a committee, then the full Council, then the Mayor.",
   titles: { I: "Council Member" },
   memberWords: { I: "Council Member" },
   greetings: { I: "Council Member" },
   bodyName: "the Council",
-  // How a session is written: 2026–27.
-  sessionLabel: (s) => `${s}–${String(s + 1).slice(2)}`,
-  ls: (s) => `the ${s}–${String(s + 1).slice(2)} session`,
+  // A session is a Council term: 2, 2, then 4 years around each redistricting (2022–23, 2024–25, 2026–29; profile.py's
+  // session_years(), checked 2026-12-20 in Legistar's numbering). Bills are numbered afresh at its start and die at its end.
+  lastYear: (s) => ([2002, 2004, 2022, 2024].includes(s) ? s + 1 : s + 3),
+  years: 4,  // (the longest; each session's own length is lastYear())
+  // How a session is written: 2026–29.
+  sessionLabel: (s) => `${s}–${String(STATE.lastYear(s)).slice(2)}`,
+  ls: (s) => `the ${STATE.sessionLabel(s)} session`,
   // (Checked 2026-12-20: the Mayor's office lists no phone line, only this form and mail to City Hall, New York, NY 10007.)
   govReach: `<a href="https://www.nyc.gov/mayors-office/contact-the-mayor" target="_blank" rel="noopener" data-contact="online|governor">Write to the Mayor</a>`,
   noSignatures: false,
@@ -78,10 +82,10 @@ const STATE = {
   },
   voteWhat: (v) => (v.kind === "F" && v.committee && v.committee !== "Council vote" ? `${esc(v.committee)}` : ""),
 
-  // A session runs from January 1 of the even year to December 31 of the odd year; the Council meets all year, with an
-  // August recess. Bills that haven't become law die.
+  // A session runs from January 1 of its first year to December 31 of its last (STATE.lastYear()); the Council meets all
+  // year, with an August recess. Bills that haven't become law die.
   opens: (year) => `${year}-01-01`,
-  sessionEnds: (session) => `${session + 1}-12-31`,
+  sessionEnds: (session) => `${STATE.lastYear(session)}-12-31`,
   floorVotesEnd: false,
   plusDays(iso, n) {
     const [y, m, d] = iso.split("-").map(Number), t = new Date(y, m - 1, d + n);
@@ -92,12 +96,12 @@ const STATE = {
   dueLabel: () => "Mayor's decision due (30 days)",
 
   passedBothText: "Passed the Council",
-  passedBothBy: (session) => `${session + 1}-12-31`,
+  passedBothBy: (session) => STATE.sessionEnds(session),
   passedBothNote: (live) => live ? "Not yet sent to the Mayor" : "Never sent to the Mayor",
   waitingLine: (live) => live ? "Once sent, the Mayor has 30 days to sign or veto" : "",
-  passedBothGroup: ["Before the Mayor's deadline", () => "After the Council passes a bill it goes to the Mayor, who holds a public hearing and has 30 days to sign or veto it."],
+  passedBothGroup: ["Before the Mayor's deadline", () => "After the Council passes a bill it goes to the Mayor, who has 30 days to sign or veto it (signing comes after a public hearing)."],
   passedBothNext: () => ({
-    what: "it goes to the Mayor, who holds a public hearing and has 30 days to sign or veto it.",
+    what: "it goes to the Mayor, who has 30 days to sign or veto it (signing comes after a public hearing).",
     term: "30 days",
     tip: "A bill the Mayor doesn't sign or veto in 30 days becomes law without the signature. Overriding a veto takes 34 of the 51 Council Members.",
     gov: ["sign it", "veto it"],
@@ -126,26 +130,26 @@ const STATE = {
   sessionNotice(raw) {
     const t = isoToday(), y = raw.session;
     if (t > STATE.sessionEnds(y))
-      return `The ${y}–${String(y + 1).slice(2)} session ended December 31, ${y + 1}. Bills that didn't become law died; the Mayor can still act on bills already sent.`;
+      return `The ${STATE.sessionLabel(y)} session ended December 31, ${STATE.lastYear(y)}. Bills that didn't become law died; the Mayor can still act on bills already sent.`;
     return "";
   },
-  upcomingNotice: (raw, cur) => `The ${raw.session}–${String(raw.session + 1).slice(2)} session begins ${fmtDate(STATE.opens(raw.session))}. Bills appear here as they're introduced. Bills you star now stay on your watchlist.${cur?.url ? ` <a href="${esc(cur.url)}">Back to ${span(LATEST)}</a>` : ""}`,
+  upcomingNotice: (raw, cur) => `The ${STATE.sessionLabel(raw.session)} session begins ${fmtDate(STATE.opens(raw.session))}. Bills appear here as they're introduced. Bills you star now stay on your watchlist.${cur?.url ? ` <a href="${esc(cur.url)}">Back to ${span(LATEST)}</a>` : ""}`,
 
-  // The two-year calendar. The city's fiscal year runs July to June: the Mayor's preliminary budget in January, the
+  // The session's calendar (two or four years). The city's fiscal year runs July to June: the Mayor's preliminary budget in January, the
   // executive budget in April, adoption by June 30 (City Charter secs. 236, 249, 254).
   calendarDays: 14,
   calendar(Y, end1, end2, MD) {
     const LEG = 112, o = STATE.opens(Y), e = STATE.sessionEnds(Y);
+    const YRS = Array.from({ length: STATE.lastYear(Y) - Y + 1 }, (_, i) => Y + i);
     const MDY = (d) => `${MD(d)}, ${d.slice(0, 4)}`;
     return {
-      leg: [["", o, `${Y}-07-31`, "Meets"], ["light", `${Y}-08-01`, `${Y}-08-31`, "August recess"], ["", `${Y}-09-01`, `${Y + 1}-07-31`, "Meets"], ["light", `${Y + 1}-08-01`, `${Y + 1}-08-31`, "August recess"], ["", `${Y + 1}-09-01`, e, "Meets"]],
+      // (The August recesses as plain gaps, and one budget line, so four years' labels don't run together: 2026-12-20.)
+      leg: YRS.flatMap((y, i) => [["", i ? `${y - 1}-09-01` : o, `${y}-07-31`, "Meets"], ["light", `${y}-08-01`, `${y}-08-31`, ""]])
+        .concat([["", `${STATE.lastYear(Y)}-09-01`, e, "Meets"]]),
       gov: [["light", o, e, "Signs or vetoes bills (30 days each)"]],
       events: [
         [o, "up", LEG, MDY(o), "A new session begins."],
-        [`${Y}-01-16`, "down", LEG, `January ${Y}`, "The Mayor's preliminary budget for the next fiscal year (July to June)."],
-        [`${Y}-04-26`, "down", LEG, `April ${Y}`, "The Mayor's executive budget."],
-        [`${Y}-06-30`, "up", LEG, `By June 30, ${Y}`, "The Council adopts the budget."],
-        [`${Y + 1}-06-30`, "up", LEG, `By June 30, ${Y + 1}`, "The second year's budget."],
+        [`${Y}-06-30`, "up", LEG, "By June 30 each year", "The Council adopts the city's budget for the year from July, usually in late June, after the Mayor's preliminary budget (by January 16) and executive budget (by April 26)."],
         [e, "down", LEG, MDY(e), "The session ends. Bills that haven't become law die; bills already sent to the Mayor can still be signed."],
       ],
       note: "The full Council votes at its Stated Meetings, usually twice a month; committees hold hearings and vote in between.",
@@ -154,10 +158,10 @@ const STATE = {
   waitingHead: "On the way to the Mayor",
   govYearsNote: "",
   partySource: "",
-  openUntil: (s) => `The ${s}–${String(s + 1).slice(2)} session ends December 31, ${s + 1}`,
+  openUntil: (s) => `The ${STATE.sessionLabel(s)} session ends December 31, ${STATE.lastYear(s)}`,
 
   commIntro: [
-    ["Most bills go to a committee.", "The Speaker refers each bill to one of the Council's committees. The committee holds a public hearing, and may later vote on it, often in an amended version. Most bills never get a committee vote."],
+    ["Most bills go to a committee.", "The Speaker refers each bill to one of the Council's committees. The committee may hold a public hearing, and may later vote on it, often in an amended version. Most bills never get a committee vote."],
     ["Then the full Council.", "A bill the committee approves usually goes to the full Council's next Stated Meeting, often the same day."],
   ],
   stageWords: {
@@ -179,9 +183,9 @@ const STATE = {
     "Approved by its committee and waiting for the full Council's vote at a Stated Meeting.",
     "",
     "Passed the full Council. It goes to the Mayor next.",
-    "With the Mayor, who holds a public hearing and has 30 days to sign or veto it.",
+    "With the Mayor, who has 30 days to sign or veto it.",
     "Became law: signed by the Mayor, or not acted on in 30 days, or passed over a veto.",
-    "Vetoed by the Mayor. Overriding takes 34 of the 51 Council Members, within 30 days.",
+    "Vetoed by the Mayor. Overriding takes 34 of the 51 Council Members, within 30 days of the veto reaching the Council.",
   ],
   pastStageTips: [
     "Never voted on by its committee before the session ended.",

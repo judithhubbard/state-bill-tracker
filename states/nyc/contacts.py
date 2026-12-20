@@ -43,6 +43,23 @@ def districts_page():
         page = open(path).read()
     except OSError:
         return {}
+    return parse(page)
+
+
+# The same page as it read during an earlier term (states/nyc/archive/districts_<session>.html: the Internet Archive's
+# copies of council.nyc.gov/districts/ from June 2023 and June 2025, read once on 2026-12-20 and kept here, since Legistar
+# has no party and the live page lists only today's members).
+ARCHIVE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "archive")
+
+
+def archived_page(session):
+    try:
+        return parse(open(os.path.join(ARCHIVE, f"districts_{session}.html"), encoding="utf-8", errors="replace").read())
+    except OSError:
+        return {}
+
+
+def parse(page):
     out = {}
     for row in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", page):
         cells = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", c))).strip() for c in re.findall(r"(?s)<td[^>]*>(.*?)</td>", row)]
@@ -86,20 +103,25 @@ def main():
                   open(os.path.join(P.DATA, "district_names.json"), "w"), ensure_ascii=False)
 
     for s in C.sessions():
-        start, end = f"{s}-01-01", f"{s + 1}-12-31"
+        start, end = f"{s}-01-01", f"{P.session_end(s)}-12-31"
         cur = start <= today <= end
         on = today if cur else end
+        then = {} if cur else archived_page(s)
         people = {}
         for r in orc:
             if r.get("OfficeRecordBodyName") != "City Council":
                 continue
-            m = re.match(r"District (\d+)", C.clean(r.get("OfficeRecordExtraText")))
-            if not m or not ((r.get("OfficeRecordStartDate") or "")[:10] <= on <= (r.get("OfficeRecordEndDate") or "9999")[:10]):
+            if not ((r.get("OfficeRecordStartDate") or "")[:10] <= on <= (r.get("OfficeRecordEndDate") or "9999")[:10]):
                 continue
-            d = int(m.group(1))
             name = C.clean(r.get("OfficeRecordFullName"))
+            m = re.match(r"District (\d+)", C.clean(r.get("OfficeRecordExtraText")))
+            # (2022-23's records name no district: the archived page's member of that name.)
+            d = int(m.group(1)) if m else next((k for k, x in then.items() if name_key(x.get("name", "")) == name_key(name)), None)
+            if not d:
+                continue
             pr = persons.get(r["OfficeRecordPersonId"]) or {}
-            pg = page.get(d) or {}
+            # (A past term's member: the page as it read then, when it names them; else today's, for one still sitting.)
+            pg = then.get(d) if name_key((then.get(d) or {}).get("name", "")) == name_key(name) else page.get(d) or {}
             phones = []
             if pr.get("PersonPhone"):
                 phones.append(["District office", phone(pr["PersonPhone"])])

@@ -9,7 +9,7 @@ on the 2026-27 session's page). Seats are "I:1" to "I:51". The Mayor signs or ve
 (34 of 51) within 30 days; a bill the Mayor neither signs nor vetoes within 30 days becomes law ("City Charter Rule
 Adopted").
 """
-import os, re
+import json, os, re
 
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "nyc"))
 SITE_DIR = "nyc"
@@ -23,20 +23,52 @@ TIMEZONE = "America/New_York"
 PUBLIC_URL = "https://statebilltracker.org/nyc/"
 SITE_URL = os.environ.get("SITE_URL", PUBLIC_URL)
 
-# Two-year sessions from January 1 of the even year (2026 is 2026-27; the four-year term 2026-29 holds two). Bills are
-# numbered afresh each session and die on December 31 of the odd year.
-YEARS = 2
+# A session is a Council term: bills are numbered afresh at its start and die at its end (December 31 of its last year).
+# Terms run 2, 2, then 4 years around each redistricting: 2018-21, 2022-23, 2024-25, 2026-29 (checked 2026-12-20 in
+# Legistar's numbers: Int 2480-2021 continued 2018's count, 0001 began 2022, 2024 and 2026, Int 1500-2025 continued
+# 2024's). After 2026-29, four-year terms are assumed (2030-33) until the next redistricting's two-year terms: check then
+# (states/nyc/NOTES.md).
+STARTS = [2002, 2004, 2006, 2010, 2014, 2018, 2022, 2024, 2026]  # (2002-03 and 2004-05 after the 2000 census's lines)
+YEARS = 4  # (the longest session: build_data.py's monthly tables; each session's own length is session_years())
 LOWER = "I"  # ("Int": a number's first letter is its house, as elsewhere)
 LOWER_NAME = "Council"
 TITLES = {"S": "Council Member", "I": "Council Member"}
 
 
+def starts(until=None):
+    """Every session's first year, through the one holding `until` (default: this year and next)."""
+    import datetime
+    until = until or datetime.date.today().year + 1
+    out = list(STARTS)
+    while out[-1] + 4 <= until:
+        out.append(out[-1] + 4)
+    return out
+
+
 def session_of(year):
-    return year if year % 2 == 0 else year - 1
+    return max((s for s in starts(year) if s <= year), default=year)
+
+
+def session_years(session):
+    """How many years a session lasts: 2 (2022-23, 2024-25) or 4 (2018-21, 2026-29)."""
+    xs = starts(session + 4)
+    if session not in xs:
+        return 4  # (not a session's first year: as profile.js's lastYear() answers it)
+    i = xs.index(session)
+    return xs[i + 1] - session if i + 1 < len(xs) else 4
+
+
+def session_end(session):
+    return session + session_years(session) - 1
 
 
 def session_label(session):
-    return f"{session}–{str(session + 1)[2:]}"
+    return f"{session}–{str(session_end(session))[2:]}"
+
+
+def previous_session(session):
+    xs = starts(session)
+    return xs[xs.index(session) - 1] if session in xs and xs.index(session) else None
 
 
 CF_ANALYTICS_TOKEN = ""
@@ -129,3 +161,12 @@ WORDING = []
 
 # "About this data"'s sentence on photos (build_data.py): every Council Member's is the Council's own.
 PHOTO_CREDIT = "Council Members' photos are the Council's own, from its districts page."
+
+
+def seat_line(house, district):
+    """A member's seat on their page and in search: "Council District 5 (Manhattan)" (build_data.py)."""
+    try:
+        name = json.load(open(DISTRICT_NAMES_PATH)).get(house, {}).get(str(district))
+    except (OSError, ValueError):
+        name = None
+    return f"Council {name or f'District {district}'}"

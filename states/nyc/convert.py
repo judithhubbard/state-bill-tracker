@@ -44,7 +44,9 @@ KIND = {
     "Sent to Mayor by Council": "sent", "Hearing Held by Mayor": "mayorhearing", "Hearing Scheduled by Mayor": "mayorsched",
     "Signed Into Law by Mayor": "signed", "City Charter Rule Adopted": "nosign", "Returned Unsigned by Mayor": "unsigned",
     "Vetoed by Mayor": "veto", "Overridden by Council": "override", "Recved from Mayor by Council": "back",
-    "Filed (End of Session)": "filed", "Withdrawn": "withdrawn", "Filed by Council": "filed",
+    "Filed (End of Session)": "filed", "Withdrawn": "withdrawn",
+    # (Closed during the session without a vote, 2026-12-20: five 2026 bills "Filed by Administration".)
+    "Filed by Council": "closed", "Filed by Administration": "closed",
 }
 
 
@@ -174,7 +176,8 @@ def record(session, m, d):
             "signed": "Signed into law by the Mayor", "nosign": "Became law without the Mayor's signature (30 days passed)",
             "unsigned": "Returned unsigned by the Mayor", "veto": "Vetoed by the Mayor",
             "override": f"Veto overridden by the Council{tally}", "back": "Returned to the Council by the Mayor",
-            "filed": "Filed at the end of the session (died)", "withdrawn": "Withdrawn",
+            "filed": "Filed at the end of the session (died)", "withdrawn": "Withdrawn by the sponsor",
+            "closed": "Filed by the Council, closed without a vote",
         }.get(k, name)
         if k == "passed":
             passed = True
@@ -190,7 +193,9 @@ def record(session, m, d):
         steps.append((law_day, "law", f"Local Law {int(lm.group(2))} of {lm.group(1)}", {}))
     steps.sort(key=lambda s: s[0])
 
-    enacted = bool(lm) and bool(set(kinds) & {"signed", "nosign", "unsigned", "override"} or lm)
+    # (A law: its local law number; or, without one, the Council's own "Enacted" with the step that made it law: Int 908
+    # of 2024, law without the Mayor's signature July 2024, unnumbered while its need for a referendum was disputed.)
+    enacted = bool(lm) or (m.get("MatterStatusName") == "Enacted" and bool(set(kinds) & {"signed", "nosign", "override"}))
     vetoed = "veto" in kinds and "override" not in kinds
     if enacted:
         stage = 5
@@ -209,7 +214,8 @@ def record(session, m, d):
     body = comm_name(m.get("MatterBodyName"))
     if body and body not in refs:
         refs.insert(0, body)
-    comm_now = (body or (refs[-1] if refs else None)) if stage == 0 and not set(kinds) & {"filed", "withdrawn"} else None
+    ended = set(kinds) & {"filed", "withdrawn", "closed"}
+    comm_now = (body or (refs[-1] if refs else None)) if stage == 0 and not ended else None
     title = clean(m.get("MatterName")).rstrip(".")
     topics = []
     for c in refs:
@@ -234,8 +240,8 @@ def record(session, m, d):
         district = int(seat.split(":")[1]) if seat else 0
     dsc = ("In committee" if comm_now else "Introduced") if stage == 0 else \
         {1: "Approved by committee", 3: "Passed the Council", 4: "With the Mayor", 5: "Became law", 6: "Vetoed"}[stage]
-    if stage < 3 and "filed" in kinds:
-        dsc = "Died at the end of the session"
+    if stage < 3 and ended:
+        dsc = "Withdrawn" if "withdrawn" in kinds else "Closed without a vote" if "closed" in kinds else "Died at the end of the session"
 
     def dates(test, mode="last"):
         ds = sorted({x for x, k, _, _ in steps if test(k) and x})
@@ -294,8 +300,8 @@ def load_session(session):
     # The same bill in the session before: Legistar names it (MatterEXText1, "Int 0123-2024").
     for r in recs:
         e = re.match(r"\s*int\.?\s*0*(\d+)-(\d{4})", r.get("_earlier") or "", re.I)
-        if e and P.session_of(int(e.group(2))) == session - 2:
-            r["prev"].add((session - 2, f"INT{int(e.group(1))}"))
+        if e and P.session_of(int(e.group(2))) == P.previous_session(session):
+            r["prev"].add((P.previous_session(session), f"INT{int(e.group(1))}"))
     os.makedirs(P.DATA, exist_ok=True)
     json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     meta = _load(os.path.join(ROOT, "meta.json"), {})
