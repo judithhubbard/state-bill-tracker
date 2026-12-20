@@ -9667,7 +9667,23 @@ function countOnce(name) { if (MOVED.has(name) || MOVED.size > 40) return; MOVED
 // which stay as they were so the older counts still add up. countReached(): "reached/<step>" once a page view, so the
 // page can say how many visits got as far as each step (opened, side, box, write, sent, did, starred).
 const REACHED = new Set();
-function countReached(what) { if (REACHED.has(what)) return; REACHED.add(what); countUse(`reached/${what}`); }
+function countReached(what) { if (REACHED.has(what)) return; REACHED.add(what); countUse(`reached/${what}`); personDay(what); }
+// And "people/<step>" once a browser each day (Eastern) for each step (2026-12-20, the owner: the readership page counts
+// people, not visits): abt:did holds only today's date and the steps already sent; nothing about the person.
+function personDay(what) {
+  try {
+    let d = "";
+    try { d = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); } catch (e) {}
+    if (!/^\d{4}-\d\d-\d\d$/.test(d)) d = isoToday();
+    let s = {};
+    try { s = JSON.parse(localStorage.getItem("abt:did") || "{}") || {}; } catch (e) {}
+    if (s.d !== d || !Array.isArray(s.k)) s = { d, k: [] };
+    if (s.k.includes(what)) return;
+    s.k.push(what);
+    localStorage.setItem("abt:did", JSON.stringify(s));
+    countUse(`people/${what}`);
+  } catch (e) {}
+}
 function countAct(b, what) {
   countReached(what);
   if (!b?.nums?.[0]) return;
@@ -11379,7 +11395,7 @@ function wire() {
   $("q").addEventListener("input", (e) => { clearTimeout(timer); timer = setTimeout(() => {
     state.q = e.target.value.trim(); state.shown = PAGE; render();
     const q = state.q;
-    if (q.length >= 3) { countOnce("search/used"); Promise.all([need("rows"), need("search")]).then(() => { if (state.q === q && !BILLS.some((b) => matches(b))) countOnce("search/found nothing"); }, () => {}); }
+    if (q.length >= 3) { countOnce("search/used"); countReached("searched"); Promise.all([need("rows"), need("search")]).then(() => { if (state.q === q && !BILLS.some((b) => matches(b))) countOnce("search/found nothing"); }, () => {}); }
     // (Its words once typing has stopped, not each part typed on the way.)
     clearTimeout(SAID_TIMER);
     if (q.length >= 3) SAID_TIMER = setTimeout(() => { if (state.q === q && !BILLS.some((b) => matches(b))) { const w = searchSaid(q); if (w) countOnce(`search/nothing/${STATE.code || "ny"}/${w}`); } }, 2500);
