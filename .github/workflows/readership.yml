@@ -28,6 +28,7 @@ jobs:
         env:
           GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
           GOATCOUNTER_CRAWLERS_TOKEN: ${{ secrets.GOATCOUNTER_CRAWLERS_TOKEN }}
+          GOATCOUNTER_EXPORT_TOKEN: ${{ secrets.GOATCOUNTER_EXPORT_TOKEN }}
           GSC_SERVICE_ACCOUNT: ${{ secrets.GSC_SERVICE_ACCOUNT }}
           ALERTS_STATS_KEY: ${{ secrets.ALERTS_STATS_KEY }}
           LISTS_ADMIN_TOKEN: ${{ secrets.LISTS_ADMIN_TOKEN }}
