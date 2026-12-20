@@ -42,7 +42,7 @@ const STATE = {
     return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))}: status, text, fiscal note and votes`)).join("<br>");
   },
 
-  // The session opens the second Wednesday of January and lasts 90 days (Maryland Constitution, Art. III, sec. 14).
+  // The session opens the second Wednesday of January (Maryland Constitution, Art. III, sec. 14) and lasts 90 days (sec. 15(1)).
   opens(year) {
     const t = new Date(year, 0, 1); t.setDate(1 + ((3 - t.getDay() + 7) % 7) + 7);
     return `${year}-01-${String(t.getDate()).padStart(2, "0")}`;
@@ -52,8 +52,8 @@ const STATE = {
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
   // "If any Bill presented to the Governor while the General Assembly is in session is not returned by the Governor
-  // with objections within six days (not counting Sundays), the Bill shall be a law ..." and "Any Bill presented to the
-  // Governor within six days (not counting Sundays), prior to adjournment of any session of the General Assembly, or after
+  // with objections within six days (Sundays excepted), the Bill shall be a law ..." and "Any Bill presented to the
+  // Governor within six days (Sundays excepted), prior to adjournment of any session of the General Assembly, or after
   // such adjournment, shall become law without the Governor's signature unless it is vetoed by the Governor within 30
   // days after its presentment" (Art. II, sec. 17(b), (c)). Bills passed in a session are presented "no later than 20
   // days after adjournment" (Art. III, sec. 30), so the last possible day is 50 days after the session ends.
@@ -80,7 +80,7 @@ const STATE = {
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 6 days,
   // not counting Sundays, during the session (Const. Art. II, sec. 17(b)); bills passed at its end are presented within 20
   // days after it (Art. III, sec. 30) and the governor has 30 days from presentment (Art. II, sec. 17(c)). The session's
-  // 90 days are fixed (Art. III, sec. 14).
+  // 90 days (Art. III, sec. 15(1)) can be extended, rarely: by a three-fifths vote, or for an unfinished budget (sec. 52(10)).
   waitingLine(live) {
     if (!live) return "";
     const t = isoToday(), end = STATE.sessionEnds(DATA.session), by = STATE.plusDays(end, 20);
@@ -91,7 +91,7 @@ const STATE = {
   passedBothNext: () => ({
     what: "it goes to the governor, who can sign or veto it.",
     term: "sign or veto it",
-    tip: "The governor can veto items in the budget. A bill the governor doesn't veto becomes law. Vetoes of bills passed at the end of a session are taken up at the next session.",
+    tip: "The governor can veto items in spending bills, but in the budget only what legislators added or increased. A bill the governor doesn't veto becomes law. Vetoes of bills passed at the end of a session are taken up at the next session, except after an election year's session: a new General Assembly can't take them up.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -159,7 +159,7 @@ const STATE = {
   openUntil: (s) => `the governor acts on the last bills after the ${s} session`,
 
   commIntro: [
-    ["Every bill gets a hearing.", "Each house sends a bill to one of its standing committees (four in the Senate, seven in the House of Delegates), which holds a hearing on nearly every bill."],
+    ["Every bill gets a hearing.", "Each house sends a bill to one of its policy committees (four in the Senate, seven in the House of Delegates), which holds a hearing on nearly every bill."],
     ["Bills from the other house come late.", "A bill that passes one house goes to a committee of the other, often in the session's last weeks."],
     ["Most bills are paired.", "Many House bills have an identical Senate \"cross-file\"; whichever moves first usually becomes the law."],
   ],
@@ -182,7 +182,7 @@ const STATE = {
     "Passed both houses. It goes to the governor within 20 days of the session's end.",
     "With the governor, who has 30 days after it's presented to sign or veto it.",
     "Signed into law (or became law without the governor's signature), with a chapter number.",
-    "Vetoed by the governor. Overriding a veto takes three-fifths of each house.",
+    "Vetoed by the governor. Overriding a veto takes three-fifths of each house's members.",
   ],
   pastStageTips: [
     "Never got out of committee before the session ended.",
@@ -234,7 +234,7 @@ const STATE = {
     },
     chairAsk: ["find room for it", "leave it out of the budget"],
     repsAsk: ["help find room for it in the budget", "help keep it out of the budget"],
-    final: "A conference committee settles the final budget, which must pass at least a week before the session ends in April.",
+    final: "A conference committee settles the final budget. If it isn't passed a week before the session ends in April, the session is extended for the budget alone.",
     afterNote: "If this bill passes, the money for it would come in a later year's budget.",
   },
 };

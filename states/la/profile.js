@@ -46,8 +46,8 @@ const STATE = {
 
   // A regular session a year (Constitution, Art. III, sec. 2): in even years a general session from noon on the second
   // Monday of March, 60 legislative days within 85 calendar days; in odd years a fiscal session from the second Monday of
-  // April, 45 legislative days within 60 calendar days, where each member may introduce no more than five bills that aren't
-  // about money (taxes, appropriations, fees, tax exemptions and the like).
+  // April, 45 legislative days within 60 calendar days, where each member may prefile no more than five bills that aren't
+  // about money (taxes, appropriations, fees, tax exemptions and the like), by 10 days before it opens (sec. 2(A)(4)(b)).
   opens(year) {
     const t = new Date(year, year % 2 ? 3 : 2, 1); t.setDate(1 + ((1 - t.getDay() + 7) % 7) + 7);
     return `${year}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
@@ -75,7 +75,7 @@ const STATE = {
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 10 days,
   // or 20 days after delivery when the session ends before the 10th (Const. Art. III, sec. 18(A)).
   waitingLine: (live) => live ? "Once sent, the governor has 10 days, or 20 if the session ends first" : "",
-  passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are enrolled, signed by the Speaker and the Senate President, and sent to the governor, usually within a few days."],
+  passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are enrolled, signed by the Speaker and the Senate President, and sent to the governor within three days."],
   passedBothNext: () => ({
     what: "it goes to the governor, who has 10 days to sign or veto it.",
     term: "10 days",
@@ -97,8 +97,8 @@ const STATE = {
   // request (voluntarily, known from the committees' vote records, 2026 on).
   heldAction: /^Deferred by the .* Committee (?:\(involuntarily\)|at the author's request)/,
   heldLabel: "Deferred",
-  heldTip: "Set aside by the committee at the author's request (voluntarily deferred), which ends it for the session. A bill the committee defers against the author's wishes counts as voted down.",
-  heldNote: "set aside by the committee at the author's request (voluntarily deferred), which ends it for the session; recorded from 2026.",
+  heldTip: "Set aside by the committee at the author's request (voluntarily deferred), which usually ends it for the session. A bill the committee defers against the author's wishes counts as voted down.",
+  heldNote: "set aside by the committee at the author's request (voluntarily deferred), which usually ends it for the session; recorded from 2026.",
   // Bills that ended before the session did: voted down on the floor, replaced by a committee's substitute (a new bill),
   // or withdrawn by the author. What the page says about one, instead of what comes next.
   endedNote(b) {
@@ -132,9 +132,9 @@ const STATE = {
   sessionNotice(raw) {
     const t = isoToday(), y = raw.session, end = STATE.sessionEnds(y), next = y + 1;
     if (t > end && t < `${next}-01-01`)
-      return `The ${y} ${y % 2 ? "fiscal" : "general"} session ended ${fmtDate(end)}. Bills that didn't pass both houses died; the ${next} ${next % 2 ? "fiscal" : "general"} session opens ${fmtDate(STATE.opens(next))}.${next % 2 ? " In a fiscal session each member may introduce only five bills that aren't about money." : ""}`;
+      return `The ${y} ${y % 2 ? "fiscal" : "general"} session ended ${fmtDate(end)}. Bills that didn't pass both houses died; the ${next} ${next % 2 ? "fiscal" : "general"} session opens ${fmtDate(STATE.opens(next))}.${next % 2 ? " In a fiscal session each member may prefile only five bills that aren't about money, by 10 days before it opens." : ""}`;
     if (y % 2 && t <= end)
-      return `${y} is a fiscal session: 45 legislative days for the budget and taxes; each member may introduce only five other bills.`;
+      return `${y} is a fiscal session: 45 legislative days for the budget and taxes; each member may prefile only five other bills.`;
     return "";
   },
   upcomingNotice: (raw, cur) => `The ${raw.session} session opens ${fmtDate(STATE.opens(raw.session))}. Bills appear here as they're prefiled. Bills you star now stay on your watchlist when the session opens.${cur?.url ? ` <a href="${esc(cur.url)}">Back to the ${span(LATEST)} session</a>` : ""}`,
@@ -147,7 +147,7 @@ const STATE = {
       leg: [["", open, adj, fiscal ? "Fiscal session (45 days in 60)" : "General session (60 days in 85)"], ["light", veto, veto, "Veto session"]],
       gov: [["light", open, adj, "10 days a bill"], ["", adj, due, "20 days"]],
       events: [
-        [open, "up", LEG, MD(open), fiscal ? "The fiscal session opens at noon: the budget, taxes and five other bills per member." : "The general session opens at noon; the governor addresses the Legislature."],
+        [open, "up", LEG, MD(open), fiscal ? "The fiscal session opens at noon: the budget, taxes and five other prefiled bills per member." : "The general session opens at noon; the governor addresses the Legislature."],
         [adj, "down", LEG, MD(adj), "The last day, by 6 p.m. Bills that didn't pass both houses die."],
         [due, "up", LEG, MD(due), "About the governor's last day on bills passed at the end (20 days after each is delivered)."],
         [`${Y}-07-01`, "down", LEG, "July 1", "The budget year starts."],
@@ -163,7 +163,7 @@ const STATE = {
   openUntil: (s) => `the governor acts on the last bills after the ${s} session`,
 
   commIntro: [
-    ["Every bill goes to a committee.", "Bills are prefiled and provisionally referred before the session, or introduced and referred on the floor. The committee hears it and reports it (favorably, with amendments, or as a substitute: a new bill with its own number), or lets it sit; voting to defer it ends it for the session."],
+    ["Every bill goes to a committee.", "Bills are prefiled and provisionally referred before the session, or introduced and referred on the floor. The committee hears it and reports it (favorably, with amendments, or as a substitute: a new bill with its own number), or lets it sit; voting to defer it usually ends it for the session."],
     ["Money bills go to a second committee.", "A bill that spends money or changes taxes is often sent on to Appropriations or Ways and Means in the House, or Finance or Revenue and Fiscal Affairs in the Senate, before the floor."],
     ["Then the floor.", "The Legislative Bureau reviews each reported bill's wording. Each house then votes on final passage by roll call. Passing a bill takes a majority of each house's members (53 representatives, 20 senators); constitutional amendments and some others need two-thirds."],
   ],

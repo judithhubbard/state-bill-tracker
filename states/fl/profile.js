@@ -14,7 +14,7 @@ const STATE = {
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "twins",
   unsigned: [{ law: "Not signed in 7 days: becomes law", tip: "15 days for a bill presented after the session ends, as most are." }],
-  override: { t: "Two-thirds can override", tip: "At the next regular session." },
+  override: { t: "Two-thirds can override", tip: "In that session, or the next one (regular or special)." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
   greetings: { S: "Senator", H: "Representative" },
@@ -67,7 +67,7 @@ const STATE = {
   },
 
   // A 60-day regular session a year (Constitution, Art. III, sec. 3): odd years from the first Tuesday after the first
-  // Monday in March; even years from the second Tuesday after the first Monday in January (s. 11.011). Sessions can be
+  // Monday in March; even years from the second Tuesday after the first Monday in January (Art. III, sec. 3(b)). Sessions can be
   // extended: 2025's ran to June 16 for the budget. `dated` holds each year's last day (add each year's).
   dated: { 2024: "2024-03-08", 2025: "2025-06-16", 2026: "2026-03-13" },
   plusDays(iso, n) {
@@ -89,21 +89,23 @@ const STATE = {
   govDeadline(iso, session, special) {
     // (A special session's bill: 7 or 15 days, by that session's own last day, which isn't known here.)
     if (!iso || special) return null;
-    const seven = STATE.plusDays(iso, 7), end = STATE.sessionEnds(Number(iso.slice(0, 4)));
+    // The session that passed the bill, not the presentation's year: a bill presented the next January, after its
+    // session's sine die, has 15 days (Art. III, sec. 8(a)).
+    const seven = STATE.plusDays(iso, 7), end = STATE.sessionEnds(Number(session) || Number(iso.slice(0, 4)));
     return seven < end ? seven : STATE.plusDays(iso, 15);
   },
-  dueLabel: () => "Governor's decision due (7 days during the session, 15 after it, or it becomes law without a signature)",
+  dueLabel: () => "Governor's decision due (7 days during the session, 15 if it ends within them or after it, or it becomes law without a signature)",
 
   passedBothBy: (session) => STATE.plusDays(STATE.sessionEnds(session), 125),
   passedBothNote: (live) => live ? "Not yet presented to the governor" : "Never presented to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 7 days, or
   // 15 days from presentation when the session has ended (Const. Art. III, sec. 8(a)). Most are sent after it ends.
-  waitingLine: (live) => live ? "Once sent, the governor has 7 days, or 15 if the session has ended" : "",
+  waitingLine: (live) => live ? "Once sent, the governor has 7 days, or 15 if the session ends within them or has ended" : "",
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are enrolled and signed by the Senate President and the Speaker, who present them to the governor in batches, often weeks or months after the session."],
   passedBothNext: () => ({
     what: "it goes to the governor when the Senate President and the Speaker send it (often weeks after the session); the governor then has 7 days to sign or veto it.",
     term: "7 days",
-    tip: "15 days for bills sent after the session ends. A bill the governor doesn't act on becomes law. The governor can veto items in a spending bill. A veto goes to the next regular session, where two-thirds of each house can override it.",
+    tip: "15 days if the session ends within the 7 or has ended. A bill the governor doesn't act on becomes law. The governor can veto single appropriations in the budget. A veto goes back to the house where it started, or to the next session (regular or special), where two-thirds of each house can override it.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -149,7 +151,7 @@ const STATE = {
   sessionNotice(raw) {
     const t = isoToday(), y = raw.session, end = STATE.sessionEnds(y), next = y + 1;
     if (t > end && t < `${next}-01-01`)
-      return `The ${y} session ended ${fmtDate(end)}. Bills that didn't pass both houses died; the ${next} session opens ${fmtDate(STATE.opens(next))}.${y % 2 === 0 ? " Every House seat and half the Senate's were on the ballot in November; the new Legislature chose its leaders at its organization session two weeks later." : ""}`;
+      return `The ${y} session ended ${fmtDate(end)}. Bills that didn't pass both houses died; the ${next} session opens ${fmtDate(STATE.opens(next))}.${y % 2 === 0 ? ` Every House seat and ${y % 10 === 2 ? "every Senate seat (after redistricting)" : "half the Senate's"} were on the ballot in November; the new Legislature chose its leaders at its organization session two weeks later.` : ""}`;
     return "";
   },
   upcomingNotice: (raw, cur) => `The ${raw.session} session opens ${fmtDate(STATE.opens(raw.session))}. Bills appear here as they're filed. Bills you star now stay on your watchlist when the session opens.${cur?.url ? ` <a href="${esc(cur.url)}">Back to the ${span(LATEST)} session</a>` : ""}`,
@@ -165,7 +167,7 @@ const STATE = {
         [adj, "down", LEG, MD(adj), "The session ends (sine die). Bills that didn't pass both houses die."],
         [`${Y}-07-01`, "down", LEG, "July 1", "The budget year starts; most new laws take effect."],
       ],
-      note: "The governor has 7 days to act on a bill presented during the session, and 15 days on one presented after it, as most are.",
+      note: "The governor has 7 days to act on a bill presented during the session, and 15 days on one presented after it (or when the session ends within the 7), as most are.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -196,9 +198,9 @@ const STATE = {
     "Through its committees and on the calendar; the leaders decide which bills come up for a vote.",
     "Passed the House or the Senate, but not both. Both houses have to pass the same text.",
     "Passed both houses. It's enrolled, and the Senate President and the Speaker present it to the governor when they choose.",
-    "Presented to the governor, who has 7 days during the session or 15 after it to sign or veto it; a bill not acted on becomes law.",
+    "Presented to the governor, who has 7 days during the session, or 15 if it ends within them or after it, to sign or veto it; a bill not acted on becomes law.",
     "Became law, with a chapter number in the Laws of Florida: signed, or law without the governor's signature.",
-    "Vetoed by the governor. The next regular session can override a veto by two-thirds of each house.",
+    "Vetoed by the governor. Two-thirds of each house can override a veto, in that session or the next one (regular or special).",
   ],
   pastStageTips: [
     "Never got through its committees before the session ended.",

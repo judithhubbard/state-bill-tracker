@@ -13,10 +13,10 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 14 days: becomes law", tip: "Counted from the hour it arrives, weekends included." }, { dies: "Not signed after the Legislature adjourns for good: dies (pocket veto)", term: "pocket veto", tip: "If the Legislature adjourns for good before the 14 days are up, an unsigned bill dies, with no veto to override." }],
+  unsigned: [{ law: "Not signed in 14 days: becomes law", tip: "Counted from the hour it arrives, weekends included." }, { dies: "Not signed when the year's session ends: dies (pocket veto)", term: "pocket veto", tip: "If the Legislature ends that year's session (adjourns sine die) before the 14 days are up, an unsigned bill dies, with no veto to override." }],
   // A pocket veto's bill panel says why there's no veto message (tracker.html's pocketNote(); only where the
   // bill's history says "pocket veto"; "Pocket veto" is explained by the unsigned line's tip above).
-  pocketVeto: "Pocket veto: the Legislature had adjourned for good and the governor didn't sign it, so no message was issued.",
+  pocketVeto: "Pocket veto: the Legislature had ended that year's session and the governor didn't sign it, so no message was issued.",
   override: "Two-thirds can override",
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -70,8 +70,8 @@ const STATE = {
   // A full-time Legislature: it can vote until the session ends.
   floorVotesEnd: false,
   // The governor has 14 days "measured in hours and minutes from the time of presentation" (Sundays count; the 1908
-  // constitution's "Not counting Sundays" was dropped); a bill not returned becomes law, unless the Legislature has adjourned
-  // for good (Michigan Constitution, Art. IV, sec. 33).
+  // constitution's "Not counting Sundays" was dropped); a bill not returned becomes law, unless the Legislature has finally
+  // adjourned that year's session within the 14 days (Michigan Constitution, Art. IV, sec. 33; each year is a session, sec. 13).
   govDeadline(iso) {
     if (!iso) return null;
     const [a, b, c] = iso.split("-").map(Number), t = new Date(a, b - 1, c);
@@ -89,7 +89,7 @@ const STATE = {
   passedBothNext: () => ({
     what: "it goes to the governor, who has 14 days to sign or veto it.",
     term: "14 days",
-    tip: "The governor can veto items in a spending bill. A bill the governor doesn't act on becomes law.",
+    tip: "The governor can veto items in a spending bill. A bill the governor doesn't act on becomes law, unless the Legislature ends that year's session within the 14 days; then it dies.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -117,7 +117,7 @@ const STATE = {
     const t = isoToday(), y = raw.session;
     if (t > STATE.sessionEnds(y)) return "";
     if (t.startsWith(String(y + 1)) && t.slice(5) >= "11-15")
-      return `The ${span(y)} session ends December 31, ${y + 1}; bills that haven't passed both houses by then die. The next Legislature convenes in January.`;
+      return `The ${span(y)} session ends by December 31, ${y + 1}; bills that haven't passed both houses by then die. The next Legislature convenes in January.`;
     return "";
   },
   upcomingNotice: (raw, cur) => `The ${span(raw.session)} Legislature convenes ${fmtDate(STATE.opens(raw.session))}. Bills appear here as they're introduced. Bills you star now stay on your watchlist when the session opens.${cur?.url ? ` <a href="${esc(cur.url)}">Back to the ${span(LATEST)} session</a>` : ""}`,
@@ -126,14 +126,16 @@ const STATE = {
   calendarDays: 0,
   calendar(Y, end1, end2, MD) {
     const LEG = 112, GOV = 150, open = STATE.opens(Y), close = STATE.sessionEnds(Y);
+    // Election day: the Tuesday after the first Monday in November (MCL 168.641).
+    const nov = new Date(Y + 1, 10, 1), elect = `${Y + 1}-11-${String(2 + ((8 - nov.getDay()) % 7)).padStart(2, "0")}`;
     return {
       leg: [["", open, `${Y}-06-30`, "Session"], ["light", `${Y}-07-01`, `${Y}-12-31`, "Session continues"],
         ["", `${Y + 1}-01-01`, `${Y + 1}-06-30`, "Session"], ["light", `${Y + 1}-07-01`, close, "Election year: fewer sessions"]],
-      gov: [["light", open, close, "10 days to act on each bill"]],
+      gov: [["light", open, close, "14 days to act on each bill"]],
       events: [
         [open, "up", LEG, MD(open), "The Legislature convenes."],
         [`${Y}-07-01`, "down", LEG, "July 1", "The budget is due by law, ahead of the fiscal year that starts October 1."],
-        [`${Y + 1}-11-03`, "up", LEG, "November", "Election; the lame-duck session follows."],
+        [elect, "up", LEG, "November", "Election; the lame-duck session follows."],
         [close, "down", LEG, MD(close), "The session ends. Bills that didn't pass both houses die."],
       ],
       note: "The governor has 14 days to act on a bill.",
@@ -142,7 +144,7 @@ const STATE = {
   waitingHead: "On the way to the governor",
   govYearsNote: "",
   partySource: "Party from the caucus websites the Legislature lists for each member",
-  openUntil: (s) => `the session ends December 31, ${s + 1}`,
+  openUntil: (s) => `the session ends (by December 31, ${s + 1})`,
 
   commIntro: [
     ["Every bill starts in a committee on its subject.", "The Speaker or the Senate Majority Leader sends it to a standing committee; the chair decides whether it gets a hearing and a vote."],
@@ -168,7 +170,7 @@ const STATE = {
     "Passed both houses. The presiding officers sign it, then it goes to the governor.",
     "Presented to the governor, who has 14 days to sign or veto it.",
     "Signed into law (a public act), or became law without the governor's signature.",
-    "Vetoed by the governor. Overriding a veto takes two-thirds of each house.",
+    "Vetoed by the governor. Overriding a veto takes two-thirds of the members elected and serving in each house.",
   ],
   pastStageTips: [
     "Never got out of committee before the session ended.",

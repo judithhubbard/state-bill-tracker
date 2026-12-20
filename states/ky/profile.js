@@ -53,7 +53,7 @@ const STATE = {
 
   // A regular session a year from the first Tuesday after the first Monday of January: 60 legislative days in even
   // years, ending by April 15; 30 in odd years (a few days in January, then from early February), ending by March 30
-  // (Constitution, sec. 36 and 42). The last two days come after a break of about ten days, for veto overrides.
+  // (Constitution, sec. 36 and 42). The last two days come after a break of a week or two (the year's calendar resolution), for veto overrides.
   // `dated` holds each year's last day (add each year's). 2027: the LRC's "2027 Regular Session Calendar" (posted
   // 2026-09-10, legislature.ky.gov/Documents/27RS_Calendar.pdf): Part I Jan 5-8, Part II from Feb 2, concurrence Mar
   // 11-12, veto days Mar 13-24, sine die Mar 30 (replace it with the actual last day).
@@ -137,7 +137,7 @@ const STATE = {
       leg: odd ? [["light", open, STATE.plusDays(open, 3), "Part I"], ["", feb, adj, "Part II"]] : [["", open, adj, "Regular session"]],
       gov: [["light", open, adj, "10 days a bill"], ["", adj, due, "10 days"]],
       events: [
-        [open, "up", LEG, MD(open), odd ? "The 30-day session opens with a few organizational days; bills can be introduced." : "The 60-day session opens. The governor proposes the two-year budget."],
+        [open, "up", LEG, MD(open), odd ? "The 30-day session opens with a few organizational days; bills can be introduced." : "The 60-day session opens. The governor proposes the two-year budget by its 10th legislative day (15th for a newly elected governor)."],
         ...(odd ? [[feb, "up", LEG, MD(feb), "The session resumes for its remaining days."]] : []),
         [adj, "down", LEG, MD(adj), "The last day, after a ten-day break: vetoes are taken up. Bills that didn't pass die."],
         [due, "up", LEG, MD(due), "The governor's last day on the final bills. A veto now stands."],

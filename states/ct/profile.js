@@ -14,7 +14,7 @@ const STATE = {
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
   unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Not counting Sundays and holidays; 15 days if the session adjourns first." }],
-  override: "Two-thirds can override",
+  override: { t: "Two-thirds can override", tip: "Two-thirds of the members of each house." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
   greetings: { S: "Senator", H: "Representative" },
@@ -91,9 +91,15 @@ const STATE = {
     while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0 && !off.has(ymd(t))) n--; }
     return ymd(t) <= STATE.sessionEnds(a) ? ymd(t) : ymd(new Date(a, b - 1, c + 15));
   },
-  dueLabel: () => "Governor's decision due (5 days during the session, 15 after it)",
+  dueLabel: () => "Governor's decision due (5 days during the session, 15 from arrival after it)",
 
-  passedBothBy: (session) => STATE.govDeadline(STATE.sessionEnds(session)),
+  // After adjournment a bill is presented "not later than the twenty-fifth calendar day after its passage" (C.G.S. sec.
+  // 2-30), then has 15 days: the last bills' last day is 40 days after adjournment.
+  govLastDay(year) {
+    const [y, m, d] = STATE.sessionEnds(year).split("-").map(Number), t = new Date(y, m - 1, d + 40);
+    return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+  },
+  passedBothBy: (session) => STATE.govLastDay(session),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 5 days,
   // Sundays and legal holidays excepted, or 15 days after it's presented once the session has adjourned (Const. Art. IV,
@@ -103,7 +109,7 @@ const STATE = {
   passedBothNext: () => ({
     what: "it gets a Public Act number and goes to the governor, who can sign or veto it.",
     term: "sign or veto it",
-    tip: "The governor can veto items in a budget bill. A bill the governor doesn't act on becomes law.",
+    tip: "The governor can veto items in a bill that spends money. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -137,16 +143,16 @@ const STATE = {
 
   calendarDays: 0,
   calendar(Y, end1, end2, MD) {
-    const LEG = 112, GOV = 150, open = STATE.opens(Y), adj = STATE.sessionEnds(Y), due = STATE.govDeadline(adj);
+    const LEG = 112, GOV = 150, open = STATE.opens(Y), adj = STATE.sessionEnds(Y), due = STATE.govLastDay(Y);
     return {
       leg: [["", open, adj, Y % 2 ? "Long session" : "Short session"]],
-      gov: [["light", open, adj, "5 days a bill"], ["", adj, due, "15 days"]],
+      gov: [["light", open, adj, "5 days a bill"], ["", adj, due, "15 days a bill, as presented"]],
       events: [
         [open, "up", LEG, MD(open), "The session opens. Committees hold public hearings and must report bills by their deadlines."],
         [adj, "down", LEG, MD(adj), "The session adjourns at midnight. Bills that didn't pass both houses die."],
         [`${Y}-10-01`, "down", LEG, "October 1", "Most new laws take effect."],
       ],
-      note: "The governor has 5 days (not counting Sundays and holidays) to act during the session, and 15 days if it adjourns before then.",
+      note: "The governor has 5 days (not counting Sundays and holidays) to act during the session, and 15 days if it adjourns before then; bills passed at the end reach the governor up to 25 days after they pass.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -179,9 +185,9 @@ const STATE = {
     "A committee reported it favorably, and it's on the House or Senate calendar for a vote.",
     "Passed the House or the Senate, but not both. Both houses have to pass the same text.",
     "Passed both houses and got a Public Act number; it goes to the governor through the Secretary of the State.",
-    "Sent to the governor, who has 5 days during the session or 15 after it.",
+    "Sent to the governor, who has 5 days during the session or 15 from arrival after it.",
     "Signed into law (or became law without the governor's signature).",
-    "Vetoed by the governor. Overriding a veto takes two-thirds of each house.",
+    "Vetoed by the governor. Overriding a veto takes two-thirds of the members of each house.",
   ],
   pastStageTips: [
     "Never got out of committee before the session adjourned.",

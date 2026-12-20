@@ -110,6 +110,7 @@ const CASES = {
       [2026, "2026-05-01", "2026-05-16", "presented after sine die: 15 days"],
       [2025, "2025-04-01", "2025-04-08", "in session (2025 ran to 2025-06-16): 7 days"],
       [2025, "2025-06-10", "2025-06-25", "the 7 days run past sine die (2025-06-16): 15 days"],
+      [2025, "2026-01-05", "2026-01-20", "a 2025 bill presented after its session's sine die, before 2026's opens (Jan 13): 15 days"],
     ],
   },
   ga: {

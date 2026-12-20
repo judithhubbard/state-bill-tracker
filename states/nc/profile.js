@@ -14,7 +14,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "30 days after the General Assembly adjourns. Local bills don't go to the governor." }],
+  unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "30 days from the adjournment if the General Assembly adjourns sine die or for more than 30 days. Local bills don't go to the governor." }],
   override: { t: "Three-fifths can override", tip: "Three-fifths of the members present and voting in each house." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -68,10 +68,10 @@ const STATE = {
 
   // A two-year session: the long session convenes in January of the odd year, the short session in the spring of the
   // even year; the General Assembly can reconvene through the end of the second year.
+  // The long session convenes "the second Wednesday in January next after their election" (G.S. 120-11.1).
   opens(session) {
-    const t = new Date(session, 0, 1); t.setDate(1 + ((1 - t.getDay() + 7) % 7) + 7);  // the second Monday
-    const w = new Date(t); w.setDate(t.getDate() + 2);  // and the Wednesday after it
-    return `${session}-01-${String(w.getDate()).padStart(2, "0")}`;
+    const t = new Date(session, 0, 1); t.setDate(1 + ((3 - t.getDay() + 7) % 7) + 7);  // the second Wednesday
+    return `${session}-01-${String(t.getDate()).padStart(2, "0")}`;
   },
   sessionEnds: (session) => `${session + 1}-12-31`,
   floorVotesEnd: false,
@@ -93,7 +93,7 @@ const STATE = {
     const [x, y, z] = end.split("-").map(Number);
     return ymd(new Date(x, y - 1, z + 30));
   },
-  dueLabel: () => "Governor's decision due (10 days during the session, 30 after it adjourns)",
+  dueLabel: () => "Governor's decision due (10 days during the session, 30 after it adjourns sine die or for more than 30 days)",
 
   passedBothBy: (session) => STATE.sessionEnds(session),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
@@ -138,10 +138,10 @@ const STATE = {
       events: [
         [open, "up", LEG, MD(open), "The long session convenes."],
         [`${Y}-05-01`, "down", LEG, "Spring", "Crossover: most bills must have passed one house to stay alive."],
-        [`${Y}-07-01`, "down", LEG, "July 1", "The two-year budget is due before the fiscal year starts."],
+        [`${Y}-07-01`, "down", LEG, "July 1", "The fiscal year starts. The two-year budget is due by June 15; without one, spending goes on at the last year's level."],
         [close, "down", LEG, MD(close), "The two-year session ends. Bills that didn't become law die."],
       ],
-      note: "The governor has 10 days to act while the General Assembly is in session, and 30 days after it adjourns.",
+      note: "The governor has 10 days to act while the General Assembly is in session, and 30 days after it adjourns sine die or for more than 30 days.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -152,7 +152,7 @@ const STATE = {
   commIntro: [
     ["Senate bills start in the Rules Committee.", "Every Senate bill is first sent to the Senate Rules Committee, which decides whether it goes on to a committee on its subject."],
     ["Bills often go to several committees.", "A referral like \"Judiciary, if favorable, Rules\" sends a bill to one committee after another; Appropriations and Finance see bills with a cost."],
-    ["Local bills are different.", "Bills for one city or county pass with the support of that area's legislators and become law when ratified, without the governor."],
+    ["Local bills are different.", "Bills for fewer than 15 counties pass with the support of that area's legislators and become law when ratified, without the governor."],
   ],
   stageText: {
     live: {
@@ -171,9 +171,9 @@ const STATE = {
     "A committee reported it favorably, and it waits for the calendar and the second and third readings.",
     "Passed the House or the Senate, but not both. Both houses have to pass the same text.",
     "Passed both houses and ratified. A public bill goes to the governor; a local bill is already law.",
-    "Presented to the governor, who has 10 days (30 after the session adjourns) to sign or veto it.",
+    "Presented to the governor, who has 10 days (30 after an adjournment sine die or of more than 30 days) to sign or veto it.",
     "Became law (a Session Law): signed, ratified as a local bill, passed over a veto, or not acted on.",
-    "Vetoed by the governor. Overriding a veto takes three-fifths of each house.",
+    "Vetoed by the governor. Overriding a veto takes three-fifths of the members present and voting in each house.",
   ],
   pastStageTips: [
     "Never got out of committee before the session ended.",

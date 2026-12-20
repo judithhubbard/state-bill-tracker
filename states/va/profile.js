@@ -16,7 +16,7 @@ const STATE = {
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
   unsigned: [{ law: "Not signed in 7 days: becomes law", tip: "Bills that arrive in the session's last week or after it get 30 days after it adjourns." }],
-  override: { t: "Two-thirds can override", tip: "Two-thirds of the members present in each house, usually at the reconvened session in April." },
+  override: { t: "Two-thirds can override", tip: "Two-thirds of the members present in each house, including a majority of its members, usually at the reconvened session in April." },
   titles: { S: "Sen.", H: "Del." },
   memberWords: { S: "state senator", H: "delegate" },
   greetings: { S: "Senator", H: "Delegate" },
@@ -114,7 +114,7 @@ const STATE = {
     return {
       what: `both houses vote on the governor's amendments at the reconvened session on ${fmtDate(STATE.reconvenes(DATA.session))}.`,
       term: "the governor's amendments",
-      tip: "If they accept them, the bill becomes law with the changes; if not, it goes back to the governor.",
+      tip: "If they accept them, the bill becomes law with the changes; if not, it goes back to the governor with any they accepted, unless two-thirds of each house pass it as it was, which makes it law.",
       leaders: ["S", "H"],
       leaderAsk: ["bring up the governor's amendments", "keep the governor's amendments from passing"],
       reps: ["vote to accept the governor's amendments", "vote against the governor's amendments"],
@@ -168,7 +168,7 @@ const STATE = {
       tail: "That ends it.",
     };
   },
-  diesAfterFloor: (y2, b) => (b && STATE.continuedTo(b) ? `It was continued to the ${STATE.continuedTo(b)} session, where it can be taken up again.`
+  diesAfterFloor: (y2, b) => (b && STATE.continuedTo(b) ? `It was continued to the ${STATE.continuedTo(b)} session, where it can be taken up again if its committee acts on it by mid-November.`
     : "It died when the session ended."),
   outOfTimeLine: "Died when the session ended",
 
@@ -190,7 +190,7 @@ const STATE = {
     if (today <= back) return `The ${y} session ended ${fmtDate(end).replace(/, \d{4}$/, "")}. The governor has until ${fmtDate(due)} to act on its bills, and the Legislature returns ${fmtDate(back)} to vote on the governor's amendments and vetoes.`;
     const next = y + 1, carried = raw.sessions.find((x) => x.session === next);
     // Between sessions is when bills for the next one are planned: the session itself is a sprint.
-    return `The ${y} session is over, and the ${next} session opens ${fmtDate(STATE.opens(next))}. Now is the time to ask your legislators to sponsor bills for it: they're drafted over the fall and can be filed from mid-November${carried ? `. Bills continued from ${y} are already on the ${next} <a href="${esc(carried.url)}">page</a>` : ""}.`;
+    return `The ${y} session is over, and the ${next} session opens ${fmtDate(STATE.opens(next))}. Now is the time to ask your legislators to sponsor bills for it: they're drafted over the summer and fall and can be prefiled from the summer${carried ? `. Bills continued from ${y} are already on the ${next} <a href="${esc(carried.url)}">page</a>` : ""}.`;
   },
   // The year's calendar: the Legislature's and the governor's bars ([class, from, to, text]), the events marked on
   // it ([date, "up"/"down", row, when, text]; rows are LEG = 112, GOV = 150) and a note.
@@ -206,7 +206,7 @@ const STATE = {
         [adj, "down", LEG, MD(adj), "Session adjourns. Bills that didn't pass die."],
         [back, "up", LEG, MD(back), "Reconvened session: votes on the governor's amendments and vetoes."],
         [`${Y}-07-01`, "down", LEG, "July 1", "Most new laws take effect."],
-        [`${Y}-11-17`, "up", LEG, "November", "Bills for next year's session can be filed."],
+        [`${Y}-07-20`, "up", LEG, "Summer", "Bills for next year's session can be prefiled."],
       ],
       note: "The governor has 7 days to act during the session, and 30 days after it ends for bills passed in its last week.",
     };
@@ -244,7 +244,7 @@ const STATE = {
     "Passed both houses. A bill the governor sent back with amendments waits here for the reconvened session.",
     "Passed both houses and sent to the governor, who can sign it, veto it, or send it back with amendments.",
     "Became law: signed by the governor, or enacted when the General Assembly accepted the governor's amendments.",
-    "Vetoed by the governor. Overriding a veto takes two-thirds of each house.",
+    "Vetoed by the governor. Overriding a veto takes two-thirds of the members present in each house, including a majority of its members.",
   ],
   pastStageTips: [
     "Never got out of committee before the session ended.",
