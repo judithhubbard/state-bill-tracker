@@ -73,7 +73,7 @@ def page_names(f):
         import re
         src = open(os.path.join(REPO, f), encoding="utf-8").read()
         m = re.search(r"\nconst NAMES = \{(.*?)\};\n", src, re.S)
-        _NAMES[f] = dict(re.findall(r'\b([A-Za-z]{2}): "([^"]+)"', m.group(1))) if m else {}
+        _NAMES[f] = dict(re.findall(r'\b([A-Za-z]{2,3}): "([^"]+)"', m.group(1))) if m else {}
     return _NAMES[f]
 
 
