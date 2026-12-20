@@ -304,6 +304,15 @@ const CASES = {
       [2025, "2025-05-05", "2025-05-26", "delivered after adjournment: 15 weekdays from delivery (Memorial Day not excepted)"],
     ],
   },
+  nyc: {
+    rule: "New York City Charter sec. 37(b): a local law not returned by the Mayor \"within thirty days after it shall have been presented\" is deemed adopted; Legistar records it as \"City Charter Rule Adopted\" at 23:59 on the 30th day (each case below is a bill's own record, read 2026-12-20).",
+    cases: [
+      [2026, "2026-06-30", "2026-07-30", "Int 0910-2026: sent June 30, City Charter Rule Adopted July 30"],
+      [2026, "2026-08-13", "2026-09-12", "Int 0894-2026: sent August 13, adopted September 12 (a Saturday: no weekend rule)"],
+      [2026, "2026-10-22", "2026-11-21", "Int 0927-2026: sent October 22, adopted November 21"],
+      [2026, "2026-11-12", "2026-12-12", "Int 0891-2026: sent November 12, adopted December 12"],
+    ],
+  },
   dc: {
     rule: "D.C. Code 1-204.04(e) (Home Rule Act sec. 404(e)): the Mayor shall, \"within 10 calendar days (excluding Saturdays, Sundays, and holidays) after the act is presented to him, either approve or disapprove such act\"; an act not returned in time is deemed approved. Cases checked against LIMS's own \"Transmitted to Mayor, Response Due on ...\" lines (states/dc/NOTES.md).",
     cases: [

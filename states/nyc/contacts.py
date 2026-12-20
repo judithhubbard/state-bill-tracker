@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""The City Council's members and committees, as data/nyc/contacts_<session>.json in the shape build_data.py reads, and the
+neighborhoods of each council district for "Find your Council Member" (data/nyc/district_towns.json, district_names.json).
+
+From the Council's Legistar records (states/nyc/fetch.py: officerecords.json for seats, posts, committees and emails;
+persons.json for the district and City Hall offices and phones) and one page of the Council's own site,
+https://council.nyc.gov/districts/ (robots.txt allows it, with a 10-second crawl delay; read once a day, kept in
+data/nyc/members/districts.html): each district's member, borough, party (Legistar has no party) and neighborhoods.
+A neighborhood listed for several districts is split evenly among them (the page names neighborhoods, not their
+shares). Seats are "I:1" to "I:51" (P.LOWER); a past session lists the members who held each seat then, without posts.
+Usage: python3 states/nyc/contacts.py
+"""
+import html, json, os, re, sys, time, urllib.request
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+from fetch_contacts import committee_key, name_key
+from states.nyc import convert as C
+from states.nyc import profile as P
+
+H = P.LOWER
+ROOT = os.path.join(P.DATA, "legistar")
+FOLDER = os.path.join(P.DATA, "members")
+PAGE = "https://council.nyc.gov/districts/"
+EVERY = 20 * 3600
+PARTY = {"Democrat": "Democratic", "Republican": "Republican"}
+
+
+def districts_page():
+    path = os.path.join(FOLDER, "districts.html")
+    if not os.path.exists(path) or time.time() - os.path.getmtime(path) > EVERY:
+        req = urllib.request.Request(PAGE, headers={"User-Agent": "statebilltracker.org"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                page = r.read().decode("utf-8", "replace")
+            if page.count("district-") > 50:
+                os.makedirs(FOLDER, exist_ok=True)
+                open(path, "w").write(page)
+        except Exception as e:
+            print(f"districts page: {type(e).__name__} (keeping the last copy)")
+    try:
+        page = open(path).read()
+    except OSError:
+        return {}
+    out = {}
+    for row in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", page):
+        cells = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", c))).strip() for c in re.findall(r"(?s)<td[^>]*>(.*?)</td>", row)]
+        if len(cells) >= 6 and cells[0].isdigit():
+            out[int(cells[0])] = {"name": cells[1], "borough": cells[3], "party": PARTY.get(cells[4], cells[4]),
+                                  "places": [p.strip() for p in cells[5].split(",") if p.strip()]}
+    return out
+
+
+def load(name, default):
+    try:
+        return json.load(open(os.path.join(ROOT, name)))
+    except (OSError, ValueError):
+        return default
+
+
+def phone(s):
+    d = re.sub(r"\D", "", s or "")
+    return f"({d[:3]}) {d[3:6]}-{d[6:10]}" if len(d) == 10 else (s or "").strip()
+
+
+def main():
+    orc = load("officerecords.json", [])
+    persons = {p["PersonId"]: p for p in load("persons.json", [])}
+    page = districts_page()
+    today = date.today().isoformat()
+    fetched = datetime.now(ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
+
+    # Neighborhoods and district names (fixed until the next redistricting; rewritten when the page is read).
+    if page:
+        towns = {}
+        for d, x in sorted(page.items()):
+            for p in x["places"]:
+                towns.setdefault(p, []).append(d)
+        rows = [[name, "", [[d, round(100 / len(ds))] for d in ds]] for name, ds in sorted(towns.items())]
+        json.dump(rows, open(os.path.join(P.DATA, "district_towns.json"), "w"), ensure_ascii=False)
+        json.dump({H: {str(d): f"District {d} ({x['borough']})" for d, x in sorted(page.items())}},
+                  open(os.path.join(P.DATA, "district_names.json"), "w"), ensure_ascii=False)
+
+    for s in C.sessions():
+        start, end = f"{s}-01-01", f"{s + 1}-12-31"
+        cur = start <= today <= end
+        on = today if cur else end
+        people = {}
+        for r in orc:
+            if r.get("OfficeRecordBodyName") != "City Council":
+                continue
+            m = re.match(r"District (\d+)", C.clean(r.get("OfficeRecordExtraText")))
+            if not m or not ((r.get("OfficeRecordStartDate") or "")[:10] <= on <= (r.get("OfficeRecordEndDate") or "9999")[:10]):
+                continue
+            d = int(m.group(1))
+            name = C.clean(r.get("OfficeRecordFullName"))
+            pr = persons.get(r["OfficeRecordPersonId"]) or {}
+            pg = page.get(d) or {}
+            phones = []
+            if pr.get("PersonPhone"):
+                phones.append(["District office", phone(pr["PersonPhone"])])
+            if pr.get("PersonPhone2"):
+                phones.append(["City Hall office", phone(pr["PersonPhone2"])])
+            office = ", ".join(x for x in (pr.get("PersonAddress1"), pr.get("PersonCity1"), " ".join(y for y in (pr.get("PersonState1"), pr.get("PersonZip1")) if y)) if x)
+            post = C.clean(r.get("OfficeRecordTitle"))
+            people[f"{H}:{d}"] = {
+                "name": name, "key": name_key(name), "id": r["OfficeRecordPersonId"],
+                # (The page's party is today's: a past session's member who has left gets none.)
+                "party": pg.get("party") if cur or name_key(pg.get("name", "")) == name_key(name) else None,
+                "email": C.clean(r.get("OfficeRecordEmail")) or C.clean(pr.get("PersonEmail")) or None, "form": None,
+                "phone": phones[0][1] if phones else None, "phones": phones,
+                "url": f"https://council.nyc.gov/district-{d}/", "image": None, "office": office or None,
+                "position": post if cur and post not in ("Council Member", "") else None,
+                "places": ", ".join(pg.get("places") or []), "dataName": name,
+            }
+        comms = {}
+        if cur:
+            for r in orc:
+                b = C.clean(r.get("OfficeRecordBodyName"))
+                cname = C.comm_name(b)
+                if not cname or not ((r.get("OfficeRecordStartDate") or "")[:10] <= today <= (r.get("OfficeRecordEndDate") or "9999")[:10]):
+                    continue
+                c = comms.setdefault(committee_key(cname), {"name": cname, "chair": None, "coChairs": [], "viceChair": None, "meets": None,
+                                                          "url": "https://council.nyc.gov/committees/", "members": []})
+                who = C.clean(r.get("OfficeRecordFullName"))
+                t = C.clean(r.get("OfficeRecordTitle")).lower()
+                if t == "chairperson":
+                    c["chair"] = who
+                elif t == "co-chair":
+                    c["coChairs"].append(who)
+                if who not in c["members"]:
+                    c["members"].append(who)
+            for c in comms.values():
+                c["members"].sort()
+        lead = P.LEADERS.get(H)
+        out = {"session": s, "fetched": fetched, "people": people, "since": {}, "senateCommittees": {},
+               "assemblyCommittees": comms, "leaders": {H: {"name": lead[0], "role": lead[1]}} if cur and lead else {},
+               "assemblyMembers": {}, "kept": []}
+        path = os.path.join(P.DATA, f"contacts_{s}.json")
+        json.dump(out, open(path + ".tmp", "w"), ensure_ascii=False)
+        os.replace(path + ".tmp", path)
+        print(f"{s}: {len(people)} members, {len(comms)} committees, parties {sum(1 for p in people.values() if p['party'])}")
+
+
+if __name__ == "__main__":
+    main()

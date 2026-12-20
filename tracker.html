@@ -9220,7 +9220,7 @@ function billRow(b) {
       // (The number links the bill's own page, /ny/bill/S1234, laid over it from outside the summary as the sponsors are
       // (2026-12-09, the owner: the same in every row); not on that page itself.)
       // (A special session's bill: "JR 1" over "3rd special".)
-      const sp = BillFacts.specialOf(STATE.code, b.nums[0]), [first, second] = sp ? [sp.n, sp.w] : b.nums, over = sponsorsOver(b);
+      const sp = BillFacts.specialOf(STATE.code, b.nums[0]), [first, second] = sp ? [sp.n, sp.w] : STATE.spacedNums ? b.nums.map(SN) : b.nums, over = sponsorsOver(b);
       const numOver = document.documentElement.classList.contains("solo") ? "" : `<div class="numov"><a href="${esc(billLink(b))}" title="${esc(`${first} on its own page`)}">${esc(first)}</a></div>`;
       const meet = isWatched(b) ? null : rowMeet(b);
       const one = meet?.kind === "floor" ? `<span class="tag agenda${floorSure(meet) ? "" : " meets"}"${floorSure(meet) ? "" : ` title="${esc(floorLikely(meet) ? FLOOR_LIKELY_TIP : FLOOR_LISTED_TIP)}"`}>${esc(floorWords(meet))}</span>`
