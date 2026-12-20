@@ -49,11 +49,14 @@ const STATE = {
   // for at most 80 legislative days (to late April or early May). `dated` holds each session's last floor day (add each
   // new one). The Legislative Management or the governor can call special sessions in between.
   opened: { 2019: "2019-01-03" },
+  // Special sessions' days (add each new one): the 69th Assembly's two, January and September 2026.
+  specialSittings: [["2026-01-21", "2026-01-23"], ["2026-09-02", "2026-09-04"]],
   // (2027: day 80 in the Legislative Council's "2027 Legislative Deadlines", April 30; replace it with the actual last day.)
   dated: { 2023: "2023-04-29", 2025: "2025-05-02", 2027: "2027-04-30" },
   opens(year) {
     if (STATE.opened[year]) return STATE.opened[year];
-    const t = new Date(year, 0, 1); t.setDate(1 + ((1 - t.getDay() + 7) % 7) + 1);
+    // (The first Tuesday after January 3, Const. Art. IV, sec. 7: January 9 in 2029, not the 2nd.)
+    const t = new Date(year, 0, 4); t.setDate(4 + ((2 - t.getDay() + 7) % 7));
     return `${year}-01-${String(t.getDate()).padStart(2, "0")}`;
   },
   plusDays(iso, n) {
@@ -75,6 +78,9 @@ const STATE = {
       while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() % 6) n--; }
       return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
     const a = +iso.slice(0, 4), end = STATE.adjourns(a % 2 ? a : a - 1), three = weekdays(iso, 3);
+    // (A special session is in session too: 3 legislative days while it sits. ndlegis.gov's special-session pages.)
+    const sitting = STATE.specialSittings.find(([s, e]) => iso >= s && iso <= e);
+    if (sitting) return three <= sitting[1] ? three : weekdays(iso, 15);
     return iso <= end && three <= end ? three : weekdays(iso, 15);
   },
   dueLabel: () => "Governor's decision due (3 legislative days during the session; 15 weekdays after it adjourns)",

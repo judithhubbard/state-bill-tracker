@@ -44,15 +44,15 @@ const STATE = {
     return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(v.p)}: text, history, fiscal note, amendments and votes`)).join("<br>");
   },
 
-  // The regular session meets only in odd years, from the first Monday of January (January 2 when that's New Year's
-  // Day), for at most 90 legislative days, to late April or early May. `dated` holds each session's last day (add each
+  // The regular session meets only in odd years, from the first Monday of January (the first Wednesday, January 3, when
+  // New Year's Day is a Monday: MCA 5-2-103), for at most 90 legislative days, to late April or early May. `dated` holds each session's last day (add each
   // new one). 2027: day 90 is Saturday, May 1, in leadership's adopted draft calendar (updated 2026-11-16,
   // static.legmt.gov/Sessions/70th/2027-Draft-Session-Calendar.pdf; general bills' transmittal, day 45, Mar 3); replace
   // it with the actual last day.
   dated: { 2023: "2023-05-02", 2025: "2025-04-30", 2027: "2027-05-01" },
   opens(year) {
     const t = new Date(year, 0, 1); t.setDate(1 + ((1 - t.getDay() + 7) % 7));
-    if (t.getDate() === 1) t.setDate(2);
+    if (t.getDate() === 1) t.setDate(3);
     return `${year}-01-${String(t.getDate()).padStart(2, "0")}`;
   },
   plusDays(iso, n) {
@@ -105,7 +105,7 @@ const STATE = {
   // committee takes it from the table (or the full house votes to take it from the committee).
   heldAction: "Tabled in committee",
   heldLabel: "Tabled",
-  heldTip: "The committee voted to table it, setting it aside. It stays there unless the committee takes it from the table, or a majority of the full house votes to take it from the committee.",
+  heldTip: "The committee voted to table it, setting it aside. It stays there unless the committee takes it from the table, or the full house votes to take it from the committee (55 votes in the House).",
   heldNote: "tabled: the committee voted to set it aside.",
   // Bills that ended before the session did: voted down or killed on the floor (unless the house reconsiders), or past
   // the transmittal deadline for passing their first house. What the page says about one, instead of what comes next.

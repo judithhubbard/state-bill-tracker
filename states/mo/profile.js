@@ -64,6 +64,8 @@ const STATE = {
     return `${year}-${String(month).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
   lastBillDay: (year) => STATE.plusDays(STATE.nthDay(year, 5, 1, 2), 4),
+  // The budget bills' deadline: the first Friday after the first Monday in May (Art. III, sec. 25).
+  budgetDue: (year) => STATE.plusDays(STATE.nthDay(year, 5, 1, 1), 4),
   sessionEnds: (year) => STATE.lastBillDay(year),
   adjourns: (year) => `${year}-05-30`,
   vetoSession: (year) => STATE.plusDays(STATE.nthDay(year, 9, 1, 2), 2),
@@ -129,7 +131,7 @@ const STATE = {
       gov: [["light", open, last, "15 days a bill"], ["", last, due, "Until mid-July"]],
       events: [
         [open, "up", LEG, MD(open), "The session opens. Bills prefiled since December 1 are read in; the governor gives the State of the State and proposes the budget."],
-        [`${Y}-05-08`, "down", LEG, "Early May", "The budget bills have to pass by 6 p.m. on the Friday a week before the last day."],
+        [STATE.budgetDue(Y), "down", LEG, "Early May", "The budget bills have to pass by 6 p.m. on the Friday a week before the last day."],
         [last, "down", LEG, MD(last), "The last day to pass bills (6 p.m.). Bills that didn't pass die."],
         [due, "up", LEG, MD(due), "The governor's last day on the session's bills; any not acted on become law without a signature."],
         [`${Y}-08-28`, "down", LEG, "Aug. 28", "Most new laws take effect."],
@@ -145,7 +147,7 @@ const STATE = {
 
   commIntro: [
     ["The leaders send bills to committees.", "The Speaker refers House bills to committees, and the President Pro Tem refers Senate bills. Committees hold a public hearing, then vote in an executive session; a bill they don't vote out dies there."],
-    ["House bills go through a second committee.", "A bill the House's standing committee votes out goes to one of its Rules committees (Administrative, Legislative or Regulatory Oversight), which votes again before it can reach the floor. Bills that cost more than $100,000 also go to Fiscal Review in the House or Fiscal Oversight in the Senate."],
+    ["House bills go through a second committee.", "A bill the House's standing committee votes out goes to one of its Rules committees (Administrative or Legislative), which votes again before it can reach the floor. Bills that cost more than $250,000 also go to Fiscal Review in the House or Fiscal Oversight in the Senate."],
     ["Two floor votes in each house.", "A bill is first \"perfected\" (debated, amended and approved by voice) and then \"third read and passed\" by a recorded vote of a majority of the house's members (82 representatives, 18 senators)."],
   ],
   stageText: {
@@ -198,8 +200,8 @@ const STATE = {
     "Rules - Administrative": "One of the House's Rules committees: bills voted out of a standing committee come here for a second vote before they can reach the floor.",
     "Rules - Legislative": "One of the House's Rules committees: bills voted out of a standing committee come here for a second vote before they can reach the floor.",
     "Rules - Regulatory Oversight": "One of the House's Rules committees: bills voted out of a standing committee come here for a second vote before they can reach the floor.",
-    "Fiscal Review": "House bills that would cost the state more than $100,000 a year go here after they're perfected.",
-    "Fiscal Oversight": "Senate bills that would cost the state more than $100,000 a year go here before the final vote.",
+    "Fiscal Review": "House bills that would cost or save the state more than $250,000 in any of their first three years go here after they're perfected, as do Senate bills before the House's final vote and conference reports.",
+    "Fiscal Oversight": "Senate bills that would change the state's spending or revenue by more than $250,000 in any of their first three years go here before the final vote.",
     "Budget": "Writes the House's version of the budget bills, which start in the House.",
     "Appropriations": "Writes the Senate's version of the budget bills.",
   },

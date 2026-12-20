@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "twins",
-  unsigned: [{ law: "Not signed in 3 days: becomes law", tip: "Not counting Sundays." }, { dies: "Not signed 14 days after the session: dies (pocket veto)", term: "pocket veto", tip: "A bill passed in the session's last 3 days, as many are, dies if not signed within 14 days after the session ends, with no veto to override." }],
+  unsigned: [{ law: "Not signed in 3 days: becomes law", tip: "Not counting Sundays." }, { dies: "Not signed 14 days after the session: dies (pocket veto)", term: "pocket veto", tip: "A bill passed in the last 3 days of the second year's session, as many are, dies if not signed within 14 days after the Legislature finally adjourns, with no veto to override." }],
   override: "Two-thirds can override",
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -108,11 +108,15 @@ const STATE = {
   govDeadline(iso, session, special) {
     if (!iso) return null;
     if (special) return STATE.plusDays(iso, 14);  // (a special session's bills pass at its close)
-    const end = STATE.adjourns(+iso.slice(0, 4));
-    if (iso >= STATE.plusDays(end, -3) && iso <= STATE.plusDays(end, 14)) return STATE.plusDays(end, 14);
+    // (Only the second year's adjournment is final: the first year's, to a day the next year, is an interim one, and the
+    // 3 days still apply (State v. Hoppe, 1974; House Research's "Veto Procedures"; in 2025 every bill was signed
+    // within 4 days of delivery, in 2026 up to 7 after). The last 3 days: the adjournment's day and the two before it. Second years are even: each Legislature opens in an
+    // odd year.)
+    const y = +iso.slice(0, 4), end = STATE.adjourns(y);
+    if (y % 2 === 0 && iso >= STATE.plusDays(end, -2) && iso <= STATE.plusDays(end, 14)) return STATE.plusDays(end, 14);
     return STATE.plusWeekdays(iso, 3);
   },
-  dueLabel: () => "Governor's decision due (3 days, not counting Sundays; 14 days after the session ends for bills passed at its close)",
+  dueLabel: () => "Governor's decision due (3 days, not counting Sundays; 14 days after the second year's session for bills passed at its close)",
 
   passedBothBy: (session) => STATE.plusDays(STATE.adjourns(session + 1), 14),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
@@ -122,18 +126,18 @@ const STATE = {
   waitingLine(live) {
     if (!live) return "";
     const t = isoToday(), y = +t.slice(0, 4), s = DATA.session, a = STATE.adjourns(y);
-    if (t > a && y >= s && y <= s + 1) {
+    if (t > a && y === s + 1) {
       const due = STATE.plusDays(a, 14);
       if (t <= due) return `The governor must sign these by ${fmtDate(due)}, or they die`;
-      if (y === s + 1) return "";
+      return "";
     }
-    return "Once sent, the governor has 3 days; at the session's end, 14 days to sign, or they die";
+    return "Once sent, the governor has 3 days; at the end of the second year's session, 14 days to sign, or they die";
   },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are signed by the Speaker and the President of the Senate and presented to the governor, usually within a few days."],
   passedBothNext: () => ({
     what: "it goes to the governor, who has 3 days to sign or veto it.",
     term: "3 days",
-    tip: "Not counting Sundays; a bill the governor doesn't act on becomes law. For bills passed in the session's last 3 days, the governor has 14 days after adjournment, and a bill not signed by then doesn't become law. The governor can veto items in a spending bill; overriding a veto takes two-thirds of each house.",
+    tip: "Not counting Sundays; a bill the governor doesn't act on becomes law. For bills passed in the last 3 days of the second year's session, the governor has 14 days after adjournment, and a bill not signed by then doesn't become law. The governor can veto items in a spending bill; overriding a veto takes two-thirds of each house.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -176,7 +180,7 @@ const STATE = {
   chairAsks: {},
 
   // Special sessions, for the note above the list.
-  specials: { 2025: "Most of the 2025 budget passed in a one-day special session on June 9, 2025: its 15 laws are here, marked “1st special”, and the regular-session omnibus bills they replaced say so in their history." },
+  specials: { 2025: "Most of the 2025 budget passed in a special session in June 2025: its 15 laws are here, marked “1st special”, and the regular-session omnibus bills they replaced say so in their history." },
   // The note above the bill list between sessions (empty while the Legislature meets).
   sessionNotice(raw) {
     const t = isoToday(), y = raw.session, sp = STATE.specials[y] ? ` ${STATE.specials[y]}` : "";
@@ -194,7 +198,7 @@ const STATE = {
     const LEG = 112, o1 = STATE.opens(Y), a1 = STATE.adjourns(Y), o2 = STATE.opens(Y + 1), a2 = STATE.adjourns(Y + 1);
     return {
       leg: [["", o1, a1, "First session"], ["light", a1, o2, "Interim"], ["", o2, a2, "Second session"], ["light", a2, `${Y + 1}-12-31`, "Interim"]],
-      gov: [["light", o1, STATE.plusDays(a1, 14), "Acts on bills"], ["light", o2, STATE.plusDays(a2, 14), "Acts on bills"]],
+      gov: [["light", o1, STATE.plusDays(a1, 3), "Acts on bills"], ["light", o2, STATE.plusDays(a2, 14), "Acts on bills"]],
       events: [
         [o1, "up", LEG, MD(o1), "The Legislature convenes."],
         [`${Y}-03-15`, "down", LEG, "March–April", "Committee deadlines: a bill has to clear its policy committees, then its finance committees, by set dates (Joint Rule 2.03), or it waits for the next year."],
@@ -203,7 +207,7 @@ const STATE = {
         [a2, "down", LEG, MD(a2), "The constitutional deadline. Bills that didn't pass both houses die."],
         [`${Y}-08-01`, "up", LEG, "Aug 1", "Most new laws take effect August 1; budget laws July 1."],
       ],
-      note: "The governor has 3 days (not counting Sundays) to act during the session, and 14 days after it adjourns for bills passed in its last 3 days.",
+      note: "The governor has 3 days (not counting Sundays) to act, and, at the end of the second year, 14 days after the Legislature adjourns for bills passed in its last 3 days.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -233,7 +237,7 @@ const STATE = {
     "Approved by its committees and on the General Register (House) or General Orders (Senate), waiting for a floor vote.",
     "Passed the House or the Senate, but not both. The other house usually votes on it in place of its own companion bill; if it changes the bill, the first house has to agree, or a conference committee works out the differences.",
     "Passed both houses. The Speaker and the President of the Senate sign it, then it goes to the governor.",
-    "Sent to the governor, who has 3 days (not counting Sundays), or 14 days after the session for bills passed at its close.",
+    "Sent to the governor, who has 3 days (not counting Sundays), or, at the end of the second year, 14 days for bills passed at its close.",
     "Became law: signed, or (during the session) not returned within 3 days. A chapter of the session laws.",
     "Vetoed by the governor. Overriding takes two-thirds of each house.",
   ],

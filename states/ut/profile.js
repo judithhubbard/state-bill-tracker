@@ -41,14 +41,15 @@ const STATE = {
     return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))}: status, text, votes and fiscal note`)).join("<br>");
   },
 
-  // The general session opens the third Tuesday of January and lasts 45 days (Utah Constitution, Art. VI, sec. 16).
+  // The general session opens the Tuesday after the third Monday of January (Utah Code 36-3-201: January 22 in 2030, not
+  // the 15th) and lasts 45 days, not counting holidays (Utah Constitution, Art. VI, sec. 16).
   // `dated` holds a year whose last day differs.
   dated: {},
   nth(year, month, weekday, nth) {
     const t = new Date(year, month - 1, 1); t.setDate(1 + ((weekday - t.getDay() + 7) % 7) + 7 * (nth - 1));
     return `${year}-${String(month).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
-  opens: (year) => STATE.nth(year, 1, 2, 3),
+  opens: (year) => STATE.plusDays(STATE.nth(year, 1, 1, 3), 1),
   plusDays(iso, n) {
     const [y, m, d] = iso.split("-").map(Number), t = new Date(y, m - 1, d + n);
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
@@ -83,7 +84,7 @@ const STATE = {
   passedBothNext: () => ({
     what: "it goes to the governor, who can sign or veto it.",
     term: "sign or veto it",
-    tip: "First the Speaker and the Senate President sign it. The governor can veto items in a budget bill. A bill the governor doesn't act on becomes law.",
+    tip: "First the Speaker and the Senate President sign it. The governor can veto items of appropriation in any bill. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -153,7 +154,7 @@ const STATE = {
     "Passed both houses. The Speaker and the Senate President sign it, then it goes to the governor.",
     "Sent to the governor, who has 10 days (not counting Sundays) during the session or 20 days after it.",
     "Signed into law (or became law without the governor's signature, or over a veto).",
-    "Vetoed by the governor. Overriding a veto takes two-thirds of each house.",
+    "Vetoed by the governor. Overriding a veto takes two-thirds of each house's members.",
   ],
   pastStageTips: [
     "Never got out of the Rules Committee or a standing committee before the session adjourned.",

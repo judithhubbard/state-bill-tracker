@@ -249,8 +249,8 @@ const CASES = {
     cases: [
       [2025, "2025-03-14", "2025-03-18", "mid-session Friday, Sunday skipped"],
       [2025, "2025-05-14", "2025-05-17", "before the last three days"],
-      [2025, "2025-05-19", "2025-06-02", "last day (May 19): 14 days after adjournment"],
-      [2025, "2025-05-21", "2025-06-02", "presented after adjournment, passed in the last days"],
+      [2025, "2025-05-19", "2025-05-22", "first year's last day (May 19): an interim adjournment, so 3 days (State v. Hoppe)"],
+      [2025, "2025-05-21", "2025-05-24", "presented after the first year's adjournment: 3 days"], [2025, "2026-05-16", "2026-06-01", "second year, two days before the last: 14 days after adjournment"], [2025, "2026-05-14", "2026-05-18", "second year, before the last three days: 3 days"],
       [2025, "2026-03-14", "2026-03-18", "second year, Saturday delivery"],
       [2025, "2026-05-18", "2026-06-01", "second year's last day"],
     ],
@@ -297,6 +297,7 @@ const CASES = {
   nd: {
     rule: "N.D. Const. Art. V, sec. 9: \"While the legislative assembly is in session, a bill becomes law if the governor neither signs nor vetoes it within three legislative days after its delivery to the governor. If the legislative assembly is not in session, a bill becomes law if the governor neither signs nor vetoes it within fifteen days, Saturdays and Sundays excepted, after its delivery to the governor.\" Legislative days are taken as Monday-Friday (the Assembly's usual week). 2025's session adjourned May 2 (the profile's date). A bill whose three legislative days outrun the adjournment is read as not in session: 15 weekdays from delivery (the Legislative Council's newsletter of May 9, 2025: \"After the Legislative Assembly has adjourned, the Governor has 15 days from the date of delivery to act on a bill, Saturdays and Sundays excepted.\").",
     cases: [
+      [2025, "2026-01-21", "2026-02-11", "delivered as that session sat: its end comes first, so 15 weekdays"],
       [2025, "2025-03-10", "2025-03-13", "mid-session, delivered Monday: Tue-Thu"],
       [2025, "2025-04-14", "2025-04-17", "mid-session, delivered Monday"],
       [2025, "2025-03-13", "2025-03-18", "delivered Thursday: Fri, Mon, Tue (Saturday is not a legislative day)"],
