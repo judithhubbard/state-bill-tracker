@@ -81,6 +81,68 @@ def gc_people(tok, end):
             "before": (before.get("total") or 0) - (before.get("total_events") or 0)}
 
 
+def gc_flows():
+    """Where visits went after the page they started on (2026-12-20, the owner: "if they arrive on the main page, where
+    do they go? If they arrive on a bill page?"), from GoatCounter's export of single page views (kept since Dec 19's
+    evening): each visit's own session code (GoatCounter's, short-lived, naming no one), its pages in order. Counts only:
+    {kind of first page: {"n": visits, "next": {what came next: visits}}}, or a reason it couldn't be read. One export an
+    hour is allowed; the page is remade hourly. The key: GOATCOUNTER_EXPORT_TOKEN (or ~/.goatcounter_export_token)."""
+    import csv, gzip, io
+    tok = os.environ.get("GOATCOUNTER_EXPORT_TOKEN") or ""
+    if not tok:
+        try:
+            tok = open(os.path.expanduser("~/.goatcounter_export_token")).read().strip()
+        except OSError:
+            return "no export key"
+    def call(path, body=None):
+        req = urllib.request.Request(G.SITE + path, data=json.dumps(body).encode() if body is not None else None,
+                                     headers={"Authorization": "Bearer " + tok, "Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.read()
+    try:
+        x = json.loads(call("export", {"format": "csv"}))
+        for _ in range(30):
+            time.sleep(5)
+            st = json.loads(call(f"export/{x['id']}"))
+            if st.get("finished_at"):
+                break
+        else:
+            return "the export didn’t finish in time"
+        raw = call(f"export/{x['id']}/download")
+    except urllib.error.HTTPError as e:
+        return "GoatCounter allows one export an hour; next hour’s update will have it" if e.code == 429 else f"export failed (HTTP {e.code})"
+    except Exception as e:
+        return f"export failed ({type(e).__name__})"
+    try:
+        raw = gzip.decompress(raw)
+    except OSError:
+        pass
+    rows = list(csv.reader(io.StringIO(raw.decode("utf-8", "replace"))))
+    head, rows = rows[0], rows[1:]
+    col = {h.lstrip("0123456789"): i for i, h in enumerate(head)}   # (the first heading carries the format's number: "2Path")
+    visits = collections.defaultdict(list)
+    for r in rows:
+        if len(r) < len(head) or r[col["Bot"]] not in ("0", "") or r[col["Path"]].startswith("/admin"):
+            continue
+        visits[r[col["Session"]]].append((r[col["Date"]], r[col["Event"]] in ("1", "true"), r[col["Path"]]))
+    out = {}
+    for xs in visits.values():
+        xs.sort()
+        pv = [p for _, ev, p in xs if not ev]
+        if not pv:
+            continue
+        first = E.page_kind(pv[0])[0]
+        nxt = next((E.page_kind(p)[0] for p in pv[1:] if p.rstrip("/") != pv[0].rstrip("/")), None)
+        if not nxt:
+            evs = [p.lstrip("/") for _, ev, p in xs if ev]
+            nxt = ("Stayed and opened a bill there" if any(e.startswith("opened/") for e in evs) else
+                   "Stayed and used the page" if any(not e.startswith(("unique/", "visit/", "watchlist/")) for e in evs) else "Left")
+        o = out.setdefault(first, {"n": 0, "next": {}})
+        o["n"] += 1
+        o["next"][nxt] = o["next"].get(nxt, 0) + 1
+    return {"since": min((r[col["Date"]] for r in rows), default=""), "flows": out}
+
+
 def gc_crawlers(end):
     tok = G.crawler_token()
     if not tok:
@@ -425,11 +487,24 @@ def build(gp, cr, gs, em, now):
         st_pages.setdefault(r["path"].split("/")[1], []).append(r)
     for (st, _), n in opened.items():
         st_open[st] = st_open.get(st, 0) + n
-    srows = sorted(set(st_pages) | set(st_open), key=lambda s: -(sum(r["count"] for r in st_pages.get(s, [])) + st_open.get(s, 0)))
+    srows = sorted(set(st_pages) | set(st_open) | {r["path"].split("/")[1] for r in pages if re.match(r"^/[a-z]{2}(?:/|$)", r["path"])},
+                   key=lambda s: -(sum(r["count"] for r in pages if r["path"].startswith(f"/{s}/") or r["path"] == f"/{s}") + st_open.get(s, 0)))
     tables = []
     if srows:
-        tables.append(table("State", [(link(f"/{s}/", NAMES[s]), sum(r["count"] for r in st_pages.get(s, [])), st_open.get(s, 0))
-                                      for s in srows[:12] if s in NAMES], ["Main page visits", "Bills opened"]))
+        # Visitors: each browser once a day for each state whose page it opened (watchlist/<st>/<size>, sent once a day
+        # per state: 2026-12-20, the owner asked for different visitors beside the visits).
+        st_people = collections.Counter()
+        for k, r in ev.items():
+            m = re.fullmatch(r"watchlist/([a-z]{2})/(?:none|1-5 bills|6-20 bills|21\+ bills)", k)
+            if m:
+                st_people[m.group(1)] += r["count"]
+        st_any = collections.Counter()   # (every page of the state: its main page, sessions, bill and people pages)
+        for r in pages:
+            m = re.match(r"^/([a-z]{2})(?:/|$)", r["path"])
+            if m and m.group(1) in NAMES:
+                st_any[m.group(1)] += r["count"]
+        tables.append(table("State", [(link(f"/{s}/", NAMES[s]), st_people.get(s, 0), st_any.get(s, 0), st_open.get(s, 0))
+                                      for s in srows[:12] if s in NAMES], ["Visitors", "Page visits", "Bills opened"]))
     # Stars and follows, item by item (2026-12-18): starred/<st>/<num>, followed-person/<st>/<slug>, list/followed/<slug>,
     # issue/starred/issues/<issue>/ (bills starred there).
     def per(rx):
@@ -499,7 +574,31 @@ def build(gp, cr, gs, em, now):
     tables.append(page_table("Other", "Other pages", lambda r, k: k[1]))
     front = sum(r["count"] for r, _ in kinds.get("Front page", []))
     parts.append(section("What they came for", f"<div class=two>{''.join(x for x in tables if x)}</div>",
-                         f"The front page: {front:,} visits. “Times opened” counts a bill opened in any list."))
+                         f"The front page: {front:,} visits. State: any of its pages (bills, legislators). Visitors: each "
+                         f"browser once a day for each state. Page visits: each visit once, however many times it reloads. “Times opened” counts a bill opened in any list."))
+
+    # Where they went next (gc_flows()).
+    fl = gp.get("flows")
+    if isinstance(fl, dict) and fl.get("flows"):
+        ONE = {"Bill pages": "a bill page", "State pages": "a state’s page", "Front page": "the front page", "Issues": "an issue page",
+               "Legislator and governor pages": "a legislator’s or governor’s page", "Shared lists": "a shared list", "Other": "another page"}
+        def said(k, kind):
+            if k not in ONE:
+                return k
+            w = ONE[k]
+            return ("another " + w.split(" ", 1)[1]) if k == kind and w.startswith("a ") else w[:1].upper() + w[1:]
+        frows = []
+        for kind, o in sorted(fl["flows"].items(), key=lambda x: -x[1]["n"]):
+            parts_ = "; ".join(f'{esc(said(k, kind))} {100 * c / o["n"]:.0f}%'
+                               for k, c in sorted(o["next"].items(), key=lambda x: -x[1])[:5])
+            frows.append((esc(kind), o["n"], parts_))
+        since = fl.get("since", "")[:16].replace("T", " ")
+        parts.append(section("Where they went next", table("Started on", [(f'{k}<div class=sub>{p}</div>', n) for k, n, p in frows], ["Visits"]),
+                             f"Each visit’s first page and what it did next: another kind of page, or stayed (opened a bill or used the "
+                             f"page), or left. From GoatCounter’s single page views, kept since {esc(since)} UTC; a visit is GoatCounter’s "
+                             f"short-lived session, naming no one."))
+    elif isinstance(fl, str):
+        parts.append(skipped("Where they went next", fl))
 
     # ---- 3. Did they find something ----
     # people/<step>: once a browser a day for each step (tracker.html's personDay(), from 2026-12-20); before it, only
@@ -815,6 +914,7 @@ def main(a):
         now = datetime.now(timezone.utc)
         end = now.strftime("%Y-%m-%dT%H:%M:%SZ")
         gp = gc_people(tok, end)
+        gp["flows"] = gc_flows()
         cr = gc_crawlers(end)
         gs = gsc(now.astimezone(TZ).date() - timedelta(days=1))
         em = email_stats()

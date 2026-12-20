@@ -9839,6 +9839,9 @@ function countVisit() {
     countUse(site || before ? "visit/returning" : "visit/first");
   }
   if (last === today) return;
+  // (Not from a bill's card inside another page, an issue page or a list: the readership page counts this as the
+  // state's visitors, 2026-12-20; the state's own page, opened later that day, counts it then.)
+  if (window.top !== window.self) return;
   try { localStorage.setItem(STORE + "lastvisit", today); } catch (e) {}
   const n = [...WATCH.keys()].filter((k) => k.startsWith(`${DATA.session}:`)).length;
   countUse(`watchlist/${STATE.code}/${n === 0 ? "none" : n <= 5 ? "1-5 bills" : n <= 20 ? "6-20 bills" : "21+ bills"}`);
