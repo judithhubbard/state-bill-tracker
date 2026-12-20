@@ -388,8 +388,10 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   2027 New York's and California's 2025-26 pieces stay while 2027-28's grow: keep the publish's count under 19,500.
 - Committee votes by member: Connecticut and Florida's House built 2026-12-10; Indiana blocked (ask
   apitoken.request@iga.in.gov), the rest not published (notes/committee-votes-survey.md).
-- Bill-view review step 3 (one shared renderer for every view): not approved by the owner yet; the parity test is built
-  (826c41a2).
+- Bill-view review step 2, one `billBody(b, ctx)` for every view (notes/bill-views-review.md section 4): not done, and not
+  worth it before sessions open (2026-12-20). Visitors would see no change; the drift fixes (step 1) and the parity test
+  test/card_parity.js (step 3, 826c41a2, in check.sh) already keep the views alike. Do it only if card_parity keeps
+  catching new differences.
 
 ### Small carried-over fixes
 
