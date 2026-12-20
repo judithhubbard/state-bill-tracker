@@ -24,7 +24,7 @@ out = {}
 root = sys.argv[1]
 for st in sorted(os.listdir(root)):
     path = os.path.join(root, st, "data", "people.json")
-    if len(st) != 2 or not os.path.exists(path):
+    if len(st) not in (2, 3) or not os.path.exists(path):
         continue
     d, rows = json.load(open(path, encoding="utf-8")), {}
     for slug, e in d["m"].items():

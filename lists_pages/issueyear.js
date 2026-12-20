@@ -104,7 +104,7 @@ const IY = (() => {
   }
   // A state after the year (#all-2025-ca: the front page's map) scrolls to its bills, as the year's own page did.
   const toState = () => {
-    const m = /^#all-\d{4}-([a-z]{2})$/.exec(location.hash), h = m && document.getElementById(m[1]);
+    const m = /^#all-\d{4}-([a-z]{2,3})$/.exec(location.hash), h = m && document.getElementById(m[1]);
     const go = () => h.scrollIntoView({ block: "start" });
     if (h) { if (document.readyState === "loading") addEventListener("DOMContentLoaded", go); else setTimeout(go, 0); }
   };

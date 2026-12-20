@@ -119,7 +119,7 @@ def state(st):
             json.dump({"cols": d["cols"], "strings": d.get("strings"), "texts": texts, "session": s, "current": d.get("current")}, open(path, "w"))
         done.append(s)
     return st, done
-states = sys.argv[1:] or re.findall(r'href="([a-z]{2})/"', get(BASE).decode())
+states = sys.argv[1:] or re.findall(r'href="([a-z]{2,3})/"', get(BASE).decode())
 with ThreadPoolExecutor(8) as ex:
     def safe(st):
         try:

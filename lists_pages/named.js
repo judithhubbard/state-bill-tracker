@@ -12,7 +12,7 @@
 // script opens.
 window.NamedLists = (() => {
   const KEY = "abt:lists", MAX = 500, GAP = 10500;
-  const CROSS = /^([-+]?)([a-z]{2}):(\d{4}):([A-Z]{1,7}\d{1,6})$/;
+  const CROSS = /^([-+]?)([a-z]{2,3}):(\d{4}):([A-Z]{1,7}\d{1,6})$/;
   let API = "";
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   // A list kept with a signature in an older form (Your bills' key box wrote [title, bills, intro, notes] until 2026-12-09;

@@ -21,7 +21,7 @@ from datetime import datetime, timedelta, timezone
 
 SITE = "https://statebilltracker.goatcounter.com/api/v0/"
 PAUSE = 1.0
-STAR = re.compile(r"(starred|unstarred)/([a-z]{2})/([A-Za-z0-9.\- ]+)$")
+STAR = re.compile(r"(starred|unstarred)/([a-z]{2,3})/([A-Za-z0-9.\- ]+)$")
 
 
 def token():

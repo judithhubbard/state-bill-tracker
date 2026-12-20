@@ -18,7 +18,7 @@ import { confirmMail, alertMail, newSubscriberMail, page, esc } from "./mail.js"
 
 const SITE = "https://statebilltracker.org";
 const DAY = 864e5;
-const BILL = /^[a-z]{2}:\d{4}:[A-Z]{1,7}\d{1,6}$/;
+const BILL = /^[a-z]{2,3}:\d{4}:[A-Z]{1,7}\d{1,6}$/;
 const EMAIL = /^[^\s@<>"',;:\\()[\]]{1,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
 const MAX_BILLS = 300, MAX_LISTS = 30;
 const SLUG = /^[a-z0-9][a-z0-9-]{0,60}$/;
@@ -26,7 +26,7 @@ const SLUG = /^[a-z0-9][a-z0-9-]{0,60}$/;
 // governor (the President, DC's Mayor) is house "G" with their page's folder, "ny|G|governor|Kathy Hochul" (2026-12-14):
 // their "bills" are those sent to them (build_data.py's write_members()), so a bill reaching the desk is news, and its
 // decision a step of a bill followed (the follows view takes in member_bills).
-const MEMBER = /^[a-z]{2}\|[A-Z]\|[a-z0-9][a-z0-9-]{0,60}\|[^|<>"]{1,80}$/;
+const MEMBER = /^[a-z]{2,3}\|[A-Z]\|[a-z0-9][a-z0-9-]{0,60}\|[^|<>"]{1,80}$/;
 const MAX_MEMBERS = 50;
 const memberList = (x) => [...new Set((Array.isArray(x) ? x : []).filter((m) => typeof m === "string" && MEMBER.test(m)))].slice(0, MAX_MEMBERS);
 const slugList = (x) => [...new Set((Array.isArray(x) ? x : []).filter((s) => typeof s === "string" && SLUG.test(s)))].slice(0, MAX_LISTS);

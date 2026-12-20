@@ -74,7 +74,7 @@ a { color: var(--navy); }
   function merge(name, mine, theirs) {
     if (mine === null) return theirs;
     var a = parse(mine), b = parse(theirs);
-    if (/^abt:(?:[a-z]{2}:)?watch$/.test(name) && isObj(a) && isObj(b)) {
+    if (/^abt:(?:[a-z]{2,3}:)?watch$/.test(name) && isObj(a) && isObj(b)) {
       Object.keys(b).forEach(function (k) {
         var x = a[k] && entry(a[k]), y = entry(b[k]);
         if (!x) a[k] = y;
@@ -83,7 +83,7 @@ a { color: var(--navy); }
       });
       return JSON.stringify(a);
     }
-    if (/^abt:(?:[a-z]{2}:)?log$/.test(name) && isObj(a) && isObj(b)) {
+    if (/^abt:(?:[a-z]{2,3}:)?log$/.test(name) && isObj(a) && isObj(b)) {
       Object.keys(b).forEach(function (k) {
         if (!Array.isArray(b[k])) return;
         var list = Array.isArray(a[k]) ? a[k] : (a[k] = []), ids = {};

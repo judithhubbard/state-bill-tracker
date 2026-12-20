@@ -37,7 +37,7 @@ function allStarred() {
   const out = [];
   try {
     for (let i = 0; i < localStorage.length; i++) {
-      const m = (localStorage.key(i) || "").match(/^abt:([a-z]{2}):watch$/);
+      const m = (localStorage.key(i) || "").match(/^abt:([a-z]{2,3}):watch$/);
       if (!m) continue;
       const st = m[1];
       if (!NAMES[st]) continue;
@@ -50,7 +50,7 @@ function allStarred() {
   return out;
 }
 // A bill in a list across states: "nj:2026:A1234"; "-" in front means oppose, "+" support (lists with `sides`, below).
-const CROSS_RE = /^([-+]?)([a-z]{2}):(\d{4}):([A-Z]{1,7}\d{1,6})$/;
+const CROSS_RE = /^([-+]?)([a-z]{2,3}):(\d{4}):([A-Z]{1,7}\d{1,6})$/;
 const crossKey = (st, session, num) => `${st}:${session}:${baseNum(num)}`;
 // A bill's side on a list (2026-12-06, the owner: no side unless the list's author chose one). Lists saved since then
 // carry `sides: 1` and write "+" for support, "-" for oppose, nothing for no side. Older lists wrote support with no
@@ -375,7 +375,7 @@ const BulkWatch = (() => {
     }
     for (const [slug, f] of Object.entries(readFollows())) {
       if (slug === l.slug || !f) continue;
-      for (const key of f.known || []) { const m = /^([a-z]{2}):(\d{4}):([A-Z]{1,7}\d{1,6}[A-Z]?)$/.exec(key); if (m) add(m[1], m[2], m[3]); }
+      for (const key of f.known || []) { const m = /^([a-z]{2,3}):(\d{4}):([A-Z]{1,7}\d{1,6}[A-Z]?)$/.exec(key); if (m) add(m[1], m[2], m[3]); }
     }
     const go = [], stay = { wrote: 0, noted: 0, side: 0, old: 0, lists: 0 };
     for (const x of rows) {

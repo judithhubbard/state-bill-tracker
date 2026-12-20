@@ -1203,7 +1203,7 @@ def build(folder, st, src, check=lambda url: None, roster=None, fallback=None):
 def refresh(folder, force=False):
     began = time.time()
     st = os.path.basename(os.path.normpath(folder))
-    if not re.fullmatch(r"[a-z]{2}", st) or st == "ny" or not os.path.isdir(folder) or not contacts_files(folder):
+    if not re.fullmatch(r"[a-z]{2,3}", st) or st == "ny" or not os.path.isdir(folder) or not contacts_files(folder):
         return
     src = source(folder, st, force)
     if not src:

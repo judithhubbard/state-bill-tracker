@@ -44,7 +44,7 @@ const IV = (() => {
     const h = location.hash.slice(1);
     if (!ALLPAGE) return "all";
     // (#all-2025: All years showing one year, lists_pages/issueyear.js; #all-2025-ca, at California's bills.)
-    return h === "laws" ? h : /^all(-\d{4}(-[a-z]{2})?)?$/.test(h) ? "all" : "session";
+    return h === "laws" ? h : /^all(-\d{4}(-[a-z]{2,3})?)?$/.test(h) ? "all" : "session";
   }
   // A row for a view: the list's own row, copied, its ids its own (prefix "s~", "l~"), the state named before its number.
   function copy(li, pre, label) {

@@ -23,7 +23,7 @@ const YourLegs = (() => {
     }
     let best = "", when = -1;
     for (let i = 0; i < localStorage.length; i++) {
-      const m = /^abt:([a-z]{2}):(reps|county)$/.exec(localStorage.key(i) || "");
+      const m = /^abt:([a-z]{2,3}):(reps|county)$/.exec(localStorage.key(i) || "");
       if (!m || m[1] === "us" || !NAMES[m[1]] || !get(m[0])) continue;
       const t = +get(`abt:${m[1]}:picked`) || 0;
       if (t > when) { best = m[1]; when = t; }

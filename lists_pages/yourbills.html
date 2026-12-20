@@ -830,7 +830,7 @@ $("bulkadd").addEventListener("click", (e) => {
 (() => {
   try {
     for (const k of Object.keys(localStorage)) {
-      const m = /^abt:([a-z]{2}):(bulkadd|watch)$/.exec(k);
+      const m = /^abt:([a-z]{2,3}):(bulkadd|watch)$/.exec(k);
       if (!m) continue;
       if (m[2] === "bulkadd") { localStorage.removeItem(k); continue; }
       const w = readWatch(m[1]);
@@ -1976,7 +1976,7 @@ function readLogs() {
   const out = [];
   try {
     for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i), m = /^abt:([a-z]{2}):log$/.exec(k || "");
+      const k = localStorage.key(i), m = /^abt:([a-z]{2,3}):log$/.exec(k || "");
       if (!m) continue;
       let o = {};
       try { o = JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) {}
@@ -2034,15 +2034,15 @@ addEventListener("abt:named", (e) => {
 });
 // A change in another tab (a star on a state's page, a list edited or followed): redraw, and keep the shared list in step.
 addEventListener("storage", (e) => {
-  if (/^abt:([a-z]{2}):watch$/.test(e.key || "")) { draw(); redrawAll(); recount(); }
+  if (/^abt:([a-z]{2,3}):watch$/.test(e.key || "")) { draw(); redrawAll(); recount(); }
   if (e.key === WatchRows.news.KEY) { redrawAll(); recount(); if (ITEMS.length) drawNews(); }
   // (An action logged or a follow-up answered, here in a bill's card or on a state's page: the list, and the rows' lines.)
-  if (/^abt:[a-z]{2}:(?:log|followups)$/.test(e.key || "")) { drawActs(); if (ITEMS.length) { drawStarred(ITEMS); starSum(); } }
+  if (/^abt:[a-z]{2,3}:(?:log|followups)$/.test(e.key || "")) { drawActs(); if (ITEMS.length) { drawStarred(ITEMS); starSum(); } }
   if (e.key === NAMED || e.key === PUB) { syncTabs(); drawLists(); }
   if (e.key === NamedLists.ORDER) syncTabs();
   if (e.key === IssueFollow.KEY) { for (const k of Object.keys(FI)) delete FI[k]; syncTabs(); drawIssues(); }
   if (e.key === MemberFollow.KEY) { for (const k of Object.keys(FM)) if (!MemberFollow.read()[k]) delete FM[k]; syncTabs(); drawMembers(); }
-  if (e.key === Home.KEY || /^abt:[a-z]{2}:(reps|county)$/.test(e.key || "")) drawYours();
+  if (e.key === Home.KEY || /^abt:[a-z]{2,3}:(reps|county)$/.test(e.key || "")) drawYours();
   if (e.key === FOLLOWS) {
     const had = new Set([...TABS.keys()]);
     syncTabs();

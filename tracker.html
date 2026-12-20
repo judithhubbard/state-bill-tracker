@@ -2232,7 +2232,7 @@ if (STORE === "abt:ny:") (function moveNewYork() {
   try {
     if (localStorage.getItem("abt:ny:moved")) return;
     const ours = (k) => /^\d{3}[13579]:[AS]\d+$/.test(k);
-    const SITE_WIDE = /^abt:(follows|supportnote|issueview|tabseen|lists|all:|yourbills:|[a-z]{2}:)/;
+    const SITE_WIDE = /^abt:(follows|supportnote|issueview|tabseen|lists|all:|yourbills:|[a-z]{2,3}:)/;
     for (const name of Object.keys(localStorage)) {
       if (!name.startsWith("abt:") || SITE_WIDE.test(name)) continue;
       const rest = name.slice(4), to = "abt:ny:" + rest;
@@ -9704,7 +9704,7 @@ function anyStars() {
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i) || "";
-      if (/^abt:([a-z]{2}):watch$/.test(k) && Object.keys(JSON.parse(localStorage.getItem(k) || "{}") || {}).length) return true;
+      if (/^abt:([a-z]{2,3}):watch$/.test(k) && Object.keys(JSON.parse(localStorage.getItem(k) || "{}") || {}).length) return true;
     }
   } catch (e) {}
   return false;
@@ -9835,7 +9835,7 @@ function countVisit() {
   let last = null, site = null, before = false;
   try {
     last = localStorage.getItem(STORE + "lastvisit"); site = localStorage.getItem("abt:lastvisit");
-    before = Object.keys(localStorage).some((k) => /^abt:[a-z]{2}:lastvisit$/.test(k));
+    before = Object.keys(localStorage).some((k) => /^abt:[a-z]{2,3}:lastvisit$/.test(k));
   } catch (e) { return; }
   const today = isoToday();
   if (site !== today) {
@@ -10248,7 +10248,7 @@ function allStars() {
   let n = 0;
   try {
     for (let i = 0; i < localStorage.length; i++) {
-      const m = (localStorage.key(i) || "").match(/^abt:([a-z]{2}):watch$/);
+      const m = (localStorage.key(i) || "").match(/^abt:([a-z]{2,3}):watch$/);
       if (!m) continue;
       const k = Object.keys(JSON.parse(localStorage.getItem(localStorage.key(i)) || "{}") || {}).filter((x) => /^\d{4}:[A-Z]/.test(x)).length;
       if (k) { n += k; sts.add(m[1]); }
@@ -13168,7 +13168,8 @@ function decode(raw) {
 // True once the current session's second year has had no floor votes for three weeks.
 const floorVotesOver = () => WR.floorVotesOver();
 // A bill's number as shown where it's a special session's ("HBXC1": "HB 1 (3rd special)"); any other as it is.
-function SN(n) { return BillFacts.specialOf(STATE.code, n) ? BillFacts.numText(STATE.code, n) : n; }
+// (STATE.spacedNums: a place whose numbers read with a word, New York City's "Int 1252", is always shown that way.)
+function SN(n) { return BillFacts.specialOf(STATE.code, n) || STATE.spacedNums ? BillFacts.numText(STATE.code, n) : n; }
 
 // True once the current session is over and its unpassed bills have died with it (Texas between its odd-year
 // sessions, Virginia after its spring session); not New York's, which can still move until December 31.

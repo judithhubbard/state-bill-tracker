@@ -26,7 +26,7 @@ const LISTS = __LISTS__;
 // (Nebraska's amendments, LR5CA, and Michigan's lettered joint resolutions, HJRA, too: tracker.html's HASH_NUM.)
 // ---- The shared part: from here to its end (below), also the stored bill page's script (tools/bill_worker.py), which
 // runs it in the browser with a stand-in for env.ASSETS. So nothing here may use what only a Worker has. ----
-const NUM = /^\/([a-z]{2})\/bill\/(?:(\d{4})\/)?([A-Za-z]{1,7}\d{1,6}[A-Za-z]{0,2}|[A-Za-z]{1,4}JR[A-Za-z])\/?$/;
+const NUM = /^\/([a-z]{2,3})\/bill\/(?:(\d{4})\/)?([A-Za-z]{1,7}\d{1,6}[A-Za-z]{0,2}|[A-Za-z]{1,4}JR[A-Za-z])\/?$/;
 // (Browsers: a few minutes. Cloudflare's cache: a day, under a key that changes with each publish.)
 const CACHE = "public, max-age=300";
 const KEEP = "public, max-age=300, s-maxage=86400";
@@ -499,7 +499,7 @@ function missingPage({ st, name, raw, image }) {
 // each state's items), so only that state's part is decoded. A state with no bills on the issue yet gets a feed with no
 // items (someone can follow it before its first bill); an unknown issue, a 404. (_routes.json sends /issues/*.xml here,
 // all but each issue's own feed.xml, a file.)
-const FEED = /^\/issues\/([a-z0-9-]{1,40})\/([a-z]{2})\.xml$/;
+const FEED = /^\/issues\/([a-z0-9-]{1,40})\/([a-z]{2,3})\.xml$/;
 async function stateFeed(env, url, id, st) {
   const r = await env.ASSETS.fetch(new Request(`${url.origin}/issues/${id}/by-state.txt`));
   const raw = r.ok ? new Uint8Array(await r.arrayBuffer()) : null;
@@ -545,7 +545,7 @@ function places(sts) {
 function listTags(l, slug) {
   const codes = Array.isArray(l.bills) ? l.bills : [];
   const sts = l.state === "all"
-    ? [...new Set(codes.map((b) => String(b).replace(/^[-+]/, "").split(":")[0]).filter((s) => /^[a-z]{2}$/.test(s)))].sort()
+    ? [...new Set(codes.map((b) => String(b).replace(/^[-+]/, "").split(":")[0]).filter((s) => /^[a-z]{2,3}$/.test(s)))].sort()
     : [l.state];
   const n = codes.length, title = String(l.title || "").trim() || "A shared list of bills";
   const where = sts.length ? ` in ${places(sts)}` : "";
@@ -651,7 +651,7 @@ const GROUP_STYLE = `
 // the folder (/ny/, /ny/2023, a name that isn't a member's) is passed to the files as before. As Pages did for the folders:
 // /ny/kelles and /ny/kelles/index.html are forwarded (308) to /ny/kelles/, and /ny/kelles// is the page too. The parsed
 // file is kept while its ETag is the same, so a warm isolate reads only the file's headers.
-const PERSON = /^\/([a-z]{2})\/([a-z0-9][a-z0-9-]*)(\/+|\/index\.html|\/index)?$/;
+const PERSON = /^\/([a-z]{2,3})\/([a-z0-9][a-z0-9-]*)(\/+|\/index\.html|\/index)?$/;
 const PEOPLE = new Map();
 async function people(env, origin, st) {
   const r = await env.ASSETS.fetch(new Request(`${origin}/${st}/data/people.json`));

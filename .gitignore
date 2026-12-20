@@ -200,3 +200,6 @@ data/dc/*
 !data/*/light_*.json.gz
 # The contacts audit's snapshots (tools/contacts_audit.py; kept in an Actions cache).
 .contacts-audit/
+data/nyc/*
+!data/nyc/district_towns.json
+!data/nyc/district_names.json

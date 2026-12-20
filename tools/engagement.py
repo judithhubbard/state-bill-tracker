@@ -132,7 +132,7 @@ def page_kind(p):
     """(group, label, link) for a page's path, or None for an event."""
     if p in ("/", ""):
         return "Front page", "Front page", "/"
-    m = re.match(r"^/([a-z]{2})(/.*)?$", p)
+    m = re.match(r"^/([a-z]{2,3})(/.*)?$", p)
     if m and m.group(1) in NAMES:
         st, rest = m.group(1), (m.group(2) or "").rstrip("/")
         b = re.match(r"^/bill/(.+)$", rest)
@@ -262,11 +262,11 @@ def build(w, m, now):
     def bills(d):
         out = {}
         for p, n in d["ev"].items():
-            mm = re.match(r"^opened/([a-z]{2})/(.+)$", p)
+            mm = re.match(r"^opened/([a-z]{2,3})/(.+)$", p)
             if mm and mm.group(1) in NAMES:
                 out[(mm.group(1), mm.group(2))] = out.get((mm.group(1), mm.group(2)), 0) + n
         for r in d["pages"]:
-            mm = re.match(r"^/([a-z]{2})/bill/([^/]+)$", r["path"])
+            mm = re.match(r"^/([a-z]{2,3})/bill/([^/]+)$", r["path"])
             if mm and mm.group(1) in NAMES:
                 k = (mm.group(1), mm.group(2))
                 out.setdefault(k, 0)

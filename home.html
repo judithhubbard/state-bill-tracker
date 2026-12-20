@@ -1573,14 +1573,14 @@ document.addEventListener("click", (e) => {
     : a.closest("#goLast") ? "last state" : "";
   if (from) countUse(`home/to a state/${from}${issue ? " (topic)" : ""}`);
   // The state it goes to is "your state" next time (a bill's link from search too: its state's page sets it anyway).
-  const st = (a.getAttribute("href") || "").match(/^([a-z]{2})\//);
+  const st = (a.getAttribute("href") || "").match(/^([a-z]{2,3})\//);
   if (st && built[st[1].toUpperCase()]) try { localStorage.setItem("abt:laststate", st[1]); } catch (err) {}
 });
 // The last state page visited (abt:laststate), as a link under the search box.
 {
   let mine = "";
   try { mine = localStorage.getItem("abt:laststate") || ""; } catch (e) {}
-  if (/^[a-z]{2}$/.test(mine) && built[mine.toUpperCase()]) {
+  if (/^[a-z]{2,3}$/.test(mine) && built[mine.toUpperCase()]) {
     const last = document.getElementById("goLast");
     last.href = built[mine.toUpperCase()];
     last.textContent = mine === "us" ? "Back to bills in Congress \u2192" : `Back to ${NAMES[mine.toUpperCase()]}\u2019s bills \u2192`;
@@ -1659,7 +1659,7 @@ let mineDrawn = "";
 function anyStars() {
   try {
     for (let i = 0; i < localStorage.length; i++) {
-      const m = (localStorage.key(i) || "").match(/^abt:([a-z]{2}):watch$/);
+      const m = (localStorage.key(i) || "").match(/^abt:([a-z]{2,3}):watch$/);
       if (m && Object.keys(readWatch(m[1])).length) return true;
     }
   } catch (e) {}
@@ -1701,7 +1701,7 @@ async function drawMine() {
   // Storage can be blocked (some private windows): then there's nothing starred.
   try {
     for (let i = 0; i < localStorage.length; i++) {
-      const m = (localStorage.key(i) || "").match(/^abt:([a-z]{2}):watch$/);
+      const m = (localStorage.key(i) || "").match(/^abt:([a-z]{2,3}):watch$/);
       if (!m) continue;
       const st = m[1], w = readWatch(st), keys = Object.keys(w);
       if (keys.length && (NAMES[st.toUpperCase()] || st === "us")) lists.push([st, w, keys]);
@@ -1761,10 +1761,10 @@ function markSeen(e) {
 }
 document.getElementById("mine").addEventListener("click", (e) => { if (!starClick(e)) markSeen(e); });
 // Back from a state's page, or a change in another tab: redraw.
-addEventListener("storage", (e) => { if (/^abt:([a-z]{2}):watch$/.test(e.key || "")) drawMine(); });
+addEventListener("storage", (e) => { if (/^abt:([a-z]{2,3}):watch$/.test(e.key || "")) drawMine(); });
 addEventListener("pageshow", () => drawMine());
 // Show the bar at once when this browser has a watchlist, so it doesn't appear late and move the page (drawMine() fills it).
-try { for (let i = 0; i < localStorage.length; i++) if (/^abt:([a-z]{2}):watch$/.test(localStorage.key(i) || "") && localStorage.getItem(localStorage.key(i)) !== "{}") { document.getElementById("mine").hidden = false; break; } } catch (e) {}
+try { for (let i = 0; i < localStorage.length; i++) if (/^abt:([a-z]{2,3}):watch$/.test(localStorage.key(i) || "") && localStorage.getItem(localStorage.key(i)) !== "{}") { document.getElementById("mine").hidden = false; break; } } catch (e) {}
 drawMine();
 // "Find a bill": bills by number ("HB 1234", "hb1234", "H.B. 1234", "A5663") or words in the title, in every built state's
 // and Congress's live sessions (current, and next year's prefiled bills), from search/<st>.json (search_site.py). Nothing

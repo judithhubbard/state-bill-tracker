@@ -14,7 +14,7 @@ const BillEmails = (() => {
     const out = [];
     try {
       for (let i = 0; i < localStorage.length; i++) {
-        const m = /^abt:([a-z]{2}):watch$/.exec(localStorage.key(i));
+        const m = /^abt:([a-z]{2,3}):watch$/.exec(localStorage.key(i));
         if (m) for (const k of Object.keys(JSON.parse(localStorage.getItem(m[0])) || {})) if (/^\d{4}:[A-Z]+\d+$/.test(k)) out.push(`${m[1]}:${k}`);
       }
     } catch (e) { return null; }

@@ -469,10 +469,10 @@ def build(gp, cr, gs, em, now):
     # ---- 2. What they came for ----
     acted, opened = {}, {}
     for k, r in ev.items():
-        m = re.match(r"^acted/([a-z]{2})/([^/]+)/(\w+)$", k)
+        m = re.match(r"^acted/([a-z]{2,3})/([^/]+)/(\w+)$", k)
         if m and m.group(1) in NAMES:
             acted.setdefault((m.group(1), m.group(2)), {})[m.group(3)] = r["count"]
-        m = re.match(r"^opened/([a-z]{2})/(.+)$", k)
+        m = re.match(r"^opened/([a-z]{2,3})/(.+)$", k)
         if m and m.group(1) in NAMES:
             opened[(m.group(1), m.group(2))] = opened.get((m.group(1), m.group(2)), 0) + r["count"]
 
@@ -491,7 +491,7 @@ def build(gp, cr, gs, em, now):
         st_pages.setdefault(r["path"].split("/")[1], []).append(r)
     for (st, _), n in opened.items():
         st_open[st] = st_open.get(st, 0) + n
-    srows = sorted(set(st_pages) | set(st_open) | {r["path"].split("/")[1] for r in pages if re.match(r"^/[a-z]{2}(?:/|$)", r["path"])},
+    srows = sorted(set(st_pages) | set(st_open) | {r["path"].split("/")[1] for r in pages if re.match(r"^/[a-z]{2,3}(?:/|$)", r["path"])},
                    key=lambda s: -(sum(r["count"] for r in pages if r["path"].startswith(f"/{s}/") or r["path"] == f"/{s}") + st_open.get(s, 0)))
     tables = []
     if srows:
@@ -499,12 +499,12 @@ def build(gp, cr, gs, em, now):
         # per state: 2026-12-20, the owner asked for different visitors beside the visits).
         st_people = collections.Counter()
         for k, r in ev.items():
-            m = re.fullmatch(r"watchlist/([a-z]{2})/(?:none|1-5 bills|6-20 bills|21\+ bills)", k)
+            m = re.fullmatch(r"watchlist/([a-z]{2,3})/(?:none|1-5 bills|6-20 bills|21\+ bills)", k)
             if m:
                 st_people[m.group(1)] += r["count"]
         st_any = collections.Counter()   # (every page of the state: its main page, sessions, bill and people pages)
         for r in pages:
-            m = re.match(r"^/([a-z]{2})(?:/|$)", r["path"])
+            m = re.match(r"^/([a-z]{2,3})(?:/|$)", r["path"])
             if m and m.group(1) in NAMES:
                 st_any[m.group(1)] += r["count"]
         tables.append(table("State", [(link(f"/{s}/", NAMES[s]), st_people.get(s, 0), st_any.get(s, 0), st_open.get(s, 0))
@@ -519,8 +519,8 @@ def build(gp, cr, gs, em, now):
                 key = m.groups() if len(m.groups()) > 1 else m.group(1)
                 out[key] = out.get(key, 0) + r["count"]
         return out
-    starred = per(r"^starred/([a-z]{2})/(.+)$")
-    pfollow = per(r"^followed-person/([a-z]{2})/(.+)$")
+    starred = per(r"^starred/([a-z]{2,3})/(.+)$")
+    pfollow = per(r"^followed-person/([a-z]{2,3})/(.+)$")
     lfollow = per(r"^list/followed/([a-z0-9-]+)$")
     istar = per(r"^issue/starred(/issues/.+)$")
     brows = sorted(set(opened) | set(starred), key=lambda b: (-opened.get(b, 0), -starred.get(b, 0)))[:12]
@@ -634,7 +634,7 @@ def build(gp, cr, gs, em, now):
            f'{home["found bills"]:,} found bills, {home["found a page"]:,} a page and {home["found nothing"]:,} nothing.</p>')
     words = {}
     for k, r in ev.items():
-        m = re.match(r"^search/nothing/([a-z]{2})/(.+)$", k) or re.match(r"^home/search/nothing/()(.+)$", k)
+        m = re.match(r"^search/nothing/([a-z]{2,3})/(.+)$", k) or re.match(r"^home/search/nothing/()(.+)$", k)
         if m:
             words[(m.group(1), m.group(2))] = words.get((m.group(1), m.group(2)), 0) + r["count"]
     wrows = [(esc(w) + (f' <span class=dim>{esc(NAMES.get(st, st))}</span>' if st else ' <span class=dim>front page</span>'), n)
@@ -724,7 +724,7 @@ def build(gp, cr, gs, em, now):
     frows.sort(key=lambda x: -x[1])
     sizes = collections.Counter()
     for k, r in ev.items():
-        m = re.fullmatch(r"watchlist/[a-z]{2}/(none|1-5 bills|6-20 bills|21\+ bills)", k)
+        m = re.fullmatch(r"watchlist/[a-z]{2,3}/(none|1-5 bills|6-20 bills|21\+ bills)", k)
         if m:
             sizes[m.group(1)] += r["count"]
     with_stars = sum(n for s, n in sizes.items() if s != "none")

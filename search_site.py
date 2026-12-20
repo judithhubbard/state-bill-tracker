@@ -112,7 +112,7 @@ def main(out):
     total = past_total = 0
     everyone = []
     for st in sorted(os.listdir(out)):
-        if len(st) != 2 or not os.path.exists(os.path.join(out, st, "index.html")):
+        if len(st) not in (2, 3) or not os.path.exists(os.path.join(out, st, "index.html")):
             continue
         everyone += people(os.path.join(out, st), st)
         files = []

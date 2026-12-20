@@ -43,7 +43,7 @@ let fails = 0, checked = 0;
 const fail = (st, what) => { fails++; console.log(`FAIL ${st}: ${what}`); };
 for (const st of fs.readdirSync(site).sort()) {
   const index = path.join(site, st, "index.html");
-  if (!/^[a-z]{2}$/.test(st) || !fs.existsSync(index)) continue;
+  if (!/^[a-z]{2,3}$/.test(st) || !fs.existsSync(index)) continue;
   const tag = /<script type="application\/json" id="bill-data"([^>]*)>/.exec(fs.readFileSync(index, "utf8"));
   if (!tag) { fail(st, "no data tag in index.html"); continue; }
   const attr = (n) => (new RegExp(`${n}="([^"]*)"`).exec(tag[1]) || [])[1] || "";
@@ -99,7 +99,7 @@ for (const st of fs.readdirSync(site).sort()) {
   const pairs = [["me", "HLD307"], ["me", "SLD1"], ["me", "SP12"], ["ny", "S1234A"], ["us", "HR8070"], ["co", "SB26-135"], ["ne", "LB525A"], ["wy", "SF0001"]];
   for (const st of fs.readdirSync(site).sort()) {
     const dir = path.join(site, st, "data");
-    if (!/^[a-z]{2}$/.test(st) || !fs.existsSync(dir)) continue;
+    if (!/^[a-z]{2,3}$/.test(st) || !fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir).filter((x) => /^status_\d+\.json$/.test(x))) {
       const d = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
       for (const r of Object.values(d.bills || {}).slice(0, 400)) pairs.push([st, r[0]]);

@@ -139,7 +139,7 @@ page = page.replace("/*rows.css*/", open("lists_pages/rows.css").read(), 1)
 page = page.replace("LISTS_API_URL", os.environ.get("LISTS_API", "https://state-lists.lists-worker.workers.dev"), 1)
 items, power, after = [], {}, {}
 for s in sorted(os.listdir(out)):
-    if len(s) == 2 and os.path.exists(os.path.join(out, s, "index.html")):
+    if len(s) in (2, 3) and os.path.exists(os.path.join(out, s, "index.html")):
         P = importlib.import_module(f"states.{s}.profile")
         # Party control for the map's colors (balance.py), from the latest member list. Congress (/us/) gets its own
         # tile on the map, colored from the House, the Senate and the President.
@@ -162,7 +162,7 @@ block = "".join(i for _, i in sorted(items))
 # session, 2015 on), for the map's earlier years; only the states built in this run, with each year's day ("_asOf"; the
 # file's "_source" stays out). About 80 KB raw for 11 years, under 5 KB compressed.
 try:
-    shown = {s for s in os.listdir(out) if len(s) == 2 and os.path.exists(os.path.join(out, s, "index.html"))}
+    shown = {s for s in os.listdir(out) if len(s) in (2, 3) and os.path.exists(os.path.join(out, s, "index.html"))}
     past = {y: {k: v for k, v in states.items() if k == "_asOf" or k in shown}
             for y, states in json.load(open(os.path.join("states", "party_history.json"))).items()}
 except (OSError, ValueError):
@@ -201,7 +201,7 @@ page = page.replace('<script type="application/json" id="after">{}</script>',
                     '<script type="application/json" id="after">' + json.dumps(after, ensure_ascii=False).replace("</", "<\\/") + "</script>", 1)
 page = page.replace('<script type="application/json" id="past">{}</script>',
                     '<script type="application/json" id="past">' + json.dumps(past, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>", 1)
-page = re.sub(r'(<ul id="states">\n)(?:    <li><a href="[a-z]{2}/">.*?</li>\n)*', lambda m: m.group(1) + block, page, count=1, flags=re.S)
+page = re.sub(r'(<ul id="states">\n)(?:    <li><a href="[a-z]{2,3}/">.*?</li>\n)*', lambda m: m.group(1) + block, page, count=1, flags=re.S)
 open(os.path.join(out, "index.html"), "w").write(page)
 print("front page:", ", ".join(n.strip() for n, _ in sorted(items)))
 PY
