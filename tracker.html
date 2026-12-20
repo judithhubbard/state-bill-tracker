@@ -3022,7 +3022,8 @@ function renderPipeline() {
   // its note ("Not yet requested by the governor").
   const waitSub = () => (STATE.waitingLine && STATE.waitingLine(DATA.current)) || STATE.passedBothNote(DATA.current);
   const subs = {
-    1: "Approved by committee",
+    // (Not the row's own name again where the stage is called that: New York City's, 2026-12-20.)
+    1: STATE.stageWords?.pipe?.[1] === "Approved by committee" ? "Waiting for a floor vote" : "Approved by committee",
     2: `${HOUSE.S} ${num(oneHouse[HOUSE.S] || 0)} · ${HOUSE[LOW]} ${num(oneHouse[HOUSE[LOW]] || 0)}${oneHouse.differ ? ` · both, in different versions ${num(oneHouse.differ)}` : ""}`,
     3: !amend ? waitSub()
       : amend === counts[3] ? (voters < amend || STATE.amendmentDone ? "Constitutional amendments" : voted === voters ? "Went to the voters" : "Going to the voters")
@@ -3212,7 +3213,8 @@ function statusParts(b) {
   // 2026" under "Passed the Senate", BillFacts.restates() and restateVerb(); 2026-12-09, the owner: "Since" was unclear.)
   const verb = latest && b.stage <= 4 && BillFacts.restates(what, t) ? BillFacts.restateVerb(what, t) : "";
   let small = verb ? `${verb} ${fmtDate(lastDay)}` : `${what} · ${fmtDate(lastDay)}`;
-  const passedOn = () => fmtDate([D.passS, D.passA].sort().pop());
+  // (Only the houses that passed it: an empty one sorted last, and a one-house council's rows read "passed" alone, 2026-12-20.)
+  const passedOn = () => fmtDate([D.passS, D.passA].filter(Boolean).sort().pop());
   if (b.stage === 0 && !DATA.upcoming) {
     const passed = D.passS ? HOUSE.S : D.passA ? HOUSE[LOW] : null;
     // (Where the reset sent it, in the state's words: STATE.resetLine(b, true), "back to the Senate Health Committee".)
@@ -8507,7 +8509,7 @@ function historyBlock(b) {
     // (The other bill's passage, its line not naming it yet: "SB 52 passed the Senate · 21–19".)
     if (step) { step.voted = true; step.seq = seq; if (whose) step.html = step.html.replace(/^Passed the /, `${whose.slice(0, -2)} passed the `); step.html += ` <span class="tally">· ${tally}</span>`; return; }
     // (A state can name the vote itself: Nebraska's floor rounds, STATE.voteWhat.)
-    const what = STATE.voteWhat?.(v) || (v.kind === "F" ? floorVoteWhat(b, v) : `${jointVote(v) ? "" : `${HOUSE[v.house]} `}${esc((v.committee || "").replace(/ (And|Of|The|For|On|In)\b/g, (m, w) => ` ${w.toLowerCase()}`))}${/ommittee$/.test(v.committee || "") ? "" : " Committee"}`);  // (Tennessee's subcommittees)
+    const what = STATE.voteWhat?.(v) || (v.kind === "F" ? floorVoteWhat(b, v) : `${jointVote(v) || Object.keys(STATE.houses || {}).length === 1 ? "" : `${HOUSE[v.house]} `}${esc((v.committee || "").replace(/ (And|Of|The|For|On|In)\b/g, (m, w) => ` ${w.toLowerCase()}`))}${/ommittee$/.test(v.committee || "") ? "" : " Committee"}`);  // (Tennessee's subcommittees)
     // A named floor vote that is itself the passage the record counts (STATE.votePasses: Congress's vote agreeing to the
     // other house's changes) takes that passage's line: "House accepted the Senate's changes · 249–176", not that line
     // and "Passed the House again" under it.

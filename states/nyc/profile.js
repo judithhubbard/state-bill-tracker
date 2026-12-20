@@ -162,7 +162,7 @@ const STATE = {
   ],
   stageWords: {
     pipe: ["In committee", "Approved by committee", "", "Passed the Council", "With the Mayor", "Became law", "Vetoed"],
-    long: ["In committee", "Approved by committee", "", "Passed the Council", "With the Mayor", "Became law", "Vetoed"],
+    long: ["In committee", "Waiting for the full Council's vote", "", "Passed the Council", "With the Mayor", "Became law", "Vetoed"],
     chart: ["In committee", "Committee", "", "Passed", "Mayor", "Law", "Vetoed"],
   },
   stageText: {

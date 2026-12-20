@@ -258,7 +258,9 @@ def record(session, m, d):
         "first": min(days + ([intro] if intro else []), default=f"{session}-01-01"),
         "last": max(days, default=intro or f"{session}-01-01"),
         "cosp": max(0, len(names) - 1),
-        "keyDates": [dates(lambda k: k == "commpass", "first"), "", dates(lambda k: k == "passed", "all"), "",
+        # (Reached the floor: the committee's approval, else the Council's vote itself: a bill the Council passed got past
+        # its committee, recorded or not.)
+        "keyDates": [dates(lambda k: k == "commpass", "first") or dates(lambda k: k == "passed", "first"), "", dates(lambda k: k == "passed", "all"), "",
                      dates(lambda k: k == "sent") if stage >= 4 else "",
                      dates(lambda k: k in ("signed", "nosign", "override")) or (law_day if stage == 5 else ""),
                      dates(lambda k: k == "veto")],
