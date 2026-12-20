@@ -95,8 +95,9 @@ const STATE = {
     ? "Enacted without the Mayor's signature" : b.vers[0].actions.some(([, t]) => /^Signed by the Mayor/.test(t)) ? "Signed by the Mayor" : "Enacted"),
   voteWhat: (v) => (v.kind === "F" && v.committee ? `${esc(v.committee)}` : ""),
 
-  // A Council Period runs from January 2 of the odd year to December 31 of the next; the Council meets all year, with a
-  // summer recess (mid-July to mid-September). Bills not enacted by the end of the period die.
+  // A Council Period runs from noon January 2 of the odd year to noon January 2 two years later (Council Rule 2(13); the
+  // Council is in recess from December 23, so the code ends it December 31); the Council meets all year, with a summer
+  // recess (mid-July to mid-September). Bills without a final reading by the end of the period lapse (Rule 418).
   opens: (year) => `${year}-01-02`,
   sessionEnds: (session) => `${session + 1}-12-31`,
   floorVotesEnd: false,
@@ -105,14 +106,15 @@ const STATE = {
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
   // The District's legal holidays (D.C. Code 1-612.02 and 28-2701), each moved to Friday or Monday when it falls on a
-  // weekend; Inauguration Day (January 20 after a presidential election) too.
+  // weekend (next year's January 1 on a Saturday: Friday, December 31, 1-612.02(b)(1)); Inauguration Day (January 20
+  // after a presidential election) moves only from a Sunday, to Monday (1-612.02(c)).
   holidays(y) {
     const iso = (m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
     const nth = (m, wd, n) => { const t = new Date(y, m - 1, 1); t.setDate(1 + ((wd - t.getDay() + 7) % 7) + 7 * (n - 1)); return iso(m, t.getDate()); };
     const last = (m, wd) => { const t = new Date(y, m, 0); t.setDate(t.getDate() - ((t.getDay() - wd + 7) % 7)); return iso(m, t.getDate()); };
     const fixed = (m, d) => { const t = new Date(y, m - 1, d), w = t.getDay(); if (w === 6) t.setDate(d - 1); if (w === 0) t.setDate(d + 1); return iso(t.getMonth() + 1, t.getDate()); };
-    const out = [fixed(1, 1), nth(1, 1, 3), nth(2, 1, 3), fixed(4, 16), last(5, 1), fixed(6, 19), fixed(7, 4), nth(9, 1, 1), nth(10, 1, 2), fixed(11, 11), nth(11, 4, 4), fixed(12, 25)];
-    if ((y - 1) % 4 === 0) out.push(fixed(1, 20));
+    const out = [fixed(1, 1), new Date(y + 1, 0, 1).getDay() === 6 ? iso(12, 31) : null, nth(1, 1, 3), nth(2, 1, 3), fixed(4, 16), last(5, 1), fixed(6, 19), fixed(7, 4), nth(9, 1, 1), nth(10, 1, 2), fixed(11, 11), nth(11, 4, 4), fixed(12, 25)];
+    if ((y - 1) % 4 === 0) out.push(iso(1, new Date(y, 0, 20).getDay() === 0 ? 21 : 20));
     return out;
   },
   // Days counted without Saturdays, Sundays and holidays.
@@ -123,7 +125,8 @@ const STATE = {
     return day();
   },
   // The Mayor has 10 days, not counting Saturdays, Sundays and holidays, after an act is presented to sign or veto it; an
-  // act not returned in time is enacted without the signature (Home Rule Act sec. 404(e), D.C. Code 1-204.04(e)).
+  // act not returned in time is enacted without the signature, unless a Council recess of 10 days or more prevents its
+  // return (Home Rule Act sec. 404(e), D.C. Code 1-204.04(e); the Secretary receives returns in recesses: Rule 306(c)).
   govDeadline: (iso) => (iso ? STATE.plusWorkdays(iso, 10) : null),
   dueLabel: () => "Mayor's decision due (10 days, not counting Saturdays, Sundays and holidays)",
 
@@ -169,7 +172,7 @@ const STATE = {
   sessionNotice(raw) {
     const t = isoToday(), y = raw.session;
     if (t > STATE.sessionEnds(y))
-      return `${STATE.ls(y)} ended December 31, ${y + 1}. Bills that weren't enacted died; acts already sent to Congress can still become law.`;
+      return `${STATE.ls(y)} is over. Bills that didn't pass their final reading died; acts already sent to Congress can still become law.`;
     return "";
   },
   upcomingNotice: (raw, cur) => `${STATE.ls(raw.session)} begins ${fmtDate(STATE.opens(raw.session))}. Bills appear here as they're introduced. Bills you star now stay on your watchlist.${cur?.url ? ` <a href="${esc(cur.url)}">Back to the ${span(LATEST)} Council Period</a>` : ""}`,
@@ -188,7 +191,7 @@ const STATE = {
         [`${Y}-06-01`, "up", LEG, `May–June ${Y}`, "The Council votes on the budget and its Budget Support Act."],
         [`${Y}-08-01`, "down", LEG, `July–September ${Y}`, "Summer recess; committees hold few hearings."],
         [`${Y + 1}-06-01`, "up", LEG, `May–June ${Y + 1}`, "The second year's budget."],
-        [e, "down", LEG, MDY(e), "The Council Period ends. Bills not enacted die; acts already passed go on to the Mayor and Congress."],
+        [e, "down", LEG, `January 2, ${Y + 2}`, "The Council Period ends. Bills that didn't pass die; acts already passed go on to the Mayor and Congress."],
       ],
       note: "The Council holds a legislative meeting about once a month, where bills get their first and final readings.",
     };
@@ -196,7 +199,7 @@ const STATE = {
   waitingHead: "On the way to the Mayor",
   govYearsNote: "",
   partySource: "",
-  openUntil: (s) => `${STATE.ls(s)} ends December 31, ${s + 1}`,
+  openUntil: (s) => `${STATE.ls(s)} ends January 2, ${s + 2}`,
 
   commIntro: [
     ["Most bills go to a committee.", "The Chairman refers each bill to one of the Council's committees (some to two, one after the other). The committee holds a public hearing, then marks it up: it votes on its own version and a report. Most bills never get a mark-up."],
@@ -232,7 +235,7 @@ const STATE = {
     "Passed the Council but was never sent to the Mayor.",
     "Sent to the Mayor; no signature or veto is recorded.",
   ],
-  outOfTime: "This Council Period is over. Bills that weren't enacted have to be introduced again in the next one.",
+  outOfTime: "This Council Period is over. Bills that didn't pass have to be introduced again in the next one.",
   oddsExits: ["Died in committee", "Died before final reading"],
   fateLabels: { committee: "Died in committee", floor: "Died before final reading" },
 

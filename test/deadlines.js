@@ -53,6 +53,7 @@ const CASES = {
       [2026, "2026-06-10", "2026-06-25", "5 days run past sine die (June 13): 10 days after it, Sundays excepted"],
       [2026, "2026-06-18", "2026-06-25", "after sine die: 10 days after the adjournment, not after delivery"],
       [2027, "2027-07-02", "2027-07-12", "a year with no sine die day yet (taken as June 30): 10 days after it"],
+      [2026, "2026-06-08", "2026-06-25", "the fifth day is sine die (June 13): the adjournment prevents its return, so 10 days after it"],
     ],
   },
   ca: {
@@ -120,6 +121,7 @@ const CASES = {
       [2025, "2025-04-20", "2025-05-14", "transmitted after sine die: 40 days after it"],
       [2025, "2026-03-21", "2026-03-27", "a Saturday: six calendar days"],
       [2025, "2026-04-02", "2026-05-12", "on sine die (2026-04-02): 40 days after it"],
+      [2025, "2026-03-27", "2026-05-12", "the sixth day is sine die (2026-04-02): it adjourned \"prior to the expiration of said six days\", so 40 days after it"],
     ],
   },
   hi: {
@@ -321,6 +323,9 @@ const CASES = {
       [2025, "2026-10-19", "2026-11-02", "B26-0849 (LIMS: response due November 2, 2026)"],
       [2025, "2024-11-08", "2024-11-25", "B25-0049: Veterans Day (November 11) skipped"],
       [2025, "2024-11-19", "2024-12-04", "B25-0010: Thanksgiving (November 28) skipped"],
+      [2021, "2021-12-20", "2022-01-05", "Christmas observed Friday, December 24; New Year's Day 2022 a Saturday, so Friday, December 31, 2021 skipped (1-612.02(b)(1))"],
+      [2027, "2027-12-20", "2028-01-05", "Christmas observed December 24; New Year's Day 2028 a Saturday, so December 31, 2027 skipped"],
+      [2029, "2029-01-12", "2029-01-29", "Martin Luther King Jr. Day (January 15) skipped; Inauguration Day a Saturday, not moved to Friday (1-612.02(c))"],
     ],
   },
   ne: {

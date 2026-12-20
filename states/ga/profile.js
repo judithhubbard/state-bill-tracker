@@ -15,7 +15,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 6 days: becomes law", tip: "6 calendar days; 40 days after the session ends for bills that arrive in its last days." }],
+  unsigned: [{ law: "Not signed in 6 days: becomes law", tip: "6 calendar days; 40 days after the session ends for bills still waiting then or sent after it." }],
   override: "Two-thirds can override",
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -43,9 +43,9 @@ const STATE = {
     return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))}: status, text and votes`)).join("<br>");
   },
 
-  // Each year's session opens the second Monday of January and lasts 40 legislative days, to late March or early April
-  // (the last day is set each year; the ones past are from the floor votes). The General Assembly ends with the second
-  // year's session; bills from the first year carry over.
+  // Each year's session opens the second Monday of January and lasts up to 40 legislative days (Art. III, sec. IV,
+  // para. I), to late March or early April (the last day is set each year; the ones past are from the floor votes). The
+  // General Assembly ends with the second year's session; bills from the first year carry over.
   opens(year) {
     const t = new Date(year, 0, 1); t.setDate(1 + ((1 - t.getDay() + 7) % 7) + 7);
     return `${year}-01-${String(t.getDate()).padStart(2, "0")}`;
@@ -62,7 +62,8 @@ const STATE = {
     const [a, b, c] = iso.split("-").map(Number), t = new Date(a, b - 1, c);
     t.setDate(t.getDate() + 6);
     const end = STATE.adjourns(a);
-    if (ymd(t) <= end) return ymd(t);
+    // A sixth day on the sine die day itself: the adjournment comes "prior to the expiration of said six days" (40 days).
+    if (ymd(t) < end) return ymd(t);
     const [x, y, z] = end.split("-").map(Number);
     return ymd(new Date(x, y - 1, z + 40));
   },
@@ -131,7 +132,7 @@ const STATE = {
         [a2, "down", LEG, MD(a2), "Sine die: bills that didn't pass both houses die."],
         [`${Y}-07-01`, "down", LEG, "July 1", "Most new laws take effect."],
       ],
-      note: "The governor has 6 days to act during the session, and 40 days after it ends for bills that arrive in its last days.",
+      note: "The governor has 6 days to act during the session, and 40 days after it ends for bills still waiting then or sent after it.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -163,7 +164,7 @@ const STATE = {
     "Passed both houses. It goes to the governor.",
     "Sent to the governor, who has 6 days during the session or 40 days after it ends.",
     "Signed into law (an Act), or became law without the governor's signature.",
-    "Vetoed by the governor. Overriding a veto takes two-thirds of each house.",
+    "Vetoed by the governor. Overriding a veto takes two-thirds of each house's members (120 in the House, 38 in the Senate).",
   ],
   pastStageTips: [
     "Never got out of committee before the General Assembly ended.",
@@ -180,10 +181,10 @@ const STATE = {
   secondCommittee: "A bill a committee approves goes to the Rules Committee, which decides which bills reach the floor.",
   // The money step's funding asks for a retirement bill with a cost (tracker.html's fundStep(), 2026-12-03; states/ga/money.py,
   // states/ga/NOTES.md "The money step"). The governor's budget report comes within five days after the General Assembly
-  // organizes (O.C.G.A. § 45-12-74), with the amended budget and the general budget for the year starting July 1 (the
-  // general budget's introduction is its day: DATA.moneyFacts.budget[y].gov). The House Appropriations Committee writes
-  // the House's version first; the House passes it in early March, the Senate in late March, and a conference committee
-  // settles it in the session's last days (its history).
+  // convenes (Const. Art. III, sec. IX, para. II(a)), with the amended budget and the general budget for the year
+  // starting July 1 (the general budget's introduction is its day: DATA.moneyFacts.budget[y].gov). The House
+  // Appropriations Committee writes the House's version first; the House passes it in early March, the Senate in late
+  // March, and a conference committee settles it in the session's last days (its history).
   fundCal: {
     oneBill: true,
     govDue: (y) => {

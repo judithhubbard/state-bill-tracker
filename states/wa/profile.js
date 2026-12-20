@@ -48,8 +48,8 @@ const STATE = {
       full: `Every version of ${n} on the Legislature's site`, step };
   },
 
-  // Each year's session starts the second Monday of January: 105 days in the first year, 60 in the second
-  // (Washington Constitution, Art. II, sec. 12). The biennium runs until the next one starts.
+  // Each year's session starts the second Monday of January (RCW 44.04.010): at most 105 days in the first year, 60 in
+  // the second (Washington Constitution, Art. II, sec. 12). The biennium runs until the next one starts.
   opens(year) {
     const t = new Date(year, 0, 1); t.setDate(1 + ((1 - t.getDay() + 7) % 7) + 7);
     return `${year}-01-${String(t.getDate()).padStart(2, "0")}`;
@@ -213,7 +213,7 @@ const STATE = {
     "Passed both houses. The Speaker and the Senate President sign it, then it goes to the governor.",
     "Delivered to the governor, who has five days (not counting Sundays) during a session, or 20 after it ends.",
     "Signed into law (or became law without the governor's signature), with a chapter number in the session laws.",
-    "Vetoed by the governor. Overriding a veto takes two-thirds of each house.",
+    "Vetoed by the governor. Overriding a veto takes two-thirds of the members present in each house.",
   ],
   pastStageTips: [
     "Never got out of committee before the two-year session ended.",

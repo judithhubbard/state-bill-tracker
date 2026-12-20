@@ -21,8 +21,8 @@ const STATE = {
   // How a session is written: 2025–26 (the 136th General Assembly).
   sessionLabel: (s) => `${s}–${String(s + 1).slice(2)}`,
   // Constitutional amendments (joint resolutions, HJR and SJR) pass both houses once, by three-fifths of the members,
-  // and go to the voters on a day the General Assembly picks, at least 90 days later, at a general or special election;
-  // never to the governor (Ohio Constitution, Art. XVI, Sec. 1). Ohio holds elections every November, so no even-year rule.
+  // and go to the voters on a day the General Assembly picks, at least 90 days after filing, at a general or special
+  // election; never to the governor (Ohio Constitution, Art. XVI, Sec. 1). Ohio holds elections every November, so no even-year rule.
   amendments: true,
   amendmentOnce: true,
   amendmentVote: "both houses, by three-fifths of their members",
@@ -70,9 +70,11 @@ const STATE = {
       full: `${n} as it reads in this version`, step };
   },
 
-  // A General Assembly convenes the first Monday of January of an odd year and sits until December 31 of the next.
+  // A General Assembly convenes the first Monday of January of an odd year and sits until December 31 of the next. If that
+  // Monday is a legal holiday (New Year's Day, or its Monday when it falls on a Sunday: R.C. 1.14), it convenes the next
+  // day (Ohio Constitution, Art. II, sec. 8): January 3, 2023.
   opens(session) {
-    const t = new Date(session, 0, 1); t.setDate(1 + ((1 - t.getDay() + 7) % 7));
+    const t = new Date(session, 0, 1); t.setDate(1 + ((1 - t.getDay() + 7) % 7) + (t.getDay() <= 1 ? 1 : 0));
     return `${session}-01-${String(t.getDate()).padStart(2, "0")}`;
   },
   sessionEnds: (session) => `${session + 1}-12-31`,
@@ -137,7 +139,7 @@ const STATE = {
       events: [
         [open, "up", LEG, MD(open), "The General Assembly convenes."],
         [`${Y}-06-30`, "down", LEG, "June 30", "The two-year operating budget is due before the fiscal year starts July 1."],
-        [`${Y + 1}-11-03`, "up", LEG, "November", "Election; the lame-duck session follows."],
+        [(() => { const n = new Date(Y + 1, 10, 1); return `${Y + 1}-11-0${2 + ((1 - n.getDay() + 7) % 7)}`; })(), "up", LEG, "November", "Election; the lame-duck session follows."],
         [close, "down", LEG, MD(close), "The General Assembly ends. Bills that didn't pass both houses die."],
       ],
       note: "The governor has 10 days (not counting Sundays) to act on a bill.",
@@ -167,7 +169,7 @@ const STATE = {
     "Passed both houses. The presiding officers sign it, then it goes to the governor.",
     "Sent to the governor, who has 10 days (not counting Sundays) to sign or veto it.",
     "Signed into law, or became law without the governor's signature.",
-    "Vetoed by the governor. Overriding a veto takes three-fifths of each house.",
+    "Vetoed by the governor. Overriding a veto takes three-fifths of each house's members (60 in the House, 20 in the Senate).",
   ],
   pastStageTips: [
     "Never got out of committee before the General Assembly ended.",

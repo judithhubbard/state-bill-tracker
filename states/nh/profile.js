@@ -26,8 +26,8 @@ const STATE = {
   // Laws are numbered by chapter: "Chapter 74, Laws of 2025".
   lawWord: "Chapter",
   // A CACR (constitutional amendment concurrent resolution) passes once, by three-fifths of each house's members, then
-  // goes to the voters at the next general election (November of an even year), where it needs two-thirds of the votes
-  // cast; never to the governor (New Hampshire Constitution, Part II, Art. 100).
+  // goes to the voters at the next general election (November of an even year), where it needs two-thirds of those
+  // voting on it; never to the governor (New Hampshire Constitution, Part II, Art. 100).
   amendments: true,
   amendmentOnce: true,
   amendmentVote: "three-fifths of each house's members",
@@ -145,7 +145,7 @@ const STATE = {
 
   commIntro: [
     ["Every bill gets a hearing and a committee vote.", "New Hampshire's committees must report every bill referred to them: \"ought to pass\" (often with an amendment), \"inexpedient to legislate\" (kill it), \"interim study\", or, in the first year of a General Court, \"retained\" or \"re-referred\" to keep working on it into the second."],
-    ["The full House or Senate then votes on the report.", "The committee's report goes to the floor, usually on a consent calendar when the committee agreed; the house can adopt it or overturn it."],
+    ["The full House or Senate then votes on the report.", "The committee's report goes to the floor, usually on a consent calendar when the committee was unanimous and it costs nothing; the house can adopt it or overturn it."],
     ["Bills that cost money go to a second committee.", "A House bill that spends money goes on to Finance, one that changes taxes or fees to Ways and Means; the Senate sends such bills to Finance or Ways and Means."],
   ],
   stageText: {

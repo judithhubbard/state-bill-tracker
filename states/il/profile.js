@@ -26,11 +26,13 @@ const STATE = {
   amendments: true,
   amendmentOnce: true,
   amendmentVote: "both houses, by three-fifths of their members",
-  // The voters decide at the next general election (even years) at least six months after it passes (Art. XIV, sec. 2).
+  // The voters decide at the next general election (even years) at least six months after it passes (Art. XIV, sec. 2):
+  // election day is the Tuesday after the first Monday in November, so a passage by May 3, 2026 goes on 2026's ballot.
   ballotYear(d) {
     const t = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1 + 6, +d.slice(8, 10));
-    let y = t.getFullYear() + (t.getMonth() > 9 ? 1 : 0);
-    return y % 2 ? y + 1 : y;
+    const vote = (y) => { const n = new Date(y, 10, 1); n.setDate(2 + ((1 - n.getDay() + 7) % 7)); return n; };
+    const y = t.getFullYear();
+    return y % 2 ? y + 1 : t > vote(y) ? y + 2 : y;
   },
   ballotEvenYears: true,
   govReach: `<a href="https://gov.illinois.gov/contact-us.html" target="_blank" rel="noopener" data-contact="online|governor">Governor's website</a> · Springfield <a class="phone" href="tel:+12177820244" data-contact="call|governor">(217) 782-0244</a> · Chicago <a class="phone" href="tel:+13128142121" data-contact="call|governor">(312) 814-2121</a>`,
@@ -111,7 +113,7 @@ const STATE = {
     return {
       what: "both houses vote on the governor's changes, usually in the fall veto session.",
       term: "the governor's changes",
-      tip: "If both houses accept them, the bill becomes law with the changes; otherwise it fails, unless both houses override the veto by three-fifths.",
+      tip: "If a majority of each house's members accept them and the governor certifies that they match, the bill becomes law with the changes; otherwise it fails, unless three-fifths of each house's members override the veto.",
       leaders: ["H", "S"],
       leaderAsk: ["bring up the motion to accept the governor's changes", "keep the governor's changes from coming up"],
       reps: ["vote to accept the governor's changes", "vote against the governor's changes"],
@@ -170,7 +172,7 @@ const STATE = {
     const LEG = 112, GOV = 150, open = STATE.opens(Y), close = STATE.sessionEnds(Y);
     return {
       leg: [["", open, `${Y}-05-31`, "Spring session"], ["light", `${Y}-06-01`, `${Y}-10-01`, "Summer"], ["", `${Y}-10-01`, `${Y}-11-30`, "Veto session"],
-        ["", `${Y + 1}-01-05`, `${Y + 1}-05-31`, "Spring session"], ["light", `${Y + 1}-06-01`, `${Y + 1}-10-01`, "Summer"], ["", `${Y + 1}-10-01`, `${Y + 1}-11-30`, "Veto session"], ["", `${Y + 2}-01-02`, close, "Lame duck"]],
+        ["", STATE.opens(Y + 1), `${Y + 1}-05-31`, "Spring session"], ["light", `${Y + 1}-06-01`, `${Y + 1}-10-01`, "Summer"], ["", `${Y + 1}-10-01`, `${Y + 1}-11-30`, "Veto session"], ["", `${Y + 2}-01-02`, close, "Lame duck"]],
       gov: [["light", open, close, "60 days to act on each bill"]],
       events: [
         [open, "up", LEG, MD(open), "The General Assembly is sworn in; bills filed since December."],
@@ -207,7 +209,7 @@ const STATE = {
     "Passed both houses. It goes to the governor within 30 days; a bill sent back with the governor's changes waits here for both houses to accept them.",
     "Sent to the governor, who has 60 days to sign it, veto it, or send it back with changes.",
     "Signed into law (or became law without the governor's signature) and given a Public Act number.",
-    "Vetoed by the governor. Overriding a veto takes three-fifths of each house.",
+    "Vetoed by the governor. Overriding a veto takes three-fifths of each house's members (71 in the House, 36 in the Senate).",
   ],
   pastStageTips: [
     "Never got out of committee before the General Assembly ended.",

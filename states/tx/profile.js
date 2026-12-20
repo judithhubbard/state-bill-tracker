@@ -104,7 +104,7 @@ const STATE = {
   passedBothNext: () => ({
     what: "it goes to the governor, who has 10 days to sign or veto it.",
     term: "10 days",
-    tip: "Not counting Sundays; 20 days after the session ends for bills passed in its last days. A bill the governor doesn't act on becomes law.",
+    tip: "Not counting Sundays; 20 days after the session ends for bills that arrive in its last 10 days. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -137,7 +137,9 @@ const STATE = {
     const t = isoToday(), y = raw.session, end = STATE.sessionEnds(y);
     if (t <= end) return "";
     const due = STATE.govDeadline(end, y), next = y + 2;
-    const filing = (() => { const n = new Date(next - 1, 10, 1); n.setDate(1 + ((2 - n.getDay() + 7) % 7) + 6);
+    // Prefiling opens the Monday after the general election, the Tuesday after the first Monday in November (House Rule
+    // 8, sec. 7; Senate Rule 7.04): November 14, 2022, when November 1 was a Tuesday.
+    const filing = (() => { const n = new Date(next - 1, 10, 1); n.setDate(1 + ((1 - n.getDay() + 7) % 7) + 7);
       return `${next - 1}-11-${String(n.getDate()).padStart(2, "0")}`; })();
     if (t <= due) return `The regular session ended ${fmtDate(end)}. The governor has until ${fmtDate(due)} to act on the bills it passed.`;
     return `The ${y} regular session ended ${fmtDate(end)}. The next one opens ${fmtDate(STATE.opens(next))}, and bills for it can be filed from ${fmtDate(filing)}. Now is the time to ask your legislators to file a bill.`;
@@ -159,7 +161,7 @@ const STATE = {
         [due, "down", GOV, MD(due), "Last day for the governor to act."],
         [`${Y + 1}-11-09`, "up", LEG, "November", "Bills for the next session can be filed."],
       ],
-      note: "The governor has 10 days (not counting Sundays) to act during the session, and 20 days after it ends for bills passed in its last days.",
+      note: "The governor has 10 days (not counting Sundays) to act during the session, and 20 days after it ends for bills that arrive in its last 10 days.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -196,7 +198,7 @@ const STATE = {
     "On a calendar for a vote of the full House or Senate.",
     "Passed the House or the Senate, but not both. Both houses have to pass the same text.",
     "Passed both houses and on its way to the governor.",
-    "Passed both houses and sent to the governor, who has 10 days to sign or veto it (20 days after the session ends for bills passed in its last days).",
+    "Passed both houses and sent to the governor, who has 10 days to sign or veto it (20 days after the session ends for bills that arrive in its last 10 days).",
     "Became law: signed by the governor, or filed without the governor's signature.",
     "Vetoed by the governor. A veto after the session ends can't be overridden.",
   ],

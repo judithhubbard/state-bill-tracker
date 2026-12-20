@@ -59,8 +59,9 @@ const STATE = {
       while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0) n--; } return ymd(t); };
     const end = STATE.sessionEnds(+iso.slice(0, 4)), five = plus(iso, 5);
     // The ten days run from the adjournment, whenever the bill arrived (a delivery after them is a special session's).
+    // A fifth day on the sine die day itself is cut short by the adjournment, so it gets the ten days (Art. V, sec. 7).
     const after = plus(end, 10);
-    return five <= end || iso > after ? five : after;
+    return five < end || iso > after ? five : after;
   },
   dueLabel: () => "Governor's decision due (5 days during the session, 10 after it, not counting Sundays)",
 
@@ -144,7 +145,7 @@ const STATE = {
     "Passed both houses. It goes to the governor.",
     "With the governor, who has 5 days (not counting Sundays) during the session or 10 after it.",
     "Signed into law (or became law without the governor's signature), with a chapter number.",
-    "Vetoed by the governor. Overriding a veto takes two-thirds of each house.",
+    "Vetoed by the governor. Overriding a veto takes two-thirds of each house's members (three-fourths for an emergency measure).",
   ],
   pastStageTips: [
     "Never got out of committee before the session ended.",
@@ -168,7 +169,7 @@ const STATE = {
   moneyLine: (b, M, R, inComm) => {
     const v = inComm.find((x) => /^appropriations\b/i.test(x.committee || ""));
     const h = v ? (/senate/i.test(v.statusDesc || "") ? "S" : "H") : null;
-    const tip = "The Speaker and the Senate President assign each bill to its committees when it’s introduced; a bill that spends money usually goes to Appropriations after its policy committee. The governor proposes the budget in January (A.R.S. 35-111); it must pass before the fiscal year starts July 1.";
+    const tip = "The Speaker and the Senate President assign each bill to its committees when it’s introduced; a bill that spends money usually goes to Appropriations after its policy committee. The governor proposes the budget in January (A.R.S. 35-111); it should pass before the fiscal year starts July 1.";
     const ap = R.ap, sent = h && R.sent?.[h], lines = [];
     // (A tax bill in Appropriations, "TPT; exemption; utilities; repeal", gets the committee line but no funding asks.)
     const tax = /\b(?:tax\w*|tpt|exemptions?|credits?|deductions?|fees?)\b/i.test(b.title || "");
