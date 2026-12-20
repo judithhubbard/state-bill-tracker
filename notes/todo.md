@@ -670,15 +670,15 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
   sentence, and regular-session omnibus bills passed instead in special sessions.
 
 ### The owner's decisions
-- **Hawaii's REST API credentials:** whether to request them (needs her name, email and accepting its beta Terms); not
-  needed for the pages.
+- **Hawaii's REST API credentials: not now (2026-12-20).** Asking needs the owner's name and email and accepting its beta
+  Terms, and it gives nothing the pages (which the Legislature's IT named as the place for programs) don't. Ask only if
+  the pages stop working.
 - **Veto letters by hand:** decided 2026-12-07: filled from published copies, each naming its source (news outlets'
   copies not used); 5 filled (22a57b48: RI 3, DE 1, FL 1), 81 left (notes/vetoes-by-hand.md). Still hers: Indiana's
   HEA 1002 of 2024 (hook ready: states/in/vetoes_by_hand.json); the Texas Register on the Portal to Texas History
   (robots bars ClaudeBot by name) for future sessions; Texas's official 2019 totals (lrl.texas.gov, gov.texas.gov, both
   barring ClaudeBot): ask if needed.
 - **South Carolina** if the LSA says no (above). (West Virginia's relay: not needed while its site answers GitHub.)
-- **The seven open questions on the second ten issues** (Owner's list item 1, below).
 - **Albany leftovers in Cloudflare** (2026-12-02): switch off `albany-cron`'s timer (Workers > albany-cron > Triggers; it
   calls a workflow that ignores it). Later, once she is sure, delete the `albany-lists` Worker and its KV `LISTS` (copied
   to state-lists 2026-11-22). Keep albanybilltracker.org's forwarding pages and /welcome/ny/.
@@ -1018,9 +1018,8 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
   issues_site.py builds /issues/ and /issues/<id>/, and the front page lists the issues. Later: issue tags on the state
   pages, the next issues (notes/issues-draft.md), the free-text search.
 ## Owner's list (2026-11-16)
-1. **More issues.** Twenty now (notes/issues-check.md). Candidates are the italic items in notes/issues-draft.md. First
-   settle the owner's seven open questions on the second ten (campaign finance, redistricting, DEI's scope, supplier
-   diversity, the name "Immigration enforcement", drag-show bills, school-aid "property tax relief"). Each new issue
+1. **More issues.** Twenty now (notes/issues-check.md). Candidates are the italic items in notes/issues-draft.md. The
+   owner's seven questions on the second ten were answered 2026-11-17 (notes/issues-check.md). Each new issue
    needs a check (30 random matches plus a hunt for misses) and rebuilds every state. Past about 40 issues, add a
    "Find an issue" box to the Show picker.
 2. **More years back.** Most states show 2023-26 (New York from 2017, California from 2021). Choose between full
