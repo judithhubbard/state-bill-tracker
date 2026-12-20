@@ -356,7 +356,11 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
 - **Alibaba Cloud challenged (2026-12-20, the owner):** Alibaba (US) Technology, ASN 45102, about 1,000 of the
   Function's runs an hour from 372 addresses (the 50% email at 3 p.m.; the day heading for ~67,000), added to the
   "Chrome 145 scraper" rule's networks: `ip.src.asnum in {395092 40676 55990 136907 132203 45090 45102}`. Early Hints
-  ("nginx-ssl early hints", ~2,000 runs an hour, the largest single name) still on: turning it off is the owner's call.
+  ("nginx-ssl early hints", ~2,000 an hour, the largest single name): **can't be turned off on Pages** (Cloudflare's
+  Pages docs, read again 2026-12-20: "Early Hints cannot be disabled for Cloudflare Pages"; the zone's switch doesn't
+  apply; `! Link` in _headers only drops the generated Link headers). Its probes follow requests to addresses without
+  stored hints, so they rise and fall with scrapers; the docs call them internal subrequests that "do not reach your
+  Pages project", so they may not be Function runs at all (to compare with the Workers invocation count).
 - **Desktop Linux not counted as people (2026-12-19):** a scraper calling itself Chrome 159 on Linux, from about 150
   rented home and proxy addresses (Cox, AT&T, Charter, Datacamp, HostRoyale), began clicking and scrolling and made
   77% of the people counter's day (GoatCounter's Systems: Linux 421 of 548). site_meta.counter_tag() now sends every
@@ -365,4 +369,4 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   about 1,300 of the Function's runs an hour from ~130 addresses, were added by the owner to the Managed Challenge rule
   ("Shock Hosting scraper"): `(ip.src.asnum in {395092 40676 55990 136907 132203 45090}) or (Chrome/145 on X11 Linux)`.
   China Mobile (a phone network) left alone. Also seen: "nginx-ssl early hints" (~1,700 an hour), apparently
-  Cloudflare's own Early Hints fetches; turning Early Hints off was suggested, not done.
+  Cloudflare's own Early Hints fetches (they can't be turned off on Pages: see 2026-12-20 above).
