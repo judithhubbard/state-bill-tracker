@@ -6,6 +6,11 @@ in docs/hosting.md's launch checklist.
 
 ## Open now
 
+- **Search Console on the readership page: wait (2026-12-20, the owner asked if it's worth it).** It would add times shown and
+  the searches typed, but Google hides rare searches, so at ~40 Google visits it shows almost nothing; the owner can read
+  Search Console's own site meanwhile. Connect it (docs/hosting.md, readership step 3) once GoatCounter's "Visits from
+  Google" passes a few hundred a week.
+
 - **Front page issues line (home.html .isrow):** the owner's six (AI, Data centers, Energy costs, Housing, Kids online,
   Property taxes, 2026-12-19). Propose changes when sessions open in January and again mid-session; change only with her yes.
   Clicks: readership's "Front page: the issues line". (reviewed 2026-12-17; finished items move to "Done recently")
