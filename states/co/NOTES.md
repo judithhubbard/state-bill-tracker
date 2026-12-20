@@ -4,7 +4,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 
 - **Colorado (built 2026-11-07):** `python3 states/co/fetch.py` reads leg.colorado.gov's pages (no API; three seconds
   apart, since it answers "too many requests" faster; robots.txt bars the file downloads, which aren't read): each bill's
-  page (history, sponsors by slug, committees, subjects, the Legislative Council Staff summary, session laws), every
+  page (history, sponsors by slug, committees, subjects, the bill summary (by the General Assembly's nonpartisan staff; the page doesn't name the office: the 2026-12-20 fact check said the Office of Legislative Legal Services, not Legislative Council Staff), session laws), every
   committee and floor vote member by member, members and committees; `states/co/contacts.py` runs after it. Members'
   votes don't hold the state off the site: they fill in run by run. `states/co/convert.py`: history lines name their
   house ("House Committee on Finance Refer Amended to Appropriations": approved and sent on; "Postpone Indefinitely":
@@ -58,7 +58,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Democrats' and Senate Democrats' own sites (robots.txt allows; the Senate Republicans' asks 20 seconds and wasn't needed).
 - **Committee votes (2026-11-23):** "Lay Over" motions decide nothing and aren't kept; a "Postpone Indefinitely" vote is
   against the bill, so its tally and names are turned round (it read "Approved by").
-- **"What it does" leads with the bill (2026-11-23):** about a sixth of the Legislative Council Staff summaries open with
+- **"What it does" leads with the bill (2026-11-23):** about a sixth of the bill summaries open with
   current law ("Under current law, ... The act ..."); `what_it_does()` now puts the first sentence about the bill first
   (states/lead_first.py, shared with WI; the background follows word for word, "(Note: This summary applies to this bill as
   enacted.)" stays last), except where that sentence leans on the background ("The act removes the existing permission").

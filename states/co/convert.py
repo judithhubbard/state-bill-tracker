@@ -281,7 +281,7 @@ def _load_session(session):
         primes = max(1, len([1 for h_ in ("house", "senate") for _ in (sp.get("prime") or {}).get(h_) or []]))
         what = what_it_does(b)
         if what:
-            texts[p] = {"statement": what, "label": "From the bill summary written by Legislative Council Staff."}
+            texts[p] = {"statement": what, "label": "From the bill's official summary, written by the General Assembly's nonpartisan staff."}
         if stage == 0:
             desc = f"In {HOUSE[where_h]} committee"
         elif stage == 1:

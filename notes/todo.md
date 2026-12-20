@@ -6,6 +6,12 @@ in docs/hosting.md's launch checklist.
 
 ## Open now
 
+- **Text fact-check (2026-12-20, the owner said yes):** each place's How, Weigh in and page tips checked against its
+  constitution and rules by an independent agent, top visits first; done: NYC, NY, MA, CA, US, NJ, PA, MS, WI, AK (CO
+  running). Next batches by visits. Left from the reports: Alaska's governor has 15 days, not 20, for a bill delivered
+  during a special session (Art. II sec. 17), but profile.js's govDeadline only knows regular sessions: record special
+  sessions' dates (akleg.gov refuses programs; the journals) and count them.
+
 - **Search Console on the readership page: wait (2026-12-20, the owner asked if it's worth it).** It would add times shown and
   the searches typed, but Google hides rare searches, so at ~40 Google visits it shows almost nothing; the owner can read
   Search Console's own site meanwhile. Connect it (docs/hosting.md, readership step 3) once GoatCounter's "Visits from

@@ -28,7 +28,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "twins",
-  unsigned: [{ law: "Not signed in 45 days: becomes law" }, { dies: "Not signed a week after the session: dies (pocket veto)", term: "pocket veto", tip: "Bills passed in the session's last days have until a week after it ends. One left unsigned dies, with no veto to override." }],
+  unsigned: [{ law: "Not signed in 45 days: becomes law" }, { dies: "Not signed a week after the session: dies (pocket veto)", term: "pocket veto", tip: "Bills passed in the session's last 10 days have until a week after it ends. One left unsigned dies, with no veto to override." }],
   // A pocket veto's bill panel says why there's no veto message (tracker.html's pocketNote(); only where the
   // bill's history says "pocket veto"; "Pocket veto" is explained by the unsigned line's tip above).
   pocketVeto: "Pocket veto: the governor didn't sign it within a week after the session ended, so no message was issued.",
@@ -232,7 +232,7 @@ const STATE = {
         [`${Y + 1}-10-01`, "down", LEG, "July to November", "Hardly any meetings while legislators campaign for the November election."],
         [close, "up", LEG, `January ${Y + 2}`, "The busiest weeks of the session, then it ends. Bills that aren't law die."],
       ],
-      note: "The governor has 45 days to act; bills passed at the very end have until a week after the session ends.",
+      note: "The governor has 45 days to act; bills passed in the session's last 10 days have until a week after it ends.",
     };
   },
   // The money step's funding asks for a bill in a money committee (tracker.html's fundStep(), 2026-12-03;

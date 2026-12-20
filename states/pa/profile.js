@@ -63,7 +63,7 @@ const STATE = {
     const [x, y, z] = end.split("-").map(Number);
     return ymd(new Date(x, y - 1, z + 30));
   },
-  dueLabel: () => "Governor's decision due (10 days; 30 days after the session ends)",
+  dueLabel: () => "Governor's decision due (10 days; 30 days after the Legislature adjourns)",
 
   passedBothBy: (session) => STATE.sessionEnds(session),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
@@ -109,11 +109,11 @@ const STATE = {
       gov: [["light", open, close, "10 days to act on each bill"]],
       events: [
         [open, "up", LEG, MD(open), "The session convenes."],
-        [`${Y}-02-04`, "up", LEG, "February", "The governor proposes the budget."],
+        [`${Y}-02-04`, "up", LEG, "February", "The governor proposes the budget (in March in a new governor's first year)."],
         [`${Y}-06-30`, "down", LEG, "June 30", "The budget is due before the fiscal year starts July 1 (it's often late)."],
         [close, "down", LEG, MD(close), "The session ends. Bills that didn't become law die."],
       ],
-      note: "The governor has 10 days to act, or 30 days after the session ends.",
+      note: "The governor has 10 days to act, or 30 days after the Legislature adjourns.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -145,7 +145,7 @@ const STATE = {
     "Passed both houses. The presiding officers sign it, then it goes to the governor.",
     "Presented to the governor, who has 10 days to sign or veto it.",
     "Signed into law (an Act), or became law without the governor's signature.",
-    "Vetoed by the governor. Overriding a veto takes two-thirds of each house.",
+    "Vetoed by the governor. Overriding a veto takes two-thirds of the members of each house.",
   ],
   pastStageTips: [
     "Never got out of committee before the session ended.",

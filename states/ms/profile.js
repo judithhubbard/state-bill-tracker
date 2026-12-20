@@ -142,10 +142,11 @@ const STATE = {
     const LEG = 112, open = STATE.opens(Y), adj = STATE.sessionEnds(Y), due = STATE.govDeadline(adj);
     return {
       leg: [["", open, adj, `${STATE.sessionDays(Y)}-day session`]],
-      gov: [["light", open, adj, "5 days a bill"], ["", adj, due, "15 days"]],
+      gov: [["light", open, adj, "5 days a bill"], ["", adj, due, "15 days, at the latest"]],
       events: [
         [open, "up", LEG, MD(open), `The session opens (${STATE.sessionDays(Y)} days${Y % 4 === 0 ? ", the first year of a four-year term" : ""}). Most bills are filed in its first weeks.`],
-        [STATE.plusDays(open, 28), "down", LEG, "Early February", "The first deadlines: committees have to report general bills from their own house, then each house has to pass them. Bills that miss a deadline die."],
+        // (The deadlines come 35 days later in a 125-day year: day 29 in 2025, day 64 in 2024, the Legislature's timetables.)
+        [STATE.plusDays(open, STATE.sessionDays(Y) === 125 ? 63 : 28), "down", LEG, STATE.sessionDays(Y) === 125 ? "Early March" : "Early February", "The first deadlines: committees have to report general bills from their own house, and about nine days later each house has to pass them. Bills that miss a deadline die (spending, tax, local and private bills have later ones)."],
         [adj, "down", LEG, MD(adj), "The session adjourns sine die. Bills that didn't pass both houses die."],
         [`${Y}-07-01`, "down", LEG, "July 1", "Most new laws take effect, and the state's budget year starts."],
       ],

@@ -69,12 +69,12 @@ const CASES = {
     ],
   },
   co: {
-    rule: "Colorado Const. Art. IV, sec. 11: a bill not returned \"within ten days after it shall have been presented to him (Sundays excepted)\" becomes law, \"unless the general assembly shall, by their adjournment, prevent its return, in which case it shall be filed with his objections in the office of the secretary of state, within thirty days after such adjournment, or else become a law.\" Thirty days from the adjournment (2025: May 7, so June 6 for every bill after it, as the governor's office counts).",
+    rule: "Colorado Const. Art. IV, sec. 11: a bill not returned \"within ten days after it shall have been presented to him\" (Sundays count: In re Senate Resolution, 9 Colo. 632 (1886); a Sunday tenth day moves to Monday) becomes law, \"unless the general assembly shall, by their adjournment, prevent its return, in which case it shall be filed with his objections in the office of the secretary of state, within thirty days after such adjournment, or else become a law.\" Thirty days from the adjournment (2025: May 7, so June 6 for every bill after it, as the governor's office counts).",
     cases: [
-      [2025, "2025-03-03", "2025-03-14", "in session: 10 days, Sundays excepted"],
+      [2025, "2025-03-03", "2025-03-13", "in session: 10 days, Sundays included"],
       [2025, "2025-04-30", "2025-06-06", "the 10 days run past adjournment (2025-05-07): 30 days after it"],
       [2025, "2025-05-20", "2025-06-06", "presented after adjournment: 30 days after the adjournment"],
-      [2026, "2026-02-14", "2026-02-26", "a Saturday: 10 days, Sundays excepted"],
+      [2026, "2026-02-14", "2026-02-24", "a Saturday: 10 days, Sundays included"], [2026, "2026-02-12", "2026-02-23", "the tenth day a Sunday: Monday (In re Senate Resolution, 1886)"],
       [2026, "2026-05-13", "2026-06-12", "on the last day (2026-05-13): 30 days after adjournment"],
     ],
   },

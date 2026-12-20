@@ -125,7 +125,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "Not counting Sundays." }, { dies: "Not signed after Congress adjourns: dies (pocket veto)", term: "Congress adjourns", tip: "If Congress adjourns before the 10 days are up, so the President can't send a veto back, the bill dies, with no veto to override. In practice that means the end of a session: during shorter breaks, Congress names someone to receive vetoes." }],
+  unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "Not counting Sundays." }, { dies: "Not signed after Congress adjourns: dies (pocket veto)", term: "Congress adjourns", tip: "If Congress adjourns before the 10 days are up, so the President can't send a veto back, the bill dies, with no veto to override. Whether that applies during breaks within a session is disputed: Congress names someone to receive vetoes then, and Presidents send the veto back as well." }],
   override: "Two-thirds can override",
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "senator", H: "representative" },
@@ -164,7 +164,7 @@ const STATE = {
   // don't go to the President (Article V).
   amendments: true,
   amendmentOnce: true,
-  amendmentVote: "two-thirds of each house",
+  amendmentVote: "two-thirds of those voting in each house",
   amendmentDone: "Sent to the states",
   ballotLine: () => "Next: the states. Three-fourths of them (38) have to ratify it, usually within seven years.",
 
@@ -218,11 +218,11 @@ const STATE = {
   waitingLine: (live) => live ? "Once sent, the President has 10 days, not counting Sundays" : "",
   // The Watchlist's heading for that group (lists_pages/watchrows.js): the end of the Congress isn't the President's deadline.
   passedBothHead: "Passed both houses: the President has 10 days once it arrives",
-  passedBothGroup: ["Waiting to be presented", () => "A bill that passed both houses is enrolled, signed by the Speaker and the President of the Senate, and presented to the President, usually within days or weeks; the President then has 10 days, not counting Sundays."],
+  passedBothGroup: ["Waiting to be presented", () => "A bill that passed both houses is enrolled, signed by the presiding officers of both houses, and presented to the President, usually within days or weeks; the President then has 10 days, not counting Sundays."],
   passedBothNext: () => ({
     what: "it goes to the President, who has 10 days (not counting Sundays) to sign or veto it.",
     term: "10 days",
-    tip: "A bill the President doesn't return becomes law without a signature, unless Congress has adjourned and can't receive a veto: then it's a pocket veto. Overriding a veto takes two-thirds of each house.",
+    tip: "A bill the President doesn't return becomes law without a signature, unless Congress has adjourned and can't receive a veto: then it's a pocket veto. Overriding a veto takes two-thirds of those voting in each house.",
     gov: ["sign it", "veto it"],
     reps: ["urge the President to sign it", "urge the President to veto it"],
   }),
@@ -252,7 +252,7 @@ const STATE = {
       return {
         status: "The Senate voted not to take it up",
         when: `The Senate voted ${m ? `${m[1]}–${m[2]} ` : ""}not to take it up, ${fmtDate(acts[np][0])}.`,
-        tail: cra ? "The Senate can take it up again on the Congressional Review Act's fast track only within 60 days in session after the rule reached Congress; after that it would need 60 votes to end debate, like most bills." : "",
+        tail: cra ? "The Senate can take it up again on the Congressional Review Act's fast track only within 60 session days after the rule reached Congress; after that it would need 60 votes to end debate, like most bills." : "",
       };
     }
     const i = texts.findLastIndex((t) => /^FAILED IN THE (HOUSE|SENATE)/.test(t));
@@ -324,7 +324,7 @@ const STATE = {
   openUntil: (s) => `the ${(s - 1789) / 2 + 1}th Congress ends on January 3, ${s + 2}`,
 
   commIntro: [
-    ["Most bills go to a committee and stay there.", "A committee or its subcommittee holds hearings, marks the bill up (amends it) and votes to report it. The House often refers a bill to several committees; each has to report it or be discharged. Fewer than one bill in ten is reported."],
+    ["Most bills go to a committee and stay there.", "A committee or its subcommittee holds hearings, marks the bill up (amends it) and votes to report it. The House often refers a bill to several committees, with one in the lead; many bills reach the floor without a committee's report, under a fast-track vote. Fewer than one bill in ten is reported."],
     ["Then the leaders decide which bills reach the floor.", "In the House the Speaker and the majority leader schedule bills, most of them under \"suspension of the rules\" (no amendments, two-thirds of those voting), the rest under a rule from the Rules Committee. In the Senate the majority leader moves to take a bill up; most pass by unanimous consent, and others need 60 votes to end debate (cloture)."],
   ],
   stageText: {
@@ -341,12 +341,12 @@ const STATE = {
   },
   stageTips: [
     "Waiting in a committee. Most bills never leave one.",
-    "Reported by its committees (or discharged from them) and on a calendar, waiting for the leaders to bring it to the floor.",
+    "Reported by its committee and on a calendar, waiting for the leaders to bring it to the floor.",
     "Passed the House or the Senate, but not both. If the second house changes it, the first has to agree, or a conference committee works out one version.",
     "Passed both houses in the same form. It goes to the President.",
     "Presented to the President, who has 10 days (not counting Sundays) to sign or veto it.",
     "Signed by the President, became law without the signature, or became law over a veto.",
-    "Vetoed by the President. Overriding takes two-thirds of each house.",
+    "Vetoed by the President. Overriding takes two-thirds of those voting in each house.",
   ],
   pastStageTips: [
     "Never reported by its committee before the Congress ended.",

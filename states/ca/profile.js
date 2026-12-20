@@ -106,7 +106,10 @@ const STATE = {
   holiday(iso) {
     const [y, m, d] = iso.split("-").map(Number), t = new Date(y, m - 1, d), w = t.getDay(), n = Math.ceil(d / 7);
     const last = new Date(y, m - 1, d + 7).getMonth() !== m - 1;
-    return w === 0 || w === 6 || ["01-01", "03-31", "07-04", "11-11", "12-25"].includes(iso.slice(5)) ||
+    // (A fixed-date holiday on a Saturday is observed the Friday before, on a Sunday the Monday after: July 3, 2026.)
+    const fixed = (dt) => ["01-01", "03-31", "07-04", "11-11", "12-25"].includes(`${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`);
+    const near = (k) => new Date(y, m - 1, d + k);
+    return w === 0 || w === 6 || fixed(t) || (w === 5 && fixed(near(1))) || (w === 1 && fixed(near(-1))) ||
       (w === 1 && ((m === 1 && n === 3) || (m === 2 && n === 3) || (m === 5 && last) || (m === 9 && n === 1))) ||
       (w === 4 && m === 11 && n === 4);
   },
@@ -154,7 +157,7 @@ const STATE = {
     desc: "Send a letter for or against it (a free account).",
     button: "Send a letter",
     url: () => "https://calegislation.lc.ca.gov/Advocates/",
-    tip: "You don't have to speak. A position letter says you support or oppose the bill; it goes to the author and the committee, and the committee's analysis may list your name. Register once on the portal. Senate committees want letters 7 days ahead.",
+    tip: "You don't have to speak. A position letter says you support or oppose the bill; it goes to the author and the committee, and the committee's analysis may list your name. Register once on the portal. Senate committees want letters about a week ahead (each committee's page gives its deadline).",
   },
   townWord: "County",
   addressLookup: true,
@@ -197,7 +200,7 @@ const STATE = {
       events: [
         [`${Y}-01-05`, "up", LEG, `January ${Y}`, "Session begins (new bills since December). Bills are introduced until late February."],
         [STATE.originBy(Y), "down", LEG, MD(STATE.originBy(Y)), "Last day for each house to pass its own bills this year."],
-        [last1, "up", LEG, MD(last1), "Last floor votes of the year, then the fall recess."],
+        [last1, "up", LEG, MD(last1), "Last floor votes of the year, then the Interim Study Recess."],
         [`${Y + 1}-01-31`, "down", LEG, "January 31", "Last day for last year's bills to pass their own house."],
         [STATE.originBy(Y + 1), "up", LEG, MD(STATE.originBy(Y + 1)), "Last day for each house to pass its own bills."],
         [last2, "down", LEG, "August 31", "Last floor votes of the session. Bills that didn't pass die."],

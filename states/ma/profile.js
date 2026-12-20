@@ -77,7 +77,7 @@ const STATE = {
   passedBothNext: () => ({
     what: "the House and then the Senate vote to enact it; then it goes to the governor, who has 10 days to sign or veto it.",
     term: "10 days",
-    tip: "The governor can also send it back with amendments, or veto items in a spending bill. A bill the governor doesn't act on within 10 days becomes law.",
+    tip: "The governor can also send it back with amendments, or veto or reduce items in a spending bill. A bill the governor doesn't act on within 10 days becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -111,7 +111,7 @@ const STATE = {
   heldTip: "The committee sent it to a study order, which ends it for this session; the study itself rarely happens.",
   heldNote: "the committee sent it to a study order, the usual way Massachusetts committees end a bill for the session.",
   committeeNext: {
-    "House Steering, Policy and Scheduling": "the House Steering, Policy and Scheduling Committee, run by the Speaker's team, decides whether it gets a floor vote.",
+    "House Steering, Policy and Scheduling": "the House Steering, Policy and Scheduling Committee, run by the Speaker's team, schedules it for a floor vote.",
     "House Ways and Means": "House Ways and Means decides whether it goes on to the floor.",
     "Senate Ways and Means": "Senate Ways and Means decides whether it goes on to the floor.",
   },
@@ -137,9 +137,9 @@ const STATE = {
       leg: [["", o, f, "Formal sessions"], ["light", f, e, "Informal sessions"]],
       gov: [["light", o, STATE.govDeadline(e), "Acts on bills (10 days each)"]],
       events: [
-        [o, "up", LEG, MD(o), "The General Court opens. Bills filed by mid-January get a public hearing in a joint committee."],
+        [o, "up", LEG, MD(o), "The General Court opens. Bills filed by the third Friday in January get a public hearing in a joint committee."],
         [`${Y + 1}-07-01`, "up", LEG, "July 1", "The state budget is due (it's often late)."],
-        [f, "down", LEG, MD(f), "Formal sessions end. After this, bills pass only if no member objects."],
+        [f, "down", LEG, MD(f), "Formal sessions end. After this, most bills pass only if no member objects."],
         [e, "down", LEG, MD(e), "The General Court ends. Bills that didn't become law die."],
       ],
       note: "The governor has 10 days to act on a bill.",
@@ -153,8 +153,8 @@ const STATE = {
   // Almost all committees are joint: members of both houses hear every bill on their subject.
   commIntro: [
     ["Committees are joint.", "Almost every committee has members of both the House and the Senate, with a House chair and a Senate chair. Every bill gets a public hearing."],
-    ["Committees report by a deadline.", "The joint rules set a date for each committee to report; it's often extended. Most bills a committee won't move are sent to a \"study order\", which ends them for the session."],
-    ["Then each house's own committees.", "A bill a joint committee approves usually goes to House or Senate Ways and Means, and in the House to Steering, Policy and Scheduling, which decides when it reaches the floor."],
+    ["Committees report by a deadline.", "Each house's rules set a date for its bills' committee reports (in the House, 60 days after the hearing, which the chair can extend by 30). Most bills a committee won't move are sent to a \"study order\", which ends them for the session; a bill not reported by its deadline is sent to one automatically."],
+    ["Then each house's own committees.", "In the House, a bill a joint committee approves goes to Steering, Policy and Scheduling, which schedules floor votes, and one that costs money to Ways and Means; in the Senate, usually to Ways and Means."],
   ],
   stageText: {
     live: {
@@ -175,7 +175,7 @@ const STATE = {
     "Passed both houses. Each votes to enact it, then it goes to the governor.",
     "Laid before the governor, who has 10 days to sign it, veto it or send it back with amendments.",
     "Signed into law (or became law without the governor's signature), with a chapter number in the Acts of the year.",
-    "Vetoed by the governor. Overriding a veto takes two-thirds of each house.",
+    "Vetoed by the governor. Overriding a veto takes two-thirds of the members present in each house.",
   ],
   pastStageTips: [
     "Never got out of committee before the General Court ended.",

@@ -14,7 +14,7 @@ const STATE = {
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
   unsigned: [{ law: "Not signed in 15 days: becomes law", tip: "Not counting Sundays; 20 days when the Legislature has adjourned." }],
-  override: { t: "Two-thirds can override", tip: "Two-thirds of the Legislature's members, meeting together (40 of 60); three-fourths for a spending bill." },
+  override: { t: "Two-thirds can override", tip: "Two-thirds of the Legislature's members, meeting together (40 of 60); three-fourths for a spending or tax bill." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
   greetings: { S: "Senator", H: "Representative" },
@@ -153,7 +153,7 @@ const STATE = {
     "Passed both houses. It goes to the governor when the Legislature transmits it, often weeks later.",
     "Delivered to the governor, who has 15 days during a session, or 20 after it (not counting Sundays).",
     "Signed into law, or became law without the governor's signature or over a veto: a chapter of the session laws.",
-    "Vetoed by the governor. Overriding takes two-thirds of the 60 legislators meeting together (three-fourths for an appropriation bill).",
+    "Vetoed by the governor. Overriding takes two-thirds of the 60 legislators meeting together (three-fourths for a spending or tax bill).",
   ],
   pastStageTips: [
     "Never got out of committee before the Legislature ended.",

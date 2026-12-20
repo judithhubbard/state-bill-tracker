@@ -14,7 +14,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 6 days: becomes law", tip: "Not counting Sundays." }, { dies: "Not signed after the Legislature adjourns for good: dies (pocket veto)", term: "adjourns for good", tip: "If the Legislature's final adjournment keeps the governor from returning a bill, an unsigned bill dies, with no veto to override." }],
+  unsigned: [{ law: "Not signed in 6 days: becomes law", tip: "Not counting Sundays." }, { dies: "Not signed when the Legislature's final adjournment prevents its return: dies (pocket veto, rare)", term: "final adjournment", tip: "If the Legislature's final adjournment keeps the governor from returning a bill, an unsigned bill dies, with no veto to override. Since the session now runs until the next Legislature convenes, this hasn't happened since 1973." }],
   override: "Two-thirds can override",
   titles: { S: "Sen.", A: "Rep." },
   memberWords: { S: "state senator", A: "state representative" },
@@ -159,7 +159,7 @@ const STATE = {
     "Passed both houses. The presiding officers sign it, then it goes to the governor.",
     "Presented to the governor, who has 6 days (not counting Sundays) to sign or veto it.",
     "Signed into law (a Wisconsin Act), sometimes with parts vetoed, or became law without the governor's signature.",
-    "Vetoed by the governor. Overriding a veto takes two-thirds of each house.",
+    "Vetoed by the governor. Overriding a veto takes two-thirds of the members present in each house.",
   ],
   pastStageTips: [
     "Never got out of committee before the session ended.",
