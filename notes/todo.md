@@ -760,7 +760,9 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
        original limit stated. So: a line in Pro's terms, in exports carrying that text, and in alert emails' footer for
        New York bills ("New York Senate summaries may not be used for political fundraising").
     9. [ ] **Ballotpedia photos** (2026-12-19: photos.py now looks past them for the member's own page and
-       Wikidata/Commons, and each state's photos step prints "Ballotpedia photos left"; Maine 6 → 2. about 400 legislators, non-commercial only; linked, never copied): Pro members see
+       Wikidata/Commons, and each state's photos step prints "Ballotpedia photos left"; Maine 6 → 2. Was about 400 legislators. **2026-12-20, every state's job: 56 left**, New
+       Hampshire 39, South Carolina 7, Maine and Nevada 2, Delaware, Florida, Kansas, Michigan, Oklahoma and Tennessee 1; the
+       rest 0. Non-commercial only; linked, never copied): Pro members see
        them on the same pages. Replace them with legislatures' official photos or Commons (photos.py already uses both),
        which settles Pro and any ads; or ask editor@ballotpedia.org.
     10. [ ] **Reread** the DC LIMS key terms and Indiana's MyIGA key terms.
