@@ -18,30 +18,6 @@ in docs/hosting.md's launch checklist.
 
 Each item says what's left, who it waits on, and when to look again. Detail lives in the notes each names.
 
-- **Site review of 2026-12-15 (as visitors arriving in January would see it; screenshots at 1100 and 375, light and
-  dark; timings with Chrome run natively): no sideways scroll, no script errors; pages show in about 0.5 s on a computer,
-  1-1.5 s on a phone connection.** Found, in order:
-  1. **Fixed:** legislators' pages lost their served title ("Asm. Anna Kelles · New York Bill Tracker"): the script put
-     back "New York Bill Tracker", which Google reads after running it (tracker.html, the page title line).
-  2. **Done 2026-12-15: "Use my location" for Your legislators** (the owner asked 2026-12-15): the browser's location to the Census
-     geocoder's coordinates lookup (geographies/coordinates, the same answer as the address lookup, home.js's lookUp()),
-     nothing kept but the districts. To build, with a screenshot first.
-  3. **Built 2026-12-15, waiting on the all-state data check before commit: "What it does" leading with boilerplate:** Ohio HB 96's description is "This analysis is arranged by state agency
-     in alphabetical order."; Ohio SB 1's has "❖" bullets. Add a data_check for summaries whose first sentence is about
-     the document ("This analysis", "This bill summary") and drop that sentence, every state. Also found: Kansas's
-     supplemental notes put a list's first "●" on its lead-in's line (HB 2627, HB 2149): moved to its own line.
-  4. **Built 2026-12-15 (issues.py's _LEAD_JUNK drops "and 2)"; the "…" cuts are on purpose): issue pages' excerpts begin mid-sentence:** "And 2) the student may use monies ...", "... of education is to
-     require ..." (College costs). Start excerpts at a sentence, or leave them out.
-  5. **Built 2026-12-15 (a "Sent to the voters" group, now_group()'s "v"; screenshot taken): Arizona HCR 2048 on College costs** sits under "Passed a committee" with "Removed from the ballot by court
-     order": check its stage (it passed both houses?) and where issue pages group such measures.
-  6. Done 2026-12-16 (an opened law's or veto's top line hidden; the box under the steps says it). **Bill pages say "Signed into law · Chapter 432 · Dec 14, 2026" twice** (beside the title and under the steps).
-  7. Done 2026-12-16 (nothing starred: "Find a bill", which opens the front page's search at /?q=, and "Or start from a
-     state"; "Your actions" hidden until there's an action or a starred bill; "Your lists" counts only lists made or
-     followed). **Your bills for a first-time visitor:** "Your lists · 2" with nothing starred, and the empty "Your actions" box
-     first; a pointer to finding bills (search, a state) would help more.
-  8. Done 2026-12-16 (STATE_SHORT_FORMS beside SHORT_FORMS in the three copies, check.sh compares them; every state's
-     transportation department and a few more agencies; "DNR" site-wide; a "U.S." or "federal" agency keeps its name).
-     **Short forms per state** (TxDOT, CalPERS, PennDOT ...) after the site-wide ones in bill_worker.js's SHORT_FORMS.
 - **From the owner's look at the abortion pages, 2026-12-15:** built the same day: the Voters box by the result; the
   result as History's last step; "Every action" oldest first; "Official results" and "About the court case" links
   (ballot_results.json's "source" and "more"); Ohio's one-house overrides (HB 258 of 2017 shown as law). **Left:**
@@ -111,12 +87,6 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   - **Done 2026-12-16:** "Coming up" on bill pages; shorter Google titles ("NY A2889 (2017–18): ..."); "Multiply your
     impact" share line after "Yes, note it" (GoatCounter nudge/share/shown and /clicked: read in a week); the accuracy
     check reads a failed override as a veto (NC S 50).
-  - **Open question, not a task (the owner, 2026-12-16): using the site on two devices.** Starred bills, sides, notes,
-    actions and legislators stay in each browser (shared lists already move by their key). Options: a one-time "Move
-    to another device" link (the data after "#", never sent to a server; merge: stars and actions combined, the newer
-    side wins), or accounts (sign-in by emailed link, building on the alerts Worker's confirmed addresses and D1), which
-    would supersede it. Either needs the same merge step. Accounts change the privacy promise (sides, notes and actions
-    on a server, or encrypted so the site can't read them). Decide together; nothing built yet.
   - **Searches that find nothing** now send their words (search/nothing/<st>/<words>, home/search/nothing/<words>):
     first read 2026-12-17 (fixed what could be); read again about Dec 28.
   - **Transgender law notes:** research done (scratchpad research/tg, part_a-c); merge, verify, then the list to the
@@ -166,14 +136,10 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   tools/bill_worker.py: every older bill-page total is low) and visit/first (once a site, abt:lastvisit, since the same
   day); the star line after "Did you send it?" (nudge/act/shown|starred|dismissed); the first new-subscriber notes to
   statebilltracker@gmail.com; the emails' weekly "Chip in" (mail.js CHIP).
-- **The checks job** (publish.yml's `checks`, its own job since 2026-12-17): its first runs failed only on the Open
-  States cross-check's missing built/status.json (fixed: openstates_check.py's site_status()). Read the 10:50 UTC run on
-  2026-12-18.
 - **Email capacity:** the alerts Worker stops at DAILY_CAP (95 a day; D1's hits row `sent<day>` counts each day's sends).
   Offered: a warning in the daily checks at 70 a day or 2,000 a month. Not needed at 2 subscribers.
 - **Vermont:** Rep. Jay Hooper's own phone left the Legislature's data 2026-12-17 (the audit keeps the last copy). Look
   again Dec 20.
-- **Maine to Open States' bulk files** (no loss measured 2026-12-14): proposed to start now; no answer yet.
 - Uncommitted on the owner's computer: issues.py (the transgender rule, item below), and the "last checked" plumbing
   (states/sources.py, tools/checks.py, download.yml, publish.yml's gather step, lists_worker).
 
@@ -184,7 +150,7 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   the site needs the data, (3) gently (one request every few seconds at most, only changed bills, named
   statebilltracker.org with a contact), (4) stopping at once on a no or a block; each case in the state's NOTES.md with
   the request's date. Would apply to Maine's LawMakerWeb (asked 2026-11-24, follow-up 12-14, Executive Director 12-17),
-  South Carolina's /votehistory (asked 12-01; follow-up drafted 12-17), Oklahoma's cf_pdf documents (asked 11-24). Look
+  South Carolina's /votehistory (asked 12-01; follow-up sent 12-18), Oklahoma's cf_pdf documents (asked 11-24). Look
   again about mid-January 2027, after the follow-ups have had time; the owner decides.
 - **Other sources for what rests on LegiScan or Open States' API (the owner, 2026-12-18: "consider other options ...
   like other sources - this has worked sometimes for some classes of data").** For each state that depends on them (TN,
@@ -250,16 +216,6 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   "Deadline: about Dec 16" (NY A1541B, delivered Dec 4: the Senate's API had Dec 14's actions, none for it, on Dec 17;
   recheck it Dec 18).
 
-### Congress's vetoes from the White House (the owner said yes, 2026-12-17): done 2026-12-17
-- Built (states/us/whitehouse.py, then fastvotes.py for override roll calls); H.R. 185 showed vetoed, then law over the
-  veto, before Congress.gov. Kept for the record: H.R. 185 (Epstein Files Transparency Act II) was vetoed Dec 16 (whitehouse.gov "Congressional Bill H.R. 185 Vetoed");
-  Congress.gov still showed "Presented to President" on Dec 17. Read the White House's "briefings-statements" veto
-  posts (robots.txt allows them; its sitemap lists them) as a second official source: mark the bill vetoed, said as
-  from the White House, until Congress.gov records it. The same for signings ("signed into law" statements) if they
-  come sooner. When the veto lands, check the opened bill: the override line (House 419-4; the Senate passed it by
-  unanimous consent, no roll call: overrideOdds() must not call that "too few"), the asks to vote to override, and the
-  override votes' labels.
-
 ### The National Popular Vote Compact page (the owner, 2026-12-17: ahead of the general compact feature, right after New York's data status work)
 - One page of its own (catchy now; the timeline matters most): (1) a step chart, years across, electoral votes up, a
   dashed line at 270, each joining a labeled step ("New York +29, 2014"), the 2020 census's change shown with a note;
@@ -299,16 +255,6 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   (1st), HBXB (2nd), HBXC/SBXC (3rd): 113 records, no "XX" left over. Left: the fourth (session 2145, 2024) shows no
   bills (only resolutions?), and Oklahoma's special laws against the Legislature's own count; Maine and Rhode Island
   have none. 2015-22: 27 states done, four marked (item 9a).
-- **LegiScan datasets: nothing before 2026-12-12 08:03 UTC (the suspension, the third, lifts 2026-12-11 20:03 UTC); cause found and fixed 2026-12-09** (states/LEGISCAN.md,
-  "Datasets never asked for twice"): light-history.yml's `--partof`/`--overrides` runs re-downloaded finished sessions
-  first taken on 2026-11-24, whose record had never been kept. Every getDataset now goes through legiscan.py's
-  `may_take()` (records in git, states/legiscan_taken/), and a refusal no longer stops the LegiScan job: from 2026-12-07
-  05:02 UTC to the fix, no master list or bill was read for TN, OK, ME, RI, VT. Left: (1) after the fix is on main, read
-  the next LegiScan job's log (master lists and bills read; "no getDataset (getDataset paused until 2026-12-12 ...)");
-  (2) no note to LegiScan: the owner, 2026-12-09, chose to wait for the lift; (3) after
-  2026-12-12 08:03 UTC, the older summaries again by hand, one state at a time, reading each run's log first:
-  `gh workflow run light-history.yml -f state=fl -f what=true -f sessions="2018 2019 2020 2021 2022"`, then wv (same
-  years), then va ("2017") (11 datasets, under the 24-a-week cap; once-legiscan-what.yml is deleted).
 - **Ballot results still to enter:** Tennessee's three amendments entered 2026-12-09 from the final unofficial counts
   (the owner: "the uncertified results look pretty confident"; states/tn/ballot_results.json, 67-76% yes); the official
   sites answer 403 to programs, so swap in certified figures only if the owner reads them. Virginia's Question 1 (HJ 1) carries "the result challenged in court" while the Tazewell
@@ -355,8 +301,6 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   a subject in passing (California AB 1895, a list of hazards; budget and appropriations bills).
 - **California SB 27 (2027):** the site's "What it does" shows only its trade-secret part; AB 1's note on the AI list
   leaves out its other main parts.
-- **The site check:** "Check the published site" ran 2026-12-11 14:54 UTC (passed); see that it runs after the next publishes.
-  "Check who is in office" (2026-12-11 18:22 UTC): handled the same day (Arkansas's successors in states/office_known.json, Colorado's download run).
 
 ### In progress (2026-12-11)
 - Louisiana (2026-12-14): the Dec 12 runoffs are in (Firment, Miguez, R; elected.py rerun). When Cleo Fields (S14) is
@@ -375,7 +319,6 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   differ" across states (new). Left from the checks: NJ A1040 (veterans' rides paid from the Casino Revenue Fund) taken
   off sports betting 2026-12-11 (issues.py EXCLUDE). After Arizona's next publish: HB 2096 of 2024's February 13 vote
   reads "29–28 (1 not voting, 2 seats empty)" and HCR 2038's June 15 line "Senate reconsidered the third reading".
-- Older years after 2026-12-12 08:03 UTC: FL, then WV, then VA light-history what=true runs, one at a time.
 - January, as each state's main page moves to its 2027 session: an outgoing member's old address (ny, us) says "No longer in
   office" and a new member's opens their full page (docs/features.md, "New and outgoing legislators' pages").
 - January: cf_usage.py's daily count (legislators' pages now come from the Function).
@@ -417,7 +360,7 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
   New Hampshire 212 (the General Court's 2027 files and House pages still list 2025-26; next_court()), Tennessee 22 and
   Oklahoma's 7 new senators (Open States or LegiScan's 2027 people; oksenate.gov still a Sucuri challenge; `stale()`:
   check weekly), Alabama 24 (the alaleg.gov request, below), Nevada 1 (Gallant: the 84th's list and page give none).
-  Fixed in branch worktree-agent-ad033caa8088c290d, live after the next download runs: Idaho 18 to 0 (the lists hold
+  Fixed (merged, 47eda91e): Idaho 18 to 0 (the lists hold
   2027; roster_pages() reads the new page addresses; new members get their page's contact form; their phones are on
   those pages too, not yet read: point members() there), Pennsylvania 29 to 4 (the members lists' "Contact Member"
   pages; the 4 senators-elect have none). New York has none missing.
@@ -469,7 +412,6 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
    left: the LegiScan states' and Hawaii's; Alaska's marks checked against a list (akleg.gov didn't answer); and Virginia's, Kansas's, Alabama's and
    Arizona's specials through the Open States API with the owner's key (2026-12-10: about 975 bills read, scratch os/;
    the 250-a-day limit stopped it; left: VA 2021 II and 2022 I, and VA pages whose sort ties repeated bills).
-9. **File count: solved 2026-12-09**, 9,784 files against the 19,500 stop (docs/hosting.md).
 10. **The daily contacts audit** (tools/contacts_audit.py): work through its table on GitHub's copies (`gh workflow run
     copy-data.yml -f state=<st>`); left: PA (29). MO's 155 were fixed 2026-12-02 (checked 2026-12-10: 163 of 163
     2027 representatives with phone and email; its 2027 senators are still the outgoing ones until the Senate's page changes
@@ -479,7 +421,6 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
     under a crawl delay, look for an API, web service or bulk files, and ask the legislature when one is barred.
 12. **The odds chart's headline** can drop its "In 2023-24" qualifier for Nebraska, Virginia and Michigan once the third
     ending reads light sessions' `partOf` (build_data.py's outcomes() already counts it).
-13. (Live checks of 2026-12-02's publishes: done 2026-12-11, "Done recently".)
 14. **From the review of New York's LRS** (2026-12-02; "the owner doesn't use it"): (2) does nyassembly.gov publish the
     Assembly's floor calendars openly (better than the Rules-agenda estimate)?; (3) statutes: later, "bills that change
     this law" (links on the site since 2026-12-03, notes/statute-links.md); (4) speed of the Senate API vs. LRS, only if
@@ -501,14 +442,6 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
     Arizona 2017-22's topics and 22 for Minnesota's older years on 2026-12-01) with GitHub's count. Noted with the ballot
     results (2026-11-30), not yet looked at: "Delaware's explainer says 'the Legislature'; CT and HI's alternative routes
     drawn as one passage."
-16a. Done 2026-12-15: email alerts open to everyone (notes/email-alerts.md); Resend's webhook works (a bounce removed
-    2026-12-15); the privacy wording is live. 2026-12-17: 2 subscribers; the Worker caps sends at 95 a day; the owner
-    gets a note per new subscriber. The history below is kept for reference. Was: **Email alerts: built, hidden, tested by the owner only** (notes/email-alerts.md; not to be public until she says so).
-    She approved the email's look 2026-12-10. Built 2026-12-11 (hidden as before): the link in an opened bill; the
-    button opening the contact box; meetings moved or gone from an agenda (the data can't say "canceled"); signing in on
-    another browser; bounces and complaints; bills that died when their session ended. Left for her: set up Resend's
-    webhook and its secret (notes/email-alerts.md, "Bounces and complaints"); approve the privacy wording (proposed there);
-    the owner tests alone for now (2026-12-11: no other testers). See that the first real morning email came.
 17. **From the review of other trackers (2026-12-02), left:** (c) email alerts: 16a. (e) **Watchlist on
     more than one device** (none by design; the shared-list path covers part). (f) **Public tallies of positions** where
     a legislature publishes them (NV's Opinion Poll reports, the NY Senate's aye/nay, VA House and TX House comment
@@ -553,8 +486,6 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
 - **Bing Webmaster Tools: done 2026-12-15.** The sitemap read successfully 2026-12-13 (475.8K addresses, no errors or
   warnings); pages show "Discovered but not crawled" or "Not discovered" in URL Inspection while Bing works through them.
   Look at Search Performance in January.
-- **About 2026-12-13:** Utah's data request (no answer recorded; the owner chose no follow-up through the form; a
-  follow-up drafted 2026-12-17, above).
 - **2026-12-15:** New York's scheduled last day into data/session_calendar.json (the Assembly calendar; again Jan 6); US
   Congress, a law moving Jan 3; Hawaii's session calendar (again Jan 20) (notes/sessions-2027.md). Ballot results again
   (California's after Dec 11; any still missing above). South Carolina's LSA follow-up (drafted 2026-12-17, above). Illinois, Georgia and South
@@ -571,16 +502,6 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
   last (GitHub started one 18 hours late, so two ran on 2026-12-16: 140 requests, the day's limit reached); (3) when 2027rs
   appears, check a few bills by hand; (4) the shared key's 250 a day: ask Open States for more if Alabama's session
   runs short.
-- **(Superseded by Open States, 2026-12-16) 2026-12-22: Alabama switches 2027 to the LegiScan backup if alaleg.gov hasn't answered (the owner, 2026-12-08).**
-  alaleg.gov/graphql answers 403 since ALISON moved (2026-12-02); the request went to websupport@al-legislature.gov
-  2026-12-02, follow-up 2026-12-08. The live site shows a calm "known wait" until 2027-01-15 (bc6decdd); alaleg.gov's
-  pages have no members or committees (dab715ec). If no answer by Dec 22: in states/al/profile.py set `SOURCE =
-  "legiscan"` and push (states/al/NOTES.md, "LegiScan as a fallback"; the LegiScan job then adds Alabama itself), then
-  `python3 states/al/legiscan_source.py --compare 2026` on a copy of the LegiScan job's data (copy-data.yml,
-  state=legiscan) and read every difference before 2027's bills are trusted. Cost: about 35 queries a month out of
-  session, 300-450 in January-February 2027, about 1,500 a month March-June. Note the dataset suspension above: the
-  backup's first 2026 dataset needs getDataset to work. To switch off when access returns: `SOURCE = "alison"`, then a
-  full run of 2027 from the API. Prefiled 2027 bills arrive about January; the session opens 2027-03-02.
 - **End of December:** Oklahoma's older texts, read through LegiScan in December only (legiscan.py's
   `read_old_texts()`, laws first; the title reader checked and fixed on 1,378 bills 2026-12-17; at 2,752 of about 6,400
   queries then, so about 95% of laws and vetoes by Dec 31): glance at the sample titles again, then copy
@@ -652,7 +573,7 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
   the owner about switching (AZ_BILLS=service); conference committees aren't in the service (ask the webmaster, or keep
   apps.azleg.gov for those few bills).
 - **South Carolina's roll calls:** robots.txt bars /votehistory (found 2026-12-01; fetch.py's VOTES_PAUSED, every vote
-  kept). The owner asked the LSA 2026-12-01; the follow-up is drafted (to Jon Postiglione, above). Since 2026-12-06 the House and Senate Journals
+  kept). The owner asked the LSA 2026-12-01; the follow-up was sent 2026-12-18 (lsa@scstatehouse.gov). Since 2026-12-06 the House and Senate Journals
   give the roll calls (states/sc/journals.py; 99.7% found). Left for the LSA's answer: excused vs not voting.
 - **West Virginia: www.wvlegislature.gov answers GitHub again.** The download of 2026-12-09 made 16 requests with no
   failures and listed every session's bills (it had refused GitHub's runners since about 2026-11-23; the owner emailed
@@ -664,7 +585,6 @@ Party lines are right in WV (30-4 / 79-21), NH (15-9 / 293-106-1), OK (40-8 / 75
 - **Veto letters** (notes/veto-reasons-survey.md, sent 2026-12-02): Florida's House bills (the House Clerk), Rhode
   Island (the Governor's Office, to post them on governor.ri.gov), Tennessee (the follow-up to OLIS), Virginia's 45 May
   vetoes of 2025-26 (the LIS API key, also for floor calendars).
-- **Hawaii:** tell Travis Morita (ticket 10584) if 2026's pages stay unreadable (measurenotfound since the archive move).
 - **Connecticut and D.C. older years' links**, **Minnesota's Revisor** (enacted texts; it didn't answer the owner's
   computer): nothing to do until it answers. Minnesota's leftovers there: 2017's elections summary's bill list in a
   sentence, and regular-session omnibus bills passed instead in special sessions.
@@ -708,8 +628,6 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
 
 ### Long-term (the owner's to-dos, kept as she gave them)
 
-- **Twin bills:** every bicameral state now paired or measured and left apart; Arkansas paired 2026-12-02 (a4cb52f: 33 pairs
-  2023-26, 20 of 20 checked). Counts read 2026-12-10: fine.
 
 - **Committee votes, second pass (2026-12-02 late; notes/committee-votes-survey.md "Second pass"):** built Congress's
   House side (names from House reports printed as text: 52 of 748 votes in the 118th, 47 of 797 in the 119th) and
@@ -988,37 +906,8 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
 - No summary exists in the sources: Alaska (decided 2026-11-08: the sponsor statement is an advocate's case),
   Arkansas, Massachusetts, Mississippi, Montana, Oklahoma, Maine, Vermont (LegiScan has bill texts, not summaries).
 
-## States not yet on the site
-- Iowa (2026-11-14): legis.iowa.gov's firewall stops each GitHub run after about 45 requests. The first copy now comes
-  from Open States (states/ia/openstates.py, 100 requests a day, about 3 days), and fetch.py reads every changed bill
-  from the official site first, then the rest over the following weeks. Converter to write once the first copy is in:
-  official history when there, else the Open States record.
-- Open States' bulk files (2026-11-15; states/openstates_bulk.py, each state's bulk.json): Iowa 2023-24 and Florida
-  2024-26 and Hawaii 2023-26 imported as first copies.
-- Florida built 2026-11-15 (official pages, else Open States' records; laws and vetoes match the Senate's lists). To fix:
-  states/fl/fetch.py's parse_reps() sometimes puts 'Part of Orange">' in the counties field (contacts.py cleans it).
-  Companion bills are separate records (about 1,100 "died awaiting a floor vote" are tabled companions): consider
-  grouping them, as Tennessee's are.
-- Hawaii built 2026-11-15 (Open States' records; a page per two-year Legislature; laws and vetoes match the governor's
-  announcements). To check: committee codes for 2023-24 and the Senate's 2025 list were written from memory; members
-  missing from Open States' people file (Ward, Kidani, Holt); the House's floor ayes are counted as 51 less the noes and
-  excused, one too many while a seat is vacant; the shared committee note "few are sent to a second" is wrong for
-  Hawaii (86-92% go to two or more): needs a STATE hook.
-- Iowa built 2026-11-15 (official history pages, else Open States' records; renumbering chains as one record). Goes on
-  the site once GitHub has read the committee pages (data/ia/incomplete). To do: read fetch.py's roll-call PDFs (votes/)
-  and members' committee lists in the converter; 2025-26 chapter numbers fill in only as pages are read (56 of 370 now);
-  the shared "Passed both houses" box counts a first-passage amendment as "to the governor".
-- Florida, Hawaii: downloads running (Florida about 2/3 through 2026's bills; Hawaii capped at 110 Open States requests a
-  day); converters not started (Florida's emails from Open States unless the owner objects).
-
-## National issues and search
-- notes/issues-draft.md: the owner answered its four questions 2026-11-15 (all as drafted). The rules are issues.py,
-  checked over every state's bills (notes/issues-check.md: 26-30 of 30 random matches right). The owner's two answers
-  are in (2026-11-15). Built 2026-11-15: each state's build writes data/issues.json (build_data.py's write_issues()),
-  issues_site.py builds /issues/ and /issues/<id>/, and the front page lists the issues. Later: issue tags on the state
-  pages, the next issues (notes/issues-draft.md), the free-text search.
 ## Owner's list (2026-11-16)
-1. **More issues.** Twenty now (notes/issues-check.md). Candidates are the italic items in notes/issues-draft.md. The
+1. **More issues.** 82 now, with "Find an issue" (e30dd0d9, 2026-12-19; notes/issues-check.md). Candidates are the italic items in notes/issues-draft.md. The
    owner's seven questions on the second ten were answered 2026-11-17 (notes/issues-check.md). Each new issue
    needs a check (30 random matches plus a hunt for misses) and rebuilds every state. Past about 40 issues, add a
    "Find an issue" box to the Show picker.
@@ -1041,9 +930,6 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
    Congress line on the issue pages (kept out of the states' counts for now); the 120th Congress's districts once the
    Census Bureau publishes them; whether to keep the 117th (before the 2023 floor); the White House phone and contact
    page unchecked; the cache is about 300 MB.
-4. **Front page (2026-11-17):** in progress: a Congress tile on the map, and a star on each state's tile where the visitor
-   has starred bills. "Your bills" shows each bill's stage and date; the legislatures' own last-action wording was
-   dropped (capitals and jargon): the state pages' plainer wording could come back later.
 
 ## Site checks
 - The daily site check (site-check.yml) runs on a schedule. Three moderate accessibility notes remain on every state
@@ -1051,10 +937,6 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
 - New York's data check fails until GitHub re-reads the 518 Assembly memos with stray bytes (states/ny/memos.py, fixed
   2026-11-16).
 - In progress: the statistics flow chart's percentage labels overlap on thin bars (Congress).
-
-## Fixes found, not yet made
-- Moved into "Open now" (2026-12-02): the LOOK lines, the stage name, the Albany note and leftovers, Alabama, source
-  delays, the second ten issues' questions.
 
 ## Watching
 - The download lanes keep chaining every 2 hours, and the quick lane's publishes go out.
