@@ -71,8 +71,8 @@ def override_need(state, house, yes, no):
         return of_voting(share), _need(top, n) if n else None
     if of == "elected" and n:
         return _need(share, n), _need(top, n)
-    # Unsure what the share is of (Mississippi, Minnesota, Oregon): short of it of those voting, or meeting it of
-    # every seat.
+    # Unsure what the share is of (none left: Mississippi, Minnesota and Oregon settled by 2026-12-19): short of it of
+    # those voting, or meeting it of every seat.
     return of_voting(share), _need(top, n) if n else None
 
 

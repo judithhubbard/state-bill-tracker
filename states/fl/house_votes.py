@@ -16,6 +16,10 @@ MINUTES at most, until AHEAD numbers in a row hold nothing. Kept in data/fl/hous
 votes is asked once more a day later. Amendments ("Amendment", "Adopted", "Adopted Without Objection") and a vote the page
 shows no members for ("no member vote data available": a committee substitute's, the vote having been taken on the "PCS for
 HB 243") have no members and aren't kept.
+
+The years before FIRST (2023-2025, which Open States' files gave as well) are read backwards, BACK_MINUTES a run, from
+"back" (the lowest number read) until a vote from before the window's first session (states/window.py) or BACK_FLOOR; then
+"back_done" is set. convert.py prefers these to Open States' copies (official first).
 """
 import html, json, os, re, time
 from datetime import date, datetime
@@ -26,6 +30,8 @@ FIRST = 74900  # a vote of April 22, 2025; 2026's first are in the fall of 2025 
 AHEAD = 60     # numbers in a row with no page: nothing newer yet (gaps of 7 and 12 seen in 2026)
 HOURS = 10     # between looks for new ones
 MINUTES = 20
+BACK_MINUTES = 15  # each run's look back below FIRST (2026-12-19), until a vote older than the window's first session
+BACK_FLOOR = 60000  # never below this (VoteId 68000 is March 2023)
 PATH = os.path.join(P.DATA, "house_votes.json")
 
 
@@ -65,6 +71,7 @@ def fetch(minutes=MINUTES):
     now = datetime.now()
     try:
         if (now - datetime.fromisoformat(data.get("asked") or "2000-01-01")).total_seconds() < HOURS * 3600:
+            back(data)  # (the older years go on every run)
             return
     except ValueError:
         pass
@@ -115,6 +122,45 @@ def fetch(minutes=MINUTES):
     finally:
         F.save(data, PATH)
     print(f"House committee votes: {got} read, up to number {data['at']}" + ("" if len(gap) >= AHEAD else "; the rest next run"), flush=True)
+    back(data)
+
+
+def back(data, minutes=BACK_MINUTES):
+    """The older votes, read downwards from "back" (see the docstring). A failure stops this run's look; tried next run."""
+    from states.fl import fetch as F
+    from states import window as W
+    if data.get("back_done"):
+        return
+    oldest = W.first_year()  # (Florida meets every year)
+    stop, n, got = time.time() + minutes * 60, data.get("back", FIRST), 0
+    try:
+        while time.time() < stop and not F.out_of_time():
+            if n - 1 < BACK_FLOOR:
+                data["back_done"] = True
+                break
+            page = F.request(F.HOUSE, f"/Sections/Committees/billvote.aspx?VoteId={n - 1}&IsPCB=0", f"House vote {n - 1}",
+                             must="flhouse.gov", tries=2)
+            if page is None:
+                break
+            v = parse(page) if isinstance(page, str) else None
+            n -= 1
+            data["back"] = n
+            if not v:
+                continue
+            if year(v) < oldest:
+                data["back_done"] = True
+                break
+            if v["members"]:
+                data["votes"][str(n)] = v
+                got += 1
+                if got % 50 == 0:
+                    F.save(data, PATH)
+    except F.Refused as e:
+        print(f"House committee votes, older years: refused ({e})", flush=True)
+    finally:
+        F.save(data, PATH)
+    print(f"House committee votes, older years: {got} read, down to number {data.get('back', FIRST)}"
+          + ("; done" if data.get("back_done") else "; more next run"), flush=True)
 
 
 # ---- for convert.py ------------------------------------------------------------------------------------------------

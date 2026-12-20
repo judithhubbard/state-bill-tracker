@@ -135,6 +135,21 @@ Each item says what's left, who it waits on, and when to look again. Detail live
 - **Texas House elections (checked 2026-12-16):** HD 93 vacant until a special election the Governor hasn't called yet;
   HD 61's recount (Richardson, R, by 7) still unreported, counted R. Look again weekly; update states/elected_2026.json.
 
+### Official-source survey, 2026-12-19 (Oklahoma, Rhode Island, Alabama, Florida)
+- **Florida:** the House's committee vote pages go back to 2023; house_votes.py's `back()` now reads 2023-2025 (about 30
+  runs). When "older years: ... done" shows in the Florida job, check data_check and that 2024's House committee votes are
+  by member, then drop "House committees from 2026" from convert.py's docstring.
+- **Oklahoma:** accessible.oksenate.gov answered 403 (Sucuri blocklist, BLACK02) from the owner's computer on Dec 19; it
+  answered on Dec 18. states/ok/floor.py reads it only February to May: in the first February run, look for its failure on
+  GitHub. If blocked there too, ask the Senate (not work around it). Senate committee votes and staff summaries have no
+  readable official source (oklegislature.gov robots-barred): add "committee roll calls" to the pending LSB request.
+- **Rhode Island:** committee roll calls exist only on status.rilegislature.gov (`Disallow: /`); the journals print committee
+  reports without tallies. Add "committee roll calls" to the pending request (the 12-14 follow-up).
+- **Alabama:** alaleg.gov reset connections from the owner's computer on Dec 19, and the GitHub job's members, committees and
+  agendas reads failed at 17, 19 and 21 UTC (worked at 13, 15 and 23). Mention it when calling the Legislative Services
+  Agency. A new request worth sending (the owner's decision): the Secretary of State's acts search, arc-sos.state.al.us
+  (`Disallow: /`). Alabama has no committee roll calls anywhere.
+
 ### New 2026-12-17
 - **H.R. 185's lessons, for every state** (the override went live on the House Clerk's and senate.gov's roll calls,
   states/us/fastvotes.py, hours before Congress.gov): (1) a data_check rule: a bill with a veto and an override vote

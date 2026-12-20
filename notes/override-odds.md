@@ -60,7 +60,7 @@ bill; `--report` writes the table below, `--js` every state's rates()).
   stand-in for who would be present at the override). Read from each profile.js `override` tip and states/legislatures.json;
   North Carolina's checked against the constitution itself (Art. II, sec. 22: "three-fifths of the members of that house
   present and voting"). Others are from the profiles' tips and the constitutions as commonly cited; the members-vs-present
-  base is the one most worth re-checking for Mississippi (taken here as present), Minnesota and Oregon.
+  base was re-checked: Mississippi present and voting (House Rule 103(3), 2026-12-19), Minnesota all members, Oregon present.
 - **Could the legislature still vote?** A floor vote (any bill) on or after the veto day in the same session's records, or
   the next session's for Florida, Indiana, Maryland and Nevada; Texas, Kentucky and West Virginia only before their regular
   session's last floor day (a later special session can't take up a veto). An overridden bill always counts as yes.

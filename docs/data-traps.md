@@ -1285,3 +1285,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   its words, in every state. Vermont's veto day was the last "Governor vetoed bill" line, the heading of the veto's item
   on a house's calendar (H.158 of 2023-24: January 23, 2024, after the House's override of January 4, which the road
   then left out); vt/convert.py now reads only the first veto as the veto.
+- **A prefiled bill's referral dated the session's first day (New York, 2026-12-19).** The Senate's 2027 prefiled bills
+  (S11, S12 ...) carry "REFERRED TO <committee>" dated 2027-01-06, weeks ahead, so History showed a step not yet taken
+  (data_check and test/wording_check.js: 23 bills with a step after today). states/ny/convert.py's load_session() now
+  leaves out actions dated after today (BUILD_TODAY in tests) until the day comes; the bill's last date falls back to its
+  publish date. Caught by the existing "step after today" checks.

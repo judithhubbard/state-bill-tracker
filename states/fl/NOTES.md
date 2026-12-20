@@ -43,7 +43,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   74,901 to about 77,300, two in five a roll call; a special session's later). 20 minutes a run at 2 s, half a day or so for
   2026's; kept in data/fl/house_votes.json. A committee substitute's page can have no members: the vote is under "PCS for
   HB 243" and counts as HB 243's. Of two members with one surname only one gets an initial ("Robinson, W." and
-  "Robinson"; `house_seat()`). A past session's House committees, for members' records, come from each committee's latest
+  "Robinson"; `house_seat()`). **2023-2025 too (2026-12-19):** the same pages go back past VoteId 68000 (March
+  2023), so each run also reads downwards from 74,900, 15 minutes at a time (`back()`), until a vote older than the window's
+  first year; then these replace Open States' copies, which convert.py's `take()` uses only when no official vote matches
+  (about 6,900 numbers, some 30 runs). A past session's House committees, for members' records, come from each committee's latest
   roll call (contacts.py's `rolls()`). Checked: 58 votes, all the tallies the same as Open States', every name a seat.
   Names are tied to the term's member list (data/fl/members/<term>.json; 2024 is the 2024-2026 term) by surname and
   initial, with suffixes ("Brannan III", "Mooney Jr.") and changed names ("Hart" for Hart-Lowman, "Busatta Cabrera") handled;

@@ -299,6 +299,12 @@ def load_session(session):
     """Read one session's bills and return (records, printNo -> record index, fetched time)."""
     raw = read_session(session)
     bills = {b["printNo"]: b for b in raw["bills"] if not b["resolution"]}
+    # (The Senate's prefiled bills for the next session carry their referral dated the session's first day, "2027-01-06
+    # REFERRED TO ...", weeks ahead (data_check's "step after today", 2026-12-19). History holds only what has happened:
+    # a line dated after today is left out until that day comes; the bill is dated by its publish date meanwhile.)
+    today = os.environ.get("BUILD_TODAY") or date.today().isoformat()
+    for b in bills.values():
+        b["actions"] = [a for a in b["actions"] if a["date"] <= today]
     deleg = P.delegation(session)
 
     # The API names some laws two ways ("Cannabis" and "Cannabis Law"); use the full name.
@@ -410,7 +416,7 @@ def load_session(session):
             when(lambda t: t.startswith(("VETOED MEMO", "POCKET VETO"))),
         ]
         first = min(dates + [b["publishDate"] for b in live if b["publishDate"]], default=None)
-        last = max(dates, default=lead["status"]["actionDate"])
+        last = max(dates, default=min(lead["status"]["actionDate"] or today, first or today, today))
         prog = next(((b["programInfo"] or {}).get("name") for b in live if b["programInfo"]), None)
 
         rec = {
