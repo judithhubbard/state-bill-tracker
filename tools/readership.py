@@ -384,7 +384,17 @@ def build(gp, cr, gs, em, now):
                    + (f'<p class=note>Also: {", ".join(f"{esc(n)} {c:,}" for n, c in rest)}.' if rest else "<p class=note>")
                    + f' State not known: {st_all.get("", 0):,}. From the internet connection, not anything the reader entered: '
                    f'phone networks and VPNs often place people at a hub (Virginia, Illinois).</p>')
-    body += ('<div class=two>' + table("Came from, and the pages they landed on most", rrows, ["Visits"]) + f"<div>{place_t}</div></div>")
+    # Where visits start (2026-12-20, the owner): each page's visits that arrived from outside the site (gp["landed"],
+    # by source), added up by page, with the sources beside each.
+    starts = collections.defaultdict(collections.Counter)
+    for lab, got in gp["landed"].items():
+        for pth, c in got.items():
+            starts[pth][lab] += c
+    srt = sorted(starts.items(), key=lambda x: -sum(x[1].values()))[:12]
+    land_rows = [(link(pth, page_name(pth, titles)) + f'<div class=sub>{esc(", ".join(f"{s} {c:,}" for s, c in src.most_common(3)))}</div>',
+                  sum(src.values())) for pth, src in srt]
+    body += ('<div class=two>' + table("Where visits start", land_rows, ["Visits"], "None yet.")
+             + table("Came from, and the pages they landed on most", rrows, ["Visits"]) + "</div>" + place_t)
     parts.append(section("Who came", body,
                          "A visitor is a browser: one person on a phone and a laptop counts twice, and a private window "
                          "counts again. Desktop Linux isn’t counted (from Dec 19: a scraper claims to be it), so its few real readers are missing. "
@@ -761,7 +771,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .dim{color:var(--mute)}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .bars{--plot:110px;position:relative;display:flex;gap:2px;align-items:stretch;margin:4px 0 8px;border-bottom:0}
-.col{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+.col{flex:0 1 56px;min-width:0;display:flex;flex-direction:column}
 .plot{height:var(--plot);display:flex;align-items:flex-end;border-bottom:1px solid var(--grid);padding-top:16px;box-sizing:content-box}
 .bv{width:100%;max-width:64px;margin:0 auto;background:var(--bar);border-radius:4px 4px 0 0;position:relative;min-height:1px}
 .bv span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;color:var(--mute);padding-bottom:2px;white-space:nowrap;font-variant-numeric:tabular-nums}
