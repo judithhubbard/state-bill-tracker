@@ -12865,6 +12865,20 @@ function loadFailed(e) {
 }
 // After the list has been painted (a page shown in the background doesn't paint: at most a second's wait).
 const painted = () => new Promise((ok) => { requestAnimationFrame(() => setTimeout(ok, 0)); setTimeout(ok, 1000); });
+// The header's "Your bills" link says what's new there (2026-12-20, the owner: "I have news about bills, shouldn't I see
+// that here"): the people followed (MemberFollow.news(), every state's) and this state's starred bills (hasNews()), as
+// Your bills counts them. Starred bills in other states aren't fetched here. Read after the list is drawn, quietly.
+async function yoursNews() {
+  const a = $("siteYours");
+  if (!a || !ROOT) return;
+  for (let i = 0; i < 30 && !document.documentElement.classList.contains("ready"); i++) await new Promise((ok) => setTimeout(ok, 500));
+  let n = BILLS.filter(hasNews).length;
+  for (const id of Object.keys(MemberFollow.read())) {
+    try { const x = await MemberFollow.news(id); n += x?.fresh?.length || 0; } catch (e) {}
+  }
+  a.innerHTML = "Your bills" + (n ? ` <span class="tabnew">${num(n)} new</span>` : "");
+  a.setAttribute("aria-label", n ? `Your bills, ${n} new` : "Your bills");
+}
 const MERGE = {
   rows(p) { BILLS.forEach((b, i) => { if (!b.rowIn) setRow(b, p.title[i], p.acts[i], p.strings, p.more?.[i]); }); },
   search(p) { BILLS.forEach((b, i) => { if (!b.full) { b.summary = decodeSummary(p.summary[i], b.title); b._hay = null; } }); },
@@ -13637,7 +13651,7 @@ async function unpack(b64) {
     BASE = el.dataset.base || "";
     ROOT = el.dataset.root || "";
     // The public site's pages link back to the front page, the folder above the state's.
-    if (ROOT) { try { $("siteHome").href = new URL("../", ROOT).href; $("siteAboutTop").href = new URL("../about/", ROOT).href; $("siteYours").href = new URL("../your-bills/", ROOT).href; $("siteReps").href = new URL("../your-legislators/", ROOT).href; $("siteNav").hidden = false; } catch (e) {} }
+    if (ROOT) { try { $("siteHome").href = new URL("../", ROOT).href; $("siteAboutTop").href = new URL("../about/", ROOT).href; $("siteYours").href = new URL("../your-bills/", ROOT).href; painted().then(() => setTimeout(yoursNews, 1500)); $("siteReps").href = new URL("../your-legislators/", ROOT).href; $("siteNav").hidden = false; } catch (e) {} }
     // And to the About page and the contribution link (site_meta.SUPPORT, in the page's head).
     if (ROOT) {
       try { $("siteAbout").href = new URL("../about/", ROOT).href; } catch (e) {}

@@ -274,6 +274,13 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   member taking a shared last name's address or a member moving to the other house in January 2027; their address, house
   and title are updated as found. A member found in no live session shows "Not in office now". Signed up for emails: their
   bills are in the same email (notes/email-alerts.md).
+  **What they did lately, and news in the header (2026-12-20, the owner):** an opened follow's card starts with a line on
+  the last 7 days (yourbills.html's `recentLine()`, from each bill's last action's day and stage): a governor's "Last 7
+  days: 178 became law, 141 vetoed · 1 on the desk now", a legislator's "Last 7 days: 6 of their bills had a step, 2
+  became law" (or "No action on their bills in the last 7 days"), with "<name>'s page ›" beside it (it was only at the
+  card's foot, under every bill); the session's total is the smaller line below. Every state page's header link reads
+  "Your bills <N new>" (tracker.html's `yoursNews()`, after the list is drawn): the news of every follow
+  (MemberFollow.news()) and of the state's own starred bills; other states' starred bills aren't fetched there.
   **Following a governor (2026-12-14, the owner: "No follow for Hochul?"):** Follow on the governor's page card
   (/<st>/governor/, Congress's President at /us/president/, DC's Mayor; tracker.html's `followGov()` in `renderGovCard()`,
   public site only) and on the governor's card on /your-legislators/, as a legislator's; a row on Your bills' Legislators

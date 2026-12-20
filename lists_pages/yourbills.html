@@ -108,6 +108,8 @@
 .fi-h { font: 600 14px/1.3 var(--body); color: var(--ink-2); margin: 16px 0 6px; }
 .fi-h:first-child { margin-top: 2px; }
 .fi-quiet { margin: 2px 0 12px; }
+.fi-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 2px 0 10px; font-size: 15px; }
+.fi-top .fi-recent { color: var(--ink); }
 .fi-bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 2px 0 6px; }
 .fi-bar .fi-h { margin: 0; }
 .fi-sort { font: inherit; font-size: 13.5px; padding: 2px 4px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 5px; }
@@ -1765,6 +1767,23 @@ $("tablist").addEventListener("click", (e) => {
   countUse("your-bills/jumped to a legislator");
 }, true);
 const FM_SORTS = [["latest", "Latest action"], ["stage", "Furthest along"]];
+// What a followed person did lately, above their bills (2026-12-20, the owner: the session's total alone says little):
+// over the last 7 days, from each bill's last action's day and stage. A governor (the President, DC's Mayor): bills that
+// became law and were vetoed, and how many wait on the desk now. A legislator: how many of their bills had a step, and
+// how many of those became law.
+function recentLine(all, gov) {
+  const d = new Date(); d.setDate(d.getDate() - 6);
+  const from = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const lately = all.filter((b) => (b.last || "") >= from), n = (x) => x.toLocaleString("en-US");
+  const laws = lately.filter((b) => b.stage === 5).length;
+  if (gov) {
+    const vetoed = lately.filter((b) => b.stage === 6).length, desk = all.filter((b) => b.stage === 4).length;
+    const did = [laws && `${n(laws)} became law`, vetoed && `${n(vetoed)} vetoed`].filter(Boolean).join(", ");
+    return (did ? `<b>Last 7 days:</b> ${did}` : "No decisions in the last 7 days") + ` · ${n(desk)} on the desk now`;
+  }
+  if (!lately.length) return "No action on their bills in the last 7 days";
+  return `<b>Last 7 days:</b> ${n(lately.length)} of their bills had a step` + (laws ? `, ${n(laws)} became law` : "");
+}
 // (A governor's: the bills sent to them. On the desk first: those still waiting on them, issueOrder()'s "desk".)
 const FM_GOV_SORTS = [["latest", "Latest action"], ["desk", "On the desk first"]];
 async function openMember(id, li) {
@@ -1780,9 +1799,10 @@ async function openMember(id, li) {
   const sort = all.length > 1 ? `<select class="fi-sort" aria-label="Order">${(gov ? FM_GOV_SORTS : FM_SORTS).map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select>` : "";
   const sessions = new Set(all.map((b) => b.session)).size;
   body.innerHTML = (n.who === null ? `<p class="muted fi-quiet">${esc(who)} isn’t in office now.</p>` : !all.length ? `<p class="muted fi-quiet">${gov ? `No bills have reached ${esc(who)} in the current session yet.` : `No bills by ${esc(who)} in the current session yet.`}</p>` : news.size ? "" : `<p class="muted fi-quiet">Nothing new since ${since}.</p>`)
-    + (all.length ? `<div class="fi-bar"><h3 class="fi-h">${all.length} bill${all.length === 1 ? "" : "s"}${gov ? ` sent to ${esc(f.title === "Gov." ? "the governor" : `the ${f.title}`)}` : ""} in ${sessions > 1 ? "current sessions" : "the current session"}</h3>${sort}</div>`
+    + (n.who === null ? "" : `<p class="fi-top"><span class="fi-recent">${recentLine(all, gov)}</span>${page.replace("’s page</a>", "’s page ›</a>")}</p>`)
+    + (all.length ? `<div class="fi-bar"><h3 class="fi-h">${all.length.toLocaleString("en-US")} bill${all.length === 1 ? "" : "s"}${gov ? ` sent to ${esc(f.title === "Gov." ? "the governor" : `the ${f.title}`)}` : ""} in ${sessions > 1 ? "current sessions" : "the current session"}</h3>${sort}</div>`
       + `<div class="fi-all"></div><p class="fi-show" hidden><button type="button" class="linkish" data-fmmore></button></p>` : "")
-    + `<p class="fi-foot">${page}<button type="button" class="linkish" data-unfm="${esc(id)}">Unfollow</button></p>`;
+    + `<p class="fi-foot">${n.who === null ? page : ""}<button type="button" class="linkish" data-unfm="${esc(id)}">Unfollow</button></p>`;
   Object.assign(FM[id], { all, newKeys: news, sort: "latest", shown: Math.max(FI_PAGE, news.size), isNew: (x) => news.has(x.key) });
   await drawMemberBills(id, li);
   if (!FM[id].seen) { FM[id].seen = true; await MemberFollow.see(id); li.querySelector(".fi-head").innerHTML = fmHead(id, MemberFollow.read()[id] || f); }
