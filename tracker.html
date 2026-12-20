@@ -10074,7 +10074,8 @@ function emptyWatch() {
     ...BILLS.filter((b) => b.stage === 3 && ok(b)).sort(recent), ...BILLS.filter((b) => b.stage === 2 && ok(b)).sort(recent)].slice(0, 5);
   if (!picks.length) return "";
   const top = siteTop();
-  const more = top ? `<p class="muted wle-more">Or start from <a href="${esc(top)}issues/">bills by issue</a> or <a href="${esc(top)}your-legislators/">your legislators</a>.</p>` : "";
+  // (A city: the national issues and /your-legislators/ are the states'.)
+  const more = top && STATE.city ? "" : top ? `<p class="muted wle-more">Or start from <a href="${esc(top)}issues/">bills by issue</a> or <a href="${esc(top)}your-legislators/">your legislators</a>.</p>` : "";
   const note = picks.every((b) => b.stage === 4) ? `On ${EXEC.the}'s desk, soonest deadline first.` : picks[0].stage === 4 ? `On ${EXEC.the}'s desk first, then the latest to pass a vote.` : "The latest to pass a vote.";
   return `<section class="wle"><h2>Moving now</h2><p class="muted wle-note">${note}</p><div class="list">${picks.map(billRow).join("")}</div>${more}</section>`;
 }
@@ -10835,9 +10836,11 @@ function topicLine(b) {
   // (Each issue with its size across the states, "Artificial intelligence · 887 bills in 46 states in 2026 ›", from the
   // issue pages' counts.json, read once when a bill first opens: 2026-12-19, the owner, so a reader arriving on one bill
   // sees there are many like it; the year the issue pages open on. issueCounts() fills the line in place when the file arrives.)
+  // (A city's bills aren't on the national issue pages, which are the states': its own list with that issue, 2026-12-20.)
   const iss = ids.map(([k, part]) => (k === here ? `${esc(names[k])} (this page)`
+    : STATE.city ? `<a href="${esc(viewHref(`issue=${k}`))}" data-issuelink="${esc(k)}">${esc(names[k])}</a>${part ? " (one part)" : ""}`
     : `<a href="${esc(`${top}issues/${k}/#${STATE.code}`)}">${esc(names[k])}<span class="isn" data-isn="${esc(k)}">${issueCount(k)}</span></a>${part ? " (one part)" : ""}`));
-  if (ids.length && top && !ISSUE_COUNTS) issueCounts(top);
+  if (ids.length && top && !ISSUE_COUNTS && !STATE.city) issueCounts(top);
   const tops = (b.topics || []).filter((t) => TOPICS[t]).map((t) => `<a href="${esc(viewHref(`topics=${t}`))}" data-topiclink="${esc(t)}">${esc(TOPICS[t])}</a>`);
   const line = (head, xs) => (xs.length ? `<span class="wbt"><b>${head}:</b> ${xs.join(' <span class="sep" aria-hidden="true">·</span> ')}</span>` : "");
   const out = [line(main.size ? "Other issues" : `Issue${iss.length > 1 ? "s" : ""}`, iss), line(`Topic${tops.length > 1 ? "s" : ""}`, tops)].filter(Boolean);
@@ -11312,7 +11315,7 @@ function syncIssue() {
   if (state.issue && !ISSUE_BILLS) loadIssues().then(() => { syncIssue(); render(); });
   if ($("issueSel").value !== (state.issue || "") && ISSUE_META) $("issueSel").value = state.issue || "";
   const link = $("issueLink");
-  link.hidden = !state.issue;
+  link.hidden = !state.issue || !!STATE.city;  // (a city's bills aren't on the national issue pages)
   if (state.issue) link.href = `${siteTopUrl()}issues/${encodeURIComponent(state.issue)}/#${STATE.code}`;
 }
 function syncControls() {
@@ -11824,12 +11827,13 @@ function wire() {
   // that topic and no other filters, as its view link would open it; from a frame or a bill's own page, the link loads it.
   // (And a committee in a version's line, data-commlink: the list with that committee's filter; 2026-12-09.)
   document.addEventListener("click", (e) => {
-    const a = e.target.closest?.("a[data-topiclink], a[data-commlink]");
+    const a = e.target.closest?.("a[data-topiclink], a[data-commlink], a[data-issuelink]");
     if (!a || EMBED || document.documentElement.classList.contains("solo") || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     if (ONE != null) { ONE = null; ONE_SAVED = null; }
     clearHash();  // (then syncViewHash() writes the view's #v&topics=...)
-    Object.assign(state, blank(), a.dataset.commlink ? { comm: a.dataset.commlink } : { topics: new Set([a.dataset.topiclink]) });
+    Object.assign(state, blank(), a.dataset.commlink ? { comm: a.dataset.commlink } : a.dataset.issuelink ? { issue: a.dataset.issuelink }
+      : { topics: new Set([a.dataset.topiclink]) });
     syncControls();
     showView("bills");
     render();

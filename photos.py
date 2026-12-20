@@ -596,8 +596,16 @@ ROSTERS = {"ok": [ok_house], "fl": [fl_senate], "hi": [hi_legislators], "id": [i
            "wv": [wv_legislators], "in": [in_senate_gop, in_senate_dems]}
 # The states whose pattern or roster only fills gaps: a member's official photo from Open States that still answers stays.
 FILL = {"ak", "co", "ga", "ma", "mi", "mo", "nc", "nv", "tn", "wi", "wv"}
+def nyc_council(get_, folder=None):
+    """New York City's Council Members (2026-12-20): the head shots the Council's districts page shows, kept in its own
+    GitHub repository (NewYorkCityCouncil/districts, thumbnails/district-N.jpg, 2-4 MB each: shrunk here); states/nyc/
+    contacts.py reads them from the page into the contacts as "headshot" (not "image", so they come here to be shrunk)."""
+    people = json.load(open(contacts_files(folder)[-1])).get("people", {})
+    return {seat: [p["headshot"], p.get("name") or ""] for seat, p in people.items() if p.get("headshot")}
+
+
 # Rosters from files the state's own download keeps (no request here): read every run.
-LOCAL_ROSTERS = {"de": [de_caucuses]}
+LOCAL_ROSTERS = {"de": [de_caucuses], "nyc": [nyc_council]}
 
 
 def rosters(folder, st, force=False):
@@ -859,6 +867,9 @@ def congress_ids():
     return sorted(t["path"][:-4] for t in tree(sha) if t["path"].endswith(".jpg"))
 
 
+NO_SOURCE = {"nyc"}  # places Open States doesn't cover: only their own photos (a roster)
+
+
 def source(folder, st, force=False):
     """The saved source copy (photos_source.json), downloaded again when a week old. None when there's none."""
     path = os.path.join(folder, "photos_source.json")
@@ -869,11 +880,12 @@ def source(folder, st, force=False):
     if old and not force and time.time() - old.get("t", 0) < WEEK:
         return old
     try:
-        data = congress_ids() if st == "us" else openstates(folder, st)
+        # (New York City: no Open States file; its photos are all its own, from the roster.)
+        data = congress_ids() if st == "us" else [] if st in NO_SOURCE else openstates(folder, st)
     except Exception as e:  # a failed download keeps the last copy
         print(f"{st}: photos' source didn't load ({str(e)[:120]}); {'kept the last copy' if old else 'no photos added'}")
         return old
-    if not data:
+    if not data and st not in NO_SOURCE:
         return old
     new = {"t": int(time.time()), "fetched": datetime.now(timezone.utc).strftime("%Y-%m-%d"), "data": data}
     with open(path + ".tmp", "w") as f:

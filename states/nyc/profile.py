@@ -126,3 +126,6 @@ def governor_on(day):
 
 TRENDS = []
 WORDING = []
+
+# "About this data"'s sentence on photos (build_data.py): every Council Member's is the Council's own.
+PHOTO_CREDIT = "Council Members' photos are the Council's own, from its districts page."

@@ -5167,6 +5167,8 @@ def finish(session, core, current, urls):
         credit = ("<p>Photos of members are the Government Publishing Office's, from the unitedstates/images project."
                   + commons + "</p>"
                   if STATE == "us" else
+                  # (A place whose photos are all its own says so: New York City's, P.PHOTO_CREDIT.)
+                  f"<p>{P.PHOTO_CREDIT}{commons}</p>" if hasattr(P, "PHOTO_CREDIT") else
                   "<p>Legislators' photos the Legislature's own files don't include come from Open States' people "
                   "data, which takes most of them from the Legislature's website"
                   + (", and some from Ballotpedia" if photos.uses_ballotpedia(P.DATA) else "") + "." + commons + "</p>")
@@ -5181,7 +5183,9 @@ def finish(session, core, current, urls):
                                         or {"governor": ["", ""]})[0]
     if gov_photo(gov_name) and 'id="howData"' in template:
         p = GOV_PHOTOS[gov_name]
-        who = "The President" if STATE == "us" else "The governor"
+        # (A mayor's place says so: DC's and New York City's "executive" in legislatures.json.)
+        exe = (json.load(open(os.path.join(HERE, "states", "legislatures.json")))["states"].get(STATE) or {}).get("executive")
+        who = "The President" if STATE == "us" else f"The {exe}" if exe else "The governor"
         by = "" if p.get("license", "").lower() in ("public domain", "cc0") else p.get("author", "")
         credit = (f"<p>{who}'s photo is from <a href=\"{html_escape(p.get('page') or 'https://commons.wikimedia.org/')}\" "
                   f"target=\"_blank\" rel=\"noopener\">Wikimedia Commons</a>"

@@ -34,7 +34,8 @@ const STATE = {
   // How a session is written: 2026–27.
   sessionLabel: (s) => `${s}–${String(s + 1).slice(2)}`,
   ls: (s) => `the ${s}–${String(s + 1).slice(2)} session`,
-  govReach: `<a href="https://www.nyc.gov/mayors-office/" target="_blank" rel="noopener" data-contact="online|governor">Office of the Mayor</a> · <a class="phone" href="tel:311" data-contact="call|governor">311</a>`,
+  // (Checked 2026-12-20: the Mayor's office lists no phone line, only this form and mail to City Hall, New York, NY 10007.)
+  govReach: `<a href="https://www.nyc.gov/mayors-office/contact-the-mayor" target="_blank" rel="noopener" data-contact="online|governor">Write to the Mayor</a>`,
   noSignatures: false,
   districtWord: "District",
   seatText: (h, d) => `District ${d}`,

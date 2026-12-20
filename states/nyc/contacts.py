@@ -47,8 +47,11 @@ def districts_page():
     for row in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", page):
         cells = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", c))).strip() for c in re.findall(r"(?s)<td[^>]*>(.*?)</td>", row)]
         if len(cells) >= 6 and cells[0].isdigit():
+            # (The member's head shot: the Council's own, kept in its GitHub repository NewYorkCityCouncil/districts.)
+            img = re.search(r'<img[^>]*src="(https://raw\.githubusercontent\.com/NewYorkCityCouncil/[^"]+)"', row)
             out[int(cells[0])] = {"name": cells[1], "borough": cells[3], "party": PARTY.get(cells[4], cells[4]),
-                                  "places": [p.strip() for p in cells[5].split(",") if p.strip()]}
+                                  "places": [p.strip() for p in cells[5].split(",") if p.strip()],
+                                  "image": html.unescape(img.group(1)) if img else None}
     return out
 
 
@@ -110,7 +113,9 @@ def main():
                 "party": pg.get("party") if cur or name_key(pg.get("name", "")) == name_key(name) else None,
                 "email": C.clean(r.get("OfficeRecordEmail")) or C.clean(pr.get("PersonEmail")) or None, "form": None,
                 "phone": phones[0][1] if phones else None, "phones": phones,
-                "url": f"https://council.nyc.gov/district-{d}/", "image": None, "office": office or None,
+                "url": f"https://council.nyc.gov/district-{d}/",
+                # (The head shot as "headshot", not "image": photos.py's nyc_council() shrinks the 2-4 MB originals.)
+                "image": None, "headshot": pg.get("image") if cur or name_key(pg.get("name", "")) == name_key(name) else None, "office": office or None,
                 "position": post if cur and post not in ("Council Member", "") else None,
                 "places": ", ".join(pg.get("places") or []), "dataName": name,
             }
