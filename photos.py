@@ -1158,7 +1158,17 @@ def numbered(people, recs):
 
 
 def contacts_files(folder):
+    # (New York's contacts are in data/ itself, beside its other old files: its photo files in data/ny, 2026-12-21.)
+    if os.path.basename(os.path.normpath(folder)) == "ny":
+        folder = os.path.dirname(os.path.normpath(folder))
     return sorted(glob.glob(os.path.join(folder, "contacts_*.json")))
+
+
+def own_folder(folder):
+    """Where a state's photo files are: its data folder, New York's data/ny (its profile's DATA is data/ itself, which its
+    download job doesn't keep whole)."""
+    f = os.path.normpath(folder)
+    return os.path.join(f, "ny") if os.path.basename(f) == "data" else f
 
 
 def build(folder, st, src, check=lambda url: None, roster=None, fallback=None):
@@ -1215,8 +1225,12 @@ def build(folder, st, src, check=lambda url: None, roster=None, fallback=None):
 def refresh(folder, force=False):
     began = time.time()
     st = os.path.basename(os.path.normpath(folder))
-    if not re.fullmatch(r"[a-z]{2,3}", st) or st == "ny" or not os.path.isdir(folder) or not contacts_files(folder):
+    if not re.fullmatch(r"[a-z]{2,3}", st) or not os.path.isdir(folder) or not contacts_files(folder):
         return
+    if st == "ny":
+        # (New York's members have the Senate's and the Assembly's own photos; only its members-elect are looked for here,
+        # 2026-12-21: it was skipped whole before.)
+        return refresh_incoming_only(folder, st, began)
     src = source(folder, st, force)
     if not src:
         return
@@ -1817,7 +1831,10 @@ def add_wikidata(folder, st, images, budget=WD_SECONDS):
 # photos.json's "incoming" until the member is in the state's own list; answers in photos_incoming.json, a month.
 
 # (state, name as the list writes it): the Wikidata id of the right person, checked by eye; None for no photo.
-INCOMING_PICK = {}
+INCOMING_PICK = {
+    # (Two entries, apparently one person; this one names his seat, the 129th Assembly district. Neither has a photo yet.)
+    ("ny", "Maurice Brown"): "Q142144535",
+}
 
 
 def elect_names(names):
@@ -1908,6 +1925,30 @@ def incoming_members(folder, st):
     return out
 
 
+def refresh_incoming_only(folder, st, began):
+    """photos.json with only the members-elect's photos (and their credits): New York's."""
+    path = os.path.join(folder, "photos.json")
+    try:
+        coming, credits = add_incoming(folder, st, {}, max(0, min(60, began + RUN_SECONDS - time.time())))
+    except Exception as e:
+        print(f"{st}: members-elect's photos not looked for ({str(e)[:120]})")
+        return
+    out = {"source": "Wikidata", "images": {}}
+    if coming:
+        out["incoming"] = dict(sorted(coming.items()))
+    if credits:
+        out["credits"] = dict(sorted(credits.items()))
+    try:
+        same = json.load(open(path)) == out
+    except (OSError, ValueError):
+        same = False
+    if not same:
+        with open(path + ".tmp", "w") as f:
+            json.dump(out, f, indent=0, sort_keys=True)
+        os.replace(path + ".tmp", path)
+    print(f"{st}: {len(coming)} members-elect's photos{' (unchanged)' if same else ''}")
+
+
 def add_incoming(folder, st, images, budget=60):
     """({"<house>|<name key>": url}, {url: credit}): Commons photos for the members-elect (incoming_members()) that have
     none, found by name (elect_fits()). Prints the ones two people could be."""
@@ -1979,7 +2020,7 @@ _CACHE = {}
 def _read(folder):
     if folder not in _CACHE:
         try:
-            _CACHE[folder] = json.load(open(os.path.join(folder, "photos.json")))
+            _CACHE[folder] = json.load(open(os.path.join(own_folder(folder), "photos.json")))
         except (OSError, ValueError):
             _CACHE[folder] = {}
     return _CACHE[folder]

@@ -29,19 +29,14 @@ in docs/hosting.md's launch checklist.
   refused too: if so, ask the Council to allow it (never worked around); if not, phones stay at the last local copy
   until then. Then: screenshots to the owner, and with the owner's yes add "nyc" to build_site.sh's STATES. After launch: NYC
   on the issue pages; 7 members with no email or form.
-- **Text fact-check (2026-12-20, the owner said yes):** each place's How, Weigh in and page tips checked against its
-  constitution and rules by an independent agent, top visits first; done: NYC, NY, MA, CA, US, NJ, PA, MS, WI, AK, CO,
-  MN, MT, MO, ND, UT (deadline code fixed in CO, MN, MT, ND, UT, MO). Next batches by visits. Left from the reports: Alaska's governor has 15 days, not 20, for a bill delivered
-  during a special session (Art. II sec. 17), but profile.js's govDeadline only knows regular sessions: record special
-  sessions' dates (akleg.gov refuses programs; the journals) and count them.
-  Left from batches 6-7: (1) New Mexico: a 2026 constitutional amendment (approved Nov 3, certified Nov 24, per news
-  and the Legislature's own text) ends the pocket veto from the 2027 session: late bills become law unless vetoed with
-  an explanation. Confirm with the Secretary of State's canvass, then reword states/nm (about 12 lines) and its
-  govDeadline for 2027 on. (2) Idaho: the report said a bill delivered after sine die counts its 10 days from
-  adjournment; the test cites Cenarrusa v. Andrus (1978), from presentment: left. (3) Alabama: the "last five days"
-  before adjournment counted as calendar days; a 1949 opinion may count legislative days: look it up, note in
-  states/al/NOTES.md. Special sessions' deadlines (OR, NV, IA, NM, AR, CT, VA, WA, AK) count from delivery, not the
-  special session's adjournment, for want of its dates.
+- **Text fact-check (2026-12-20, the owner said yes): every place done** (2026-12-20/21, seven batches: 484f9388 to
+  753446ee). Left from the reports: Alaska's governor has 15 days, not 20, for a bill delivered during a special session
+  (Art. II sec. 17), but profile.js's govDeadline only knows regular sessions: record special sessions' dates (akleg.gov
+  refuses programs; the journals) and count them. Special sessions' deadlines (OR, NV, IA, NM, AR, CT, VA, WA, AK) count
+  from delivery, not the special session's adjournment, for want of its dates. Idaho (a bill delivered after sine die:
+  the report said 10 days from adjournment; Cenarrusa v. Andrus (1978) counts from presentment): left as it is.
+  Done 2026-12-21: New Mexico's pocket veto ended from 2027 (states/nm/NOTES.md; check in April 2027 how its pages
+  record such a law); Alabama's day counts confirmed by the cases (states/al/NOTES.md).
 
 - **Search Console on the readership page: wait (2026-12-20, the owner asked if it's worth it).** It would add times shown and
   the searches typed, but Google hides rare searches, so at ~40 Google visits it shows almost nothing; the owner can read
@@ -59,8 +54,8 @@ Each item says what's left, who it waits on, and when to look again. Detail live
   result as History's last step; "Every action" oldest first; "Official results" and "About the court case" links
   (ballot_results.json's "source" and "more"); Ohio's one-house overrides (HB 258 of 2017 shown as law). **Left:**
   (a) done 2026-12-15: Oklahoma's 16 older laws with a veto and no signature were each overridden by both houses (the
-  House and Senate Journals; data_check's OVERRIDES_CHECKED); (b) Texas's two challenged
-  amendments (2021 HJR 99, 2025 SJR 3): a court filing or neutral report for "more" (the notes' links aren't neutral);
+  House and Senate Journals; data_check's OVERRIDES_CHECKED); (b) done 2026-12-21: Texas's two challenged
+  amendments' "more" links (2021 HJR 99: the Seventh Court of Appeals' docket; 2025 SJR 3: the Texas Tribune);
   (c) the owner said yes: built 2026-12-15: This session's groups in a column on issue pages ("Jump to a group" on a
   phone; the filters were already in the bar), "Second passage; first passed in 2025 as SJ 247 ›", a voters' result in
   green or red everywhere (billfacts.js's shade()). Built 2026-12-15 (the owner said yes): notes for laws later

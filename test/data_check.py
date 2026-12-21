@@ -597,6 +597,33 @@ def check(state):
         if later:
             say(state, "FAIL", f"{s}: {len(later)} bills shown vetoed whose history says they became law after the veto, "
                                f"e.g. {later[:3]}")
+        # The same from the votes (H.R. 185's lesson, 2026-12-21: its override went live on the chambers' own roll calls
+        # hours before Congress.gov's history said so): a bill not shown as law whose last override vote after the veto
+        # carried in every house. A vote marked passed ("P") is a FAIL; one judged by two-thirds of those voting only a LOOK
+        # (some constitutions count members elected, some need only a majority).
+        houses = {h for r in recs for v in r["votes"] if v[1] == "F" for h in [v[0]] if h}
+        need = 1 if uni or len(houses) == 1 else 2
+        sure, maybe = [], []
+        for r in recs:
+            vday = ((r.get("keyDates") or [""] * 7) + [""] * 7)[6] or ""
+            if r["stage"] == 5 or not vday:
+                continue
+            last = {}
+            for v in sorted((v for v in r["votes"] if v[1] == "F" and v[3] and str(v[3])[:10] >= vday[:10]
+                             and re.search(r"overrid|notwithstanding|veto", v[2] or "", re.I)), key=lambda v: str(v[3])):
+                last[v[0]] = v
+            if len(last) < need:
+                continue
+            marks = [v[7] if len(v) > 7 else None for v in last.values()]
+            if all(m == "P" for m in marks):
+                sure.append(r["nums"][0])
+            elif all(m == "P" or (m is None and v[4] * 3 >= 2 * (v[4] + v[5]) and v[4]) for m, v in zip(marks, last.values())):
+                maybe.append(r["nums"][0])
+        if sure:
+            say(state, "FAIL", f"{s}: {len(sure)} bills not shown as law whose override votes passed in every house, e.g. {sure[:4]}")
+        if maybe:
+            say(state, "LOOK", f"{s}: {len(maybe)} bills not shown as law whose override votes got two-thirds of those voting "
+                               f"in every house (law?), e.g. {maybe[:4]}")
     # The law sections bills change (states/<st>/law_refs.py, New York's "Laws it changes", 2026-12-03): how many law
     # codes read whole, how many sections have a heading, and an added section that reuses an existing number
     # (docs/data-traps.md). The newest session: the headings are the laws as they read now.
