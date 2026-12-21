@@ -6,6 +6,22 @@ in docs/hosting.md's launch checklist.
 
 ## Open now
 
+- **Approved designs to build (2026-12-21, the owner; mockups in the conversation):** (1) "Your bills" in every page's
+  header shows a small gold count of starred bills with news (a number saved in the browser by the pages that work it
+  out: the front page, Your bills, a state page); header not sticky. (2) Search across levels: each result named by
+  place ("Congress · HR 115", "New York · A 56B", "NYC Council · Int 966", "D.C. Council · B 46"); chips All · States ·
+  Congress · Cities when results span levels; D.C. in the places menu's Cities. (3) "Show on the map" only when results
+  include states or Congress; city-only results open the chart. Search results get the issues' Map | Chart switch.
+  (4) The chart: every bar the same length, showing only the sponsors' mix; Bills and Laws in aligned columns with
+  headings; groups States, Congress, Cities (D.C. and later NYC); no stripes (the panel's note on older years stays);
+  laws as plain numbers; rows under 10 bills faded; order Most bills / Most laws; legend "Sponsored by: Democrats ·
+  Both parties · Republicans · Other", "Other" with a tip (committees, the governor's bills, sponsors whose party isn't
+  recorded); the panel's "committee" count follows. (5) The map: a plain white star on New York's tile for NYC (name on
+  hover), no counts on it.
+- **Older sponsors' parties (2026-12-21, the owner: yes):** 2015-2022 light records give sponsors' last names but no
+  party in about 30 states (all of IL, GA, KY, LA, AL, NC; about 3/4 of MN, MD, FL, HI, PA, MA ...): fill them from the
+  Open States people archive (as fetch_party_history.py does for New York), by chamber, last name and years; ambiguous
+  names left without a party. Nebraska stays nonpartisan.
 - **Text fact-check (2026-12-20, the owner said yes):** each place's How, Weigh in and page tips checked against its
   constitution and rules by an independent agent, top visits first; done: NYC, NY, MA, CA, US, NJ, PA, MS, WI, AK, CO,
   MN, MT, MO, ND, UT (deadline code fixed in CO, MN, MT, ND, UT, MO). Next batches by visits. Left from the reports: Alaska's governor has 15 days, not 20, for a bill delivered
