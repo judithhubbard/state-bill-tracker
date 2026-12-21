@@ -85,7 +85,7 @@ const IV = (() => {
   function session(box, lis, me) {
     const order = (a, b) => (b.dataset.st === me) - (a.dataset.st === me) || +b.dataset.stage - +a.dataset.stage || date(b).localeCompare(date(a));
     const groups = [["d", ONE === "us" ? "On the President\u2019s desk" : "On the governor\u2019s desk", ""], ["m", "Passed a committee", "Out of a committee and still alive"],
-                    ["w", "In committee", ""], ["p", "Prefiled for next session", ""], ["l", "Became law this session", ""], ["v", "Sent to the voters", "Constitutional amendments and other measures that passed the legislature and go to a statewide vote."], ["o", "Out of time", "Floor votes are over: these die when the session ends unless lawmakers return."]];
+                    ["w", "In committee", ""], ["p", "Prefiled for next session", ""], ["l", "Became law this session", ""], ["v", "Sent to the voters", "Constitutional amendments and other measures that passed the legislature and go to a statewide vote."], ["t", "Vetoed", ""]];
     const n = lis.length;
     // (Its groups in a column beside the bills, each with its count and a link to it, as on Your bills; narrower than
     // 1000px, "Jump to a group" above them. 2026-12-15, the owner: the laws were four groups down, after 192 bills in
@@ -95,14 +95,14 @@ const IV = (() => {
     main.className = "vmain";
     main.append(firstLine(me, lis.some((li) => li.dataset.st === me)));
     if (!n) { main.insertAdjacentHTML("beforeend", `<p class="vnone">No bills ${filtered() ? "match these choices" : "on this issue"} this session.</p>`); box.append(main); return; }
-    if (!lis.some((li) => !"xov".includes(li.dataset.g))) main.insertAdjacentHTML("beforeend", `<p class="vnone">None of this session's bills on this issue is still moving.</p>`);
+    if (!lis.some((li) => !"xovt".includes(li.dataset.g))) main.insertAdjacentHTML("beforeend", `<p class="vnone">None of this session's bills on this issue is still moving.</p>`);
     for (const [g, head, note] of groups) {
       const these = lis.filter((li) => li.dataset.g === g).sort(order);
       if (!these.length) continue;
       const sec = document.createElement("section");
       sec.className = "vgrp";
       sec.id = `vg-${g}`;
-      sec.innerHTML = `<h2>${head} <small>${these.length}</small></h2>` + (g === "o" ? `<p class="vnote">${note}</p>` : "");
+      sec.innerHTML = `<h2>${head} <small>${these.length}</small></h2>`;
       const all = OPENED.has(g) || these.length <= FEW + 1, one = ONE || new Set(these.map((li) => li.dataset.st)).size === 1;
       sec.append(all && these.length > FEW + 1 && !one ? byState(these, `s${g}`, me) : list(all ? these : these.slice(0, FEW), `s${g}`, true));
       if (!all) sec.insertAdjacentHTML("beforeend", `<button type="button" class="vmore" data-g="${g}">Show all ${these.length}${one ? "" : ", by state"}</button>`);
@@ -114,7 +114,7 @@ const IV = (() => {
       d.className = "vgrp vout";
       d.id = "vg-x";
       d.open = OPENED.has("x");
-      d.innerHTML = `<summary><h2>Didn't pass <small>${out.length}</small></h2></summary>`;
+      d.innerHTML = `<summary><h2>Won\u2019t pass this session <small>${out.length}</small></h2></summary><p class="vnote">Floor votes are over, or the bill died, was voted down or was withdrawn.</p>`;
       d.append(out.length > FEW + 1 && !ONE ? byState(out, "sx", me) : list(out, "sx", true));
       d.addEventListener("toggle", () => { if (d.open) OPENED.add("x"); else OPENED.delete("x"); });
       main.append(d);
@@ -209,7 +209,7 @@ const IV = (() => {
     return `in ${pl(n, "state")}${sts.has("us") ? " and Congress" : ""}`;
   }
   // This session's bills by outcome as one bar (the owner's "Counts 1", 2026-12-04), its parts and key links to the groups.
-  const SUMK = [["l", "became law"], ["d", "on the governor\u2019s desk"], ["m", "passed a committee"], ["w", "in committee"], ["p", "prefiled"], ["v", "sent to the voters"], ["o", "out of time"], ["x", "didn't pass"]];
+  const SUMK = [["l", "became law"], ["d", "on the governor\u2019s desk"], ["m", "passed a committee"], ["w", "in committee"], ["p", "prefiled"], ["v", "sent to the voters"], ["t", "vetoed"], ["x", "won\u2019t pass this session"]];
   // "Current sessions", an explained word naming the years each place's session covers: "California and Washington
   // 2025–26, Tennessee 2026, Congress 2025–26" (#idata's data-spans; 2026-12-04, the owner).
   let SPANS = {};
@@ -232,9 +232,11 @@ const IV = (() => {
     if (!box) { box = document.createElement("div"); box.id = "isum"; box.className = "isum"; $(".lede").after(box); }
     box.hidden = VIEW !== "session" || !lis.length;
     if (box.hidden) return;
+    // (Bills whose words became law inside another bill are with the laws, "Passed as part of ...": counted in the key.)
+    const inside = lis.filter((li) => li.dataset.g === "l" && li.dataset.stage !== "5").length;
     box.innerHTML = `<p class="sh">${spansTerm(lis)}: <b>${pl(lis.length, "bill")}</b> ${where(lis)}</p>`
       + `<div class="sbar" role="img" aria-label="${SUMK.map(([g, w]) => `${k(g)} ${w}`).join(", ")}">${SUMK.filter(([g]) => k(g)).map(([g, w]) => `<a href="#" data-g="${g}" class="k-${g}" style="flex-grow:${k(g)}" title="${k(g).toLocaleString()} ${w}" tabindex="-1" aria-hidden="true"></a>`).join("")}</div>`
-      + `<p class="skey">${SUMK.filter(([g]) => k(g)).map(([g, w]) => `<a href="#" data-g="${g}"><i class="k-${g}"></i><b>${k(g).toLocaleString()}</b> ${w}</a>`).join("")}</p>`;
+      + `<p class="skey">${SUMK.filter(([g]) => k(g)).map(([g, w]) => `<a href="#" data-g="${g}"><i class="k-${g}"></i><b>${k(g).toLocaleString()}</b> ${w}${g === "l" && inside ? ` <span class="inl">(${inside} inside another bill)</span>` : ""}</a>`).join("")}</p>`;
   }
   function sentence(me) {
     if (!facts) return;
@@ -302,15 +304,18 @@ const IV = (() => {
     for (const li of rows()) {
       if (VIEW === "session" ? !li.dataset.g : li.dataset.stage !== "5") continue;
       if (!passes(li, TOPIC, true)) continue;
-      const x = (by[li.dataset.st] ||= [0, 0]);
+      const x = (by[li.dataset.st] ||= [0, 0, 0]), s = +li.dataset.stage;
       x[0]++;
-      if (li.dataset.stage === "5") x[1]++;
+      if (s === 5) x[1]++;
+      else if (s >= 1 && s <= 6) x[2]++;
     }
+    // (Shaded by how far the bills got, a law outlining the tile, as the page's own map: issues_site.py's reach_class().)
     for (const a of $$(".tiles a[data-st]")) {
-      const [n, l] = by[a.dataset.st] || [0, 0];
-      a.className = (a.dataset.st === "us" ? "fed " : "") + `h${step(n)}` + (a.dataset.st === q ? " on" : "");
+      const [n, l, f] = by[a.dataset.st] || [0, 0, 0];
+      a.className = (a.dataset.st === "us" ? "fed " : "") + (l ? "h2 lawo" : f ? "h2" : n ? "h1" : "h0") + (a.dataset.st === "dc" ? " cdot" : "")
+        + (a.dataset.st === q ? " on" : "");
       for (const old of a.querySelectorAll(".lawn, .pbar")) old.remove();
-      const w = VIEW === "laws" ? pl(n, "law") : `${pl(n, "bill")}${l ? `, ${l} became law` : ""}`;
+      const w = VIEW === "laws" ? pl(n, "law") : `${pl(n, "bill")}${f ? `, ${f} passed a committee` : ""}${l ? `, ${l} became law` : ""}`;
       a.title = `${a.dataset.name}: ${w}`;
       a.setAttribute("aria-label", `${a.dataset.st.toUpperCase()}, ${a.dataset.name}: ${w}`);
     }

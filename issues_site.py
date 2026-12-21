@@ -134,6 +134,92 @@ DESC = {
     "collegecost": "Bills about what college costs: tuition and fees, free community college, state financial aid and scholarships, student loans and loan forgiveness, textbooks, and 529 college savings.",
     "colleges": "Bills about how colleges and universities are run: tenure and faculty, free speech on campus, accreditation and governing boards, admissions, college athletes’ pay, hazing, sexual assault and safety on campus, closures and mergers, funding formulas and buildings, and students’ needs: food, housing, mental health, transfer credit and dual enrollment.",
 }
+# LEDE: the line under an issue page's title (2026-12-21, the owner: the full description "drags"): a few words of what's
+# in it. DESC, the full one, stays in the page's description for search engines and link previews, and in the feeds.
+LEDE = {
+    "datacenters": "Where data centers go, the power and water they use, and their tax breaks.",
+    "pfas": "Bans in products, drinking water limits, firefighting foam and cleanup.",
+    "ai": "Deepfakes, chatbots, automated decisions, facial recognition and government use.",
+    "kidsonline": "Social media rules for minors, age checks and app stores.",
+    "phones": "Bans and limits on students’ phones in school.",
+    "housing": "Zoning, backyard homes, lot sizes and parking rules.",
+    "minwage": "The state rate, tipped wages and local minimum wages.",
+    "repair": "Parts, tools and manuals to fix what you own.",
+    "betting": "Sports betting, online casinos, sweepstakes games and prediction markets.",
+    "drugcosts": "Insulin caps, pharmacy benefit managers and affordability boards.",
+    "abortion": "Bans and limits, access and protections, and abortion pills.",
+    "firearms": "Permits, background checks, red flag orders and ghost guns.",
+    "vouchers": "Public money for private schooling: vouchers and savings accounts.",
+    "voting": "Voter ID, mail voting, registration and counting.",
+    "immigration": "Working with federal enforcement, sanctuary policies, benefits and licenses.",
+    "tenants": "Rent, evictions, leases and tenants’ rights.",
+    "proptax": "Homestead exemptions, assessment caps and freezes.",
+    "transgender": "Sports, health care for minors, IDs, bathrooms and protections.",
+    "dei": "Diversity offices, training and hiring: bans and protections.",
+    "cannabis": "Legal sales, medical cannabis, hemp THC and clearing old records.",
+    "privacy": "What businesses may collect and sell, and data brokers.",
+    "campaignfinance": "Contribution limits, disclosure, PACs and public financing.",
+    "redistricting": "Who draws the districts, and the rules for drawing them.",
+    "paidleave": "Paid family and medical leave, and paid sick time.",
+    "childcare": "Help paying for child care, licensing and the workforce.",
+    "ivf": "Insurance coverage, embryos, surrogacy and donors.",
+    "fluoride": "Bans, local choice and allowed levels in drinking water.",
+    "nuclear": "New and small reactors, lifting moratoriums, and fusion.",
+    "wildfire": "Prevention, utilities’ liability, insurance and firefighting.",
+    "earthquakes": "Safer buildings, early warning and earthquake insurance.",
+    "volcanoes": "Lava zones, insurance and relief, and volcano warnings.",
+    "landslides": "Mapping, warnings, insurance and repairs.",
+    "flooding": "Flood insurance and maps, levees and stormwater, and coastal erosion.",
+    "ccs": "CO2 pipelines, underground storage and who owns the space.",
+    "oilgas": "Fracking, setbacks, wastewater wells, orphaned wells and methane.",
+    "noncompete": "Limits on noncompete agreements for workers.",
+    "strentals": "Local rules, registration and taxes for rentals such as Airbnb.",
+    "water": "Water rights, groundwater, drought and river compacts.",
+    "psychedelics": "Psilocybin and other psychedelics: therapy, research and decriminalization.",
+    "cryptoatm": "Licensing, limits and fraud protections for crypto kiosks.",
+    "medicaidwork": "Work requirements for people on Medicaid.",
+    "dst": "Permanent standard or daylight time.",
+    "books": "Challenges to books in schools and libraries.",
+    "medicaldebt": "Credit reports, collection limits and relief programs.",
+    "police": "Use of force, body cameras, misconduct records and oversight.",
+    "deathpenalty": "Abolishing or restoring it, and how executions are carried out.",
+    "vaccines": "School requirements and exemptions, and emergency health orders.",
+    "unions": "Bargaining rights, dues, right-to-work and strikes.",
+    "initiatives": "Signatures, vote thresholds and petition rules.",
+    "rcv": "Allowing, adopting or banning ranked-choice voting.",
+    "popularvote": "Joining or leaving the National Popular Vote compact.",
+    "utilityrates": "Electric and gas rates, shutoffs and energy assistance.",
+    "climate": "Emission limits, clean energy standards and electric vehicles.",
+    "esg": "ESG investing and state boycotts of companies.",
+    "religion": "Ten Commandments displays, chaplains and prayer in public schools.",
+    "childlabor": "Work permits, hours and hazardous jobs for minors.",
+    "protest": "Riot laws, blocking roads, critical infrastructure and masks.",
+    "kratom": "Sales and age limits, labels and bans on kratom and 7-OH.",
+    "coverage": "Universal coverage, public options and Medicaid expansion.",
+    "assault": "Rape kits, protective orders, stalking, trafficking and survivors’ rights.",
+    "homeless": "Camping bans, encampments, shelters and services.",
+    "incometax": "Cutting or raising income tax rates, and flat taxes.",
+    "grocerytax": "Exempting food from sales tax, or cutting the rate.",
+    "tipstax": "Income tax breaks on tips and overtime pay.",
+    "retiretax": "Income tax on Social Security, pensions and retirement savings.",
+    "familycredits": "Child tax credits and earned income tax credits.",
+    "gastax": "Gas taxes, holidays and fees on electric cars.",
+    "filmtax": "Tax credits for film, TV and theater productions.",
+    "estatetax": "Exemptions, rates, family farms and repeal.",
+    "sintax": "Taxes on cigarettes, vapes and alcohol.",
+    "homeinsurance": "Rates, cancellations and state insurers of last resort.",
+    "bail": "Cash bail, pretrial detention and release conditions.",
+    "overdose": "Fentanyl penalties, naloxone and overdose prevention.",
+    "contraception": "A right to birth control, coverage and pharmacist prescribing.",
+    "mentalhealth": "The 988 line, crisis teams, commitment and insurance parity.",
+    "foodadditives": "Bans and labels for food dyes and additives.",
+    "schoolmeals": "Free school meals, breakfast and lunch debt.",
+    "plastics": "Bag bans, packaging rules, bottle deposits and recycling.",
+    "heat": "Heat illness rules: water, rest and shade at work.",
+    "samesex": "Protecting or limiting same-sex marriage in state law.",
+    "collegecost": "Tuition, financial aid, student loans and free community college.",
+    "colleges": "Tenure, campus speech, governing boards, athletes’ pay and campus safety.",
+}
 
 def tokens():
     """The front page's color tokens (home.html's :root blocks, light and dark), so both kinds of page share one palette:
@@ -301,18 +387,22 @@ ul.bills li.emb .lite p.lnote { margin: 0; font-size: 13px; color: var(--ink-2);
 .isum .sh { font-size: 15px; color: var(--ink); margin: 0 0 6px; }
 .isum .sbar { display: flex; height: 14px; border-radius: 3px; overflow: hidden; gap: 2px; }
 .isum .sbar a { display: block; height: 100%; }
-.isum .k-l { background: #1fa652; }
-.isum .k-m { background: var(--st-1-ink); }
-.isum .k-w { background: color-mix(in srgb, var(--st-1-ink) 35%, var(--st-1)); }
-.isum .k-d { background: var(--st-3-ink); }
-.isum .k-v { background: color-mix(in srgb, #1fa652 40%, var(--st-0)); }
-.isum .k-p { background: color-mix(in srgb, var(--st-1-ink) 18%, var(--st-1)); }
+/* Progress colors, one set for the issue maps and the session bar (2026-12-21, the owner: they match the bills' own
+   pips and labels): pale teal for filed or in committee, teal for out of a committee, gold for the governor's desk,
+   green for a law, red for a veto, gray stripes for bills that won't pass. */
+:root { --pg-1: #b9dcdc; --pg-1-ink: #132a2e; --pg-2: #2f7f86; --pg-2-ink: #ffffff; --pg-desk: #e0a100; --pg-law: #1fa652; --pg-veto: #a3302a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pg-1: #2a4a4c; --pg-1-ink: #e9f4f2; --pg-2: #5fb8b1; --pg-2-ink: #0e1a1b; --pg-desk: #f2b53e; --pg-law: #34d36b; --pg-veto: #f08a80; } }
+:root[data-theme="dark"] { --pg-1: #2a4a4c; --pg-1-ink: #e9f4f2; --pg-2: #5fb8b1; --pg-2-ink: #0e1a1b; --pg-desk: #f2b53e; --pg-law: #34d36b; --pg-veto: #f08a80; }
+.isum .k-l { background: var(--pg-law); }
+.isum .k-d { background: var(--pg-desk); }
+.isum .k-m { background: var(--pg-2); }
+.isum .k-w { background: var(--pg-1); }
+.isum .k-p { background: color-mix(in srgb, var(--pg-1) 55%, transparent); }
+.isum .k-v { background: color-mix(in srgb, var(--pg-law) 40%, var(--st-0)); }
+.isum .k-t { background: var(--pg-veto); }
 .vgrp .vnote { margin: -4px 0 10px; color: var(--ink-2); font-size: 14px; }
-.isum .k-o { background: color-mix(in srgb, var(--ink-2) 30%, var(--st-0)); }
-.isum .k-x { background: var(--st-0); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink-2) 45%, transparent);
-  background-image: repeating-linear-gradient(135deg, transparent 0 3px, color-mix(in srgb, var(--ink-2) 35%, transparent) 3px 4px); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .isum .k-l { background: #34d36b; } }
-:root[data-theme="dark"] .isum .k-l { background: #34d36b; }
+.isum .k-x { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink-2) 14%, transparent) 0 4px, color-mix(in srgb, var(--ink-2) 26%, transparent) 4px 6px); }
+.isum .skey .inl { opacity: .8; }
 .isum .skey { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 7px 0 0; font-size: 14px; color: var(--ink-2); }
 .isum .skey a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 .isum .skey a:hover { color: var(--ink); text-decoration: underline; }
@@ -470,7 +560,7 @@ ul.bills a:not([href]) { color: var(--ink); text-decoration: none; }
 .mapwrap .legend .lawk .lawn { min-width: 0; width: 7px; height: 7px; padding: 0; font-size: 0; }
 .mapwrap .legend .lw-d { display: none; }
 .mapwrap .tiles a.on { outline: 2px solid var(--ink); outline-offset: 1px; }
-@media (max-width: 699.98px) { .panel { max-height: 260px; } .mapwrap .tiles a, .mapwrap .tiles span.off { aspect-ratio: 1.6; font-size: 9px; justify-content: flex-start; padding-top: 2px; } .mapwrap .tiles .lawn { width: 4px; height: 4px; bottom: 3px; } }
+@media (max-width: 699.98px) { .panel { max-height: 260px; } .mapwrap .tiles a, .mapwrap .tiles span.off { aspect-ratio: 1.6; font-size: 9px; justify-content: center; padding-top: 0; } .mapwrap .tiles .lawn { width: 4px; height: 4px; bottom: 3px; } }
 .panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 12px 4px; min-width: 0;
   display: flex; flex-direction: column; overflow: hidden; }
 .panel > div { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
@@ -516,7 +606,8 @@ ul.bills .rbtns .nlbtn { height: 28px; border-radius: 6px; white-space: nowrap; 
 .panel li:has(.nlbtn) a { padding-right: 150px; }
 .panel li .nlbtn { position: absolute; right: 40px; top: 50%; margin-top: -16px; height: 32px; border-radius: 6px; white-space: nowrap; }
 .tiles a.sel { outline: 3px solid var(--ink); outline-offset: 1px; }
-.tiles a.fed { aspect-ratio: auto; flex-direction: row; justify-content: center; padding-top: 0; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent); }
+.tiles a.fed { aspect-ratio: auto; flex-direction: row; justify-content: center; padding-top: 0; }
+/* (No ring of its own: an outline means a law that year, 2026-12-21, the .lawo rule.) */
 .tiles .fed .fl { display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
 .tiles .fed small { font: 600 .62em/1.1 var(--body); letter-spacing: .1em; opacity: .8; }
 @media (hover: hover) { .panel .tap { display: none; } }
@@ -570,10 +661,22 @@ ul.bills .rbtns .nlbtn { height: 28px; border-radius: 6px; white-space: nowrap; 
 .legend .sq.h0 { background: var(--tile-off); } .legend .sq.h1 { background: var(--heat-1); }
 .legend .sq.h2 { background: var(--heat-2); } .legend .sq.h3 { background: var(--heat-3); }
 .legend .sq.wait { background: transparent; box-shadow: inset 0 0 0 1px var(--rule); }
-/* No session (or no bills filed yet): a dash under the letters, so it doesn't look like "None" (as on the front page). */
-.tiles span.wait::after { content: ""; position: absolute; left: 50%; bottom: 18%; width: 30%; height: 2px; border-radius: 1px;
-  transform: translateX(-50%); background: var(--ink-2); opacity: .55; }
-.legend .sq.wait { background: linear-gradient(var(--ink-2), var(--ink-2)) center / 6px 1.5px no-repeat; }
+/* No session (or no bills filed yet): outlined only, with no fill, so it doesn't look like "None" (as on the front page). */
+.tiles span.wait { box-shadow: inset 0 0 0 1.5px var(--rule); }
+.legend .sq.wait { box-shadow: inset 0 0 0 1.5px var(--rule); }
+/* Shaded by how far the bills got, h0 none, h1 filed, h2 out of a committee; a law outlines the tile (2026-12-21, the owner,
+   as the front page); the letters centered. */
+.tiles a, .tiles span.off { justify-content: center; padding-top: 0; }
+.tiles a.h1, .legend .sq.h1 { background: var(--pg-1); color: var(--pg-1-ink); }
+.tiles a.h2, .legend .sq.h2, .legend .sq.lawo { background: var(--pg-2); color: var(--pg-2-ink); }
+.tiles a.lawo { box-shadow: inset 0 0 0 3.5px var(--pg-law); }
+.mapwrap .tiles a.lawo { box-shadow: inset 0 0 0 2px var(--pg-law); }
+.legend .sq.lawo { box-shadow: inset 0 0 0 2.5px var(--pg-law); }
+/* D.C. as a city: a small white dot on the line between Virginia and Maryland, as on the front page. */
+.tiles .cdot { width: 13%; min-width: 6px; height: auto; min-height: 0; aspect-ratio: 1 !important; padding: 0 !important; border: 0 !important;
+  border-radius: 50% !important; background: #fff !important; box-shadow: 0 0 0 2px #132a2e !important; font-size: 0 !important; z-index: 3;
+  grid-row: 5 !important; grid-column: 9 !important; justify-self: start; align-self: center; transform: translate(calc(-50% - 2px), 100%); }
+.mapwrap .tiles .cdot { box-shadow: 0 0 0 1.5px #132a2e !important; transform: translate(calc(-50% - 1px), 60%); }
 /* Dark mode: the law badge on the palest squares gets a dark ring. */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tiles .h3 .lawn { box-shadow: 0 0 0 2px var(--heat-ink-3); } }
 :root[data-theme="dark"] .tiles .h3 .lawn { box-shadow: 0 0 0 2px var(--heat-ink-3); }
@@ -1399,6 +1502,17 @@ def badge(laws):
 PARTS = (("D", "Democrats"), ("B", "both parties"), ("R", "Republicans"), ("-", "committee or none"))
 
 
+def far_of(by):
+    """summary.json's "far": each place's bills that year that got out of a committee without becoming law in it (the
+    front page's issue map shades by how far bills got: filed, passed a committee, became law; 2026-12-21, the owner)."""
+    out = {}
+    for st, v in by.items():
+        k = sum(1 for _, b, new, passed in v[2] if new and not passed and 1 <= b[4] <= 6)
+        if k:
+            out[st] = k
+    return out
+
+
 def split(rows):
     """[D, B, R, none]: a state's bills alive that year by sponsors' party."""
     out = [0, 0, 0, 0]
@@ -1418,6 +1532,12 @@ def pbar(sp):
     return ""
 
 
+def reach_class(n, far, laws):
+    """A tile's shade by how far the bills got (2026-12-21, the owner, as the front page): h0 none, h1 filed, h2 one got out
+    of a committee; a law outlines the tile (lawo) instead of a badge."""
+    return "h2 lawo" if laws else "h2" if far else "h1" if n else "h0"
+
+
 def tile_map(iid, by, names, open_, year, upcoming, nodata=(), spans=None, us=None):
     """The tile map, each state shaded by its bills on the issue introduced that year, with the number that became law,
     each square a link to the state's bills below. A state with no bills that year is "no session" when its legislature
@@ -1435,9 +1555,11 @@ def tile_map(iid, by, names, open_, year, upcoming, nodata=(), spans=None, us=No
             gap = not upcoming and st in nodata
             label = (f"{names[st]}: no bills filed yet for {year}" if upcoming else
                      f"{names[st]}: no data on this site for {year}" if gap else f"{names[st]}: no regular session in {year}")
-            out.append(f'<span class="off {"nodata" if gap else "wait"}" style="{style}" title="{e(label)}" aria-label="{e(code + ", " + label)}">{code}</span>')
+            out.append(f'<span class="off {"nodata" if gap else "wait"}{" cdot" if st == "dc" else ""}" style="{style}" title="{e(label)}" aria-label="{e(code + ", " + label)}">{"" if st == "dc" else code}</span>')
             continue
         label = (f"{names[st]}: {n} bill{'' if n == 1 else 's'}{' prefiled' if upcoming else ''} in {year}" if n else f"{names[st]}: none in {year}")
+        far = far_of({st: by[st]}).get(st, 0) if st in by else 0
+        label += f", {far} passed a committee" if far else ""
         label += f", {laws} became law" if laws else ""
         # (All years: a state with fewer of them says which it has.)
         label += f" (data for {spans[st]})" if spans and st in spans else ""
@@ -1447,13 +1569,14 @@ def tile_map(iid, by, names, open_, year, upcoming, nodata=(), spans=None, us=No
         # state on this page.)
         href = f"{st}/" if st in by and by[st][0] + by[st][1] else "#bills"
         span = f' data-span="{e(spans[st])}"' if spans and st in spans else ""
-        out.append(f'<a href="{href}" data-st="{st}" data-name="{e(names[st])}"{span} class="h{step(n)}" style="{style}" title="{e(label + said)}" aria-label="{e(code + ", " + label + said)}" role="button" aria-pressed="false" aria-controls="panel">{code}{badge(laws)}{pbar(sp)}</a>')
+        out.append(f'<a href="{href}" data-st="{st}" data-name="{e(names[st])}"{span} class="{reach_class(n, far, laws)}{' cdot' if st == 'dc' else ''}" style="{style}" title="{e(label + said)}" aria-label="{e(code + ", " + label + said)}" role="button" aria-pressed="false" aria-controls="panel">{'' if st == 'dc' else code}{pbar(sp)}</a>')
     # Congress: one wide tile in the map's empty top row, as on the front page (2026-12-14, the owner: it couldn't be
     # picked on the map), shaded on the states' scale; clicking it picks Congress in the bar's "in" menu.
     if us and us[0] + us[1]:
-        n, laws = us
-        label = f"Congress: {n} bill{'' if n == 1 else 's'}{' prefiled' if upcoming else ''} in {year}" + (f", {laws} became law" if laws else "")
-        out.append(f'<a href="us/" data-st="us" data-name="Congress" class="fed h{step(n)}" style="grid-row:1;grid-column:5 / span 3" title="{e(label)}" aria-label="{e(label)}" role="button" aria-pressed="false" aria-controls="panel"><span class="fl"><small>U.S.</small>Congress</span>{badge(laws)}</a>')
+        n, laws, far = (list(us) + [0])[:3]
+        label = (f"Congress: {n} bill{'' if n == 1 else 's'}{' prefiled' if upcoming else ''} in {year}" + (f", {far} passed a committee" if far else "")
+                 + (f", {laws} became law" if laws else ""))
+        out.append(f'<a href="us/" data-st="us" data-name="Congress" class="fed {reach_class(n, far, laws)}" style="grid-row:1;grid-column:5 / span 3" title="{e(label)}" aria-label="{e(label)}" role="button" aria-pressed="false" aria-controls="panel"><span class="fl"><small>U.S.</small>Congress</span></a>')
     return ('<div class="mapbox" id="mapbox"><div class="tiles">' + "".join(out) + "</div>"
             '<div class="chart" id="chart" role="group" aria-label="States by number of bills"></div></div>')
 
@@ -1516,6 +1639,12 @@ def now_group(f, b):
     words = stage_text(b)
     if b[4] == 5:
         return "l"
+    # (2026-12-21, the owner: a bill whose words became law inside another bill is with the laws, "l"; a veto is its own
+    # group, "t"; out of time and over are one, "x", "won't pass this session".)
+    if re.match(r"(?:Passed as part|Now part)", words):
+        return "l"
+    if b[4] == 6 or words.startswith("Vetoed"):
+        return "t"
     # (A next session's bills, prefiled: their own group, 2026-12-14, the owner couldn't find them among "In committee".)
     if f.get("upcoming") and b[4] == 0:
         return "p"
@@ -1528,7 +1657,7 @@ def now_group(f, b):
     if b[4] == 4:
         return "d"
     if b[4] <= 2 and floor_over(f):
-        return "o"
+        return "x"
     # (Constitutional amendments and other measures that passed both houses and went to the voters stop at stage 3, and
     # were among "Passed a committee": their own group, "v", 2026-12-15: Arizona's HCR 2048, removed from the ballot.)
     if b[4] == 3 and re.search(r"\bvoters?\b|\bballot\b", words, re.I):
@@ -1627,9 +1756,9 @@ TNOTE_YEAR = ("A bill counts in each year from its introduction to its last acti
               "most are filed in the first year and keep moving in the second); &ldquo;Became law&rdquo; counts the year it "
               "did, and the bill counts that year too.")
 # The map's key: the shading, the law badge, and the tiles of states without bills.
-KEYS = {"base": '<span class="key"><i class="sq h0"></i>None</span><span class="key"><i class="sq h1"></i>1&ndash;4 bills</span>'
-                '<span class="key"><i class="sq h2"></i>5&ndash;14</span><span class="key"><i class="sq h3"></i>15 or more</span>',
-        "law": '<span class="key lawk"><span class="lawn">3</span><span class="lw-n">Laws</span><span class="lw-d">Became law</span></span>',
+KEYS = {"base": '<span class="key"><i class="sq h0"></i>No bills</span><span class="key"><i class="sq h1"></i>Filed</span>'
+                '<span class="key"><i class="sq h2"></i>Passed a committee</span>',
+        "law": '<span class="key lawk"><i class="sq lawo"></i>Became law</span>',
         "up": '<span class="key"><i class="sq wait"></i>No bills filed yet</span>',
         "wait": '<span class="key"><i class="sq wait"></i>No session that year</span>',
         "nd": '<span class="key"><i class="sq nodata"></i>No data for this year</span>',
@@ -1755,12 +1884,13 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
         blocks_by.append((names[st], f'<section class="st" data-name="{e(names[st].lower())}"><h3 id="{st}">{own} '
                       f'<span class="note">(<span class="cnt">{n}</span><span class="fl">{flag}</span>)</span></h3><ul class="bills">{bill_items(iid, st, mine)}</ul></section>'))
     # Congress: its own line under the map and its own list after the states', never in the states' counts.
-    us_n = us_l = 0
+    us_n = us_l = us_f = 0
     fed_line = fed_block = ""
     if congress:
         us_by, _, _ = year_view(iid, congress, *span)
         if "us" in us_by:
             us_n, us_l, mine = us_by["us"]
+            us_f = far_of(us_by).get("us", 0)
             fed_block = (f'<section class="st fed" data-name="congress"><h3 id="us">{"Congress" if one else '<a href="us/">Congress</a>'}{"" if one else " <small>(not in the states&rsquo; counts)</small>"} '
                          f'<span class="note">(<span class="cnt">{us_n}</span>)</span></h3><ul class="bills">{bill_items(iid, "us", mine)}</ul></section>')
         fed_line = (f'<p class="note" id="fedLine">Congress, not counted above: <b id="usN">{us_n}</b> bill{"" if us_n == 1 else "s"}{" prefiled" if upcoming else ""} {yin.lower()}'
@@ -1871,7 +2001,7 @@ fetch("list.html").then((r) => (r.ok ? r.text() : Promise.reject(r.status))).the
     body = HEAD.format(title=e(f"{page_title} · State Bill Tracker"), desc=e(page_desc), meta=meta, css=css() + FOLLOW_CSS) + f"""
 {crumbs}
 <div class="titlerow"><h1>{e(issue['name']) + (" in " + e(place) if one else "")}</h1><div id="ifollow" data-issue="{iid}" data-name="{e(issue['name'])}"{f' data-st="{one}"' if one else ""}></div></div>
-<div class="ihead"><p class="lede">{e(DESC.get(iid, ""))} <span class="facts">{e(facts)}</span>{related_line(iid) if not one else ""}</p><div class="ihr" id="ihr"></div></div>
+<div class="ihead"><p class="lede">{e(LEDE.get(iid) or DESC.get(iid, ""))} <span class="facts">{e(facts)}</span>{related_line(iid) if not one else ""}</p><div class="ihr" id="ihr"></div></div>
 <div id="idata" hidden data-light="{LIGHT_MODE.get(iid, "")}" data-year="{year}" data-base="{"../" if one else ""}" data-names="{e(json.dumps(all_names or {**names, **({"us": "Congress"} if congress else {})}, separators=(",", ":")))}" data-spans="{e(json.dumps(current_spans(states, congress), separators=(",", ":"), ensure_ascii=False))}"></div>
 {ydata}
 {issue_bar(issue, year_menu, year, by, names, us_n > 0, one)}
@@ -1882,7 +2012,7 @@ fetch("list.html").then((r) => (r.ok ? r.text() : Promise.reject(r.status))).the
 <div class="when" id="vsw" role="group" aria-label="Show as"><button type="button" data-v="map" aria-pressed="true">Map</button><button type="button" data-v="chart" aria-pressed="false">Chart</button></div></div>
 <div class="mapwrap"{' hidden' if one else ''}>
 <div class="mapcol">
-{tile_map(iid, by, names, open_, ytext, upcoming, nodata, spans if year == "all" else None, (us_n, us_l))}
+{tile_map(iid, by, names, open_, ytext, upcoming, nodata, spans if year == "all" else None, (us_n, us_l, us_f))}
 <p class="legend" id="legend"><span class="kset mk">{"".join(keys)}</span><span class="kset ck">{"".join(ckeys)}</span></p>
 </div>
 <aside class="panel" id="panel">
@@ -1974,7 +2104,7 @@ function apply() {{
   let shown = 0, bills = 0, laws = 0, states = 0, usBy = null;
   const by = {{}};
   for (const sec of document.querySelectorAll("section.st")) {{
-    let any = 0, n = 0, l = 0, mv = 0, nx = 0;
+    let any = 0, n = 0, l = 0, mv = 0, nx = 0, fr = 0;
     const sp = [0, 0, 0, 0], xs = [0, 0, 0, 0];
     for (const li of sec.querySelectorAll("li[data-stage]")) {{
       const s = +li.dataset.stage, f = li.dataset.f.split(" ");
@@ -1989,7 +2119,7 @@ function apply() {{
       li.classList.toggle("hidden", !ok);
       if (!ok) continue;
       any++;
-      if (li.dataset.n === "1") {{ n++; if (s >= 1 && s <= 4) mv++; if (li.dataset.x) nx++; }}
+      if (li.dataset.n === "1") {{ n++; if (s >= 1 && s <= 4) mv++; if (li.dataset.x) nx++; if (s >= 1 && s <= 6 && li.dataset.l !== "1") fr++; }}
       if (li.dataset.l === "1") l++;
     }}
     sec.querySelector(".cnt").textContent = any;
@@ -2001,12 +2131,12 @@ function apply() {{
       const un = document.getElementById("usN"), ul = document.getElementById("usL");
       if (un) un.textContent = n;
       if (ul) ul.textContent = l;
-      usBy = [n, l, 0, nx];
+      usBy = [n, l, 0, nx, fr];
       const wu = document.getElementById("wUs");
       if (wu) wu.textContent = n ? `, and ${{n.toLocaleString()}} in Congress` : "";
       continue;
     }}
-    by[sec.querySelector("h3").id] = [n, l, mv, nx];
+    by[sec.querySelector("h3").id] = [n, l, mv, nx, fr];
     SPLIT[sec.querySelector("h3").id] = sp;
     XSPLIT[sec.querySelector("h3").id] = xs;
     bills += n; laws += l; states += n ? 1 : 0;
@@ -2022,14 +2152,15 @@ function apply() {{
   for (const [st, sp] of Object.entries(SPLIT)) if (st !== "us") sp.forEach((k, i) => {{ all[i] += k; }});
   document.getElementById("pall").innerHTML = pbig(all);
   for (const a of document.querySelectorAll(".tiles a[data-st]")) {{
-    const [n, l] = (a.dataset.st === "us" ? usBy : by[a.dataset.st]) || [0, 0], code = a.dataset.st.toUpperCase();
-    a.className = (a.dataset.st === "us" ? "fed " : "") + `h${{step(n)}}` + (a.dataset.st === pinned ? " sel" : "") + (a.dataset.st === q ? " on" : "");
+    const [n, l, , , fr] = (a.dataset.st === "us" ? usBy : by[a.dataset.st]) || [0, 0, 0, 0, 0], code = a.dataset.st.toUpperCase();
+    // (Shaded by how far the bills got, a law outlining the tile: tile_map()'s reach_class().)
+    a.className = (a.dataset.st === "us" ? "fed " : "") + (l ? "h2 lawo" : fr ? "h2" : n ? "h1" : "h0") + (a.dataset.st === "dc" ? " cdot" : "")
+      + (a.dataset.st === pinned ? " sel" : "") + (a.dataset.st === q ? " on" : "");
     for (const old of a.querySelectorAll(".lawn, .pbar")) old.remove();
-    if (l) a.insertAdjacentHTML("beforeend", `<span class="lawn" aria-hidden="true">${{l}}</span>`);
     const sp = !pv && n ? SPLIT[a.dataset.st] : null;
     if (sp) a.insertAdjacentHTML("beforeend", pbar(sp));
     const label = (n ? `${{a.dataset.name}}: ${{n}} bill${{n === 1 ? "" : "s"}}${{UPCOMING ? " prefiled" : ""}} ${{YIN}}` : `${{a.dataset.name}}: none ${{YIN}}`)
-      + (l ? `, ${{l}} became law` : "") + (a.dataset.span && YSEL === "all" ? ` (data for ${{a.dataset.span}})` : "") + (sp ? `; sponsors: ${{splitWords(sp)}}` : "");
+      + (fr ? `, ${{fr}} passed a committee` : "") + (l ? `, ${{l}} became law` : "") + (a.dataset.span && YSEL === "all" ? ` (data for ${{a.dataset.span}})` : "") + (sp ? `; sponsors: ${{splitWords(sp)}}` : "");
     a.title = label;
     a.setAttribute("aria-label", `${{code}}, ${{label}}`);
   }}
@@ -2266,7 +2397,8 @@ setChart();
 </body>
 </html>
 """
-    return body, {"bills": intro_n, "states": in_states, "laws": laws_n, "by": {st: by_entry(v, year == "all") for st, v in by.items()}}, open_, (
+    return body, {"bills": intro_n, "states": in_states, "laws": laws_n, "by": {st: by_entry(v, year == "all") for st, v in by.items()},
+                  "far": far_of(by)}, open_, (
         "".join(blocks) if lazy else "")
 
 
@@ -2375,7 +2507,8 @@ def main(site):
             # (No page per year since 2026-12-05: the issue's page shows one year in All years, #all-2025, and
             # _redirects (build_site.sh) sends the old addresses there; Cloudflare Pages takes 20,000 files.)
             info = {"bills": sum(v[0] for v in by.values()), "states": sum(1 for v in by.values() if v[0]),
-                    "laws": sum(v[1] for v in by.values()), "by": {st: by_entry(v) for st, v in by.items()}}
+                    "laws": sum(v[1] for v in by.values()), "by": {st: by_entry(v) for st, v in by.items()},
+                    "far": far_of({**by, **us_by})}
             if us_by:
                 info["by"]["us"] = by_entry(us_by["us"])
             per_year[str(y)] = info
@@ -2403,6 +2536,7 @@ def main(site):
         state_pages += len(with_bills)
         if us_by:
             info["by"]["us"] = by_entry(us_by["us"], True)
+            info["far"].update(far_of(us_by))
         per_year["all"] = info
         opened["all"] = sorted(open_ | set(us_by))
         # The front page map's panel (home.html): each state's bills, one line each, laws first, then the furthest along,

@@ -230,7 +230,7 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .tiles a.h0 { background: var(--tile-off); color: var(--tile-off-ink); box-shadow: none; }
 /* With an issue shown, states not on the site yet are outlined only, apart from states with no bills. */
 .tiles.issue span.off { background: transparent; border: 1px dashed var(--rule); box-shadow: none; opacity: 1; }
-.tiles.issue span.off.wait { border: 0; box-shadow: inset 0 0 0 1px var(--rule); color: var(--ink-2); }
+.tiles.issue span.off.wait { border: 0; box-shadow: inset 0 0 0 1.5px var(--rule); color: var(--ink-2); }
 .tiles a.h1 { background: var(--heat-1); color: var(--heat-ink-1); box-shadow: none; }
 .tiles a.h2 { background: var(--heat-2); color: var(--heat-ink-2); box-shadow: none; }
 .tiles a.h3 { background: var(--heat-3); color: var(--heat-ink-3); box-shadow: none; }
@@ -241,7 +241,12 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .newn { background: var(--law-mark); color: #132a2e; }
 /* On a tile, the state's letters keep one place whether or not a badge is there; the badge sits at the bottom, ringed in
    the page's color so it stands out on any step. Congress's wide tile has it at the right. */
-.tiles.issue > button.tile:not(.fed), .tiles.issue > span.off:not(.fed) { justify-content: flex-start; padding-top: 17%; }
+/* Issue view (2026-12-21, the owner): shaded by how far the bills got, h0 none, h1 filed, h2 out of a committee; a law that
+   year outlines the tile (.lawo) instead of a badge; the letters centered. */
+.tiles.issue > button.tile:not(.fed), .tiles.issue > span.off:not(.fed) { justify-content: center; padding-top: 0; }
+.tiles.issue button.lawo { box-shadow: inset 0 0 0 3.5px var(--pg-law); }
+.legend .sq.lawo { box-shadow: inset 0 0 0 2.5px var(--pg-law); }
+@media (max-width: 479.98px) { .tiles.issue button.lawo { box-shadow: inset 0 0 0 2.5px var(--pg-law); } }
 .tiles .lawn, .tiles .newn { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); box-shadow: 0 0 0 1.5px var(--sheet); }
 .tiles .fed .lawn, .tiles .fed .newn { left: auto; right: 10px; bottom: auto; top: 50%; transform: translateY(-50%); }
 /* Phones: a small dot instead of the number (the hover box and the panel give it). */
@@ -249,11 +254,16 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
   .tiles .lawn, .tiles .newn { min-width: 0; width: 7px; height: 7px; padding: 0; font-size: 0; bottom: 12%; box-shadow: 0 0 0 1px var(--sheet); }
   .tiles .fed .lawn, .tiles .fed .newn { right: 6px; bottom: auto; }
 }
-.legend .sq.wait { background: transparent; box-shadow: inset 0 0 0 1px var(--rule); }
-/* No session (or no bills filed yet): a dash under the letters, so it doesn't look like "None". */
-.tiles.issue span.off.wait::after { content: ""; position: absolute; left: 50%; bottom: 18%; width: 30%; height: 2px; border-radius: 1px;
-  transform: translateX(-50%); background: var(--ink-2); opacity: .55; }
-.legend .sq.wait { background: linear-gradient(var(--ink-2), var(--ink-2)) center / 6px 1.5px no-repeat; }
+.legend .sq.wait { background: transparent; box-shadow: inset 0 0 0 1.5px var(--rule); }
+/* No session (or no bills filed yet): outlined only, with no fill, so it doesn't look like "None". */
+/* Progress colors, one set for the issue maps and the session bar (2026-12-21, the owner: they match the bills' own
+   pips and labels): pale teal for filed or in committee, teal for out of a committee, gold for the governor's desk,
+   green for a law, red for a veto, gray stripes for bills that won't pass. */
+:root { --pg-1: #b9dcdc; --pg-1-ink: #132a2e; --pg-2: #2f7f86; --pg-2-ink: #ffffff; --pg-desk: #e0a100; --pg-law: #1fa652; --pg-veto: #a3302a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pg-1: #2a4a4c; --pg-1-ink: #e9f4f2; --pg-2: #5fb8b1; --pg-2-ink: #0e1a1b; --pg-desk: #f2b53e; --pg-law: #34d36b; --pg-veto: #f08a80; } }
+:root[data-theme="dark"] { --pg-1: #2a4a4c; --pg-1-ink: #e9f4f2; --pg-2: #5fb8b1; --pg-2-ink: #0e1a1b; --pg-desk: #f2b53e; --pg-law: #34d36b; --pg-veto: #f08a80; }
+.tiles.issue button.h1, #issueLegend .sq.h1 { background: var(--pg-1); color: var(--pg-1-ink); }
+.tiles.issue button.h2, #issueLegend .sq.h2, #issueLegend .sq.lawo { background: var(--pg-2); color: var(--pg-2-ink); }
 /* Dark mode: the law badge on the palest squares gets a dark ring. */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tiles .h3 .lawn { box-shadow: 0 0 0 2px var(--heat-ink-3); } }
 :root[data-theme="dark"] .tiles .h3 .lawn { box-shadow: 0 0 0 2px var(--heat-ink-3); }
@@ -271,7 +281,6 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .pbar i, .pbs i { min-width: 1px; flex: 0 1 0; }
 .pD { background: var(--pty-d); } .pB { background: var(--pty-b); } .pR { background: var(--pty-r); } .pN { background: var(--pty-n); }
 .tiles.issue > :not(.fed):has(.pbar) .lawn { bottom: 9px; height: 1.45em; font-size: clamp(9px, 1.8vw, 11px); }
-.tiles.issue > button.tile:not(.fed), .tiles.issue > span.off:not(.fed) { padding-top: 13%; }
 .tiles .fed .pbar { left: 10px; right: 10px; }
 @media (max-width: 479.98px) {
   .tiles .pbar { left: 4px; right: 4px; bottom: 2px; height: 3px; box-shadow: none; }
@@ -374,8 +383,17 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 }
 .tiles button.tile { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12%;
   border: 0; border-radius: 6px; font: 700 clamp(10px, 2.6vw, 15px)/1 var(--display); cursor: pointer; padding: 0; }
-/* DC isn't a state: a smaller square, tucked where Maryland and Virginia meet (the owner's choice, 2026-11-22). */
-.tiles [data-st="dc"] { transform: translate(-30%, -28%) scale(.6); transform-origin: top left; position: relative; z-index: 2; }
+/* Cities (2026-12-21, the owner; until then D.C. was a small square): a small white dot with a dark ring, the same in
+   every view and both modes, not shaded by its results (its hover and the chart's Cities give them). D.C. sits on the
+   line between Virginia and Maryland (placeCities()); New York City in New York's bottom-right corner. */
+.tiles .cdot { width: 13%; min-width: 7px; height: auto !important; min-height: 0; aspect-ratio: 1; padding: 0; border: 0;
+  border-radius: 50% !important; background: #fff !important; box-shadow: 0 0 0 2px #132a2e !important; font-size: 0 !important;
+  z-index: 3; opacity: 1; cursor: pointer; }
+.tiles .cdot[data-st="dc"] { grid-row: 5 !important; grid-column: 9 !important; justify-self: start; align-self: center;
+  transform: translate(calc(-50% - 2px), 100%); }
+.tiles .cdot.cin { justify-self: end; align-self: end; margin: 0 7% 7% 0; }
+@media (max-width: 479.98px) { .tiles .cdot { min-width: 6px; box-shadow: 0 0 0 1.5px #132a2e !important; } .tiles .cdot.cin { margin: 0 2px 2px 0; } }
+.tiles .cdot .smark, .tiles .cdot .pbar { display: none; }
 .tiles button.tile:hover, .tiles button.tile:focus-visible { outline: 3px solid var(--hover); outline-offset: 1px; }
 .tiles button.tile.sel, .tiles a.sel { outline: 3px solid var(--ink); outline-offset: 1px; }
 .tiles button.h0 { background: var(--tile-off); color: var(--ink); }
@@ -522,6 +540,8 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .tiles .fed small { font: 600 .62em/1.1 var(--body); letter-spacing: .1em; opacity: .8; }
 .tiles a.fed, .tiles button.fed { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent); }
 .tiles a.fed:not([class*="c-"]) { box-shadow: inset 0 0 0 1.5px var(--navy); }
+/* (On an issue's map an outline means a law that year, 2026-12-21: Congress's ring there only when one became law.) */
+.tiles.issue button.fed:not(.lawo) { box-shadow: none; }
 /* A starred bill's state: a small gold star in the tile's top-right corner (markStars()), clear of the law-count badge. */
 .tiles > * { position: relative; }
 .smark { position: absolute; top: 2px; right: 3px; color: var(--law-mark); font: 400 clamp(8px, 1.6vw, 11px)/1 var(--body); pointer-events: none; }
@@ -658,11 +678,10 @@ footer { margin-top: 18px; color: var(--ink-2); font-size: 12.5px; opacity: .85;
   <p class="legend" id="customLegend" hidden></p>
   <p class="legend" id="issueLegend" hidden>
     <span class="kset mk">
-    <span class="key"><i class="sq h0"></i>None</span>
-    <span class="key"><i class="sq h1"></i>1&ndash;4 bills</span>
-    <span class="key"><i class="sq h2"></i>5&ndash;14</span>
-    <span class="key"><i class="sq h3"></i>15 or more</span>
-    <span class="key lawk"><span class="lawn">3</span><span class="lw-n">Laws</span><span class="lw-d">Became law</span></span>
+    <span class="key"><i class="sq h0"></i>No bills</span>
+    <span class="key"><i class="sq h1"></i>Filed</span>
+    <span class="key"><i class="sq h2"></i>Passed a committee</span>
+    <span class="key lawk"><i class="sq lawo"></i>Became law</span>
     <span class="key" id="waitKey" hidden><i class="sq wait"></i>No bills filed yet</span>
     <span class="key" id="nodataKey" hidden><i class="sq nodata"></i>No data for this year</span>
     <span class="key" id="offKey"><i class="sq" style="border:1px dashed var(--rule)"></i>Not on the site yet</span>
@@ -771,6 +790,24 @@ const infoTip = (text) => `<span class="info" tabindex="0" role="note" aria-labe
 const infoTerm = (html, text) => `<span class="iterm" tabindex="0" aria-description="${esc(text)}">${html}<span class="info-t" aria-hidden="true">${esc(text)}</span></span>`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const tiles = document.getElementById("tiles");
+// Cities on the map as dots (the CSS's .cdot): D.C.'s tile, whichever view drew it, becomes one (keeping its hover, its
+// panel in an issue and its link); a city inside a state's tile (CITY_IN) gets a link of its own over the corner.
+const CITY_IN = { NYC: "NY" };
+function placeCities() {
+  const dc = tiles.querySelector('[data-st="dc"]:not(.cdot)');
+  if (dc) {
+    dc.classList.add("cdot");
+    dc.textContent = "";
+    // (Its hover too, and markStars()'s copy of it, which may already have been taken.)
+    for (const k of ["title", "aria-label", "data-base-title", "data-base-label"]) if (dc.hasAttribute(k)) dc.setAttribute(k, dc.getAttribute(k).replace(/^(District of Columbia|DC)\b/, "Washington, D.C."));
+  }
+  for (const [code, at] of Object.entries(CITY_IN)) {
+    if (!built[code] || !GRID[at] || tiles.querySelector(`.cdot[data-city="${code}"]`)) continue;
+    const [r, c] = GRID[at], name = document.querySelector(`.allst a[href="${built[code]}"]`)?.textContent.trim() || code;
+    tiles.insertAdjacentHTML("beforeend", `<a class="cdot cin" data-city="${code}" href="${built[code]}" style="grid-row:${r + 1};grid-column:${c + 1}" title="${esc(name)}" aria-label="${esc(name)}"></a>`);
+  }
+}
+new MutationObserver(placeCities).observe(tiles, { childList: true });
 const same = (a, b) => JSON.stringify(a?.dots) === JSON.stringify(b?.dots);
 let issues = { issues: [] };
 try { const raw = JSON.parse(document.getElementById("issues").textContent); if (raw && raw.issues) issues = raw; } catch (e) {}
@@ -781,13 +818,19 @@ let issue = null;  // the national issue shown on the map, or null for party con
 // {st: [panel rows]}, ...}. issue is null while one is shown.
 let CUSTOM = null;
 let year = issues.default;  // the calendar year shown for it
+// An issue opens on its newest year (2026-12-21, the owner: the map shows how far bills got, and over all the years nearly
+// every state has passed something); on the year before while the new year's bills are still few (early January).
+const IDEF = (() => {
+  const d = issues.default, n = issues.issues.reduce((s, i) => s + ((i.y[d] || {}).bills || 0), 0);
+  return n >= 300 || !issues.issues.some((i) => i.y[d - 1]) ? d : d - 1;
+})();
 const step = (n) => (n >= 15 ? 3 : n >= 5 ? 2 : n >= 1 ? 1 : 0);
 // "Sponsor's party" (the panel's menu): "" all, or "D", "R", "B", "-" (committee or none). The map, the panel's counts and
 // its list follow it; the counts come from the issue's bills.json (each row's party, and whether it counts in the year's
 // bills and laws), since summary.json keeps the totals only.
 let PARTY = "";
 const LOADED = {};
-// An issue's years (issues_site.py): one range from 2015, "All years" (year "all", the default) or one at a time. The
+// An issue's years (issues_site.py): one range from 2015, "All years" (year "all") or one at a time (the newest, IDEF, first). The
 // years most states have only from the older records ("thin": titles and short summaries, from fewer states) say so in
 // the panel, and those records' bills are striped in the chart.
 const THIN = issues.thin || [];
@@ -868,15 +911,28 @@ function yearRows(all) {
   }
   return out;
 }
+// How far a place's bills on the issue got that year (2026-12-21, the owner: the map shows progress, not how many bills a
+// legislature files): 0 none, 1 filed, 2 at least one got out of a committee (summary.json's "far"), 3 one became law.
+function reach(y, st) {
+  const [n, l] = y.by[st] || [0, 0];
+  return l ? 3 : (y.far || {})[st] ? 2 : n ? 1 : 0;
+}
+const hOf = (y, st) => { const r = reach(y, st); return r === 3 ? "h2 lawo" : `h${r}`; };
+function reachLines(y, st, upcoming) {
+  const [n, l] = y.by[st] || [0, 0], f = (y.far || {})[st] || 0;
+  return [n ? `${n} bill${n === 1 ? "" : "s"}${upcoming ? " prefiled" : ""} in ${YT()}` : `No bills in ${YT()}`,
+    ...(f ? [`${f} passed a committee`] : []), ...(l ? [`${l} became law`] : [])];
+}
 function yView() {
   const base = issue.y[year] || { by: {}, bills: 0, states: 0, laws: 0 };
   if (!PARTY) return base;
-  const out = { by: {}, bills: 0, states: 0, laws: 0 };
+  const out = { by: {}, far: {}, bills: 0, states: 0, laws: 0 };
   for (const [st, rows] of Object.entries(yearRows(LOADED[issue.id] || {}))) {
-    let n = 0, l = 0, x = 0;
-    for (const r of rows) if (partyOk(r)) { n++; l += lawIn(r) ? 1 : 0; x += r[14] ? 1 : 0; }
+    let n = 0, l = 0, x = 0, f = 0;
+    for (const r of rows) if (partyOk(r)) { n++; const law = lawIn(r); l += law ? 1 : 0; x += r[14] ? 1 : 0; f += !law && r[3] >= 1 && r[3] <= 6 ? 1 : 0; }
     if (!n && !l) continue;
     out.by[st] = [n, l, x];
+    if (f) out.far[st] = f;
     if (st === "us") continue;  // Congress is kept out of the states' totals
     out.bills += n; out.laws += l; out.states += n ? 1 : 0;
   }
@@ -911,11 +967,10 @@ function drawIssue() {
     }
     const st = code.toLowerCase(), fewer = year === "all" && (issues.spans || {})[st] ? `data for ${issues.spans[st]}` : "";
     const label = `${NAMES[code]}: ${n ? `${n} bill${n === 1 ? "" : "s"} on ${issue.short}${upcoming ? " prefiled" : ""} in ${YT()}` : `no bills on ${issue.short} in ${YT()}`}`
-      + (laws ? `, ${laws} became law` : "") + (fewer ? ` (${fewer})` : "");
-    const mark = laws ? `<span class="lawn" aria-hidden="true">${laws}</span>` : "";
+      + (((y.far || {})[st]) ? `, ${y.far[st]} passed a committee` : "") + (laws ? `, ${laws} became law` : "") + (fewer ? ` (${fewer})` : "");
     // The party bar shows all the state's bills; with one party chosen, the shading already counts only its bills.
     const sp = PARTY ? null : splitOf((issue.y[year] || { by: {} }).by[st]);
-    return `<button type="button" class="tile h${step(n)}${st === pinned ? " sel" : ""}" data-st="${st}" style="${style}" title="${esc([NAMES[code], n ? `${n} bill${n === 1 ? "" : "s"}${upcoming ? " prefiled" : ""} in ${YT()}` : `No bills in ${YT()}`, ...(laws ? [`${laws} became law`] : []), ...(fewer ? [fewer.charAt(0).toUpperCase() + fewer.slice(1)] : []), ...(sp ? [`Sponsors: ${splitWords(sp)}`] : [])].join("\n"))}" aria-label="${esc(`${code}, ${label}${sp ? `; sponsors: ${splitWords(sp)}` : ""}`)}" aria-pressed="${st === pinned}" aria-controls="panel">${code}${mark}${pbar(sp)}</button>`;
+    return `<button type="button" class="tile ${hOf(y, st)}${st === pinned ? " sel" : ""}" data-st="${st}" style="${style}" title="${esc([NAMES[code], ...reachLines(y, st, upcoming), ...(fewer ? [fewer.charAt(0).toUpperCase() + fewer.slice(1)] : []), ...(sp ? [`Sponsors: ${splitWords(sp)}`] : [])].join("\n"))}" aria-label="${esc(`${code}, ${label}${sp ? `; sponsors: ${splitWords(sp)}` : ""}`)}" aria-pressed="${st === pinned}" aria-controls="panel">${code}${pbar(sp)}</button>`;
   }).join("") + fedIssue(y, open, upcoming);
   drawChart(y, open, upcoming);
   markStars();
@@ -1310,10 +1365,9 @@ function fedIssue(y, open, upcoming) {
     return `<span class="off wait fed" data-st="us" style="${FED}" title="${esc(w)}" aria-label="${esc(w)}">${FED_LABEL}</span>`;
   }
   const label = `U.S. Congress: ${n ? `${n} bill${n === 1 ? "" : "s"} on ${issue.short}${upcoming ? " prefiled" : ""} in ${YT()}` : `no bills on ${issue.short} in ${YT()}`}`
-    + (laws ? `, ${laws} became law` : "");
-  const mark = laws ? `<span class="lawn" aria-hidden="true">${laws}</span>` : "";
+    + (((y.far || {}).us) ? `, ${y.far.us} passed a committee` : "") + (laws ? `, ${laws} became law` : "");
   const sp = PARTY ? null : splitOf((issue.y[year] || { by: {} }).by.us);
-  return `<button type="button" class="tile fed h${step(n)}${pinned === "us" ? " sel" : ""}" data-st="us" style="${FED}" title="${esc(["U.S. Congress", n ? `${n} bill${n === 1 ? "" : "s"}${upcoming ? " prefiled" : ""} in ${YT()}` : `No bills in ${YT()}`, ...(laws ? [`${laws} became law`] : []), ...(sp ? [`Sponsors: ${splitWords(sp)}`] : [])].join("\n"))}" aria-label="${esc(label + (sp ? `; sponsors: ${splitWords(sp)}` : ""))}" aria-pressed="${pinned === "us"}" aria-controls="panel">${FED_LABEL}${mark}${pbar(sp)}</button>`;
+  return `<button type="button" class="tile fed ${hOf(y, "us")}${pinned === "us" ? " sel" : ""}" data-st="us" style="${FED}" title="${esc(["U.S. Congress", ...reachLines(y, "us", upcoming), ...(sp ? [`Sponsors: ${splitWords(sp)}`] : [])].join("\n"))}" aria-label="${esc(label + (sp ? `; sponsors: ${splitWords(sp)}` : ""))}" aria-pressed="${pinned === "us"}" aria-controls="panel">${FED_LABEL}${pbar(sp)}</button>`;
 }
 const nameOf = (st) => (st === "us" ? "Congress" : NAMES[st.toUpperCase()]);
 // The visitor's own views on the map: "Your bills" and a search's matches. Each built state is a tile shaded by its
@@ -1462,8 +1516,8 @@ function loadThin() {
     .then((d) => { for (const i of issues.issues) Object.assign(i.y, d[i.id] || {}); THIN_IN = true; }));
 }
 function render() {
-  // (An issue opens on all its years; party control, on this year.)
-  if (!usable(year)) year = issue ? "all" : NOW;
+  // (An issue opens on its newest year, IDEF; party control, on this year.)
+  if (!usable(year)) year = issue ? IDEF : NOW;
   if (issue && !CUSTOM && THIN.includes(year) && !THIN_IN) { loadThin().then(() => render()); return; }
   yearsEl.hidden = !!CUSTOM || (issue ? false : YEARS.length < 2);
   view = issue ? "now" : year === NOW + 1 ? "after" : year < NOW ? "past" : "now";
@@ -1488,7 +1542,7 @@ function render() {
 function remember() {
   if (CUSTOM) { try { history.replaceState(null, "", CUSTOM.kind === "mine" ? "#mine" : CUSTOM.kind === "laws" ? "#laws" : location.pathname); } catch (e) {} return; }
   // (An issue's address leaves out "All years", its default; party control's, this year.)
-  const parts = [issue ? `issue=${issue.id}` : "", year !== (issue ? "all" : NOW) ? `year=${year}` : "", issue && PARTY ? `party=${PARTY === "-" ? "none" : PARTY}` : "", issue && CHART ? "view=chart" : ""].filter(Boolean);
+  const parts = [issue ? `issue=${issue.id}` : "", year !== (issue ? IDEF : NOW) ? `year=${year}` : "", issue && PARTY ? `party=${PARTY === "-" ? "none" : PARTY}` : "", issue && CHART ? "view=chart" : ""].filter(Boolean);
   try { history.replaceState(null, "", parts.length ? `#${parts.join("&")}` : location.pathname); } catch (e) {}
 }
 // The issues under their group headings (issues.py's GROUPS), in columns, so twenty-odd issues stay easy to scan.
@@ -1530,12 +1584,12 @@ function remember() {
     });
   }
 }
-// An issue picked from party control (or Your bills) opens on all its years; from another issue, it keeps the year.
+// An issue picked from party control (or Your bills) opens on its newest year (IDEF); from another issue, it keeps the year.
 function pickIssue(id) {
   const was = issue && !CUSTOM;
   issue = issues.issues.find((i) => i.id === id) || null;
   CUSTOM = customOf(id);
-  if (issue && !was) year = "all";
+  if (issue && !was) year = IDEF;
 }
 function openMenu(on, keys) {
   menu.hidden = !on;
@@ -1602,9 +1656,9 @@ if (location.hash === "#laws" && HAS_CMP) CUSTOM = lawsView();
   const m = location.hash.match(/^#(?:issue=([a-z]+))?&?(?:year=(\d{4}|all))?&?(?:party=(D|R|B|none))?&?(?:view=(chart|map))?$/);
   if (m) {
     issue = issues.issues.find((i) => i.id === m[1]) || null;
-    // (An issue without a year is all its years.)
+    // (An issue without a year is its newest year, IDEF.)
     if (m[2]) year = m[2] === "all" ? "all" : +m[2];
-    else if (issue) year = "all";
+    else if (issue) year = IDEF;
     if (m[3] && issue) PARTY = m[3] === "none" ? "-" : m[3];
     if (m[4] && issue) CHART = m[4] === "chart";
   }
