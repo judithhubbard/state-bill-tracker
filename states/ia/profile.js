@@ -24,7 +24,7 @@ const STATE = {
   // Laws are chapters of each year's Iowa Acts ("Chapter 46 of 2025"; the second year's chapters are numbered from 1001).
   lawWord: "Chapter",
   // Joint resolutions propose amendments to the Constitution of the State of Iowa: a majority of each house's members in
-  // two General Assemblies in a row (the second with the same text), then the voters at a general election; never the
+  // two General Assemblies in a row (the second with the same text), then the voters, usually at a general election; never the
   // governor (Constitution, Art. X, sec. 1).
   amendments: true,
   // The next Legislature, where a first passage has to pass again (billfacts.js's lapsedOf(): once its time is up, a first
@@ -72,13 +72,17 @@ const STATE = {
   // The governor has 3 days (not counting Sundays) to act on a bill presented while the Legislature is in session; for a bill
   // presented in its last 3 days or after it (most are), 30 days after adjournment, and a bill not signed by then doesn't
   // become law (a pocket veto). The governor can veto items in an appropriation bill (Constitution, Art. III, sec. 16).
+  // A bill presented earlier keeps its 3 days when the third is the adjournment day; one whose 3 days run past the
+  // adjournment is unsettled in the constitution's text, and gets the 30 days here.
   govDeadline(iso, session, special) {
     if (!iso) return null;
-    if (special) return STATE.plusDays(iso, 30); // (a special session lasts a day or two)
+    // (A special session's 30 days run from its adjournment, but the profile has no special sessions' dates; it lasts a
+    // day or two, so this counts from presentation.)
+    if (special) return STATE.plusDays(iso, 30);
     const y = Number(iso.slice(0, 4)), end = STATE.yearEnds(y);
     let d = iso, k = 0;
     while (k < 3) { d = STATE.plusDays(d, 1); if (new Date(`${d}T12:00`).getDay() !== 0) k++; }
-    return d < end ? d : STATE.plusDays(end, 30);
+    return iso <= STATE.plusDays(end, -3) && d <= end ? d : STATE.plusDays(end, 30);
   },
   dueLabel: () => "Governor's decision due (30 days after the session for most bills; one not signed by then dies)",
 

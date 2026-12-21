@@ -32,6 +32,8 @@ const CASES = {
       [2025, "2025-05-12", "2025-05-24", "within five days before final adjournment (2025-05-14): 10 days after it"],
       [2025, "2025-05-20", "2025-05-24", "after final adjournment: 10 days after the adjournment, not after delivery"],
       [2026, "2026-04-09", "2026-04-19", "on the last day (2026-04-09): 10 days after adjournment"],
+      [2026, "2026-04-04", "2026-04-19", "five days before final adjournment (2026-04-09): 10 days after it"],
+      [2026, "2026-04-03", "2026-04-09", "six days before adjournment, so not within the last five, but its 6 days run past it: not a law unless signed by adjournment"],
     ],
   },
   ar: {
@@ -142,6 +144,7 @@ const CASES = {
       [2025, "2025-02-07", "2025-02-11", "3 days, Sundays excepted"],
       [2025, "2025-03-01", "2025-03-05", "a Saturday: 3 days, Sundays excepted"],
       [2025, "2025-05-14", "2025-06-14", "in the last three days (sine die 2025-05-15): 30 days after adjournment"],
+      [2025, "2025-05-12", "2025-05-15", "before the last three days (May 13-15): the third day is the adjournment day, return still possible"],
       [2025, "2025-06-01", "2025-06-14", "after adjournment: 30 days after it"],
       [2025, "2026-04-20", "2026-04-23", "second year, in session: 3 days"],
       [2025, "2026-05-02", "2026-06-02", "in the last three days (sine die 2026-05-03): 30 days after it"],
@@ -237,6 +240,8 @@ const CASES = {
       [2025, "2026-04-28", null, "the day before the 132nd's last meeting (Apr 29): no next meeting, so a held bill dies"],
       [2025, "2025-06-20", "2026-01-10", "the first session adjourns (June 25, 2025) before the tenth day: 3 days after the second session opens (Jan 7, 2026)"],
       [2025, "2025-06-25", "2026-01-10", "enacted on the first session's last day: held to January"],
+      [2027, "2028-04-05", "2028-04-17", "tenth day comes before the statutory adjournment (the third Wednesday of April, Apr 19: 3 MRSA sec. 2)"],
+      [2027, "2028-04-12", "2028-04-24", "10 days run past the statutory adjournment (Apr 19): only a final adjournment prevents return, and veto day isn't recorded yet"],
     ],
   },
   mi: {
@@ -409,12 +414,15 @@ const CASES = {
     ],
   },
   or: {
-    rule: "Or. Const. Art. V, sec. 15b: a bill not returned \"within five days, Saturdays and Sundays excepted\" after presentment becomes law; if the general adjournment prevents its return, the governor has \"thirty days, Saturdays and Sundays excepted, after the adjournment\" to file it with objections (holidays aren't excepted). 2025's session: Jan 13 to June 27.",
+    rule: "Or. Const. Art. V, sec. 15b: a bill not returned \"within five days, Saturdays and Sundays excepted\" after presentment becomes law; if the general adjournment prevents its return, the governor has \"thirty days, Saturdays and Sundays excepted, after the adjournment\" to file it with objections (holidays aren't excepted). 2025's session: Jan 13 to June 27. ORS 171.010: even years open February 1, or the next Monday when it's a Thursday to Sunday; 35 days at most.",
     cases: [
       [2025, "2025-04-10", "2025-04-17", "mid-session: weekends skipped"],
       [2025, "2025-06-20", "2025-06-27", "fifth weekday is the adjournment day"],
       [2025, "2025-06-24", "2025-08-08", "five days run past June 27: 30 weekdays after adjournment (July 4 counts)"],
       [2025, "2025-07-01", "2025-08-08", "presented after adjournment: 30 weekdays after the adjournment"],
+      [2022, "2022-02-28", "2022-03-07", "short session opened Tue Feb 1 (ORS 171.010): fifth weekday is its 35th day"],
+      [2022, "2022-03-03", "2022-04-18", "five weekdays run past the Mar 7 limit: 30 weekdays after it"],
+      [2028, "2028-03-01", "2028-04-17", "Feb 1 a Tuesday, so the 35 days end Mar 6: 30 weekdays after it"],
     ],
   },
   pa: {

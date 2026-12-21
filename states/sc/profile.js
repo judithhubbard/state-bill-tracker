@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Not counting Sundays. After the General Assembly adjourns, the governor has until the second day it meets again." }],
+  unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Not counting Sundays. If an adjournment prevents its return, the governor has until two days after the General Assembly meets again." }],
   override: { t: "Two-thirds can override", tip: "Two-thirds of the members present in each house." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -80,8 +80,9 @@ const STATE = {
   sessionEnds: (session) => STATE.sineDie(session + 1),
   floorVotesEnd: false,
   // The governor has 5 days (not counting Sundays) after a bill is presented; a bill not returned becomes law, and when an
-  // adjournment prevents its return, the governor has until the second day of the next meeting (Constitution, Art. IV,
-  // sec. 21). Bills are presented when they're ratified.
+  // adjournment prevents its return, it becomes law unless returned within two days after the next meeting (Constitution,
+  // Art. IV, sec. 21); not modeled, since the sine die resolution normally keeps return possible. The days run from
+  // presentation, usually a day or more after ratification, but the records give ratification: the date is approximate.
   govDeadline(iso) {
     if (!iso) return null;
     const [a, b, c] = iso.split("-").map(Number), t = new Date(a, b - 1, c);
@@ -89,7 +90,7 @@ const STATE = {
     while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0) n--; }
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
-  dueLabel: () => "Governor's decision due (5 days after ratification, not counting Sundays)",
+  dueLabel: () => "Governor's decision due (about 5 days after ratification, not counting Sundays)",
 
   passedBothBy: (session) => STATE.plusDays(STATE.sineDie(session + 1), 120),
   passedBothNote: (live) => live ? "Waiting to be ratified" : "Never ratified",
@@ -100,7 +101,7 @@ const STATE = {
   passedBothNext: () => ({
     what: "it goes to the governor, who has 5 days to sign or veto it.",
     term: "5 days",
-    tip: "Not counting Sundays. First the President of the Senate and the Speaker sign it (it's ratified). A bill the governor doesn't return becomes law; after the General Assembly adjourns, the governor has until the second day it meets again. The governor can veto items in a spending bill. Overriding a veto takes two-thirds of the members present in each house.",
+    tip: "Not counting Sundays. First the President of the Senate and the Speaker sign it (it's ratified). A bill the governor doesn't return becomes law; if an adjournment prevents its return, the governor has until two days after the General Assembly meets again. The governor can veto items in a spending bill. Overriding a veto takes two-thirds of the members present in each house.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),

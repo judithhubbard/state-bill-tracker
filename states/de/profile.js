@@ -101,11 +101,11 @@ const STATE = {
     if (t > final) return t <= due ? `The governor must sign these by ${fmtDate(due)}, or they die` : "";
     return "Sent when the General Assembly chooses; the governor then has 10 days, not counting Sundays";
   },
-  passedBothGroup: ["Waiting for the governor", () => "The General Assembly sends bills to the governor when it chooses, often weeks or months after they pass; the governor then has 10 days (not counting Sundays). After the General Assembly's term ends, a bill not signed within 30 days doesn't become law."],
+  passedBothGroup: ["Waiting for the governor", () => "The General Assembly sends bills to the governor when it chooses, often weeks or months after they pass; the governor then has 10 days (not counting Sundays). When its term ends before the 10 days do, a bill not signed within 30 days after it doesn't become law."],
   passedBothNext: () => ({
     what: "it goes to the governor (often weeks or months later), who then has 10 days to sign or veto it.",
     term: "10 days",
-    tip: "Not counting Sundays. The Legislature's records don't show when a bill is presented. A bill the governor doesn't act on becomes law, except after the General Assembly's term ends, when it has to be signed within 30 days. The governor can veto items in a spending bill.",
+    tip: "Not counting Sundays. The Legislature's records don't show when a bill is presented. A bill the governor doesn't act on becomes law, except when the General Assembly's term ends before its 10 days do: then it has to be signed within 30 days after. The governor can veto items in a spending bill.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -132,7 +132,7 @@ const STATE = {
   // Committees hold a bill by tabling it (it can be lifted from the table later).
   heldAction: "Tabled in committee",
   heldLabel: "Tabled",
-  heldTip: "Tabled in committee: how a Delaware committee holds a bill. It stays there unless the committee takes it off the table.",
+  heldTip: "Tabled in committee: how a Delaware committee holds a bill. It stays there unless the committee takes it off the table or it's petitioned out.",
   heldNote: "tabled in committee, which is how Delaware's committees hold bills.",
   // A stricken bill (withdrawn, usually at the sponsor's request, or replaced) ends there; a bill voted down on the floor
   // ends too, unless the house restores it.
@@ -175,7 +175,7 @@ const STATE = {
         [`${Y}-06-30`, "down", LEG, "June 30", "The session ends with the budget, the bond bill and grants-in-aid. Bills stay alive for the second year."],
         [o2, "up", LEG, MD(o2), "The second year's session opens."],
         [`${Y + 1}-06-30`, "down", LEG, "June 30", "The last session day. Bills that didn't pass both houses die."],
-        [el, "down", LEG, MD(el), "Election day: the next General Assembly's members take office."],
+        [el, "down", LEG, MD(el), "Election day; the next General Assembly's members take office the day after."],
       ],
       note: "The governor has 10 days (not counting Sundays) to act once a bill is presented.",
     };

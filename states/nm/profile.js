@@ -81,7 +81,9 @@ const STATE = {
   // bill (Constitution, Art. IV, sec. 22).
   govDeadline(iso, session, special) {
     if (!iso) return null;
-    if (special) return STATE.plusDays(iso, 20);  // (a special session lasts days: its bills come at its close)
+    // (A special session's 20 days run from its adjournment, and 3 days apply before its last three, but the profile has
+    // no special sessions' dates; it lasts days and its bills come at its close, so this counts 20 from presentation.)
+    if (special) return STATE.plusDays(iso, 20);
     const end = STATE.sessionEnds(+iso.slice(0, 4));
     if (iso >= STATE.plusDays(end, -3)) return STATE.plusDays(end, 20);
     return STATE.plusWeekdays(iso, 3);
@@ -103,7 +105,7 @@ const STATE = {
   passedBothNext: () => ({
     what: "it goes to the governor, who has 20 days after the session ends to sign or veto most bills.",
     term: "20 days",
-    tip: "That's for bills passed in the session's last 3 days, which is most; a bill not signed by then is vetoed (a pocket veto). Earlier in the session the governor has 3 days, not counting Sundays, or it becomes law without a signature. The governor can veto items in a spending bill. Overriding a veto takes two-thirds of each house.",
+    tip: "That's for bills passed in the session's last 3 days, which is most; a bill not signed by then is vetoed (a pocket veto). Earlier in the session the governor has 3 days, not counting Sundays, or it becomes law without a signature. The governor can veto items in a spending bill. Overriding a veto takes two-thirds of the members present and voting in each house.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -131,7 +133,7 @@ const STATE = {
   // the House Rules and Order of Business Committee.
   gates: { S: "Committees' Committee", H: "Rules and Order of Business" },
   committeeNext: {
-    "Committees' Committee": "the Senate Committees' Committee, made up of its leaders, decides whether it's germane to the 30-day session (the budget, the governor's call or a vetoed bill); if not, it goes no further.",
+    "Committees' Committee": "the Senate Committees' Committee, made up of its leaders, decides whether it's germane to the 30-day session (budget, appropriation or revenue bills, the governor's call or a vetoed bill); if not, it goes no further.",
     "Rules and Order of Business": "the House Rules and Order of Business Committee holds bills that weren't printed; few come out.",
   },
   chairAsks: {
@@ -167,7 +169,7 @@ const STATE = {
       leg: [["", open, adj, odd ? "60-day session" : "30-day session"]],
       gov: [["light", open, adj, "3 days a bill"], ["", adj, due, "20 days"]],
       events: [
-        [open, "up", LEG, MD(open), odd ? "The 60-day session opens; the governor gives the State of the State." : "The 30-day session opens: the budget, bills on the governor's call and vetoed bills only."],
+        [open, "up", LEG, MD(open), odd ? "The 60-day session opens; the governor gives the State of the State." : "The 30-day session opens: budget, appropriation and revenue bills, bills on the governor's call and vetoed bills only."],
         [intro, "down", LEG, MD(intro), "The last day to introduce bills (except the budget and bills on the governor's call)."],
         [adj, "up", LEG, MD(adj), "The session ends at noon. Bills that didn't pass both houses die."],
         [due, "down", LEG, MD(due), "The governor's last day on the final bills. A bill not signed by now is vetoed (a pocket veto)."],
@@ -184,7 +186,7 @@ const STATE = {
   commIntro: [
     ["Bills go to one or more committees, in order.", "When a bill is introduced, the presiding officer sends it to the committees on its subject, usually two, and then to a finance committee if it spends money. It has to get out of each, in order."],
     ["Committees report a bill or let it die.", "A committee recommends \"do pass\" (often with amendments, or with a committee substitute for the bill), \"do not pass\", or no recommendation; it can also table a bill. Most bills die in committee when the session ends."],
-    ["In 30-day sessions, germaneness comes first.", "In even years the Senate Committees' Committee decides whether each Senate bill is on the budget, the governor's call or a vetoed bill; only those go on."],
+    ["In 30-day sessions, germaneness comes first.", "In even years the Senate Committees' Committee decides whether each Senate bill is a budget, appropriation or revenue bill, on the governor's call or a vetoed bill; only those go on."],
   ],
   stageText: {
     live: {
@@ -205,7 +207,7 @@ const STATE = {
     "Passed both houses. It goes to the governor.",
     "With the governor, who has 3 days to act during the session, or 20 days after it ends for bills passed at its close; a bill not signed then is vetoed.",
     "Became law, with a chapter number in that year's session laws: signed, law without the governor's signature during the session, or over a veto.",
-    "Vetoed by the governor, including pocket vetoes (not signed within 20 days after the session). Overriding a veto takes two-thirds of each house.",
+    "Vetoed by the governor, including pocket vetoes (not signed within 20 days after the session). Overriding a veto takes two-thirds of the members present and voting in each house.",
   ],
   pastStageTips: [
     "Never got out of committee before the session ended.",
@@ -226,7 +228,7 @@ const STATE = {
     "Rules": ["Rules and Order of Business", "Rules"],
   },
   commNotes: {
-    "Committees' Committee": "The Senate's leaders. In 30-day sessions it decides whether each Senate bill is germane (the budget, the governor's call or a vetoed bill); it also recommends committee assignments.",
+    "Committees' Committee": "The Senate's leaders. In 30-day sessions it decides whether each Senate bill is germane (budget, appropriation or revenue bills, the governor's call or a vetoed bill); it also recommends committee assignments.",
     "Rules and Order of Business": "The House's leaders: it decides the order of business and holds bills that weren't printed.",
     "Appropriations and Finance": "Writes the budget (House Bill 2, the General Appropriation Act, every year) and hears bills that spend money.",
     "Finance": "The Senate's budget committee: it takes up the budget after the House passes it, and bills that spend money.",

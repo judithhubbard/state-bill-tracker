@@ -25,7 +25,7 @@ const STATE = {
   // Constitutional amendments are bills ("PROPOSING AN AMENDMENT TO ARTICLE ..."): two-thirds of each house's members on
   // final reading in one session, or a majority of each house's members in two successive sessions, sends one to the
   // voters at the next general election (November of an even year). The governor gets notice of it but has no veto
-  // (Constitution, Art. XVII, sec. 3).
+  // (Constitution, Art. XVII, secs. 3 and 4).
   amendments: true,
   amendmentOnce: true,
   amendmentVote: "two-thirds of each house's members (17 senators, 34 representatives), or a majority of each in two successive sessions",
@@ -94,7 +94,8 @@ const STATE = {
   },
   days(year) {
     if (STATE.dated[year]) return STATE.dated[year];
-    const end = STATE.workdays(STATE.plusDays(STATE.opens(year), 100), 1);
+    // The third Wednesday plus 107 days, a Friday: 2024-26's last days exactly, 2023's a day late.
+    const end = STATE.plusDays(STATE.opens(year), 107);
     return { end, intent: STATE.workdays(end, 35), veto: STATE.workdays(end, 45) };
   },
   sessionEnds: (session) => STATE.days(session + 1).end,
@@ -102,7 +103,8 @@ const STATE = {
   // more than 10 days to run. For a bill presented later, or after the session (most of them), the governor has until the
   // 45th such day after adjournment, and must give the Legislature notice by the 35th day of any bill to be vetoed (the
   // intent-to-veto list); the Legislature can meet on the 45th day to override. A bill not acted on becomes law without the
-  // signature (Art. III, sec. 16).
+  // signature (Art. III, sec. 16). The 10 days also leave out the Legislature's recess days before adjournment, which
+  // the profile doesn't have, so a 10-day date can be a few days early.
   govDeadline(iso) {
     if (!iso) return null;
     const y = Number(iso.slice(0, 4)), d = STATE.days(y), ten = STATE.workdays(iso, 10);

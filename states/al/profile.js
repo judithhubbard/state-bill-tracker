@@ -13,7 +13,7 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "During the session, not signed in 6 days: becomes law", tip: "Not counting Sundays." }, { dies: "Not signed 10 days after the session ends: dies (pocket veto)", term: "pocket veto", tip: "A bill delivered in the session's last days or after it has to be signed within 10 days after the session ends, or it dies, with no veto to override." }],
+  unsigned: [{ law: "During the session, not signed in 6 days: becomes law", tip: "Not counting Sundays." }, { dies: "Not signed 10 days after the session ends: dies (pocket veto)", term: "pocket veto", tip: "A bill delivered in the session's last five days or after it has to be signed, and filed with the Secretary of State, within 10 days after the session ends, or it dies, with no veto to override." }],
   // A pocket veto's bill panel says why there's no veto message (tracker.html's pocketNote(); only where the
   // bill's history says "pocket veto"; "Pocket veto" is explained by the unsigned line's tip above).
   pocketVeto: "Pocket veto: the governor didn't sign it within 10 days after the session ended, so no message was issued.",
@@ -27,7 +27,8 @@ const STATE = {
   // Laws are numbered Acts of each year ("Act 2025-312"; shown as Act 312 of that year's page).
   lawWord: "Act",
   // Constitutional amendments are bills: three-fifths of each house's members send one to the voters (statewide, or for a
-  // local amendment the county's), never to the governor (Constitution of Alabama of 2022, sec. 284).
+  // local amendment adopted without a dissenting vote, the county's), never to the governor (Constitution of Alabama of
+  // 2022, secs. 284 and 284.01).
   amendments: true,
   amendmentOnce: true,
   amendmentVote: "three-fifths of each house's members",
@@ -58,7 +59,8 @@ const STATE = {
 
   // A regular session a year: 30 legislative days within 105 calendar days, from the first Tuesday of February; in an
   // election year (2026, 2030) from the second Tuesday of January, and in the year after one (2027) from the first
-  // Tuesday of March (Constitution, sec. 48.01). `dated` holds each year's last day (add each year's).
+  // Tuesday of March (Constitution, sec. 48.01; the days are set by Ala. Code sec. 29-1-4). `dated` holds each year's
+  // last day (add each year's).
   dated: { 2023: "2023-06-06", 2024: "2024-05-09", 2025: "2025-05-14", 2026: "2026-04-09" },
   nth(year, month, weekday, nth) {
     const t = new Date(year, month - 1, 1); t.setDate(1 + ((weekday - t.getDay() + 7) % 7) + 7 * (nth - 1));
@@ -83,8 +85,13 @@ const STATE = {
     if (!iso) return null;
     const end = STATE.sessionEnds(+iso.slice(0, 4)), six = STATE.plusWeekdays(iso, 6);
     // The ten days run from the adjournment, whenever the bill arrived (a delivery after them is a special session's).
+    // They're only for a bill presented "within five days before the final adjournment" (counted here as calendar days;
+    // a 1949 opinion, State ex rel. Crenshaw v. Joseph, may have read them as legislative days) or after it; an earlier
+    // bill whose 6 days run past the adjournment isn't a law unless signed by then (sec. 125). Recesses aren't modeled.
     const after = STATE.plusDays(end, 10);
-    return six <= end || iso > after ? six : after;
+    if (iso > after) return six;
+    if (iso >= STATE.plusDays(end, -5)) return after;
+    return six <= end ? six : end;
   },
   dueLabel: () => "Governor's decision due (6 days during the session, not counting Sundays; 10 days after it ends, or it dies)",
 
@@ -184,7 +191,7 @@ const STATE = {
     "Reported by its committee and on the calendar; the Rules Committee's special order calendars decide which bills come up for a vote.",
     "Passed the House or the Senate, but not both. Both houses have to pass the same text.",
     "Passed both houses. It's enrolled, signed by the presiding officers and delivered to the governor.",
-    "Delivered to the governor, who has 6 days (not counting Sundays) to sign it, veto it or propose an amendment; after the session ends, a bill not signed within 10 days dies.",
+    "Delivered to the governor, who has 6 days (not counting Sundays) to sign it, veto it or propose an amendment; after the session ends, a bill delivered in its last five days or later and not signed within 10 days dies.",
     "Became law, with an Act number: signed, or law without the governor's signature or over a veto.",
     "Vetoed by the governor, or not signed within 10 days after the session ended (a pocket veto). Overriding a veto takes a majority of each house's members.",
   ],

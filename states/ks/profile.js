@@ -22,7 +22,7 @@ const STATE = {
   sessionLabel: (s) => `${s}–${String(s + 1).slice(2)}`,
   // The governor's office: governor.ks.gov answers automated requests with "403 Forbidden", so the phone and address
   // haven't been checked by program or by the owner.
-  govReach: `<a href="https://www.governor.ks.gov/" target="_blank" rel="noopener" data-contact="online|governor">Governor's website</a> · <a class="phone" href="tel:+17852963232" data-contact="call|governor">(785) 296-3232</a>`,
+  govReach: `<a href="https://governor.kansas.gov/contact" target="_blank" rel="noopener" data-contact="online|governor">Governor's website</a> · <a class="phone" href="tel:+17852963232" data-contact="call|governor">(785) 296-3232</a>`,
 
   // Constitutional amendments are concurrent resolutions ("A PROPOSITION to amend ..."): two-thirds of each house's
   // members, then the voters, at the next general election or at the election the resolution names (SCR 1611 of 2025,
@@ -57,7 +57,7 @@ const STATE = {
   },
 
   // Each year's session opens the second Monday of January (Constitution, Art. 2, sec. 8). The regular session runs to
-  // "first adjournment" in late March or early April; the houses come back for a few days in late April (the veto
+  // "first adjournment" in late March or early April; the houses come back for a few days in April (the veto
   // session) and adjourn sine die. Bills carry over from the first year to the second. The days each year actually
   // used are in `dated` (from the roll calls' journal days); a year not listed is estimated.
   dated: {
@@ -74,14 +74,14 @@ const STATE = {
     const [y, m, d] = iso.split("-").map(Number), t = new Date(y, m - 1, d + n);
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
-  // A year not in `dated`: first adjournment the first Friday of April, the veto session from the fourth Thursday
-  // of April, three days long.
+  // A year not in `dated`: first adjournment the last Friday of March (Joint Rule 4(k)'s deadline was March 28, 2025 and
+  // March 27, 2026), the veto session from the second Thursday of April, two days long, as in 2025 and 2026.
   days(year) {
     if (STATE.dated[year]) return STATE.dated[year];
-    const fri = new Date(year, 3, 1); fri.setDate(1 + ((5 - fri.getDay() + 7) % 7));
-    const thu = new Date(year, 3, 1); thu.setDate(1 + ((4 - thu.getDay() + 7) % 7) + 21);
-    const iso = (t) => `${year}-04-${String(t.getDate()).padStart(2, "0")}`;
-    return { adjourn: iso(fri), veto: iso(thu), end: STATE.plusDays(iso(thu), 2) };
+    const fri = new Date(year, 3, 0); fri.setDate(fri.getDate() - ((fri.getDay() + 2) % 7));
+    const thu = new Date(year, 3, 1); thu.setDate(1 + ((4 - thu.getDay() + 7) % 7) + 7);
+    const iso = (t) => `${year}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+    return { adjourn: iso(fri), veto: iso(thu), end: STATE.plusDays(iso(thu), 1) };
   },
   election(year) {
     const t = new Date(year, 10, 1); t.setDate(1 + ((1 - t.getDay() + 7) % 7) + 1);
@@ -96,7 +96,8 @@ const STATE = {
   },
   dueLabel: () => "Governor's decision due (10 days after the bill is presented)",
 
-  passedBothBy: (session) => STATE.plusDays(STATE.days(session + 1).end, 30),
+  // A bill is presented within 10 days after passage (Art. 2, sec. 14(a)), then the governor has 10.
+  passedBothBy: (session) => STATE.plusDays(STATE.days(session + 1).end, 20),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never presented to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has
   // 10 days after presentation (Const. Art. 2, sec. 14(a)).
@@ -179,7 +180,7 @@ const STATE = {
 
   commIntro: [
     ["Committees report a bill favorably, or not at all.", "A committee holds a hearing, works the bill and recommends it be passed (often with amendments, sometimes as a substitute bill with the same number), or puts an uncontroversial bill on the consent calendar. A bill the chair doesn't bring up stays in committee. Bills are often sent from one committee to another, or back from the calendar to a committee."],
-    ["Then the whole house debates it, and votes the next day.", "On General Orders the house sits as the Committee of the Whole, amends the bill and recommends it be passed (a voice vote); the roll call on passage, \"final action\", comes on a later day, or the same day if the house votes to take it up at once (\"emergency final action\")."],
+    ["Then the whole house debates it, and votes the next day.", "On General Orders the house sits as the Committee of the Whole, amends the bill and recommends it be passed (a voice vote); the roll call on passage, \"final action\", comes on a later day, or the same day if two-thirds of the members present vote to take it up at once (\"emergency final action\")."],
   ],
   stageText: {
     live: {
@@ -225,7 +226,7 @@ const STATE = {
     "Organization, Calendar and Rules": ["Calendar and Printing", "Scheduling"],
   },
   commNotes: {
-    "Ways and Means": "The Senate Ways and Means and House Appropriations committees write the budget; the House also has budget committees for each part of it (K-12 Education Budget, Social Services Budget ...). Bills sent to them aren't held to the turnaround deadline.",
+    "Ways and Means": "The Senate Ways and Means and House Appropriations committees write the budget; the House also has budget committees for each part of it (K-12 Education Budget, Social Services Budget ...). Bills sent to Ways and Means or Appropriations aren't held to the turnaround deadline.",
     "Federal and State Affairs": "Each house's Federal and State Affairs Committee takes many kinds of bills (alcohol, gambling, abortion, elections), and isn't held to the turnaround deadline.",
     "Financial Institutions and Insurance": "The House splits these between its Insurance and its Financial Institutions and Pensions committees.",
   },

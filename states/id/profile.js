@@ -42,8 +42,9 @@ const STATE = {
   },
 
   // The session opens the second Monday of January and has no fixed length; it adjourns sine die in late March or April.
-  // `dated` holds each year's last floor day, when bills that haven't passed die (add each year's).
-  dated: { 2024: "2024-04-10", 2025: "2025-04-04", 2026: "2026-04-02" },
+  // `dated` holds each year's sine die day, when bills that haven't passed die (add each year's); in 2023 the floor
+  // business ended March 31 but the houses recessed to April 6 for vetoes (the LSO's 2023 Sine Die report).
+  dated: { 2023: "2023-04-06", 2024: "2024-04-10", 2025: "2025-04-04", 2026: "2026-04-02" },
   nth(year, month, weekday, nth) {
     const t = new Date(year, month - 1, 1); t.setDate(1 + ((weekday - t.getDay() + 7) % 7) + 7 * (nth - 1));
     return `${year}-${String(month).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;

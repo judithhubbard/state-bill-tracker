@@ -16,7 +16,7 @@ const STATE = {
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "twins",
   unsigned: [{ law: "Not signed in 10 days: becomes law", tip: "Not counting Sundays, also after the session ends." }],
-  override: { t: "A majority can override", tip: "A majority of each house's members." },
+  override: { t: "A majority can override", tip: "A majority of the members elected to each house." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
   greetings: { S: "Senator", H: "Representative" },
@@ -53,8 +53,9 @@ const STATE = {
     return b.vers.map((v) => `${link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))}: status, text and amendments`)} · ${link(`https://legiscan.com/TN/bill/${STATE.padded(v.p)}/${DATA.session}`, "on LegiScan")}`).join("<br>");
   },
 
-  // Each year's session starts the second Tuesday of January (Tennessee Constitution, Art. II, sec. 8) and usually
-  // ends in late April; `dated` holds the actual last days. A General Assembly lasts until the next one convenes.
+  // The odd year's organizational session starts the second Tuesday of January (Tennessee Constitution, Art. II, sec. 8);
+  // the even year's opening is set by joint resolution, in practice the second Tuesday too. Each usually ends in late
+  // April; `dated` holds the actual last days. A General Assembly lasts until the next one convenes.
   dated: { 2023: "2023-04-21", 2024: "2024-04-25", 2025: "2025-04-22", 2026: "2026-04-23" },
   opens(year) {
     const t = new Date(year, 0, 1); t.setDate(1 + ((2 - t.getDay() + 7) % 7) + 7);
@@ -77,7 +78,9 @@ const STATE = {
   },
   dueLabel: () => "Governor's decision due (10 days, not counting Sundays, after it's sent)",
 
-  passedBothBy: (session) => STATE.govDeadline(STATE.adjourns(session + 1)),
+  // No rule sets when bills are sent: LegiScan's records (data/tn/legiscan) show the last ones sent 17 to 21 days after
+  // adjournment (May 16, 2024; May 9, 2025, one May 27; May 13, 2026), so the last deadline is counted from adjournment + 21.
+  passedBothBy: (session) => STATE.govDeadline(STATE.plusDays(STATE.adjourns(session + 1), 21)),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
   // Under "Not yet sent to the governor" in the sidebar (tracker.html's renderPipeline()): the governor has 10 days,
   // not counting Sundays, also after adjournment (Const. Art. III, sec. 18).
@@ -92,7 +95,8 @@ const STATE = {
   }),
   townWord: "City, town or county",
   addressLookup: true,
-  diesAfterFloor: (y2) => `Unless lawmakers return for a special session, it dies when the General Assembly ends in January ${y2 + 1}.`,
+  // Members' terms end at the November election (Art. II, sec. 3), so a special session would have to come before it.
+  diesAfterFloor: (y2) => `Unless lawmakers return for a special session before the November ${y2} election, it dies with the General Assembly.`,
   outOfTimeLine: "Died when the General Assembly ended",
 
   // Set aside without a vote: the sponsor took it off notice, the House put it behind the budget, the Senate committee sent
@@ -131,7 +135,7 @@ const STATE = {
     const LEG = 112, o1 = STATE.opens(Y), a1 = STATE.adjourns(Y), o2 = STATE.opens(Y + 1), a2 = STATE.adjourns(Y + 1);
     return {
       leg: [["", o1, a1, "First session"], ["light", a1, o2, "Interim"], ["", o2, a2, "Second session"], ["light", a2, STATE.sessionEnds(Y), "Interim"]],
-      gov: [["light", o1, STATE.govDeadline(STATE.plusDays(a1, 14)), "Acts on bills"], ["light", o2, STATE.govDeadline(STATE.plusDays(a2, 14)), "Acts on bills"]],
+      gov: [["light", o1, STATE.govDeadline(STATE.plusDays(a1, 21)), "Acts on bills"], ["light", o2, STATE.govDeadline(STATE.plusDays(a2, 21)), "Acts on bills"]],
       events: [
         [o1, "up", LEG, MD(o1), "The General Assembly convenes; bills filed since November."],
         [a1, "down", LEG, MD(a1), "The first session ends. Bills that didn't pass stay alive."],
@@ -172,7 +176,7 @@ const STATE = {
     "Passed both houses. The Speakers of both houses sign it, then it goes to the governor.",
     "Sent to the governor, who has 10 days (not counting Sundays) to sign or veto it; if the governor does neither, it becomes law.",
     "Became law (signed, without the governor's signature, or over a veto), with a public chapter number.",
-    "Vetoed by the governor. Overriding a veto takes a majority of each house's members.",
+    "Vetoed by the governor. Overriding a veto takes a majority of the members elected to each house.",
   ],
   pastStageTips: [
     "Never got out of committee before the General Assembly ended.",

@@ -126,16 +126,25 @@ const STATE = {
   },
   upcomingNotice: (raw, cur) => `The ${raw.session} session opens ${fmtDate(STATE.opens(raw.session))}. Bills appear here as they're filed. Bills you star now stay on your watchlist when the session opens.${cur?.url ? ` <a href="${esc(cur.url)}">Back to the ${span(LATEST)} session</a>` : ""}`,
 
+  // Laws with no emergency clause or date of their own take effect the day after the referendum petitions' deadline: 90
+  // days after sine die, moved to the next business day from a weekend or holiday (AG Opinion 2025-032; Art. 5, sec. 1).
+  // The holidays that can fall then are July 4 and Labor Day.
+  effective(adj) {
+    let d = STATE.plusDays(adj, 90);
+    const off = (iso) => { const t = new Date(`${iso}T12:00`); return t.getDay() === 0 || t.getDay() === 6 || iso.slice(5) === "07-04" || (t.getMonth() === 8 && t.getDay() === 1 && t.getDate() <= 7); };
+    while (off(d)) d = STATE.plusDays(d, 1);
+    return STATE.plusDays(d, 1);
+  },
   calendarDays: 0,
   calendar(Y, end1, end2, MD) {
-    const LEG = 112, open = STATE.opens(Y), adj = STATE.sessionEnds(Y), due = STATE.govDeadline(adj), effective = STATE.plusDays(adj, 92);
+    const LEG = 112, open = STATE.opens(Y), adj = STATE.sessionEnds(Y), due = STATE.govDeadline(adj), effective = STATE.effective(adj);
     return {
       leg: [["", open, adj, Y % 2 ? "Regular session" : "Fiscal session"]],
       gov: [["light", open, adj, "5 days a bill"], ["", adj, due, "20 days"]],
       events: [
         [open, "up", LEG, MD(open), Y % 2 ? "The regular session opens (60 days, often extended; it recesses in April)." : "The fiscal session opens (30 days, for appropriations)."],
         [adj, "down", LEG, MD(adj), "The session adjourns sine die. Bills that didn't pass both houses die."],
-        [effective, "down", LEG, MD(effective), "Laws without an emergency clause or another date take effect on the 91st day after adjournment."],
+        [effective, "down", LEG, MD(effective), "Laws without an emergency clause or another date take effect the day after the 90-day window for referendum petitions closes."],
       ],
       note: "The governor has 5 days (not counting Sundays) to act during the session, and 20 days after it adjourns.",
     };

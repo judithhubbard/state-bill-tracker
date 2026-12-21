@@ -11,6 +11,14 @@ in docs/hosting.md's launch checklist.
   MN, MT, MO, ND, UT (deadline code fixed in CO, MN, MT, ND, UT, MO). Next batches by visits. Left from the reports: Alaska's governor has 15 days, not 20, for a bill delivered
   during a special session (Art. II sec. 17), but profile.js's govDeadline only knows regular sessions: record special
   sessions' dates (akleg.gov refuses programs; the journals) and count them.
+  Left from batches 6-7: (1) New Mexico: a 2026 constitutional amendment (approved Nov 3, certified Nov 24, per news
+  and the Legislature's own text) ends the pocket veto from the 2027 session: late bills become law unless vetoed with
+  an explanation. Confirm with the Secretary of State's canvass, then reword states/nm (about 12 lines) and its
+  govDeadline for 2027 on. (2) Idaho: the report said a bill delivered after sine die counts its 10 days from
+  adjournment; the test cites Cenarrusa v. Andrus (1978), from presentment: left. (3) Alabama: the "last five days"
+  before adjournment counted as calendar days; a 1949 opinion may count legislative days: look it up, note in
+  states/al/NOTES.md. Special sessions' deadlines (OR, NV, IA, NM, AR, CT, VA, WA, AK) count from delivery, not the
+  special session's adjournment, for want of its dates.
 
 - **Search Console on the readership page: wait (2026-12-20, the owner asked if it's worth it).** It would add times shown and
   the searches typed, but Google hides rare searches, so at ~40 Google visits it shows almost nothing; the owner can read

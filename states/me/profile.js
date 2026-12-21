@@ -21,7 +21,7 @@ const STATE = {
   // A pocket veto's bill panel says why there's no veto message (tracker.html's pocketNote(); only where the
   // bill's history says "pocket veto"; "Pocket veto" is explained by the unsigned line's tip above).
   pocketVeto: "Pocket veto: the governor held it until the Legislature ended, so no message was issued.",
-  override: { t: "Two-thirds can override", tip: "Two-thirds of the members present in each house." },
+  override: { t: "Two-thirds can override", tip: "Two-thirds of those present and voting in each house." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
   greetings: { S: "Senator", H: "Representative" },
@@ -61,11 +61,17 @@ const STATE = {
     return `${year}-12-${String(t.getDate()).padStart(2, "0")}`;
   },
   opens(year) {
-    if (year % 2) return `${year}-01-0${[1, 2, 3, 4, 5, 6, 7].find((d) => new Date(year, 0, d).getDay() === 3)}`;
+    // Odd years: no law sets the January meeting; the first Wednesday after New Year's Day (Jan 8, 2025, not Jan 1).
+    if (year % 2) return `${year}-01-0${[2, 3, 4, 5, 6, 7, 8].find((d) => new Date(year, 0, d).getDay() === 3)}`;
     const t = new Date(year, 0, 1); t.setDate(1 + ((2 - t.getDay() + 7) % 7) + 1);  // the Wednesday after the first Tuesday
     return `${year}-01-${String(t.getDate()).padStart(2, "0")}`;
   },
-  adjourns: (year) => STATE.dated[year] || (year % 2 ? `${year}-06-18` : `${year}-04-15`),
+  // A year not in `dated`: the statutory adjournment, the third Wednesday of June or of April (3 MRSA sec. 2).
+  adjourns(year) {
+    if (STATE.dated[year]) return STATE.dated[year];
+    const m = year % 2 ? 5 : 3, t = new Date(year, m, 1); t.setDate(1 + ((3 - t.getDay() + 7) % 7) + 14);
+    return `${year}-${String(m + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+  },
   plusDays(iso, n) {
     const [y, m, d] = iso.split("-").map(Number), t = new Date(y, m - 1, d + n);
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
@@ -88,11 +94,13 @@ const STATE = {
     if (!iso) return null;
     const a = +iso.slice(0, 4), ten = STATE.tenDays(iso);
     if (a % 2) return ten <= STATE.adjourns(a) ? ten : STATE.plusDays(STATE.opens(a + 1), 3);
-    return ten <= (STATE.vetoDays[a] || STATE.adjourns(a)) ? ten : null;
+    // A year whose veto day isn't recorded yet: the Legislature normally comes back for it, so the 10 days stand.
+    if (!STATE.vetoDays[a]) return ten;
+    return ten <= STATE.vetoDays[a] ? ten : null;
   },
   // The last day the governor acts on the second session's bills (for Statistics' "so far").
   govLastDay: (session) => STATE.tenDays(STATE.vetoDays[session + 1] || STATE.adjourns(session + 1)),
-  dueLabel: () => "Governor's decision due (10 days, not counting Sundays, after it's enacted)",
+  dueLabel: () => "Governor's decision due (about 10 days, not counting Sundays, after it's enacted)",
 
   passedBothBy: (session) => STATE.govLastDay(session),
   passedBothNote: (live) => live ? "Waiting for the governor" : "No governor's action recorded",
@@ -169,7 +177,7 @@ const STATE = {
       events: [
         [o1, "up", LEG, MD(o1), "The first session gets under way (the Legislature convened in December)."],
         [a1, "down", LEG, MD(a1), "The first session ends. Bills carried over stay alive."],
-        [o2, "up", LEG, MD(o2), "The second session: budget changes, carried-over bills and emergency bills."],
+        [o2, "up", LEG, MD(o2), "The second session: budget changes, the governor's bills, carried-over bills and emergency bills."],
         [a2, "down", LEG, MD(a2), "The second session ends; lawmakers return later for vetoes. Bills not enacted die."],
       ],
       note: "The governor has 10 days (not counting Sundays) to act on a bill.",
@@ -182,7 +190,7 @@ const STATE = {
 
   commIntro: [
     ["Committees are joint.", "Each bill goes to one Joint Standing Committee of senators and representatives, which holds a public hearing and a work session, then reports: Ought to Pass (often as amended), Ought Not to Pass, or Leave to Withdraw. A committee can split into a majority and a minority report, and each house then votes on which report to accept."],
-    ["A unanimous \"Ought Not to Pass\" ends a bill.", "Unless a member asks to take it up, it goes to the Legislative Files (Joint Rule 310.3)."],
+    ["A unanimous \"Ought Not to Pass\" ends a bill.", "It goes to the Legislative Files (Joint Rule 310.3); only two-thirds of both houses can bring it back (Joint Rule 404)."],
     ["Bills that cost money wait on the Appropriations Table.", "After the House enacts them, the Senate usually places them on the Special Appropriations Table; the Appropriations Committee decides which to fund at the end of the session, and the rest die there."],
   ],
   // Both houses passed it to be engrossed, but not both enacted it (2026-12-06, the owner: the road drew the second house
@@ -215,7 +223,7 @@ const STATE = {
     "Enacted by both houses: it goes to the governor.",
     "Held by the governor until the Legislature meets again (the governor then has three days to act).",
     "Became law (signed, without the governor's signature, or over a veto).",
-    "Vetoed by the governor. Overriding a veto takes two-thirds of the members present in each house.",
+    "Vetoed by the governor. Overriding a veto takes two-thirds of those present and voting in each house.",
   ],
   pastStageTips: [
     "Never got out of committee before the Legislature ended.",

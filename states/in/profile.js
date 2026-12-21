@@ -47,7 +47,7 @@ const STATE = {
     return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(v.p)}: status, versions, votes and fiscal notes`)).join("<br>");
   },
 
-  // The session opens in early January (the second Monday, unless the Legislature sets another day) after Organization
+  // The session opens in early January (by law no later than the second Monday) after Organization
   // Day in November, and must adjourn by April 29 in odd years and March 14 in even years (IC 2-2.1-1-2); it usually
   // finishes earlier. `opened` and `dated` hold the actual first and last days.
   opened: { 2025: "2025-01-08", 2026: "2026-01-05" },
@@ -143,7 +143,7 @@ const STATE = {
     "Passed both houses. The Speaker, the Senate President Pro Tempore and the Lieutenant Governor sign it, then it goes to the governor.",
     "Sent to the governor, who has 7 days to sign or veto it; if the governor does neither, it becomes law.",
     "Signed into law (or became law without the governor's signature, or over a veto).",
-    "Vetoed by the governor. Overriding a veto takes a majority of each house's members, by the end of the next session.",
+    "Vetoed by the governor. Overriding a veto takes a majority of each house's members, by the end of the next regular session.",
   ],
   pastStageTips: [
     "Never got out of committee before the session adjourned.",

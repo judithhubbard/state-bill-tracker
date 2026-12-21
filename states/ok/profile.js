@@ -29,8 +29,8 @@ const STATE = {
   shellTip: "A placeholder that only names a new act. Leaders file hundreds of these so they can later rewrite one into a real bill, often late in the session. Most are never used.",
   shellNote: "Shell bills (placeholders that only name a new act) are left out unless they moved past a committee.",
   // A joint resolution proposing an amendment to the Oklahoma Constitution passes a majority of each house's members
-  // and goes to the voters at the next general election, or at a special election the Legislature sets (Oklahoma
-  // Constitution, Art. XXIV, sec. 1); never to the governor.
+  // and goes to the voters at the next general election, or at a special election the Legislature sets by a two-thirds
+  // vote of each house (Oklahoma Constitution, Art. XXIV, sec. 1); never to the governor.
   amendments: true,
   amendmentOnce: true,
   amendmentVote: "a majority of each house's members",

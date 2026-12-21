@@ -29,7 +29,8 @@ const STATE = {
   lawWord: "Chapter",
 
   // Joint resolutions proposing amendments to the Nevada Constitution pass each house by a majority of its members in two
-  // sessions in a row, then go to the voters at the next general election (Art. 16, sec. 1); never to the governor.
+  // sessions in a row, then go to the voters at the next general election (Art. 16, sec. 1; the election's timing is set by statute); never
+  // to the governor.
   amendments: true,
   // The next Legislature, where a first passage has to pass again (billfacts.js's lapsedOf(): once its time is up, a first
   // passage whose linked version there didn't pass reads "Died: not passed again in ...").
@@ -81,6 +82,8 @@ const STATE = {
   },
   govDeadline(iso, session, special) {
     if (!iso) return null;
+    // (In a special session the governor has 5 days while it sits and 10 after its adjournment, Art. 4, sec. 35, but the
+    // profile has no special sessions' dates: this counts 10 from delivery.)
     if (special) { const d = STATE.plusSundays(iso, 10); return d < isoToday() ? null : d; }
     const a = +iso.slice(0, 4), end = STATE.adjourns(a % 2 ? a : a - 1), after = STATE.plusSundays(end, 10);
     if (iso >= end) return after < isoToday() ? null : after;
@@ -88,7 +91,7 @@ const STATE = {
     // Past due with no decision recorded (convert.py says "The records show no decision by the governor"): no deadline.
     return last < isoToday() ? null : last;
   },
-  dueLabel: () => "Governor's decision due (5 days during the session, not counting Sundays; 10 days after it adjourns)",
+  dueLabel: () => "Governor's decision due (5 days during the session, 10 days after it adjourns; not counting Sundays)",
 
   passedBothBy: (session) => STATE.plusSundays(STATE.adjourns(session), 10),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
@@ -109,7 +112,8 @@ const STATE = {
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
-  // A veto after the session goes back to the next regular session, which can override it by two-thirds of each house
+  // A veto after the session goes back to the next session (Art. 4, sec. 35 says "next Session"; in practice the next
+  // regular one, as the LCB's research staff describe it), which can override it by two-thirds of each house
   // (Art. 4, sec. 35): until that session ends, the veto isn't final (convert.py adds a line saying so to the history).
   vetoReturns(b) {
     const line = b.stage === 6 && b.vers[0].actions.map(([, t]) => t).find((t) => /^Vetoed after the session ended: the veto goes back to the Legislature's \d{4} session/.test(t));
@@ -181,7 +185,7 @@ const STATE = {
       leg: [["", o1, a1, "120-day session"], ["light", a1, `${Y + 1}-12-31`, "Interim (no regular session)"]],
       gov: [["light", o1, STATE.plusSundays(a1, 10), "Acts on bills"]],
       events: [
-        [o1, "up", LEG, MD(o1), "The session opens. Most bills were prefiled; members' bills must be filed in the first weeks."],
+        [o1, "up", LEG, MD(o1), "The session opens. Most bills were prefiled; members' bills must be introduced by day 43."],
         [c1, "down", LEG, MD(c1), "Deadline: a bill has to pass a committee in its own house (day 68)."],
         [h1, "up", LEG, MD(h1), "Deadline: a bill has to pass its own house (day 79)."],
         [c2, "down", LEG, MD(c2), "Deadline: a committee in the other house (day 103)."],
@@ -190,7 +194,7 @@ const STATE = {
         [`${Y}-07-01`, "up", LEG, "July 1", "The two-year budget starts."],
         [`${Y}-10-01`, "down", LEG, "October 1", "Most new laws take effect."],
       ],
-      note: "The governor has 5 days (not counting Sundays) to act during the session, and 10 days after it adjourns.",
+      note: "The governor has 5 days to act during the session, and 10 days after it adjourns, not counting Sundays.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -226,7 +230,7 @@ const STATE = {
     "Approved by its committee and waiting for a vote of the full house.",
     "Passed the Assembly or the Senate, but not both. If the second house amends it, the first has to agree.",
     "Passed both houses; it goes to the governor.",
-    "Delivered to the governor, who has 5 days (not counting Sundays) during the session, or 10 days after it adjourns.",
+    "Delivered to the governor, who has 5 days during the session, or 10 days after it adjourns, not counting Sundays.",
     "Signed into law, or became law without the governor's signature or over a veto: a chapter of the Statutes of Nevada.",
     "Vetoed by the governor. Overriding takes two-thirds of each house; a veto after the session goes to the next one.",
   ],

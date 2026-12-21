@@ -39,31 +39,35 @@ const STATE = {
     return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(SN(v.p))}: status, text, votes and analyses`)).join("<br>");
   },
 
-  // A long session in odd years opens the second Monday of January and must end within 160 days (late June); a short
-  // one in even years opens the first Monday of February and lasts 35 days (Oregon Constitution, Art. IV, sec. 10).
+  // A long session in odd years opens (organizes) the second Monday of January; its 160 days at most run from the Tuesday
+  // after Martin Luther King Day, 8 days later. A short one in even years opens February 1, or the next Monday when
+  // February 1 is a Thursday to Sunday, and lasts 35 days at most (ORS 171.010; Oregon Constitution, Art. IV, sec. 10).
+  // Either can be extended 5 days at a time by two-thirds of each house (not modeled).
   monday(year, month, nth) {
     const t = new Date(year, month - 1, 1); t.setDate(1 + ((1 - t.getDay() + 7) % 7) + 7 * (nth - 1));
     return `${year}-${String(month).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
-  opens: (year) => year % 2 ? STATE.monday(year, 1, 2) : STATE.monday(year, 2, 1),
+  opens: (year) => year % 2 ? STATE.monday(year, 1, 2) : [4, 5, 6, 0].includes(new Date(year, 1, 1).getDay()) ? STATE.monday(year, 2, 1) : `${year}-02-01`,
   sessionEnds(year) {
-    const [y, m, d] = STATE.opens(year).split("-").map(Number), t = new Date(y, m - 1, d + (year % 2 ? 165 : 34));
+    const [y, m, d] = STATE.opens(year).split("-").map(Number), t = new Date(y, m - 1, d + (year % 2 ? 8 + 159 : 34));
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   },
   // The governor has 5 days (not counting Saturdays and Sundays) during the session; a bill that arrives after it adjourns,
-  // or too late, gets 30 business days after adjournment (Art. V, sec. 15b).
+  // or too late, gets 30 days after adjournment, Saturdays and Sundays excepted (holidays count) (Art. V, sec. 15b).
   govDeadline(iso, session, special) {
     if (!iso) return null;
     const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
     const plus = (from, n) => { const [a, b, c] = from.split("-").map(Number), t = new Date(a, b - 1, c);
       while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0 && t.getDay() !== 6) n--; } return ymd(t); };
-    if (special) return plus(iso, 30);  // (a special session's bill comes once it has adjourned)
+    // (A special session's bill gets 5 days while it sits and 30 after its adjournment, but the profile has no special
+    // sessions' dates: this counts 30 from delivery.)
+    if (special) return plus(iso, 30);
     const end = STATE.sessionEnds(+iso.slice(0, 4)), five = plus(iso, 5);
     // The thirty days run from the adjournment, whenever the bill arrived (a delivery after them is a special session's).
     const after = plus(end, 30);
     return five <= end || iso > after ? five : after;
   },
-  dueLabel: () => "Governor's decision due (5 weekdays during the session, 30 business days after it)",
+  dueLabel: () => "Governor's decision due (5 weekdays during the session, 30 weekdays after it)",
 
   passedBothBy: (session) => STATE.govDeadline(STATE.sessionEnds(session)),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
@@ -75,7 +79,7 @@ const STATE = {
   passedBothNext: () => ({
     what: "it goes to the governor, who can sign or veto it.",
     term: "sign or veto it",
-    tip: "First the Speaker and the Senate President sign it. The governor can veto items in a budget bill. A bill the governor doesn't act on becomes law.",
+    tip: "First the Speaker and the Senate President sign it. The governor can veto items in a budget bill and a new bill's emergency clause. A bill the governor doesn't act on becomes law.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -114,13 +118,13 @@ const STATE = {
     const LEG = 112, GOV = 150, open = STATE.opens(Y), adj = STATE.sessionEnds(Y), due = STATE.govDeadline(adj);
     return {
       leg: [["", open, adj, Y % 2 ? "Long session" : "Short session"]],
-      gov: [["light", open, adj, "5 days a bill"], ["", adj, due, "30 business days"]],
+      gov: [["light", open, adj, "5 days a bill"], ["", adj, due, "30 weekdays"]],
       events: [
-        [open, "up", LEG, MD(open), Y % 2 ? "The long session opens (160 days at most)." : "The short session opens (35 days)."],
+        [open, "up", LEG, MD(open), Y % 2 ? "The long session opens (160 days at most)." : "The short session opens (35 days at most)."],
         [adj, "down", LEG, MD(adj), "The session adjourns. Bills that didn't pass both houses die."],
         [`${Y + 1}-01-01`, "down", LEG, "January 1", "Many new laws take effect; others on the 91st day after adjournment."],
       ],
-      note: "The governor has 5 days (not counting Saturdays and Sundays) to act during the session, and 30 business days after it adjourns for bills that arrive at the end.",
+      note: "The governor has 5 days (not counting Saturdays and Sundays) to act during the session, and 30 weekdays after it adjourns for bills that arrive at the end.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -151,9 +155,9 @@ const STATE = {
     "A committee reported it favorably, and it's on the House or Senate calendar for a vote.",
     "Passed the House or the Senate, but not both. Both houses have to pass the same text.",
     "Passed both houses. The Speaker and the Senate President sign it, then it goes to the governor.",
-    "Sent to the governor, who has 5 days during the session or 30 business days after it.",
+    "Sent to the governor, who has 5 days during the session or 30 weekdays after it.",
     "Signed into law (or became law without the governor's signature).",
-    "Vetoed by the governor. Overriding a veto takes two-thirds of each house.",
+    "Vetoed by the governor. Overriding a veto takes two-thirds of the members present in each house.",
   ],
   pastStageTips: [
     "Never got out of committee before the session adjourned.",
