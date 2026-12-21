@@ -9,6 +9,9 @@ import html, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import site_meta  # noqa: E402
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+CITIES = ("nyc", "dc")  # (as the front page groups them: build_site.sh's "cities")
+
 LAUNCHED = os.environ.get("LAUNCHED", "0") == "1"
 
 
@@ -16,7 +19,7 @@ def main(out):
     places = []
     for st in sorted(os.listdir(out)):
         f = os.path.join(out, st, "how", "index.html")
-        if len(st) != 2 or not os.path.exists(f):
+        if len(st) not in (2, 3) or not os.path.isdir(os.path.join(HERE, "states", st)) or not os.path.exists(f):
             continue
         m = re.search(r"<h1>How a bill becomes law in ([^<]+)</h1>", open(f, encoding="utf-8").read())
         if m:
@@ -24,7 +27,8 @@ def main(out):
     if not places:
         print("how page: no state How pages; not built")
         return
-    states = sorted([p for p in places if p[0] != "us"], key=lambda p: p[1].removeprefix("the "))
+    states = sorted([p for p in places if p[0] != "us" and p[0] not in CITIES], key=lambda p: p[1].removeprefix("the "))
+    cities = sorted([p for p in places if p[0] in CITIES], key=lambda p: p[1].removeprefix("the "))
     us = [p for p in places if p[0] == "us"]
     item = lambda st, name: f'<li><a href="../{st}/how/">{html.escape(name.removeprefix("the "))}</a></li>'
     title = "How a bill becomes law in each state"
@@ -63,6 +67,7 @@ state. Each page below explains one legislature's steps in plain words.</p>
 <ul class="places">
 {chr(10).join(item(*p) for p in states)}
 </ul>
+{('<h2>Cities</h2><ul class="places">' + chr(10).join(item(*p) for p in cities) + "</ul>") if cities else ""}
 {'<p style="margin-top:20px">And for federal laws: <a href="../us/how/">How a bill becomes law in Congress</a></p>' if us else ""}
 </main></body></html>
 """
