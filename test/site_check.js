@@ -131,6 +131,9 @@ async function newPage(errors) {
   // A new context each time: nothing saved by one page (filters, watchlists) carries into the next.
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
+  // (Not "X11; Linux x86_64": the owner's Cloudflare rule challenges any Chrome on desktop Linux, a scraper's name, and
+  // GitHub's machines are Linux: the front page answered 403, 2026-12-21.)
+  await page.setUserAgent((await browser.userAgent()).replace(/X11; Linux x86_64/, "statebilltracker.org site check"));
   page.on("close", () => context.close().catch(() => {}));
   await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }, { name: "prefers-reduced-motion", value: "reduce" }]);
   await page.setViewport({ width: 1200, height: 900 });
