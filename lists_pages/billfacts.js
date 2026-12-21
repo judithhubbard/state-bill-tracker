@@ -821,6 +821,8 @@ const BillFacts = (() => {
       const both = I.odds?.[`all|${kind}`]?.both;
       if (!both || both[0] < 40) return "";
       if (kind === "n" && both[1] / both[0] >= 0.95) return `Nearly every bill like this one (about one place, person or group) becomes law once ${UNI ? `the ${HOUSE[LOW]} passes` : "both houses pass"} it.`;
+      // (A share that rounds to 100 but isn't all of them, New York City's 2026-12-21: "100%" though the Mayor vetoed some.)
+      if (both[1] < both[0] && pct(both[1], both[0]) === 100) return `Nearly every ${like === "bills" ? "bill" : "bill like this one"} that ${UNI ? `the ${HOUSE[LOW]} passes` : "both houses pass"} becomes law.`;
       return `${pct(both[1], both[0])}% of ${like} that pass ${UNI ? `the ${HOUSE[LOW]}` : "both houses"} become law.`;
     }
     const St = I.steps;

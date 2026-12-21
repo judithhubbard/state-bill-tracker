@@ -4360,7 +4360,7 @@ def compute(prev=None):
         recs[:] = [r for r in recs if (r.get("title") or "").strip() or r.get("first") or r.get("stage")]
         for r in recs:
             if not (r.get("title") or "").strip():
-                r["title"] = "(No title in the Legislature's records yet)"  # OH SB 342 of 2023: introduced, never titled
+                r["title"] = "(No title in the official records yet)"  # OH SB 342 of 2023: introduced, never titled; ("official", not "the Legislature's": New York City's Council, 2026-12-21)
             # (Titles end without a period in every state: New Jersey, Pennsylvania, Texas and Virginia write one,
             # 2026-12-09. An abbreviation's stays, "Inc.", "U.S.".)
             elif r["title"].endswith(".") and not TITLE_ABBR.search(r["title"]):

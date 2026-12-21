@@ -2435,7 +2435,8 @@ function vetoMemo(b) {
 function pocketNote(b) {
   const p = STATE.pocketVeto;
   if (!p || b.stage !== 6 || b.vetoNote?.own || !b.vers.some((v) => (v.actions || []).some(([, t]) => /pocket[ -]?veto/i.test(t || "")))) return "";
-  const tip = (STATE.unsigned || []).find((u) => u.dies && /pocket veto/i.test(u.dies))?.tip;
+  // (Or the profile's own, where the How picture no longer has a pocket veto: New Mexico's ended in 2027.)
+  const tip = (STATE.unsigned || []).find((u) => u.dies && /pocket veto/i.test(u.dies))?.tip || STATE.pocketVetoTip;
   return `<p class="vb-pocket">${esc(p).replace(/^Pocket veto/, (m) => TERM(m, tip))}</p>`;
 }
 // A vetoed bill's dated sentence under its road, where standNote() dates the steps of a bill still moving: "Vetoed on Jun
@@ -2789,6 +2790,10 @@ function leaveOne() {
 // words together ("paid sick leave"). Returns [[must, ...], ...] alternatives and the words to leave out.
 function parseQuery(q) {
   const groups = [[]], not = [];
+  // (A bill's letters and number typed apart, "Int 124" or "A 56", are one number, that bill alone: as two words the
+  // number matched Int 1240 to 1249 too, listed first by date. 2026-12-21, New York City's review. Only the letters this
+  // place's bills use, so "tax 2026" stays two words.)
+  q = q.replace(/(^|\s)([a-z]{1,4})\.?\s+0*(\d{1,5})(?=\s|$)/gi, (all, sp, l, d) => (billLetters().has(l.toLowerCase()) ? `${sp}${l}${d}` : all));
   for (const tok of q.match(/-?"[^"]+"|\S+/g) || []) {
     if (tok === "OR" || tok === "|") { groups.push([]); continue; }
     if (tok === "AND") continue;
@@ -2803,8 +2808,12 @@ function parseQuery(q) {
 function termTest(typed, term) {
   // A bill number written with leading zeros, as the Assembly's site writes them ("A02726", 2026-12-20: the readership
   // page's "found nothing"), is the bill without them ("A2726").
-  const z = /^([a-z]{1,4})\.?\s?0+(\d{1,5}[a-z]?)$/i.exec(typed);
-  if (z) { const k = (z[1] + z[2]).toLowerCase(); return (hay) => hay.includes(k); }
+  const z = /^([a-z]{1,4})\.?\s?0*(\d{1,5})([a-z]?)$/i.exec(typed);
+  if (z && billLetters().has(z[1].toLowerCase())) {
+    // (A whole number: "int124" not "int1240"; a version letter typed, "A7620A", must be there too.)
+    const re = new RegExp(`\\b${z[1].toLowerCase()} ?${z[2]}${z[3] ? z[3].toLowerCase() : ""}(?!\\d)`);
+    return (hay) => re.test(hay);
+  }
   if (/^[A-Z]{2,5}$/.test(typed)) { const re = new RegExp(`\\b${term}\\b`); return (hay) => re.test(hay); }
   if (/^[a-z]{1,3}$/i.test(typed)) { const re = new RegExp(`\\b${term}`); return (hay) => re.test(hay); }
   return (hay) => hay.includes(term);
@@ -2880,6 +2889,9 @@ const shortsOf = (text) => shortsFor(STATE.code || "ny").filter(([re]) => re.tes
 // "partial veto" finds the laws the governor vetoed part of.
 const hayOf = (b) => (b._hay ??= [SN(b.nums[0]), SN(b.nums[0]).replace(" ", ""), WR.special(b) ? "special session" : "", b.title, b.rewrite?.official || "", b.summary, b.law, ...b.sponsors, ...b.nums, ...b.nums.map((n) => n.replace(/(\d)[A-Z]$/, "$1")), partlyVetoed(b) ? "partial veto part vetoed" : "", shortsOf(`${b.title} ${b.summary || ""}`)].join(" ").toLowerCase());
 let PARSED_Q = ["", null];
+// The letters this place's bill numbers start with ("int", "a", "s", "hb"), for the search's bill numbers (parseQuery()).
+let BILL_LETTERS = null;
+const billLetters = () => (BILL_LETTERS && BILL_LETTERS.size ? BILL_LETTERS : (BILL_LETTERS = new Set(BILLS.flatMap((b) => b.nums.map((n) => (/^[A-Z]+/.exec(n)?.[0] || "").toLowerCase())).filter(Boolean))));
 const parsedQuery = (q) => (PARSED_Q[0] === q && PARSED_Q[1] ? PARSED_Q[1] : (PARSED_Q = [q, parseQuery(q)])[1]);
 function matches(b, skip) {
   if (ONE != null) return b.idx === ONE;
@@ -5630,8 +5642,10 @@ function standNote(b, R) {
   const D = b.dates, origin = b.vers[0]?.p[0], H = (h) => esc(HOUSE[h]);
   const how = (l) => (l.comm === "skip" && l.skipWhy !== "c" ? ", without a committee vote" : "");
   // (A committee's name only where it's that house's: a one-number bill's version names the committee it's in now.)
-  const cname = (l) => l.refTo ? `${H(l.h)} ${esc(commWord(l.refTo))}`
-    : (!STATE.oneNumber || l.h === origin) && l.v?.committee ? `${H(l.h)} ${esc(commWord(commPlain(l.v.committee)))}` : `${H(l.h)} committee`;
+  // (One house, a council's or Nebraska's: no house's name before it, "the Sanitation Committee", "the committee". 2026-12-21.)
+  const hn = (l) => (UNI ? "" : `${H(l.h)} `);
+  const cname = (l) => l.refTo ? `${hn(l)}${esc(commWord(l.refTo))}`
+    : (!STATE.oneNumber || l.h === origin) && l.v?.committee ? `${hn(l)}${esc(commWord(commPlain(l.v.committee)))}` : `${hn(l)}committee`;
   // (Voted down by the full house, not "never voted on it": Arizona's HCR 2038 of 2024, 13-16. 2026-12-10.)
   const lost = (l) => { const v = floorLost(b, l.h), some = v || (b.votes || []).find((x) => x.kind === "F" && x.house === l.h && !voteVoice(x));
     return !some ? "" : v ? `the full ${H(l.h)} voted it down, ${v.yes}–${v.no}, on ${fmtDate(v.date)}` : `it didn't pass the full ${H(l.h)}`; };

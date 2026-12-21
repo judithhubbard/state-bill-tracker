@@ -305,6 +305,10 @@ def load_session(session):
     recs, index, texts = [], {}, {}
     for m in sorted(ms, key=lambda m: int(number(m["MatterFile"])[3:])):
         d = _load(os.path.join(folder, "details", f"{m['MatterId']}.json"), {})
+        # (A number with no name, no title, no summary and no sponsor is a placeholder, not a bill: Int 612 and Int 634 of
+        # 2026, "Introduced" with nothing else, 2026-12-21. Left out, as build_data.py leaves out numbers without dates.)
+        if not (clean(m.get("MatterName")) or clean(m.get("MatterTitle")) or clean(m.get("MatterEXText5")) or d.get("sponsors")):
+            continue
         rec = record(session, m, d)
         if rec["nums"][0] in index:
             continue
