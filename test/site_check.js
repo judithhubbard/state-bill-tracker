@@ -200,7 +200,7 @@ async function frontPage() {
   const resp = await page.goto(BASE, { waitUntil: "networkidle2" }).catch((e) => ({ status: () => 0, err: e }));
   if (!resp || resp.status() !== 200) { FAIL("Pages load", `front page: HTTP ${resp && resp.status()}`); return { states: [] }; }
   await sleep(500);
-  const states = await page.evaluate(() => [...document.querySelectorAll("#states a")].map((a) => a.getAttribute("href").replace(/\/.*$/, "")));
+  const states = await page.evaluate(() => [...document.querySelectorAll(".allst a")].map((a) => a.getAttribute("href").replace(/\/.*$/, "")));
   if (states.length < 10) FAIL("Pages load", `front page lists only ${states.length} states`);
 
   // The map says in words what its dots, rings and outlines show.

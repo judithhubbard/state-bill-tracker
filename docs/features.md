@@ -67,6 +67,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   nudge/near/shown/<gov|floor|comm>, nudge/near/clicked/<kind>, nudge/near/dismissed, nudge/list/shown|followed|dismissed;
   compare acted ÷ shown, then act/sent and act/copied.
 - **Congress (/us/, built 2026-11-16; on the front page's list, not its map)**: see states/us/NOTES.md.
+- **The front page's place list (2026-12-20, the owner):** three groups under the map, each with its own heading and
+  rule: CONGRESS ("Federal bills"), STATES (the 50) and CITIES (Washington, D.C., and every three-letter place, as New
+  York City once live). "D.C. is a city"; Congress and D.C. are off the states' list. build_site.sh fills `#federal`,
+  `#states` and `#cities`; the script reads every place's link as `.allst a`. Decided for NYC's going live (not built
+  yet): a small white star on New York's tile, the city's name on hover, the click to its page (cities reached on
+  phones from the list); not option C's dots and pills, nor city tiles beside Congress.
   Vehicle bills (2026-11-29, the owner): a record's `rewrite` ([house, day, the earlier version in words]; build_data.py's
   row column 31, tracker.html's `b.rewrite`) marks a bill whose text the second house replaced (H.R. 2347 of the 119th):
   status "Rewritten by the Senate · House votes next" (billfacts.js), the road's "earlier text"/"new text" lanes and "House

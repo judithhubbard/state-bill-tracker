@@ -152,14 +152,17 @@ for s in sorted(os.listdir(out)):
             # Congress isn't a state: listed first (its "From January" colors, from states/elected_2026.json).
             if nxt := front_page.next_data(s, "House"):
                 after[s] = nxt
-            items.append((" Congress", f'    <li><a href="us/"><b>Congress</b> (federal bills)</a></li>\n'))
+            items.append(("federal", "Congress", f'    <li><a href="us/"><b>Federal bills</b></a></li>\n'))
             continue
         # After the 2026 election (states/elected_2026.json), for the map's "From January" view.
         nxt = front_page.next_data(s, getattr(P, "LOWER_NAME", "Assembly"))
         if nxt:
             after[s] = nxt
-        items.append((P.STATE_NAME, f'    <li><a href="{s}/"><b>{P.STATE_NAME}</b></a></li>\n'))
-block = "".join(i for _, i in sorted(items))
+        # (Cities apart from the states (2026-12-20, the owner): D.C. as "Washington, D.C.", and every three-letter place.)
+        city = s == "dc" or len(s) == 3
+        name = "Washington, D.C." if s == "dc" else P.STATE_NAME
+        items.append(("cities" if city else "states", name, f'    <li><a href="{s}/"><b>{name}</b></a></li>\n'))
+blocks = {g: "".join(i for gg, _, i in sorted(items) if gg == g) for g in ("federal", "states", "cities")}
 # Past years' party control (party_history.py: NCSL's tables and Congress's members, one day early in each year's
 # session, 2015 on), for the map's earlier years; only the states built in this run, with each year's day ("_asOf"; the
 # file's "_source" stays out). About 80 KB raw for 11 years, under 5 KB compressed.
@@ -203,9 +206,10 @@ page = page.replace('<script type="application/json" id="after">{}</script>',
                     '<script type="application/json" id="after">' + json.dumps(after, ensure_ascii=False).replace("</", "<\\/") + "</script>", 1)
 page = page.replace('<script type="application/json" id="past">{}</script>',
                     '<script type="application/json" id="past">' + json.dumps(past, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>", 1)
-page = re.sub(r'(<ul id="states">\n)(?:    <li><a href="[a-z]{2,3}/">.*?</li>\n)*', lambda m: m.group(1) + block, page, count=1, flags=re.S)
+for g, block in blocks.items():
+    page = re.sub(rf'(<ul id="{g}">\n)(?:    <li><a href="[a-z]{{2,3}}/">.*?</li>\n)*', lambda m: m.group(1) + block, page, count=1, flags=re.S)
 open(os.path.join(out, "index.html"), "w").write(page)
-print("front page:", ", ".join(n.strip() for n, _ in sorted(items)))
+print("front page:", ", ".join(n for _, n, _ in sorted(items)))
 PY
 # The pages ask for their icons at the top of the site.
 cp static/favicon.ico static/favicon-32.png static/favicon-192.png static/apple-touch-icon.png "$OUT/"
