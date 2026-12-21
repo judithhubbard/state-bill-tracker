@@ -16,17 +16,19 @@ in docs/hosting.md's launch checklist.
   headings; groups States, Congress, Cities (D.C. and later NYC); no stripes (the panel's note on older years stays);
   laws as plain numbers; rows under 10 bills faded; order Most bills / Most laws; legend "Sponsored by: Democrats ·
   Both parties · Republicans · Other", "Other" with a tip (committees, the governor's bills, sponsors whose party isn't
-  recorded); the panel's "committee" count follows. (5) The map (2026-12-21, replaces the star): cities are small white
-  dots with a dark ring, in both modes, not colored by their results (name and numbers on hover; the chart's Cities
-  group has them): NYC in New York's bottom-right corner; D.C.'s square replaced by a dot on the Virginia-Maryland
-  line. (6) Issue maps shaded by how far bills got, not counts: No bills · Filed · Passed a chamber, and "Became law"
-  as a heavy outline; no green law circles (counts in the hover); state names centered; no-session tiles outlined
-  without the dash; gold star for starred bills stays top-right. Dark mode: calmer teal for Passed a chamber, pale-mint
-  outline. Issues open on the current year (last year before bills are filed). Same on the issue pages' maps.
-- **Older sponsors' parties (2026-12-21, the owner: yes):** 2015-2022 light records give sponsors' last names but no
-  party in about 30 states (all of IL, GA, KY, LA, AL, NC; about 3/4 of MN, MD, FL, HI, PA, MA ...): fill them from the
-  Open States people archive (as fetch_party_history.py does for New York), by chamber, last name and years; ambiguous
-  names left without a party. Nebraska stays nonpartisan.
+  recorded); the panel's "committee" count follows. With it: an issue's sentence ("N bills in 2 states") counts D.C.
+  as a state: say cities apart. (The map, (5) and (6), is done: "Done recently", 2026-12-21.)
+- **Readership: a choice of time span (approved 2026-12-21):** the page's periods as a choice rather than fixed. Also
+  the uncommitted tools/readership.py edit (Star and Follow clicks moved from "Kept track" to the clicks list, the
+  owner 2026-12-20) to commit with it.
+- **New York City's launch (2026-12-21, the owner: get it ready, screenshots before it goes live):** done: its own
+  download job (.github/states.json, restore step, NYC_COUNCIL_KEY), states/nyc/NOTES.md, the review's fixes (search by
+  number, "Nearly every bill", committee names without "Council", placeholder numbers left out). **Blocker:** on
+  GitHub the Council's Legistar answered the roster and committees but refused members' phones and offices
+  (persons/<id>, HTTP 403; the same request answers from the owner's computer). A second run checks whether bills are
+  refused too: if so, ask the Council to allow it (never worked around); if not, phones stay at the last local copy
+  until then. Then: screenshots to the owner, and with the owner's yes add "nyc" to build_site.sh's STATES. After launch: NYC
+  on the issue pages; 7 members with no email or form.
 - **Text fact-check (2026-12-20, the owner said yes):** each place's How, Weigh in and page tips checked against its
   constitution and rules by an independent agent, top visits first; done: NYC, NY, MA, CA, US, NJ, PA, MS, WI, AK, CO,
   MN, MT, MO, ND, UT (deadline code fixed in CO, MN, MT, ND, UT, MO). Next batches by visits. Left from the reports: Alaska's governor has 15 days, not 20, for a bill delivered
@@ -815,6 +817,12 @@ to use (launched 2026-11-21): redo the weighting with real visits in February.
   notes/statute-links.md section 5 (the "also changed by N other bills" line was dropped by the owner 2026-12-03).
 
 ## Done recently (moved out of "Open now"; details in the notes each names)
+- 2026-12-21: Issue maps shaded by how far bills got (No bills · Filed · Passed a committee, a law outlined in green),
+  in the same colors as the bills' own stages and the issue pages' session bar (pale teal, teal, gold desk, green law,
+  red veto, gray stripes for "won't pass this session", which replaced "out of time" and "didn't pass"; vetoed its own
+  group; bills passed inside another bill counted with the laws); cities as white dots (NYC's only once it's built),
+  D.C. as a dot; issues open on the current year; short one-line descriptions (issues_site.py LEDE). Older sponsors'
+  parties for 37 states from the Open States people archive (tools/light_parties.py, states/LIGHT.md).
 - 2026-12-14: Rhode Island H 7183 / S 2260's December 1 veto override shows as law (Open States as a second source of
   history lines for TN, OK, ME, RI). Issue pages: governor's desk, prefiled and out-of-time groups, a find box, a
   Congress tile, every state by default. Sponsors counted once by chamber (SB 10). A daily check that every bill on the

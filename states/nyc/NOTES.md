@@ -49,7 +49,8 @@ survey of the source, with examples, is notes/nyc-council-survey.md; this file i
 - Traps (also in the survey, section 9): a bill typed "Resolution" with an Int number (Int 0508-2026: left out); a
   lowercase "int"; preconsidered bills with a referral row after their Council vote; vetoes of one term overridden in the
   next (the 2026 Council overrode 17 of Mayor Adams's 2025-12-31 vetoes); Int 908 of 2024 became law without a local
-  law number (treated as a law, commit 9150fa65).
+  law number (treated as a law, commit 9150fa65). Numbers with no name, title, summary or sponsor (Int 612 and Int 634 of 2026) are placeholders: left out
+  (convert.py, 2026-12-21; data_check's "bills with no title" LOOK line would show any that come back).
 
 ## Totals checked against the Council's statuses (2026-12-21)
 
