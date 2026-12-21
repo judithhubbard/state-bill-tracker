@@ -419,7 +419,9 @@ async function statePage(code, quick, counts, today, keyboard) {
       });
       if (bill == null) FAIL("Bills", `${where}: the "${name}" stage filter shows no bills though its count isn't 0`);
       else {
-        await page.click(`#list details.bill[data-idx="${bill}"] > summary .nums > span`);
+        // (The title, as a visitor opens a bill: the number has the link to the bill's own page laid over it, and a click
+        // there left the page: "BILLS is not defined" for New York City, 2026-12-21.)
+        await page.click(`#list details.bill[data-idx="${bill}"] > summary .title`);
         // A big bill's panel (a state budget) can take a few seconds to fill on a slow machine.
         const ok = await page.waitForFunction((i) => { const d = document.querySelector(`#list details.bill[data-idx="${i}"]`); return d && d.open && d.querySelector(".detail").textContent.trim().length > 20; },
           { timeout: 10000, polling: 250 }, bill).then(() => true).catch(() => false);
@@ -427,7 +429,7 @@ async function statePage(code, quick, counts, today, keyboard) {
         if (!ok) FAIL("Bills", `${where}: ${num} (${name}) doesn't open, or its panel is empty`);
         opened.push({ k, bill, num, name });
         report("Script errors", `${where} opening ${num} (${name})`, errors);
-        await page.click(`#list details.bill[data-idx="${bill}"] > summary .nums > span`).catch(() => {});
+        await page.click(`#list details.bill[data-idx="${bill}"] > summary .title`).catch(() => {});
       }
       await page.click(`#pipeline button.srow[data-k="${k}"]`);  // the filter off again
       await sleep(300);

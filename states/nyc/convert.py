@@ -325,11 +325,20 @@ def load_session(session):
     os.makedirs(P.DATA, exist_ok=True)
     json.dump(texts, open(os.path.join(P.DATA, f"texts_{session}.json"), "w"), ensure_ascii=False)
     meta = _load(os.path.join(ROOT, "meta.json"), {})
-    fetched = (meta.get("people") or "")[:16].replace("T", " ")
+    fetched = meta.get("people") or ""
     try:
-        fetched = open(os.path.join(P.DATA, "last_checked")).read().strip()[:16].replace("T", " ")
+        fetched = open(os.path.join(P.DATA, "last_checked")).read().strip()
     except OSError:
         pass
+    # (In the city's own time, as every place's stamp: last_checked is UTC, which put the page's "updated" time hours
+    # ahead; the site check caught it on launch day, 2026-12-21.)
+    try:
+        from datetime import datetime, timezone
+        from zoneinfo import ZoneInfo
+        w = datetime.fromisoformat(fetched.replace("Z", "+00:00"))
+        fetched = (w if w.tzinfo else w.replace(tzinfo=timezone.utc)).astimezone(ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d %H:%M")
+    except ValueError:
+        fetched = fetched[:16].replace("T", " ")
     _LOADED[session] = (recs, index, fetched, {"SENATE": [], "ASSEMBLY": []})
     return _LOADED[session]
 
