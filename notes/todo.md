@@ -16,8 +16,13 @@ in docs/hosting.md's launch checklist.
   headings; groups States, Congress, Cities (D.C. and later NYC); no stripes (the panel's note on older years stays);
   laws as plain numbers; rows under 10 bills faded; order Most bills / Most laws; legend "Sponsored by: Democrats ·
   Both parties · Republicans · Other", "Other" with a tip (committees, the governor's bills, sponsors whose party isn't
-  recorded); the panel's "committee" count follows. (5) The map: a plain white star on New York's tile for NYC (name on
-  hover), no counts on it.
+  recorded); the panel's "committee" count follows. (5) The map (2026-12-21, replaces the star): cities are small white
+  dots with a dark ring, in both modes, not colored by their results (name and numbers on hover; the chart's Cities
+  group has them): NYC in New York's bottom-right corner; D.C.'s square replaced by a dot on the Virginia-Maryland
+  line. (6) Issue maps shaded by how far bills got, not counts: No bills · Filed · Passed a chamber, and "Became law"
+  as a heavy outline; no green law circles (counts in the hover); state names centered; no-session tiles outlined
+  without the dash; gold star for starred bills stays top-right. Dark mode: calmer teal for Passed a chamber, pale-mint
+  outline. Issues open on the current year (last year before bills are filed). Same on the issue pages' maps.
 - **Older sponsors' parties (2026-12-21, the owner: yes):** 2015-2022 light records give sponsors' last names but no
   party in about 30 states (all of IL, GA, KY, LA, AL, NC; about 3/4 of MN, MD, FL, HI, PA, MA ...): fill them from the
   Open States people archive (as fetch_party_history.py does for New York), by chamber, last name and years; ambiguous
