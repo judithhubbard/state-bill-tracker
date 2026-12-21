@@ -56,6 +56,21 @@ Left out: actions, votes, texts, veto messages, similar-bill text. `parties` hol
 first committees a state maps by name (`COMMITTEE_TOPICS`) that its table doesn't name (renamed since 2015, or never
 mapped): their bills keep only the topics their words give.
 
+**Parties from the Open States people archive (2026-12-21, the owner's approval).** Where a converter gave few or no
+parties (all of IL, GA, KY, LA, AL, NC; three quarters missing in MN, MD, FL, HI, PA, MA, SC, CO, UT), `tools/light_parties.py`
+adds the missing names to each file's `parties` header from https://github.com/openstates/people (one shallow clone kept
+outside the repo: `python3 tools/light_parties.py <clone> [states]`; entries already there are kept). A sponsor is matched
+among the members whose role in that chamber overlaps the session (January 15 of its first year to its last bill's
+introduction), by full name (also the archive's other names: "R. Alvarado", "O'Neill"), else by last name narrowed by a
+first name or initial ("Williams (J)", "J. Carney", "Smith, R"; nicknames allowed) and the district; then in the other
+house (Colorado's and Texas's bills name the other house's sponsor), then anyone in the state's archive by that name in any
+year (the archive's role dates are sometimes short). Two members left with different parties, a party changed during the
+session, or a party other than D or R: no party. Two left of one party: that party. The archive gives some who changed
+parties only their latest, undated (Ryan Guillen, Robin Webb, Stephanie Clayton): checked against the ~25,000 parties the
+converters gave (35 disagreements, all such members), those and other known changers are listed in its `SWITCHED` and left
+out, as is a name another year's file gives the other party. Committees, "—", independents and the ambiguous are left
+without one. Run it again whenever a light file is written anew (`write()` keeps only the converter's parties).
+
 ## Adding a state
 
 Write `states/<st>/light.py` with `SOURCE` (a line naming the source), `SESSIONS` (2015 up to the earliest full
