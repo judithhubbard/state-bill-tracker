@@ -56,7 +56,46 @@ const STATE = {
   },
   hearingVotesLater: true,  // a committee usually votes at a later meeting than its hearing
   townWord: "Neighborhood",
-  addressLookup: false,
+  // Find by address (2026-12-21, the owner): the Census geocoder doesn't know Council districts, so the city's own
+  // services: NYC Planning's GeoSearch turns the address into a point, and NYC Open Data's Council district map (dataset
+  // mkqi-d8x3, water areas included, so a point at the shore still falls in a district) names the district it's in. Both
+  // answer web pages (CORS) without a key; the address goes to GeoSearch only, the point to Open Data. (at: {lat, lon}
+  // from "Use my location".) Answers the district number, null when not found, or "unavailable".
+  addressLookup: true,
+  lookupWhere: "New York City",
+  addressHint: "Street address and borough, or ZIP code",
+  lookupNotFound: "Add the borough or ZIP code (several streets share a name), or choose from the list below.",
+  async lookUp(address, at) {
+    try {
+      let lon, lat;
+      if (at) ({ lon, lat } = at);
+      else {
+        const r = await fetch(`https://geosearch.planninglabs.nyc/v2/search?size=1&text=${encodeURIComponent(address)}`);
+        if (!r.ok) return "unavailable";
+        const f = (await r.json()).features?.[0];
+        // (Only an address or a building: a street or neighborhood name alone is too rough for a district.)
+        if (!f || !f.properties?.housenumber) return null;
+        // GeoSearch knows only the city and always answers with its best match: "250 Broadway" alone came back as
+        // Brooklyn's, not Manhattan's, and "10 Main Street, Albany NY" as Brooklyn's Main Street. So the address must
+        // name its ZIP code, borough or neighborhood, and the match must agree with it.
+        const pr = f.properties, said = address.toLowerCase();
+        const zip = (address.match(/\b(\d{5})(?:-\d{4})?\b/) || [])[1];
+        const boro = { manhattan: "Manhattan", "new york, ny": "Manhattan", "new york ny": "Manhattan", brooklyn: "Brooklyn",
+          queens: "Queens", bronx: "Bronx", "staten island": "Staten Island" };
+        const named = Object.keys(boro).find((k) => said.includes(k));
+        const hood = pr.neighbourhood && said.includes(pr.neighbourhood.toLowerCase());
+        if (zip ? zip !== pr.postalcode : named ? boro[named] !== pr.borough : !hood) return null;
+        [lon, lat] = f.geometry.coordinates;
+      }
+      const q = `$select=coun_dist&$where=${encodeURIComponent(`intersects(the_geom,'POINT(${+lon} ${+lat})')`)}`;
+      const r = await fetch(`https://data.cityofnewyork.us/resource/mkqi-d8x3.json?${q}`);
+      if (!r.ok) return "unavailable";
+      const d = +(await r.json())[0]?.coun_dist;
+      return d >= 1 && d <= 51 ? d : null;
+    } catch (e) {
+      return "unavailable";
+    }
+  },
   findReps: "https://council.nyc.gov/districts/",
 
   lawText(b) {

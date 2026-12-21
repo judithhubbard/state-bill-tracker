@@ -76,3 +76,9 @@ survey of the source, with examples, is notes/nyc-council-survey.md; this file i
 - 7 of 51 members have no email or contact form on record (Legistar's email is blank for them, 2026-12-21).
 - Not on the issue pages yet (issues.py covers states and Congress).
 - The first copy on GitHub takes several download runs (about 14,000 requests): started 2026-12-21.
+- **Find by address (2026-12-21, the owner):** the Census geocoder has no Council districts, so profile.js's `lookUp()`
+  asks NYC Planning's GeoSearch (geosearch.planninglabs.nyc/v2/search, no key, CORS) for the point, then NYC Open Data's
+  Council districts with water areas (mkqi-d8x3, `intersects(the_geom, POINT)`, column `coun_dist`). GeoSearch knows only
+  the city and always answers its best match ("250 Broadway" alone was Brooklyn's; "10 Main Street, Albany" Brooklyn's
+  Main Street), so the address must name a ZIP code, borough or neighborhood that agrees with the match. Checked: 250
+  Broadway 10007 is District 1, 1 Prospect Park West Brooklyn 39, 31-10 Thomson Ave 11101 26.

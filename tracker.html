@@ -582,6 +582,9 @@ table.oc th { vertical-align: bottom; }
   .bill > summary { grid-template-columns: 86px minmax(0, 1fr); }
   .billrow > .spov { left: 104px; right: 4px; }
   .billrow > .numov { width: 86px; }
+  /* (Thirteen-letter numbers, Chicago's O2026-0029650: smaller, on one line, so the link over the number and the star
+     under it line up. The class is set by the place's profile.js.) */
+  html.longnums .bill > summary .nums, html.longnums .billrow > .numov { font-size: 11px; white-space: nowrap; overflow-wrap: normal; }
   .bill > summary .status { grid-column: 2; }
   .bill > summary .status .pips { max-width: 170px; }
   /* (A phone's open bill uses the width: a small indent, and the Draft button only as wide as its word. 2026-11-28.) */
@@ -3123,7 +3126,7 @@ function renderPipeline() {
     <div class="pg stale">${head("Died", [0, 1, 2, 3])}${[0, 1, 2, 3].map(row).join("")}</div>
     ${counts[4] ? `<div class="pg stale">${row(4)}</div>` : ""}` : `
     <div class="pg leg">${head(`In ${BODY}`, [0, 1, 2, 3])}${row(0)}${agendaRow}${row(1)}${floorRow}${row(2)}${floorRow2}${row(3)}${amendRow}</div>
-    <div class="pg live"><div class="pg-h">With ${EXEC.the}</div>${[4].map(row).join("")}</div>
+    ${STATE.noDesk && !counts[4] ? "" : `<div class="pg live"><div class="pg-h">With ${EXEC.the}</div>${[4].map(row).join("")}</div>`}
     <div class="pg decided">${head("Decided", [5, 6])}${[5, 6].map(row).join("")}</div>`}`);
 }
 
@@ -4026,7 +4029,7 @@ function renderTownReps(box) {
     ${repFindHtml()}`;
 }
 // "Find by address" (the public site, where the state's profile turns it on): the address goes only to the Census geocoder.
-const repFindHtml = () => (STATE.addressLookup && ROOT ? `<form class="repfind" id="repFind"><label>Find by address <input type="search" id="repAddr" placeholder="Street, town, ${STATE.abbr || (STATE.code || "ny").toUpperCase()}" autocomplete="street-address"></label> <button class="act-btn" type="submit">Look up</button><button type="button" class="linkish rephere" data-rephere${"geolocation" in navigator && window.isSecureContext ? "" : " hidden"}>Use my location</button></form>
+const repFindHtml = () => (STATE.addressLookup && ROOT ? `<form class="repfind" id="repFind"><label>Find by address <input type="search" id="repAddr" placeholder="${esc(STATE.addressHint || `Street, town, ${STATE.abbr || (STATE.code || "ny").toUpperCase()}`)}" autocomplete="street-address"></label> <button class="act-btn" type="submit">Look up</button><button type="button" class="linkish rephere" data-rephere${"geolocation" in navigator && window.isSecureContext ? "" : " hidden"}>Use my location</button></form>
     <p class="muted" id="repMsg">We do not store your address or location; your district numbers are saved to this browser only.</p>` : "");
 // A district as the Census geocoder names it (its BASENAME: "12", "12A", "B", "Merrimack 18", "Chittenden Central",
 // "14th Suffolk"), as this site numbers it: by the state's district names when the house has them (Alaska's Senate letters,
@@ -4058,6 +4061,18 @@ function floterials(sd, ad, sub) {
 function lookUpReps(address, at) {
   const msg = $("repMsg");
   msg.textContent = "Looking up…";
+  // A place whose districts the Census geocoder doesn't have (New York City's Council districts): its profile's own
+  // lookUp() answers one district for its one house.
+  if (STATE.lookUp) {
+    STATE.lookUp(address, at).then((d) => {
+      if (d === "unavailable") { msg.textContent = "The address lookup isn't available right now. Choose from the list below."; return; }
+      countUse(`lookup/${at ? "here-" : ""}${d ? "found" : "not-found"}`);
+      if (!d) { msg.textContent = at ? `Your location isn't in ${STATE.lookupWhere || STATE.name}. Enter an address, or choose from the list below.` : `That address wasn't found in ${STATE.lookupWhere || STATE.name}. ${STATE.lookupNotFound || "Try adding the ZIP code, or choose from the list below."}`; return; }
+      msg.textContent = "";
+      setReps(d, d);
+    });
+    return;
+  }
   (at ? Home.lookUpAt(at.lat, at.lon) : Home.lookUp(address)).then((found) => {
     if (found === "unavailable") { msg.textContent = "The address lookup isn't available here. Choose your districts from the lists below."; return; }
     const g = found?.geo?.[Home.period(DATA.session)] || {};
