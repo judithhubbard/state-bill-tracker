@@ -240,6 +240,7 @@ jobs:
           INDIANA_API_KEY: ${{ secrets.INDIANA_API_KEY }}
           LEGISCAN_API_KEY: ${{ secrets.LEGISCAN_API_KEY }}
           DC_LIMS_KEY: ${{ secrets.DC_LIMS_KEY }}
+          NYC_COUNCIL_KEY: ${{ secrets.NYC_COUNCIL_KEY }}
           VT_API_KEY: ${{ secrets.VT_API_KEY }}
           CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
           KANSAS_API_KEY: ${{ secrets.KANSAS_API_KEY }}

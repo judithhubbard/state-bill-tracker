@@ -326,6 +326,12 @@ runs:
         path: "data/hi"
         key: hi-data-v1-latest
         restore-keys: hi-data-v1-
+    - name: Restore New York City
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/nyc"
+        key: nyc-data-v1-latest
+        restore-keys: nyc-data-v1-
     - name: Restore Iowa
       uses: actions/cache/restore@v4
       with:
