@@ -49,7 +49,8 @@ const STATE = {
   },
 
   // The General Assembly convenes the Wednesday after the first Monday of January in odd years (Vermont Constitution,
-  // ch. II, sec. 7) and returns for the second year's session in early January; each year's session usually ends in
+  // ch. II, sec. 7) and returns for the second year's session in early January (the day its adjournment resolution sets, so
+  // `opens()` only estimates a second year not in `opened`); each year's session usually ends in
   // May (`dated` holds the actual last days), with a day in June for vetoes. A biennium lasts until the next one convenes.
   opened: { 2023: "2023-01-04", 2024: "2024-01-03", 2025: "2025-01-08", 2026: "2026-01-06" },
   dated: { 2023: "2023-05-12", 2024: "2024-05-10", 2025: "2025-06-16", 2026: "2026-05-29" },

@@ -45,12 +45,14 @@ const STATE = {
     return b.vers.map((v) => link(STATE.billUrl(v.p), `${esc(v.p)}: status, text, votes and fiscal note`)).join("<br>");
   },
 
-  // A general session in odd years opens the second Tuesday of January and lasts at most 40 legislative days (early
-  // March); a budget session in even years opens the second Monday of February and lasts at most 20 (early March)
-  // (Wyoming Constitution, Art. 3, sec. 6, and W.S. 28-1-101). `dated` holds a year whose last day differs.
+  // A general session in odd years opens the second Tuesday of January and lasts at most 40 legislative days, not
+  // counting Sundays (early March); a budget session in even years opens the second Monday of February and lasts about 20
+  // (early March: what's left of the 60 the Constitution allows a Legislature) (Wyoming Constitution, Art. 3, sec. 6, and
+  // W.S. 28-1-102). `dated` holds a year whose last day differs.
   // (2027: day 38 of the Legislature's tentative session schedule, "Potential Veto Overrides/Adjourn by Midnight", March
-  // 10; replace it with the actual last day.)
-  dated: { 2024: "2024-03-08", 2025: "2025-03-06", 2026: "2026-03-06", 2027: "2027-03-10" },
+  // 10; replace it with the actual last day.) 2026 recessed March 6 and adjourned March 11 after veto-override votes (its
+  // records: SEA 56 became law without signature March 9, three days after presentation); 2023: the LSO's end-of-session release.
+  dated: { 2023: "2023-03-03", 2024: "2024-03-08", 2025: "2025-03-06", 2026: "2026-03-11", 2027: "2027-03-10" },
   nth(year, month, weekday, nth) {
     const t = new Date(year, month - 1, 1); t.setDate(1 + ((weekday - t.getDay() + 7) % 7) + 7 * (nth - 1));
     return `${year}-${String(month).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
@@ -110,11 +112,11 @@ const STATE = {
   // Even years' budget sessions have far fewer bills: say so, so the counts don't look wrong.
   sessionNotice(raw) {
     const t = isoToday(), y = raw.session, end = STATE.sessionEnds(y);
-    const short = y % 2 ? "" : ` It was a budget session: 20 days, and bills other than the budget needed two-thirds of a house to be introduced, so there are far fewer bills than in a general session.`;
+    const short = y % 2 ? "" : ` It was a budget session: about 20 days, and bills other than the budget needed two-thirds of a house to be introduced, so there are far fewer bills than in a general session.`;
     if (t > end && t.startsWith(String(y)))
       return `The ${y} session ended ${fmtDate(end).replace(/, \d{4}$/, "")}. Bills that didn't pass both houses died; the ${y + 1} session opens ${fmtDate(STATE.opens(y + 1))}.${short}`;
     if (!(y % 2) && t <= end)
-      return `${y} is a budget session: 20 days, and bills other than the budget need two-thirds of a house to be introduced.`;
+      return `${y} is a budget session: about 20 days, and bills other than the budget need two-thirds of a house to be introduced.`;
     return "";
   },
   upcomingNotice: (raw, cur) => `The ${raw.session} session opens ${fmtDate(STATE.opens(raw.session))}. Bills appear here as they're filed. Bills you star now stay on your watchlist when the session opens.${cur?.url ? ` <a href="${esc(cur.url)}">Back to the ${span(LATEST)} session</a>` : ""}`,
@@ -126,7 +128,7 @@ const STATE = {
       leg: [["", open, adj, Y % 2 ? "General session" : "Budget session"]],
       gov: [["light", open, adj, "3 days a bill"], ["", adj, due, "15 days"]],
       events: [
-        [open, "up", LEG, MD(open), Y % 2 ? "The general session opens (40 legislative days at most)." : "The budget session opens (20 legislative days at most)."],
+        [open, "up", LEG, MD(open), Y % 2 ? "The general session opens (40 legislative days at most, not counting Sundays)." : "The budget session opens (about 20 legislative days)."],
         [adj, "down", LEG, MD(adj), "The session adjourns. Bills that didn't pass both houses die."],
         [`${Y}-07-01`, "down", LEG, "July 1", "Many new laws take effect."],
       ],
@@ -163,7 +165,7 @@ const STATE = {
     "Passed both houses. The Speaker and the Senate President sign it, then it goes to the governor.",
     "Sent to the governor, who has 3 days during the session or 15 days after it.",
     "Signed into law (or became law without the governor's signature, or over a veto).",
-    "Vetoed by the governor. Overriding a veto takes two-thirds of each house.",
+    "Vetoed by the governor. Overriding a veto takes two-thirds of the members elected to each house.",
   ],
   pastStageTips: [
     "Never introduced, or never got out of committee before the session adjourned.",

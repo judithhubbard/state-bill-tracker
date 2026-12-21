@@ -14,7 +14,7 @@ const STATE = {
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
   unsigned: [{ law: "Not signed in 5 days: becomes law", tip: "Weekdays, not counting holidays; 15 days after the session for bills that arrive at the end." }],
-  override: { t: "Two-thirds can override", tip: "On veto day, after the session." },
+  override: { t: "Two-thirds can override", tip: "Two-thirds of all members of each house, on veto day after the session." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
   greetings: { S: "Senator", H: "Representative" },
@@ -22,8 +22,8 @@ const STATE = {
   years: 1,
   sessionLabel: (s) => String(s),
   // Joint resolutions proposing constitutional amendments pass once, by a majority of each house's members, then go to
-  // the voters at the next general election (November of an even year); never to the governor (South Dakota
-  // Constitution, Art. XXIII, sec. 1).
+  // the voters at an election the Legislature sets, usually the November general election of an even year (2022's
+  // Amendment C was on the June primary ballot); never to the governor (South Dakota Constitution, Art. XXIII, secs. 1, 3).
   amendments: true,
   amendmentOnce: true,
   amendmentVote: "a majority of each house's members",
@@ -40,9 +40,9 @@ const STATE = {
     return b.vers.map((v) => link(v.link || STATE.billUrl(v.p), `${esc(SN(v.p))}: status, text and votes`)).join("<br>");
   },
 
-  // The session opens the second Tuesday of January and lasts 40 legislative days in odd years, 35 in even years; the
-  // last regular day is in mid-March, and the Legislature returns for one day near the end of March to consider vetoes
-  // (South Dakota Constitution, Art. III, sec. 7). `dated` holds a year whose last regular day differs, `vetoDays` a year
+  // The session opens the second Tuesday of January (Art. III, sec. 7) and lasts at most 40 legislative days each
+  // year (Art. III, sec. 6, as amended in 2008); the last regular day is in mid-March, and the Legislature returns for one
+  // day near the end of March to consider vetoes. `dated` holds a year whose last regular day differs, `vetoDays` a year
   // whose veto day isn't 18 days after it (2027: Wednesday, March 31, the adopted calendar "2027 B"; the rule's March 29
   // is Easter Monday).
   dated: { 2026: "2026-03-12" },
@@ -71,8 +71,10 @@ const STATE = {
     if (special) return plus(iso, 15, true); // (a special session lasts a day or two, so its bills arrive at its end)
     const end = STATE.sessionEnds(+iso.slice(0, 4)), five = plus(iso, 5, false);
     // The fifteen days run from the adjournment, whenever the bill arrived (a delivery after them is a special session's).
+    // They apply only when the recess starts "within five days from presentation": calendar days, unlike the five weekdays
+    // (unqualified "days" are calendar days: In re Request of Janklow, S.D. 1999).
     const after = plus(end, 15, true);
-    return five <= end || iso > after ? five : after;
+    return plus(iso, 5, true) < end || iso > after ? five : after;
   },
   dueLabel: () => "Governor's decision due (5 weekdays during the session, 15 days after it)",
 
@@ -135,12 +137,12 @@ const STATE = {
       leg: [["", open, adj, "Session"], ["light", veto, veto, "Veto day"]],
       gov: [["light", open, adj, "5 days a bill"], ["", adj, due, "15 days"]],
       events: [
-        [open, "up", LEG, MD(open), Y % 2 ? "The session opens (40 legislative days)." : "The session opens (35 legislative days)."],
+        [open, "up", LEG, MD(open), "The session opens (40 legislative days)."],
         [adj, "down", LEG, MD(adj), "The last regular day. Bills that didn't pass both houses die."],
         [veto, "up", LEG, MD(veto), "Veto day: the Legislature returns to consider the governor's vetoes."],
         [`${Y}-07-01`, "down", LEG, "July 1", "Most new laws take effect."],
       ],
-      note: "The governor has 5 weekdays (not counting holidays) to act during the session, and 15 days after it adjourns for bills that arrive at the end.",
+      note: "The governor has 5 weekdays (not counting holidays) to act during the session, and 15 days after its last regular day for bills that arrive at the end.",
     };
   },
   waitingHead: "On the way to the governor",
@@ -172,7 +174,7 @@ const STATE = {
     "Passed both houses. The Speaker and the Senate President sign it, then it goes to the governor.",
     "Sent to the governor, who has 5 weekdays during the session or 15 days after it.",
     "Signed into law (or became law without the governor's signature, or over a veto).",
-    "Vetoed by the governor. Overriding a veto takes two-thirds of each house.",
+    "Vetoed by the governor. Overriding a veto takes two-thirds of all members of each house.",
   ],
   pastStageTips: [
     "Killed in committee, or never got out of committee before the session ended.",

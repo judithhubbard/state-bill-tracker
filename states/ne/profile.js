@@ -35,8 +35,8 @@ const STATE = {
   noSignatures: false,
 
   // A constitutional amendment is a resolution ("LR 19CA") that passes on Final Reading with three-fifths of the members (30
-  // of 49), then goes to the voters at the next general election (or a special election the resolution sets), never to
-  // the governor (Constitution, Art. XVI, sec. 1).
+  // of 49), then goes to the voters at the next general election (or a special election called by four-fifths of the
+  // members, 40 of 49), never to the governor (Constitution, Art. XVI, sec. 1).
   amendments: true,
   amendmentOnce: true,
   // The Secretary of State's election results, once an amendment's election has passed.
@@ -99,7 +99,10 @@ const STATE = {
     if (!iso) return null;
     if (special) return STATE.plusWeekdays(iso, 5);
     const end = STATE.adjourns(+iso.slice(0, 4)), due = STATE.plusWeekdays(iso, 5);
-    return iso <= end && due > end ? STATE.plusDays(end, 5) : due;
+    // A bill presented after the adjournment too: "by their adjournment prevent its return" (Art. IV, sec. 15); one after
+    // those five days is a special session's.
+    const after = STATE.plusDays(end, 5);
+    return (iso > end || due > end) && iso <= after ? after : due;
   },
   dueLabel: () => "Governor's decision due (5 days, not counting Sundays; 5 days after the session ends for bills presented at its close)",
 
@@ -112,7 +115,7 @@ const STATE = {
   passedBothNext: () => ({
     what: "it goes to the governor, who has 5 days to sign or veto it.",
     term: "5 days",
-    tip: "Not counting Sundays. A bill the governor doesn't act on becomes law. The governor can veto items in a spending bill. Overriding a veto takes three-fifths of the senators, 30 of 49.",
+    tip: "Not counting Sundays. A bill the governor doesn't act on becomes law. The governor can veto or reduce items of spending in any bill. Overriding a veto takes three-fifths of the senators, 30 of 49.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),

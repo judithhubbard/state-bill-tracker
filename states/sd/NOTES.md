@@ -17,7 +17,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   addressed by the Legislature's bill id (a version's `link`). Each district elects a senator and two representatives
   (26 and 28 from subdistricts 26A/26B): seats "S:12", "H:12a"/"H:12b" (New Jersey's scheme), one district list for both
   houses. Members' phones are the House's and Senate's switchboards. One session a year from the second Tuesday of
-  January (40 days in odd years, 35 in even), plus a veto day near the end of March (`vetoDay()`); each year's last
+  January (at most 40 legislative days each year, Art. III, sec. 6 as amended in 2008), plus a veto day near the end of March (`vetoDay()`); each year's last
   regular day is in `STATE.dated` (add each year's). Governor 5 days, not counting Saturdays, Sundays or holidays (Art. IV, sec. 4 as amended in 2002; until 2026-11-21 the
   profile excepted only Sundays), in session; 15 calendar days after the last regular day (counted from it, not from delivery).
 - **Veto letters (2026-11-22):** each "Vetoed by the Governor" action names the day's House or Senate Journal

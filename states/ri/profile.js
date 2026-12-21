@@ -14,7 +14,7 @@ const STATE = {
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "twins",
   unsigned: [{ law: "Not signed in 6 days: becomes law", tip: "Not counting Sundays." }],
-  override: { t: "Three-fifths can override", tip: "Three-fifths of the members present in each house." },
+  override: { t: "Three-fifths can override", tip: "Three-fifths of the members present and voting in each house." },
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
   greetings: { S: "Senator", H: "Representative" },
@@ -165,7 +165,7 @@ const STATE = {
     "Passed both houses in the same version; it's transmitted to the governor.",
     "Sent to the governor, who has 6 days (not counting Sundays) to sign or veto it; if the governor does neither, it becomes law.",
     "Became law (signed, without the governor's signature, or over a veto).",
-    "Vetoed by the governor. Overriding a veto takes three-fifths of the members present in each house.",
+    "Vetoed by the governor. Overriding a veto takes three-fifths of the members present and voting in each house.",
   ],
   pastStageTips: [
     "Never got out of committee before the session ended.",

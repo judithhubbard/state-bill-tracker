@@ -49,7 +49,7 @@ const STATE = {
 
   // One 60-day session a year (Constitution, Art. VI, sec. 18 and 22), from the second Wednesday of January, or of
   // February in a year a governor is inaugurated (2025, 2029; the Legislature meets for a day in January to organize).
-  // The governor can extend it for the budget. `dated` holds each year's last day (add each year's when it differs).
+  // The governor must extend it for the budget if that isn't passed three days before the end (Art. VI, sec. 51). `dated` holds each year's last day (add each year's when it differs).
   dated: { 2024: "2024-03-09", 2025: "2025-04-12", 2026: "2026-03-14" },
   opens(year) {
     const mo = year % 4 === 1 ? 1 : 0, t = new Date(year, mo, 1);
@@ -160,7 +160,7 @@ const STATE = {
       events: [
         ...(late ? [[org, "up", LEG, MD(org), "The newly elected Legislature meets for a day to organize; the governor is inaugurated."]] : []),
         [open, "up", LEG, MD(open), "The 60-day session opens with the governor's State of the State address and budget."],
-        [adj, "down", LEG, MD(adj), "The last day, at midnight. Bills that didn't pass both houses die (the governor can extend the session for the budget)."],
+        [adj, "down", LEG, MD(adj), "The last day, at midnight. Bills that didn't pass both houses die (if the budget isn't passed three days before, the governor must extend the session for it)."],
         [due, "up", LEG, MD(due), "The governor's last day on bills passed at the end. A veto now stands."],
         [`${Y}-07-01`, "down", LEG, "July 1", "The budget year starts. Most new laws take effect 90 days after they pass."],
       ],
