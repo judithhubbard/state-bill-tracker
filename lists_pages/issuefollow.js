@@ -68,6 +68,9 @@ const IssueFollow = (() => {
     const o = read(), had = o[id];
     o[id] = { name, st: norm(places(st)), since: had?.since || day(), seen: day(), known: null, laws: [] };
     write(o);
+    // (Which issue, for the readership page's Issues table: every way of following comes here. As memberfollow.js's
+    // followed-person/<st>/<slug>, 2026-12-20.)
+    if (!had) try { window.countUse?.(`followed-issue/${id}`); } catch (e) {}
     await see(id);
   }
   // Other places for a follow: the bills already in the places added are known (not news), and what was new in the places

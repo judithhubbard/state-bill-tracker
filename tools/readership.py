@@ -227,7 +227,7 @@ D1_SQL = [
     ("people", "one", "SELECT COUNT(*) n, COALESCE(SUM(often = 'd'), 0) daily, COALESCE(SUM(often = 'w'), 0) weekly, COALESCE(SUM(stars), 0) stars FROM people"),
     ("joined", "all", "SELECT date(created / 1000, 'unixepoch') day, COUNT(*) n FROM people GROUP BY day ORDER BY day"),
     ("waiting", "n", "SELECT COUNT(*) n FROM asks WHERE expires > CAST(strftime('%s','now') AS INTEGER) * 1000"),
-    ("follow", "one", "SELECT (SELECT COUNT(*) FROM bills) bills, (SELECT COUNT(DISTINCT person) FROM lists) list_people, (SELECT COUNT(DISTINCT slug) FROM lists) lists, (SELECT COUNT(DISTINCT person) FROM members) member_people, (SELECT COUNT(DISTINCT member) FROM members) members, (SELECT COUNT(DISTINCT bill) FROM follows) followed"),
+    ("follow", "one", "SELECT (SELECT COUNT(*) FROM bills) bills, (SELECT COUNT(DISTINCT person) FROM bills) bill_people, (SELECT COUNT(DISTINCT person) FROM lists) list_people, (SELECT COUNT(DISTINCT slug) FROM lists) lists, (SELECT COUNT(DISTINCT person) FROM members) member_people, (SELECT COUNT(DISTINCT member) FROM members) members, (SELECT COUNT(DISTINCT bill) FROM follows) followed"),
     ("tallies", "all", "SELECT k, n FROM hits WHERE k LIKE 'sent%' OR k LIKE 'mail%' OR k LIKE 'unsub%' ORDER BY k"),
     ("blocked", "all", "SELECT day, why, COUNT(*) n FROM blocked GROUP BY day, why ORDER BY day"),
 ]
@@ -522,6 +522,7 @@ def build(gp, cr, gs, em, now):
     starred = per(r"^starred/([a-z]{2,3})/(.+)$")
     pfollow = per(r"^followed-person/([a-z]{2,3})/(.+)$")
     lfollow = per(r"^list/followed/([a-z0-9-]+)$")
+    ifollow = per(r"^followed-issue/([a-z0-9-]+)$")  # (issuefollow.js's follow(), from 2026-12-20)
     istar = per(r"^issue/starred(/issues/.+)$")
     brows = sorted(set(opened) | set(starred), key=lambda b: (-opened.get(b, 0), -starred.get(b, 0)))[:12]
     if brows:
@@ -529,7 +530,8 @@ def build(gp, cr, gs, em, now):
                             ["Times opened", "Starred"]))
 
     def page_table(kind, head, namer, top_n=10, extra=None):
-        """extra: (column name, {path: count}) for a count beside the visits (follows, stars). "" when there are none."""
+        """extra: (column name, {path: count}), or a list of them, for counts beside the visits (follows, stars). "" when
+        there are none."""
         got = {}
         for r, k in kinds.get(kind, []):
             key = namer(r, k)
@@ -540,13 +542,15 @@ def build(gp, cr, gs, em, now):
         rs = sorted(got.items(), key=lambda x: -sum(r["count"] for r in x[1]))[:top_n]
         if not extra:
             return table(head, [(link(rr[0]["path"], lab), *counts(rr)) for lab, rr in rs], cols)
-        name, by_path = extra
-        def ex(rr):
+        extras = extra if isinstance(extra, list) else [extra]  # (one column or several: the Issues table has two)
+        def ex(rr, by_path):
             return sum(by_path.get(r["path"].rstrip("/") + "/", 0) for r in rr)
-        return table(head, [(link(rr[0]["path"], lab), *counts(rr), ex(rr)) for lab, rr in rs], cols + [name])
+        return table(head, [(link(rr[0]["path"], lab), *counts(rr), *(ex(rr, bp) for _, bp in extras)) for lab, rr in rs],
+                     cols + [nm for nm, _ in extras])
 
     tables.append(page_table("Issues", "Issue page", lambda r, k: clean_title(titles.get(r["path"], "")) or k[1],
-                             extra=("Bills starred", {p.rstrip("/") + "/": n for p, n in istar.items()})))
+                             extra=[("Bills starred", {p.rstrip("/") + "/": n for p, n in istar.items()}),
+                                    ("Followed", {f"/issues/{slug}/": n for slug, n in ifollow.items()})]))
     def leg_name(r, k):
         st = r["path"].split("/")[1]
         name = clean_title(titles.get(r["path"], "")) or k[1]
@@ -667,7 +671,8 @@ def build(gp, cr, gs, em, now):
     ab = '<div class=funnel>' + head + frows + "</div>"
     kept = [("starred a bill", ppl("starred") if p_from else (reach.get("starred") or {}).get("count", 0)),
             ("followed a legislator or the governor", sum(pfollow.values()) + evc("your-legislators/followed")),
-            ("followed a shared list", sum(lfollow.values()))]
+            ("followed a shared list", sum(lfollow.values())),
+            ("followed an issue", sum(ifollow.values()))]
     ab += (f'<p><b>Kept track:</b> {"; ".join(f"{n:,} {lab}" for lab, n in kept)}'
            + (f'; {plural(subs, "email subscriber")} now' if subs is not None else "") + ".</p>")
     order = sorted(acted, key=lambda b: tuple(-acted[b].get(s, 0) for s in ("did", "sent", "write", "box", "side")))
@@ -783,9 +788,14 @@ def build(gp, cr, gs, em, now):
         eb += (f'<p>Sign-ups confirmed: {sum(joined.values()):,} in all, {sum(n for d, n in joined.items() if d in wk):,} in the '
                f'last 7 days. Stopped by Resend (bounced, called spam or refused): {bl_text}. Unsubscribed: {unsub:,}'
                f'{" (counted from the Worker’s next upload)" if not any(k.startswith("unsub") for k in tal) else ""}.</p>'
-               f'<p class=note>They follow {f.get("bills", 0):,} starred bills, {f.get("lists", 0):,} lists '
-               f'({f.get("list_people", 0):,} people) and {f.get("members", 0):,} legislators '
-               f'({f.get("member_people", 0):,} people): {f.get("followed", 0):,} bills in all.'
+               # (Each kind of follow with the people who use it, 2026-12-20, the owner: one line had run them together.
+               # bill_people is new then: "—" until the email Worker answers with it.)
+               + "<p><b>What subscribers follow</b></p>"
+               + table("Follows", [("Starred bills", f.get("bill_people", "—"), f.get("bills", 0)),
+                                   ("Shared lists", f.get("list_people", 0), f.get("lists", 0)),
+                                   ("Legislators and governors", f.get("member_people", 0), f.get("members", 0))],
+                       ["People", "Following"])
+               + f'<p class=note>{f.get("followed", 0):,} bills in all get emails.'
                + ("" if em.get("open", True) else " Sign-ups are still limited to the test addresses.")
                + (" Emails a day before the Worker’s next upload: only the last two days were kept." if not conf else "")
                + "</p>")

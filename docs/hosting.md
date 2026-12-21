@@ -361,6 +361,12 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   apply; `! Link` in _headers only drops the generated Link headers). Its probes follow requests to addresses without
   stored hints, so they rise and fall with scrapers; the docs call them internal subrequests that "do not reach your
   Pages project", so they may not be Function runs at all (to compare with the Workers invocation count).
+- **"Shock Hosting scraper" widened (2026-12-20, the owner):** the day heading for ~84,000 at 7 p.m.; the largest name
+  "Chrome/156.0.0.0" on X11 Linux (931 requests an hour), the same scraper with a new version, and China Mobile (391 from
+  33 addresses, ~12 pages each an hour) and China Telecom (146 from 21) added, reversing 2026-12-19's choice:
+  `(ip.src.asnum in {395092 40676 55990 136907 132203 45090 45102 9808 4134}) or (http.user_agent contains "X11; Linux
+  x86_64" and http.user_agent contains "Chrome/")`, Managed Challenge. (The rule's name stayed "Shock Hosting scraper";
+  notes below calling it "Chrome 145 scraper" mean the same rule.)
 - **Desktop Linux not counted as people (2026-12-19):** a scraper calling itself Chrome 159 on Linux, from about 150
   rented home and proxy addresses (Cox, AT&T, Charter, Datacamp, HostRoyale), began clicking and scrolling and made
   77% of the people counter's day (GoatCounter's Systems: Linux 421 of 548). site_meta.counter_tag() now sends every
