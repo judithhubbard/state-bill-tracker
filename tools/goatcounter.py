@@ -58,7 +58,9 @@ def get(query, tok, tries=3, site=None):
                 return json.load(r)
         except urllib.error.HTTPError as e:
             body = e.read()[:200].decode("utf-8", "replace").strip()
-            if (e.code == 429 or e.code >= 500) and i + 1 < tries:
+            # (A 404 that is GoatCounter's HTML page, not its JSON error, is a passing hiccup: the readership page stopped on
+            # one, 2026-12-21 19:07 UTC.)
+            if (e.code == 429 or e.code >= 500 or (e.code == 404 and body.startswith("<"))) and i + 1 < tries:
                 time.sleep(min(int(e.headers.get("Retry-After") or 0) or 5 * (i + 1), 60))
                 continue
             raise RuntimeError(f"HTTP {e.code} {body or e.reason} ({query.split('?')[0]})") from None
