@@ -13,10 +13,15 @@ const STATE = {
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "relay",
-  unsigned: [{ law: "During the session, not signed in 3 days: becomes law", tip: "Not counting Sundays." }, { dies: "Not signed 20 days after the session: dies (pocket veto)", term: "pocket veto", tip: "Most bills pass in the session's last days. The governor then has 20 days, and a bill not signed by then dies, with no veto to override." }],
+  // (Voters ended the pocket veto in November 2026: Constitutional Amendment 1, HJR 2 of 2025, Art. IV sec. 22 B and D,
+  // certified 2026-11-24. From the 2027 session a bill the governor doesn't veto within 20 days after the session becomes
+  // law, and a veto must give a substantive explanation. Older sessions' bills keep the old rule: `oldRule()`.)
+  unsigned: [{ law: "During the session, not signed in 3 days: becomes law", tip: "Not counting Sundays." }, { law: "Not vetoed 20 days after the session: becomes law", term: "becomes law", tip: "From 2027. Voters ended the pocket veto in 2026: before then, a bill the governor didn't sign within the 20 days died. A veto must now come with an explanation." }],
+  oldRule: (session) => +session < 2027,
   // A pocket veto's bill panel says why there's no veto message (tracker.html's pocketNote(); only where the
   // bill's history says "pocket veto"; "Pocket veto" is explained by the unsigned line's tip above).
   pocketVeto: "Pocket veto: the governor didn't sign it within 20 days after the session ended, so no message was issued.",
+  pocketVetoTip: "Until 2026, a bill the governor didn't sign within 20 days after the session died, with no veto to override. Voters ended this in 2026.",
   override: "Two-thirds can override",
   titles: { S: "Sen.", H: "Rep." },
   memberWords: { S: "state senator", H: "state representative" },
@@ -77,8 +82,8 @@ const STATE = {
   sessionEnds: (year) => STATE.plusDays(STATE.opens(year), year % 2 ? 60 : 30),
   // The governor has 3 days (not counting Sundays) to sign or veto a bill presented during the session; one not returned
   // becomes law without a signature. A bill presented in the session's last 3 days, or after it, has 20 days after
-  // adjournment, and one not signed by then is vetoed (a pocket veto). The governor can veto items of an appropriation
-  // bill (Constitution, Art. IV, sec. 22).
+  // adjournment: until 2026 one not signed by then was vetoed (a pocket veto); from 2027 one not vetoed becomes law. The
+  // governor can veto items of an appropriation bill (Constitution, Art. IV, sec. 22).
   govDeadline(iso, session, special) {
     if (!iso) return null;
     // (A special session's 20 days run from its adjournment, and 3 days apply before its last three, but the profile has
@@ -88,7 +93,7 @@ const STATE = {
     if (iso >= STATE.plusDays(end, -3)) return STATE.plusDays(end, 20);
     return STATE.plusWeekdays(iso, 3);
   },
-  dueLabel: () => "Governor's decision due (3 days, not counting Sundays, during the session; 20 days after it for bills passed at its close, which die unless signed)",
+  dueLabel: () => `Governor's decision due (3 days, not counting Sundays, during the session; 20 days after it for bills passed at its close, which ${STATE.oldRule(DATA.session) ? "die unless signed" : "become law unless vetoed"})`,
 
   passedBothBy: (session) => STATE.plusDays(STATE.sessionEnds(session), 20),
   passedBothNote: (live) => live ? "Not yet sent to the governor" : "Never sent to the governor",
@@ -98,14 +103,15 @@ const STATE = {
   waitingLine(live) {
     if (!live) return "";
     const t = isoToday(), end = STATE.sessionEnds(DATA.session), due = STATE.passedBothBy(DATA.session);
-    if (t > end) return t <= due ? `The governor must sign these by ${fmtDate(due)}, or they die` : "";
-    return "Once sent, the governor has 3 days; at the session's end, 20 days to sign, or they die";
+    const old = STATE.oldRule(DATA.session);
+    if (t > end) return t <= due ? (old ? `The governor must sign these by ${fmtDate(due)}, or they die` : `Law unless the governor vetoes them by ${fmtDate(due)}`) : "";
+    return old ? "Once sent, the governor has 3 days; at the session's end, 20 days to sign, or they die" : "Once sent, the governor has 3 days; at the session's end, 20 days to veto, or they become law";
   },
   passedBothGroup: ["Before the governor's deadline", () => "Bills that pass both houses are signed by the presiding officers and go to the governor; most pass in the session's last days, and the governor has 20 days after it ends to act on them."],
   passedBothNext: () => ({
     what: "it goes to the governor, who has 20 days after the session ends to sign or veto most bills.",
     term: "20 days",
-    tip: "That's for bills passed in the session's last 3 days, which is most; a bill not signed by then is vetoed (a pocket veto). Earlier in the session the governor has 3 days, not counting Sundays, or it becomes law without a signature. The governor can veto items in a spending bill. Overriding a veto takes two-thirds of the members present and voting in each house.",
+    tip: "That's for bills passed in the session's last 3 days, which is most; from 2027 a bill not vetoed by then becomes law (before, it died: a pocket veto). Earlier in the session the governor has 3 days, not counting Sundays, or it becomes law without a signature. The governor can veto items in a spending bill. Overriding a veto takes two-thirds of the members present and voting in each house.",
     gov: ["sign it", "veto it"],
     reps: ["urge the governor to sign it", "urge the governor to veto it"],
   }),
@@ -172,7 +178,7 @@ const STATE = {
         [open, "up", LEG, MD(open), odd ? "The 60-day session opens; the governor gives the State of the State." : "The 30-day session opens: budget, appropriation and revenue bills, bills on the governor's call and vetoed bills only."],
         [intro, "down", LEG, MD(intro), "The last day to introduce bills (except the budget and bills on the governor's call)."],
         [adj, "up", LEG, MD(adj), "The session ends at noon. Bills that didn't pass both houses die."],
-        [due, "down", LEG, MD(due), "The governor's last day on the final bills. A bill not signed by now is vetoed (a pocket veto)."],
+        [due, "down", LEG, MD(due), Y < 2027 ? "The governor's last day on the final bills. A bill not signed by now is vetoed (a pocket veto)." : "The governor's last day on the final bills. A bill not vetoed by now becomes law, and each veto comes with an explanation."],
         [`${Y}-07-01`, "up", LEG, "July 1", "The budget year starts; laws without an emergency clause take effect 90 days after the session (mid-May or mid-June)."],
       ],
       note: "The governor has 3 days (not counting Sundays) to act during the session, and 20 days after it ends for bills passed in its last days.",
@@ -205,9 +211,9 @@ const STATE = {
     "Reported by its last committee and waiting for a vote on the floor.",
     "Passed the House or the Senate, but not both. Both houses have to pass the same text.",
     "Passed both houses. It goes to the governor.",
-    "With the governor, who has 3 days to act during the session, or 20 days after it ends for bills passed at its close; a bill not signed then is vetoed.",
+    "With the governor, who has 3 days to act during the session, or 20 days after it ends for bills passed at its close. From 2027 a bill not vetoed then becomes law; before, one not signed died (a pocket veto).",
     "Became law, with a chapter number in that year's session laws: signed, law without the governor's signature during the session, or over a veto.",
-    "Vetoed by the governor, including pocket vetoes (not signed within 20 days after the session). Overriding a veto takes two-thirds of the members present and voting in each house.",
+    "Vetoed by the governor, including pocket vetoes before 2027 (not signed within 20 days after the session). Overriding a veto takes two-thirds of the members present and voting in each house.",
   ],
   pastStageTips: [
     "Never got out of committee before the session ended.",

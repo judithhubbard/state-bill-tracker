@@ -85,8 +85,10 @@ const STATE = {
     if (!iso) return null;
     const end = STATE.sessionEnds(+iso.slice(0, 4)), six = STATE.plusWeekdays(iso, 6);
     // The ten days run from the adjournment, whenever the bill arrived (a delivery after them is a special session's).
-    // They're only for a bill presented "within five days before the final adjournment" (counted here as calendar days;
-    // a 1949 opinion, State ex rel. Crenshaw v. Joseph, may have read them as legislative days) or after it; an earlier
+    // They're only for a bill presented "within five days before the final adjournment" (calendar days here: no holding
+    // says otherwise, and the courts read sec. 125's other periods as calendar days: the six days without Sundays,
+    // Opinion of the Justices No. 104, 252 Ala. 541 (1949), quoting State ex rel. Crenshaw v. Joseph (1911); the ten days
+    // with Sundays, State v. Eley, 423 So.2d 303 (Ala. Crim. App. 1982), review denied) or after it; an earlier
     // bill whose 6 days run past the adjournment isn't a law unless signed by then (sec. 125). Recesses aren't modeled.
     const after = STATE.plusDays(end, 10);
     if (iso > after) return six;

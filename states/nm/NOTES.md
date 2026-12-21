@@ -57,7 +57,14 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Governor presides over the Senate); the Legislature elected in November 2026 organizes in January 2027: update `LEADERS`.
   Governor Michelle Lujan Grisham (D), term-limited: a new governor takes office January 1, 2027: add them to `GOVERNORS` and
   legislatures.json. Governor 3 days (Sundays excepted) in session, else law without signature; 20 days after adjournment
-  for bills passed in its last 3 days, then a pocket veto (`govDeadline()`); override two-thirds. The governor's phone,
+  for bills passed in its last 3 days, then a pocket veto (`govDeadline()`); override two-thirds. **The pocket veto ends
+  with the 2027 session** (2026-12-21): voters approved Constitutional Amendment 1 (HJR 2 of 2025, Art. IV sec. 22 B and
+  D; certified by the State Canvassing Board 2026-11-24; the Legislative Council Service's booklet: amendments take
+  effect on approval): a bill presented in the last 3 days becomes law unless vetoed within 20 days after adjournment,
+  and every veto, whole or line-item, includes a substantive explanation. profile.js's `oldRule(session)` (before 2027)
+  keeps the old wording for older sessions; `pocketVetoTip` explains older pocket vetoes. **After the 2027 session's 20
+  days (about April 2027):** read how the Legislature's pages record a bill that became law this way, and check the
+  converter makes it a law (stage 5, not "Sent to the governor, no action"). The governor's phone,
   address and contact page are from governor.state.nm.us/contact-the-governor/ (checked by program 2026-11-13, not by the
   owner). Places (`towns.py`): cities, towns, villages, Census-designated places and counties, separate Senate (42) and
   House (70) lists.

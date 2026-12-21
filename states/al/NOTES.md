@@ -48,7 +48,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   newest text PDF, the introduced PDF and the Secretary of State's act page. Earlier years linked by identical short title
   (four words or more), never laws or appropriations. Governor (Kay Ivey, term-limited; a new governor takes office in
   January 2027: add to `GOVERNORS` and legislatures.json) 6 days (Sundays excepted) in session; 10 days after adjournment,
-  then a pocket veto; override a majority of each house's members ("majority"). Leaders: Speaker Nathaniel Ledbetter,
+  then a pocket veto (sec. 125; checked 2026-12-21: the six days are calendar days without Sundays, Opinion of the
+  Justices No. 104, 252 Ala. 541 (1949); the ten days count Sundays and need approval and deposit with the Secretary of
+  State, State v. Eley, 423 So.2d 303 (Ala. Crim. App. 1982), Ex parte Coker, 575 So.2d 43 (Ala. 1990); no holding says
+  whether the "five days before the final adjournment" are calendar or legislative days: calendar here); override a majority of each house's members ("majority"). Leaders: Speaker Nathaniel Ledbetter,
   President Pro Tempore Garlan Gudger (the members list also gives Matt Woods that title; dropped); the Legislature elected
   November 2026 organizes in January 2027. Totals (Act-numbered bills, as the data has them): 2024 302 laws and 17
   amendments (Acts on bills; Act numbers up to 453 include joint resolutions, not downloaded), 1 pocket veto (HB 446); 2025
