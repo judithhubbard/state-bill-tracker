@@ -168,7 +168,7 @@ def main(args):
         if out_of_time(limit):
             break
     open(os.path.join(P.DATA, "last_checked"), "w").write(datetime.now(timezone.utc).isoformat(timespec="seconds"))
-    print(f"read {read} bills' details; {c.count} requests")
+    print(f"read {read} bills' details; {LG.summary(c)}", flush=True)
 
 
 if __name__ == "__main__":

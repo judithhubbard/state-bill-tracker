@@ -22,10 +22,21 @@ class LegistarError(Exception):
     pass
 
 
+def summary(c):
+    """The run's requests in one line: how long answers took, how many were slow, refused or failed."""
+    import collections
+    ref = collections.Counter(c.refused)
+    return (f"{c.count} requests, answers {c.waited / max(1, c.count):.1f} s on average, {c.slow} over 10 s, "
+            f"{c.failed} timed out or failed" + (f", refused (403): {dict(ref)}" if ref else ""))
+
+
 class Client:
     def __init__(self, client):
         self.client = client
         self.count = 0
+        # (How long answers take and what's refused, for the run's last line: 2026-12-21, from GitHub's machines NYC's
+        # answered about one request in 16 seconds and refused some; from the owner's computer, one a second.)
+        self.waited, self.slow, self.refused, self.failed = 0.0, 0, [], 0
         self._last = 0.0
         self._tok = ""
         if client in TOKENS:
@@ -56,13 +67,22 @@ class Client:
             self.count += 1
             try:
                 with urllib.request.urlopen(req, timeout=90) as r:
-                    return json.loads(r.read().decode("utf-8"))
+                    out = json.loads(r.read().decode("utf-8"))
+                took = time.time() - self._last
+                self.waited += took
+                self.slow += took > 10
+                return out
             except urllib.error.HTTPError as e:
+                self.waited += time.time() - self._last
+                if e.code == 403:
+                    self.refused.append(path.split("/")[0] + ("/<id>/" + path.split("/")[2] if path.count("/") >= 2 else ""))
                 if e.code in (429, 500, 502, 503, 504) and i + 1 < tries:
                     time.sleep(10 * (i + 1))
                     continue
                 raise LegistarError(f"{path}: HTTP {e.code}") from None
             except (urllib.error.URLError, TimeoutError, OSError) as e:
+                self.waited += time.time() - self._last
+                self.failed += 1
                 if i + 1 < tries:
                     time.sleep(10 * (i + 1))
                     continue
