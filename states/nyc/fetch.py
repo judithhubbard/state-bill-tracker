@@ -120,7 +120,12 @@ def main(args):
         save(os.path.join(ROOT, "officerecords.json"), orc)
         save(os.path.join(ROOT, "bodies.json"), c.all_pages("bodies"))
         ids = sorted({r["OfficeRecordPersonId"] for r in orc if r.get("OfficeRecordBodyName") == "City Council"})
-        save(os.path.join(ROOT, "persons.json"), [c.get(f"persons/{i}") for i in ids])
+        # (Members' phones and offices. 2026-12-21: refused (HTTP 403) from GitHub's machines though it answers from the
+        # owner's computer: the run goes on with the last copy rather than stopping; not worked around: NOTES.md.)
+        try:
+            save(os.path.join(ROOT, "persons.json"), [c.get(f"persons/{i}") for i in ids])
+        except LG.LegistarError as e:
+            print(f"members' phones and offices not read ({e}): the last copy kept")
         meta["people"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
         save(meta_path, meta)
 
