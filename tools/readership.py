@@ -433,7 +433,10 @@ def build(gp, cr, gs, em, now):
                  f'({back_days.get(ti, 0):,} back again), {plural(pd.get(ti, 0), "page visit")}, {plural(opened_today, "bill")} opened.</p>')
     people = [(d, uday.get(d, 0), f"{short(d)}: {uday.get(d, 0):,} visitors ({back_days.get(d, 0):,} back again), "
                f"{pd.get(d, 0):,} page visits") for d in span_days]
-    body += '<h3>Visitors a day</h3>' + bars(people, unit="visitors")
+    # (Page visits a day beside it, 2026-12-21, the owner asked for one like it.)
+    visits_day = [(d, pd.get(d, 0), f"{short(d)}: {pd.get(d, 0):,} page visits, {uday.get(d, 0):,} visitors") for d in span_days]
+    body += ('<div class=two><div><h3>Visitors a day</h3>' + bars(people, unit="visitors") + '</div>'
+             + '<div><h3>Page visits a day</h3>' + bars(visits_day, unit="page visits") + '</div></div>')
     # Where they came from (each page's referrers) and where they are (US states, page visits only).
     rrows = []
     for lab, got in sorted(gp["landed"].items(), key=lambda x: -sum(x[1].values()))[:14]:
