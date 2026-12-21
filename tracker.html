@@ -7070,7 +7070,10 @@ function nextSteps(b, bare = false) {
   if (!plan) {
     const lap = lapsedAmend(b), ph = partHead(b);
     const om = omniStuckLine(b);
-    return `<div class="next nx done">${roadPic(b, (!DATA.current && b.stage <= 2) || !!lap)}${differNote(b)}${vetoDay(b)}${vetoTop(b)}${lap ? `<div class="nxb"><p class="t">${esc(lap)}</p></div>` : ph || om ? `<div class="nxb">${ph}${om}</div>` : ""}</div>`;
+    // (A law's outcome in words, as a current session's decided bill has it: "Became law over the Mayor's veto Jan 29,
+    // 2026 · Local Law 66 of 2026". Until 2026-12-21 a past session's law said it only in the road's last step's tip.)
+    const D = b.dates, won = b.stage === 5 ? `${lawLine(b)}${D.signed ? ` ${fmtDate(D.signed)}` : ""}${b.chapter ? ` · ${lawNo(b.chapter)}` : ""}` : "";
+    return `<div class="next nx done">${roadPic(b, (!DATA.current && b.stage <= 2) || !!lap)}${differNote(b)}${vetoDay(b)}${vetoTop(b)}${lap ? `<div class="nxb"><p class="t">${esc(lap)}</p></div>` : ph || om ? `<div class="nxb">${ph}${om}</div>` : won ? `<div class="nxb"><p class="t">${esc(won)}</p></div>` : ""}</div>`;
   }
   plan.book.ifSupport = !side;
   // (Its contents in an omnibus bill still moving, plan.via: its own road stopped; where it went, then that bill's step.)
