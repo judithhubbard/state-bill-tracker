@@ -114,6 +114,21 @@ def seats_on(day):
     return out
 
 
+_TERM_SEATS = {}
+
+
+def term_seats(day):
+    """{PersonId: seat} from the contact file of the term holding a day (2022-23's members who left in 2023, as Ari Kagan
+    or Kristin Richardson Jordan, have office records without a district: their seats are in contacts_2022.json, from
+    the archived district pages, 2026-12-20)."""
+    y = int(day[:4])
+    s = P.session_of(y)
+    if s not in _TERM_SEATS:
+        c = _load(os.path.join(P.DATA, f"contacts_{s}.json"), {}) or {}
+        _TERM_SEATS[s] = {v["id"]: k for k, v in (c.get("people") or {}).items() if v.get("id")}
+    return _TERM_SEATS[s]
+
+
 def vote_of(rows, day, label, kind, comm=""):
     """A roll call in the shared shape: [house, "F" or "C", label, day, yes, no, [[seat, "N"/"A"/"B"], ...](, "P"/"F")]."""
     if not rows:
@@ -127,7 +142,8 @@ def vote_of(rows, day, label, kind, comm=""):
         val = v.get("VoteValueName") or ""
         if val == "Affirmative":
             continue
-        s = seat.get(v.get("VotePersonId")) or (who.get(v.get("VotePersonId")) or (None,))[0] or f"{H}?{clean(v.get('VotePersonName'))}"
+        s = (seat.get(v.get("VotePersonId")) or (who.get(v.get("VotePersonId")) or (None,))[0]
+             or term_seats(day).get(v.get("VotePersonId")) or f"{H}?{clean(v.get('VotePersonName'))}")
         names.append([s, "N" if val == "Negative" else "B" if val in ("Abstain", "Present", "Conflict") else "A"])
     v = [H, kind, label, day, yes, no, sorted(names)]
     if kind == "C":
