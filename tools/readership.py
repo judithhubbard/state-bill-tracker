@@ -226,7 +226,7 @@ def google_token(sa):
 D1_SQL = [
     ("people", "one", "SELECT COUNT(*) n, COALESCE(SUM(often = 'd'), 0) daily, COALESCE(SUM(often = 'w'), 0) weekly, COALESCE(SUM(stars), 0) stars FROM people"),
     ("joined", "all", "SELECT date(created / 1000, 'unixepoch') day, COUNT(*) n FROM people GROUP BY day ORDER BY day"),
-    ("waiting", "n", "SELECT COUNT(*) n FROM asks WHERE expires > CAST(strftime('%s','now') AS INTEGER) * 1000"),
+    ("waiting", "n", "SELECT COUNT(DISTINCT email) n FROM asks WHERE expires > CAST(strftime('%s','now') AS INTEGER) * 1000 AND email NOT IN (SELECT email FROM people)"),
     ("follow", "one", "SELECT (SELECT COUNT(*) FROM bills) bills, (SELECT COUNT(DISTINCT person) FROM bills) bill_people, (SELECT COUNT(DISTINCT person) FROM lists) list_people, (SELECT COUNT(DISTINCT slug) FROM lists) lists, (SELECT COUNT(DISTINCT person) FROM members) member_people, (SELECT COUNT(DISTINCT member) FROM members) members, (SELECT COUNT(DISTINCT bill) FROM follows) followed"),
     ("tallies", "all", "SELECT k, n FROM hits WHERE k LIKE 'sent%' OR k LIKE 'mail%' OR k LIKE 'unsub%' ORDER BY k"),
     ("blocked", "all", "SELECT day, why, COUNT(*) n FROM blocked GROUP BY day, why ORDER BY day"),
@@ -398,7 +398,6 @@ def build(gp, cr, gs, em, now):
     # ---- 1. Who came ----
     visits = sum(r["count"] for r in pages)
     pd = by_day(pages)
-    subs = em["people"]["n"] if isinstance(em, dict) else None
     # Different visitors (the owner, 2026-12-18: "I want to know unique visitors"): the counter on every page sends one
     # event with the periods new to the browser, unique/dwm, unique/dw or unique/d (site_meta.counter_tag()), so a
     # week's events with "w" are that week's different browsers. One with "d" but no "m" is a browser already counted
@@ -651,6 +650,9 @@ def build(gp, cr, gs, em, now):
     glance.insert(1, ("Visits from Google", sum((gp["landed"].get("Google search") or {}).values()),
                       f"since {short(first.isoformat())}; other searches and AI chats in Who came", "who-came"))
     glance.append(("Bills opened", n_open, f"since {short(first.isoformat())}", "did-they-find-something"))
+    # (Legislator and governor pages, 2026-12-21, the owner: they had become a large part of the visits.)
+    glance.append(("Legislator pages viewed", sum(r["count"] for r, _ in kinds.get("Legislator and governor pages", [])),
+                   f"since {short(first.isoformat())}, governors’ too", "what-they-came-for"))
     parts.append(section("Did they find something", fb,
                          f"{plural(n_open, 'bill')} opened in all. A part counts once for each bill it was opened in."))
 
@@ -669,12 +671,8 @@ def build(gp, cr, gs, em, now):
     head = ('<div class="frow fhead"><div class=flab></div><div class=fbar></div>' + ('<div class=fn>Last 7 days</div>' if two else "")
             + f'<div class=fn>{unit}</div></div>')
     ab = '<div class=funnel>' + head + frows + "</div>"
-    kept = [("starred a bill", ppl("starred") if p_from else (reach.get("starred") or {}).get("count", 0)),
-            ("followed a legislator or the governor", sum(pfollow.values()) + evc("your-legislators/followed")),
-            ("followed a shared list", sum(lfollow.values())),
-            ("followed an issue", sum(ifollow.values()))]
-    ab += (f'<p><b>Kept track:</b> {"; ".join(f"{n:,} {lab}" for lab, n in kept)}'
-           + (f'; {plural(subs, "email subscriber")} now' if subs is not None else "") + ".</p>")
+    # (The "Kept track" line of Star and Follow clicks is gone (2026-12-20, the owner: "just the emails"): clicks aren't
+    # people, and follows without email stay in each browser. Email follows: "What subscribers follow" below.)
     order = sorted(acted, key=lambda b: tuple(-acted[b].get(s, 0) for s in ("did", "sent", "write", "box", "side")))
     if order:
         arows = [(bill_label(*b), opened.get(b, 0), *[acted[b].get(s, 0) for s in STEP_NAMES]) for b in order[:15]]
@@ -712,6 +710,12 @@ def build(gp, cr, gs, em, now):
         ("Marked all seen", lambda k: k == "your-bills/marked all seen"),
         ("Shared their bills", lambda k: k in ("your-bills/shared", "your-bills/shared for a group") or k.startswith("your-bills/share by")),
         ("Opened “Use on another device”", lambda k: k == "copy/opened"),
+        # (Star and Follow clicks, moved here from the "Kept track" line, 2026-12-20, the owner: counted, but not beside
+        # the email subscribers' follows, since clicks aren't people.)
+        ("Starred a bill", lambda k: k.startswith("starred/")),
+        ("Followed a legislator or the governor", lambda k: k.startswith("followed-person/") or k == "your-legislators/followed"),
+        ("Followed a shared list", lambda k: k.startswith("list/followed/")),
+        ("Followed an issue", lambda k: k.startswith("followed-issue/")),
         ("Unstarred a bill", lambda k: k.startswith("unstarred/")),
         ("Opened a bill from a person’s page", lambda k: k == "person/opened a bill"),
         ("Searched a person’s bills", lambda k: k == "governor/searched"),
@@ -791,11 +795,12 @@ def build(gp, cr, gs, em, now):
                # (Each kind of follow with the people who use it, 2026-12-20, the owner: one line had run them together.
                # bill_people is new then: "—" until the email Worker answers with it.)
                + "<p><b>What subscribers follow</b></p>"
-               + table("Follows", [("Starred bills", f.get("bill_people", "—"), f.get("bills", 0)),
-                                   ("Shared lists", f.get("list_people", 0), f.get("lists", 0)),
-                                   ("Legislators and governors", f.get("member_people", 0), f.get("members", 0))],
-                       ["People", "Following"])
-               + f'<p class=note>{f.get("followed", 0):,} bills in all get emails.'
+               + table("How they follow", [("Starred bills", f.get("bill_people", "—"), f.get("bills", 0)),
+                                           ("Shared lists", f.get("list_people", 0), f.get("lists", 0)),
+                                           ("Legislators and governors", f.get("member_people", 0), f.get("members", 0))],
+                       ["Subscribers", "Bills, lists or people followed"])
+               + f'<p class=note>Together that’s {f.get("followed", 0):,} bills, since following a legislator covers every '
+               f'bill they sponsor.'
                + ("" if em.get("open", True) else " Sign-ups are still limited to the test addresses.")
                + (" Emails a day before the Worker’s next upload: only the last two days were kept." if not conf else "")
                + "</p>")
