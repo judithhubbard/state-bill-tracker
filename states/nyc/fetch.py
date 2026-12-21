@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Download the New York City Council's local law bills ("Introductions") from its Legistar Web API (states/legistar.py;
-notes/nyc-council-survey.md). Two-year sessions from January 1 of the even year (2026 is 2026-27); bills are numbered
-afresh each session ("Int 1252-2026", the suffix the year it was introduced) and die on December 31 of the odd year
+notes/nyc-council-survey.md). Sessions are Council terms (profile.py: 2022-23, 2024-25, 2026-29); bills are numbered
+afresh each session ("Int 1252-2026", the suffix the year it was introduced) and die on December 31 of its last year
 ("Filed (End of Session)"). Sessions in the window (states/window.py: any year in it): 2022, 2024, 2026.
 
 Each run, for each session:
