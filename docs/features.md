@@ -2317,6 +2317,15 @@ committees and latest bills (five, or three where a state has over 260 members) 
 "Loading bills…" (build_data.py's `person_words()`); tracker.html's card replaces it. Kept short: a state's members are all
 in one people.json, which the Pages Function reads.
 
+**Links search engines can follow (2026-12-21, the owner):** Search Console found legislators' pages only in the sitemap
+("Referring page: None detected") and left them "Discovered - currently not indexed": every link to them was drawn by
+the script. Now in plain HTML: /<st>/legislators/ (build_data.py's `legislators_page()`: every member by chamber and
+seat, and the governor; "Members of Congress", "Council members"), linked from every state page's footer
+("Legislators · How laws are made · About"); each sponsor's name on a bill page links their page (bill_worker.js's
+`billParts()`, from the status row's sponsors). The How tab is also a page, /<st>/how/ (`how_page()`: the tab's steps
+and "How to have an impact", the same text), and /how/ (how_site.py) lists every place's; the front page's footer links
+/how/ and /compare/.
+
 **Where a legislator represents (2026-12-13, the owner: "Ithaca legislators" should find them, no page per county):** a
 line under the seat on a member's card (tracker.html's `renderPerson()`, `.pplaces`, current members only), in the words for
 search engines and at the end of the page's description: "Represents Ithaca, Cortland and Dryden, in Tompkins and Cortland

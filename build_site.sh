@@ -92,6 +92,8 @@ echo "rebuilt:${REBUILT:- none}"
 python3 issues_site.py "$OUT" || echo "issue pages: BUILD FAILED"
 # How the states compare (/compare/), from each built state's data/compare.json; compare/summary.json feeds the front page.
 python3 compare_site.py "$OUT" || echo "compare page: BUILD FAILED"
+# How a bill becomes law in each state (/how/), linking each built state's own How page (/<st>/how/).
+python3 how_site.py "$OUT" || echo "how page: BUILD FAILED"
 # The front page's "Find a bill" data (search/<st>.json), from each built state's live status_<session>.json.
 python3 search_site.py "$OUT" || echo "search data: BUILD FAILED"
 # Where each bill is, for /list/, /your-bills/, the list editor and the front page's "Your bills": /status.json names every
@@ -141,7 +143,7 @@ page = page.replace("/*rows.css*/", open("lists_pages/rows.css").read(), 1)
 page = page.replace("LISTS_API_URL", os.environ.get("LISTS_API", "https://state-lists.lists-worker.workers.dev"), 1)
 items, power, after = [], {}, {}
 for s in sorted(os.listdir(out)):
-    if len(s) in (2, 3) and os.path.exists(os.path.join(out, s, "index.html")):
+    if len(s) in (2, 3) and os.path.isdir(os.path.join("states", s)) and os.path.exists(os.path.join(out, s, "index.html")):
         P = importlib.import_module(f"states.{s}.profile")
         # Party control for the map's colors (balance.py), from the latest member list. Congress (/us/) gets its own
         # tile on the map, colored from the House, the Senate and the President.
@@ -167,7 +169,7 @@ blocks = {g: "".join(i for gg, _, i in sorted(items) if gg == g) for g in ("fede
 # session, 2015 on), for the map's earlier years; only the states built in this run, with each year's day ("_asOf"; the
 # file's "_source" stays out). About 80 KB raw for 11 years, under 5 KB compressed.
 try:
-    shown = {s for s in os.listdir(out) if len(s) in (2, 3) and os.path.exists(os.path.join(out, s, "index.html"))}
+    shown = {s for s in os.listdir(out) if len(s) in (2, 3) and os.path.isdir(os.path.join("states", s)) and os.path.exists(os.path.join(out, s, "index.html"))}
     past = {y: {k: v for k, v in states.items() if k == "_asOf" or k in shown}
             for y, states in json.load(open(os.path.join("states", "party_history.json"))).items()}
 except (OSError, ValueError):

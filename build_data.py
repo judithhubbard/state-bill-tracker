@@ -580,6 +580,9 @@ def github_page(html, meta=""):
     nav = ('<nav class="home-link" id="siteNav" aria-label="Site" hidden><a id="siteHome" href="../">&larr; State Bill Tracker</a>'
            '<a id="siteYours" href="../your-bills/">Your bills</a><a id="siteReps" href="../your-legislators/">Your legislators</a><a id="siteAboutTop" href="../about/">About</a></nav>')
     assert nav in html, "tracker.html's site links changed: update github_page()"
+    # (The footer's link to the list of members, legislators_page(): what the state calls them.)
+    html = html.replace('id="siteLegs" href="legislators/">Legislators</a>', f'id="siteLegs" href="legislators/">{members_word()}</a>', 1)
+    html = html.replace('id="siteLegs" href="../legislators/">Legislators</a>', f'id="siteLegs" href="../legislators/">{members_word()}</a>', 1)
     html = html.replace(nav, f'<nav class="home-link" id="siteNav" aria-label="Site"><a id="siteHome" href="{html_escape(urljoin(P.SITE_URL, "../"))}">&larr; State Bill Tracker</a>'
                         f'<a id="siteYours" href="{html_escape(urljoin(P.SITE_URL, "../your-bills/"))}">Your bills</a>'
                         f'<a id="siteReps" href="{html_escape(urljoin(P.SITE_URL, "../your-legislators/"))}">Your legislators</a>'
@@ -3332,11 +3335,8 @@ def status_sponsors(cells, legs):
     return out
 
 
-def person_words(leg, inputs, legs, session, each=5):
-    """The words about a legislator in their page itself, shown while it loads and read by search engines (2026-12-10, the
-    owner; as the bill pages have): name, party, seat, committees, and their latest bills. Short: every member's are in one
-    file, people.json, which the Pages Function reads (its 10 ms a request)."""
-    from html import escape, unescape
+def seat_words(leg):
+    """A member's seat in words: "Assembly District 125", "Senate, 8th Middlesex district"."""
     house = leg["house"]
     if STATE == "dc":
         seat = "Council of the District of Columbia"
@@ -3351,6 +3351,126 @@ def person_words(leg, inputs, legs, session, each=5):
             n = json.load(open(path)).get(house, {}).get(str(leg["district"]))
         chamber = "Senate" if house == "S" else getattr(P, "LOWER_NAME", "Assembly")
         seat = f"{chamber}, {n} district" if n and len(n) > 1 and not re.fullmatch(r"\d+[A-Z]", n) else f'{chamber} District {n or leg["district"]}'
+    return seat
+
+
+def seat_short(leg):
+    """The seat in a list under its chamber's heading: "12", "8th Middlesex" (seat_words() without the chamber's name)."""
+    if STATE == "dc":  # (wards 1-8 and the five at-large seats, 9a-9e: district_names.json)
+        n = json.load(open(P.DISTRICT_NAMES_PATH)).get(leg["house"], {}).get(re.match(r"\d+", str(leg["district"])).group(), "")
+        return n or str(leg["district"])
+    s = seat_words(leg)
+    for c in ("Senate", "House", "Assembly", getattr(P, "LOWER_NAME", "Assembly")):
+        if s.startswith(c + ", ") or s.startswith(c + " "):
+            s = s[len(c) + 1:].lstrip(", ").strip()
+            break
+    s = re.sub(r"^District ", "", s)
+    return re.sub(r" district$", "", s)
+
+
+def how_page(template):
+    """/<st>/how/: the How tab's own words as a page of their own, "How a bill becomes law in Ohio" (2026-12-21, the owner:
+    the tab is the state page's /#how, which search engines can't tell from the state page). The steps and how to have an
+    impact, as the tab shows them (the same text: states/<st>/how.html, else New York's in tracker.html); its buttons and
+    the drawings the script makes are left out, and an explained word keeps its words. Links to the main page, /how/."""
+    from html import escape
+    start = template.find('<section class="howview" id="view-how"')
+    if start < 0:
+        return None
+    sec = template[start:template.index("</section>", start)]
+    parts = re.split(r'(<div class="howsec"[^>]*id="[^"]+"[^>]*>)', sec)
+    keep = []
+    for i in range(1, len(parts), 2):
+        if re.search(r'id="(howSteps|impact)"', parts[i]):
+            keep.append(parts[i].replace(" hidden", "") + parts[i + 1])
+    body = "".join(keep)
+    if "<li" not in body:
+        return None
+    body = re.sub(r"<button\b.*?</button>", "", body, flags=re.S)
+    body = re.sub(r'<span class="term"[^>]*>(.*?)</span>', r"\1", body, flags=re.S)
+    body = re.sub(r'<div class="howsec"[^>]*>', "<div>", body)
+    body = re.sub(r"</div>\s*$", "", body.strip())  # (the last section's closing tag, where the split left one over)
+    name = getattr(P, "STATE_NAME_IN", P.STATE_NAME)
+    title = "How a bill becomes law in Congress" if P.STATE_NAME == "Congress" else f"How a bill becomes law in {name}"
+    desc = (f"How a bill becomes law in {name}, step by step: committees, floor votes, "
+            + ("the President" if P.STATE_NAME == "Congress" else f"the {GOV_SLUG}") + "'s decision, and how to have an impact.")
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(title)} · State Bill Tracker</title>
+{ROBOTS_META.strip()}{page_meta(f"{title} · State Bill Tracker", desc, "how/")}
+<style>
+:root {{ --bg: #f5f7f8; --fg: #132a2e; --muted: #46575c; --link: #00777e; --rule: #dde4e7; color-scheme: light; }}
+@media (prefers-color-scheme: dark) {{ :root {{ --bg: #0f1515; --fg: #e4eded; --muted: #a2b3b5; --link: #4cc3be; --rule: #2b3739; color-scheme: dark; }} }}
+body {{ margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 32px max(16px, env(safe-area-inset-left, 0px)); }}
+main {{ max-width: 680px; margin: 0 auto; }} h1 {{ font-size: 28px; line-height: 1.25; margin: 12px 0 16px; }}
+h2 {{ font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 32px 0 8px; padding-top: 14px; border-top: 1px solid var(--rule); }}
+ol, ul {{ padding-left: 1.3em; }} li {{ margin: 0 0 12px; }} a {{ color: var(--link); font-weight: 600; }} p {{ margin: 0 0 12px; }}
+nav.more {{ margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 6px 18px; }}
+</style></head><body><main>
+<a href="../">&larr; {escape(P.SITE_NAME)}</a>
+<h1>{escape(title)}</h1>
+{body}
+<nav class="more"><a href="../">{escape(state_words())}</a><a href="../legislators/">{escape(members_word())}</a><a href="../../how/">How it works in other states</a></nav>
+</main></body></html>
+"""
+
+
+def members_word():
+    """What a state's members are called in the list's title and the footer's link: "Legislators", "Members of
+    Congress", "Council members"."""
+    if P.STATE_NAME == "Congress":
+        return "Members of Congress"
+    return "Council members" if getattr(P, "LOWER_NAME", "") == "Council" else "Legislators"
+
+
+def legislators_page(legs, gov_name):
+    """/<st>/legislators/: every member, by chamber and seat, each a link to their page, and the governor's (2026-12-21,
+    the owner: Search Console found members' pages only in the sitemap, "Referring page: None detected", and left them
+    "Discovered - currently not indexed"; the state page's footer links here). Plain HTML, read whole by search engines."""
+    from html import escape
+    word = members_word()
+    lower = getattr(P, "LOWER_NAME", "Assembly")
+    names = {"S": "Senate", "A": lower, "H": "House"} if P.STATE_NAME != "Congress" else {"S": "Senate", "H": "House"}
+    if lower in ("Legislature", "Council"):
+        names = {h: "" for h in names}
+    dist = lambda l: [int(x) if x.isdigit() else x for x in re.findall(r"\d+|\D+", str(l["district"]))]
+    groups = []
+    for house in sorted({l["house"] for l in legs}, key=lambda h: (h != "S", h)):
+        rows = sorted((l for l in legs if l["house"] == house), key=lambda l: (dist(l), l["name"]))
+        items = "\n".join(f'<tr><td>{escape(seat_short(l))}</td><td><a href="../{l["slug"]}/">{escape(l["name"])}</a> <span>{escape(l.get("party") or "")}</span></td></tr>' for l in rows)
+        head = names.get(house, house)
+        groups.append((f"<h2>{escape(head)} ({len(rows)})</h2>" if head and len({l["house"] for l in legs}) > 1 else "") + f"<table>{items}</table>")
+    gov = f'<p><a href="../{GOV_SLUG}/">{escape(gov_name)}</a></p>' if gov_name else ""
+    title = word if P.STATE_NAME == "Congress" else f"{P.STATE_NAME} {word if word.startswith('Council') else word.lower()}"
+    desc = f"Every member of the {P.LEGISLATURE}" + (f" and {gov_name}" if gov_name else "") + ": their seats, parties, bills and how to get in touch."
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(title)} · {P.SITE_NAME}</title>
+{ROBOTS_META.strip()}{page_meta(f"{title} · State Bill Tracker", desc, "legislators/")}
+<style>
+:root {{ --bg: #f5f7f8; --fg: #132a2e; --muted: #46575c; --link: #00777e; --rule: #dde4e7; color-scheme: light; }}
+@media (prefers-color-scheme: dark) {{ :root {{ --bg: #0f1515; --fg: #e4eded; --muted: #a2b3b5; --link: #4cc3be; --rule: #2b3739; color-scheme: dark; }} }}
+body {{ margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 32px max(16px, env(safe-area-inset-left, 0px)); }}
+main {{ max-width: 680px; margin: 0 auto; }} h1 {{ font-size: 26px; line-height: 1.25; margin: 12px 0 8px; }}
+h2 {{ font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 28px 0 6px; padding-top: 12px; border-top: 1px solid var(--rule); }}
+table {{ border-collapse: collapse; }} td {{ padding: 3px 0; vertical-align: baseline; }}
+td:first-child {{ color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; padding-right: 14px; white-space: nowrap; }}
+a {{ color: var(--link); font-weight: 600; }} td span {{ color: var(--muted); font-size: 14px; margin-left: 6px; }} p {{ margin: 0 0 8px; }}
+</style></head><body><main>
+<a href="../">&larr; {escape(P.SITE_NAME)}</a>
+<h1>{escape(title)}</h1>
+{gov}
+{"".join(groups)}
+</main></body></html>
+"""
+
+
+def person_words(leg, inputs, legs, session, each=5):
+    """The words about a legislator in their page itself, shown while it loads and read by search engines (2026-12-10, the
+    owner; as the bill pages have): name, party, seat, committees, and their latest bills. Short: every member's are in one
+    file, people.json, which the Pages Function reads (its 10 ms a request)."""
+    from html import escape, unescape
+    seat = seat_words(leg)
     comms = leg.get("committees") or []
     chairs, sits = [c["name"] for c in comms if c["chair"]], [c["name"] for c in comms if not c["chair"]]
     out = [f'<h1>{escape(leg["title"])} {escape(leg["name"])}</h1>', f'<p>{escape(" · ".join(x for x in (leg.get("party"), seat) if x))}</p>']
@@ -5349,6 +5469,8 @@ def finish(session, core, current, urls):
             # members: {slug: (who, id)}, whole: {slug: html}; a later page at the same address replaces an earlier one,
             # as the files did. A folder the build writes itself (governor/, watchlist/) keeps its file.
             import person_pages
+            person_template = person_template.replace('<a id="siteLegs" href="legislators/"', '<a id="siteLegs" href="../legislators/"', 1)
+            person_template = person_template.replace('<a id="siteHow" href="how/"', '<a id="siteHow" href="../how/"', 1)
             person_base = frame_tabs(person_template, "person").replace(marker, data_tag("../", ' data-base="../"'))
             # (The words about them where the page says "Loading": person_words().)
             opened = re.search(r'<div class="frameload" id="frameLoad">[^<]*</div>', person_base)
@@ -5395,6 +5517,19 @@ def finish(session, core, current, urls):
                     f.write(github_page(page, preload("../") + person_ld(gov_name, GOV_SLUG) + page_meta(f"{gov_name} · {state_words()} · State Bill Tracker",
                                                         f"{gov_name}: the bills waiting for a decision, what was signed and vetoed, and how to get in touch.",
                                                         f"{GOV_SLUG}/")))
+            # /legislators/: every member, linked (legislators_page(); the state page's footer links it, 2026-12-21).
+            if any(leg["slug"] == "legislators" for leg in core["legislators"]):
+                print("   warning: a legislator's page is at /legislators/; no list of members")
+            else:
+                os.makedirs(os.path.join(GITHUB, "legislators"), exist_ok=True)
+                with open(os.path.join(GITHUB, "legislators", "index.html"), "w") as f:
+                    f.write(legislators_page(core["legislators"], "" if any(leg["slug"] == GOV_SLUG for leg in core["legislators"]) else gov_name))
+            # /how/: the How tab as a page of its own (how_page(), 2026-12-21).
+            how_html = how_page(template) if not any(leg["slug"] == "how" for leg in core["legislators"]) else None
+            if how_html:
+                os.makedirs(os.path.join(GITHUB, "how"), exist_ok=True)
+                with open(os.path.join(GITHUB, "how", "index.html"), "w") as f:
+                    f.write(how_html)
             # /watchlist/: the same page, opened to the visitor's own watchlist.
             page = frame_tabs(with_nav(person_template, "../"), "watch").replace(marker, data_tag("../", ' data-base="../"'))
             page = page.replace(f"<title>{P.SITE_NAME}</title>",
@@ -5448,7 +5583,7 @@ def finish(session, core, current, urls):
             if kept or coming:
                 print(f"   {len(kept)} pages kept for members no longer in office or moved, {len(coming)} for members-elect")
             # (A folder the build writes or the Function's routes leave out, _routes.json: a file there, as before.)
-            own = lambda s: os.path.isdir(os.path.join(GITHUB, s)) or s in (GOV_SLUG, "watchlist", "data", "assets", "bill")
+            own = lambda s: os.path.isdir(os.path.join(GITHUB, s)) or s in (GOV_SLUG, "watchlist", "legislators", "how", "data", "assets", "bill")
             packed, left = person_pages.pack(person_page, {s: v for s, v in members.items() if not own(s)},
                                              {s: v for s, v in whole.items() if not own(s)})
             left.update({s: person_page(*v, s) for s, v in members.items() if own(s)})

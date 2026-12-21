@@ -385,8 +385,13 @@ function billParts({ st, name, bill, det }) {
   const steps = (det && det[4]) || [];
   const nums = [full, other].filter(Boolean).map(spaced).join(" / ");
   const where = label || news || "";
+  // (Each sponsor with a page here is a link to it: the status row's sponsors, [[name, party, "kelles/"], ...] (build_data.py's
+  // status_sponsors()). 2026-12-21, the owner: Search Console found legislators' pages only in the sitemap, "Referring
+  // page: None detected", and left them "Discovered - currently not indexed".)
+  const pages = new Map((Array.isArray(bill.row[17]) ? bill.row[17] : []).filter((x) => Array.isArray(x) && x[2]).map((x) => [x[0], x[2]]));
+  const sponsName = (p) => (pages.get(p) && /^[a-z0-9-]+\/$/.test(pages.get(p)) ? `<a href="/${st}/${pages.get(p)}">${esc(p)}</a>` : esc(p));
   const sponsLine = spons.length
-    ? `${esc(spons.join(", "))}${cos > 0 ? `, with ${commas(cos)} co-sponsor${cos === 1 ? "" : "s"}` : ""}.` : "";
+    ? `${spons.map(sponsName).join(", ")}${cos > 0 ? `, with ${commas(cos)} co-sponsor${cos === 1 ? "" : "s"}` : ""}.` : "";
   // (The heading names the bill as the page's title does: "New York S9408 (2025–26) · also A11144B".)
   const n = naming(st, name, bill, det);
   const top = `<p class="where"><a href="/${st}/" style="color: inherit; text-decoration: none">${esc(placeOf(st, name))}</a></p>
