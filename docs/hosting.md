@@ -367,6 +367,9 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   `(ip.src.asnum in {395092 40676 55990 136907 132203 45090 45102 9808 4134}) or (http.user_agent contains "X11; Linux
   x86_64" and http.user_agent contains "Chrome/")`, Managed Challenge. (The rule's name stayed "Shock Hosting scraper";
   notes below calling it "Chrome 145 scraper" mean the same rule.)
+  An hour later the day still headed for ~82,000: ColoCrossing (HostPapa, AS36352, a hosting company: 1,100 requests an
+  hour from 41 addresses) and China Mobile Zhejiang (AS56041, 113 from 10) took their place; both added the same evening
+  (`... 9808 4134 36352 56041}`).
 - **Desktop Linux not counted as people (2026-12-19):** a scraper calling itself Chrome 159 on Linux, from about 150
   rented home and proxy addresses (Cox, AT&T, Charter, Datacamp, HostRoyale), began clicking and scrolling and made
   77% of the people counter's day (GoatCounter's Systems: Linux 421 of 548). site_meta.counter_tag() now sends every
