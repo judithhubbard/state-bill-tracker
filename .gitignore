@@ -203,3 +203,6 @@ data/dc/*
 data/nyc/*
 !data/nyc/district_towns.json
 !data/nyc/district_names.json
+
+# Working notes: their own private repository since 2026-12-21 (github.com/judithhubbard/state-bill-tracker-notes)
+notes/

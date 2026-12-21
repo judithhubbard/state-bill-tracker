@@ -26,6 +26,8 @@ This file holds the standing rules. The detail is in these files; read the one a
 - **states/<st>/NOTES.md**: each state's sources, formats, quirks and totals checked; **states/LEGISCAN.md** for the
   LegiScan states; **states/LIGHT.md** for older years' light records. Read the state's notes before changing its code.
 - **notes/todo.md**: the to-do list ("Open now"). notes/data-requests.md: requests sent to legislatures.
+  **notes/ is its own private repository** (github.com/judithhubbard/state-bill-tracker-notes, since 2026-12-21: the
+  main repository is public); commit and push notes there (`git -C notes ...`), never in the main repository.
 
 When a feature or decision is added, write its paragraph in the matching docs/ file (or the state's NOTES.md), not
 here; add a line here only for a new standing rule. Keep this file under about 25 KB.
