@@ -810,7 +810,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const tiles = document.getElementById("tiles");
 // Cities on the map as dots (the CSS's .cdot): D.C.'s tile, whichever view drew it, becomes one (keeping its hover, its
 // panel in an issue and its link); a city inside a state's tile (CITY_IN) gets a link of its own over the corner.
-const CITY_IN = { NYC: "NY" };
+const CITY_IN = { NYC: "NY", CHI: "IL" };
 function placeCities() {
   const dc = tiles.querySelector('[data-st="dc"]:not(.cdot)');
   if (dc) {
