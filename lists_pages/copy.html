@@ -119,7 +119,7 @@ a { color: var(--navy); }
       if (/:log$/.test(name) && isObj(v)) Object.keys(v).forEach(function (k) { if (Array.isArray(v[k])) acts += v[k].length; });
       try { var m = merge(name, localStorage.getItem(name), theirs); if (m !== null) localStorage.setItem(name, m); } catch (e) {}
     });
-    var parts = [stars + " starred bill" + (stars === 1 ? "" : "s")];
+    var parts = [stars + (stars === 1 ? " bill" : " bills") + " on your watchlist"];
     if (acts) parts.push(acts + " action" + (acts === 1 ? "" : "s"));
     done("Copied to this browser", "Copied " + parts.join(" and ") + ", with your sides, lists and settings, and added to what this browser had. Changes from now on stay on the browser where you make them.");
   }).catch(function (e) {

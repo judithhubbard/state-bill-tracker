@@ -40,7 +40,7 @@ const D = 864e5, iso = (t) => new Date(t).toISOString().slice(0, 10);
 ok((await call("/emails/signup", { email: "nobody@example.com", bills: [] })).status === 200 && !sent.length, "an address not on the test's list gets nothing");
 ok((await call("/emails/signup", { email: "not an address", bills: [] })).status === 400, "a bad address");
 await call("/emails/signup", { email: "Ann@Example.com", bills: ["ny:2025:S120", "us:2025:HR1", "bad"] });
-ok(sent.length === 1 && sent[0].to[0] === "ann@example.com" && sent[0].html.includes("2 starred bills"), "the confirming email");
+ok(sent.length === 1 && sent[0].to[0] === "ann@example.com" && sent[0].html.includes("2 bills on your watchlist"), "the confirming email");
 const t = /t=([0-9a-f]+)/.exec(sent[0].text)[1];
 ok(db.prepare("SELECT COUNT(*) n FROM people").get().n === 0, "nobody is signed up before confirming");
 ok((await call(`/emails/confirm?t=${t}`)).status === 200 && db.prepare("SELECT COUNT(*) n FROM people").get().n === 0, "opening the link alone changes nothing");
@@ -134,7 +134,7 @@ ok(sent[sent.length - 1].subject === "Confirm your bill emails", "a new address:
 const cb = await (await call("/emails/confirm", { t: tok() })).json();
 await call("/emails/signup", { email: "bob@example.com", bills: ["ny:2025:S901"] }, { ip: "21" });
 const si1 = sent[sent.length - 1];
-ok(si1.subject === "Sign in to your bill emails" && si1.text.includes("its starred bill to your emails") && si1.text.includes("Yes, sign me in"), `an address signed up already: a sign-in email (${si1.subject})`);
+ok(si1.subject === "Sign in to your bill emails" && si1.text.includes("the bill on its watchlist to your emails") && si1.text.includes("Yes, sign me in"), `an address signed up already: a sign-in email (${si1.subject})`);
 ok(bobBills() === "ny:2025:S900", "the other browser's bill waits for the click");
 const cs = await (await call("/emails/confirm", { t: tok() })).json();
 ok(cs.again && cs.key === cb.key && bobBills() === "ny:2025:S900,ny:2025:S901", "signed in: both browsers' bills");

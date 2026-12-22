@@ -156,7 +156,7 @@ fetch(${JSON.stringify(url)}, { method: "POST", body: JSON.stringify(${body}) })
   }
   try { localStorage.setItem("abt-emails", JSON.stringify({ key: d.key, sent: d.stars ? have : [], stars: d.stars, lists: d.lists })); } catch (e) {}
   if (location.pathname === "/emails/confirm") history.replaceState(null, "", "/emails/confirm");
-  document.getElementById("m").innerHTML = (d.again ? "You’re signed in on this browser. Its starred bills are in your emails now." : "You’re signed up. We’ll email you when a bill moves.") + "<br><br><a class='b' href='/your-bills/'>See your bills</a>";
+  document.getElementById("m").innerHTML = (d.again ? "You’re signed in on this browser. Its watchlist is in your emails now." : "You’re signed up. We’ll email you when a bill moves.") + "<br><br><a class='b' href='/your-bills/'>See your bills</a>";
 }).catch(() => say("Something went wrong. Please try again."));`;
 const gone = () => html("Link expired", "<h1>This link has expired</h1><p>If you unsubscribed, you’re all set: we no longer have your address.</p>", 404);
 
@@ -299,12 +299,12 @@ async function handle(req, env) {
     const ls = (await env.DB.prepare("SELECT l.slug, i.title FROM lists l LEFT JOIN list_info i ON i.slug = l.slug WHERE l.person = ? ORDER BY i.title").bind(p.id).all()).results;
     const ms = (await env.DB.prepare("SELECT m.member, i.name FROM members m LEFT JOIN member_info i ON i.member = m.member WHERE m.person = ? ORDER BY m.since").bind(p.id).all()).results;
     const offRow = (slug, name, field = "off") => form(`/emails/settings?k=${q}`, `<input type="hidden" name="${field}" value="${esc(slug)}"><p class="row"><span>${name}</span><button class="quiet" aria-label="Stop emails about ${esc(name.replace(/<[^>]+>/g, ""))}">Stop</button></p>`);
-    const about = (p.stars ? offRow("", `Your starred bills (${n})`) : "") + ls.map((l) => offRow(l.slug, `<a href="/list/${esc(l.slug)}/">${esc(l.title || "A list")}</a>`)).join("")
+    const about = (p.stars ? offRow("", `Your watchlist (${n})`) : "") + ls.map((l) => offRow(l.slug, `<a href="/list/${esc(l.slug)}/">${esc(l.title || "A list")}</a>`)).join("")
       + ms.map((m) => { const [st, house, slug, name] = m.member.split("|"); return offRow(m.member, `<a href="/${esc(st)}/${esc(slug)}/">${house === "G" ? "Bills sent to" : "Bills by"} ${esc(m.name || name)}</a>`, "offm"); }).join("");
     const radio = (v, t, d) => `<label><input type="radio" name="often" value="${v}"${p.often === v ? " checked" : ""}> <span><b>${t}</b><br><small>${d}</small></span></label>`;
     return html("Your bill emails", `<h1>Your bill emails</h1><p>Sent to <b>${esc(p.email)}</b></p>${said}${form(`/emails/settings?k=${q}`, `<fieldset><legend>How often</legend>${radio("d", "Daily", "Only on days a bill moves")}${radio("w", "Weekly", "Mondays. You could miss a hearing.")}</fieldset><button>Save</button>`)}
 <h2>Emails about</h2>${about || "<p>Nothing now.</p>"}
-<p id="m" hidden><button class="quiet" type="button" id="si">Sign in on this browser</button><br><small>Its starred bills join your emails, and your emails’ bills are starred here.</small></p><script>(() => {
+<p id="m" hidden><button class="quiet" type="button" id="si">Sign in on this browser</button><br><small>Its watchlist joins your emails, and your emails’ bills join its watchlist.</small></p><script>(() => {
   const k = new URLSearchParams(location.search).get("k"), m = document.getElementById("m");
   let here = ""; try { here = (JSON.parse(localStorage.getItem("abt-emails")) || {}).key || ""; } catch (e) {}
   if (here === k) return;

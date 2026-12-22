@@ -27,8 +27,8 @@ export function newSubscriberMail(got, n) {
   return { from: FROM, to: [REPLY], subject: `New email subscriber (${n} in all)`, html: shell(`<p style="margin:0">${esc(say)}</p>`), text: `${say}\n` };
 }
 export function confirmMail(to, n, url, again = false) {
-  const ask = again ? (n < 0 ? "You asked for emails about a list, on a browser where you hadn’t signed in." : `You asked to sign in on another browser${n > 0 ? ` and add its ${n === 1 ? "starred bill" : `${n} starred bills`} to your emails` : ""}.`)
-    : n < 0 ? "You asked for an email when a bill on a list moves." : n ? `You asked for an email when your ${n === 1 ? "starred bill moves" : `${n} starred bills move`}.` : "You asked for an email when your starred bills move.";
+  const ask = again ? (n < 0 ? "You asked for emails about a list, on a browser where you hadn’t signed in." : `You asked to sign in on another browser${n > 0 ? ` and add ${n === 1 ? "the bill" : `the ${n} bills`} on its watchlist to your emails` : ""}.`)
+    : n < 0 ? "You asked for an email when a bill on a list moves." : n ? `You asked for an email when ${n === 1 ? "the bill on your watchlist moves" : `one of the ${n} bills on your watchlist moves`}.` : "You asked for an email when a bill on your watchlist moves.";
   const no = again ? "Didn’t ask for this? Ignore it, and nothing changes." : "Didn’t ask for this? Ignore it, and you won’t hear from us again.";
   const yes = again ? "Yes, sign me in" : "Yes, email me";
   return { from: FROM, to: [to], reply_to: REPLY, subject: again ? "Sign in to your bill emails" : "Confirm your bill emails",
@@ -79,14 +79,14 @@ function action(b) {
   if (meet && b.x && b.x[0] === "comm") return "Write to the committee";
   return { comm: "Write to the committee chair", floor: "Write to your legislator", gov: "Write to the governor", agree: "Write to your legislator" }[(b.x || [])[0]] || "";
 }
-// What a person signed up for, as a sentence: "You signed up for emails about your starred bills and the list "Earth", up
+// What a person signed up for, as a sentence: "You signed up for emails about your watchlist and the list "Earth", up
 // to once a day." (the owner, 2026-12-10). who: {often, stars, lists: [titles], members: [legislators' names with title],
 // govs: [governors' names with title, followed: "the bills sent to Gov. Kathy Hochul"]}.
 export function signedUp({ often = "d", stars = 1, lists = [], members = [], govs = [] } = {}) {
   const names = lists.length > 2 ? `${lists.length} lists` : lists.length ? `the list${lists.length > 1 ? "s" : ""} ${lists.map((t) => `“${t || "Untitled list"}”`).join(" and ")}` : "";
   const people = members.length > 2 ? `the bills of ${members.length} legislators` : members.length ? `bills by ${members.join(" and ")}` : "";
   const sent = govs.length ? `the bills sent to ${govs.join(" and ")}` : "";
-  const parts = [stars || !(names || people || sent) ? "your starred bills" : "", names, people, sent].filter(Boolean);
+  const parts = [stars || !(names || people || sent) ? "your watchlist" : "", names, people, sent].filter(Boolean);
   const what = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
   return `You signed up for emails about ${what}, ${often === "w" ? "once a week, on Mondays" : "up to once a day"}.`;
 }
