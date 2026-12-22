@@ -305,6 +305,8 @@ printf '/issues/:id/all.html /issues/:id/#all 301\n/issues/:id/all /issues/:id/#
 # Short addresses for group lists printed or said aloud (2026-12-16, the owner: the Tompkins County Legislature's list).
 # 302: a list's short name can still change.
 printf '/tompkins2026 /by/judith-hubbard/tompkins2026 302\n/tompkins2026/ /by/judith-hubbard/tompkins2026 302\n' >> "$OUT/_redirects"
+# Each place's name as an address (/chicago, /california, /new-york): tools/place_aliases.py, 2026-12-22.
+python3 tools/place_aliases.py "$OUT" || echo "place names as addresses: BUILD FAILED"
 if [ "${LAUNCHED:-0}" = 1 ]; then
   # (New York was kept out of search engines until it moved here from albanybilltracker.org, 2026-11-22.)
   # The sitemap (tools/sitemap.py): every page search engines should find, at the public address.

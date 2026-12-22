@@ -310,6 +310,10 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
      read, states not taken in, people with news and no email) and, if any, sends the site's inbox one note that day
      ("Bill emails: some held over today", mail.js `shortMail()`), and keeps `short<day>:<what>` for the readership
      page's warning line. Reading more costs nothing (more rounds); test/alerts_check.mjs covers the note.
+- **Place names as addresses (2026-12-22, the owner):** /chicago, /california, /new-york, /newyork, /congress,
+  /washington-dc, /new-york-city forward (301) to the place's page (/chi/, /ca/ ...): tools/place_aliases.py appends
+  static rules to _redirects (136 for every place). Only the place's page: bill and legislator addresses keep the short
+  code (the Function takes /*/bill/*). /washington is Washington State.
 - **ExaSearchBot (2026-12-18):** with the challenge rules gone and bill pages stored, the day climbed back to 56,000-70,000
   Function runs. A 90-second tail: 136 of 152 runs were ExaSearchBot (Exa's AI search; Cloudflare verifies it as a search
   crawler, from Amazon's network) asking for session pages (/or/2025 61 times, /il/2023, /hi/2023 ...), which still pass
