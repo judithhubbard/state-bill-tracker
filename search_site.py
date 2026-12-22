@@ -13,7 +13,8 @@ search/<st>.past.<session>.json.
 Each file: {"st", "name", "s": [{"session", "label" ("2025–26": shown beside a result when a state has two sessions in the
 search, and on every earlier session's), "page" ("" for the state's index page), "live", "up" (prefiled for a session not begun), "w": [status words (as the state's page words them: build_data.py's
 bill_labels())], "b": [[number, title, stage, its status words' index in "w", [other numbers]?], ...],
-"t": {issue id: [indexes into b]}}], "more"?}: "t" is each national issue's bills (the state's data/issues_<session>.json), so a
+"t": {issue id: [indexes into b]}, "py"?: each bill's sponsors' party, one letter a bill in b's order ("D", "R", "B",
+"-" for none: the search's chart, 2026-12-22; left out when none has one)}], "more"?}: "t" is each national issue's bills (the state's data/issues_<session>.json), so a
 search for "kratom" also finds "Prohibits the sale of 7-hydroxymitragynine products". search/topics.json gives each issue
 the words that call it up: its name, short name and issues.py's "words".
 Titles are cut at about 110 characters (at a word).
@@ -51,7 +52,7 @@ def session_rows(out, st, d):
                 on.setdefault(re.sub(r"(?<=\d)[A-Z]$", "", n), set()).update(x[0])
     except (OSError, ValueError, KeyError):
         pass
-    rows, tags, words, play = [], {}, {}, []
+    rows, tags, words, play, party = [], {}, {}, [], []
     for key, b in d["bills"].items():
         # (Sorted, so the file is the same from build to build: a set's order changes with each run.)
         for i in sorted(on.get(key, set()) | on.get(re.sub(r"(?<=\d)[A-Z]$", "", b[0]), set())):
@@ -62,8 +63,11 @@ def session_rows(out, st, d):
         if "p" in (b[9] if len(b) > 9 else ""):  # still in play (the status row's flags: billlabels.js)
             play.append(len(rows))
         rows.append(row)
+        # (The sponsors' party, the status row's sixteenth: sponsor_class()'s "D", "R", "B", or none.)
+        party.append((b[15] if len(b) > 15 else "") or "-")
+    py = "".join(party)
     return {"session": d["session"], "label": label, "page": page, "live": bool(d["live"]), "up": bool(d["live"] and page),
-            "w": list(words), "b": rows, "t": tags, **({"p": play} if play else {})}
+            "w": list(words), "b": rows, "t": tags, **({"p": play} if play else {}), **({"py": py} if py.strip("-") else {})}
 
 
 def text_of(d):

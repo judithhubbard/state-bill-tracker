@@ -21,7 +21,9 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   search names each result by place ("Congress · HR 115", "NYC Council · Int 966", "D.C. Council · B 46", home.html's
   placeLabel()), with All · States · Congress · Cities chips when results span levels (levelF); D.C. sits in the places
   menu's Cities; "Show on the map" only when the results hold states or Congress; on a phone the status takes its own
-  line. Not built: a chart view of search results (the search files carry no sponsors' party yet). The issue chart, on
+  line. A search shown on the map has Map | Chart (built 2026-12-22): the chart's bars are the matching bills' sponsors' mix
+  (search_site.py's "py", one letter a bill), grouped and ordered as the issue chart (searchChart()); results from cities
+  alone say "Show as a chart" and open as the chart only (Chicago's bars are grey: its council is elected without party). The issue chart, on
   the front page and each issue's page: every bar the whole width, showing only the sponsors' mix; Bills and Laws in
   columns; States, Congress and Cities in groups; rows under 10 bills faded; Most bills / Most laws (CSORT); no stripes
   or law badges; the legend "Sponsored by: … Other" (Other explained: committees, the governor's bills, sponsors whose

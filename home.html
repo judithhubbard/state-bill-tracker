@@ -368,6 +368,9 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 #issueLegend .kset { grid-area: 1 / 1; display: flex; gap: 6px 16px; flex-wrap: wrap; align-items: center; }
 #issueLegend .ck, #issueLegend.charted .mk { visibility: hidden; }
 #issueLegend.charted .ck { visibility: visible; }
+#customLegend .kset { display: flex; gap: 6px 16px; flex-wrap: wrap; align-items: center; }
+#customLegend .ck, #customLegend.charted .mk { display: none; }
+#customLegend.charted .ck { display: flex; }
 .legend .ck i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
 /* A legislature that met that year whose data for it isn't on the site: hatched. */
 .tiles.issue span.off.nodata, .legend .sq.nodata { border: 0; color: var(--ink-2);
@@ -1011,8 +1014,8 @@ function barParts(sp) {
   if (!sp) return `<i class="pN" style="flex-grow:1"></i>`;
   return PARTS.map(([c], i) => (sp[i] ? `<i class="${PCLASS[c]}" style="flex-grow:${sp[i]}"></i>` : "")).join("");
 }
-function chartRow(st, name, n, laws, sp, upcoming) {
-  const words = `${name}: ${n ? `${n} bill${n === 1 ? "" : "s"} on ${issue.short}${PARTY ? ` ${PARTY_WORDS[PARTY]}` : ""}${upcoming ? " prefiled" : ""} in ${YT()}` : `no bills on ${issue.short} in ${YT()}`}`
+function chartRow(st, name, n, laws, sp, upcoming, about) {
+  const words = `${name}: ${about ? `${n} bill${n === 1 ? "" : "s"} ${about}` : n ? `${n} bill${n === 1 ? "" : "s"} on ${issue.short}${PARTY ? ` ${PARTY_WORDS[PARTY]}` : ""}${upcoming ? " prefiled" : ""} in ${YT()}` : `no bills on ${issue.short} in ${YT()}`}`
     + (laws ? `, ${laws} became law` : "") + (sp && !PARTY ? `; sponsors: ${splitWords(sp)}` : "");
   return `<button type="button" class="crow${n < 10 ? " few" : ""}${st === pinned ? " sel" : ""}" data-st="${st}" title="${esc(words.replace(": ", "\n").replace("; ", "\n"))}" aria-label="${esc(words)}" aria-pressed="${st === pinned}" aria-controls="panel">`
     + `<span class="cn"><span class="full">${esc(name)}</span><span class="ab">${st === "us" ? "U.S." : st.toUpperCase()}</span></span>`
@@ -1021,7 +1024,7 @@ function chartRow(st, name, n, laws, sp, upcoming) {
 }
 function drawChart(y, open, upcoming) {
   const full = issue.y[year] || { by: {} };
-  const nameOfSt = (st) => (st === "us" ? "Congress" : NAMES[st.toUpperCase()] || st.toUpperCase());
+  const nameOfSt = (st) => (st === "us" ? "Congress" : st === "dc" ? "Washington, D.C." : NAMES[st.toUpperCase()] || st.toUpperCase());
   const order = (a, b) => (CSORT === "laws" ? b[2] - a[2] || b[1] - a[1] : b[1] - a[1] || b[2] - a[2]) || nameOfSt(a[0]).localeCompare(nameOfSt(b[0]));
   const placeRows = (sts) => sts.filter((st) => built[st.toUpperCase()]).map((st) => [st, ...(y.by[st] || [0, 0])]).filter(([, n, l]) => n || l).sort(order);
   const states = placeRows(Object.keys(GRID).map((c) => c.toLowerCase()).filter((st) => !isCity(st)));
@@ -1041,6 +1044,22 @@ function drawChart(y, open, upcoming) {
   chartEl.innerHTML = html + `<div class="cmore"><button type="button" data-cmore tabindex="-1">More &#9662;</button></div>`;
   chartEnd();
 }
+// A search's chart (searchView()): the same rows, groups and order, each place's bills that match.
+function searchChart(v) {
+  const nameOfSt = (st) => (st === "us" ? "Congress" : st === "dc" ? "Washington, D.C." : NAMES[st.toUpperCase()] || st.toUpperCase());
+  const order = (a, b) => (CSORT === "laws" ? b[2] - a[2] || b[1] - a[1] : b[1] - a[1] || b[2] - a[2]) || nameOfSt(a[0]).localeCompare(nameOfSt(b[0]));
+  const rows = Object.entries(v.by).map(([st, [n, l]]) => [st, n, l]).sort(order);
+  const about = `with “${v.words}”`;
+  const row = ([st, n, l]) => chartRow(st, nameOfSt(st), n, l, v.split[st], false, about);
+  const sortBtn = (k, w) => `<button type="button" data-csort="${k}" aria-pressed="${CSORT === k}">${w}</button>`;
+  const group = (w, xs) => (xs.length ? `<p class="cgrp">${w}</p>` + xs.map(row).join("") : "");
+  chartEl.innerHTML = `<div class="chead"><span class="csort" role="group" aria-label="Order">${sortBtn("bills", "Most bills")}${sortBtn("laws", "Most laws")}</span>`
+    + `<span class="ch">Bills</span><span class="ch">Laws</span></div>`
+    + group("States", rows.filter(([st]) => st !== "us" && !isCity(st))) + group("Congress", rows.filter(([st]) => st === "us"))
+    + group("Cities", rows.filter(([st]) => isCity(st)))
+    + `<div class="cmore"><button type="button" data-cmore tabindex="-1">More &#9662;</button></div>`;
+  chartEnd();
+}
 // The chart's "more" cue shows while rows are hidden below the box.
 function chartEnd() { chartEl.classList.toggle("end", chartEl.scrollTop + chartEl.clientHeight >= chartEl.scrollHeight - 4); }
 chartEl.addEventListener("scroll", chartEnd, { passive: true });
@@ -1050,7 +1069,7 @@ chartEl.addEventListener("click", (e) => {
     e.stopPropagation();
     CSORT = cs.dataset.csort;
     countUse(`home/chart/order ${CSORT}`);
-    drawIssue();
+    if (CUSTOM) drawCustom(); else drawIssue();
     chartEl.querySelector(`[data-csort="${CSORT}"]`)?.focus();
     return;
   }
@@ -1059,14 +1078,17 @@ chartEl.addEventListener("click", (e) => {
   chartEl.scrollBy({ top: chartEl.clientHeight * 0.8, behavior: "smooth" });
 });
 // Which of the two the page shows (drawMap() calls it for every view: the switch is for issues only).
+// (And for a search shown on the map, 2026-12-22, the owner's design: Map | Chart, and results from cities alone as the
+// chart only.)
 function setChart() {
-  const on = !!issue && !CUSTOM;
-  vsw.hidden = !on;
-  for (const b of vsw.querySelectorAll("button")) b.setAttribute("aria-pressed", String((b.dataset.v === "chart") === CHART));
-  document.getElementById("mapbox").classList.toggle("charted", on && CHART);
-  document.getElementById("issueLegend").classList.toggle("charted", on && CHART);
-  tiles.inert = on && CHART;
-  if (on && CHART) chartEnd();
+  const srch = CUSTOM?.kind === "search", on = (!!issue && !CUSTOM) || srch, chart = srch && CUSTOM.chartOnly ? true : CHART;
+  vsw.hidden = !on || (srch && CUSTOM.chartOnly);
+  for (const b of vsw.querySelectorAll("button")) b.setAttribute("aria-pressed", String((b.dataset.v === "chart") === chart));
+  document.getElementById("mapbox").classList.toggle("charted", on && chart);
+  document.getElementById("issueLegend").classList.toggle("charted", on && chart);
+  document.getElementById("customLegend").classList.toggle("charted", srch && chart);
+  tiles.inert = on && chart;
+  if (on && chart) chartEnd();
 }
 vsw.addEventListener("click", (e) => {
   const b = e.target.closest("button[data-v]");
@@ -1454,19 +1476,24 @@ function lawsView() {
 // A search's matches on the map (search's "Show on the map"): hits are [{st, num, title, stage, label, href, star,
 // session, slabel}]. With earlier sessions (past), each state's bills are grouped by session, newest first, under its name.
 function searchView(words, hits, past) {
-  const by = {}, rows = {};
+  const by = {}, rows = {}, split = {};
   for (const h of hits) {
     (rows[h.st] ||= []).push(past ? h : { ...h, slabel: "" });
     const c = (by[h.st] ||= [0, 0]); c[0]++; if (h.stage === 5) c[1]++;
+    // (Each place's sponsors' mix, in PARTS's order: the chart's bars, 2026-12-22.)
+    const sp = (split[h.st] ||= [0, 0, 0, 0]), i = PARTS.findIndex(([k]) => k === (h.py || "-"));
+    sp[i < 0 ? 3 : i]++;
   }
   if (past) for (const xs of Object.values(rows)) xs.sort((a, b) => b.session - a.session);
-  return { kind: "search", label: `“${words}”`, by, rows, step, badge: "lawn",
+  return { kind: "search", label: `“${words}”`, by, rows, split, step, badge: "lawn", words,
+    chartOnly: Object.keys(by).every(isCity),
     head: `${hits.length.toLocaleString()} bill${hits.length === 1 ? "" : "s"} on “${esc(words)}”, by their titles or topic, in ${placesWords(Object.keys(by), !!by.us)}: ${past ? "this session and earlier ones" : "this session's bills and next year's prefiled ones"}.`,
     none: (st) => `No bills with “${esc(words)}” in ${nameOf(st)}.`,
     some: (st, k, l) => `${k} bill${k === 1 ? "" : "s"} with “${esc(words)}”${l ? `, ${l} became law` : ""}.`,
-    legend: `<span class="key"><i class="sq h0"></i>None</span><span class="key"><i class="sq h1"></i>1&ndash;4 bills</span>`
+    legend: `<span class="kset mk"><span class="key"><i class="sq h0"></i>None</span><span class="key"><i class="sq h1"></i>1&ndash;4 bills</span>`
       + `<span class="key"><i class="sq h2"></i>5&ndash;14</span><span class="key"><i class="sq h3"></i>15 or more</span>`
-      + `<span class="key lawk mk1"><span class="lawn">3</span><span class="lw-n">Laws</span><span class="lw-d">Became law</span></span>` };
+      + `<span class="key lawk mk1"><span class="lawn">3</span><span class="lw-n">Laws</span><span class="lw-d">Became law</span></span></span>`
+      + `<span class="kset ck">${document.querySelector("#issueLegend .ck")?.innerHTML || ""}</span>` };
 }
 function drawCustom() {
   tiles.classList.add("issue");
@@ -1485,6 +1512,7 @@ function drawCustom() {
     if (!built[code]) return `<span class="off" style="${style}" title="${NAMES[code]}: coming soon">${code}</span>`;
     return tile(code, style, "", code);
   }).join("") + (built.US ? tile("US", FED, " fed", FED_LABEL) : "");
+  if (v.kind === "search") searchChart(v);
   markStars();
   showPanel(pinned);
 }
@@ -1863,6 +1891,8 @@ drawMine();
     // Each bill's national issues (search_site.py's "t"), so a search naming an issue finds its bills by any wording.
     for (const s of d.s) for (const [id, xs] of Object.entries(s.t || {})) for (const i of xs) if (s.b[i]) (s.b[i].iss ||= []).push(id);
     for (const s of d.s) for (const r of s.b) BillSearch.prepRow(r, d.st);
+    // (Each bill's sponsors' party, search_site.py's "py": the search's chart.)
+    for (const s of d.s) if (s.py) s.b.forEach((r, i) => { r.py = s.py[i] || "-"; });
     return d;
   }
   // The words that call up each national issue (search/topics.json: its name, short name and a few more, "7-oh" for
@@ -2064,7 +2094,9 @@ drawMine();
     draw(hits, p, pending, pastPending);
   }
   let shown = [], shownKey = "", reRank = false, allPeople = "";
-  found.addEventListener("mouseleave", () => { if (reRank) { reRank = false; shown = []; run(); } });
+  // (Not once it's closed: closing it under the pointer counts as leaving, and the re-run opened it again over the map,
+  // 2026-12-22.)
+  found.addEventListener("mouseleave", () => { if (reRank && !found.hidden) { reRank = false; shown = []; run(); } });
   // States whose name the query is (or starts: "new", "caro"), offered as links to their pages above the bills.
   function goTo(p) {
     const qf = fold(q.value.trim()).replace(/[^a-z. ]+/g, " ").replace(/\s+/g, " ").trim();
@@ -2124,9 +2156,9 @@ drawMine();
     }).join("");
     const more = hits.length > limit ? `<li><button type="button" class="more">Show ${Math.min(PAGE, hits.length - limit)} more</button></li>` : "";
     // Words found in several places: "Show on the map" shades each state by its matches (searchView()).
-    // (Only when the results hold states or Congress: the map has no tiles for cities, 2026-12-21.)
-    const mapIt = !p.st && !only && p.words.length && hits.length > 1 && !most && hits.some((h) => h.tier === 5 || h.tier === 6) && new Set(hits.map((h) => h.st)).size > 1
-      && hits.some((h) => levelOf(h.st) !== "cities");
+    // (Results from cities alone open as the chart: the map has no tiles for cities, 2026-12-21.)
+    const mapIt = !p.st && !only && p.words.length && hits.length > 1 && !most && hits.some((h) => h.tier === 5 || h.tier === 6) && new Set(hits.map((h) => h.st)).size > 1;
+    const onMap = hits.some((h) => levelOf(h.st) !== "cities");
     lastHits = mapIt ? [p.words.join(" "), hits.filter((h) => h.tier === 5 || h.tier === 6), pastOn] : null;
     // National issues the words name ("data cent" -> Data centers): shown on the map, as the issues column does.
     const iss = p.allNumbers || p.st ? [] : [...topicsOf(fold(p.words.join(" ")).replace(/[^a-z0-9]+/g, " ").trim().split(" "), true)]
@@ -2134,7 +2166,7 @@ drawMine();
     const goHtml = go.length || iss.length ? `<ul class="goto">${go.map((c) => `<li><a href="${esc(built[c.toUpperCase()])}" data-goto="${c}">${esc(stateName(c))}&rsquo;s bills &rarr;</a></li>`).join("")}`
       + `${iss.map((i) => `<li><button type="button" class="goiss" data-goissue="${esc(i.id)}">${esc(i.name)} on the map &rarr;</button></li>`).join("")}</ul>` : "";
     if (!busy) document.getElementById("foundStatus").textContent = count.replace(/<[^>]+>/g, "").replace(/&rsquo;/g, "’");
-    found.innerHTML = `<div class="fhead"><span class="cnt">${count}</span>${mapIt && !busy ? '<button type="button" class="onmap">Show on the map</button>' : ""}${stagePick}${pick}`
+    found.innerHTML = `<div class="fhead"><span class="cnt">${count}</span>${mapIt && !busy ? `<button type="button" class="onmap">${onMap ? "Show on the map" : "Show as a chart"}</button>` : ""}${stagePick}${pick}`
       + `<label class="fpast" title="Also bills from the sessions before this one"><input type="checkbox" id="fpast"${pastOn ? " checked" : ""}> Earlier sessions</label></div>` + chips + goHtml + (rows || people ? `<ul>${people ? `<li class="fsess">${kind(2)[0].toUpperCase()}${kind(2).slice(1)}</li>${people}` : ""}${people && rows ? `<li class="fsess">Bills</li>` : ""}${rows}${who.length && most ? "" : more}</ul>` : "");
     found.hidden = false;
     q.setAttribute("aria-expanded", "true");
@@ -2223,7 +2255,7 @@ drawMine();
       CUSTOM = searchView(words, hits.map(({ st, s, r }) => {
         const [num, title, stage, w] = r, label = s.w[w] || "";
         return { st, num: numText(st, num), title, stage: s.up ? 0 : stage, href: `${st}/${s.page || ""}#${baseNum(num)}`, stg: label,
-          session: s.session, slabel: s.label || String(s.session),
+          session: s.session, slabel: s.label || String(s.session), py: r.py || "-",
           star: starBtn(st, s.session, num, "", `${stateName(st)} ${numText(st, num)}`) + listBtn(st, s.session, num, `${stateName(st)} ${numText(st, num)}`) };
       }), past);
       issue = null; pinned = null;
