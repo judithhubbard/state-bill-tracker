@@ -149,7 +149,7 @@ TRENDS = [
 WORDING = []
 
 
-# Seats whose member died or resigned, until the official list drops them (balance.in_office()). Senate 18 votes December 15, 2026; Kara Armas holds House 8 until January 11, 2027. Checked 2026-12-11 (tools/office_check.py).
+# Seats whose member died or resigned, until the official list drops them (balance.in_office()). Senate 18: Will Moore (R) won the December 15, 2026 special election (unofficial, AP call; KATV): add him to SEATED once sworn in (with the new General Assembly, January 11, 2027). Kara Armas holds House 8 until January 11, 2027. Checked 2026-12-22 (tools/office_check.py).
 VACANT = {"S:1": "2026-06-30", "S:18": "2026-09-15", "H:8": "2026-08-05"}
 VACANT_WHO = {"S:1": "Ben Gilmore", "S:18": "Jonathan Dismang", "H:8": "Austin McCollum"}
 # Successors sworn in whom the list doesn't have yet.
