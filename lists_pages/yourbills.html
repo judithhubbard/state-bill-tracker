@@ -796,7 +796,14 @@ function seeStar(x) { WatchRows.news.see(x); }
 // again when they're shown (t.stale).
 function recount() {
   for (const [id, t] of TABS) {
-    if (id === "starred") { if (t.rows) t.fresh = ITEMS.filter(freshStar).length; continue; }
+    if (id === "starred") {
+      if (t.rows) t.fresh = ITEMS.filter(freshStar).length;
+      // (The header's gold number, by place: lists_pages/yoursnum.js.)
+      const by = {};
+      for (const x of ITEMS) by[x.st] = (by[x.st] || 0) + (freshStar(x) ? 1 : 0);
+      if (window.YoursNum) YoursNum.save({ by, all: true });
+      continue;
+    }
     if (t.items && t.opt?.isNew) { t.fresh = t.items.filter((x) => !t.opt.isOff?.(x) && t.opt.isNew(x)).length; if (id !== CUR) t.stale = true; }
   }
   drawStrip();
@@ -1737,6 +1744,7 @@ async function drawMembers() {
   await Promise.all(ids.map(async (id) => { if (!FM[id]) FM[id] = { news: await MemberFollow.news(id) }; }));
   const now = MemberFollow.read(), k = (id) => FM[id]?.news?.fresh.length || 0;
   const shown = ids.filter((id) => now[id]);
+  if (window.YoursNum) YoursNum.save({ people: shown.reduce((t, id) => t + k(id), 0) });
   shown.sort((a, b) => (k(b) > 0) - (k(a) > 0) || placeName(now[a].st).localeCompare(placeName(now[b].st)) || now[a].name.localeCompare(now[b].name));
   drawYours();
   $("fmHead").hidden = $("fmList").hidden = !shown.length;

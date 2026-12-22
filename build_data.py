@@ -630,7 +630,7 @@ def github_page(html, meta=""):
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             + ROBOTS_META + meta + preload + site_meta.support_meta() +
             '<style>body { margin: 0; } [hidden] { display: none !important; }</style>\n'
-            + analytics_tags() + head + '\n</head>\n<body>\n' + body + '\n</body>\n</html>\n')
+            + analytics_tags() + site_meta.yours_tag() + head + '\n</head>\n<body>\n' + body + '\n</body>\n</html>\n')
 
 
 def assembly_resolver(session):

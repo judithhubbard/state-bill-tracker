@@ -1794,6 +1794,8 @@ async function drawMine() {
   }));
   const shown = blocks.filter(Boolean);
   STARS = Object.fromEntries(shown.map((x) => [x[1], x[3]]));  // [name, st, html, count, new]
+  // (The header's gold number, every place's starred bills with news: lists_pages/yoursnum.js.)
+  if (window.YoursNum) YoursNum.save({ by: Object.fromEntries(shown.map((x) => [x[1], x[4]])), all: true });
   markStars();
   mineChanged();
   if (!shown.length) { sec.hidden = true; mineDrawn = ""; return; }

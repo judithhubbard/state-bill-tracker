@@ -100,12 +100,20 @@ def support_meta():
     return f'<meta name="support" content="{attr(SUPPORT)}">\n' if SUPPORT else ""
 
 
+def yours_tag():
+    """The header's "Your bills" count (lists_pages/yoursnum.js, 2026-12-22): on every page with the header, beside the
+    visit counter; its comment lines left out."""
+    import os
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "yoursnum.js"), encoding="utf-8").read()
+    return "<script>" + "\n".join(l for l in src.split("\n") if not l.lstrip().startswith("//")) + "</script>\n"
+
+
 def analytics(code=None):
-    """The visit counter's tag, once launched; "" before (the preview isn't counted)."""
+    """The visit counter's tag, once launched ("" before: the preview isn't counted), and the header's Your bills count."""
     code = GOATCOUNTER if code is None else code
     if not (launched() and code):
-        return ""
-    return counter_tag(code)
+        return yours_tag()
+    return counter_tag(code) + yours_tag()
 
 
 def state_root(public_url, site_url):

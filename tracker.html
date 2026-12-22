@@ -2243,7 +2243,7 @@ if (STORE === "abt:ny:") (function moveNewYork() {
   try {
     if (localStorage.getItem("abt:ny:moved")) return;
     const ours = (k) => /^\d{3}[13579]:[AS]\d+$/.test(k);
-    const SITE_WIDE = /^abt:(follows|supportnote|visitdays|opens|issueview|tabseen|lists|all:|yourbills:|[a-z]{2,3}:)/;
+    const SITE_WIDE = /^abt:(follows|supportnote|visitdays|opens|yoursnews|issueview|tabseen|lists|all:|yourbills:|[a-z]{2,3}:)/;
     for (const name of Object.keys(localStorage)) {
       if (!name.startsWith("abt:") || SITE_WIDE.test(name)) continue;
       const rest = name.slice(4), to = "abt:ny:" + rest;
@@ -10447,7 +10447,7 @@ const shareWords = () => (STATE.code === "us" ? "Share your bills in Congress" :
 const OWN_ROWS = () => !SHARED && !EMBED;
 function renderWatchView() {
   rescueWhere();
-  if (!EMBED) updateWatchTab();
+  if (!EMBED) { updateWatchTab(); yoursCount(); }
   if ($("view-watch").hidden) return;
   if (EMBED && !EMBED.list && !EMBED.mine && !EMBED.num) { $("wlList").innerHTML = ""; return; }
   // A frame of /your-bills/ showing one of this browser's own starred bills ({mine}: SHARED is null): that bill, the
@@ -13068,16 +13068,22 @@ const painted = () => new Promise((ok) => { requestAnimationFrame(() => setTimeo
 // The header's "Your bills" link says what's new there (2026-12-20, the owner: "I have news about bills, shouldn't I see
 // that here"): the people followed (MemberFollow.news(), every state's) and this state's starred bills (hasNews()), as
 // Your bills counts them. Starred bills in other states aren't fetched here. Read after the list is drawn, quietly.
+// Since 2026-12-22 (the owner's approved design) the gold number is every page's (lists_pages/yoursnum.js, YoursNum):
+// this page saves its own state's count and the people's, and shows the sum with the other places' saved counts.
 async function yoursNews() {
-  const a = $("siteYours");
-  if (!a || !ROOT) return;
+  if (!$("siteYours") || !ROOT || !window.YoursNum) return;
   for (let i = 0; i < 30 && !document.documentElement.classList.contains("ready"); i++) await new Promise((ok) => setTimeout(ok, 500));
-  let n = BILLS.filter(hasNews).length;
+  // (The bills' actions, which "new" is read from, come with the rows part: counted before it, every bill read 0.)
+  try { await need("rows"); } catch (e) { return; }
+  let people = 0;
   for (const id of Object.keys(MemberFollow.read())) {
-    try { const x = await MemberFollow.news(id); n += x?.fresh?.length || 0; } catch (e) {}
+    try { const x = await MemberFollow.news(id); people += x?.fresh?.length || 0; } catch (e) {}
   }
-  a.innerHTML = "Your bills" + (n ? ` <span class="tabnew">${num(n)} new</span>` : "");
-  a.setAttribute("aria-label", n ? `Your bills, ${n} new` : "Your bills");
+  YoursNum.save({ by: { [STATE.code || "ny"]: BILLS.filter(hasNews).length }, people });
+}
+// (A bill seen or starred here: this state's part again, quietly.)
+function yoursCount() {
+  if (ROOT && window.YoursNum && BILLS.length && partReady("rows")) YoursNum.save({ by: { [STATE.code || "ny"]: BILLS.filter(hasNews).length } });
 }
 const MERGE = {
   rows(p) { BILLS.forEach((b, i) => { if (!b.rowIn) setRow(b, p.title[i], p.acts[i], p.strings, p.more?.[i]); }); },
