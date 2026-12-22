@@ -28,6 +28,10 @@ on:
         description: "With checks: states whose lost contact details to accept as the new baseline (\"sc ar\", or \"all\"; tools/contacts_audit.py)"
         type: string
         default: ""
+      stats_accept:
+        description: "With checks: places whose changed past-session numbers to accept as the new baseline (\"ny nj\", or \"all\"; tools/stats_check.py)"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -390,6 +394,37 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: python3 tools/prune_caches.py contacts-audit- "contacts-audit-${{ github.run_id }}"
+
+      # The statistics on the LIVE site against themselves (tools/stats_check.py; 2026-12-22, the owner's yes): the past
+      # sessions' laws the same in Outcomes by session, the Odds and Timing charts and /compare/, and each finished
+      # session's numbers the same as yesterday's (snapshots in .stats-audit/, an Actions cache, as the contacts audit's;
+      # a failing place keeps its old snapshot until fixed, accepted with `-f stats_accept=ny`, or 7 days pass).
+      - name: Restore the statistics check's snapshots
+        if: ${{ always() }}
+        uses: actions/cache/restore@v4
+        with:
+          path: .stats-audit
+          key: stats-audit-${{ github.run_id }}
+          restore-keys: stats-audit-
+      - name: Check the statistics
+        id: statscheck
+        if: ${{ always() }}
+        env:
+          STATS_ACCEPT: ${{ inputs.stats_accept }}
+        run: python3 tools/stats_check.py
+      - name: Keep the statistics check's snapshots
+        if: ${{ always() && steps.statscheck.conclusion != 'skipped' && hashFiles('.stats-audit/*.json') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .stats-audit
+          key: stats-audit-${{ github.run_id }}
+      - name: Drop older copies of the statistics check's snapshots
+        if: ${{ always() && steps.statscheck.conclusion != 'skipped' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 tools/prune_caches.py stats-audit- "stats-audit-${{ github.run_id }}"
 
       # A sample of bills on the LIVE site against each legislature's own record now (tools/accuracy_check.py; readers in
       # tools/accuracy/<st>.py): about 8 bills a state (the most starred, ones that moved this week, random ones), read

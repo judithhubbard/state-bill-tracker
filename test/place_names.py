@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Every live place (build_site.sh's STATES) in each list of place names that decides whether its addresses work (2026-12-22:
-New York City's bill and member pages answered 404 for a month, tools/bill_worker.py's NAMES lacking "nyc"; its visits
+New York City's bill and member pages answered 404 since its launch, tools/bill_worker.py's NAMES lacking "nyc"; its visits
 went uncounted, engagement.py's; its feeds were titled "NYC", feed.js's). Fails, naming the place and the file."""
 import json, os, re, sys
 
