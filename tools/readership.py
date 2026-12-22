@@ -660,7 +660,7 @@ def build(gp, cr, gs, em, now):
                          f"{plural(n_open, 'bill')} opened in all. A part counts once for each bill it was opened in."))
 
     # ---- 4. Did they act ----
-    steps = [("Opened a bill", "opened"), ("Picked a side", "side"), ("Opened “Contact lawmakers”", "box"),
+    steps = [("Opened a bill", "opened"), ("Read more of it", "read"), ("Picked a side", "side"), ("Opened “Contact lawmakers”", "box"),
              ("Opened a message", "write"), ("Copied or sent it", "sent"), ("Said “I did this”", "did")]
     if p_from:
         vals = [(lab, ppl(k), ppl(k, True)) for lab, k in steps]
@@ -683,7 +683,7 @@ def build(gp, cr, gs, em, now):
     parts.append(section("Did they act", ab,
                          ("Each person once a day for each step (from " + short(p_from) + "). " if p_from else
                           "Visits that did each at least once; counted in people from the next publish. ")
-                         + "Not every step follows the one before. Side: picked one. Box: opened “Contact lawmakers”. "
+                         + "Not every step follows the one before. Read more: “Read more” or another part of a bill (history, sponsors, votes…). Side: picked one. Box: opened “Contact lawmakers”. "
                          "Message: opened a message to a lawmaker. Did it: said “I did this” or logged an action."))
 
     # ---- 5. Features used ----

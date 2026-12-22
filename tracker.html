@@ -11670,6 +11670,10 @@ function wire() {
     const wbm = e.target.closest(".wb-more");
     if (wbm) {
       const on = wbm.getAttribute("aria-expanded") !== "true";
+      // (Counted as reading a part of the bill, once per bill shown: 2026-12-21, the owner, "expanding a bill, e.g. to read
+      // the full description", in the readership page's "Did they act".)
+      if (on) { const bill = wbm.closest("details.bill, .billpage, .wr-emb"), seen = bill && (FOLD_SEEN.get(bill) || FOLD_SEEN.set(bill, new Set()).get(bill));
+        if (seen && !seen.has("What it does, whole")) { seen.add("What it does, whole"); countUse("fold/What it does, whole"); countReached("read"); } }
       wbm.previousElementSibling.classList.toggle("clamp", !on);
       fitClamp(wbm.previousElementSibling);
       wbm.textContent = on ? "Show less" : "Read more";
