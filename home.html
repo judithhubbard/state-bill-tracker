@@ -307,21 +307,29 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .chart { display: none; }
 .mapbox.charted .chart { display: flex; flex-direction: column; position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain;
   background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 0; }
-.crow { display: grid; grid-template-columns: 8.6em minmax(0, 1fr); align-items: center; gap: 8px; width: 100%; flex: 0 0 auto; min-height: 22px;
+/* The chart (2026-12-21, the owner's approved design): every bar the same length, showing only the sponsors' mix; Bills
+   and Laws in columns under their headings; States, Congress and Cities in groups; rows under 10 bills faded. */
+.crow, .chead { display: grid; grid-template-columns: 8.6em minmax(0, 1fr) 3.4em 3.4em; align-items: center; gap: 8px; width: 100%; flex: 0 0 auto; min-height: 22px;
   font: 13.5px/1.2 var(--body); color: var(--ink); background: none; border: 0; padding: 2px 10px; cursor: pointer; text-align: left; }
+.crow.few { opacity: .55; }
+.crow.few:hover, .crow.few:focus-visible, .crow.few.sel { opacity: 1; }
+.chead { position: sticky; top: -6px; z-index: 1; background: var(--sheet); cursor: default; padding-top: 4px; padding-bottom: 4px; border-bottom: 1px solid var(--rule); }
+.chead .csort { grid-column: 1 / 3; display: flex; gap: 6px; }
+.chead .csort button { font: inherit; font-size: 12.5px; color: var(--ink-2); background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 1px 9px; cursor: pointer; }
+.chead .csort button[aria-pressed="true"] { color: var(--navy); border-color: var(--navy); font-weight: 600; }
+.chead .csort button:focus-visible { outline: 3px solid var(--hover); outline-offset: 1px; }
+.chead .ch { font-size: 12px; font-weight: 600; color: var(--ink-2); text-align: right; }
+.chart .cgrp { margin: 8px 10px 2px; font: 600 11.5px/1.3 var(--body); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
 .crow:hover { background: var(--paper); }
 .crow:focus-visible { outline: 3px solid var(--hover); outline-offset: -3px; }
 .crow.sel { background: var(--paper); box-shadow: inset 3px 0 0 var(--ink); font-weight: 700; }
 .crow .cn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .crow .ab { display: none; }
-.crow .ct { display: flex; align-items: center; gap: 6px; min-width: 0; }
-/* The bar's length is its share of the room left after the count and badge (about 5.5em). */
-.cbar { display: flex; gap: 1px; height: 12px; border-radius: 3px; overflow: hidden; flex: 0 0 auto; min-width: 2px; }
+.crow .ct { display: flex; align-items: center; min-width: 0; }
+.cbar { display: flex; gap: 1px; height: 12px; width: 100%; border-radius: 3px; overflow: hidden; }
 .cbar i { flex: 0 1 0; min-width: 1px; }
-.cbar.cut { border-radius: 3px 0 0 3px; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
-.crow .cv { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 12.5px; }
-.crow .lawn { font-size: 11px; height: 1.45em; }
-.chart .cfed { border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 4px; }
+.crow .cv, .crow .cl { font-variant-numeric: tabular-nums; font-size: 12.5px; text-align: right; }
+.crow .cl { color: var(--ink-2); }
 .chart .cnote { margin: 4px 10px 0; font-size: 12.5px; color: var(--ink-2); }
 /* More rows below the box: a fade and a "more" button stuck to its bottom, gone at the end. */
 .chart .cmore { position: sticky; bottom: -6px; flex: 0 0 auto; margin-top: auto; padding: 18px 10px 6px; text-align: center;
@@ -350,7 +358,7 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .info:hover .info-t, .info:focus .info-t { display: block; }
 .panel p.hint { color: var(--ink-2); font-size: 14px; }
 @media (max-width: 479.98px) {
-  .crow { grid-template-columns: 2.4em minmax(0, 1fr); padding: 2px 8px; gap: 6px; }
+  .crow, .chead { grid-template-columns: 2.4em minmax(0, 1fr) 2.8em 2.8em; padding: 2px 8px; gap: 6px; }
   .crow .full { display: none; }
   .crow .ab { display: inline; }
 }
@@ -580,6 +588,12 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .found .fhead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 12px; border-bottom: 1px solid var(--rule);
   font-size: 14px; color: var(--ink-2); }
 .found .fhead .cnt { flex: 1 1 auto; min-width: 0; }
+/* All · States · Congress · Cities (2026-12-21): under the results' head, only when they span levels. */
+.found .flevels { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--rule); }
+.found .flevels button { font: inherit; font-size: 13px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 999px;
+  padding: 3px 11px; cursor: pointer; }
+.found .flevels button[aria-pressed="true"] { border-color: var(--navy); color: var(--navy); font-weight: 600; }
+.found .flevels button:focus-visible { outline: 3px solid var(--hover); outline-offset: 1px; }
 .found .fhead b { color: var(--ink); }
 .found .goto { list-style: none; margin: 0; padding: 6px 12px; border-bottom: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .found ul.goto { flex: none; overflow: visible; }
@@ -623,6 +637,11 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 /* On a phone the state, number and session keep their room; a long status label is cut short instead. */
 @media (max-width: 600px) {
   .found .fst > .pips { display: none; }
+  /* (The status on its own line under the title, whole: "Beca…" was all a phone showed of "Became law", 2026-12-21.) */
+  .found li a { grid-template-columns: minmax(0, 1fr); }
+  .found .tt { grid-row: 2; }
+  .found .fst { grid-row: 3; justify-self: start; overflow: visible; }
+  .found .fst > .stg { overflow: visible; }
 }
 .found li.fsess, .panel li.fsess { padding: 8px 12px 3px; font: 600 12px/1.3 var(--body); color: var(--ink-2); background: var(--paper); }
 /* "Bills that became law": the panel's numbers for the state pointed at. */
@@ -687,19 +706,18 @@ footer { margin-top: 18px; color: var(--ink-2); font-size: 12.5px; opacity: .85;
     <span class="key" id="offKey"><i class="sq" style="border:1px dashed var(--rule)"></i>Not on the site yet</span>
     </span>
     <span class="kset ck">
+    <span class="key">Sponsored by:</span>
     <span class="key"><i class="pD"></i>Democrats</span>
     <span class="key"><i class="pB"></i>Both parties</span>
     <span class="key"><i class="pR"></i>Republicans</span>
-    <span class="key"><i class="pN"></i>Committee or none</span>
-    <span class="key lawk"><span class="lawn">3</span>Laws</span>
-    <span class="key" id="xKey" hidden><i class="xk"></i><span></span></span>
+    <span class="key"><i class="pN"></i><span class="iterm" tabindex="0" aria-description="Committees, the governor’s bills, and sponsors whose party isn’t recorded.">Other<span class="info-t" aria-hidden="true">Committees, the governor’s bills, and sponsors whose party isn’t recorded.</span></span></span>
     </span>
   </p>
   </div>
     <aside class="panel" id="panel" hidden>
       <div class="pissue" id="pissue" hidden></div>
       <select id="pparty" aria-label="Sponsor's party" title="Who sponsored it, not what it does. Both parties: sponsors from each.">
-        <option value="">Sponsor&rsquo;s party: all</option><option value="D">Democrats</option><option value="B">Both parties</option><option value="R">Republicans</option><option value="-">Committee or none</option>
+        <option value="">Sponsor&rsquo;s party: all</option><option value="D">Democrats</option><option value="B">Both parties</option><option value="R">Republicans</option><option value="-">Other sponsors</option>
       </select>
       <div id="pbody"></div>
     </aside>
@@ -857,28 +875,31 @@ function fewerNote() {
   const tip = Object.entries(by).sort((a, b) => a[0].slice(0, 4).localeCompare(b[0].slice(0, 4)) || a[0].localeCompare(b[0])).map(([s, ns]) => `${s}: ${ns.sort().join(", ")}.`).join(" ");
   return `<p class="pnote">${infoTerm(`${n} state${n === 1 ? " has" : "s have"} fewer years`, tip)} of data here.${old ? ` ${old}` : ""}</p>`;
 }
-// The chart's key for its stripes: "2015–2022: fewer states, and only titles and short summaries, so about 1 in 4 bills
-// are missing" (issues_site.py's thin_words()).
-function thinWords() {
-  const t = year === "all" ? THIN : [year], w = (issue && issue.miss) || "some";
-  return `${t.length ? `${t.length > 1 ? `${t[0]}–${t[t.length - 1]}` : t[0]}: ` : ""}fewer states, and only titles and short summaries, so ${w}${w.includes("half") ? " the" : ""} bills are missing`;
-}
-const PARTY_WORDS = { D: "with Democratic sponsors", R: "with Republican sponsors", B: "with sponsors from both parties", "-": "with no party sponsor" };
+const PARTY_WORDS = { D: "with Democratic sponsors", R: "with Republican sponsors", B: "with sponsors from both parties", "-": "with other sponsors" };
 const partyOk = (row) => (row[9] || "-") === PARTY;
 const PARTY_TAG = { D: ["D", "Sponsored by Democrats"], R: ["R", "Sponsored by Republicans"], B: ["Both", "Sponsored by both parties"] };
 const partyTag = (c) => (PARTY_TAG[c] ? `<span class="pty ${c}" role="img" title="${PARTY_TAG[c][1]}" aria-label="${PARTY_TAG[c][1]}">${PARTY_TAG[c][0]}</span>` : "");
 // Sponsors' party on the map: summary.json's count for a state is [bills, laws, D, B, R] (trailing zeros left off; the
 // rest have no party sponsor), from which each tile gets a thin bar and the panel a bigger one whose parts set PARTY.
-const PARTS = [["D", "Democrats"], ["B", "Both parties"], ["R", "Republicans"], ["-", "Committee or none"]];
+const PARTS = [["D", "Democrats"], ["B", "Both parties"], ["R", "Republicans"], ["-", "Other"]];
+// (Places that are cities: D.C., New York City, Chicago. The chart groups them, and the sentences count them apart.)
+const isCity = (st) => st === "dc" || st.length === 3;
+// "in 38 states and 2 cities" (with Congress apart: "and Congress"): counted from a view's places, so D.C. and the
+// cities aren't called states (2026-12-21).
+function placesWords(sts, us) {
+  const c = sts.filter(isCity).length, s = sts.filter((st) => st !== "us" && !isCity(st)).length;
+  const parts = [s ? `${s} state${s === 1 ? "" : "s"}` : "", c ? `${c} cit${c === 1 ? "y" : "ies"}` : "", us ? "Congress" : ""].filter(Boolean);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0] || "no state";
+}
 // The panel's key, short enough for one line: "43 Dem · 1 both · 41 Rep".
-const PSHORT = { D: "Dem", B: "both", R: "Rep", "-": "committee" };
+const PSHORT = { D: "Dem", B: "both", R: "Rep", "-": "other" };
 const PCLASS = { D: "pD", B: "pB", R: "pR", "-": "pN" };
 function splitOf(e) {
   if (!e || !e[0]) return null;
   const [n, , d = 0, b = 0, r = 0] = e;
   return [d, b, r, Math.max(0, n - d - b - r)];
 }
-const splitWords = (sp) => PARTS.map(([, w], i) => (sp[i] ? `${sp[i]} ${w.replace(/^(?:Both|Committee)/, (x) => x.toLowerCase())}` : "")).filter(Boolean).join(", ");
+const splitWords = (sp) => PARTS.map(([, w], i) => (sp[i] ? `${sp[i]} ${w.replace(/^(?:Both|Other)/, (x) => x.toLowerCase())}` : "")).filter(Boolean).join(", ");
 // The tiles show the number of bills only (the owner's choice 2026-11-17: the thin party bar was hard to see on the
 // green); the party split is in the panel, the chart view and each tile's tooltip.
 const pbar = () => "";
@@ -886,9 +907,9 @@ const pbar = () => "";
 function pbig(sp) {
   if (!sp || !sp.some(Boolean)) return "";
   const f = PARTY ? " f" : "", on = (c) => String(PARTY === c);
-  const words = { D: "Democratic sponsors", B: "sponsors from both parties", R: "Republican sponsors", "-": "no party sponsor (committee bills)" };
+  const words = { D: "Democratic sponsors", B: "sponsors from both parties", R: "Republican sponsors", "-": "other sponsors (committees, the governor, or a party not recorded)" };
   return `<div class="pbig${f}">${PARTS.map(([c], i) => (sp[i] ? `<button type="button" class="${PCLASS[c]}" style="flex-grow:${sp[i]}" data-pp="${c}" aria-pressed="${on(c)}" tabindex="-1" aria-hidden="true" title="${esc(`${sp[i]} with ${words[c]}`)}"></button>` : "")).join("")}</div>`
-    + `<p class="pkey${f}"><span>Sponsors:</span>${PARTS.map(([c, w], i) => (sp[i] ? `<button type="button" data-pp="${c}"${c === "-" ? ` title="Introduced by a committee, or no sponsor&rsquo;s party is recorded"` : ""} aria-pressed="${on(c)}" aria-label="${esc(`${sp[i]} with ${words[c]}: ${PARTY === c ? "show all bills" : "show only these"}`)}"><i class="${PCLASS[c]}"></i>${sp[i]} ${PSHORT[c]}</button>` : "")).join("")}</p>`;
+    + `<p class="pkey${f}"><span>Sponsors:</span>${PARTS.map(([c, w], i) => (sp[i] ? `<button type="button" data-pp="${c}"${c === "-" ? ` title="Committees, the governor&rsquo;s bills, and sponsors whose party isn&rsquo;t recorded"` : ""} aria-pressed="${on(c)}" aria-label="${esc(`${sp[i]} with ${words[c]}: ${PARTY === c ? "show all bills" : "show only these"}`)}"><i class="${PCLASS[c]}"></i>${sp[i]} ${PSHORT[c]}</button>` : "")).join("")}</p>`;
 }
 let PP_FOCUS = null;  // after a part of the panel's bar is used, the key's button to focus again once the panel is redrawn
 function ppFocus(body) {
@@ -981,67 +1002,58 @@ function drawIssue() {
 let CHART = false;
 try { CHART = localStorage.getItem("abt:issueview") === "chart"; } catch (e) {}
 const chartEl = document.getElementById("chart"), vsw = document.getElementById("vsw");
-// Of a state's bills, those from the older records by party ([D, B, R, none]): All years' counts carry them
-// (issues_site.py's by_entry()); a single year's are all of a state's bills or none (summary.json's "lightst").
-function xsplitOf(st, e) {
-  if (!e || !e[0]) return null;
-  if (year === "all") { const [, , , , , d = 0, b = 0, r = 0, x = 0] = e; return d + b + r + x ? [d, b, r, x] : null; }
-  return ((issues.lightst || {})[year] || []).includes(st) ? splitOf(e) : null;
+// The chart's order, "Most bills" or "Most laws" (2026-12-21, the owner), kept while the page is open.
+let CSORT = "bills";
+// A bar: each party's share of the place's bills, the whole width (every bar the same length: the mix, not the count,
+// 2026-12-21, the owner); with one party chosen, its color.
+function barParts(sp) {
+  if (PARTY) return `<i class="${PCLASS[PARTY]}" style="flex-grow:1"></i>`;
+  if (!sp) return `<i class="pN" style="flex-grow:1"></i>`;
+  return PARTS.map(([c], i) => (sp[i] ? `<i class="${PCLASS[c]}" style="flex-grow:${sp[i]}"></i>` : "")).join("");
 }
-// A bar's parts: each party's bills, those from the older records striped at its end; with one party chosen, its color.
-function barParts(sp, xs, n, nx) {
-  if (PARTY) return (n - nx ? `<i class="${PCLASS[PARTY]}" style="flex-grow:${n - nx}"></i>` : "") + (nx ? `<i class="${PCLASS[PARTY]} x" style="flex-grow:${nx}"></i>` : "");
-  if (!sp) return `<i class="pN${nx ? " x" : ""}" style="flex-grow:1"></i>`;
-  return PARTS.map(([c], i) => {
-    const x = Math.min(sp[i], (xs || [])[i] || 0);
-    return (sp[i] - x ? `<i class="${PCLASS[c]}" style="flex-grow:${sp[i] - x}"></i>` : "") + (x ? `<i class="${PCLASS[c]} x" style="flex-grow:${x}"></i>` : "");
-  }).join("");
-}
-function chartRow(st, name, n, laws, sp, max, upcoming, xs, nx) {
-  const cut = n > max, frac = Math.min(n, max) / (max || 1);
-  const parts = barParts(sp, xs, n, nx || 0);
+function chartRow(st, name, n, laws, sp, upcoming) {
   const words = `${name}: ${n ? `${n} bill${n === 1 ? "" : "s"} on ${issue.short}${PARTY ? ` ${PARTY_WORDS[PARTY]}` : ""}${upcoming ? " prefiled" : ""} in ${YT()}` : `no bills on ${issue.short} in ${YT()}`}`
     + (laws ? `, ${laws} became law` : "") + (sp && !PARTY ? `; sponsors: ${splitWords(sp)}` : "");
-  return `<button type="button" class="crow${st === pinned ? " sel" : ""}" data-st="${st}" title="${esc(words.replace(": ", "\n").replace("; ", "\n"))}" aria-label="${esc(words)}" aria-pressed="${st === pinned}" aria-controls="panel">`
+  return `<button type="button" class="crow${n < 10 ? " few" : ""}${st === pinned ? " sel" : ""}" data-st="${st}" title="${esc(words.replace(": ", "\n").replace("; ", "\n"))}" aria-label="${esc(words)}" aria-pressed="${st === pinned}" aria-controls="panel">`
     + `<span class="cn"><span class="full">${esc(name)}</span><span class="ab">${st === "us" ? "U.S." : st.toUpperCase()}</span></span>`
-    + `<span class="ct">${n ? `<span class="cbar${cut ? " cut" : ""}" style="width:calc((100% - 5.5em) * ${frac.toFixed(4)})" aria-hidden="true">${parts}</span>` : ""}`
-    + `<span class="cv" aria-hidden="true">${n}</span>${laws ? `<span class="lawn" aria-hidden="true">${laws}</span>` : ""}</span></button>`;
+    + `<span class="ct">${n ? `<span class="cbar" aria-hidden="true">${barParts(sp)}</span>` : ""}</span>`
+    + `<span class="cv" aria-hidden="true">${n}</span><span class="cl" aria-hidden="true">${laws}</span></button>`;
 }
 function drawChart(y, open, upcoming) {
   const full = issue.y[year] || { by: {} };
-  const rows = Object.keys(GRID).map((c) => c.toLowerCase()).filter((st) => built[st.toUpperCase()])
-    .map((st) => [st, ...(y.by[st] || [0, 0])]).filter(([, n, l]) => n || l)
-    .sort((a, b) => b[1] - a[1] || b[2] - a[2] || NAMES[a[0].toUpperCase()].localeCompare(NAMES[b[0].toUpperCase()]));
-  const max = Math.max(1, ...rows.map((r) => r[1]));
-  // (The bills from the older records: with a party chosen, counted from the rows (yView()); else from the counts.)
-  const nxOf = (st, x) => (PARTY ? x || 0 : (xsplitOf(st, full.by[st]) || []).reduce((a, b) => a + b, 0));
-  let anyX = false;
-  let html = rows.map(([st, n, l, x]) => {
-    const nx = nxOf(st, x);
-    anyX ||= nx > 0;
-    return chartRow(st, NAMES[st.toUpperCase()], n, l, PARTY ? null : splitOf(full.by[st]), max, upcoming, PARTY ? null : xsplitOf(st, full.by[st]), nx);
-  }).join("");
-  if (!rows.length) html += `<p class="cnote">No state has bills on ${esc(issue.short)}${PARTY ? ` ${PARTY_WORDS[PARTY]}` : ""} in ${YT()}.</p>`;
+  const nameOfSt = (st) => (st === "us" ? "Congress" : NAMES[st.toUpperCase()] || st.toUpperCase());
+  const order = (a, b) => (CSORT === "laws" ? b[2] - a[2] || b[1] - a[1] : b[1] - a[1] || b[2] - a[2]) || nameOfSt(a[0]).localeCompare(nameOfSt(b[0]));
+  const placeRows = (sts) => sts.filter((st) => built[st.toUpperCase()]).map((st) => [st, ...(y.by[st] || [0, 0])]).filter(([, n, l]) => n || l).sort(order);
+  const states = placeRows(Object.keys(GRID).map((c) => c.toLowerCase()).filter((st) => !isCity(st)));
+  const cities = placeRows(["dc", ...Object.keys(built).map((c) => c.toLowerCase()).filter((st) => st.length === 3)]);
+  const row = ([st, n, l]) => chartRow(st, nameOfSt(st), n, l, PARTY ? null : splitOf(full.by[st]), upcoming);
+  const sortBtn = (v, w) => `<button type="button" data-csort="${v}" aria-pressed="${CSORT === v}">${w}</button>`;
+  let html = `<div class="chead"><span class="csort" role="group" aria-label="Order">${sortBtn("bills", "Most bills")}${sortBtn("laws", "Most laws")}</span>`
+    + `<span class="ch">Bills</span><span class="ch">Laws</span></div>`;
+  if (states.length) html += `<p class="cgrp">States</p>` + states.map(row).join("");
+  else html += `<p class="cnote">No state has bills on ${esc(issue.short)}${PARTY ? ` ${PARTY_WORDS[PARTY]}` : ""} in ${YT()}.</p>`;
   // States that met that year with none (not those with no session or no data here): named only when it's a short list.
-  const none = Object.keys(GRID).filter((c) => built[c] && open.has(c.toLowerCase()) && !rows.some((r) => r[0] === c.toLowerCase())).map((c) => NAMES[c]);
-  if (rows.length && none.length && none.length <= 6) html += `<p class="cnote">None: ${esc(none.join(", "))}.</p>`;
-  const [un, ul, ux] = y.by.us || [0, 0];
-  if (built.US && (un || ul)) {
-    const nx = nxOf("us", ux);
-    anyX ||= nx > 0;
-    html += `<div class="cfed">${chartRow("us", "Congress", un, ul, PARTY ? null : splitOf(full.by.us), max, upcoming, PARTY ? null : xsplitOf("us", full.by.us), nx)}`
-      + (un > max ? `<p class="cnote">Congress&rsquo;s bar is cut short: its ${un} bills are more than any state&rsquo;s ${max}.</p>` : "") + "</div>";
-  }
-  chartEl.innerHTML = html + `<div class="cmore"><button type="button" data-cmore tabindex="-1">More states &#9662;</button></div>`;
-  const xk = document.getElementById("xKey");
-  xk.hidden = !anyX;
-  xk.lastChild.textContent = thinWords();
+  const none = Object.keys(GRID).filter((c) => built[c] && !isCity(c.toLowerCase()) && open.has(c.toLowerCase()) && !states.some((r) => r[0] === c.toLowerCase())).map((c) => NAMES[c]);
+  if (states.length && none.length && none.length <= 6) html += `<p class="cnote">None: ${esc(none.join(", "))}.</p>`;
+  const [un, ul] = y.by.us || [0, 0];
+  if (built.US && (un || ul)) html += `<p class="cgrp">Congress</p>` + row(["us", un, ul]);
+  if (cities.length) html += `<p class="cgrp">Cities</p>` + cities.map(row).join("");
+  chartEl.innerHTML = html + `<div class="cmore"><button type="button" data-cmore tabindex="-1">More &#9662;</button></div>`;
   chartEnd();
 }
 // The chart's "more" cue shows while rows are hidden below the box.
 function chartEnd() { chartEl.classList.toggle("end", chartEl.scrollTop + chartEl.clientHeight >= chartEl.scrollHeight - 4); }
 chartEl.addEventListener("scroll", chartEnd, { passive: true });
 chartEl.addEventListener("click", (e) => {
+  const cs = e.target.closest("[data-csort]");
+  if (cs) {
+    e.stopPropagation();
+    CSORT = cs.dataset.csort;
+    countUse(`home/chart/order ${CSORT}`);
+    drawIssue();
+    chartEl.querySelector(`[data-csort="${CSORT}"]`)?.focus();
+    return;
+  }
   if (!e.target.closest("[data-cmore]")) return;
   e.stopPropagation();
   chartEl.scrollBy({ top: chartEl.clientHeight * 0.8, behavior: "smooth" });
@@ -1127,7 +1139,7 @@ function showPanel(st) {
   if (!st) {
     const y = yView(), upcoming = year !== "all" && year > issues.default;
     body.innerHTML = `<h3>All states, ${YT()}</h3>`
-      + `<p>${infoTerm(`${y.bills.toLocaleString()} bill${y.bills === 1 ? "" : "s"}${pw}${upcoming ? " prefiled" : ""}`, upcoming ? `Bills prefiled for ${YT()} so far.` : `Bills introduced or acted on in ${YT()}.`)} in ${y.states} state${y.states === 1 ? "" : "s"}`
+      + `<p>${infoTerm(`${y.bills.toLocaleString()} bill${y.bills === 1 ? "" : "s"}${pw}${upcoming ? " prefiled" : ""}`, upcoming ? `Bills prefiled for ${YT()} so far.` : `Bills introduced or acted on in ${YT()}.`)} in ${placesWords(Object.keys(y.by).filter((st) => st !== "us" && (y.by[st] || [0])[0]))}`
       + (upcoming ? ". Most legislatures start taking bills in January." : `; ${y.laws.toLocaleString()} became law.`) + "</p>"
       // (The issue's page, plainly, under the totals: the owner missed "See all states' bills" below the notes, 2026-12-15.)
       + `<p class="pgo"><a href="issues/${issue.id}/${page}">${esc(issue.name)} page: every bill, by state \u203a</a></p>`
@@ -1448,9 +1460,8 @@ function searchView(words, hits, past) {
     const c = (by[h.st] ||= [0, 0]); c[0]++; if (h.stage === 5) c[1]++;
   }
   if (past) for (const xs of Object.values(rows)) xs.sort((a, b) => b.session - a.session);
-  const states = Object.keys(by).filter((x) => x !== "us").length;
   return { kind: "search", label: `“${words}”`, by, rows, step, badge: "lawn",
-    head: `${hits.length.toLocaleString()} bill${hits.length === 1 ? "" : "s"} on “${esc(words)}”, by their titles or topic, in ${states} state${states === 1 ? "" : "s"}${by.us ? " and Congress" : ""}: ${past ? "this session and earlier ones" : "this session's bills and next year's prefiled ones"}.`,
+    head: `${hits.length.toLocaleString()} bill${hits.length === 1 ? "" : "s"} on “${esc(words)}”, by their titles or topic, in ${placesWords(Object.keys(by), !!by.us)}: ${past ? "this session and earlier ones" : "this session's bills and next year's prefiled ones"}.`,
     none: (st) => `No bills with “${esc(words)}” in ${nameOf(st)}.`,
     some: (st, k, l) => `${k} bill${k === 1 ? "" : "s"} with “${esc(words)}”${l ? `, ${l} became law` : ""}.`,
     legend: `<span class="key"><i class="sq h0"></i>None</span><span class="key"><i class="sq h1"></i>1&ndash;4 bills</span>`
@@ -1837,7 +1848,13 @@ drawMine();
 {
   const q = document.getElementById("q"), found = document.getElementById("found");
   const PAGE = 50, SEARCH = {}, ready = {};
-  let limit = PAGE, only = "", timer = 0, lastKey = "", quiet = false, lastHits = null, stageF = "";
+  let limit = PAGE, only = "", timer = 0, lastKey = "", quiet = false, lastHits = null, stageF = "", levelF = "";
+  // Search across levels (2026-12-21, the owner's approved design): each result named by its place ("Congress · HR 115",
+  // "New York · A 56B", "NYC Council · Int 966", "D.C. Council · B 46"), and All · States · Congress · Cities chips when
+  // the results come from more than one level. D.C. is a city here, as on the front page's list.
+  const levelOf = (st) => (st === "us" ? "congress" : st.length === 3 || st === "dc" ? "cities" : "states");
+  const CITY_NAMES = { dc: "D.C. Council", nyc: "NYC Council", chi: "Chicago Council" };
+  const placeLabel = (st) => CITY_NAMES[st] || stateName(st);
   // (The number search and the words' folding: status.js's BillSearch, shared with the list editor's search.)
   const { fold, STOP, WORDY, stem, numbersIn, numScore } = BillSearch;
   const codes = () => Object.keys(built).map((c) => c.toLowerCase());
@@ -2061,6 +2078,11 @@ drawMine();
     if (stageF === "law") hits = hits.filter((h) => h.r[2] === 5);
     // (Still in play: the rows the state's own rules mark so, search/<st>.json's "p".)
     if (stageF === "play") hits = hits.filter((h) => (h.s.pset ||= new Set((h.s.p || []).map((i) => h.s.b[i]))).has(h.r));
+    const levels = new Set(hits.map((h) => levelOf(h.st)));
+    const lvl = levels.has(levelF) ? levelF : "";
+    if (lvl) hits = hits.filter((h) => levelOf(h.st) === lvl);
+    const chips = levels.size > 1 ? `<div class="flevels" role="group" aria-label="Which level">${[["", "All"], ["states", "States"], ["congress", "Congress"], ["cities", "Cities"]]
+      .filter(([v]) => !v || levels.has(v)).map(([v, t]) => `<button type="button" data-level="${v}" aria-pressed="${v === lvl}">${t}</button>`).join("")}</div>` : "";
     const most = hits.length && hits.every((h) => h.tier === 1);
     const where = p.st ? ` in ${esc(stateName(p.st))}` : "";
     const go = goTo(p), raw = q.value.trim(), who = peopleFor(p, raw, hits.length), few = who.length > 4 && allPeople !== raw ? 3 : who.length;
@@ -2084,7 +2106,7 @@ drawMine();
     const stagePick = `<select id="fstage" aria-label="Which bills">${[["", "All bills"], ["play", "Still in play"], ["law", "Became law"]].map(([v, t]) => `<option value="${v}"${v === stageF ? " selected" : ""}>${t}</option>`).join("")}</select>`;
     // (Cities, three-letter codes, in a group of their own after the states, and "All places" then: 2026-12-20.)
     const opt = ([c, n]) => `<option value="${c}"${c === (only === "all" ? "" : only || p.st || "") ? " selected" : ""}>${esc(n)}</option>`;
-    const cityOpts = opts.filter(([c]) => c.length === 3), stateOpts = opts.filter(([c]) => c && c.length === 2);
+    const cityOpts = opts.filter(([c]) => c && levelOf(c) === "cities"), stateOpts = opts.filter(([c]) => c && levelOf(c) !== "cities");
     const pick = `<select id="fstate" aria-label="Search one place, or all">${cityOpts.length
       ? opt(["", "All places"]) + stateOpts.filter(([c]) => c === "us").map(opt).join("")
         + `<optgroup label="States">${stateOpts.filter(([c]) => c !== "us").map(opt).join("")}</optgroup><optgroup label="Cities">${cityOpts.map(opt).join("")}</optgroup>`
@@ -2097,12 +2119,14 @@ drawMine();
       // earlier session's bill (they come after this session's, under "Earlier sessions").
       const sess = !s.live || (ready[st] || { s: [] }).s.length > 1 ? ` <small>${esc(s.label || String(s.session))}</small>` : "";
       const head = !s.live && (i === 0 || xs[i - 1].s.live) ? `<li class="fsess">Earlier sessions${pastYears(hits)}</li>` : "";
-      return `${head}<li><a href="${st}/${page}#${esc(baseNum(num))}" title="${esc(title)}"><span class="fn">${esc(name)} <b>${esc(numText(st, shown))}</b>${sess}${same}</span>`
+      return `${head}<li><a href="${st}/${page}#${esc(baseNum(num))}" title="${esc(title)}"><span class="fn">${esc(placeLabel(st))} · <b>${esc(numText(st, shown))}</b>${sess}${same}</span>`
         + `<span class="fst">${BillFacts.pips(s.up ? 0 : stage, BillFacts.oneHouse(st), "mini", label, st)}<span class="stg s${s.up ? 0 : BillFacts.shade(stage, label)}">${esc(label)}</span></span><span class="tt">${esc(title)}</span></a>${starBtn(st, s.session, num, "", `${name} ${numText(st, num)}`)}${listBtn(st, s.session, num, `${name} ${numText(st, num)}`)}</li>`;
     }).join("");
     const more = hits.length > limit ? `<li><button type="button" class="more">Show ${Math.min(PAGE, hits.length - limit)} more</button></li>` : "";
     // Words found in several places: "Show on the map" shades each state by its matches (searchView()).
-    const mapIt = !p.st && !only && p.words.length && hits.length > 1 && !most && hits.some((h) => h.tier === 5 || h.tier === 6) && new Set(hits.map((h) => h.st)).size > 1;
+    // (Only when the results hold states or Congress: the map has no tiles for cities, 2026-12-21.)
+    const mapIt = !p.st && !only && p.words.length && hits.length > 1 && !most && hits.some((h) => h.tier === 5 || h.tier === 6) && new Set(hits.map((h) => h.st)).size > 1
+      && hits.some((h) => levelOf(h.st) !== "cities");
     lastHits = mapIt ? [p.words.join(" "), hits.filter((h) => h.tier === 5 || h.tier === 6), pastOn] : null;
     // National issues the words name ("data cent" -> Data centers): shown on the map, as the issues column does.
     const iss = p.allNumbers || p.st ? [] : [...topicsOf(fold(p.words.join(" ")).replace(/[^a-z0-9]+/g, " ").trim().split(" "), true)]
@@ -2111,7 +2135,7 @@ drawMine();
       + `${iss.map((i) => `<li><button type="button" class="goiss" data-goissue="${esc(i.id)}">${esc(i.name)} on the map &rarr;</button></li>`).join("")}</ul>` : "";
     if (!busy) document.getElementById("foundStatus").textContent = count.replace(/<[^>]+>/g, "").replace(/&rsquo;/g, "’");
     found.innerHTML = `<div class="fhead"><span class="cnt">${count}</span>${mapIt && !busy ? '<button type="button" class="onmap">Show on the map</button>' : ""}${stagePick}${pick}`
-      + `<label class="fpast" title="Also bills from the sessions before this one"><input type="checkbox" id="fpast"${pastOn ? " checked" : ""}> Earlier sessions</label></div>` + goHtml + (rows || people ? `<ul>${people ? `<li class="fsess">${kind(2)[0].toUpperCase()}${kind(2).slice(1)}</li>${people}` : ""}${people && rows ? `<li class="fsess">Bills</li>` : ""}${rows}${who.length && most ? "" : more}</ul>` : "");
+      + `<label class="fpast" title="Also bills from the sessions before this one"><input type="checkbox" id="fpast"${pastOn ? " checked" : ""}> Earlier sessions</label></div>` + chips + goHtml + (rows || people ? `<ul>${people ? `<li class="fsess">${kind(2)[0].toUpperCase()}${kind(2).slice(1)}</li>${people}` : ""}${people && rows ? `<li class="fsess">Bills</li>` : ""}${rows}${who.length && most ? "" : more}</ul>` : "");
     found.hidden = false;
     q.setAttribute("aria-expanded", "true");
     if (!busy) {
@@ -2177,6 +2201,14 @@ drawMine();
     run();
   });
   found.addEventListener("click", (e) => {
+    const lv = e.target.closest("[data-level]");
+    if (lv) {
+      levelF = lv.dataset.level; limit = PAGE;
+      countUse(`home/search/level ${levelF || "all"}`);
+      run();
+      found.querySelector(`[data-level="${levelF}"]`)?.focus();
+      return;
+    }
     const gi = e.target.closest("[data-goissue]");
     if (gi) {
       pickIssue(gi.dataset.goissue);

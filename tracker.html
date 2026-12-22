@@ -2826,7 +2826,8 @@ function termTest(typed, term) {
   if (z && billLetters().has(z[1].toLowerCase())) {
     // (A whole number: "int124" not "int1240"; a version letter typed, "A7620A", must be there too.)
     const re = new RegExp(`\\b${z[1].toLowerCase()} ?${z[2]}${z[3] ? z[3].toLowerCase() : ""}(?!\\d)`);
-    return (hay) => re.test(hay);
+    const base = new RegExp(`\\b${z[1].toLowerCase()} ?${z[2]}(?!\\d)`);
+    return Object.assign((hay) => re.test(hay), { num: (hay) => base.test(hay) });
   }
   if (/^[A-Z]{2,5}$/.test(typed)) { const re = new RegExp(`\\b${term}\\b`); return (hay) => re.test(hay); }
   if (/^[a-z]{1,3}$/i.test(typed)) { const re = new RegExp(`\\b${term}`); return (hay) => re.test(hay); }
@@ -2906,7 +2907,16 @@ let PARSED_Q = ["", null];
 // The letters this place's bill numbers start with ("int", "a", "s", "hb"), for the search's bill numbers (parseQuery()).
 let BILL_LETTERS = null;
 const billLetters = () => (BILL_LETTERS && BILL_LETTERS.size ? BILL_LETTERS : (BILL_LETTERS = new Set(BILLS.flatMap((b) => b.nums.map((n) => (/^[A-Z]+/.exec(n)?.[0] || "").toLowerCase())).filter(Boolean))));
-const parsedQuery = (q) => (PARSED_Q[0] === q && PARSED_Q[1] ? PARSED_Q[1] : (PARSED_Q = [q, parseQuery(q)])[1]);
+const parsedQuery = (q) => (PARSED_Q[0] === q && PARSED_Q[1] ? PARSED_Q[1] : (PARSED_Q = [q, numberFirst(parseQuery(q))])[1]);
+// A bill number with other words that match nothing (2026-12-22, the readership page: "a9111c vero message", New York's
+// A9111's veto message, typed with a slip): the numbered bill, alone, rather than "nothing found"; its version letter
+// left out too when that's what didn't match.
+function numberFirst(p) {
+  const g = p.groups.length === 1 ? p.groups[0] : null;
+  if (!g || !g.some((x) => x.num) || !BILLS.length || BILLS.some((b) => queryMatches(p, hayOf(b)))) return p;
+  const only = { groups: [g.filter((x) => x.num).map((x) => x.num)], not: p.not };
+  return BILLS.some((b) => queryMatches(only, hayOf(b))) ? only : p;
+}
 function matches(b, skip) {
   if (ONE != null) return b.idx === ONE;
   if (PAST_WHO && !pastWhoTest(b)) return false;

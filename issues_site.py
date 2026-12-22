@@ -724,23 +724,33 @@ ul.bills .rbtns .nlbtn { height: 28px; border-radius: 6px; white-space: nowrap; 
 .chart { display: none; }
 .mapbox.charted .chart { display: flex; flex-direction: column; position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain;
   background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 0; }
-.crow { display: grid; grid-template-columns: 8.6em minmax(0, 1fr); align-items: center; gap: 8px; width: 100%; flex: 0 0 auto; min-height: 22px;
+/* The chart (2026-12-21, the owner's approved design; as the front page's): every bar the same length, showing only the
+   sponsors' mix; Bills and Laws in columns under their headings; States, Congress and Cities in groups; rows under 10
+   bills faded. */
+.crow, .chead { display: grid; grid-template-columns: 8.6em minmax(0, 1fr) 3.4em 3.4em; align-items: center; gap: 8px; width: 100%; flex: 0 0 auto; min-height: 22px;
   font: 13.5px/1.2 var(--body); color: var(--ink); background: none; border: 0; padding: 2px 10px; cursor: pointer; text-align: left; }
+.crow.few { opacity: .55; }
+.crow.few:hover, .crow.few:focus-visible, .crow.few.sel { opacity: 1; }
+.chead { position: sticky; top: -6px; z-index: 1; background: var(--sheet); cursor: default; padding-top: 4px; padding-bottom: 4px; border-bottom: 1px solid var(--rule); }
+.chead .csort { grid-column: 1 / 3; display: flex; gap: 6px; }
+.chead .csort button { font: inherit; font-size: 12.5px; color: var(--ink-2); background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 1px 9px; cursor: pointer; }
+.chead .csort button[aria-pressed="true"] { color: var(--navy); border-color: var(--navy); font-weight: 600; }
+.chead .csort button:focus-visible { outline: 3px solid var(--hover); outline-offset: 1px; }
+.chead .ch { font-size: 12px; font-weight: 600; color: var(--ink-2); text-align: right; }
+.chart .cgrp { margin: 8px 10px 2px; font: 600 11.5px/1.3 var(--body); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
 .crow:hover { background: var(--paper); }
 .crow:focus-visible { outline: 3px solid var(--hover); outline-offset: -3px; }
 .crow.sel { background: var(--paper); box-shadow: inset 3px 0 0 var(--ink); font-weight: 700; }
 .crow .cn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .crow .ab { display: none; }
-.crow .ct { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.cbar { display: flex; gap: 1px; height: 12px; border-radius: 3px; overflow: hidden; flex: 0 0 auto; min-width: 2px; }
+.crow .ct { display: flex; align-items: center; min-width: 0; }
+.cbar { display: flex; gap: 1px; height: 12px; width: 100%; border-radius: 3px; overflow: hidden; }
 .cbar i { flex: 0 1 0; min-width: 1px; }
-.cbar.cut { border-radius: 3px 0 0 3px; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
-.crow .cv { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 12.5px; }
-.crow .lawn { font-size: 11px; height: 1.45em; }
-.chart .cfed { border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 4px; }
+.crow .cv, .crow .cl { font-variant-numeric: tabular-nums; font-size: 12.5px; text-align: right; }
+.crow .cl { color: var(--ink-2); }
 .chart .cnote { margin: 4px 10px 0; font-size: 12.5px; color: var(--ink-2); }
 @media (max-width: 479.98px) {
-  .crow { grid-template-columns: 2.4em minmax(0, 1fr); padding: 2px 8px; gap: 6px; }
+  .crow, .chead { grid-template-columns: 2.4em minmax(0, 1fr) 2.8em 2.8em; padding: 2px 8px; gap: 6px; }
   .crow .full { display: none; }
   .crow .ab { display: inline; }
 }
@@ -1612,14 +1622,6 @@ def year_spans(states, years, default):
     return out
 
 
-def thin_words(thin, iid=None):
-    """The chart's key for its striped parts, naming the years most states have only from the older records, and about
-    how many of the issue's bills those records miss."""
-    when = (f"{thin[0]}–{thin[-1]}" if len(thin) > 1 else str(thin[0])) + ": " if thin else ""
-    w = miss_words(iid)
-    return f"{when}fewer states, and only titles and short summaries, so {w}{' the' if 'half' in w else ''} bills are missing"
-
-
 # A bill row's party slot when its sponsors have no party (committee bills): kept, empty, so the pips, the status and the
 # date line up down the list (2026-12-04, the owner).
 EMPTY_PARTY = '<span class="pty none" aria-hidden="true"></span>'
@@ -1927,14 +1929,13 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
                    + f'<span id="wLaws"{" hidden" if upcoming else ""}>; <b id="nLaws">{laws_n:,}</b> became law</span>' + ".")
     keys = [KEYS["base"]]
     # The chart view's keys (the party colors and the law badge), in the same place as the map's.
-    ckeys = ['<span class="key"><i class="pD"></i>Democrats</span>', '<span class="key"><i class="pB"></i>Both parties</span>',
-             '<span class="key"><i class="pR"></i>Republicans</span>', '<span class="key"><i class="pN"></i>Committee or none</span>']
+    # ("Sponsored by:", and "Other" explained: 2026-12-21, the owner's chart. No law badge or stripes: the chart's Laws
+    # column says it, and the panel's note the older years.)
+    ckeys = ['<span class="key">Sponsored by:</span>', '<span class="key"><i class="pD"></i>Democrats</span>', '<span class="key"><i class="pB"></i>Both parties</span>',
+             '<span class="key"><i class="pR"></i>Republicans</span>',
+             f'<span class="key"><i class="pN"></i>{iterm("Other", "Committees, the governor’s bills, and sponsors whose party isn’t recorded.")}</span>']
     if not upcoming:
         keys.append(KEYS["law"])
-        ckeys.append('<span class="key"><span class="lawn">3</span>Laws</span>')
-    # Striped: bills from the older records (fewer states, titles and short summaries only), when any are shown.
-    if any(f.get("light") for st in by for f, *_ in by[st][2]):
-        ckeys.append(f'<span class="key"><i class="xk"></i>{e(thin_words(thin if year == "all" else [year], iid))}</span>')
     if upcoming and quiet:
         keys.append(KEYS["up"])
     if not upcoming and nosession:
@@ -2052,33 +2053,24 @@ let TOPIC = "";
 const step = (n) => (n >= 15 ? 3 : n >= 5 ? 2 : n ? 1 : 0);
 // Sponsors' party: each state's bills that year (as the Show menu filters them) split D, B, R and none, drawn as a thin
 // bar on its tile (hidden when one party is chosen) and a bigger one in the panel, whose parts set the party menu.
-const PARTS = [["D", "Democrats"], ["B", "Both parties"], ["R", "Republicans"], ["-", "Committee or none"]];
+const PARTS = [["D", "Democrats"], ["B", "Both parties"], ["R", "Republicans"], ["-", "Other"]];
 // The panel's key, short enough for one line: "43 Dem · 1 both · 41 Rep".
-const PSHORT = {{ D: "Dem", B: "both", R: "Rep", "-": "committee" }};
+const PSHORT = {{ D: "Dem", B: "both", R: "Rep", "-": "other" }};
 const PCLASS = {{ D: "pD", B: "pB", R: "pR", "-": "pN" }};
 // "Sponsors" in the panel's key is an explained word (iterm()): what sponsor's party means.
 const PNOTE = {json.dumps(iterm("Sponsors", html.unescape(PARTY_NOTE)))};
-const PWORDS = {{ D: "Democratic sponsors", B: "sponsors from both parties", R: "Republican sponsors", "-": "no party sponsor (committee bills)" }};
+const PWORDS = {{ D: "Democratic sponsors", B: "sponsors from both parties", R: "Republican sponsors", "-": "other sponsors (committees, the governor, or a party not recorded)" }};
 let SPLIT = {{}}, PP_FOCUS = null;
-// Of those, the bills from the older records (data-x: titles and short summaries only), by party: their part of each
-// chart bar is striped.
+// Of those, the bills from the older records (data-x: titles and short summaries only), by party (no longer drawn: the
+// chart's stripes went 2026-12-21).
 let XSPLIT = {{}};
-// A bar's parts: each party's bills, those from the older records striped at its end; with one party chosen, its color.
-function barParts(sp, xs, pv, n, nx) {{
-  if (pv) return (n - nx ? `<i class="${{PCLASS[pv]}}" style="flex-grow:${{n - nx}}"></i>` : "") + (nx ? `<i class="${{PCLASS[pv]}} x" style="flex-grow:${{nx}}"></i>` : "");
-  if (!sp || !sp.some(Boolean)) return `<i class="pN${{nx ? " x" : ""}}" style="flex-grow:1"></i>`;
-  return PARTS.map(([c], i) => {{
-    const x = Math.min(sp[i], (xs || [])[i] || 0);
-    return (sp[i] - x ? `<i class="${{PCLASS[c]}}" style="flex-grow:${{sp[i] - x}}"></i>` : "") + (x ? `<i class="${{PCLASS[c]}} x" style="flex-grow:${{x}}"></i>` : "");
-  }}).join("");
-}}
-const splitWords = (sp) => PARTS.map(([, w], i) => (sp[i] ? `${{sp[i]}} ${{w.replace(/^(?:Both|Committee)/, (x) => x.toLowerCase())}}` : "")).filter(Boolean).join(", ");
+const splitWords = (sp) => PARTS.map(([, w], i) => (sp[i] ? `${{sp[i]}} ${{w.replace(/^(?:Both|Other)/, (x) => x.toLowerCase())}}` : "")).filter(Boolean).join(", ");
 const pbar = (sp) => (false && sp && sp.some(Boolean) ? `<span class="pbar" aria-hidden="true">${{PARTS.map(([c], i) => (sp[i] ? `<i class="${{PCLASS[c]}}" style="flex-grow:${{sp[i]}}"></i>` : "")).join("")}}</span>` : "");
 function pbig(sp) {{
   if (!sp || !sp.some(Boolean)) return "";
   const pv = document.getElementById("party").value, f = pv ? " f" : "", on = (c) => String(pv === c);
   return `<div class="pbig${{f}}">${{PARTS.map(([c], i) => (sp[i] ? `<button type="button" class="${{PCLASS[c]}}" style="flex-grow:${{sp[i]}}" data-pp="${{c}}" aria-pressed="${{on(c)}}" tabindex="-1" aria-hidden="true" title="${{esc(`${{sp[i]}} with ${{PWORDS[c]}}`)}}"></button>` : "")).join("")}}</div>`
-    + `<p class="pkey${{f}}"><span>${{PNOTE}}:</span>${{PARTS.map(([c, w], i) => (sp[i] ? `<button type="button" data-pp="${{c}}"${{c === "-" ? ` title="Introduced by a committee, or no sponsor&rsquo;s party is recorded"` : ""}} aria-pressed="${{on(c)}}" aria-label="${{esc(`${{sp[i]}} with ${{PWORDS[c]}}: ${{pv === c ? "show all bills" : "show only these"}}`)}}"><i class="${{PCLASS[c]}}"></i>${{sp[i]}} ${{PSHORT[c]}}</button>` : "")).join("")}}</p>`;
+    + `<p class="pkey${{f}}"><span>${{PNOTE}}:</span>${{PARTS.map(([c, w], i) => (sp[i] ? `<button type="button" data-pp="${{c}}"${{c === "-" ? ` title="Committees, the governor&rsquo;s bills, and sponsors whose party isn&rsquo;t recorded"` : ""}} aria-pressed="${{on(c)}}" aria-label="${{esc(`${{sp[i]}} with ${{PWORDS[c]}}: ${{pv === c ? "show all bills" : "show only these"}}`)}}"><i class="${{PCLASS[c]}}"></i>${{sp[i]}} ${{PSHORT[c]}}</button>` : "")).join("")}}</p>`;
 }}
 function ppClick(e) {{
   const b = e.target.closest("[data-pp]");
@@ -2237,29 +2229,46 @@ const chartEl = document.getElementById("chart"), vsw = document.getElementById(
 let CHART = false;
 try {{ CHART = localStorage.getItem("abt:issueview") === "chart"; }} catch (e) {{}}
 {{ const v = new URLSearchParams(location.search).get("view"); if (v === "chart" || v === "map") CHART = v === "chart"; }}
-function chartRow(st, name, n, l, sp, pv, max, xs, nx) {{
-  const cut = n > max, frac = Math.min(n, max) / (max || 1);
-  const parts = barParts(sp, xs, pv, n, nx || 0);
+// The chart's order, "Most bills" or "Most laws" (2026-12-21, the owner), kept while the page is open.
+let CSORT = "bills";
+const isCity = (st) => st === "dc" || st.length === 3;
+function chartRow(st, name, n, l, sp, pv) {{
   const fw = FILTER_WORDS(), words = `${{name}}: ${{n ? `${{n}} bill${{n === 1 ? "" : "s"}}${{UPCOMING ? " prefiled" : ""}} ${{YIN}}` : `none ${{YIN}}`}}${{fw ? ` (${{fw}})` : ""}}`
     + (l ? `, ${{l}} became law` : "") + (sp && !pv && n ? `; sponsors: ${{splitWords(sp)}}` : "");
-  return `<button type="button" class="crow${{st === pinned ? " sel" : ""}}" data-st="${{st}}" title="${{esc(words)}}" aria-label="${{esc(words)}}" aria-pressed="${{st === pinned}}" aria-controls="panel">`
+  // (Every bar the whole width: each party's share of the place's bills; with one party chosen, its color.)
+  const parts = pv ? `<i class="${{PCLASS[pv]}}" style="flex-grow:1"></i>` : !sp || !sp.some(Boolean) ? `<i class="pN" style="flex-grow:1"></i>`
+    : PARTS.map(([c], i) => (sp[i] ? `<i class="${{PCLASS[c]}}" style="flex-grow:${{sp[i]}}"></i>` : "")).join("");
+  return `<button type="button" class="crow${{n < 10 ? " few" : ""}}${{st === pinned ? " sel" : ""}}" data-st="${{st}}" title="${{esc(words)}}" aria-label="${{esc(words)}}" aria-pressed="${{st === pinned}}" aria-controls="panel">`
     + `<span class="cn"><span class="full">${{esc(name)}}</span><span class="ab">${{st === "us" ? "U.S." : st.toUpperCase()}}</span></span>`
-    + `<span class="ct">${{n ? `<span class="cbar${{cut ? " cut" : ""}}" style="width:calc((100% - 5.5em) * ${{frac.toFixed(4)}})" aria-hidden="true">${{parts}}</span>` : ""}}`
-    + `<span class="cv" aria-hidden="true">${{n}}</span>${{l ? `<span class="lawn" aria-hidden="true">${{l}}</span>` : ""}}</span></button>`;
+    + `<span class="ct">${{n ? `<span class="cbar" aria-hidden="true">${{parts}}</span>` : ""}}</span>`
+    + `<span class="cv" aria-hidden="true">${{n}}</span><span class="cl" aria-hidden="true">${{l}}</span></button>`;
 }}
+let LAST_CHART = null;
 function drawChart(by, usBy, pv) {{
-  const name = (st) => tiles.querySelector(`a[data-st="${{st}}"]`)?.dataset.name || st.toUpperCase();
-  const rows = Object.entries(by).filter(([, [n, l]]) => n || l)
-    .sort((a, b) => b[1][0] - a[1][0] || b[1][1] - a[1][1] || name(a[0]).localeCompare(name(b[0])));
-  const max = Math.max(1, ...rows.map((r) => r[1][0]));
-  let html = rows.map(([st, [n, l, , nx]]) => chartRow(st, name(st), n, l, SPLIT[st], pv, max, XSPLIT[st], nx)).join("");
-  if (!rows.length) html += `<p class="cnote">No state has bills that match.</p>`;
-  if (usBy && (usBy[0] || usBy[1])) {{
-    html += `<div class="cfed">${{chartRow("us", "Congress", usBy[0], usBy[1], SPLIT.us, pv, max, XSPLIT.us, usBy[3])}}`
-      + (usBy[0] > max ? `<p class="cnote">Congress&rsquo;s bar is cut short: its ${{usBy[0]}} bills are more than any state&rsquo;s ${{max}}.</p>` : "") + "</div>";
-  }}
+  LAST_CHART = [by, usBy, pv];
+  const CITY = {{ dc: "Washington, D.C.", nyc: "New York City", chi: "Chicago" }};
+  const name = (st) => tiles.querySelector(`a[data-st="${{st}}"]`)?.dataset.name || CITY[st] || st.toUpperCase();
+  const order = (a, b) => (CSORT === "laws" ? b[1][1] - a[1][1] || b[1][0] - a[1][0] : b[1][0] - a[1][0] || b[1][1] - a[1][1]) || name(a[0]).localeCompare(name(b[0]));
+  const rows = Object.entries(by).filter(([, [n, l]]) => n || l).sort(order);
+  const row = ([st, [n, l]]) => chartRow(st, name(st), n, l, SPLIT[st], pv);
+  const states = rows.filter(([st]) => !isCity(st)), cities = rows.filter(([st]) => isCity(st));
+  const sortBtn = (v, w) => `<button type="button" data-csort="${{v}}" aria-pressed="${{CSORT === v}}">${{w}}</button>`;
+  let html = `<div class="chead"><span class="csort" role="group" aria-label="Order">${{sortBtn("bills", "Most bills")}}${{sortBtn("laws", "Most laws")}}</span>`
+    + `<span class="ch">Bills</span><span class="ch">Laws</span></div>`;
+  html += states.length ? `<p class="cgrp">States</p>` + states.map(row).join("") : `<p class="cnote">No state has bills that match.</p>`;
+  if (usBy && (usBy[0] || usBy[1])) html += `<p class="cgrp">Congress</p>` + row(["us", usBy]);
+  if (cities.length) html += `<p class="cgrp">Cities</p>` + cities.map(row).join("");
   chartEl.innerHTML = html;
 }}
+chartEl.addEventListener("click", (e) => {{
+  const cs = e.target.closest("[data-csort]");
+  if (!cs || !LAST_CHART) return;
+  e.stopPropagation();
+  CSORT = cs.dataset.csort;
+  countUse(`issue/chart/order ${{CSORT}}`);
+  drawChart(...LAST_CHART);
+  chartEl.querySelector(`[data-csort="${{CSORT}}"]`)?.focus();
+}});
 function setChart() {{
   for (const b of vsw.querySelectorAll("button")) b.setAttribute("aria-pressed", String((b.dataset.v === "chart") === CHART));
   document.getElementById("mapbox").classList.toggle("charted", CHART);
