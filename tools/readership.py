@@ -692,10 +692,19 @@ def build(gp, cr, gs, em, now):
         ab += "<h3>Bills that moved people to act</h3>" + table("Bill", arows, ["Opened"] + list(STEP_NAMES.values()))
     # (A headline box for acting, 2026-12-22, the owner: the site's point. People who copied or sent a message, with "I did
     # this" and clicks on a lawmaker's email, phone or form links beside it: clicks, not people, so not added in.)
+    # (2026-12-22, the owner: saying they did counts too. people/lawmaker: once a person a day for either; on days
+    # before it was kept, the larger of the two, so nobody is counted twice.)
     sent_n = dict((lab, v) for lab, v, _ in vals)
     clicks = sum(r["count"] for k, r in ev.items() if k.startswith("contact/"))
-    glance.append(("Contacted a lawmaker", sent_n["Copied or sent it"],
-                   f'{unit.lower()} sent a message; {sent_n["Said “I did this”"]:,} said they did; {plural(clicks, "contact link")} clicked',
+    if p_from:
+        both = (pdays.get("lawmaker") or {}).get("days") or {}
+        days = set(both) | set((pdays.get("sent") or {}).get("days") or {}) | set((pdays.get("did") or {}).get("days") or {})
+        sent_d, did_d = ((pdays.get(k) or {}).get("days") or {} for k in ("sent", "did"))
+        contacted = sum(both[d] if d in both else max(sent_d.get(d, 0), did_d.get(d, 0)) for d in days)
+    else:
+        contacted = max(sent_n["Copied or sent it"], sent_n["Said “I did this”"])
+    glance.append(("Contacted a lawmaker", contacted,
+                   f'{unit.lower()} sent a message or said they did ({sent_n["Copied or sent it"]:,} sent, {sent_n["Said “I did this”"]:,} said they did); {plural(clicks, "contact link")} clicked',
                    "did-they-act"))
     parts.append(section("Did they act", ab,
                          ("Each person once a day for each step (from " + short(p_from) + "). " if p_from else

@@ -9824,6 +9824,8 @@ function countOnce(name) { if (MOVED.has(name) || MOVED.size > 40) return; MOVED
 // page can say how many visits got as far as each step (opened, side, box, write, sent, did, starred).
 const REACHED = new Set();
 function countReached(what) { if (REACHED.has(what)) return; REACHED.add(what); countUse(`reached/${what}`); personDay(what); }
+// (And "people/lawmaker" once a person a day for sending a message or saying "I did this": the readership page's
+// "Contacted a lawmaker", each person once whichever they did, 2026-12-22, the owner: saying they did should count.)
 // And "people/<step>" once a browser each day (Eastern) for each step (2026-12-20, the owner: the readership page counts
 // people, not visits): abt:did holds only today's date and the steps already sent; nothing about the person.
 function personDay(what) {
@@ -9842,6 +9844,7 @@ function personDay(what) {
 }
 function countAct(b, what) {
   countReached(what);
+  if (what === "sent" || what === "did") personDay("lawmaker");
   if (!b?.nums?.[0]) return;
   countUse(`acted/${STATE.code || "ny"}/${baseNum(b.nums[0])}/${what}`);
   if (EMBED_VIA) countUse(`list-acted/${EMBED_VIA}/${STATE.code || "ny"}/${baseNum(b.nums[0])}/${what}`);
