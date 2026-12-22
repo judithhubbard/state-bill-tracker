@@ -133,7 +133,8 @@ def main():
     dry = "--dry-run" in sys.argv
     who = people()
     if "--names" in sys.argv:
-        print("\n".join(f"{st} {name}" for st, name, _ in who))
+        # (With the mayors' offices: publish.yml asks again when this list changes, not only weekly.)
+        print("\n".join([f"{st} {name}" for st, name, _ in who] + [f"office {st} {q}" for st, q in sorted(MAYORS.items())]))
         return
     found = by_name(sorted(set(n for _, n, _ in who)))
     chosen, report = {}, []
