@@ -26,7 +26,7 @@ const LISTS = __LISTS__;
 // (Nebraska's amendments, LR5CA, and Michigan's lettered joint resolutions, HJRA, too: tracker.html's HASH_NUM.)
 // ---- The shared part: from here to its end (below), also the stored bill page's script (tools/bill_worker.py), which
 // runs it in the browser with a stand-in for env.ASSETS. So nothing here may use what only a Worker has. ----
-const NUM = /^\/([a-z]{2,3})\/bill\/(?:(\d{4})\/)?([A-Za-z]{1,7}\d{1,6}[A-Za-z]{0,2}|[A-Za-z]{1,4}JR[A-Za-z])\/?$/;
+const NUM = /^\/([a-z]{2,3})\/bill\/(?:(\d{4})\/)?([A-Za-z]{1,7}\d{1,11}[A-Za-z]{0,2}|[A-Za-z]{1,4}JR[A-Za-z])\/?$/;
 // (Browsers: a few minutes. Cloudflare's cache: a day, under a key that changes with each publish.)
 const CACHE = "public, max-age=300";
 const KEEP = "public, max-age=300, s-maxage=86400";

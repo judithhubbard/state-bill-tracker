@@ -18,7 +18,11 @@ for f, pat in LISTS.items():
     text = open(os.path.join(ROOT, f)).read()
     block = re.search(r"NAMES = \{.*?\}", text, re.S).group(0)
     bad += [f"{f}: no {st}" for st in live if not re.search(pat.format(st), block)]
+# (And the lists Worker's places, whose bills a list across places may hold: DC's and New York City's were refused there.)
+f = "lists_worker/src/index.js"
+block = re.search(r"const STATES = new Set\(\(.*?\)\.split", open(os.path.join(ROOT, f)).read(), re.S).group(0)
+bad += [f"{f}: no {st} in STATES" for st in live if not re.search(rf"\b{st}\b", block)]
 for b in bad:
     print("FAIL place names:", b)
-print(f"Place names: {len(live)} places in {len(LISTS)} lists" + (f", {len(bad)} missing" if bad else ", all there"))
+print(f"Place names: {len(live)} places in {len(LISTS) + 1} lists" + (f", {len(bad)} missing" if bad else ", all there"))
 sys.exit(1 if bad else 0)

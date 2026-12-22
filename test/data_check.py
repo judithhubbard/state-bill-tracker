@@ -157,6 +157,21 @@ def check_refiled(state, loaded):
         say(state, "FAIL", f"{len(bad)} bills 'filed again' as themselves or after becoming law, e.g. {bad[:3]}")
 
 
+def check_mass_failures(state, loaded):
+    """FAIL: over 100 bills of a session "failing" on one day, their last step. A legislature filing what's left (Chicago's
+    Clerk files the old term's matters as "Failed to Pass" at the new Council's first meetings, 617 in May 2023) isn't a
+    vote: the converter should read it as the session ending (docs/data-traps.md)."""
+    for s, recs in loaded.items():
+        days = {}
+        for r in recs:
+            acts = (r.get("vers") or [{}])[0].get("actions") or []
+            if acts and r.get("stage", 0) < 3 and re.match(r"(Failed|Defeated|Voted down|Lost)\b", acts[-1][1] or ""):
+                days[acts[-1][0]] = days.get(acts[-1][0], 0) + 1
+        big = sorted(((n, d) for d, n in days.items() if n > 100), reverse=True)
+        if big:
+            say(state, "FAIL", f"{s}: {big[0][0]} bills fail on {big[0][1]}, their last step (a filing at the session's end read as votes?)")
+
+
 def check_places(state, P, loaded):
     """The places bills are only about ("Hide bills about other places"), filled as build_data.py fills them
     (states/places.py, from titles, where the converter gave none). FAIL: a place that isn't one of the state's counties;
@@ -172,7 +187,9 @@ def check_places(state, P, loaded):
         if bad:
             say(state, "FAIL", f"{s}: {len(bad)} places that aren't the state's counties, e.g. {bad[:4]}")
         local = sum(1 for r in recs if r.get("narrow") == "place" or r.get("places"))
-        if len(recs) >= 200 and local > 0.5 * len(recs):
+        # (A profile's PLACE_SHARE where its records really are mostly about one place: Chicago's ordinances, alley
+        # driveways, parking zones, special service areas and one property's tax break by the Clerk's own category.)
+        if len(recs) >= 200 and local > getattr(P, "PLACE_SHARE", 0.5) * len(recs):
             say(state, "FAIL", f"{s}: {local} of {len(recs)} bills about one place (a local flag read too widely?)")
         unknown = sum(1 for r in recs if r.get("narrow") == "place" and not [p for p in r.get("places") or [] if p != "?"])
         if tagged or unknown:
@@ -313,6 +330,36 @@ def committee_after_passage(r):
                 and not any(max(p) <= d <= day for d in died):
             out.append((v[0], day, max(p)))
     return out
+
+
+def check_named_committees(state, P, loaded):
+    """Committees named mostly for the bills that got out (Chicago's 2019-23, 2026-12-22: "Referred" with no committee for
+    498 of the 561 ordinances that died there, but a committee named for 1,213 of 1,413 that got out, so each committee's
+    figures, which count only bills naming it, read 92% approved for one that approved about 71%). Per session with at
+    least 100 bills that died at introduction and 100 that got further: FAIL when under half as many of the dead name a
+    committee as of the others, unless the profile's COMM_UNNAMED leaves the session out of the committee figures (LOOK)."""
+    skip = getattr(P, "COMM_UNNAMED", {}) or {}
+    for s, recs in sorted(loaded.items()):
+        dead = [r for r in recs if r["stage"] == 0]
+        on = [r for r in recs if r["stage"] >= 1]
+        if len(dead) < 100 or len(on) < 100:
+            continue
+        # (A bill that stopped before any committee is no trap: Wyoming's budget-session bills that failed their introduction
+        # vote, Kentucky's left in the Committee on Committees, their last action on their first days. Only dead bills with
+        # an action a month or more after their introduction count, as Chicago's did, filed "Failed to Pass" at the term's end.)
+        def late(r):
+            try:
+                return (date.fromisoformat((r.get("last") or "")[:10]) - date.fromisoformat((r.get("first") or "")[:10])).days >= 30
+            except ValueError:
+                return True
+        dead = [r for r in dead if r.get("firstComms") or late(r)]
+        if len(dead) < 100:
+            continue
+        a, b = sum(bool(r.get("firstComms")) for r in dead) / len(dead), sum(bool(r.get("firstComms")) for r in on) / len(on)
+        if b >= 0.5 and a < 0.5 * b:
+            say(state, "LOOK" if s in skip else "FAIL", f"{s}: committees named for {100 * a:.0f}% of bills that died at "
+                f"introduction but {100 * b:.0f}% of the others: each committee's odds read too high"
+                f"{' (left out of the committee figures: COMM_UNNAMED)' if s in skip else ' (set COMM_UNNAMED in the profile, or fix the converter)'}")
 
 
 def check_committee_order(state, loaded):
@@ -519,7 +566,9 @@ def check(state):
     for recs in loaded.values():
         importlib.import_module("states.vote_result").settle(recs, state)
     check_overrides(state, loaded)
+    check_named_committees(state, P, loaded)
     check_places(state, P, loaded)
+    check_mass_failures(state, loaded)
     check_refiled(state, loaded)
     # Laws the Legislature referred to the voters (states/referred.py, 2026-12-03), marked as build_data.py marks them:
     # each entry must name a record that passed both houses; wording_check.js's P then LOOKs at those whose election is

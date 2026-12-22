@@ -26,7 +26,7 @@ main { max-width: 760px; margin: 0 auto; } h1 { font-size: 26px; line-height: 1.
 a { color: var(--link); font-weight: 600; } p { margin: 0 0 8px; } .muted, li span { color: var(--muted); font-size: 14px; }
 ul { list-style: none; padding: 0; margin: 16px 0; } li { padding: 3px 0; border-bottom: 1px solid var(--rule); } li a { margin-right: 8px; }
 nav.pages { margin: 16px 0; } nav.pages a { margin-right: 10px; }"""
-NUM = re.compile(r"[A-Za-z]{1,7}\d{1,6}")
+NUM = re.compile(r"[A-Za-z]{1,7}\d{1,11}")
 
 
 def page(title, desc, body, up, back):

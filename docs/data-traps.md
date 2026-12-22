@@ -293,6 +293,13 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
     as NV's does, moves such a bill's day with each run until its own page is read.) And a source's typo a month ahead:
     MA's histories sign H4716, H4721, H5685 and S3097 "2026-11-30" (the session laws say October 30): a line dated after
     its file was read takes the law's date, else the read day. The "in the future" check catches both.
+  - (2026-12-21) A matter introduced on a meeting day still to come: Chicago's Clerk lists ordinances submitted for the next
+    Council meeting with that meeting's day as their introduction (O2026-0030791, introduced 2026-12-22, read the 21st).
+    states/chi/convert.py leaves them out until the day. The wording check's "dated after today" caught it.
+  - (2026-12-21) A term's leftovers filed as failures: Chicago's Clerk records every matter left from the old term as
+    "Failed to Pass", without a roll call, at the new Council's first meetings (617 in May 2023). Read as votes, they'd
+    be "voted down"; states/chi/convert.py reads a failure with no roll call dated after the term's end as the term
+    ending. data_check's LOOK "first committee ... voted down" and the endings count show it.
   - (2026-11-22, a coverage audit of the live site) A copy on the owner's computer that GitHub's doesn't match: CO's local
     data had every floor vote, GitHub's none, because pages a download can't save (about 900 committee voice votes) were
     read again first every run until time ran out. Save what a page says even when it's "nothing to record", read the most
@@ -1297,3 +1304,15 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   of 2026's 2,508 BIR tallies landed on the wrong bill, so an unnumbered one is matched only within its own bill's lines
   (then every tally and member's vote equal to the Legislature's own copy). data_check's check_al_votes() FAILs a year
   whose votes are Open States' with over 5% of its roll calls left without members, and LOOKs at the count otherwise.
+- **Committees named mostly for the bills that got out (Chicago, 2026-12-22).** The Clerk's older records (the 2019-23
+  term) say "Referred" with no committee for most ordinances that died in committee (498 of 561) but name one for nearly
+  all that got out (1,213 of 1,413). Each committee's figures count only the bills naming it, so every committee looked
+  far more open than it was: the bill panel's "92% of bills get out of this committee" for a committee whose ordinances
+  got out about 71% of the time, and the Committees table likewise. The profile's `COMM_UNNAMED` now leaves such a term
+  out of every committee's figures (build_data.py's `cpast`; the Committees table shows this term so far, with the
+  profile's sentence saying why), and Chicago's bill panels give the odds by group over every ordinance (`steps.group`:
+  the Mayor's or Alderpersons', general or about one place). data_check's check_named_committees() FAILs, in every
+  state, a session where under half as many bills that died at introduction name a committee as of the others, unless
+  COMM_UNNAMED lists it (then LOOK). Only dead bills with an action a month or more after their introduction count: bills
+  that stopped before any committee are no trap (Wyoming's budget-session bills that failed the introduction vote,
+  Kentucky's left in the Committee on Committees, both caught by the first version of the check).

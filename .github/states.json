@@ -522,6 +522,17 @@
    "minutes": 45,
    "run": "python3 states/nyc/fetch.py && python3 states/nyc/contacts.py",
    "note": "The City Council's Legistar Web API (states/legistar.py, states/nyc/fetch.py), with the Council's free key (NYC_COUNCIL_KEY) and the User-Agent its email of 2026-12-18 asked for: the Introductions of each term, each bill's histories, sponsors and member votes when it changed, members and upcoming meetings. A run stops a few minutes before its limit and the next resumes; the first copy (about 14,000 requests) takes several runs. contacts.py builds the members, their parties and districts' neighborhoods (council.nyc.gov/districts/, once a day)."
+  },
+  {
+   "name": "Chicago",
+   "code": "chi",
+   "key": "chi-data-v1",
+   "paths": [
+    "data/chi"
+   ],
+   "minutes": 45,
+   "run": "python3 states/chi/fetch.py && python3 states/chi/contacts.py",
+   "note": "The City Clerk's eLMS public API (states/chi/fetch.py; no key, no robots.txt; one request a second as statebilltracker.org): the non-routine ordinances of each term in the window, each record read when its list entry changed, members, committees, meetings and agendas. A run stops a few minutes before its limit and the next resumes; the first copy (about 7,000 records) takes a few runs. contacts.py builds the members and committees from the saved records (no requests); the wards' community areas (data/chi/district_*.json) were made once by states/chi/wards.py and are in git."
   }
  ]
 }

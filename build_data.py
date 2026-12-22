@@ -1475,7 +1475,11 @@ def insights(loaded, hist, current):
     if len(loaded[current][0]) < 2000 and past:
         current_comms |= {f"{h} · {n}" for r in loaded[past[-1]][0] for h, n, _ in r["firstComms"]}
 
-    # Where bills die: share of bills each committee let out, current session and past sessions.
+    # Where bills die: share of bills each committee let out, current session and past sessions. (Past sessions whose records
+    # name the committee mostly for the bills that got out are left out of every committee's figures: the profile's
+    # COMM_UNNAMED, Chicago's 2019-23, docs/data-traps.md, 2026-12-22.)
+    comm_unnamed = getattr(P, "COMM_UNNAMED", {}) or {}
+    cpast = [s for s in past if s not in comm_unnamed]
     def committee_table(sessions, minimum=True):
         out = {t: defaultdict(lambda: [0, 0, 0]) for t in topics}
         for s in sessions:
@@ -1506,7 +1510,7 @@ def insights(loaded, hist, current):
     for s in past:
         for r in loaded[s][0]:
             out_of = {}
-            for h, name, left in r["firstComms"]:
+            for h, name, left in (r["firstComms"] if s in cpast else ()):
                 other = ("S" if h != "S" else LOW) if two_houses else ""
                 o, mine = (pass_day(r, other) if other else ""), pass_day(r, h)
                 after = bool(o) and (not mine or o < mine)
@@ -1523,7 +1527,8 @@ def insights(loaded, hist, current):
     # (The omnibus counts only where there are any: the stats part stays as it was elsewhere.)
     trim = lambda v: v if v[4] or v[5] else v[:4]
     steps = {"comm": {k: trim(v) for k, v in st_comm.items() if k in current_comms and max(v[0], v[2]) >= 20},
-             "house": {k: trim(v) for k, v in st_house.items()}, "floor": dict(st_floor)}
+             "house": {k: trim(v) for k, v in st_house.items()}, "floor": dict(st_floor),
+             }
 
     # What usually happens next: of bills that reached each point, how many became law.
     odds = {t: defaultdict(lambda: [0, 0]) for t in topics}
@@ -1531,17 +1536,34 @@ def insights(loaded, hist, current):
     # that reached each point, how many did ({t: {session: {point: [bills, inside]}}}), so the headline and "Once a bill
     # gets this far" can give that share over those sessions alone (2026-12-01, the owner: never mix years).
     inside_by = {t: defaultdict(lambda: defaultdict(lambda: [0, 0])) for t in topics}
+    # The odds chart's two strands (ODDS_SPLIT in the profile, 2026-12-22, the owner: Chicago's Mayor's ordinances beside
+    # Alderpersons'): the same counts for the bills its record marks as the executive's own ("program"), drawn darker.
+    split = getattr(P, "ODDS_SPLIT", None)
+    odds_top = {t: defaultdict(lambda: [0, 0]) for t in topics} if split else None
+    st_grp = defaultdict(lambda: [0, 0])
     for s in past:
         for r in loaded[s][0]:
             got = reached(r)
             points = odds_points(r, got)
             inside = any(p.startswith("in:") for p in points)
+            mine = bool(split and r.get("program"))
+            if split:
+                # (And the committee step per group and kind, "top|g" or "rest|n": [bills, got out of committee], every
+                # bill counted, for the opened bill's line, 2026-12-22, the owner: an Alderperson's ordinance was told the
+                # committee's 92%, the Mayor's lifting it. Not per committee: Chicago's 2019-23 records name the committee
+                # for 1,213 of the ordinances that got out but 63 of the 561 that died, docs/data-traps.md.)
+                c = st_grp[f"{'top' if mine else 'rest'}|{'n' if r.get('narrow') else 'g'}"]
+                c[0] += 1
+                c[1] += bool(points.get("floor"))
             for t in topics:
                 if has(r, t):
                     for p, ok in points.items():
                         if ok:
                             odds[t][p][0] += 1
                             odds[t][p][1] += got["law"]
+                            if mine:
+                                odds_top[t][p][0] += 1
+                                odds_top[t][p][1] += got["law"]
                             if s in INSIDE_SESSIONS and not p.startswith("in:"):
                                 c = inside_by[t][s][p]
                                 c[0] += 1
@@ -1820,10 +1842,12 @@ def insights(loaded, hist, current):
         # (The full sessions among them: what persistence, the party table and the governor's counts cover.)
         **({"fullPast": hpast} if hpast != past else {}),
         "pastKind": past_kind if past_kind and all(P.session_kind(s) == past_kind for s in past) else "",
-        "committees": {"current": committee_table([current], minimum=False), "past": committee_table(past, minimum=False)},
+        "committees": {"current": committee_table([current], minimum=False), "past": committee_table(cpast, minimum=False)},
+        **({"commSkipped": [comm_unnamed[s] for s in past if s in comm_unnamed]} if any(s in comm_unnamed for s in past) else {}),
         "odds": {t: dict(v) for t, v in odds.items()},
+        **({"oddsTop": {t: dict(v) for t, v in odds_top.items()}, "oddsSplit": split} if split else {}),
         **({"insideBy": inside_by} if inside_by else {}),
-        "steps": steps,
+        "steps": {**steps, **({"group": {k: v for k, v in st_grp.items() if v[0] >= 40}} if st_grp else {})},
         "timing": timing,
         "lateSigning": [late_sign, len(signed)],
         "govMonths": dict(sorted(gov_months.items())),
@@ -3090,7 +3114,7 @@ def label_inputs(session, recs, hist_s):
         # (Every day each house passed it, as the page has them: billfacts.js's stepHouse() names a step's house by them.)
         for j, k in ((2, "passSAll"), (3, "passAAll")):
             dates[k] = [x for x in ((kd[j] if j < len(kd) else "") or "").split(";") if x]
-        bills.append({"stage": r["stage"], "comm": r["comm"] or "", "passedIn": r["passedIn"] or "", "topics": r["topics"] or [],
+        bills.append({"stage": r["stage"], "comm": r["comm"] or "", "passedIn": r["passedIn"] or "", "topics": r["topics"] or [], "program": r.get("program") or "",
                       "ballot": bool(r.get("ballot")), "budget": bool(r.get("budget")), "title": r["title"], "summary": r["summary"] or "",
                       "lapsed": bool(r.get("lapsed")), "passedAgain": bool(r.get("passedAgain")),
                       "differ": r.get("differ") or "", "conf": bool(r.get("conf")), "rewrite": {"h": r["rewrite"][0], "day": r["rewrite"][1], "was": r["rewrite"][2], "newVer": len(r["rewrite"]) <= 3} if r.get("rewrite") else None,
@@ -3438,6 +3462,8 @@ def members_word():
     Congress", "Council members"."""
     if P.STATE_NAME == "Congress":
         return "Members of Congress"
+    if getattr(P, "MEMBERS_WORD", ""):
+        return P.MEMBERS_WORD  # (Chicago's "Alderpersons")
     return "Council members" if getattr(P, "LOWER_NAME", "") == "Council" else "Legislators"
 
 
@@ -3550,6 +3576,8 @@ def office_words():
         return {"S": "U.S. Senator", "H": "U.S. Representative"}
     if STATE == "dc":
         return {h: "Councilmember" for h in TITLES}
+    if getattr(P, "MEMBERS_WORD", ""):
+        return {LOW: P.REPS_WORD}  # (Chicago's "Alderperson")
     low = getattr(P, "LOWER_NAME", "Assembly")
     word = {"House": "State Representative", "House of Delegates": "Delegate", "Legislature": "State Senator"}.get(low, f"{low} Member")
     return {"S": "State Senator", LOW: word}
@@ -5097,7 +5125,7 @@ def compute(prev=None):
             ins = data.get("insights") or {}
             omni_ = (ins.get("omnibus") or {})
             core["oddsIn"] = {"odds": {"steps": ins.get("steps"), "odds": {k: v for k, v in (ins.get("odds") or {}).items() if k in ("all|g", "all|n")},
-                                       "waiting": ins.get("waiting")},
+                                       "waiting": ins.get("waiting"), **({"oddsSplit": ins["oddsSplit"]} if ins.get("oddsSplit") else {})},
                               "omni": sorted(set(omni_.get("comms") or {}) | set(omni_.get("stuck") or {}))} \
                 if session == current and ins.get("steps") else None
 

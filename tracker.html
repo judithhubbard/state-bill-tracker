@@ -2739,10 +2739,13 @@ function readIssue(id, b) {
 // The number may carry its version letter (#S6394B: the front page's search and /your-bills/ link the amended bill so; it
 // opened the whole list instead, 2026-12-14, the owner), or be Nebraska's amendments (#LR5CA) or Michigan's lettered joint
 // resolutions (#HJRA).
-const HASH_NUM = String.raw`[A-Z]{1,7}\d{1,6}[A-Z]{0,2}|[A-Z]{1,4}JR[A-Z]`;
+const HASH_NUM = String.raw`[A-Z]{1,7}\d{1,11}[A-Z]{0,2}|[A-Z]{1,4}JR[A-Z]`;
 const SOLO_RE = new RegExp(`^#(${HASH_NUM})&share(?:&issue=[a-z0-9-]+)?(?:&side=(?:support|oppose))?$`, "i");
 const ONE_RE = new RegExp(`^#(${HASH_NUM})(?:&share)?(?:&issue=([a-z0-9-]+))?(?:&side=(?:support|oppose))?$`, "i");
 function openFromHash() {
+  // (Chicago's numbers as the Clerk writes them, "#O2026-0028871", are read as the site's "#O20260028871".)
+  if (STATE.code === "chi" && /^#[A-Z]{1,3}\d{4}-\d+/i.test(location.hash))
+    try { history.replaceState(null, "", location.pathname + location.search + location.hash.replace(/^#([A-Z]{1,3}\d{4})-(\d+)/i, (x, a, b) => `#${a.toUpperCase()}${b}`)); } catch (e) {}
   const m = location.hash.match(ONE_RE);
   if (!m) return false;
   readLinkSide(m[1]);
@@ -8061,10 +8064,12 @@ function monthChart(I, t) {
 // On a phone (under 600px) it's drawn to fit the width, its endings listed under it (sankey.js's narrow), and drawn again
 // when the width crosses that line (a phone turned sideways).
 const NARROW = window.matchMedia ? window.matchMedia("(max-width: 599px)") : null;
-function sankey(odds, fate, cfate) {
+function sankey(odds, fate, cfate, top) {
   // (Here the page's own hover box explains the exits' names: their <title>, the browser's, would show it twice.)
+  // top: the odds chart's second strand (Chicago's Mayor's ordinances: the profile's ODDS_SPLIT, build_data.py's oddsTop).
+  const split = DATA.insights?.oddsSplit, strand = split && top?.intro ? { ...split, odds: top } : null;
   return drawSankey(odds, fate, cfate, { uni: UNI, passedBoth: PASSED_BOTH, exits: STATE.oddsExits, heldLabel: STATE.heldLabel,
-    linked: linkedSessions, exec: EXEC.the, num, esc, narrow: !!NARROW?.matches }).replace(/(<tspan class="term" data-tip="[^"]*">)<title>[^<]*<\/title>/g, "$1");
+    linked: linkedSessions, exec: EXEC.the, num, esc, narrow: !!NARROW?.matches, strand }).replace(/(<tspan class="term" data-tip="[^"]*">)<title>[^<]*<\/title>/g, "$1");
 }
 NARROW?.addEventListener?.("change", () => { if ($("statOdds")?.innerHTML) renderStats(); });
 
@@ -8075,7 +8080,7 @@ function statView() {
   const I = DATA.insights;
   if (!STAT_GENERAL || !I) return I;
   const pick = (o) => o && Object.fromEntries(Object.keys(o).filter((k) => !k.includes("|")).map((k) => [k, o[`${k}|g`] ?? o[k]]));
-  return { ...I, odds: pick(I.odds), persistence: pick(I.persistence), comeback: pick(I.comeback), stuck: pick(I.stuck), fate: pick(I.fate),
+  return { ...I, odds: pick(I.odds), oddsTop: pick(I.oddsTop), persistence: pick(I.persistence), comeback: pick(I.comeback), stuck: pick(I.stuck), fate: pick(I.fate),
     cosponsors: pick(I.cosponsors), party: pick(I.party), months: pick(I.months), monthsNow: pick(I.monthsNow),
     committees: { current: pick(I.committees.current), past: pick(I.committees.past) }, commFate: pick(I.commFate), insideBy: pick(I.insideBy) };
 }
@@ -8096,6 +8101,10 @@ function renderStats() {
   // What usually happens next: a funnel. Bar length is how many bills got that far; green is how many of them became law.
   const odds = I.odds[t] || {};
   const [nI, lI] = odds.intro || [0, 0], [nF, lF] = odds.floor || [0, 0];
+  // (Two strands: the headline gives each group's share, "About 93% of the Mayor’s ordinances became law, and 63% of
+  // Alderpersons’.")
+  const top = I.oddsTop?.[t], [tN, tL] = top?.intro || [0, 0], sp = I.oddsSplit;
+  const topLine = sp && tN && nI > tN ? `About ${Math.round((100 * tL) / tN)}% of ${sp.key[0].replace(/^The/, "the")} became law, and ${Math.round((100 * (lI - tL)) / (nI - tN))}% of ${sp.of[1]}.` : "";
   // (The odds chart leads the tab; "How far bills get", a simpler bar version of it, was dropped 2026-11-19.)
   const per100 = nI ? Math.round((lI / nI) * 100) : 0;
   $("statFunnel").innerHTML = "";
@@ -8132,8 +8141,8 @@ function renderStats() {
   // ("N% of laws had been introduced in an earlier session first" stood alone under the chart; Repeat tries' "Sessions
   // it took laws to pass" says it: dropped 2026-11-28, the clutter audit.)
   $("statOdds").innerHTML = `<h2>Odds of becoming law${ofTopic}</h2>
-    ${nI ? `<p class="takeaway">${per100 >= 1 ? `About ${per100}% of bills introduced became law${inHead || "."}` : "Fewer than 1% of bills introduced became law."}</p>` : ""}
-    ${sankey(odds, I.fate?.[t], I.commFate?.[t])}
+    ${nI ? `<p class="takeaway">${topLine || (per100 >= 1 ? `About ${per100}% of bills introduced became law${inHead || "."}` : "Fewer than 1% of bills introduced became law.")}</p>` : ""}
+    ${sankey(odds, I.fate?.[t], I.commFate?.[t], top)}
     <p class="note">${lead}${CYCLE() && STATE.cycleNote ? ` ${STATE.cycleNote}` : ""}${STATE.heldNote && (I.commFate?.[t]?.held || [0])[0] > 0 ? ` “${STATE.heldLabel}”: ${STATE.heldNote}` : ""}${shellsOut()}${paired ? ` Identical House and Senate bills count once here: ${num(paired)} laws passed twice, once from each house, and ${stateName()}'s own totals count both.` : pairs ? ` A bill and its companion in the other house count once here (${num(pairs)} pairs).` : ""}${inChart ? inOnly : inside ? ` ${num(inside)} bill${inside === 1 ? "" : "s"} that stopped became law inside a larger bill, such as the budget; ${inside === 1 ? "it counts" : "they count"} where ${inside === 1 ? "it" : "they"} stopped.` : ""}</p>
     <h3 class="sub">Once a bill gets this far</h3>
     <div class="vlist">${ODDS_POINTS.map(([k, l]) => { const [n, law] = odds[k] || [0, 0], [ni, ii] = inChart ? inOf(k) : [0, 0];
@@ -8149,12 +8158,16 @@ function renderStats() {
 
   // Where bills die: Assembly and Senate committees in separate lists.
   const nPast = (I.pastSessions || []).length || 1;
-  const past = I.committees.past[t] || {}, cur = I.committees.current[t] || {};
+  const past0 = I.committees.past[t] || {}, cur = I.committees.current[t] || {};
+  // (No past session to go by, its records naming the committee for few of the bills that died there: this session's
+  // figures alone, so far. build_data.py's commSkipped, Chicago's 2019-23.)
+  const soFar = !Object.keys(past0).length && !!I.commSkipped && Object.keys(cur).length > 0, past = soFar ? cur : past0;
   const rows = Object.entries(past).map(([k, [n, out, law]]) => ({
     k, perSession: Math.round(n / nPast), out: pctOf(out, n), law: pctOf(law, n),
     outN: Math.round(out / nPast), lawN: Math.round(law / nPast),
     nowN: cur[k] ? cur[k][0] : 0, nowOutN: cur[k] ? cur[k][1] : 0, nowLawN: cur[k] ? cur[k][2] : 0, nowOut: cur[k] ? pctOf(cur[k][1], cur[k][0]) : null, nowLaw: cur[k] ? pctOf(cur[k][2], cur[k][0]) : null,
   }));
+  if (soFar) rows.forEach((r) => { r.perSession = r.nowN; r.outN = r.nowOutN; r.lawN = r.nowLawN; r.nowN = 0; r.nowOut = r.nowLaw = null; });
   const bySort = {
     bills: (a, b) => b.perSession - a.perSession,
     low: (a, b) => a.out - b.out || b.perSession - a.perSession,
@@ -8188,7 +8201,7 @@ function renderStats() {
     <p class="muted"><button type="button" class="linkish" data-how="howComm">Chairs and this session's bills ›</button></p>
     <div class="commctl"><label class="commsort">Sort by <select data-commsort>${Object.entries(COMM_SORTS).map(([k, l]) => `<option value="${k}"${k === commSort ? " selected" : ""}>${l}</option>`).join("")}</select></label></div>
     <div class="houses">${houseList(LOW, UNI ? "Committees" : `${HOUSE[LOW]} committees`)}${houseList("S", "Senate committees")}</div>
-    <p class="note">${inState(topicName)} referred to each committee, ${pastSpan()}. “Now” is this session so far.${shellsOut()}</p>
+    <p class="note">${soFar ? `${inState(topicName)} referred to each committee this session so far. ${esc(I.commSkipped.join(" "))}` : `${inState(topicName)} referred to each committee, ${pastSpan()}. “Now” is this session so far.${I.commSkipped ? ` ${esc(I.commSkipped.join(" "))}` : ""}`}${shellsOut()}</p>
     ${rows.length > 16 ? `<button class="act-btn" type="button" data-commall>${commAll ? "Show fewer" : `Show all ${rows.length} committees`}</button>` : ""}`;
 
   // Timing
@@ -9434,7 +9447,7 @@ let EMBED = null, EMBED_ASK = null;
 // for the list too: list-acted/<slug>/<st>/<number>/<step>, 2026-12-18, the owner. Counts only, nothing about the person.)
 let EMBED_VIA = "";
 // ("2026.~A1234": a shared list's bill with no side, 2026-12-06: its card suggests none, noSide.)
-const EMBED_RE = /^(\d{4})(?:\.([-~]?)([A-Z]{1,7}\d{1,6}[A-Z]?)|\.list((?:\.-?[A-Z]{1,7}\d{1,6}[A-Z]?)*)|\.(mine))?$/;
+const EMBED_RE = /^(\d{4})(?:\.([-~]?)([A-Z]{1,7}\d{1,11}[A-Z]?)|\.list((?:\.-?[A-Z]{1,7}\d{1,11}[A-Z]?)*)|\.(mine))?$/;
 // What a #embed= code asks for, with SHARED (the bills and their stances) to match; null if it isn't one.
 function embedOf(code) {
   const m = EMBED_RE.exec(code);
@@ -9739,7 +9752,7 @@ function setPubText(v) { try { localStorage.setItem(PUBTEXT_STORE(), JSON.string
 // The watched bills as the list writes them ("+A1234" support, "-S55" oppose, "A12" no side), in the order the Watchlist tab
 // shows them (watchrows.js's: what's due first).
 const watchCodes = () => WatchRows.ordered(BILLS.filter(isWatched).map((b) => watchRow(b)))
-  .map((r) => (r.stance === "oppose" ? "-" : r.stance === "support" ? "+" : "") + r.num).filter((c) => /^[-+]?[A-Z]{1,7}\d{1,6}$/.test(c)).slice(0, 500);
+  .map((r) => (r.stance === "oppose" ? "-" : r.stance === "support" ? "+" : "") + r.num).filter((c) => /^[-+]?[A-Z]{1,7}\d{1,11}$/.test(c)).slice(0, 500);
 // The site's top (the folder above the state's), where /list/ and /your-bills/ are.
 const siteTop = () => (ROOT ? new URL("../", ROOT).href : "");
 // (/list/<slug>, whose link previews show the list: lists_pages/bill_worker.js's listPage(), 2026-12-05.)
@@ -10707,7 +10720,7 @@ function embedShow(code, extra) {
 }
 // A row pointed at on the list page: that bill's details and the statistics start downloading.
 function embedWarm(num) {
-  if (!SPLIT || !/^[A-Z]{1,7}\d{1,6}[A-Z]?$/.test(num)) return;
+  if (!SPLIT || !/^[A-Z]{1,7}\d{1,11}[A-Z]?$/.test(num)) return;
   const b = DATA && BILLS.find((x) => x.nums.some((n) => baseNum(n) === baseNum(num)));
   if (b) return prefetchBill(b);
   if (SPLIT.hashes.more) return void needMore().catch(() => {});

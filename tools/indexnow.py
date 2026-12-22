@@ -43,7 +43,7 @@ def changed(site, sent, today):
             for n, row in bills.items():
                 day = row[3] if len(row) > 3 and isinstance(row[3], str) else ""
                 url = where + n
-                if day >= since and day <= today.isoformat() and re.fullmatch(r"[A-Za-z]{1,7}\d{1,6}", n) \
+                if day >= since and day <= today.isoformat() and re.fullmatch(r"[A-Za-z]{1,7}\d{1,11}", n) \
                         and sent.get(url) != day:
                     out[url] = day
                     states.add(st)

@@ -224,6 +224,7 @@
 .wrows .wr-num small.wr-other { font: 500 12.5px/1.4 var(--mono, var(--body)); color: var(--ink-2); }
 /* (A number isn't broken inside: the state's badge goes to its own line instead.) */
 .wrows .wr-num .wr-n1 { white-space: nowrap; }
+.wrows .wr-n1.wr-long { white-space: nowrap; font-size: 11px; }
 .wrows .wr-again { margin: -6px 0 0; padding: 0 12px 10px 122px; font-size: 13.5px; color: var(--ink-2); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 /* (Your bills' "Watch the new one" beside it: moves the star to the bill filed again.) */
 .wrows .wr-again .wr-mv { font: 600 13px/1.2 var(--body); color: var(--navy); background: var(--sheet); border: 1px solid var(--navy); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
@@ -262,6 +263,7 @@
   .wrows .wr-emb { margin-left: 20px; padding-left: 14px; }
   .wrows .wr-stlink { max-width: 76px; }
   .wrows .wr-nlinks { width: 76px; }
+  .wrows .wr-n1.wr-long { font-size: 10px; }
   .wrows .wr-spov { left: 98px; right: 12px; }
   /* (On a phone the bar is two lines: the number and "Close ▴", then the title; the status is in the row above.) */
   .wrows .wr-pin-in { left: -17px; flex-wrap: wrap; gap: 0 10px; padding: 7px 10px; }

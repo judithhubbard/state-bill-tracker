@@ -8,6 +8,10 @@
 // How bills move: a Sankey diagram. Bills flow left to right through each step; at each step a band
 // drops down to the bills that stopped there; how many were reintroduced the next session is in an ⓘ on its label.
 // Bills that died in committee are split by what happened to them there.
+// Two strands (o.strand, 2026-12-22, the owner: Chicago's Mayor's and Alderpersons' ordinances): {odds: the top group's
+// odds, same shape; names: ["The Mayor’s", "Alderpersons’"] for the strands; key: the legend's two names; of: ["the
+// Mayor’s", "Alderpersons’"] after a share}. The top group's part of each band is drawn again over it, so it shows darker
+// in the band's own color (the bands are translucent), and the group's numbers go beside each exit and the law.
 function drawSankey(odds, fate, cfate, o) {
   // (No bill counted in it, as when the only past session has no next one to follow it to: no breakdown, and no room kept.)
   if (cfate && !Object.values(cfate).some((v) => (v || [0])[0] > 0)) cfate = null;
@@ -25,7 +29,8 @@ function drawSankey(odds, fate, cfate, o) {
   const VW = NAR ? 360 : 1110, W = VW - 150, H0 = 170, k = H0 / N[0], nodeW = 10, gap = 34;
   const nCols = L3 + (vetoed + n("overridden") ? 2 : 1), colGap = NAR ? (VW - nodeW - 14) / nCols : 196;
   const stepLines = NAR ? STEPS.map((t) => wrap(t, Math.floor((colGap - 6) / 5.6))) : null;
-  const top = NAR ? 14 * (Math.max(...stepLines.map((l) => l.length)) + 1) + 10 : 30;
+  const ST = o.strand && o.strand.odds ? o.strand : null, gs = (kk) => ((ST?.odds || {})[kk] || [0, 0])[0];
+  const top = (NAR ? 14 * (Math.max(...stepLines.map((l) => l.length)) + 1) + 10 : 30) + (ST ? 26 : 0);
   // Bills that stopped but whose contents became law inside a larger bill (build_data.py's "in:<step>"; with one house, a
   // floor vote and a passage are one step) go down the step's exit with the bills that died there, a pale green strip
   // along the bottom of its grey band, into the exit's block (its bottom part pale green), and from there run down to one
@@ -44,6 +49,9 @@ function drawSankey(odds, fate, cfate, o) {
   // each step's branch carries; the ending counts them all.
   // Under 1% of the chart's bills, they aren't drawn at all: one line under the chart says how many (2026-12-03, the
   // owner: California's 15 bills of 4,735).
+  const GN = !ST ? null : UNI ? [gs("intro"), gs("floor"), gs("both")] : [gs("intro"), gs("floor"), gs("house"), gs("both")];
+  const GIN = !ST ? null : UNI ? [gs("in:intro"), gs("in:floor") + gs("in:house"), gs("in:both")] : [gs("in:intro"), gs("in:floor"), gs("in:house"), gs("in:both")];
+  const glaw = ST ? (ST.odds.intro || [0, 0])[1] : 0;
   const inAll = IN.slice(0, L3).reduce((s_, v) => s_ + v, 0), inFew = inAll > 0 && inAll / N[0] < 0.01;
   const DRAWN = IN.slice(0, L3).map((v) => (inFew ? 0 : v)), MIN_IN = 3;
   const tIn = (v) => (v ? v * k : 0);
@@ -89,6 +97,20 @@ function drawSankey(odds, fate, cfate, o) {
   // one is pushed down so the two never overlap (Congress's "Passed one house": 33% and 67% were drawn on top of each other).
   const split = (x, hUp, upper, lower) => { const y1 = top + Math.max(hUp / 2 + 4, 12), y2 = Math.max(top + hUp + 16, y1 + 15);
     return `<text class="sk-p" x="${x}" y="${y1}">${upper}</text><text class="sk-p" x="${x}" y="${y2}">${lower}</text>`; };
+  // Two strands: each group's share that became law, with its swatch (the top group's drawn twice, as on its bands), under
+  // "Became law"; on a phone, in its line; and the legend over the chart.
+  const pctOf = (v, d) => (d ? `${Math.round((v / d) * 100)}%` : "–");
+  const sw = (x, y, two) => `<rect class="sk-law" x="${x}" y="${y}" width="11" height="11" rx="2"/>${two ? `<rect class="sk-law sk-g" x="${x}" y="${y}" width="11" height="11" rx="2"/>` : ""}`;
+  const strandLaw = (x, y) => !ST ? "" : [0, 1].map((j) => { const [d, l] = j ? [N[0] - GN[0], law - glaw] : [GN[0], glaw];
+    return sw(x, y + j * 18 - 9, !j) + `<text class="sk-l" x="${x + 17}" y="${y + j * 18}"><tspan class="sk-b">${pctOf(l, d)}</tspan> of ${ST.of[j]}</text>`; }).join("");
+  const strandNar = () => (!ST ? "" : `: ${pctOf(glaw, GN[0])} of ${ST.of[0]}, ${pctOf(law - glaw, N[0] - GN[0])} of ${ST.of[1]}`);
+  if (ST) {
+    const ly = NAR ? 12 : 14;
+    labels += `<rect class="sk-go" x="${xs[0]}" y="${ly - 10}" width="12" height="12" rx="2"/><rect class="sk-go sk-g" x="${xs[0]}" y="${ly - 10}" width="12" height="12" rx="2"/>`
+      + `<text class="sk-l" x="${xs[0] + 18}" y="${ly}">${ST.key[0]}</text>`;
+    const x2 = xs[0] + 18 + ST.key[0].length * 6.4 + 22;
+    labels += `<rect class="sk-go" x="${x2}" y="${ly - 10}" width="12" height="12" rx="2"/><text class="sk-l" x="${x2 + 18}" y="${ly}">${ST.key[1]}</text>`;
+  }
   for (let i = 0; i <= L3; i++) {
     // (The first step's node reaches down to its branch's foot, which a thin branch's least width can put a little lower.)
     const foot = i ? 0 : h(N[1]) + h(N[0] - N[1] - IN[0]) + tIn(DRAWN[0]);
@@ -97,10 +119,17 @@ function drawSankey(odds, fate, cfate, o) {
     else labels += `<text class="sk-l" x="${xs[i]}" y="${top - 10}"><tspan class="sk-b">${STEPS[i]}</tspan> ${num(N[i])}</text>`;
     if (i === L3) break;
     g += band(xs[i] + nodeW, top, top + h(N[i + 1]), xs[i + 1], top, top + h(N[i + 1]), "sk-go");
+    if (ST) g += band(xs[i] + nodeW, top, top + GN[i + 1] * k, xs[i + 1], top, top + GN[i + 1] * k, "sk-go sk-g");
     // On each band: the share of the bills at this step that went this way.
     const ti = tIn(DRAWN[i]), out = N[i] - N[i + 1] - IN[i], ex = xs[i + 1];
     const s0 = top + h(N[i + 1]) + h(out);  // where the green strip runs at the step, under the bills that died
-    {
+    if (ST) {
+      // (Two strands: their names and counts on the first band, in place of the shares; on a phone only the legend names
+      // them, "Alderpersons' 2,504" running into the next column, the review of 2026-12-22.)
+      const gt = GN[1] * k, rt = h(N[1]) - gt;
+      if (i === 0 && !NAR && gt >= 13) labels += `<text class="sk-p" x="${xs[0] + nodeW + 6}" y="${top + gt / 2 + 4}">${ST.names[0]} ${num(GN[0])}</text>`;
+      if (i === 0 && !NAR && rt >= 13) labels += `<text class="sk-p" x="${xs[0] + nodeW + 6}" y="${top + gt + rt / 2 + 4}">${ST.names[1]} ${num(N[0] - GN[0])}</text>`;
+    } else {
       // The shares at the split; the exit's is kept off the green strip under it.
       const y1 = top + Math.max(h(N[i + 1]) / 2 + 4, 12);
       let y2 = Math.max(top + h(N[i + 1]) + 16, y1 + 15);
@@ -114,9 +143,13 @@ function drawSankey(odds, fate, cfate, o) {
     }
     exitTop = top + h(N[i + 1]) + gap;
     const a = exitTop + h(out);  // the exit block's green part's top
-    bottom = Math.max(bottom, exitTop + Math.max(h(out) + ti, NAR ? 14 : i === 0 && cfate ? 137 : 50));
+    bottom = Math.max(bottom, exitTop + Math.max(h(out) + ti, NAR ? 14 : (i === 0 && cfate ? 137 : 50) + (ST ? 30 : 0)));
     ob(ex + nodeW, a + ti);
     g += band(xs[i] + nodeW, top + h(N[i + 1]), s0, ex, exitTop, a, "sk-out");
+    const gout = ST ? Math.max(0, GN[i] - GN[i + 1] - GIN[i]) : 0;
+    if (gout) g += band(xs[i] + nodeW, top + h(N[i + 1]), top + h(N[i + 1]) + gout * k, ex, exitTop, exitTop + gout * k, "sk-out sk-g");
+    // (Each group on a line of its own: on one line it ran into the next exit's label.)
+    const gLines = ST ? [`${ST.names[0]} ${num(gout)}`, `${ST.names[1]} ${num(out - gout)}`] : [], gLine = gLines.join(" · "), gh2 = ST ? 30 : 0;
     if (ti) {
       g += band(xs[i] + nodeW, s0, s0 + ti, ex, a, a + ti, "sk-in") + `<rect class="sk-inn" x="${ex}" y="${a}" width="${nodeW}" height="${ti}"/>`;
       if (fine(ti)) hair += `<path d="${mid(xs[i] + nodeW, s0 + ti / 2, ex, a + ti / 2)} L${ex + nodeW},${a + ti / 2}"/>`;
@@ -150,22 +183,22 @@ function drawSankey(odds, fate, cfate, o) {
     // right of where the branch's curve has come down below it, which is known once the ribbon's place is (later, below),
     // and the branch runs along under it (Died in committee's parts too) before it curves down any further (2026-12-03,
     // the owner). maxSh: how far right it can go, before the next column's label (or, for parts free to run on, 90).
-    const lw = NAR ? 12 : Math.max(name.length * 6.3, `${num(out)} · ${pct(out)} of bills`.length * 5.7);
+    const lw = NAR ? 12 : Math.max(name.length * 6.3, `${num(out)} · ${pct(out)} of bills`.length * 5.7, ...gLines.map((l) => l.length * 5.7));
     const maxSh = parted && !NAR && !room ? 90 : Math.max(0, colGap - 16 - lw - 8);
-    const foot0 = NAR ? exitTop + 12 : parted ? partsAt(0, exitTop + 58)[1] - 12 : exitTop + 30;
+    const foot0 = NAR ? exitTop + 12 : parted ? partsAt(0, exitTop + 58 + gh2)[1] - 12 : exitTop + 30 + gh2;
     const beside = ti > 0 && foot0 + 3 > a;
     // (The parts wrap more when moved right: the lowest they can reach.)
     // (Beside the green part, the parts start a little higher, closer under the name, so the curve has less to clear.)
-    const pTop = beside ? 46 : 58;
+    const pTop = (beside ? 46 : 58) + gh2;
     const [, yyMax, widestMax] = parted && !NAR ? partsAt(beside ? maxSh : 0, exitTop + pTop) : [0, 0, 0];
     const labelFoot = parted && !NAR ? yyMax - 12 : foot0;
     if (ti) branches.push({ x0: ex + nodeW, a, t: ti, n: DRAWN[i], foot: beside ? labelFoot : 0, room: (NAR ? 3 : 8) + maxSh - 4 });
     // (The label's right end, estimated: about 6.3 units a bold character, 5.7 a plain one; on a phone, its number.)
     const lx = ex + nodeW + 8, sh0 = beside ? maxSh : 0;
     if (NAR) ob(lx + sh0 + 7, exitTop + 12);
-    else if (!parted) ob(lx + sh0 + lw, exitTop + 31);
+    else if (!parted) ob(lx + sh0 + lw, exitTop + 31 + gh2);
     else ob(lx + sh0 + Math.max(lw, 14 + widestMax * 5.7), yyMax - 13);
-    const item = { sw: "sk-sw-exit", name, tip: back(key), line: `${num(out)} · ${pct(out)} of bills` };
+    const item = { sw: "sk-sw-exit", name, tip: back(key), line: `${num(out)} · ${pct(out)} of bills${NAR && ST ? ` (${gLine})` : ""}` };
     if (parted) {
       // Died in committee, in four parts.
       let y = exitTop;
@@ -179,7 +212,7 @@ function drawSankey(odds, fate, cfate, o) {
       sh = Math.min(sh, maxSh);
       if (NAR) labels += `<text class="sk-num" x="${ex + nodeW + 3 + sh}" y="${et + 9}">${no}</text>`;
       else {
-        labels += label(lx + sh, et + 11, [named(name, key), item.line]);
+        labels += label(lx + sh, et + 11, [named(name, key), item.line, ...gLines]);
         if (parted) {
           const [html, yy] = partsAt(sh, et + pTop);
           labels += html;
@@ -195,10 +228,11 @@ function drawSankey(odds, fate, cfate, o) {
   if (!allVetoes) {
     const x4 = xs[L3 + 1];
     g += band(xs[L3] + nodeW, top, top + h(law), x4, top, top + h(law), "sk-law");
-    if (!NAR || h(law) >= 13) labels += `<text class="sk-p" x="${xs[L3] + nodeW + 6}" y="${top + Math.max(h(law) / 2 + 4, 12)}">${pct(law, N[L3])}</text>`;
+    if (ST) g += band(xs[L3] + nodeW, top, top + glaw * k, x4, top, top + glaw * k, "sk-law sk-g");
+    if (!ST && (!NAR || h(law) >= 13)) labels += `<text class="sk-p" x="${xs[L3] + nodeW + 6}" y="${top + Math.max(h(law) / 2 + 4, 12)}">${pct(law, N[L3])}</text>`;
     g += `<rect class="sk-lawn" x="${x4}" y="${top}" width="${nodeW}" height="${h(law)}"/>`;
-    if (NAR) mark(x4, top, { sw: "sk-sw-law", name: "Became law", line: `${num(law)} · ${pct(law)} of bills` });
-    else labels += label(x4 + nodeW + 8, top + 11, ["Became law", `${num(law)} · ${pct(law)} of bills`]);
+    if (NAR) mark(x4, top, { sw: "sk-sw-law", name: "Became law", line: `${num(law)} · ${pct(law)} of bills${strandNar()}` });
+    else { labels += label(x4 + nodeW + 8, top + 11, ["Became law", `${num(law)} · ${pct(law)} of bills`]) + strandLaw(x4 + nodeW + 8, top + 41); }
   } else {
     // Six columns: the vetoed node in the fifth, "Became law" and "Veto stood" in the sixth.
     // The veto band runs level under its label ("14% vetoed (874)") and bends down to the vetoed node only past the
@@ -212,15 +246,24 @@ function drawSankey(odds, fate, cfate, o) {
       + band(vetoEnd, top + h(signed), top + h(signed) + h(allVetoes), x4, vy, vy + h(allVetoes), "sk-veto");
     g += band(x4 + nodeW, vy, vy + h(over), x5, top + h(signed), top + h(law), "sk-law");
     if (vetoed) g += band(x4 + nodeW, vy + h(over), vy + h(allVetoes), x5, sy, sy + h(vetoed), "sk-veto");
-    if (!NAR) labels += split(xs[L3] + nodeW + 6, h(signed), `${pct(signed, N[L3])} became law`, vetoText);
+    if (ST) {
+      // (The top group's part of each: its signed laws, its vetoes, the ones overridden and the ones that stood.)
+      const gOver = gs("overridden"), gStood = gs("vetoed"), gAll = gOver + gStood, gSigned = glaw - gOver, s1 = top + h(signed);
+      g += band(xs[L3] + nodeW, top, top + gSigned * k, x5, top, top + gSigned * k, "sk-law sk-g");
+      if (gAll) g += `<rect class="sk-veto sk-g" x="${xs[L3] + nodeW}" y="${s1}" width="${vetoEnd - xs[L3] - nodeW}" height="${gAll * k}"/>`
+        + band(vetoEnd, s1, s1 + gAll * k, x4, vy, vy + gAll * k, "sk-veto sk-g");
+      if (gOver) g += band(x4 + nodeW, vy, vy + gOver * k, x5, s1, s1 + gOver * k, "sk-law sk-g");
+      if (gStood) g += band(x4 + nodeW, vy + h(over), vy + h(over) + gStood * k, x5, sy, sy + gStood * k, "sk-veto sk-g");
+    }
+    if (!NAR && !ST) labels += split(xs[L3] + nodeW + 6, h(signed), `${pct(signed, N[L3])} became law`, vetoText);
     else if (h(signed) >= 13) labels += `<text class="sk-p" x="${xs[L3] + nodeW + 4}" y="${top + h(signed) / 2 + 4}">${pct(signed, N[L3])} became law</text>`;
     g += `<rect class="sk-veton" x="${x4}" y="${vy}" width="${nodeW}" height="${h(allVetoes)}"/>`;
     // On the veto's two branches: how many the legislature overrode, and how many stood.
     if (over && !NAR) labels += `<text class="sk-p" x="${x4 + nodeW + 6}" y="${vy - 6}">${num(over)} overridden</text>`;
     g += `<rect class="sk-lawn" x="${x5}" y="${top}" width="${nodeW}" height="${h(law)}"/>`;
-    if (NAR) mark(x5, top, { sw: "sk-sw-law", name: "Became law", line: `${num(law)} · ${pct(law)} of bills${over ? `, ${num(over)} over ${exec}'s veto` : ""}` });
+    if (NAR) mark(x5, top, { sw: "sk-sw-law", name: "Became law", line: `${num(law)} · ${pct(law)} of bills${over ? `, ${num(over)} over ${exec}'s veto` : ""}${strandNar()}` });
     else labels += label(x5 + nodeW + 8, top + 11, ["Became law", `${num(law)} · ${pct(law)} of bills`,
-      over ? `${num(over)} over ${exec}'s veto` : ""]);
+      over ? `${num(over)} over ${exec}'s veto` : ""]) + strandLaw(x5 + nodeW + 8, top + 41 + (over ? 15 : 0));
     g += `<rect class="sk-veton" x="${x5}" y="${sy}" width="${nodeW}" height="${h(vetoed)}"/>`;
     if (NAR) { if (vetoed) mark(x5, sy - 2, { sw: "sk-sw-veto", name: "Veto stood", tip: back("vetoed"), line: `${num(vetoed)} · ${pct(vetoed)} of bills` }); }
     else labels += label(x5 + nodeW + 8, sy + 8, [named("Veto stood", "vetoed"), `${num(vetoed)} · ${pct(vetoed)} of bills`]);
@@ -228,6 +271,7 @@ function drawSankey(odds, fate, cfate, o) {
     ob(VW, sy + (NAR ? 12 : 30)); ob(VW, vy + h(allVetoes) + 10);
   }
   ob(VW, top + h(N[L3]) + 10); ob(VW, top + h(law) + (NAR ? 12 : 40));
+  if (ST && !NAR) { ob(VW, top + 80); bottom = Math.max(bottom, top + 84); }
   const inDrawn = branches.reduce((a, b) => a + b.n, 0);
   if (inDrawn) {
     // The ribbon along the bottom: each branch curves down to it from its exit's block, the first one lowest, each later
@@ -281,7 +325,7 @@ function drawSankey(odds, fate, cfate, o) {
   }
   const height = Math.max(bottom, top + H0) + 12;
   // The chart's numbers for a screen reader: each step's count and share, then laws and vetoes.
-  const said = `How bills move from introduction to law: ${STEPS.map((t, i) => `${t.toLowerCase()} ${num(N[i])}${i ? ` (${pct(N[i])})` : ""}`).join(", ")}; became law ${num(law)} (${pct(law)})${inDrawn ? `; became law in an omnibus bill ${num(inDrawn)} (${pct(inDrawn)})` : ""}${allVetoes ? `; vetoed ${num(allVetoes)}${over ? `, ${num(over)} of them overridden` : ""}` : ""}.`;
+  const said = `How bills move from introduction to law: ${STEPS.map((t, i) => `${t.toLowerCase()} ${num(N[i])}${i ? ` (${pct(N[i])})` : ""}`).join(", ")}; became law ${num(law)} (${pct(law)}${ST ? `; ${pctOf(glaw, GN[0])} of ${ST.of[0]} ${num(GN[0])}, ${pctOf(law - glaw, N[0] - GN[0])} of ${ST.of[1]} ${num(N[0] - GN[0])}` : ""})${inDrawn ? `; became law in an omnibus bill ${num(inDrawn)} (${pct(inDrawn)})` : ""}${allVetoes ? `; vetoed ${num(allVetoes)}${over ? `, ${num(over)} of them overridden` : ""}` : ""}.`;
   // Narrow: the endings, in the order of their numbers, each with its block's color (the committee's parts under it).
   const keyHtml = NAR ? `<ol class="sk-key">${key.map((it, j) => `<li><i class="sk-sw ${it.sw}">${j + 1}</i><span><b>${it.tip ? `<span class="term" data-tip="${it.tip}" tabindex="0">${it.name}</span>` : it.name}</b> ${it.line}${
     it.parts ? `<span class="sk-parts">${it.parts.map(([cls, pl, sh]) => `<span><i class="sk-sw sk-sw-${cls}"></i>${pl} ${sh}</span>`).join("")}</span>` : ""}</span></li>`).join("")}</ol>` : "";

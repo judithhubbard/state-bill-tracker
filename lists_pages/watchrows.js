@@ -191,10 +191,11 @@ const WatchRows = (() => {
   // waiting for the governor), "Nearly all become law". Any other sentence (an omnibus bill's line, a committee's odds
   // with more after them) is kept whole.
   function shortOdds(s) {
+    s = (s || "").replace(/ Nearly every bill a committee approves becomes law, so .*$/, "");  // (billfacts.js's "decided": the whole sentence stays in the title)
     if (/^Nearly every bill like this one .* becomes law once/.test(s || "")) return "Nearly all become law";
-    const m = /(\d+%) of bills (.+?)\.?$/.exec(s || "");
+    const m = /(\d+%) of (?:bills|(?:the )?[A-Z][^ ]*?’s? ordinances (?:like this one|about one place, person or group)) (.+?)\.?$/.exec(s || "");
     if (!m) return s || "";
-    const r = m[2].replace(/^(?:that passed the .+? )?get out of this committee$/, "get out of committee")
+    const r = m[2].replace(/^(?:that passed the .+? )?get out of (?:this )?committee$/, "get out of committee")
       .replace(/^(?:that passed the .+? )?get out of (?:(.+?) )?committees$/, (a, h) => `get out of ${h ? `${h} ` : ""}committee`)
       .replace(/^that reach the (?:.+? )?floor pass it$/, "pass the floor vote")
       .replace(/^(?:about one place, person or group )?(?:that pass .+? become law|still waiting for .+? became law)$/, "become law");
@@ -233,13 +234,15 @@ const WatchRows = (() => {
     const spOf = (link) => (x.sp || []).filter((s) => s && s[0]).map(([n, p, pg]) => `${link && pg ? `<a href="${h(pg)}">${h(n)}</a>` : h(n)}${p ? `\u00a0(${h(p)})` : ""}`).join(" / ");
     const spLine = spOf(false), spLinked = (x.sp || []).some((s) => s && s[2]);
     const spov = spLinked ? `<span class="wr-spov"><span class="wr-tt wr-ghost" aria-hidden="true">${h(x.title)}</span><span class="wr-sp">${spOf(true)}</span></span>` : "";
-    const shown = billHref ? `<span class="wr-n1 wr-ghost" aria-hidden="true">${h(numTxt)}</span><span class="wr-vh">${h(numTxt)} </span>${two}`
-      : `<span class="wr-n1">${h(numTxt)}</span>${two}`, note = opt.noteOf?.(x);
+    // (Numbers of 12 letters or more, Chicago's O2026-0029650: smaller type, so the number and its link laid over it stay on one line.)
+    const longN = numTxt.length >= 12 ? " wr-long" : "";
+    const shown = billHref ? `<span class="wr-n1${longN} wr-ghost" aria-hidden="true">${h(numTxt)}</span><span class="wr-vh">${h(numTxt)} </span>${two}`
+      : `<span class="wr-n1${longN}">${h(numTxt)}</span>${two}`, note = opt.noteOf?.(x);
     // A note's web addresses (noteLinks()): shown as links in the note, in its place in the button, and as real links
     // after the button for the keyboard (hidden until focused).
     const nl = note && /https?:\/\//.test(note) ? noteLinks(note) : null;
     const numLinks = !billHref ? "" : `<span class="wr-nlinks">${stLink ? stPlain : st ? st.replace('class="wr-st"', 'class="wr-st wr-ghost" aria-hidden="true"') : ""}`
-      + `<a class="wr-n1 wr-nlink" href="${h(billHref)}" title="${h(`${numTxt} on its own page`)}">${h(numTxt)}<span class="wr-vh"> on its own page</span></a></span>`;
+      + `<a class="wr-n1${longN} wr-nlink" href="${h(billHref)}" title="${h(`${numTxt} on its own page`)}">${h(numTxt)}<span class="wr-vh"> on its own page</span></a></span>`;
     // The side, when one is chosen (stars start with none, so a missing tag means none chosen, not "support").
     // (An older list's support with no sign shows only where the list uses sides, opt.stance.) In words, small and quiet
     // under the star and list button (sideWords()); the side is chosen in the opened card.

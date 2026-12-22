@@ -795,7 +795,7 @@ const BillFacts = (() => {
     const sp = specialOf(st, n);
     if (sp) return `${sp.n} (${sp.w})`;
     const s = String(n || "").replace(/^([A-Z]+)(\d)/, "$1 $2");
-    return st === "me" ? s.replace(/^[HS]LD /, "LD ") : st === "vt" ? s.replace(/^SPR /, "PR ") : st === "nyc" ? s.replace(/^INT /, "Int ") : s;
+    return st === "me" ? s.replace(/^[HS]LD /, "LD ") : st === "vt" ? s.replace(/^SPR /, "PR ") : st === "nyc" ? s.replace(/^INT /, "Int ") : st === "chi" ? String(n || "").replace(/^O(\d{4})(\d+)$/, "O$1-$2") : s;
   };
   // ---- The step's odds as a sentence, in one copy (2026-12-08, the owner: the open bill's "Next:" block and the closed
   // rows of /list/ and Your bills say the same). From the session's statistics (build_data.py's insights(): I = {steps,
@@ -839,10 +839,27 @@ const BillFacts = (() => {
     const pick = (x, min) => (x && x[after ? 2 : 0] >= min ? [x[after ? 3 : 1], x[after ? 2 : 0]] : null);
     const passedOther = after ? ` that passed the ${HOUSE[other]}` : "";
     const one = pick(c, 20);
+    // (Two groups, Chicago's: the bill's own group and kind, the Mayor's or Alderpersons', general or about one place, over
+    // every committee: build_data.py's steps.group, 2026-12-22, the owner.)
+    const G = St.group, sp = I.oddsSplit;
+    if (G && sp && !after) {
+      const x = G[`${b.program ? "top" : "rest"}|${o.narrow ? "n" : "g"}`];
+      if (x) {
+        const whose = `${sp.key[b.program ? 0 : 1].replace(/^The/, "the")}${o.narrow ? " about one place, person or group" : " like this one"}`;
+        const line = `${pct(x[1], x[0])}% of ${whose} get out of committee.`;
+        const fl_ = I.odds?.["all|g"]?.floor || I.odds?.all?.floor;
+        return line + (UNI && fl_ && fl_[0] >= 100 && fl_[1] / fl_[0] >= 0.95 ? " Nearly every bill a committee approves becomes law, so the committee is where it’s decided." : "");
+      }
+    }
     if (!one && om?.line) return om.line;
-    if (one) return `${pct(one[0], one[1])}% of bills${passedOther} get out of this committee.${st ? ` ${st.rest}${om?.when ? ` ${om.when}` : ""}` : ""}`;
+    // Where nearly every bill a committee approves becomes law (95% or more of at least 100: Chicago's and New York City's
+    // Councils, no state above 87%; 2026-12-22, the owner: "comments really need to come while the bill is in committee"),
+    // the line says so.
+    const fl = I.odds?.["all|g"]?.floor || I.odds?.all?.floor;
+    const decided = UNI && fl && fl[0] >= 100 && fl[1] / fl[0] >= 0.95 ? " Nearly every bill a committee approves becomes law, so the committee is where it’s decided." : "";
+    if (one) return `${pct(one[0], one[1])}% of bills${passedOther} get out of this committee.${st ? ` ${st.rest}${om?.when ? ` ${om.when}` : ""}` : ""}${decided}`;
     const house = pick(all, 40);
-    return house ? `${pct(house[0], house[1])}% of bills${passedOther} get out of ${UNI ? "" : `${HOUSE[h]} `}committees.` : "";
+    return house ? `${pct(house[0], house[1])}% of bills${passedOther} get out of ${UNI ? "" : `${HOUSE[h]} `}committees.${decided}` : "";
   }
   // Where a bill is now, for the closed rows' odds (the build, lists_pages/billlabels.js): tracker.html's roadOf() in its
   // plain cases only, null where the page's road takes more than the row knows (a bill in committee in both houses, a

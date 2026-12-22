@@ -11,7 +11,7 @@ const NAMES = { al: "Alabama", ak: "Alaska", az: "Arizona", ar: "Arkansas", ca: 
   nj: "New Jersey", nm: "New Mexico", ny: "New York", nc: "North Carolina", nd: "North Dakota", oh: "Ohio", ok: "Oklahoma",
   or: "Oregon", pa: "Pennsylvania", ri: "Rhode Island", sc: "South Carolina", sd: "South Dakota", tn: "Tennessee",
   tx: "Texas", ut: "Utah", vt: "Vermont", va: "Virginia", wa: "Washington", wv: "West Virginia", wi: "Wisconsin", wy: "Wyoming",
-  us: "Congress", nyc: "New York City" };
+  us: "Congress", nyc: "New York City", chi: "Chicago" };
 const stName = (st) => NAMES[st] || st.toUpperCase();
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const $ = (id) => document.getElementById(id);
@@ -50,7 +50,7 @@ function allStarred() {
   return out;
 }
 // A bill in a list across states: "nj:2026:A1234"; "-" in front means oppose, "+" support (lists with `sides`, below).
-const CROSS_RE = /^([-+]?)([a-z]{2,3}):(\d{4}):([A-Z]{1,7}\d{1,6})$/;
+const CROSS_RE = /^([-+]?)([a-z]{2,3}):(\d{4}):([A-Z]{1,7}\d{1,11})$/;
 const crossKey = (st, session, num) => `${st}:${session}:${baseNum(num)}`;
 // A bill's side on a list (2026-12-06, the owner: no side unless the list's author chose one). Lists saved since then
 // carry `sides: 1` and write "+" for support, "-" for oppose, nothing for no side. Older lists wrote support with no
@@ -375,7 +375,7 @@ const BulkWatch = (() => {
     }
     for (const [slug, f] of Object.entries(readFollows())) {
       if (slug === l.slug || !f) continue;
-      for (const key of f.known || []) { const m = /^([a-z]{2,3}):(\d{4}):([A-Z]{1,7}\d{1,6}[A-Z]?)$/.exec(key); if (m) add(m[1], m[2], m[3]); }
+      for (const key of f.known || []) { const m = /^([a-z]{2,3}):(\d{4}):([A-Z]{1,7}\d{1,11}[A-Z]?)$/.exec(key); if (m) add(m[1], m[2], m[3]); }
     }
     const go = [], stay = { wrote: 0, noted: 0, side: 0, old: 0, lists: 0 };
     for (const x of rows) {

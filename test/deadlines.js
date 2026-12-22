@@ -322,6 +322,13 @@ const CASES = {
       [2026, "2026-11-12", "2026-12-12", "Int 0891-2026: sent November 12, adopted December 12"],
     ],
   },
+  chi: {
+    rule: "65 ILCS 20/21-16 (the Revised Cities and Villages Act of 1941): the Mayor returns a vetoed ordinance with objections to the Council, which may pass it again by two-thirds of the alderpersons elected (34 of 50). No count of days from delivery: an ordinance not vetoed stands once the Council's next meeting passes without a veto read (states/chi/convert.py's veto_window_closed()), so the profile's govDeadline gives none.",
+    cases: [
+      [2023, "2025-06-18", null, "O2025-0016732 (the snap curfew), passed June 18, 2025, then vetoed: no day-count deadline"],
+      [2023, "2026-11-12", null, "an ordinance passed in November 2026: no day-count deadline"],
+    ],
+  },
   dc: {
     rule: "D.C. Code 1-204.04(e) (Home Rule Act sec. 404(e)): the Mayor shall, \"within 10 calendar days (excluding Saturdays, Sundays, and holidays) after the act is presented to him, either approve or disapprove such act\"; an act not returned in time is deemed approved. Cases checked against LIMS's own \"Transmitted to Mayor, Response Due on ...\" lines (states/dc/NOTES.md).",
     cases: [

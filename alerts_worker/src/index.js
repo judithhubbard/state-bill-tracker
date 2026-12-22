@@ -18,7 +18,7 @@ import { confirmMail, alertMail, newSubscriberMail, page, esc } from "./mail.js"
 
 const SITE = "https://statebilltracker.org";
 const DAY = 864e5;
-const BILL = /^[a-z]{2,3}:\d{4}:[A-Z]{1,7}\d{1,6}$/;
+const BILL = /^[a-z]{2,3}:\d{4}:[A-Z]{1,7}\d{1,11}$/;
 const EMAIL = /^[^\s@<>"',;:\\()[\]]{1,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
 const MAX_BILLS = 300, MAX_LISTS = 30;
 const SLUG = /^[a-z0-9][a-z0-9-]{0,60}$/;

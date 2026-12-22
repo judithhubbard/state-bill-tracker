@@ -92,7 +92,7 @@ def bill_maps():
             except (OSError, ValueError, KeyError):
                 continue
             where = f"{BASE}{st}/bill/" + ("" if one.get("p") == "./" else f"{session}/")
-            urls = [(where + n, day(bills[n])) for n in sorted(bills) if re.fullmatch(r"[A-Za-z]{1,7}\d{1,6}", n)]
+            urls = [(where + n, day(bills[n])) for n in sorted(bills) if re.fullmatch(r"[A-Za-z]{1,7}\d{1,11}", n)]
             for k in range(0, len(urls), MAX):
                 out.append((f"sitemap-bills-{st}-{session}{'' if k == 0 else f'-{k // MAX + 1}'}.xml", urls[k:k + MAX]))
     return out
