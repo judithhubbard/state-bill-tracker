@@ -22,7 +22,12 @@ for f, pat in LISTS.items():
 f = "lists_worker/src/index.js"
 block = re.search(r"const STATES = new Set\(\(.*?\)\.split", open(os.path.join(ROOT, f)).read(), re.S).group(0)
 bad += [f"{f}: no {st} in STATES" for st in live if not re.search(rf"\b{st}\b", block)]
+# (And the front page's map: each city a dot on its state's square, home.html's CITY_IN; D.C. is its own square. 2026-12-22:
+# Chicago went live with no dot, CITY_IN naming only New York City.)
+f = "home.html"
+block = re.search(r"const CITY_IN = \{[^}]*\}", open(os.path.join(ROOT, f)).read()).group(0)
+bad += [f"{f}: no {st.upper()} in CITY_IN (its dot on the map)" for st in live if len(st) == 3 and not re.search(rf"\b{st.upper()}:", block)]
 for b in bad:
     print("FAIL place names:", b)
-print(f"Place names: {len(live)} places in {len(LISTS) + 1} lists" + (f", {len(bad)} missing" if bad else ", all there"))
+print(f"Place names: {len(live)} places in {len(LISTS) + 2} lists" + (f", {len(bad)} missing" if bad else ", all there"))
 sys.exit(1 if bad else 0)
