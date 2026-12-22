@@ -387,6 +387,16 @@ def span(s):
     """A session's years: the profile's session_years(s) where they differ (New York City's 2022-23, 2024-25, then
     2026-29, 2026-12-20), else YEARS (the longest, for the monthly tables)."""
     return P.session_years(s) if hasattr(P, "session_years") else YEARS
+
+
+# The Timing chart's months (insights' month_counts()): a session's first month, its length in months (Chicago's terms,
+# May to April, four years though they touch five calendar years), and the months kept after its end.
+MONTH_START = getattr(P, "MONTH_START", 1)
+MONTHS_AFTER = 6
+
+
+def session_months(s):
+    return P.session_months(s) if hasattr(P, "session_months") else 12 * span(s)
 # The current session by the calendar (P.session_of), as the workflow works it out,
 # or the newest one downloaded if that hasn't started yet. A later session in data/ is upcoming:
 # its prefiled bills get their own page before it opens.
@@ -1703,23 +1713,30 @@ def insights(loaded, hist, current):
                     c[1] += r["stage"] >= 3
                     c[2] += r["stage"] == 5
 
-    # When things happen, by month of the two-year session (0-11 first year, 12-23 second):
-    # bills introduced, first approved by a committee, first passed by each house.
+    # When things happen, by month of the session (0-11 first year, 12-23 second, ... to 12 * YEARS), counted from the
+    # session's first month (MONTH_START: Chicago's terms start in May), then MONTHS_AFTER months after its end: bills
+    # passed in its last weeks that the governor or mayor signs or vetoes the next January (New Jersey, Congress, New
+    # York City), or up to four months later (Illinois); tracker.html's monthChart() shows the ones holding anything.
+    # Bills introduced, first approved by a committee, first passed by each house, became law, vetoed.
     def month_counts(sessions):
-        out = {t: {k: [0] * (12 * YEARS) for k in ("intro", "comm", "passS", "passA", "signed", "vetoed")} for t in topics}
+        out = {t: {k: [0] * (12 * YEARS + MONTHS_AFTER) for k in ("intro", "comm", "passS", "passA", "signed", "vetoed")}
+               for t in topics}
         for s in sessions:
+            last = session_months(s)
             for r in loaded[s][0]:
                 k = r["keyDates"]
                 when = {"intro": r["first"] or "", "comm": k[0], "passS": k[1].split(";")[0], "passA": k[2].split(";")[0],
                         # A veto counts as one even when overridden; the override isn't the governor signing it.
                         "signed": k[5] if r["stage"] == 5 and not k[6] else "", "vetoed": k[6] or ""}
                 for key, d in when.items():
-                    if len(d) < 7 or d[:4] > str(s + span(s) - 1):
+                    if len(d) < 7:
                         continue
                     # Bills prefiled in late fall count as introduced when the session opens.
-                    if d[:4] < str(s):
-                        d = f"{s}-01"
-                    m = (int(d[:4]) - s) * 12 + int(d[5:7]) - 1
+                    m = max(0, (int(d[:4]) - s) * 12 + int(d[5:7]) - MONTH_START)
+                    if m >= last:
+                        if m - last >= MONTHS_AFTER:
+                            continue
+                        m = 12 * YEARS + m - last
                     for t in topics:
                         if has(r, t):
                             out[t][key][m] += 1
@@ -1793,6 +1810,7 @@ def insights(loaded, hist, current):
         "requests": requests,
         "months": month_counts(past),
         "monthsNow": month_counts([current]),
+        "monthStart": MONTH_START, "monthsAfter": MONTHS_AFTER, "monthsLen": session_months(current),
         "cosponsors": cosp,
         "party": party,
         "fate": fate,

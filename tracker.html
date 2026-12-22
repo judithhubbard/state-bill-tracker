@@ -7931,14 +7931,18 @@ const vrow = (label, sub, segs, right, ticks) => `<div class="vrow"><div class="
   <div class="val">${right}</div></div>`;
 
 // A row of small columns (months), laid out like a bar row: label | columns | numbers.
-// cols: [{ segs: [[height %, class]], tick: height % or null, title }]; a gap before index `split`.
-const colRow = (label, sub, cols, right, split) => `<div class="vrow wide"><div class="lab">${label ? `<b>${label}</b>` : ""}${sub ? `<small>${sub}</small>` : ""}</div>
-  <div class="mcols" style="grid-template-columns: repeat(${cols.length}, 1fr)">${cols.map((c, m) => `<span class="mcol${m && m % split === 0 ? " gap" : ""}"${c.title ? ` title="${c.title}"` : ""}>${c.segs.map(([h, cls]) => `<i class="${cls}" style="height:${Math.max(0, Math.min(100, h))}%"></i>`).join("")}${c.tick != null ? `<b style="bottom:${Math.min(100, c.tick)}%"></b>` : ""}</span>`).join("")}</div>
+// cols: [{ segs: [[height %, class]], tick: height % or null, title, gap }]; `gap` leaves a space before the column.
+const colRow = (label, sub, cols, right) => `<div class="vrow wide"><div class="lab">${label ? `<b>${label}</b>` : ""}${sub ? `<small>${sub}</small>` : ""}</div>
+  <div class="mcols" style="grid-template-columns: repeat(${cols.length}, 1fr)">${cols.map((c) => `<span class="mcol${c.gap ? " gap" : ""}"${c.title ? ` title="${c.title}"` : ""}>${c.segs.map(([h, cls]) => `<i class="${cls}" style="height:${Math.max(0, Math.min(100, h))}%"></i>`).join("")}${c.tick != null ? `<b style="bottom:${Math.min(100, c.tick)}%"></b>` : ""}</span>`).join("")}</div>
   <div class="val">${right}</div></div>`;
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const monthAxis = (n, split) => `<div class="vrow wide"><div class="lab"></div><div class="mcols axis" style="grid-template-columns: repeat(${n}, 1fr)">${Array.from({ length: n }, (_, m) => `<span class="${m && m % split === 0 ? "gap" : ""}">${"JFMAMJJASOND"[m % 12]}</span>`).join("")}</div><div></div></div>`;
+const monthAxis = (slots) => `<div class="vrow wide"><div class="lab"></div><div class="mcols axis" style="grid-template-columns: repeat(${slots.length}, 1fr)">${slots.map((c) => `<span class="${c.gap ? "gap" : ""}">${c.letter}</span>`).join("")}</div><div></div></div>`;
 
-// When things happen across the two-year session: one row of 24 monthly columns per event.
+// When things happen across the session: one row of columns per event, a month each (a quarter each in a term longer
+// than two years: New York City's 2026-29, Chicago's), then the months after the session's end that hold a decision
+// (bills passed in its last weeks that the governor or mayor signs or vetoes in the next January, and Illinois's
+// later ones). The build's tables (build_data.py's month_counts()): 12 a year from the session's first month
+// (I.monthStart: Chicago's terms start in May), then I.monthsAfter months after its end.
 const MONTH_ROWS = [["intro", "Introduced"], ["comm", "Approved by a committee"], ["passS", "Passed the Senate"], ["passA", `Passed the ${STATE.houses[Object.keys(STATE.houses).find((h) => h !== "S")]}`]].filter(([k]) => !UNI || k !== "passS");
 function monthChart(I, t) {
   const past = I.months?.[t], now = I.monthsNow?.[t];
@@ -7948,45 +7952,55 @@ function monthChart(I, t) {
   // With one past session (Michigan's 2023-24) the numbers are that session's, not an average.
   const per = n === 1 ? ` in ${pastSpan()}` : CYCLE() ? " every two years" : " a session", about = n === 1 ? "" : "about ";
   // Months of the session so far: a zero there is a real zero, drawn at the bottom; later months stay blank.
-  const start = CYCLE() ? I.cycleNow : DATA.session;
-  const today = new Date(), sofar = (today.getFullYear() - start) * 12 + today.getMonth();
-  // Only the years with something to show: New York City's terms run two or four years (profile YEARS = 4, the longest;
-  // Chicago's touch five calendar years, May to May),
-  // so a four-year term beside two-year ones shows the years either has, not empty years three and four.
+  const start = CYCLE() ? I.cycleNow : DATA.session, M0 = (I.monthStart || 1) - 1;
+  const today = new Date(), sofar = (today.getFullYear() - start) * 12 + today.getMonth() - M0;
   const series = [...MONTH_ROWS.map(([k]) => past[k]), past.signed, past.vetoed].filter(Boolean);
-  let Y = 1;
-  for (let y = 1; y < SY(); y++) if (series.some((s) => s.slice(12 * y, 12 * y + 12).some((x) => x)) || (live && sofar >= 12 * y)) Y = y + 1;
-  const cut = (a) => a && a.slice(0, 12 * Y);
-  const ORD = ["first", "second", "third", "fourth", "fifth"], ordOf = (m) => ORD[Math.floor(m / 12)] || "";
-  // A cycle's two years with their sessions' kinds ("First year (regular session)", "Second year (fiscal session)").
+  const AFTER = I.monthsAfter || 0, at = series[0].length - AFTER, curLen = I.monthsLen || at;
+  // Only the years with something to show: a four-year term beside two-year ones (New York City's) shows the years
+  // either has, not empty years three and four; and only the months after the end that hold something.
+  let Y = 1, A = 0;
+  for (let y = 1; y < at / 12; y++) if (series.some((s) => s.slice(12 * y, 12 * y + 12).some((x) => x)) || (live && sofar >= 12 * y)) Y = y + 1;
+  for (let j = 0; j < AFTER; j++) if (series.some((s) => s[at + j]) || (live && now.signed?.[at + j]) || (live && now.vetoed?.[at + j])) A = j + 1;
+  const Q = Y > 2 ? 3 : 1;  // (months a column)
+  const ORD = ["first", "second", "third", "fourth", "fifth"];
   const yearName = (k) => `${ORD[k][0].toUpperCase()}${ORD[k].slice(1)} year${CYCLE() && STATE.sessionKind ? ` (${STATE.sessionKind(start + k)} session)` : ""}`;
-  const rows = MONTH_ROWS.map(([k, label]) => {
-    const avg = cut(past[k]).map((x) => x / n), cur = live ? cut(now[k]) : null;  // (12 a year: 24 for a two-year session or cycle)
-    const max = Math.max(1, ...avg, ...(cur || []));
-    const cols = avg.map((x, m) => ({ segs: [[(x / max) * 100, "a"]], tick: cur && m <= sofar ? (cur[m] / max) * 100 : null,
-      title: `${MONTH_NAMES[m % 12]}${Y > 1 ? `, ${ordOf(m)} year` : ""}: ${about}${num(Math.round(x))}${per}${cur ? `; ${CYCLE() ? cycleSpan(start) : "this session"} ${num(cur[m])}` : ""}` }));
-    return colRow(label, "", cols, `<b class="big">${num(Math.round(avg.reduce((a, b) => a + b, 0)))}</b>${per}`, 12);
-  }).join("");
+  const span = (m0, k) => (k === 1 ? MONTH_NAMES[m0 % 12] : `${MONTH_NAMES[m0 % 12]}–${MONTH_NAMES[(m0 + k - 1) % 12]}`);
+  // The columns: which months of the tables each holds, its axis letter and its hover words.
+  const slots = [];
+  for (let m = 0; m < 12 * Y; m += Q)
+    slots.push({ idx: Array.from({ length: Q }, (_, i) => m + i), first: m, gap: m > 0 && m % 12 === 0, letter: "JFMAMJJASOND"[(m + M0) % 12],
+      when: `${span(m + M0, Q)}${Y > 1 ? `, ${ORD[Math.floor(m / 12)]} year` : ""}` });
+  for (let j = 0; j < A; j += Q) {
+    const k = Math.min(Q, A - j);
+    slots.push({ idx: Array.from({ length: k }, (_, i) => at + j + i), first: curLen + j, gap: j === 0, letter: "JFMAMJJASOND"[(j + M0) % 12],
+      when: `${span(j + M0, k)}, the next year` });
+  }
+  const sum = (a, idx) => idx.reduce((s, i) => s + (a[i] || 0), 0);
+  const row = (label, a, cur, cls, words, right) => {
+    const vals = slots.map((c) => sum(a, c.idx) / n), curs = slots.map((c) => (cur && c.first <= sofar ? sum(cur, c.idx) : null));
+    const max = Math.max(1, ...vals, ...curs.filter((x) => x != null));
+    const cols = slots.map((c, i) => ({ gap: c.gap, segs: [[(vals[i] / max) * 100, cls]], tick: curs[i] != null ? (curs[i] / max) * 100 : null,
+      title: `${c.when}: ${about}${num(Math.round(vals[i]))}${words}${per}${cur ? `; ${CYCLE() ? cycleSpan(start) : "this session"} ${num(curs[i] ?? 0)}` : ""}` }));
+    return colRow(label, "", cols, right(vals.reduce((x, y) => x + y, 0)));
+  };
+  const rows = MONTH_ROWS.map(([k, label]) => row(label, past[k], live ? now[k] : null, "a", "", (s) => `<b class="big">${num(Math.round(s))}</b>${per}`)).join("");
   // The governor's decisions on the same timeline: one row for signed, one for vetoed, each
   // with this session's count as a gold line.
   let gov = "";
   if (past.signed) {
-    const sv = { signed: cut(past.signed).map((x) => x / n), vetoed: cut(past.vetoed).map((x) => x / n) };
-    const total = sv.signed.reduce((a, b) => a + b, 0) + sv.vetoed.reduce((a, b) => a + b, 0);
-    gov = [["signed", "Became law", "l"], ["vetoed", "Vetoed", "v"]].map(([k, label, cls]) => {
-      const avg = sv[k], cur = live ? cut(now[k]) : null;
-      const max = Math.max(1, ...avg, ...(cur || []));
-      const cols = avg.map((x, m) => ({ segs: [[(x / max) * 100, cls]], tick: cur && m <= sofar ? (cur[m] / max) * 100 : null,
-        title: `${MONTH_NAMES[m % 12]}${Y > 1 ? `, ${ordOf(m)} year` : ""}: ${about}${num(Math.round(x))} ${k === "signed" ? "became law" : k}${per}${cur ? `; ${CYCLE() ? cycleSpan(start) : "this session"} ${num(cur[m])}` : ""}` }));
-      const sum = avg.reduce((a, b) => a + b, 0);
-      return colRow(label, "", cols, `<b class="big">${num(Math.round(sum))}</b>${per}${k === "vetoed" ? `<small>${pctOf(sum, total)}% of ${EXEC.the}'s decisions</small>` : ""}`, 12);
-    }).join("");
+    const total = (sum(past.signed, slots.flatMap((c) => c.idx)) + sum(past.vetoed, slots.flatMap((c) => c.idx))) / n;
+    gov = [["signed", "Became law", "l"], ["vetoed", "Vetoed", "v"]].map(([k, label, cls]) =>
+      row(label, past[k], live ? now[k] : null, cls, ` ${k === "signed" ? "became law" : k}`,
+        (s) => `<b class="big">${num(Math.round(s))}</b>${per}${k === "vetoed" ? `<small>${pctOf(s, total)}% of ${EXEC.the}'s decisions</small>` : ""}`)).join("");
   }
+  const perYear = 12 / Q, after = slots.length - Y * perYear;
+  const names = Y > 1 ? Array.from({ length: Y }, (_, k) => `<span>${yearName(k)}</span>`) : [`<span>${DATA.session}</span>`];
+  if (after) names.push(`<span>Next year</span>`);  // (not "After": New Jersey's session runs into that January)
 
-  return `<h3 class="sub">Through the session, by month</h3>
+  return `<h3 class="sub">Through the session, by ${Q === 1 ? "month" : "quarter"}</h3>
     <p class="key"><span><i class="k-appr"></i>${n === 1 ? pastSpan() : `Average, ${pastSpan()}`}</span><span><i class="k-law"></i>Became law</span><span><i class="k-veto"></i>Vetoed</span>${live ? `<span><i class="k-tick now"></i>${CYCLE() ? `${cycleSpan(start)} so far` : "This session"}</span>` : ""}</p>
-    <div class="vlist">${rows}${gov}${monthAxis(12 * Y, 12)}
-    <div class="vrow wide"><div class="lab"></div><div class="myears" style="grid-template-columns: repeat(${Y}, 1fr)">${Y > 1 ? Array.from({ length: Y }, (_, k) => `<span>${yearName(k)}</span>`).join("") : `<span>${DATA.session}</span>`}</div><div></div></div></div>`;
+    <div class="vlist">${rows}${gov}${monthAxis(slots)}
+    <div class="vrow wide"><div class="lab"></div><div class="myears" style="grid-template-columns: ${`${perYear}fr `.repeat(Y)}${after ? `${after}fr` : ""}">${names.join("")}</div><div></div></div></div>`;
 }
 
 // How bills move: a Sankey diagram (lists_pages/sankey.js, shared with /compare/).
