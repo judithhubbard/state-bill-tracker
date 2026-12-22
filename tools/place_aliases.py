@@ -3,7 +3,8 @@
 /california, /new-york and /newyork forward to the place's page (/chi/, /ca/, /ny/), with or without the last "/". Only
 the place's own page: its bill and legislator addresses keep the short code (the Function takes /*/bill/*, so a rule
 there wouldn't apply). Names from home.html's NAMES; plus /congress, /washington-dc and /nyc's long forms. Static
-rules only (Pages allows 2,000; dynamic ones, 100). Appends to _redirects for the places built in SITE_DIR.
+rules only (Pages allows 2,000; dynamic ones, 100). Appends to SITE_DIR's _redirects for every place, built this time
+or not (a publish builds only the places that changed, 2026-12-22: /texas was missing).
 
 Usage: python3 tools/place_aliases.py SITE_DIR"""
 import os, re, sys
@@ -22,8 +23,6 @@ def main(site):
     taken = {d for d in os.listdir(site)}
     lines, seen = [], set()
     for st, name in sorted({**{k: "" for k in EXTRA}, **names()}.items()):
-        if not os.path.isdir(os.path.join(site, st)):
-            continue
         slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
         for alias in [slug, slug.replace("-", ""), *EXTRA.get(st, [])]:
             if not alias or alias == st or alias in seen or alias in taken:
