@@ -339,3 +339,21 @@ not turned on, and no LegiScan query has been made for Alabama (LegiScan runs on
   even when fetch.py is refused (.github/states.json).
 
 **The law's date (2026-12-06).** A law's day is "Signed by Governor", not "Enacted" (the Act number's line, up to two weeks later: SB 25 of 2025, signed Apr 1, enacted Apr 9); "Enacted" only when there's no signing line. Since 2026-12-06 (8 laws of 2024-26).
+
+## alaleg.gov's REST API (the Legislature's reply, 2026-12-21)
+
+Legislative Website Support answered the data request: "You can find the available API endpoints here:
+https://alaleg.gov/api". That page is a Swagger UI (alaleg.gov/api/docs/, its spec inside swagger-ui-init.js): "ALISON
+3rd Party Access", "an open API", base https://alaleg.gov/api, no key or security scheme. Checked the same day with the
+User-Agent statebilltracker.org, one request a second: 200 and JSON for /sessions (2027RS, Feb 2 to May 19, 2027, and
+2027OS listed), /histories?page=1, /histories/2026RS/HB1, /instruments/2026RS/HB1.
+- Endpoints (GET): /sessions; /meetings; /instruments[/{session}[/{nbr}]] (page, search); /histories[/{session}[/{nbr}]];
+  /fiscal-notes[/...]; /birs[/...]; /agendas, /agendas/{meetingId}; /constitution; /code-of-alabama.
+- An instrument: introduced/engrossed PDF links, type, body, assigned and all committees, subject, currentStatus,
+  isLocalLegislation, isConstitutionalAmendment, passedHouse/Senate, shortTitle, actNbr and enacted year, companion,
+  prefiled/first-read/second-read dates, sponsorName, cosponsorNames.
+- A history row: calendarDate, body, matter (the action's words), committee, voteType and rollCallNbr ("R 223"), sortOrder,
+  legislativeDay. No tally and no member votes; no legislators endpoint.
+- So: bills, histories, agendas and fiscal notes can come from the Legislature again (the standing rule: official
+  first); member votes and members need another source (Open States' bulk files, or the journals).
+
