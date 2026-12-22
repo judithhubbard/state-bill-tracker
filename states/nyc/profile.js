@@ -25,6 +25,7 @@ const STATE = {
   // The picture at the top of How (tracker.html's renderHowPic()).
   trackVote: ["The Council votes", "at a Stated Meeting"],
   unsigned: [{ law: "No action in 30 days: law", tip: "A bill the Mayor neither signs nor vetoes within 30 days becomes law without the signature. That's the most common route." }],
+  overrideDays: 30,   // (tracker.html's overrideLate(): Charter sec. 37(b))
   override: { t: "Two-thirds can override", tip: "Two-thirds of all the Council Members, 34 of 51, within 30 days of the veto reaching the Council." },
   howCap: "The Council has one house, so a bill takes one track: a committee, then the full Council, then the Mayor.",
   titles: { I: "Council Member" },

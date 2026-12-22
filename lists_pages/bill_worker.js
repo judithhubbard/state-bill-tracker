@@ -61,7 +61,10 @@ const US_TYPES = { HR: ["H.R.", "Bill"], S: ["S.", "Bill"], HRES: ["H.Res.", "Re
   HJRES: ["H.J.Res.", "Joint resolution"], SJRES: ["S.J.Res.", "Joint resolution"],
   HCONRES: ["H.Con.Res.", "Concurrent resolution"], SCONRES: ["S.Con.Res.", "Concurrent resolution"] };
 const usType = (n) => { const m = /^([A-Z]+)(\d+)$/.exec(baseNum(String(n || ""))); return m && US_TYPES[m[1]] ? [US_TYPES[m[1]][0], m[2], US_TYPES[m[1]][1]] : null; };
-const billName = (st, n) => { const u = st === "us" && usType(n); return u ? `${u[0]} ${u[1]}` : special(st, n) || baseNum(String(n || "")); };
+// (The cities' numbers as their tracker shows them, billfacts.js's numText(): New York City's "Int 124", Chicago's
+// "O2023-0005270".)
+const cityNum = (st, n) => (st === "nyc" ? n.replace(/^INT(\d)/, "Int $1") : st === "chi" ? n.replace(/^O(\d{4})(\d+)$/, "O$1-$2") : n);
+const billName = (st, n) => { const u = st === "us" && usType(n); return u ? `${u[0]} ${u[1]}` : special(st, n) || cityNum(st, baseNum(String(n || ""))); };
 const placeOf = (st, name) => (st === "us" ? "U.S. Congress" : name);
 const ordinal = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"}`;
 const spanOf = (st, bill) => (st === "us" ? `${ordinal(Math.floor((+bill.session - 1789) / 2) + 1)} Congress` : String(bill.one.y || bill.session));
@@ -189,7 +192,7 @@ function naming(st, name, bill, det) {
   // bill's own name fits in the 60 or so characters Google shows; the page's heading keeps the long one. 2026-12-16, the
   // owner: "U.S. Congress H.R. 10835 (119th Congress): Advanced ..." left one word of the name.)
   const bn = billName(st, full), sp = / \((\d\w+ special session)\)$/.exec(bn);
-  const tag = `${st === "us" ? "U.S." : st.toUpperCase()} ${sp ? bn.slice(0, sp.index) : bn} (${bill.one.y || bill.session}${sp ? `, ${sp[1]}` : ""})`;
+  const tag = `${st === "us" ? "U.S." : st === "chi" ? "Chicago" : st.toUpperCase()} ${sp ? bn.slice(0, sp.index) : bn} (${bill.one.y || bill.session}${sp ? `, ${sp[1]}` : ""})`;
   const pageTitle = `${tag}: ${fitTitle(plainTitle(title), tag)}`;
   const where = String(label || news || "").replace(/\.$/, "");
   const what = det && det[1] ? withShort(firstSentence(String(det[1]).split("\n")[0]), st) : "";

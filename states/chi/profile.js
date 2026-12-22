@@ -31,6 +31,7 @@ const STATE = {
   // The picture at the top of How (tracker.html's renderHowPic()).
   trackVote: ["The Council votes", "at its monthly meeting"],
   unsigned: [{ law: "No veto: law", tip: "Most ordinances take effect without the Mayor's signature. A veto has to reach the Council at its next regular meeting at least five days after the vote." }],
+  vetoFinal: true,   // (tracker.html's overrideLate(): a vetoed ordinance's record is closed once the Council has acted)
   override: { t: "Two-thirds can override", tip: "Two-thirds of all the alderpersons, 34 of 50." },
   howCap: "The Council has one house, so an ordinance takes one track: a committee, then the full Council. The Mayor can veto it.",
   titles: { O: "Alderperson" },
