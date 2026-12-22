@@ -174,6 +174,11 @@ def compare(ours_row, theirs, routine=None):
         # whatever the source's status says: 2026-12-14, Colorado SB26-135, "Referred to the voters", theirs stage 5.)
         t_stage = min(t_stage, 3) if t_stage is not None else None
         t_level = None
+    # (A step they took today or yesterday can't be in our copy yet: the download, the publish and this check are hours
+    # apart. 2026-12-22: four D.C. bills sent to the Mayor that day failed as stale, read hours before the Council's
+    # record changed. Behind, not stale; tomorrow's check sees them.)
+    if t_last and t_last >= (date.today() - timedelta(days=1)).isoformat() and t_last > o_last:
+        return "behind", f"their newest step is from {t_last}, too recent for our copy: “{t_words[:90]}”"
     if t_last and o_last and A.days_between(o_last, t_last) >= STALE_DAYS:
         return "stale", f"theirs {t_last} “{t_words[:90]}”; ours {o_last} “{o_words[:90]}” (stage {o_stage})"
     if t_last and not o_last:

@@ -1,32 +1,27 @@
-"""Alabama: ALISON's GraphQL endpoint (states/al/fetch.py's: the queries its own pages send), one request a bill
-asking for the bill's record (currentStatus, lastAction, actNbr) and its history lines together. No robots.txt; the
-download keeps a second between requests."""
+"""Alabama: the Legislature's open REST API (states/al/api.py's, since 2026-12-21: the GraphQL endpoint this read before
+answers 403 since 2026-12-02, and its old address a 308), two requests a bill: /instruments/<session>/<number> for the
+record (currentStatus, lastAction, actNbr) and /histories/<session>/<number> for its lines. No key; GET only; a second
+between requests."""
 import json, re
 
 PACE = 1.0
-ENDPOINT = "https://alison.legislature.state.al.us/graphql"
+API = "https://alaleg.gov/api"
 # Lines states/al/convert.py doesn't show as steps (amendments' paperwork).
 ROUTINE = re.compile(r"^Pending (?:third reading|Committee Action)|^Engrossed|^Enrolled$|^Ready to Enroll|"
                      r"Signature Requested|^Clerk of the House Certification|^Secretary of the Senate Certification", re.I)
-
-
-def q(s):
-    return json.dumps(s)
 
 
 def official(session, num, ctx):
     if not re.fullmatch(r"(HB|SB)\d+", num):
         return None
     s = f"{session}RS"
-    query = (f"query {{ instruments(where: {{sessionAbbreviation: {{eq: {q(s)}}}, instrumentNbr: {{eq: {q(num)}}}}}) "
-             f"{{ data {{ instrumentNbr currentStatus lastAction lastActionDate actNbr }} }} "
-             f"instrumentHistories(where: {{sessionAbbreviation: {{eq: {q(s)}}}, instrumentNbr: {{eq: {q(num)}}}}}, "
-             f"order: [\"id\", \"ASC\"], limit: 500) {{ data {{ id calendarDate body matter rollCallNbr yeas nays }} }} }}")
-    raw = ctx.get(ENDPOINT, data=json.dumps({"query": query, "variables": {}}).encode(),
-                  headers={"Accept": "application/json", "Content-Type": "application/json"})
-    a = (json.loads(raw).get("data") or {})
-    recs = (a.get("instruments") or {}).get("data") or []
-    hist = (a.get("instrumentHistories") or {}).get("data") or []
+    head = {"Accept": "application/json"}
+    rec = json.loads(ctx.get(f"{API}/instruments/{s}/{num}", headers=head) or "null")
+    recs = [rec] if isinstance(rec, dict) and rec.get("instrumentNbr") else []
+    hist = []
+    if recs:
+        h = json.loads(ctx.get(f"{API}/histories/{s}/{num}", headers=head) or "[]")
+        hist = sorted(h if isinstance(h, list) else [], key=lambda x: x.get("id") or 0)  # (id order, as api.py saves them)
     if not recs:
         return None
     b = recs[0]
