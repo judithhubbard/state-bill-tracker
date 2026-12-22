@@ -303,6 +303,13 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
      the same key in ~/.alerts_stats_key and `gh secret set ALERTS_STATS_KEY`. That upload also starts keeping the
      emails sent a day for 400 days (they were kept two), confirming emails a day and unsubscribes a day. Without a
      key, a local run reads the same counts with wrangler (`d1 execute`).
+  5. The email Worker's limits, said out loud (2026-12-22, the owner: "Can we make it not quiet?"): Resend's free plan
+     (100 emails a day: `DAILY_CAP` 95 for alerts; more costs a paid plan), and Cloudflare's free plan's requests a
+     round, so the morning reads about 90 followed lists (15 a round, 11:00-11:30 UTC) and 100 followed legislators (12
+     a round, to 11:45). At the last round (13:55 UTC) `shortfall()` counts what's left (lists and legislators not
+     read, states not taken in, people with news and no email) and, if any, sends the site's inbox one note that day
+     ("Bill emails: some held over today", mail.js `shortMail()`), and keeps `short<day>:<what>` for the readership
+     page's warning line. Reading more costs nothing (more rounds); test/alerts_check.mjs covers the note.
 - **ExaSearchBot (2026-12-18):** with the challenge rules gone and bill pages stored, the day climbed back to 56,000-70,000
   Function runs. A 90-second tail: 136 of 152 runs were ExaSearchBot (Exa's AI search; Cloudflare verifies it as a search
   crawler, from Amazon's network) asking for session pages (/or/2025 61 times, /il/2023, /hi/2023 ...), which still pass

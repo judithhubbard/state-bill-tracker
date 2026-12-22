@@ -251,6 +251,27 @@ env.ALLOW = "ann@example.com";
 // Too many tries.
 for (let i = 0; i < 4; i++) await call("/emails/signup", { email: "ann@example.com", bills: [] }, { ip: "9" });
 ok((await call("/emails/signup", { email: "ann@example.com", bills: [] }, { ip: "8" })).status === 429, "too many tries");
+// The morning's limits said out loud (shortfall(), 2026-12-22): someone with news, the day's cap used up, a list unread.
+{
+  const k = 40, now = day(k), today = iso(now);
+  db.exec("DELETE FROM people; DELETE FROM bills; DELETE FROM lists; DELETE FROM steps; DELETE FROM hits");
+  db.prepare("INSERT INTO people (id, email, created, often, last_sent, stars) VALUES ('p1', 'cy@example.com', 0, 'd', 0, 1)").run();
+  db.prepare("INSERT INTO bills (person, bill, since) VALUES ('p1', 'ny:2025:S9', 0)").run();
+  db.prepare("INSERT INTO steps (key, bill, kind, day, words, seen) VALUES ('s9', 'ny:2025:S9', 'pass', ?, 'Passed', ?)").run(today, now);
+  db.prepare("INSERT INTO states (st, day, n) VALUES ('ny', ?, 1) ON CONFLICT (st) DO UPDATE SET day = excluded.day").run(today);
+  db.prepare("INSERT INTO lists (person, slug, since) VALUES ('p1', 'gone-list', 0)").run();
+  db.prepare("INSERT INTO hits (k, n, expires) VALUES (?, 95, ?)").run(`sent${today}`, now + D);
+  sent = [];
+  await W.morning(env, Date.parse(`${today}T13:00:00Z`));
+  ok(!sent.length, "the cap used up: no email");
+  await W.morning(env, Date.parse(`${today}T13:55:00Z`));
+  const note = sent[0] || { text: "", to: [] };
+  ok(sent.length === 1 && note.to[0] === "statebilltracker@gmail.com" && /1 person with news got no email/.test(note.text) && /1 followed list wasn't read/.test(note.text), `the note to the site's inbox (${sent.length}: ${note.text})`);
+  ok(!/cy@/.test(note.text), "the note names nobody");
+  await W.morning(env, Date.parse(`${today}T13:59:00Z`));
+  ok(sent.length === 1, "one note a day");
+  ok(db.prepare("SELECT n FROM hits WHERE k = ?").get(`short${today}:people`)?.n === 1, "kept for the readership page");
+}
 fs.rmSync(tmp, { recursive: true });
 console.log(bad ? `alerts_check: ${bad} FAILED` : "alerts_check: OK");
 process.exit(bad ? 1 : 0);

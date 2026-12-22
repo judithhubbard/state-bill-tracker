@@ -26,6 +26,18 @@ export function newSubscriberMail(got, n) {
   const say = `Someone signed up for bill emails, about ${got}. Subscribers now: ${n}.`;
   return { from: FROM, to: [REPLY], subject: `New email subscriber (${n} in all)`, html: shell(`<p style="margin:0">${esc(say)}</p>`), text: `${say}\n` };
 }
+// To the site's own inbox when the morning ran out of room (index.js's shortfall(), 2026-12-22): what was left undone.
+export function shortMail(s, sent, cap) {
+  const lines = [];
+  if (s.people) lines.push(`${s.people} ${s.people === 1 ? "person" : "people"} with news got no email today (${sent} sent; the cap is ${cap} a day). They get it tomorrow.`);
+  if (s.states) lines.push(`${s.states} ${s.states === 1 ? "state's" : "states'"} news wasn't taken in, so emails about bills there waited.`);
+  if (s.lists) lines.push(`${s.lists} followed ${s.lists === 1 ? "list wasn't" : "lists weren't"} read today (about 90 fit in a morning).`);
+  if (s.legislators) lines.push(`${s.legislators} followed ${s.legislators === 1 ? "legislator wasn't" : "legislators weren't"} read today (about 100 fit in a morning).`);
+  const say = "The bill emails ran out of room this morning:";
+  return { from: FROM, to: [REPLY], subject: "Bill emails: some held over today",
+    html: shell(`<p style="margin:0 0 12px">${esc(say)}</p>${lines.map((l) => `<p style="margin:0 0 8px">${esc(l)}</p>`).join("")}`),
+    text: `${say}\n\n${lines.join("\n")}\n` };
+}
 export function confirmMail(to, n, url, again = false) {
   const ask = again ? (n < 0 ? "You asked for emails about a list, on a browser where you hadn’t signed in." : `You asked to sign in on another browser${n > 0 ? ` and add ${n === 1 ? "the bill" : `the ${n} bills`} on its watchlist to your emails` : ""}.`)
     : n < 0 ? "You asked for an email when a bill on a list moves." : n ? `You asked for an email when ${n === 1 ? "the bill on your watchlist moves" : `one of the ${n} bills on your watchlist moves`}.` : "You asked for an email when a bill on your watchlist moves.";

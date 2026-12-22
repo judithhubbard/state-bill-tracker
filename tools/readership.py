@@ -232,7 +232,7 @@ D1_SQL = [
     ("joined", "all", "SELECT date(created / 1000, 'unixepoch') day, COUNT(*) n FROM people GROUP BY day ORDER BY day"),
     ("waiting", "n", "SELECT COUNT(DISTINCT email) n FROM asks WHERE expires > CAST(strftime('%s','now') AS INTEGER) * 1000 AND email NOT IN (SELECT email FROM people)"),
     ("follow", "one", "SELECT (SELECT COUNT(*) FROM bills) bills, (SELECT COUNT(DISTINCT person) FROM bills) bill_people, (SELECT COUNT(DISTINCT person) FROM lists) list_people, (SELECT COUNT(DISTINCT slug) FROM lists) lists, (SELECT COUNT(DISTINCT person) FROM members) member_people, (SELECT COUNT(DISTINCT member) FROM members) members, (SELECT COUNT(DISTINCT bill) FROM follows) followed"),
-    ("tallies", "all", "SELECT k, n FROM hits WHERE k LIKE 'sent%' OR k LIKE 'mail%' OR k LIKE 'unsub%' ORDER BY k"),
+    ("tallies", "all", "SELECT k, n FROM hits WHERE k LIKE 'sent%' OR k LIKE 'mail%' OR k LIKE 'unsub%' OR k LIKE 'short%' ORDER BY k"),
     ("blocked", "all", "SELECT day, why, COUNT(*) n FROM blocked GROUP BY day, why ORDER BY day"),
 ]
 
@@ -797,6 +797,20 @@ def build(gp, cr, gs, em, now):
                 ("Waiting to confirm", em.get("waiting") or 0, "asked in the last 7 days"),
                 ("Alert emails today", sent.get(tday, 0), f'the Worker stops at {em["cap"]} a day'),
             ]) + "</div>"
+        # (The mornings that ran out of room: the Worker's shortfall(), 2026-12-22, also a note to the site's inbox.)
+        shortd = {}
+        for k, n in tal.items():
+            if k.startswith("short") and ":" in k:
+                d, what = k[5:].split(":", 1)
+                shortd.setdefault(d, []).append((what, n))
+        WHAT = {"people": "people with news got no email", "states": "states' news not taken in",
+                "lists": "followed lists not read", "legislators": "followed legislators not read"}
+        if shortd:
+            eb += ('<p class=warn><b>Mornings that ran out of room:</b> ' + "; ".join(
+                f'{short(d)}: ' + ", ".join(f'{n:,} {WHAT.get(w, w)}' for w, n in sorted(v)) for d, v in sorted(shortd.items())[-7:])
+                + '. Raising the daily cap means a paid email plan.</p>')
+        else:
+            eb += '<p>No morning has run out of room: every list and legislator followed was read, and everyone with news got their email.</p>'
         sd = [d for d in span_days if d >= min(list(sent) + list(conf) + [tday])]
         most = max([sent.get(d, 0) for d in sd] + [0])
         if len([d for d in sd if d in sent or d in conf]) >= 3:
@@ -933,6 +947,8 @@ p{margin:0 0 12px}
 a.tile{color:inherit;text-decoration:none}a.tile:hover{border-color:var(--link,#4a7fc1)}.glance{margin:4px 0 28px;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px}
 /* (The headline tiles' labels all two lines tall, so the numbers line up: "Bills opened" fits on one, 2026-12-21, the owner.) */
 .glance .lab{line-height:1.35;min-height:2.7em}
+.warn{background:#fff4e0;border-left:4px solid #e08a00;padding:8px 12px;border-radius:4px}
+@media (prefers-color-scheme:dark){.warn{background:#3a2a10}}
 .two>div>.tw+.tw,.two>div>.note+.tw{margin-top:16px}
 .cols2{list-style:none;margin:0;padding:4px 14px 8px;columns:2;column-gap:28px}
 .cols2 li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line);break-inside:avoid}

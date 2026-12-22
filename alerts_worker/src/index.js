@@ -14,7 +14,7 @@
 // (Signing up again with an address already signed up sends a sign-in email instead of a confirming one.)
 // A bill is "ny:2025:S120". Opening a link alone changes nothing (mail scanners open links): each page has a button, or
 // POSTs from its script.
-import { confirmMail, alertMail, newSubscriberMail, page, esc } from "./mail.js";
+import { confirmMail, alertMail, newSubscriberMail, shortMail, page, esc } from "./mail.js";
 
 const SITE = "https://statebilltracker.org";
 const DAY = 864e5;
@@ -444,13 +444,40 @@ async function stats(req, env, now) {
     // new subscribers in it too: 3 for 1, 2026-12-21.)
     waiting: (await one("SELECT COUNT(DISTINCT email) n FROM asks WHERE expires > ? AND email NOT IN (SELECT email FROM people)", now)).n,
     follow: await one("SELECT (SELECT COUNT(*) FROM bills) bills, (SELECT COUNT(DISTINCT person) FROM bills) bill_people, (SELECT COUNT(DISTINCT person) FROM lists) list_people, (SELECT COUNT(DISTINCT slug) FROM lists) lists, (SELECT COUNT(DISTINCT person) FROM members) member_people, (SELECT COUNT(DISTINCT member) FROM members) members, (SELECT COUNT(DISTINCT bill) FROM follows) followed"),
-    tallies: await all("SELECT k, n FROM hits WHERE k LIKE 'sent%' OR k LIKE 'mail%' OR k LIKE 'unsub%' ORDER BY k"),
+    tallies: await all("SELECT k, n FROM hits WHERE k LIKE 'sent%' OR k LIKE 'mail%' OR k LIKE 'unsub%' OR k LIKE 'short%' ORDER BY k"),
     blocked: await all("SELECT day, why, COUNT(*) n FROM blocked GROUP BY day, why ORDER BY day"),
   });
 }
 
+// Who has news and is due an email (since ?1, the day's start; ?2: 1 on Mondays, when the weekly ones are due).
+const HAS_NEWS = "p.last_sent < ?1 AND (p.often = 'd' OR ?2 = 1) AND (EXISTS (SELECT 1 FROM follows b JOIN steps s ON s.bill = b.bill WHERE b.person = p.id AND s.seen > p.last_sent AND s.seen > b.since) OR EXISTS (SELECT 1 FROM lists l JOIN list_bills x ON x.slug = l.slug WHERE l.person = p.id AND x.added > p.last_sent AND x.added > l.since) OR EXISTS (SELECT 1 FROM members m JOIN member_bills x ON x.member = m.member WHERE m.person = p.id AND x.added > p.last_sent AND x.added > m.since))";
+
+// The limits, said out loud (2026-12-22, the owner: "Can we make it not quiet?"). At the morning's last round, once a day:
+// what didn't get done (lists or legislators followed but not read today, states whose news wasn't taken in, people with
+// news who got no email: the daily cap or the morning ran out) goes to the site's inbox, and into hits as short<day>:<what>
+// for the readership page. Nothing about who.
+async function shortfall(env, today, now) {
+  const first = await env.DB.prepare("INSERT INTO hits (k, n, expires) VALUES (?1, 1, ?2) ON CONFLICT (k) DO NOTHING RETURNING n").bind(`warned${today}`, now + 400 * DAY).first();
+  if (!first) return;
+  const n = async (q, ...a) => (await env.DB.prepare(q).bind(...a).first())?.n || 0;
+  const start = Date.parse(`${today}T05:00:00Z`), monday = eastern(now).getUTCDay() === 1;
+  const short = {
+    lists: await n("SELECT COUNT(DISTINCT l.slug) n FROM lists l LEFT JOIN list_info i ON i.slug = l.slug WHERE i.day IS NULL OR i.day <> ?", today),
+    legislators: await n("SELECT COUNT(DISTINCT m.member) n FROM members m LEFT JOIN member_info i ON i.member = m.member WHERE i.day IS NULL OR i.day <> ?", today),
+    states: await n("SELECT COUNT(DISTINCT substr(bill, 1, 2)) n FROM follows WHERE substr(bill, 1, 2) NOT IN (SELECT st FROM states WHERE day = ?)", today),
+    people: await n(`SELECT COUNT(*) n FROM people p WHERE ${HAS_NEWS}`, start, monday ? 1 : 0),
+  };
+  const sent = (await env.DB.prepare("SELECT n FROM hits WHERE k = ?").bind(`sent${today}`).first())?.n || 0;
+  const left = Object.entries(short).filter(([, v]) => v > 0);
+  if (!left.length) return;
+  await env.DB.batch(left.map(([k, v]) => tally(env, `short${today}:${k}`, v, now)));
+  await send(env, [shortMail(short, sent, +env.DAILY_CAP || 95)]).catch(() => {});
+}
+
 export async function morning(env, now = Date.now()) {
   const today = isoDay(now), monday = eastern(now).getUTCDay() === 1;
+  // (The last round of the morning, 13:55 UTC: say what's left undone, if anything.)
+  if (new Date(now).getUTCHours() === 13 && new Date(now).getUTCMinutes() >= 55) return shortfall(env, today, now);
   const stale = (await env.DB.prepare("SELECT DISTINCT l.slug FROM lists l LEFT JOIN list_info i ON i.slug = l.slug WHERE i.day IS NULL OR i.day <> ? LIMIT 15").bind(today).all()).results;
   // (A list that can't be read today is tried for the first half hour, then left as it was.)
   if (stale.length && new Date(now).getUTCHours() === 11 && new Date(now).getUTCMinutes() < 30) { for (const { slug } of stale) await readList(env, slug, today, now).catch(() => {}); return; }
@@ -463,7 +490,7 @@ export async function morning(env, now = Date.now()) {
   const key = `sent${today}`, used = (await env.DB.prepare("SELECT n FROM hits WHERE k = ?").bind(key).first())?.n || 0, room = Math.min(20, (+env.DAILY_CAP || 95) - used);
   if (room <= 0) return;
   // (Those with news, longest since their last email first. A state held today keeps its news for another day: none was taken in.)
-  const ready = (await env.DB.prepare("SELECT p.* FROM people p WHERE p.last_sent < ?1 AND (p.often = 'd' OR ?2 = 1) AND (EXISTS (SELECT 1 FROM follows b JOIN steps s ON s.bill = b.bill WHERE b.person = p.id AND s.seen > p.last_sent AND s.seen > b.since) OR EXISTS (SELECT 1 FROM lists l JOIN list_bills x ON x.slug = l.slug WHERE l.person = p.id AND x.added > p.last_sent AND x.added > l.since) OR EXISTS (SELECT 1 FROM members m JOIN member_bills x ON x.member = m.member WHERE m.person = p.id AND x.added > p.last_sent AND x.added > m.since)) ORDER BY p.last_sent LIMIT ?3").bind(start, monday ? 1 : 0, room).all()).results;
+  const ready = (await env.DB.prepare(`SELECT p.* FROM people p WHERE ${HAS_NEWS} ORDER BY p.last_sent LIMIT ?3`).bind(start, monday ? 1 : 0, room).all()).results;
   const mails = [], ids = [];
   for (const p of ready) {
     if (!allowed(env, p.email)) continue;
