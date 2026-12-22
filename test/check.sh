@@ -35,6 +35,7 @@ print('Short forms agree.')
 # Explanations are dotted words (TERM), never ⓘ icons (the owner, 2026-11-28): no TIP(/TIPI(/TIPR( or class="tip" in page
 # code but the short list in test/no_info_icons.py.
 python3 test/no_info_icons.py
+python3 test/place_names.py
 python3 test/vacant_check.py
 
 # Top-level functions declared twice silently replace each other (no error), so look for them.

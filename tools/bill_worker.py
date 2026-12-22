@@ -18,7 +18,7 @@ NAMES = {"al": "Alabama", "ak": "Alaska", "az": "Arizona", "ar": "Arkansas", "ca
          "nm": "New Mexico", "ny": "New York", "nc": "North Carolina", "nd": "North Dakota", "oh": "Ohio", "ok": "Oklahoma",
          "or": "Oregon", "pa": "Pennsylvania", "ri": "Rhode Island", "sc": "South Carolina", "sd": "South Dakota",
          "tn": "Tennessee", "tx": "Texas", "ut": "Utah", "vt": "Vermont", "va": "Virginia", "wa": "Washington",
-         "wv": "West Virginia", "wi": "Wisconsin", "wy": "Wyoming", "us": "Congress"}
+         "wv": "West Virginia", "wi": "Wisconsin", "wy": "Wyoming", "us": "Congress", "nyc": "New York City"}
 
 
 def main(out):
