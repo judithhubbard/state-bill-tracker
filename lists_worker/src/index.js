@@ -327,7 +327,7 @@ function rsForm(msg) {
 @media (prefers-color-scheme:dark){body{color:#eee;background:#1b1b1b}input{background:#2a2a2a;color:#eee;border-color:#555}}
 h1{font-size:1.4rem;margin:0 0 1rem}input{width:100%;box-sizing:border-box;font:inherit;padding:.55rem .7rem;border:1px solid #bbb;border-radius:6px}
 button{margin-top:.8rem;font:inherit;padding:.5rem 1.1rem;border:0;border-radius:6px;background:#2d5b8c;color:#fff;cursor:pointer}p{color:#a33;margin:.6rem 0 0}</style></head>
-<body><h1>Readership</h1><form method="post" action="/admin/readership/"><label for="pw">Password</label>
+<body><p><a href="/admin/">Shared lists</a> · <b>Readership</b></p><h1>Readership</h1><form method="post" action="/admin/readership/"><label for="pw">Password</label>
 <input id="pw" name="password" type="password" autocomplete="current-password" autofocus required>
 <button type="submit">Open</button>${msg ? `<p>${msg}</p>` : ""}</form></body></html>`;
 }
@@ -367,7 +367,9 @@ export default {
     try {
       // ---- The owner's admin page (/manage): plain HTML; it asks for the admin key, keeps it in that browser, and calls
       // the admin requests below with it. The page itself holds nothing private. ----
-      if (parts[0] === "manage" && req.method === "GET") {
+      // (One home for the owner's pages since 2026-12-22, the owner: /admin/, beside /admin/readership/; /manage forwards.)
+      if (parts[0] === "manage" && req.method === "GET") return new Response(null, { status: 301, headers: { Location: "/admin/" } });
+      if (parts[0] === "admin" && !parts[1] && req.method === "GET") {
         return new Response(ADMIN_PAGE, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store",
           "X-Robots-Tag": "noindex", "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'" } });
       }
@@ -720,6 +722,7 @@ a { color: var(--navy); }
 .wrap { overflow-x: auto; }
 #msg { min-height: 1.5em; }
 </style></head><body><main>
+<p class="muted"><b>Shared lists</b> · <a href="/admin/readership/">Readership</a></p>
 <h1>Shared lists</h1>
 <p class="muted">Watchlists people have shared from State Bill Tracker. Hide a list to take it off the site (you can show it again); Delete removes it for good.</p>
 <form id="login" hidden><p><label>Admin password <input type="password" id="key" autocomplete="current-password" size="40"></label> <button>Open</button></p></form>

@@ -958,6 +958,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
  .frow,.funnel:has(.fn+.fn) .frow{grid-template-columns:1fr 4em;row-gap:2px}.frow .fbar{grid-column:1/-1;grid-row:2}
  .funnel:has(.fn+.fn) .frow{grid-template-columns:1fr 4em 4em}}
 </style></head><body><main>
+<p class=lede><a href="/admin/">Shared lists</a> · <b>Readership</b></p>
 <h1>Readership</h1>
 <p class=lede>{{lede}}</p>
 {{body}}

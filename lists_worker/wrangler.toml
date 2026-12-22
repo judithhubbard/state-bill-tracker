@@ -12,6 +12,8 @@ compatibility_date = "2025-09-01"
 workers_dev = true
 routes = [
   { pattern = "statebilltracker.org/manage", zone_name = "statebilltracker.org" },
+  { pattern = "statebilltracker.org/admin", zone_name = "statebilltracker.org" },
+  { pattern = "statebilltracker.org/admin/", zone_name = "statebilltracker.org" },
   { pattern = "statebilltracker.org/admin/lists*", zone_name = "statebilltracker.org" },
   { pattern = "statebilltracker.org/admin/codes*", zone_name = "statebilltracker.org" },
   { pattern = "statebilltracker.org/admin/export*", zone_name = "statebilltracker.org" },
