@@ -1316,3 +1316,11 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   COMM_UNNAMED lists it (then LOOK). Only dead bills with an action a month or more after their introduction count: bills
   that stopped before any committee are no trap (Wyoming's budget-session bills that failed the introduction vote,
   Kentucky's left in the Committee on Committees, both caught by the first version of the check).
+- **A carried-over bill listed twice (Virginia, 2026-12-22).** Virginia files a bill its committee continues to next year
+  again in the next year's folder under the same number, so the issue pages listed 2026's SB 717 under 2026 and 2027 (111
+  of 2027's 143 issue rows; 86 of 2025's from 2024; New Hampshire's HB 333, retained into 2024). issues_site.py's
+  `carried_once()` keeps the earlier copy when the next session's has the same number and title, nothing dated in its own
+  session, and either no news after the earlier copy's or an earlier status saying "Carried over"/"Continued". Not by
+  number and title alone: that hid new bills reusing them (Texas's prefiled SJR 6 and 8 of 2027, constitutional
+  amendments filed again, Connecticut's reserved numbers). Check: issues_site.py's main() prints `issues: LOOK` for any
+  bill left in two sessions with the same number, title and last news.

@@ -940,8 +940,37 @@ def load(site, congress=False, cities=False):
                 except ValueError:
                     pass
         if files:
+            carried_once(files)
             out[s] = {"name": files[0]["name"], "files": files}
     return out
+
+
+CARRIED = re.compile(r"(?:Carried over|Continued) to ", re.I)
+
+
+def carried_once(files):
+    """A bill continued into the next session under the same number (Virginia files the bills its committees continue
+    again in the next year's folder: 2026's SB 717 is also 2027's SB 717) once, in the earlier session, whose record holds
+    its story ("Continued to 2027, then left in committee"): the later copy goes when it has the same number and title in
+    the next session, nothing dated in that session yet, and either no news after the earlier copy's (one history) or the
+    earlier copy's status saying it was carried over (Virginia's 2024 records stop at "Carried over to 2025"; the 2025
+    copy has "Left in committee", in November 2024). (Not by number
+    and title alone: states file new bills under
+    last session's numbers and titles: constitutional amendments again, Connecticut's leaders' reserved numbers, Texas's
+    prefiled SJR 6 and 8 of 2027.)
+    2026-12-22: the housing page listed SB 717 twice."""
+    for f, g in zip(files, files[1:]):
+        if f.get("light") or g.get("light") or g["session"] != f["session"] + (f.get("years") or 1):
+            continue
+        prev = {(b[2], b[3]): b for b in f["bills"]}
+        start = str(g["session"])
+
+        def repeat(b):
+            a = prev.get((b[2], b[3]))
+            return bool(a) and (b[5] or "")[:4] < start and ((b[5] or "") <= (a[5] or "") or bool(CARRIED.match(a[12] or "")))
+        kept = [b for b in g["bills"] if not repeat(b)]
+        if len(kept) < len(g["bills"]):
+            g["bills"] = kept
 
 
 def shown(num, others=(), st=""):
@@ -2489,6 +2518,12 @@ def main(site):
     if not states:
         print("issues: no state has data/issues_<session>.json; not built")
         return
+    # (The check for docs/data-traps.md's "A carried-over bill listed twice": none left with one history in two sessions.)
+    for st, d in {**states, **cities}.items():
+        for f, g in zip(d["files"], d["files"][1:]):
+            same = {(b[2], b[3], b[5]) for b in f["bills"]} & {(b[2], b[3], b[5]) for b in g["bills"]}
+            if same:
+                print(f"issues: LOOK {st}: {len(same)} bills listed in both {f['session']} and {g['session']} (e.g. {sorted(same)[0][0]}): carried_once()")
     default = date.today().year
     upcoming_years = {f["session"] for d in states.values() for f in d["files"] if f.get("upcoming")}
     have = lambda y: sum(1 for d in states.values() if any(covers(f, y) for f in d["files"]))
