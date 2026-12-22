@@ -355,6 +355,11 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   are Eastern (site_meta.counter_tag()), as GoatCounter's and the readership page's days are; the usage watch's messages
   give Eastern times, and Cloudflare's day (UTC) as "since 7 p.m. Eastern" (8 p.m. in summer). Its alarm now names a
   network that stands out for a narrow rule, not the deleted "Scraper networks" rule.
+- **Readership time spans (approved 2026-12-21, built 2026-12-22):** buttons at the top, "Since Dec 21", Today,
+  Yesterday, and Last 7 days / Last 30 days once they differ from the whole period (`spans()`); `page()` builds each
+  from the same reading (`window()` keeps each path's days in the span) and the browser keeps the choice
+  (localStorage `readership:span`). What GoatCounter gives only for the whole period (where visits came from and
+  started, Visits from Google) shows under the whole period only; Search Console and the email counts keep their own.
 - **Readership page sections (2026-12-19, the owner):** Watchlists (browsers coming back with starred bills, from
   watchlist/<st>/<size>; what people do on Watchlist tabs and Your bills; the copy link), On a state's page (tabs, filters,
   Find your legislators, explained words, Statistics and How sections) and Legislators' and the governor's pages (bills

@@ -376,15 +376,54 @@ def skipped(title, why):
 
 # ---------- the page ----------
 
-def build(gp, cr, gs, em, now):
+def window(gp, cr, lo, hi):
+    """The counts of the days from lo through hi (ISO dates, Eastern), for one time span of the page: each path's days
+    in it and their sum. The parts GoatCounter gives only for the whole period (where visits came from, their first
+    pages, the crawlers' pages) stay as they are; build() leaves them out or says so."""
+    def w(r):
+        days = {d: n for d, n in (r.get("days") or {}).items() if lo <= d <= hi}
+        return {**r, "days": days, "count": sum(days.values())}
+    rows = [x for x in (w(r) for r in gp["rows"]) if x["count"]]
+    cr2 = cr
+    if cr and "error" not in cr and "days" in cr:
+        days = {d: n for d, n in cr["days"].items() if lo <= d <= hi}
+        cr2 = {**cr, "days": days, "total": sum(days.values())}
+    return {**gp, "rows": rows}, cr2
+
+
+# The page's time spans (2026-12-22, the owner approved a choice of span on 2026-12-21, in place of fixed periods): each
+# built in turn from the same reading, shown one at a time by the buttons at the top. A span is offered once it differs
+# from "Since" (Last 7 days from the 8th day of counts on).
+def spans(now):
+    today = now.astimezone(TZ).date()
+    first = datetime.fromisoformat(START.replace("Z", "+00:00")).astimezone(TZ).date()
+    out = [("all", f"Since {short(first.isoformat())}", None, None)]
+    for key, lab, lo, hi in (("today", "Today", today, today), ("yesterday", "Yesterday", today - timedelta(days=1), today - timedelta(days=1)),
+                             ("7", "Last 7 days", today - timedelta(days=6), today), ("30", "Last 30 days", today - timedelta(days=29), today)):
+        if hi >= first and (key in ("today", "yesterday") or lo > first):
+            out.append((key, lab, lo, hi))
+    return out
+
+
+def build(gp, cr, gs, em, now, span=None):
+    """One time span's page (span: (key, label, first day, last day), or None for the whole period)."""
+    if span and span[2]:
+        gp, cr = window(gp, cr, span[2].isoformat(), span[3].isoformat())
     rows, ev = gp["rows"], ev_of(gp["rows"])
     pages = [r for r in rows if not r["event"]]
     titles = {r["path"]: r["title"] for r in rows}
     today = now.astimezone(TZ).date()
     first = datetime.fromisoformat(START.replace("Z", "+00:00")).astimezone(TZ).date()
-    span_days = days_from(first, today)
+    whole = not (span and span[2])
+    last = today if whole else span[3]
+    if not whole:
+        first = max(first, span[2])
+    span_days = days_from(first, last)
     wk = set(days_from(today - timedelta(days=6), today))
-    two = len(span_days) > 8   # a "last 7 days" column once there's more than a week
+    # (No "Last 7 days" column since the choice of span: the span is the period.)
+    two = False
+    # The period in words, for the notes ("since Dec 21", "today", "in the last 7 days").
+    period = (f"since {short(first.isoformat())}" if whole else {"today": "today", "yesterday": "yesterday"}.get(span[0], f"in the {span[1].lower()}"))
     cols = ["Page visits"] + (["Last 7 days"] if two else [])
 
     def n7(r):
@@ -423,16 +462,25 @@ def build(gp, cr, gs, em, now):
     uday = unique_days("day")
     back_days = unique_days("day", returning=True)
     back_wk = sum(n for d, n in back_days.items() if d >= week_from.isoformat())
-    glance.append(("Visitors this week", in_period("week", week_from), f"each browser once, since {short(week_from.isoformat())}", "who-came"))
-    tiles = [("Visitors this month", in_period("month", max(today.replace(day=1), first)), "each browser once"),
-             ("Came back this week", back_wk, "visitors seen earlier this month, once a day"),
-             ("Page visits", visits, "a person reading three pages is three")]
+    if whole:
+        glance.append(("Visitors this week", in_period("week", week_from), f"each browser once, since {short(week_from.isoformat())}", "who-came"))
+        tiles = [("Visitors this month", in_period("month", max(today.replace(day=1), first)), "each browser once"),
+                 ("Came back this week", back_wk, "visitors seen earlier this month, once a day"),
+                 ("Page visits", visits, "a person reading three pages is three")]
+    else:
+        # (A browser is counted once a day, so over several days these add up visitor-days.)
+        one = len(span_days) == 1
+        v_n, b_n = sum(uday.get(d, 0) for d in span_days), sum(back_days.get(d, 0) for d in span_days)
+        glance.append(("Visitors", v_n, "each browser once" if one else "each browser once a day, added up", "who-came"))
+        tiles = [("Visitors", v_n, "each browser once" if one else "each browser once a day, added up"),
+                 ("Came back", b_n, "seen earlier in the month"),
+                 ("Page visits", visits, "a person reading three pages is three")]
     body = '<div class=tiles>' + "".join(
         f'<div class=tile><div class=lab>{esc(lab)}</div><div class=big>{n:,}</div><div class=note>{esc(note)}</div></div>'
         for lab, n, note in tiles) + "</div>"
     ti = today.isoformat()
     opened_today = (ev.get("reached/opened") or {}).get("days", {}).get(ti, 0)
-    if today >= first:
+    if whole and today >= first:
         body += (f'<p class=today><b>Today so far</b> (since midnight Eastern): {plural(uday.get(ti, 0), "visitor")} '
                  f'({back_days.get(ti, 0):,} back again), {plural(pd.get(ti, 0), "page visit")}, {plural(opened_today, "bill")} opened.</p>')
     people = [(d, uday.get(d, 0), f"{short(d)}: {uday.get(d, 0):,} visitors ({back_days.get(d, 0):,} back again), "
@@ -448,6 +496,8 @@ def build(gp, cr, gs, em, now):
         where = ", ".join(f'{link(p, page_name(p, titles))} <span class=dim>{c:,}</span>' for p, c in top3)
         rrows.append((f"{esc(lab)}" + (f'<div class=sub>{where}</div>' if where else ""), sum(got.values())))
     st_all, st_wk = (gp.get("states") or {}).get("all"), (gp.get("states") or {}).get("wk") or {}
+    if not whole:
+        st_all = (gp.get("states") or {}).get("wk") if span[0] == "7" else None
     place_t = ""
     if st_all is not None:
         known = sorted(((n, c) for n, c in st_all.items() if n), key=lambda x: -x[1])
@@ -465,8 +515,13 @@ def build(gp, cr, gs, em, now):
     srt = sorted(starts.items(), key=lambda x: -sum(x[1].values()))[:12]
     land_rows = [(link(pth, page_name(pth, titles)) + f'<div class=sub>{esc(", ".join(f"{s} {c:,}" for s, c in src.most_common(3)))}</div>',
                   sum(src.values())) for pth, src in srt]
-    body += ('<div class=two>' + table("Where visits start", land_rows, ["Visits"], "None yet.")
-             + "<div>" + table("Came from, and the pages they landed on most", rrows, ["Visits"]) + place_t + "</div></div>")
+    if whole:
+        body += ('<div class=two>' + table("Where visits start", land_rows, ["Visits"], "None yet.")
+                 + "<div>" + table("Came from, and the pages they landed on most", rrows, ["Visits"]) + place_t + "</div></div>")
+    else:
+        # (GoatCounter gives these for the whole period: one request a page, too many to read for every span.)
+        body += (place_t + f'<p class=note>Where visits came from and the pages they started on: under '
+                 f'“Since {short(datetime.fromisoformat(START.replace("Z", "+00:00")).astimezone(TZ).date().isoformat())}”.</p>')
     parts.append(section("Who came", body,
                          "A visitor is a browser: one person on a phone and a laptop counts twice, and a private window "
                          "counts again. Desktop Linux isn’t counted (from Dec 19: a scraper claims to be it), so its few real readers are missing. "
@@ -660,12 +715,14 @@ def build(gp, cr, gs, em, now):
           table("Searched for, found nothing", wrows, ["Times"]) if wrows else ""]
     if any(ft):
         fb += f"<div class=two>{''.join(x for x in ft if x)}</div>"
-    glance.insert(1, ("Visits from Google", sum((gp["landed"].get("Google search") or {}).values()),
-                      f"since {short(first.isoformat())}; other searches and AI chats in Who came", "who-came"))
-    glance.append(("Bills opened", n_open, f"since {short(first.isoformat())}", "did-they-find-something"))
+    # (Where visits came from is read for the whole period only: in a shorter span the tile would mislead.)
+    if whole:
+        glance.insert(1, ("Visits from Google", sum((gp["landed"].get("Google search") or {}).values()),
+                          f"{period}; other searches and AI chats in Who came", "who-came"))
+    glance.append(("Bills opened", n_open, period, "did-they-find-something"))
     # (Legislator and governor pages, 2026-12-21, the owner: they had become a large part of the visits.)
     glance.append(("Legislator pages", sum(r["count"] for r, _ in kinds.get("Legislator and governor pages", [])),
-                   f"views since {short(first.isoformat())}, governors’ too", "what-they-came-for"))
+                   f"views {period}, governors’ too", "what-they-came-for"))
     parts.append(section("Did they find something", fb,
                          f"{plural(n_open, 'bill')} opened in all. A part counts once for each bill it was opened in."))
 
@@ -848,7 +905,7 @@ def build(gp, cr, gs, em, now):
                + (" Emails a day before the Worker’s next upload: only the last two days were kept." if not conf else "")
                + "</p>")
         parts.append(section("Email alerts", eb))
-        glance.append(("Email subscribers", p["n"], f'{sum(n for d, n in joined.items() if d >= first.isoformat()):,} joined since {short(first.isoformat())}; '
+        glance.append(("Email subscribers", p["n"], f'{sum(n for d, n in joined.items() if first.isoformat() <= d <= last.isoformat()):,} joined {period}; '
                        f'{sent.get(tday, 0):,} alerts sent today', "email-alerts"))
     else:
         parts.append(skipped("Email alerts", em))
@@ -868,7 +925,7 @@ def build(gp, cr, gs, em, now):
           f'“chip in” {plural(evc("regular/give"), "time")}.</p>'
           + table("Contribute link clicked from", crow, ["Clicks"]))
     glance.append(("Contribute clicks", sum(c for _, c in crow), f"About page: {plural(about, 'visit')}", "contributions"))
-    parts.append(section("Contributions", cb, f"Clicks counted from {short(first.isoformat())}. Contributions themselves are in Stripe."))
+    parts.append(section("Contributions", cb, f"Clicks counted {period}. Contributions themselves are in Stripe."))
 
     # Crawlers
     if cr is None:
@@ -895,13 +952,30 @@ def build(gp, cr, gs, em, now):
     lede = ((f"From {short(first.isoformat())}, when the site began counting each visitor once, to today. " if today >= first
              else f"Counting starts {short(first.isoformat())}; the first numbers appear within the hour. ")
             + f"Updated {when} (Eastern).")
+    if not whole:
+        lede = (f"{span[1]}" + (f", {short(first.isoformat())}" if len(span_days) == 1 else f", {short(first.isoformat())} to {short(last.isoformat())}")
+                + f". Search Console, the email counts and where visits came from keep their own periods. Updated {when} (Eastern).")
     foot = (f"Before {short(first.isoformat())}, counted in other ways (and until Dec 14 with crawlers): "
             f"{gp['before']:,} page visits from Nov 21, left out above. From GoatCounter (two counters: people and crawlers), Google Search Console and "
             f"the email Worker’s own counts. Counts only: nothing here names a person.")
     parts.insert(0, '<div class="tiles glance">' + "".join(
         f'<a class=tile href="#{h}"><div class=lab>{esc(lab)}</div><div class=big>{n:,}</div><div class=note>{esc(note)}</div></a>'
         for lab, n, note, h in glance) + "</div>")
-    return (PAGE.replace("{{lede}}", esc(lede)).replace("{{body}}", "\n".join(parts)).replace("{{foot}}", esc(foot)))
+    return lede, "\n".join(parts), foot
+
+
+def page(gp, cr, gs, em, now):
+    """Every span's page in one (build() for each), the buttons at the top choosing which shows; the choice kept in the
+    browser. Each span's ids are its own (all-who-came, today-who-came), so the headline tiles' links stay in their span."""
+    out, buttons = [], []
+    for key, lab, lo, hi in spans(now):
+        lede, body, foot = build(gp, cr, gs, em, now, (key, lab, lo, hi) if lo else None)
+        body = body.replace(' id="', f' id="{key}-').replace(' href="#', f' href="#{key}-')
+        out.append(f'<div class=span data-span="{key}"{"" if key == "all" else " hidden"}><p class=lede>{esc(lede)}</p>{body}'
+                   f'<footer>{esc(foot)}</footer></div>')
+        buttons.append(f'<button type=button data-span="{key}" aria-pressed="{str(key == "all").lower()}">{esc(lab)}</button>')
+    nav = f'<nav class=spanpick aria-label="Time span">{"".join(buttons)}</nav>' if len(buttons) > 1 else ""
+    return PAGE.replace("{{body}}", nav + "\n".join(out))
 
 
 _LIVE_TITLES = {}
@@ -990,16 +1064,32 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .fbar span{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
 .fn{text-align:right;font-variant-numeric:tabular-nums}
 footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+.spanpick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.spanpick button{font:inherit;font-size:14px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.spanpick button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
 @media (max-width:640px){.two{grid-template-columns:1fr}.big{font-size:26px}th,td{padding:7px 8px}.n{width:auto}th:first-child,td:first-child{min-width:5em}
  .frow,.funnel:has(.fn+.fn) .frow{grid-template-columns:1fr 4em;row-gap:2px}.frow .fbar{grid-column:1/-1;grid-row:2}
  .funnel:has(.fn+.fn) .frow{grid-template-columns:1fr 4em 4em}}
 </style></head><body><main>
 <p class=lede><a href="/admin/">Shared lists</a> · <b>Readership</b></p>
 <h1>Readership</h1>
-<p class=lede>{{lede}}</p>
 {{body}}
-<footer>{{foot}}</footer>
-</main></body></html>
+</main>
+<script>
+(() => {
+  const pick = (k) => {
+    if (!document.querySelector(`.span[data-span="${k}"]`)) k = "all";
+    for (const d of document.querySelectorAll(".span")) d.hidden = d.dataset.span !== k;
+    for (const b of document.querySelectorAll(".spanpick button")) b.setAttribute("aria-pressed", String(b.dataset.span === k));
+    try { localStorage.setItem("readership:span", k); } catch (e) {}
+  };
+  document.querySelector(".spanpick")?.addEventListener("click", (e) => { const b = e.target.closest("button[data-span]"); if (b) pick(b.dataset.span); });
+  let k = "all";
+  try { k = localStorage.getItem("readership:span") || "all"; } catch (e) {}
+  pick(k);
+})();
+</script>
+</body></html>
 """
 
 
@@ -1026,12 +1116,12 @@ def main(a):
     if "--save" in opt:
         with open(opt["--save"], "w") as f:
             json.dump({"now": now.isoformat(), "gp": gp, "cr": cr, "gs": gs, "em": em}, f)
-    page = build(gp, cr, gs, em, now)
+    text = page(gp, cr, gs, em, now)
     tmp = out + ".tmp"
     with open(tmp, "w") as f:
-        f.write(page)
+        f.write(text)
     os.replace(tmp, out)
-    print(f"{out}: {len(page):,} bytes; {len(gp['rows'])} paths; Search Console: {'yes' if isinstance(gs, dict) else 'no'}; "
+    print(f"{out}: {len(text):,} bytes; {len(gp['rows'])} paths; Search Console: {'yes' if isinstance(gs, dict) else 'no'}; "
           f"emails: {'yes' if isinstance(em, dict) else 'no'}; crawlers: {'yes' if cr and 'error' not in cr else 'no'}")
 
 
