@@ -911,6 +911,7 @@ main { display: grid; gap: 16px; min-width: 0; }
 .mcols.axis { height: auto; font: 11px var(--mono, monospace); color: var(--ink-2); text-align: center; }
 .myears { display: grid; grid-template-columns: 1fr 1fr; font-size: 12.5px; color: var(--ink-2); }
 .myears span + span { padding-left: 4px; }
+.myears span { white-space: nowrap; }
 .vtrack i.v { background: var(--veto); }
 .key .k-tick.now { background: var(--ink); width: 10px !important; height: 2px !important; box-shadow: none; }
 .vtrack i.n, .vtrack .tick.n, .key .k-n, .key .k-tick.n { background: var(--refer); }
@@ -7448,6 +7449,53 @@ function showStatSec(id) {
   document.querySelector(".stattopic").hidden = ["statWho", "statTrend"].includes(id);
   if (id === "statWho") renderWho();
   if (id === "statTrend") renderTrends();
+  syncSecHash();
+}
+
+// The open Statistics or How section in the address, so a copied link opens the same view (the owner, 2026-12-22):
+// #stats-timing, #stats-committees&topic=health&general, #how-calendar; the first section is the tab's plain name
+// (#stats, #how). Kept with replaceState (Back still moves between tabs, not sections).
+const SEC_SLUG = { statOdds: "", statComm: "committees", statTiming: "timing", statCosp: "cosponsors", statNet: "partners",
+  statWho: "topics", statTrend: "trends", statSessions: "sessions",
+  howSteps: "", howAmend: "amendments", howOmni: "omnibus", howComm: "committees", howCalSec: "calendar", impact: "impact", howData: "data" };
+const SEC_RE = /^#(stats|how)(?:-([a-z]+))?((?:&[a-z]+(?:=[a-z0-9-]+)?)*)$/;
+// The tab an address names: a tab (#watch) or a section of one (#stats-timing).
+function hashView() {
+  const h = location.hash.slice(1);
+  if (VIEWS.includes(h)) return h;
+  const m = location.hash.match(SEC_RE);
+  return m ? m[1] : null;
+}
+function secHash() {
+  const v = document.documentElement.dataset.view;
+  if (v === "stats") {
+    const s = SEC_SLUG[statSec], topicOn = !document.querySelector(".stattopic")?.hidden, topic = $("statTopic")?.value;
+    return `#stats${s ? `-${s}` : ""}${topicOn && topic && topic !== "all" ? `&topic=${topic}` : ""}${topicOn && STAT_GENERAL ? "&general" : ""}`;
+  }
+  if (v === "how") {
+    const on = document.querySelector("#howTabs button[aria-pressed='true']")?.dataset.how, s = SEC_SLUG[on];
+    return `#how${s ? `-${s}` : ""}`;
+  }
+  return null;
+}
+function syncSecHash() {
+  if (EMBED || ONE != null || !["stats", "how"].includes(hashView())) return;
+  const want = secHash();
+  if (want && location.hash !== want) try { history.replaceState(null, "", location.pathname + location.search + want); } catch (e) {}
+}
+// An address's section, topic and "leave out" box, put in place after its tab is shown (the address read before:
+// showing the tab rewrites it).
+function applySecHash(h) {
+  const m = h.match(SEC_RE);
+  if (!m) return;
+  const id = Object.keys(SEC_SLUG).find((k) => SEC_SLUG[k] === (m[2] || "") && (m[1] === "stats") === k.startsWith("stat"));
+  if (m[1] === "how") { if (id && $(id)) showHowSec(id); return; }
+  const q = new URLSearchParams(m[3].slice(1)), topic = q.get("topic") || "all", general = q.has("general");
+  let redraw = false;
+  if ($("statTopic") && [...$("statTopic").options].some((o) => o.value === topic) && $("statTopic").value !== topic) { $("statTopic").value = topic; redraw = true; }
+  if (STAT_GENERAL !== general && $("statGeneral")) { STAT_GENERAL = general; $("statGeneral").checked = general; redraw = true; }
+  const want = id && !document.querySelector(`[data-sec="${id}"]`)?.hidden ? id : "statOdds";
+  if (STATS_SET) { if (redraw) renderStats(); showStatSec(want); } else statSec = want;
 }
 
 // ---- Who works on what: each legislator is a dot pulled toward the topics of the bills they
@@ -11316,8 +11364,8 @@ function showView(v, push = true) {
   // The tab goes in the address bar, so Back moves between tabs and links keep the tab.
   const from = VIEWS.find((x) => !$("view-" + x).hidden);
   if (from && from !== v) countOnce(`move/${from} → ${v}`);
-  const here = location.hash.slice(1);
-  if (push && here !== v && !(v === HOME_VIEW() && !VIEWS.includes(here))) {
+  const here = hashView();
+  if (push && here !== v && !(v === HOME_VIEW() && !here)) {
     try { history.pushState(null, "", v === HOME_VIEW() ? location.pathname + location.search : `#${v}`); } catch (err) {}
   }
   for (const tab of document.querySelectorAll(".view-tab")) {
@@ -11335,6 +11383,7 @@ function showView(v, push = true) {
   if (STALE[v]?.size) drawStale(v);
   else if (v === "stats" && statSec === "statNet") renderNet();
   $("filtered").hidden = v !== "bills";
+  syncSecHash();
   // "How this works" belongs with the bill list.
 }
 
@@ -11884,9 +11933,11 @@ function wire() {
     if (!DATA) return;
     const h = location.hash.slice(1);
     if (openFromHash()) { showView("bills", false); render(); openOne(); return; }
-    if (VIEWS.includes(h) || !h) {
+    const hv = hashView();
+    if (hv || !h) {
       if (ONE != null) { leaveOne(); render(); }
-      showView(h || HOME_VIEW(), false);
+      showView(hv || HOME_VIEW(), false);
+      applySecHash(location.hash ? `#${h}` : "");
     }
   };
   // Browsers fire popstate for Back, Forward and any change to the #part of the address.
@@ -12171,8 +12222,8 @@ function wire() {
     const m = e.target.closest("[data-govmore]");
     if (m) { GOV_SHOWN[m.dataset.govmore] = (GOV_SHOWN[m.dataset.govmore] || 25) + 50; renderGov(); }
   });
-  $("statTopic").addEventListener("change", renderStats);
-  $("statGeneral").addEventListener("change", (e) => { STAT_GENERAL = e.target.checked; renderStats(); });
+  $("statTopic").addEventListener("change", () => { renderStats(); syncSecHash(); });
+  $("statGeneral").addEventListener("change", (e) => { STAT_GENERAL = e.target.checked; renderStats(); syncSecHash(); });
   $("whereBox").addEventListener("toggle", () => { if ($("whereBox").open) { countOnce("where/opened"); renderMyReps(); } });
   // The party line's house and governor names (written by the build, so they're here before the data).
   $("power").addEventListener("click", (e) => { const b = e.target.closest("[data-legs]"); if (b && DATA) openLegs(b.dataset.legs); });
@@ -12282,6 +12333,7 @@ function showHowSec(id) {
   if (id === "howOmni") renderOmnibusHow();
   for (const s of document.querySelectorAll(".howsec")) s.hidden = s.id !== id;
   for (const b of document.querySelectorAll("#howTabs button")) b.setAttribute("aria-pressed", b.dataset.how === id);
+  syncSecHash();
 }
 
 // "How a bill becomes law in <state>": a picture at the top of How's steps, one lane per house, drawn from the profile:
@@ -13650,7 +13702,7 @@ function hydrate(raw) {
   // The address says which tab to open; a plain link opens Bills.
   let view = HOME_VIEW();
   if (PRESET?.watch || SHARED || EMBED) view = "watch";
-  if (VIEWS.includes(location.hash.slice(1))) view = location.hash.slice(1);
+  if (hashView()) view = hashView();
   if (!DATA.current && !EMBED) for (const v of ["watch", "act"]) document.querySelector(`.view-tab[data-view="${v}"]`).hidden = true;
   // Prefiled bills haven't been anywhere yet: no Weigh in or Statistics.
   if (DATA.upcoming) { for (const v of ["act", "stats"]) document.querySelector(`.view-tab[data-view="${v}"]`).hidden = true; if (["act", "stats"].includes(view)) view = "bills"; }
@@ -13662,7 +13714,9 @@ function hydrate(raw) {
   }
   // The /watchlist/ page is only the watchlist: no tabs, with a link back to all bills.
   if (PRESET?.watch) document.querySelector(".views").hidden = true;
+  const asked = location.hash;
   showView(view, false);
+  applySecHash(asked);
   if (!embedded) { renderMyReps(); renderOpenNow(); }
   setupLegs();
   // Claude artifact pages can't hand visitors a file; the download works on GitHub Pages.
