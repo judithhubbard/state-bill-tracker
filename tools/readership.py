@@ -469,14 +469,20 @@ def build(gp, cr, gs, em, now):
                          "Nothing is kept that could tell who anyone is."))
 
     # ---- 2. What they came for ----
+    # (The bills table "Bills that moved people to act" counts from the same day as "Did they act"'s people, the first
+    # day of people/ counts: one side picked Dec 19 showed in the table and not in the chart, 2026-12-21, the owner.)
+    p_start = min((d for k, r in ev.items() if k.startswith("people/") for d in (r.get("days") or {})), default=None)
+    def since_p(r):
+        return sum(n for d, n in (r.get("days") or {}).items() if d >= p_start) if p_start and r.get("days") else r["count"]
     acted, opened = {}, {}
     for k, r in ev.items():
         m = re.match(r"^acted/([a-z]{2,3})/([^/]+)/(\w+)$", k)
         if m and m.group(1) in NAMES:
-            acted.setdefault((m.group(1), m.group(2)), {})[m.group(3)] = r["count"]
+            acted.setdefault((m.group(1), m.group(2)), {})[m.group(3)] = since_p(r)
         m = re.match(r"^opened/([a-z]{2,3})/(.+)$", k)
         if m and m.group(1) in NAMES:
-            opened[(m.group(1), m.group(2))] = opened.get((m.group(1), m.group(2)), 0) + r["count"]
+            opened[(m.group(1), m.group(2))] = opened.get((m.group(1), m.group(2)), 0) + since_p(r)
+    acted = {b: s for b, s in acted.items() if any(s.values())}
 
     def bill_label(st, n):
         t = clean_title(titles.get(f"/{st}/bill/{n}", "")) or live_title(st, n)
