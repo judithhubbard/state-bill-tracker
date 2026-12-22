@@ -339,7 +339,9 @@ const WatchRows = (() => {
     const long = (d) => new Date(`${d}T12:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
     // (Congress, 2026-12-06: "In Congress: ends January 3, 2027", the body's own name where it has no "the"; and its
     // passed-both group says the President's 10 days, the profile's passedBothHead, not the end of the Congress.)
-    const body = one?.S?.bodyName && !/^the /i.test(one.S.bodyName) ? one.S.bodyName : "";
+    // (Every body by its name since the review of 2026-12-22: "In the Council: ends ..." for New York City, Chicago and the
+    // District, "In the General Assembly", "In the General Court", which had all said "In the legislature".)
+    const body = one?.S?.bodyName || "";
     if (g === "session") name = body ? `In ${body}${oneDay ? `: ends ${long(oneDay)}` : ""}` : `In the legislature${oneDay ? `: session ends ${long(oneDay)}` : ""}`;
     if (g === "year") name = one?.S?.passedBothHead || `Passed both houses${oneDay ? `: deadline ${long(oneDay)}` : ""}`;
     try { if (one && one.WR.groups[g]) sub = one.WR.groups[g][1]() || ""; } catch (e) {}

@@ -912,6 +912,9 @@ main { display: grid; gap: 16px; min-width: 0; }
 .myears { display: grid; grid-template-columns: 1fr 1fr; font-size: 12.5px; color: var(--ink-2); }
 .myears span + span { padding-left: 4px; }
 .myears span { white-space: nowrap; }
+.myears i { font-style: normal; }
+.myears .ys { display: none; }
+@media (max-width: 560px) { .myears .yl { display: none; } .myears .ys { display: inline; } }
 .vtrack i.v { background: var(--veto); }
 .key .k-tick.now { background: var(--ink); width: 10px !important; height: 2px !important; box-shadow: none; }
 .vtrack i.n, .vtrack .tick.n, .key .k-n, .key .k-tick.n { background: var(--refer); }
@@ -7494,8 +7497,10 @@ function applySecHash(h) {
   let redraw = false;
   if ($("statTopic") && [...$("statTopic").options].some((o) => o.value === topic) && $("statTopic").value !== topic) { $("statTopic").value = topic; redraw = true; }
   if (STAT_GENERAL !== general && $("statGeneral")) { STAT_GENERAL = general; $("statGeneral").checked = general; redraw = true; }
-  const want = id && !document.querySelector(`[data-sec="${id}"]`)?.hidden ? id : "statOdds";
-  if (STATS_SET) { if (redraw) renderStats(); showStatSec(want); } else statSec = want;
+  // (Before the statistics load, Partners' and Topics' buttons are still hidden: the asked-for section is kept, and the
+  // first drawing falls back to Odds if its button stays hidden. The review of 2026-12-22: #stats-partners opened on Odds.)
+  if (STATS_SET) { if (redraw) renderStats(); showStatSec(id && !document.querySelector(`[data-sec="${id}"]`)?.hidden ? id : "statOdds"); }
+  else statSec = id || "statOdds";
 }
 
 // ---- Who works on what: each legislator is a dot pulled toward the topics of the bills they
@@ -8042,8 +8047,9 @@ function monthChart(I, t) {
         (s) => `<b class="big">${num(Math.round(s))}</b>${per}${k === "vetoed" ? `<small>${pctOf(s, total)}% of ${EXEC.the}'s decisions</small>` : ""}`)).join("");
   }
   const perYear = 12 / Q, after = slots.length - Y * perYear;
-  const names = Y > 1 ? Array.from({ length: Y }, (_, k) => `<span>${yearName(k)}</span>`) : [`<span>${DATA.session}</span>`];
-  if (after) names.push(`<span>Next year</span>`);  // (not "After": New Jersey's session runs into that January)
+  // (On a phone, "Year 1" and "Next": four years' full names ran together, the review of 2026-12-22.)
+  const names = Y > 1 ? Array.from({ length: Y }, (_, k) => `<span><i class="yl">${yearName(k)}</i><i class="ys">Year ${k + 1}</i></span>`) : [`<span>${DATA.session}</span>`];
+  if (after) names.push(`<span><i class="yl">Next year</i><i class="ys">Next</i></span>`);  // (not "After": New Jersey's session runs into that January)
 
   return `<h3 class="sub">Through the session, by ${Q === 1 ? "month" : "quarter"}</h3>
     <p class="key"><span><i class="k-appr"></i>${n === 1 ? pastSpan() : `Average, ${pastSpan()}`}</span><span><i class="k-law"></i>Became law</span><span><i class="k-veto"></i>Vetoed</span>${live ? `<span><i class="k-tick now"></i>${CYCLE() ? `${cycleSpan(start)} so far` : "This session"}</span>` : ""}</p>
@@ -13754,6 +13760,7 @@ function setupStats() {
   // Trends shows only with at least three subjects (2026-11-24, the owner: one or two lonely cards, as Montana's single
   // "Alcohol laws", looked broken); states with few sessions gain them as their history grows.
   if ((DATA.insights?.trends?.subjects?.length || 0) < 3) { document.querySelector('[data-sec="statTrend"]').hidden = true; if (statSec === "statTrend") statSec = "statOdds"; }
+  if (document.querySelector(`[data-sec="${statSec}"]`)?.hidden) statSec = "statOdds";
   showStatSec(statSec);
 }
 
