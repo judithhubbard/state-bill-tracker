@@ -2,7 +2,7 @@
  "ak": {
   "Jonathan Kreiss-Tomkins": {
    "attr": true,
-   "author": "",
+   "author": "James Poulson",
    "file": "JKTphoto (cropped).jpg",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:JKTphoto_(cropped).jpg",
@@ -12,10 +12,10 @@
   "Mike Dunleavy": {
    "attr": true,
    "author": "State of Alaska, Office of the Governor",
-   "file": "Governor Mike J. Dunleavy - Official Portrait (3x4 cropped).jpg",
+   "file": "Governor Mike J. Dunleavy - Official Portrait.jpg",
    "license": "CC BY-SA 4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Governor_Mike_J._Dunleavy_-_Official_Portrait_(3x4_cropped).jpg",
-   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Governor_Mike_J._Dunleavy_-_Official_Portrait_%283x4_cropped%29.jpg/250px-Governor_Mike_J._Dunleavy_-_Official_Portrait_%283x4_cropped%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Governor_Mike_J._Dunleavy_-_Official_Portrait.jpg",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Governor_Mike_J._Dunleavy_-_Official_Portrait.jpg/250px-Governor_Mike_J._Dunleavy_-_Official_Portrait.jpg",
    "wikidata": "Q16209663"
   }
  },
@@ -81,14 +81,25 @@
    "wikidata": "Q1855840"
   }
  },
+ "chi": {
+  "Brandon Johnson": {
+   "attr": false,
+   "author": "Fotografía oficial de la Presidencia de Colombia",
+   "file": "Brandon Johnson 2024.jpg",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Brandon_Johnson_2024.jpg",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Brandon_Johnson_2024.jpg/250px-Brandon_Johnson_2024.jpg",
+   "wikidata": "Q73917865"
+  }
+ },
  "co": {
   "Jared Polis": {
    "attr": false,
-   "author": "US House Office of Photography",
-   "file": "Jared Polis official photo.jpg",
+   "author": "U.S. Department of the Interior",
+   "file": "Jared Polis in 2026.jpg",
    "license": "Public domain",
-   "page": "https://commons.wikimedia.org/wiki/File:Jared_Polis_official_photo.jpg",
-   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Jared_Polis_official_photo.jpg/250px-Jared_Polis_official_photo.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Jared_Polis_in_2026.jpg",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Jared_Polis_in_2026.jpg/250px-Jared_Polis_in_2026.jpg",
    "wikidata": "Q935734"
   },
   "Phil Weiser": {
@@ -112,14 +123,34 @@
    "wikidata": "Q1973878"
   }
  },
+ "dc": {
+  "Janeese Lewis George": {
+   "attr": true,
+   "author": "Janeese4DC",
+   "file": "Janeese Lewis George (photo by Aimee Custis, 2019) (cropped).jpg",
+   "license": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Janeese_Lewis_George_(photo_by_Aimee_Custis,_2019)_(cropped).jpg",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Janeese_Lewis_George_%28photo_by_Aimee_Custis%2C_2019%29_%28cropped%29.jpg/250px-Janeese_Lewis_George_%28photo_by_Aimee_Custis%2C_2019%29_%28cropped%29.jpg",
+   "wikidata": "Q96031824"
+  },
+  "Muriel Bowser": {
+   "attr": false,
+   "author": "District of Columbia Government",
+   "file": "Mayor Bowser Headshot hi (cropped).jpg",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Mayor_Bowser_Headshot_hi_(cropped).jpg",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Mayor_Bowser_Headshot_hi_%28cropped%29.jpg/250px-Mayor_Bowser_Headshot_hi_%28cropped%29.jpg",
+   "wikidata": "Q6938597"
+  }
+ },
  "de": {
   "Matt Meyer": {
    "attr": true,
-   "author": "www.Tarbia.TV",
-   "file": "Matt Meyer.png",
-   "license": "CC BY 3.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Matt_Meyer.png",
-   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Matt_Meyer.png/250px-Matt_Meyer.png",
+   "author": "MDGovpics",
+   "file": "Delmarva Chicken Association Booster BBQ - 55313846273 (cropped).jpg",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Delmarva_Chicken_Association_Booster_BBQ_-_55313846273_(cropped).jpg",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Delmarva_Chicken_Association_Booster_BBQ_-_55313846273_%28cropped%29.jpg/250px-Delmarva_Chicken_Association_Booster_BBQ_-_55313846273_%28cropped%29.jpg",
    "wikidata": "Q26703331"
   }
  },
@@ -208,11 +239,11 @@
  "il": {
   "JB Pritzker": {
    "attr": true,
-   "author": "Maryland GovPics",
-   "file": "J.B. Pritzker April 2023.jpg",
-   "license": "CC BY 2.0",
-   "page": "https://commons.wikimedia.org/wiki/File:J.B._Pritzker_April_2023.jpg",
-   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/J.B._Pritzker_April_2023.jpg/250px-J.B._Pritzker_April_2023.jpg",
+   "author": "Oscar Garza",
+   "file": "Governor JB Pritzker Official Portrait.jpg",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Governor_JB_Pritzker_Official_Portrait.jpg",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Governor_JB_Pritzker_Official_Portrait.jpg/250px-Governor_JB_Pritzker_Official_Portrait.jpg",
    "wikidata": "Q6103950"
   }
  },
@@ -272,11 +303,11 @@
  "ma": {
   "Maura Healey": {
    "attr": false,
-   "author": "Massachusetts Attorney General",
-   "file": "Maura Healey official photo (3x4a).jpg",
+   "author": "Governors office",
+   "file": "Maura Healey, official portrait, governor.jpg",
    "license": "Public domain",
-   "page": "https://commons.wikimedia.org/wiki/File:Maura_Healey_official_photo_(3x4a).jpg",
-   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Maura_Healey_official_photo_%283x4a%29.jpg/250px-Maura_Healey_official_photo_%283x4a%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Maura_Healey,_official_portrait,_governor.jpg",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Maura_Healey%2C_official_portrait%2C_governor.jpg/250px-Maura_Healey%2C_official_portrait%2C_governor.jpg",
    "wikidata": "Q16205062"
   }
  },
@@ -353,12 +384,12 @@
  },
  "mo": {
   "Mike Kehoe": {
-   "attr": true,
-   "author": "Missouri Office of Administration",
-   "file": "Mike Kehoe official photo.jpg",
-   "license": "CC BY-SA 4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Mike_Kehoe_official_photo.jpg",
-   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Mike_Kehoe_official_photo.jpg/250px-Mike_Kehoe_official_photo.jpg",
+   "attr": false,
+   "author": "State of Missouri",
+   "file": "Mike Kehoe 2025 (cropped).jpg",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mike_Kehoe_2025_(cropped).jpg",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Mike_Kehoe_2025_%28cropped%29.jpg/250px-Mike_Kehoe_2025_%28cropped%29.jpg",
    "wikidata": "Q6847475"
   }
  },
@@ -376,11 +407,11 @@
  "mt": {
   "Greg Gianforte": {
    "attr": true,
-   "author": "Jim Winstead from Los Angeles, CA, USA",
-   "file": "Greg Gianforte crop.jpg",
-   "license": "CC BY 2.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Greg_Gianforte_crop.jpg",
-   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Greg_Gianforte_crop.jpg/250px-Greg_Gianforte_crop.jpg",
+   "author": "Gage Skidmore",
+   "file": "Greg Gianforte in 2025 (cropped).jpg",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Greg_Gianforte_in_2025_(cropped).jpg",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Greg_Gianforte_in_2025_%28cropped%29.jpg/250px-Greg_Gianforte_in_2025_%28cropped%29.jpg",
    "wikidata": "Q5605607"
   }
  },
@@ -420,11 +451,11 @@
  "nh": {
   "Kelly Ayotte": {
    "attr": false,
-   "author": "United States Senate",
-   "file": "Kelly Ayotte, Official Portrait, 112th Congress 2.jpg",
+   "author": "Staff Sgt. David Marquis",
+   "file": "NH Governor Kelly Ayotte (December 11, 2025).jpg",
    "license": "Public domain",
-   "page": "https://commons.wikimedia.org/wiki/File:Kelly_Ayotte,_Official_Portrait,_112th_Congress_2.jpg",
-   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Kelly_Ayotte%2C_Official_Portrait%2C_112th_Congress_2.jpg/250px-Kelly_Ayotte%2C_Official_Portrait%2C_112th_Congress_2.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:NH_Governor_Kelly_Ayotte_(December_11,_2025).jpg",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/NH_Governor_Kelly_Ayotte_%28December_11%2C_2025%29.jpg/250px-NH_Governor_Kelly_Ayotte_%28December_11%2C_2025%29.jpg",
    "wikidata": "Q22354"
   }
  },
@@ -462,20 +493,20 @@
  "nv": {
   "Aaron Ford": {
    "attr": false,
-   "author": "United State Senate - the Office of Michael Bennet",
-   "file": "Aaron D. Ford.jpg",
+   "author": "United States Mission to Geneva, United States Department of State",
+   "file": "Nevada Attorney General Aaron Ford addresses the United Nations Human Rights Committee, October 17-18, 2023 1 (cropped).jpg",
    "license": "Public domain",
-   "page": "https://commons.wikimedia.org/wiki/File:Aaron_D._Ford.jpg",
-   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Aaron_D._Ford.jpg/250px-Aaron_D._Ford.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Nevada_Attorney_General_Aaron_Ford_addresses_the_United_Nations_Human_Rights_Committee,_October_17-18,_2023_1_(cropped).jpg",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Nevada_Attorney_General_Aaron_Ford_addresses_the_United_Nations_Human_Rights_Committee%2C_October_17-18%2C_2023_1_%28cropped%29.jpg/250px-Nevada_Attorney_General_Aaron_Ford_addresses_the_United_Nations_Human_Rights_Committee%2C_October_17-18%2C_2023_1_%28cropped%29.jpg",
    "wikidata": "Q4661949"
   },
   "Joe Lombardo": {
-   "attr": false,
-   "author": "U.S. Air Force photo/Maj. Jessica D'Ambrosio",
-   "file": "Jonathan Carrington receives certificate from Joseph Lombardo (cropped).jpg",
-   "license": "Public domain",
-   "page": "https://commons.wikimedia.org/wiki/File:Jonathan_Carrington_receives_certificate_from_Joseph_Lombardo_(cropped).jpg",
-   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Jonathan_Carrington_receives_certificate_from_Joseph_Lombardo_%28cropped%29.jpg/250px-Jonathan_Carrington_receives_certificate_from_Joseph_Lombardo_%28cropped%29.jpg",
+   "attr": true,
+   "author": "Gage Skidmore",
+   "file": "Joe Lombardo (55512849370)(cropped).jpg",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Joe_Lombardo_(55512849370)(cropped).jpg",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Joe_Lombardo_%2855512849370%29%28cropped%29.jpg/250px-Joe_Lombardo_%2855512849370%29%28cropped%29.jpg",
    "wikidata": "Q28033703"
   }
  },
@@ -488,6 +519,17 @@
    "page": "https://commons.wikimedia.org/wiki/File:Kathy_Hochul,_November_2017.jpeg",
    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Kathy_Hochul%2C_November_2017.jpeg/250px-Kathy_Hochul%2C_November_2017.jpeg",
    "wikidata": "Q45956"
+  }
+ },
+ "nyc": {
+  "Zohran Mamdani": {
+   "attr": true,
+   "author": "Dmitryshein",
+   "file": "Zohran Mamdani 05.25.25 (b).jpg",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Zohran_Mamdani_05.25.25_(b).jpg",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Zohran_Mamdani_05.25.25_%28b%29.jpg/250px-Zohran_Mamdani_05.25.25_%28b%29.jpg",
+   "wikidata": "Q28034971"
   }
  },
  "oh": {
@@ -512,12 +554,12 @@
  },
  "ok": {
   "Kevin Stitt": {
-   "attr": false,
-   "author": "The White House from Washington, DC",
-   "file": "Kevin Stitt 2020.jpg",
-   "license": "Public domain",
-   "page": "https://commons.wikimedia.org/wiki/File:Kevin_Stitt_2020.jpg",
-   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Kevin_Stitt_2020.jpg/250px-Kevin_Stitt_2020.jpg",
+   "attr": true,
+   "author": "Maryland GovPics",
+   "file": "Kevin Stitt (55103789989) (cropped).jpg",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kevin_Stitt_(55103789989)_(cropped).jpg",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Kevin_Stitt_%2855103789989%29_%28cropped%29.jpg/250px-Kevin_Stitt_%2855103789989%29_%28cropped%29.jpg",
    "wikidata": "Q58322517"
   },
   "Mike Mazzei": {
@@ -584,11 +626,11 @@
   },
   "Henry McMaster": {
    "attr": false,
-   "author": "Staff Sgt. Jerry Boffen, U.S. Army National Guard",
-   "file": "SC Governor Henry McMaster 2019 (cropped).jpg",
+   "author": "South Carolina National Guard",
+   "file": "Governor Henry McMaster.jpg",
    "license": "Public domain",
-   "page": "https://commons.wikimedia.org/wiki/File:SC_Governor_Henry_McMaster_2019_(cropped).jpg",
-   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/SC_Governor_Henry_McMaster_2019_%28cropped%29.jpg/250px-SC_Governor_Henry_McMaster_2019_%28cropped%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Governor_Henry_McMaster.jpg",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Governor_Henry_McMaster.jpg/250px-Governor_Henry_McMaster.jpg",
    "wikidata": "Q5725737"
   }
  },
@@ -678,23 +720,23 @@
  },
  "vt": {
   "Phil Scott": {
-   "attr": true,
-   "author": "Phil Scott for Vermont campaign",
-   "file": "Phil Scott.jpg",
-   "license": "CC BY-SA 3.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Phil_Scott.jpg",
-   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Phil_Scott.jpg/250px-Phil_Scott.jpg",
+   "attr": false,
+   "author": "Master Sgt. Sarah Mattison, U.S. Air National Guard",
+   "file": "Phil Scott 2019.png",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Phil_Scott_2019.png",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Phil_Scott_2019.png/250px-Phil_Scott_2019.png",
    "wikidata": "Q7185808"
   }
  },
  "wa": {
   "Bob Ferguson": {
    "attr": true,
-   "author": "Joe Mabel derivative work: MagentaGreen",
-   "file": "Bob Ferguson 03 crop.jpg",
-   "license": "CC BY-SA 3.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Bob_Ferguson_03_crop.jpg",
-   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Bob_Ferguson_03_crop.jpg/250px-Bob_Ferguson_03_crop.jpg",
+   "author": "Joe Mabel",
+   "file": "Bob Ferguson at his 2023 Shrimp Feed 02 (cropped).jpg",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bob_Ferguson_at_his_2023_Shrimp_Feed_02_(cropped).jpg",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Bob_Ferguson_at_his_2023_Shrimp_Feed_02_%28cropped%29.jpg/250px-Bob_Ferguson_at_his_2023_Shrimp_Feed_02_%28cropped%29.jpg",
    "wikidata": "Q4932411"
   }
  },
@@ -730,6 +772,15 @@
   }
  },
  "wy": {
+  "Eric Barlow": {
+   "attr": false,
+   "author": "Sen. Cynthia Lummis",
+   "file": "Eric Barlow at Frontier Park (cropped).jpg",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Eric_Barlow_at_Frontier_Park_(cropped).jpg",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Eric_Barlow_at_Frontier_Park_%28cropped%29.jpg/250px-Eric_Barlow_at_Frontier_Park_%28cropped%29.jpg",
+   "wikidata": "Q16147585"
+  },
   "Mark Gordon": {
    "attr": false,
    "author": "Staff Sgt. Cesar Rivas",

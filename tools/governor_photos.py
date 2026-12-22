@@ -26,6 +26,9 @@ OUT = os.path.join(HERE, "states", "governor_photos.json")
 UA = {"User-Agent": "StateBillTracker/1.0 (https://statebilltracker.pages.dev/; governors' photos, a weekly request)"}
 WIDTH = 240
 PRESIDENT = "Q11696"
+# Places whose executive isn't a state's governor (2026-12-21, the owner: no photo of New York City's Mayor): the office's
+# Wikidata item, held (P39) by the person in legislatures.json's "governor".
+MAYORS = {"dc": "Q5190572", "nyc": "Q785304", "chi": "Q1760078"}
 # Names that more than one person fits, settled by eye: name -> Wikidata id.
 PICK = {"David Crowley": "Q28151883"}  # Milwaukee County Executive, born 1986 (not the Cincinnati council member, 1937)
 
@@ -74,8 +77,9 @@ SELECT ?name ?person ?desc (SAMPLE(?img) AS ?image) (GROUP_CONCAT(DISTINCT ?code
   OPTIONAL {
     { ?person wdt:P39 ?office. ?state wdt:P31 wd:Q35657; wdt:P1313 ?office; wdt:P300 ?iso. BIND(LCASE(SUBSTR(?iso, 4)) AS ?code) }
     UNION { ?person wdt:P39 wd:%s. BIND("us" AS ?code) }
+    UNION { VALUES (?mayor ?code) { %s } ?person wdt:P39 ?mayor. }
   }
-} GROUP BY ?name ?person ?desc""" % (values, PRESIDENT)
+} GROUP BY ?name ?person ?desc""" % (values, PRESIDENT, " ".join(f'(wd:{q} "{st}")' for st, q in MAYORS.items()))
     rows = get("https://query.wikidata.org/sparql", urllib.parse.urlencode({"query": q}).encode(),
                {"Accept": "application/sparql-results+json"})["results"]["bindings"]
     out = {}
