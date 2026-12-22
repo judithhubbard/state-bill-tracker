@@ -664,8 +664,8 @@ def build(gp, cr, gs, em, now):
                       f"since {short(first.isoformat())}; other searches and AI chats in Who came", "who-came"))
     glance.append(("Bills opened", n_open, f"since {short(first.isoformat())}", "did-they-find-something"))
     # (Legislator and governor pages, 2026-12-21, the owner: they had become a large part of the visits.)
-    glance.append(("Legislator pages viewed", sum(r["count"] for r, _ in kinds.get("Legislator and governor pages", [])),
-                   f"since {short(first.isoformat())}, governors’ too", "what-they-came-for"))
+    glance.append(("Legislator pages", sum(r["count"] for r, _ in kinds.get("Legislator and governor pages", [])),
+                   f"views since {short(first.isoformat())}, governors’ too", "what-they-came-for"))
     parts.append(section("Did they find something", fb,
                          f"{plural(n_open, 'bill')} opened in all. A part counts once for each bill it was opened in."))
 
@@ -690,6 +690,13 @@ def build(gp, cr, gs, em, now):
     if order:
         arows = [(bill_label(*b), opened.get(b, 0), *[acted[b].get(s, 0) for s in STEP_NAMES]) for b in order[:15]]
         ab += "<h3>Bills that moved people to act</h3>" + table("Bill", arows, ["Opened"] + list(STEP_NAMES.values()))
+    # (A headline box for acting, 2026-12-22, the owner: the site's point. People who copied or sent a message, with "I did
+    # this" and clicks on a lawmaker's email, phone or form links beside it: clicks, not people, so not added in.)
+    sent_n = dict((lab, v) for lab, v, _ in vals)
+    clicks = sum(r["count"] for k, r in ev.items() if k.startswith("contact/"))
+    glance.append(("Contacted a lawmaker", sent_n["Copied or sent it"],
+                   f'{unit.lower()} sent a message; {sent_n["Said “I did this”"]:,} said they did; {plural(clicks, "contact link")} clicked',
+                   "did-they-act"))
     parts.append(section("Did they act", ab,
                          ("Each person once a day for each step (from " + short(p_from) + "). " if p_from else
                           "Visits that did each at least once; counted in people from the next publish. ")
@@ -923,7 +930,7 @@ p{margin:0 0 12px}
 .note{color:var(--mute);font-size:13px;margin:0 0 12px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:8px 0 4px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-a.tile{color:inherit;text-decoration:none}a.tile:hover{border-color:var(--link,#4a7fc1)}.glance{margin:4px 0 28px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+a.tile{color:inherit;text-decoration:none}a.tile:hover{border-color:var(--link,#4a7fc1)}.glance{margin:4px 0 28px;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px}
 /* (The headline tiles' labels all two lines tall, so the numbers line up: "Bills opened" fits on one, 2026-12-21, the owner.) */
 .glance .lab{line-height:1.35;min-height:2.7em}
 .two>div>.tw+.tw,.two>div>.note+.tw{margin-top:16px}
