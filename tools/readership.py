@@ -818,7 +818,7 @@ def build(gp, cr, gs, em, now):
                + (" Emails a day before the Worker’s next upload: only the last two days were kept." if not conf else "")
                + "</p>")
         parts.append(section("Email alerts", eb))
-        glance.append(("Email subscribers", p["n"], f'{sum(n for d, n in joined.items() if d in wk):,} joined this week; '
+        glance.append(("Email subscribers", p["n"], f'{sum(n for d, n in joined.items() if d >= first.isoformat()):,} joined since {short(first.isoformat())}; '
                        f'{sent.get(tday, 0):,} alerts sent today', "email-alerts"))
     else:
         parts.append(skipped("Email alerts", em))
