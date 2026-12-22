@@ -2564,22 +2564,25 @@ def main(site):
             by, open_, _ = year_view(iid, states, y)
             # Congress: its own entries, apart from the states' totals ("N bills in M states" leaves it out).
             us_by, us_open, _ = year_view(iid, congress, y) if congress else ({}, set(), {})
+            # The cities (New York City, Chicago) for the front page's map and chart (2026-12-22, the owner: pointing at a
+            # city should show it): in the totals, as D.C. is, but not counted as states.
+            c_by, c_open, _ = year_view(iid, cities, y) if cities else ({}, set(), {})
             # The bills on the issue through one of their sections, with what the section does: parts.json, read by the
             # bill-link Function (lists_pages/bill_worker.js: a shared /us/bill/HR1?issue=vouchers previews the section)
             # and the state's page (the box at the top of the bill's card: tracker.html's issueBox()).
-            for st, (_, _, rows) in {**by, **us_by}.items():
+            for st, (_, _, rows) in {**by, **us_by, **c_by}.items():
                 for f, b, _, _ in rows:
                     if is_part(iid, b):
                         parts[f"{f['state']}:{f['session']}:{re.sub(r'(?<=\d)[A-Z]$', '', b[2])}"] = (b[9].get(iid) if len(b) > 9 else "") or ""
             # (No page per year since 2026-12-05: the issue's page shows one year in All years, #all-2025, and
             # _redirects (build_site.sh) sends the old addresses there; Cloudflare Pages takes 20,000 files.)
-            info = {"bills": sum(v[0] for v in by.values()), "states": sum(1 for v in by.values() if v[0]),
-                    "laws": sum(v[1] for v in by.values()), "by": {st: by_entry(v) for st, v in by.items()},
-                    "far": far_of({**by, **us_by})}
+            info = {"bills": sum(v[0] for v in {**by, **c_by}.values()), "states": sum(1 for v in by.values() if v[0]),
+                    "laws": sum(v[1] for v in {**by, **c_by}.values()), "by": {st: by_entry(v) for st, v in {**by, **c_by}.items()},
+                    "far": far_of({**by, **us_by, **c_by})}
             if us_by:
                 info["by"]["us"] = by_entry(us_by["us"])
             per_year[str(y)] = info
-            opened[str(y)] = sorted(open_ | us_open)
+            opened[str(y)] = sorted(open_ | us_open | c_open)
         # "All years": every year above, each bill once: the issue's main page.
         # (Its list of every bill by state is list.html, read by the page once open: 2026-12-13, the biggest pages were
         # 21 MB, past the 15 MB a search engine reads of a page.)
@@ -2590,6 +2593,7 @@ def main(site):
         # their addresses to this page, build_site.sh.)
         all_by, _, _ = year_view(iid, states, years[0], years[-1])
         us_by = year_view(iid, congress, years[0], years[-1])[0] if congress else {}
+        c_by = year_view(iid, cities, years[0], years[-1])[0] if cities else {}
         # Each state's own page on the issue, /issues/<id>/<st>/ (Congress's, us/), for the places with bills on it
         # (2026-12-13, the owner: a search for "New York bills on sexual assault" finds a page about just that).
         all_names = {**{st: d["name"] for st, d in states.items()}, **({"us": "Congress"} if congress else {})}
@@ -2604,14 +2608,21 @@ def main(site):
         if us_by:
             info["by"]["us"] = by_entry(us_by["us"], True)
             info["far"].update(far_of(us_by))
+        # (The cities, as in each year above: the front page's, not the issue page's own counts, which leave them out.)
+        info = {**info, "by": dict(info["by"]), "far": dict(info["far"])}
+        for st, v in c_by.items():
+            info["by"][st] = by_entry(v, True)
+            info["bills"] += v[0]
+            info["laws"] += v[1]
+        info["far"].update(far_of(c_by))
         per_year["all"] = info
-        opened["all"] = sorted(open_ | set(us_by))
+        opened["all"] = sorted(open_ | set(us_by) | {st for st, v in c_by.items() if v[0]})
         # The front page map's panel (home.html): each state's bills, one line each, laws first, then the furthest along,
         # then the latest action; each bill once, with the years it counts in (2026-11-29: one list for every year, rather
         # than one per year, which repeated a two-year session's bills).
         panel = {st: [panel_row(iid, st, f, b) for f, b, _, _ in sorted(sorted(rows, key=lambda x: x[1][5], reverse=True),
                                                                           key=lambda x: (x[1][4] != 5, -x[1][4]))]
-                 for st, (n, laws, rows) in {**all_by, **us_by}.items()}
+                 for st, (n, laws, rows) in {**all_by, **us_by, **c_by}.items()}
         json.dump(panel, open(os.path.join(site, "issues", iid, "bills.json"), "w"), ensure_ascii=False, separators=(",", ":"))
         json.dump({"short": SHORT.get(iid, issue["name"]), "name": issue["name"], "bills": parts},
                   open(os.path.join(site, "issues", iid, "parts.json"), "w"), ensure_ascii=False, separators=(",", ":"))

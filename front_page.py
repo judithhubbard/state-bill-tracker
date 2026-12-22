@@ -31,7 +31,8 @@ def map_data(state, lower_name="House"):
     gov = b["governor"][1]
     dots.append([gov, False])
     exe = table().get(state, {}).get("executive", "Governor")  # Congress: the President
-    words.append(f"{exe}: {ADJ.get(gov, gov)}")
+    # (A mayor elected without party labels, Chicago's, is "nonpartisan", not blank: 2026-12-22.)
+    words.append(f"{exe}: {ADJ.get(gov, gov) or 'nonpartisan'}")
     if exe != "Governor":
         # Congress's tooltip names the President first (the dots keep the executive last, for home.html's control()).
         words.insert(0, words.pop())

@@ -1229,21 +1229,29 @@ function allSplit() {
   return out;
 }
 // The map's tiles and the chart's rows work alike: pointing at or focusing one shows its state's bills; clicking pins it.
+// (A city inside a state's tile, New York City's and Chicago's dots, too: 2026-12-22, the owner: pointing at one should
+// show it. They're links, to the city's page, on the party map.)
+const mapPlace = (e, sel) => {
+  const b = e.target.closest(`${sel}, .cdot.cin`);
+  if (!b || (b.matches(".cin") && !issue && !CUSTOM)) return null;
+  return { b, st: b.dataset.st || b.dataset.city.toLowerCase() };
+};
 for (const [el, sel] of [[tiles, "button.tile"], [chartEl, "button.crow"]]) {
   el.addEventListener("pointerover", (e) => {
-    const b = e.target.closest(sel);
-    if (b && !pinned && canHover) showPanel(b.dataset.st);
+    const m = mapPlace(e, sel);
+    if (m && !pinned && canHover) showPanel(m.st);
   });
   el.addEventListener("focusin", (e) => {
-    const b = e.target.closest(sel);
-    if (b && !pinned) showPanel(b.dataset.st);
+    const m = mapPlace(e, sel);
+    if (m && !pinned) showPanel(m.st);
   });
   el.addEventListener("click", (e) => {
-    const b = e.target.closest(sel);
-    if (!b) return;
-    pinned = pinned === b.dataset.st ? null : b.dataset.st;
+    const m = mapPlace(e, sel);
+    if (!m) return;
+    if (m.b.matches(".cin")) e.preventDefault();
+    pinned = pinned === m.st ? null : m.st;
     markPin();
-    showPanel(pinned || b.dataset.st);
+    showPanel(pinned || m.st);
   });
 }
 document.getElementById("pparty").addEventListener("change", (e) => {
@@ -1295,7 +1303,7 @@ let partyShown = null;  // on a phone, the state whose lines the panel shows (a 
 function partyPanel(a) {
   const panel = document.getElementById("panel"), body = document.getElementById("pbody");
   panel.hidden = false;
-  partyShown = a ? a.dataset.st : null;
+  partyShown = a ? a.dataset.st || a.dataset.city : null;
   issueLine();
   for (const t of tiles.querySelectorAll("a[data-st]")) t.classList.toggle("sel", !canHover && t === a);
   document.getElementById("pparty").hidden = true;  // "Sponsor's party" is for an issue's bills
@@ -1326,9 +1334,13 @@ function partyPanel(a) {
       + `<p class="hint">Pick a state, or an issue.</p>`;
     return;
   }
-  const [name, ...rest] = (a.dataset.baseTitle ?? a.getAttribute("title") ?? "").split("\n");
+  // (A city's dot: its name, then its mayor and council from the party data, 2026-12-22.)
+  const city = a.dataset.city?.toLowerCase(), cp = city && power[city];
+  const [name, ...rest] = city ? [a.getAttribute("title"), ...(cp ? cp.title.split("; ") : [])]
+    : (a.dataset.baseTitle ?? a.getAttribute("title") ?? "").split("\n");
+  const who = city ? name : a.dataset.st === "dc" ? "Washington, D.C." : nameOf(a.dataset.st);
   body.innerHTML = `<h3>${esc(name)}</h3>` + rest.map((l) => (l ? `<p>${esc(l)}</p>` : "")).join("")
-    + `<p><a href="${esc(a.getAttribute("href"))}">Open ${esc(nameOf(a.dataset.st))}'s bills</a></p>`;
+    + `<p><a href="${esc(a.getAttribute("href"))}">Open ${esc(who)}'s bills</a></p>`;
 }
 // Phones: the first tap on a state shows its lines in the panel (with the link to its page); a second tap opens it.
 tiles.addEventListener("click", (e) => {
@@ -1415,7 +1427,7 @@ function fedIssue(y, open, upcoming) {
   const sp = PARTY ? null : splitOf((issue.y[year] || { by: {} }).by.us);
   return `<button type="button" class="tile fed ${hOf(y, "us")}${pinned === "us" ? " sel" : ""}" data-st="us" style="${FED}" title="${esc(["U.S. Congress", ...reachLines(y, "us", upcoming), ...(sp ? [`Sponsors: ${splitWords(sp)}`] : [])].join("\n"))}" aria-label="${esc(label + (sp ? `; sponsors: ${splitWords(sp)}` : ""))}" aria-pressed="${pinned === "us"}" aria-controls="panel">${FED_LABEL}${pbar(sp)}</button>`;
 }
-const nameOf = (st) => (st === "us" ? "Congress" : NAMES[st.toUpperCase()]);
+const nameOf = (st) => (st === "us" ? "Congress" : st === "dc" ? "Washington, D.C." : NAMES[st.toUpperCase()]);
 // The visitor's own views on the map: "Your bills" and a search's matches. Each built state is a tile shaded by its
 // count, with a badge (the new bills, in gold; or how many of the matches became law, in green), and the panel lists the
 // state's bills.

@@ -111,6 +111,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   `#states` and `#cities`; the script reads every place's link as `.allst a`. Decided for NYC's going live (not built
   yet): a small white star on New York's tile, the city's name on hover, the click to its page (cities reached on
   phones from the list); not option C's dots and pills, nor city tiles beside Congress.
+  Since 2026-12-21 the cities are dots (placeCities()); since 2026-12-22 (the owner: pointing at a city should update
+  the panel) each dot shows its place in the side panel like a state's tile: on the party map its mayor and council
+  (front_page.py; Chicago's "nonpartisan"), on an issue its bills (issues_site.py now puts New York City and Chicago in
+  summary.json's `by` and the totals, as D.C.; not counted as states, and still out of the issue pages' own counts).
   Vehicle bills (2026-11-29, the owner): a record's `rewrite` ([house, day, the earlier version in words]; build_data.py's
   row column 31, tracker.html's `b.rewrite`) marks a bill whose text the second house replaced (H.R. 2347 of the 119th):
   status "Rewritten by the Senate · House votes next" (billfacts.js), the road's "earlier text"/"new text" lanes and "House
