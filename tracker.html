@@ -2217,7 +2217,7 @@ html.embed #notice { display: none !important; }
   </section>
   </main>
   <p class="pmistake" id="pMistake" hidden></p>
-  <footer class="sitefoot" id="siteFoot" hidden><a id="siteLegs" href="legislators/">Legislators</a><span aria-hidden="true">&middot;</span><a id="siteHow" href="how/">How laws are made</a><span aria-hidden="true">&middot;</span><a id="siteAbout" href="../about/">About</a></footer>
+  <footer class="sitefoot" id="siteFoot" hidden><a id="siteLegs" href="legislators/">Legislators</a><span aria-hidden="true">&middot;</span><a id="siteBills" href="bills/">All bills</a><span aria-hidden="true">&middot;</span><a id="siteHow" href="how/">How laws are made</a><span aria-hidden="true">&middot;</span><a id="siteAbout" href="../about/">About</a></footer>
 </div>
 
 <script type="application/json" id="bill-data"></script>
@@ -13720,7 +13720,7 @@ async function unpack(b64) {
     if (ROOT) { try { $("siteHome").href = new URL("../", ROOT).href; $("siteAboutTop").href = new URL("../about/", ROOT).href; $("siteYours").href = new URL("../your-bills/", ROOT).href; painted().then(() => setTimeout(yoursNews, 1500)); $("siteReps").href = new URL("../your-legislators/", ROOT).href; $("siteNav").hidden = false; } catch (e) {} }
     // And to the About page and the contribution link (site_meta.SUPPORT, in the page's head).
     if (ROOT) {
-      try { $("siteAbout").href = new URL("../about/", ROOT).href; $("siteLegs").href = new URL("legislators/", ROOT).href; $("siteHow").href = new URL("how/", ROOT).href; } catch (e) {}
+      try { $("siteAbout").href = new URL("../about/", ROOT).href; $("siteLegs").href = new URL("legislators/", ROOT).href; $("siteBills").href = new URL("bills/", ROOT).href; $("siteHow").href = new URL("how/", ROOT).href; } catch (e) {}
       const give = document.querySelector('meta[name="support"]')?.content;
       if (give) $("siteAbout").insertAdjacentHTML("afterend", `<span aria-hidden="true">&middot;</span><a href="${esc(give)}">Support this site</a>`);
       $("siteFoot").hidden = false;

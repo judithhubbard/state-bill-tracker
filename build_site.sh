@@ -94,6 +94,8 @@ python3 issues_site.py "$OUT" || echo "issue pages: BUILD FAILED"
 python3 compare_site.py "$OUT" || echo "compare page: BUILD FAILED"
 # How a bill becomes law in each state (/how/), linking each built state's own How page (/<st>/how/).
 python3 how_site.py "$OUT" || echo "how page: BUILD FAILED"
+# Every bill as a plain link, by session (/<st>/bills/: search engines found bill pages only in the sitemap, 2026-12-21).
+python3 tools/bill_index.py "$OUT" || echo "bill index: BUILD FAILED"
 # The front page's "Find a bill" data (search/<st>.json), from each built state's live status_<session>.json.
 python3 search_site.py "$OUT" || echo "search data: BUILD FAILED"
 # Where each bill is, for /list/, /your-bills/, the list editor and the front page's "Your bills": /status.json names every

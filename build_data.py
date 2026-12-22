@@ -5471,6 +5471,7 @@ def finish(session, core, current, urls):
             import person_pages
             person_template = person_template.replace('<a id="siteLegs" href="legislators/"', '<a id="siteLegs" href="../legislators/"', 1)
             person_template = person_template.replace('<a id="siteHow" href="how/"', '<a id="siteHow" href="../how/"', 1)
+            person_template = person_template.replace('<a id="siteBills" href="bills/"', '<a id="siteBills" href="../bills/"', 1)
             person_base = frame_tabs(person_template, "person").replace(marker, data_tag("../", ' data-base="../"'))
             # (The words about them where the page says "Loading": person_words().)
             opened = re.search(r'<div class="frameload" id="frameLoad">[^<]*</div>', person_base)

@@ -2326,6 +2326,13 @@ seat, and the governor; "Members of Congress", "Council members"), linked from e
 and "How to have an impact", the same text), and /how/ (how_site.py) lists every place's; the front page's footer links
 /how/ and /compare/.
 
+**Every bill as a plain link (2026-12-21, the owner):** Search Console listed 440,000 bill pages "Discovered - currently not
+indexed", never crawled (Alaska's and Alabama's 2023 bills among its examples): issue pages link only the bills on an
+issue, members' pages their five latest, so most bills were in the sitemap alone. tools/bill_index.py (build_site.sh,
+after every place is built) writes /<st>/bills/ (the sessions, newest first) and /<st>/bills/<session>/ (each bill's
+number linked to its own page, its title and where it stands; 2,000 to a page, then /2/, /3/ ...), at the sitemap's
+addresses. Every state page's footer links it: "Legislators · All bills · How laws are made · About".
+
 **Where a legislator represents (2026-12-13, the owner: "Ithaca legislators" should find them, no page per county):** a
 line under the seat on a member's card (tracker.html's `renderPerson()`, `.pplaces`, current members only), in the words for
 search engines and at the end of the page's description: "Represents Ithaca, Cortland and Dryden, in Tompkins and Cortland
