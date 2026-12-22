@@ -97,7 +97,7 @@ def main():
         for d, x in sorted(page.items()):
             for p in x["places"]:
                 towns.setdefault(p, []).append(d)
-        rows = [[name, "", [[d, round(100 / len(ds))] for d in ds]] for name, ds in sorted(towns.items())]
+        rows = [[name, "", [[d, round(100 / len(ds))] for d in ds]] for name, ds in sorted(towns.items(), key=lambda x: x[0].lower())]  # (case aside: "DUMBO" after "Downtown Brooklyn")
         json.dump(rows, open(os.path.join(P.DATA, "district_towns.json"), "w"), ensure_ascii=False)
         json.dump({H: {str(d): f"District {d} ({x['borough']})" for d, x in sorted(page.items())}},
                   open(os.path.join(P.DATA, "district_names.json"), "w"), ensure_ascii=False)
