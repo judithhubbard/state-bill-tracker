@@ -916,6 +916,8 @@ p{margin:0 0 12px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:8px 0 4px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 a.tile{color:inherit;text-decoration:none}a.tile:hover{border-color:var(--link,#4a7fc1)}.glance{margin:4px 0 28px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+/* (The headline tiles' labels all two lines tall, so the numbers line up: "Bills opened" fits on one, 2026-12-21, the owner.) */
+.glance .lab{line-height:1.35;min-height:2.7em}
 .two>div>.tw+.tw,.two>div>.note+.tw{margin-top:16px}
 .cols2{list-style:none;margin:0;padding:4px 14px 8px;columns:2;column-gap:28px}
 .cols2 li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line);break-inside:avoid}
