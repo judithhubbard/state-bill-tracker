@@ -67,6 +67,7 @@ node --no-warnings test/alerts_check.mjs > "$TMP/alerts.txt" || { cat "$TMP/aler
 tail -1 "$TMP/alerts.txt"
 # Suggestions to a list's author: private to its editors, and the spam checks hold (the lists Worker; 2026-12-09).
 node test/lists_suggest_check.mjs > "$TMP/lists_suggest.txt" || { cat "$TMP/lists_suggest.txt"; exit 1; }
+node test/lists_feedback_check.mjs > "$TMP/lists_feedback.txt" || { cat "$TMP/lists_feedback.txt"; exit 1; }
 tail -1 "$TMP/lists_suggest.txt"
 # A group list's "opened N times" counts people only: not its editors, the owner's token, our scripts (User-Agent
 # statebilltracker-admin), link previews or programs and bots (the lists Worker; 2026-12-09).

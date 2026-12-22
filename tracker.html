@@ -2243,7 +2243,7 @@ if (STORE === "abt:ny:") (function moveNewYork() {
   try {
     if (localStorage.getItem("abt:ny:moved")) return;
     const ours = (k) => /^\d{3}[13579]:[AS]\d+$/.test(k);
-    const SITE_WIDE = /^abt:(follows|supportnote|issueview|tabseen|lists|all:|yourbills:|[a-z]{2,3}:)/;
+    const SITE_WIDE = /^abt:(follows|supportnote|visitdays|opens|issueview|tabseen|lists|all:|yourbills:|[a-z]{2,3}:)/;
     for (const name of Object.keys(localStorage)) {
       if (!name.startsWith("abt:") || SITE_WIDE.test(name)) continue;
       const rest = name.slice(4), to = "abt:ny:" + rest;
@@ -9961,6 +9961,41 @@ window.addEventListener("unhandledrejection", (e) => { const m = e.reason?.messa
 // (First or returning is for the whole site, since 2026-12-17, the owner: one person looking at three states was three
 // first visits. A browser that only has a state's older note, from before, is returning. The watchlist's size stays per
 // state, once a day each.)
+// A reader who keeps coming back (2026-12-22, the owner's words): on the fifth day a browser came, with ten or more bills
+// opened in it (abt:visitdays, abt:opens, site-wide), one line under an opened bill: a testimonial (/feedback/), a share of
+// this page, or a contribution. Public site only; shares supportNote()'s once-in-90-days (abt:supportnote); × hides it.
+function regularNote(d) {
+  const url = document.querySelector('meta[name="support"]')?.content;
+  if (!ROOT || !url || !d?.isConnected) return;
+  try {
+    const opens = +(localStorage.getItem("abt:opens") || 0) + 1;
+    localStorage.setItem("abt:opens", String(opens));
+    if (opens < 10 || JSON.parse(localStorage.getItem("abt:visitdays") || "[]").length < 5) return;
+    const last = localStorage.getItem("abt:supportnote");
+    if (last && Date.now() - +last < 90 * 864e5) return;
+    localStorage.setItem("abt:supportnote", String(Date.now()));
+  } catch (e) { return; }
+  const site = new URL("../", ROOT).href, fb = `${site}feedback/?kind=use&st=${encodeURIComponent(STATE.code || "")}`;
+  const box = document.createElement("p");
+  box.className = "supportnote";
+  box.innerHTML = `<b>Glad you keep coming back.</b> State Bill Tracker is free and run by one person. Does it help your work? `
+    + `<a href="${esc(fb)}" data-support="testimonial">Write a testimonial</a>, <button type="button" class="linkish" data-support="share">share it with a colleague</button>, `
+    + `or <a href="${esc(url)}" target="_blank" rel="noopener" data-support="give">chip in</a> to keep it running.`
+    + `<button type="button" class="x" data-support="close" aria-label="Close">&times;</button>`;
+  box.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-support]");
+    if (!b) return;
+    countUse(`regular/${b.dataset.support}`);
+    if (b.dataset.support === "close") { box.remove(); return; }
+    if (b.dataset.support !== "share") return;
+    // (This page, the place a colleague would want: the phone's share sheet, else the link copied, else shown.)
+    const page = ROOT, title = document.title;
+    try { if (navigator.share) { await navigator.share({ title, text: "Free and nonpartisan, updated every day.", url: page }); return; } } catch (err) { if (err?.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(page); b.textContent = "link copied"; } catch (err) { b.textContent = page; }
+  });
+  d.append(box);
+  countUse("regular/shown");
+}
 function countVisit() {
   if (!ROOT) return;
   let last = null, site = null, before = false;
@@ -9971,6 +10006,8 @@ function countVisit() {
   const today = isoToday();
   if (site !== today) {
     try { localStorage.setItem("abt:lastvisit", today); } catch (e) {}
+    // (The last ten days this browser came, site-wide, for regularNote(): abt:visitdays.)
+    try { const ds = JSON.parse(localStorage.getItem("abt:visitdays") || "[]"); localStorage.setItem("abt:visitdays", JSON.stringify([...ds.filter((x) => x !== today), today].slice(-10))); } catch (e) {}
     countUse(site || before ? "visit/returning" : "visit/first");
   }
   if (last === today) return;
@@ -11252,6 +11289,7 @@ function fillDetail(el) {
     countUse(`opened/${STATE.code}/${baseNum(b.nums[0])}`); countReached("opened");
     if (document.documentElement.dataset.view === "person") countOnce("person/opened a bill");   // (from a legislator's or the governor's page: the readership page, 2026-12-19)
     step("opened a bill");
+    setTimeout(() => regularNote(d), 0);   // (after the panel is drawn below)
   }
   // On a watchlist card, what you can do is the card's own, above. A card opened below its row (inplace) shows the rest
   // here: the summary, the party and the near-identical bills; a folded card ("More about this bill") has them above.

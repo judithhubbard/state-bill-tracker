@@ -279,6 +279,13 @@ mkdir -p "$OUT/welcome/ny" && cp lists_pages/welcome-ny.html "$OUT/welcome/ny/in
 # "Saved in this browser" on Your bills: a link that copies one browser's bills and settings to another (/copy/#<id>.<key>;
 # the lists Worker keeps the locked copy 15 minutes).
 mkdir -p "$OUT/copy" && sed "s#LISTS_API_URL#${LISTS_API:-https://state-lists.lists-worker.workers.dev}#" lists_pages/copy.html > "$OUT/copy/index.html"
+# Feedback to the site, a testimonial or an idea (/feedback/, 2026-12-22; the lists Worker keeps it for the owner's /admin/):
+# the places to pick from are tools/bill_worker.py's names.
+mkdir -p "$OUT/feedback" && LISTS_API="${LISTS_API:-https://state-lists.lists-worker.workers.dev}" python3 -c '
+import ast, json, os, re, sys
+names = ast.literal_eval(re.search(r"NAMES = (\{.*?\})", open("tools/bill_worker.py").read(), re.S).group(1))
+page = open("lists_pages/feedback.html").read().replace("LISTS_API_URL", os.environ["LISTS_API"]).replace("PLACES_JSON", json.dumps(names))
+open(sys.argv[1], "w").write(page)' "$OUT/feedback/index.html"
 # Each state's bill data (data/v/<session>.<hash>.<part>.json.gz, gzipped: the list, rows, stats ... parts and the bills' shards,
 # build_data.py's split_payload()) is named by its contents, so a browser can keep it for good; a new build gives the page
 # new names, and the old files go (each state's folder is replaced whole). So are the pages' styles and scripts (/assets/).

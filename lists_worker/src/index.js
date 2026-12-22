@@ -180,6 +180,25 @@ function cleanSuggestion(body) {
   if (LINKS(message) > 1 || LINKS(name)) return { error: "Please include at most one link." };
   return { fields: { message, state, bill, name, email } };
 }
+// ---- Feedback to the site (2026-12-22, the owner: testimonials, and ideas): POST /feedback from /feedback/ {kind: "use" |
+// "idea", message, name, role, state, email, quote (may quote it on the site with the name), website (the robots' field)};
+// only the owner reads it, on /admin/ (GET /admin/feedback; PUT {"read": [ids]} or {"all": true}; DELETE
+// /admin/feedback/<id>). Kept in "feedback", newest first, at most MAX_FEEDBACK. ----
+const MAX_FEEDBACK = 1000, MAX_FEEDBACK_DAY = 100, MAX_FEEDBACK_IP = 5, MAX_ROLE = 120;
+function cleanFeedback(body) {
+  const line = (v, n) => String(v ?? "").replace(/[\u0000-\u001f\u007f\s]+/g, " ").trim().slice(0, n);
+  const kind = body?.kind === "idea" ? "idea" : "use";
+  const message = String(body?.message ?? "").replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, "").trim();
+  if (!message) return { error: kind === "idea" ? "Write your idea." : "Write how you use it." };
+  if (message.length > 2 * MAX_MESSAGE) return { error: `Keep it under ${(2 * MAX_MESSAGE).toLocaleString("en-US")} characters.` };
+  const state = String(body?.state || "").toLowerCase();
+  const name = line(body?.name, MAX_NAME), role = line(body?.role, MAX_ROLE), email = line(body?.email, MAX_EMAIL);
+  if (email && !EMAIL_RE.test(email)) return { error: "That email doesn't look right." };
+  if (LINKS(message) > 1 || LINKS(name) || LINKS(role)) return { error: "Please include at most one link." };
+  return { fields: { kind, message, name, role, state: SUGGEST_STATES.has(state) ? state : "", email, quote: body?.quote === true && !!name } };
+}
+const feedbackOf = async (env) => (await getJSON(env, "feedback")) || { items: [], day: "", n: 0 };
+
 const suggestionsOf = async (env, slug) => (await getJSON(env, `suggest:${slug}`)) || { items: [], day: "", n: 0 };
 const inboxView = (s) => ({ items: s.items, unread: s.items.filter((x) => !x.read).length });
 
@@ -398,9 +417,43 @@ export default {
         return reply(req, { id });
       }
       // ---- Admin: the site's owner, with the admin token. ----
+      if (parts[0] === "feedback" && !parts[1] && req.method === "POST") {
+        const body = await req.json().catch(() => null);
+        if (String(body?.website ?? "").trim()) return reply(req, { sent: true });
+        const c = cleanFeedback(body);
+        if (c.error) return fail(req, 400, c.error);
+        const ip = await sha256(`fb:${req.headers.get("CF-Connecting-IP") || "unknown"}`), day = new Date().toISOString().slice(0, 10);
+        const rk = `rate:fb:${ip}:${day}`, n = Number((await env.LISTS.get(rk)) || 0);
+        if (n >= MAX_FEEDBACK_IP) return fail(req, 429, "Thanks! That's plenty for one day. Try again tomorrow.");
+        const f = await feedbackOf(env);
+        if (f.day !== day) { f.day = day; f.n = 0; }
+        if (f.n >= MAX_FEEDBACK_DAY) return fail(req, 429, "Many people wrote today. Try again tomorrow.");
+        f.n += 1;
+        f.items = [{ id: randomToken(10), at: new Date().toISOString(), ...c.fields, read: false }, ...f.items].slice(0, MAX_FEEDBACK);
+        await env.LISTS.put("feedback", JSON.stringify(f));
+        await env.LISTS.put(rk, String(n + 1), { expirationTtl: 2 * 86400 });
+        return reply(req, { sent: true }, 201);
+      }
       if (parts[0] === "admin") {
         const token = (req.headers.get("Authorization") || "").replace(/^Bearer /, "");
         if (!env.ADMIN_TOKEN || !same(token, env.ADMIN_TOKEN)) return fail(req, 401, "Not authorized.");
+        if (parts[1] === "feedback") {
+          const f = await feedbackOf(env);
+          if (req.method === "GET" && !parts[2]) return reply(req, inboxView(f));
+          if (req.method === "PUT" && !parts[2]) {
+            const body = await req.json().catch(() => ({}));
+            const ids = new Set(Array.isArray(body?.read) ? body.read.map(String) : []);
+            for (const x of f.items) if (body?.all === true || ids.has(x.id)) x.read = true;
+            await env.LISTS.put("feedback", JSON.stringify(f));
+            return reply(req, inboxView(f));
+          }
+          if (req.method === "DELETE" && parts[2] && !parts[3]) {
+            f.items = f.items.filter((x) => x.id !== parts[2]);
+            await env.LISTS.put("feedback", JSON.stringify(f));
+            return reply(req, inboxView(f));
+          }
+          return fail(req, 405, "Not allowed.");
+        }
         // Everything kept (lists, codes, view counts; not the daily rate counters), for the daily backup
         // (tools/lists_backup.py), a page at a time: ?cursor= the last page's "cursor", until it's null. (One request
         // may make at most 1,000 KV calls on the free plan, so 200 keys a page, not all of them at once.)
@@ -728,6 +781,10 @@ a { color: var(--navy); }
 <form id="login" hidden><p><label>Admin password <input type="password" id="key" autocomplete="current-password" size="40"></label> <button>Open</button></p></form>
 <p id="msg" class="muted"></p>
 <div id="app" hidden>
+  <h2>Feedback <span class="muted" id="fbcount"></span></h2>
+  <p class="muted">From statebilltracker.org/feedback/. "May quote" means the writer agreed to be quoted on the site with their name.</p>
+  <div class="wrap"><table><thead><tr><th>Feedback</th><th>From</th><th>Sent</th><th></th></tr></thead><tbody id="fbrows"></tbody></table></div>
+  <h2>Lists</h2>
   <div class="wrap"><table><thead><tr><th>List</th><th>State</th><th>Bills</th><th>Changed</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
   <h2>Invite codes for groups</h2>
   <p class="muted">A group with a code can give its list a name in the address, an introduction and notes on each bill. Revoking a code hides the group's lists.</p>
@@ -751,7 +808,10 @@ async function call(method, path, body) {
 function showLogin(t) { document.getElementById("login").hidden = false; document.getElementById("app").hidden = true; msg(t || ""); }
 async function load() {
   msg("Loading…");
-  const [lists, codes] = await Promise.all([call("GET", "/admin/lists"), call("GET", "/admin/codes")]);
+  const [lists, codes, fb] = await Promise.all([call("GET", "/admin/lists"), call("GET", "/admin/codes"), call("GET", "/admin/feedback").catch(() => ({ items: [], unread: 0 }))]);
+  const e_ = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  document.getElementById("fbcount").textContent = fb.items.length ? fb.unread + " new of " + fb.items.length : "none yet";
+  document.getElementById("fbrows").innerHTML = fb.items.map((x) => '<tr class="' + (x.read ? "hid" : "") + '"><td><b>' + (x.kind === "idea" ? "Idea" : "How they use it") + '</b>' + (x.quote ? ' · <b>may quote</b>' : "") + '<br>' + e_(x.message).replace(/\n/g, "<br>") + '</td><td>' + [x.name, x.role, x.state.toUpperCase(), x.email ? '<a href="mailto:' + e_(x.email) + '">' + e_(x.email) + '</a>' : ""].filter(Boolean).map((v, i) => i === 3 ? v : e_(v)).join("<br>") + '</td><td>' + e_(x.at.slice(0, 10)) + '</td><td class="acts">' + (x.read ? "" : '<button data-fbread="' + x.id + '">Mark read</button>') + '<button class="del" data-fbdel="' + x.id + '">Delete</button></td></tr>').join("");
   document.getElementById("login").hidden = true; document.getElementById("app").hidden = false;
   lists.sort((a, b) => (b.updated || "").localeCompare(a.updated || ""));
   document.getElementById("rows").innerHTML = lists.length ? lists.map((l) => '<tr class="' + (l.hidden ? "hid" : "") + '"><td><b>' + esc(l.title || "(no title)") + "</b>"
@@ -781,6 +841,8 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest("button[data-hide], button[data-del], button[data-revoke]");
   if (!b) return;
   try {
+    if (b.dataset.fbread) await call("PUT", "/admin/feedback", { read: [b.dataset.fbread] });
+    if (b.dataset.fbdel) { if (!confirm("Delete this feedback for good?")) return; await call("DELETE", "/admin/feedback/" + b.dataset.fbdel); }
     if (b.dataset.hide) await call("PUT", "/admin/lists/" + b.dataset.hide, { hidden: b.dataset.to === "1" });
     if (b.dataset.del) { if (!confirm("Delete “" + b.dataset.title + "” for good? This can't be undone.")) return; await call("DELETE", "/admin/lists/" + b.dataset.del); }
     if (b.dataset.revoke) { if (!confirm("Revoke the code for " + b.dataset.group + "? Their lists will be hidden.")) return; await call("DELETE", "/admin/codes/" + b.dataset.revoke); }
