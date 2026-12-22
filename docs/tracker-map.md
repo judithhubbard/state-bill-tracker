@@ -174,6 +174,11 @@ ARCHITECTURE.md (repo root) is the map of the whole site: the pipeline from down
 - **Statistics:** `renderStats()`, which builds every stats section, plus `sankey()` (odds),
   `monthChart()`, `oddsLine()` (the "In past sessions…" line in a bill panel) and the network
   (`renderNet()` / `drawNet()`, which loads d3 on demand).
+  - Timing (`monthChart()`, from build_data.py's `month_counts()`, 2026-12-22): one column a month from the session's
+    first month (`MONTH_START`, Chicago's May; `session_months()`), a quarter in a term over two years; only the years
+    with something to show (New York City's four-year term beside two-year ones); then "Next year" columns for laws
+    and vetoes dated after the session's last month (`MONTHS_AFTER` = 6 kept; NJ's lame-duck January, NYC's and
+    Congress's January signings, Illinois up to April), so the totals match the Sessions table.
 - **Who works on what:** `whoData()`, `whoLayout()`, `whoSvg()`, `whoPanel()`, `renderWho()` and
   `whoDrag()` (current session only).
   - Each legislator is placed among topic anchors around a ring, weighted by share²÷typical share.
