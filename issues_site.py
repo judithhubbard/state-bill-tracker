@@ -796,14 +796,14 @@ def pips(stage, st, now="", num=""):
     five blocks, four in a one-house legislature (Nebraska's, the District's Council), filled up to its stage (the last outlined
     on the governor's desk), with the same
     hover tip naming the steps."""
-    uni = st in ("ne", "dc")
+    uni = st in ("ne", "dc") or len(st) == 3  # (a city's council: one house)
     ng = st == "ms" and bool(re.match(r"[HS]JR", num))  # (no governor: billfacts.js's noGov())
     n, k = (4 if uni or ng else 5), int(stage or 0)
     desk = k == 4
     filled = n if k >= 5 else n - 1 if desk else k if uni and k >= 3 else k + 1
     cells = "".join('<i class="on"></i>' if i < filled else '<i class="desk"></i>' if desk and i == filled else "<i></i>" for i in range(n))
     steps = ["In committee", "On the floor", "Adopted by one house", "Adopted by both houses"] if ng else (["In committee", "On the floor", "Passed"] if uni else ["In committee", "On the floor", "Passed one house", "Passed both houses"]) \
-        + ["President" if st == "us" else "Mayor" if st == "dc" else "Governor", "Law"]
+        + ["President" if st == "us" else "Mayor" if st == "dc" or len(st) == 3 else "Governor", "Law"]
     tip = " → ".join(steps) + (f"; now: {now}" if now else "")
     return f'<span class="pips s{k}{" uni" if uni or ng else ""} mini" aria-hidden="true" title="{e(tip)}">{cells}</span>'
 
@@ -911,15 +911,16 @@ def stage_text(b):
     return b[12] if len(b) > 12 else ""
 
 
-def load(site, congress=False):
+def load(site, congress=False, cities=False):
     """{state: {"name", "files": [each session's issues file]}} for the states built; with congress=True, Congress's
-    alone ({"us": ...}, or {} when it isn't built)."""
+    alone ({"us": ...}, or {} when it isn't built); with cities=True, the cities' (three-letter folders: /nyc/, /chi/).
+    (D.C. stays with the states, as on the map.)"""
     out = {}
     for s in sorted(os.listdir(site)):
         folder = os.path.join(site, s, "data")
         # Congress (/us/) isn't a state: kept out of the issue pages' state counts, tables and maps. The front page's
         # map shows it as its own tile, from summary.json's "us" entries and bills.json's "us" list (main()).
-        if len(s) != 2 or (s == "us") != congress or not os.path.isdir(folder):
+        if (len(s) == 3) != cities or len(s) not in (2, 3) or (s == "us") != congress or not os.path.isdir(folder):
             continue
         files = []
         for name in sorted(os.listdir(folder)):
@@ -1844,7 +1845,7 @@ def related_line(iid):
 
 
 def issue_page(issue, states, year, years, default, upcoming, congress=None, thin=(), spans=None, feed="", one=None, all_names=None,
-               lazy=False, one_with=None):
+               lazy=False, one_with=None, cities=None):
     """One issue's page for a year, or for "all": every year the pages cover (2015 on), each bill once, the issue's main
     page (index.html). thin: the years most states have only from the older records (titles and short summaries);
     spans: {state: "2017–2022, 2024–2027"} for the states with fewer years than that.
@@ -2036,6 +2037,7 @@ fetch("list.html").then((r) => (r.ok ? r.text() : Promise.reject(r.status))).the
 </details>
 {feed}
 </div>
+{city_blocks(iid, cities, span) if cities and not one else ""}
 {others}
 <footer>Bills are found by the words in their titles and summaries, so a few are missed and a few are only partly about the issue. {"Bills for one city or county are under &ldquo;One place&rdquo;." if iid in issues.PLACES else "Bills for one city or county are left out."} Open a bill for its status, votes and who to contact. &middot; <a href="/about/">About</a> &middot; <a href="{site_meta.SUPPORT}">Support this site</a></footer>
 </main>
@@ -2423,6 +2425,27 @@ FOLLOW_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists
 FOLLOW_CSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "issuefollow.css")).read()
 
 
+def city_blocks(iid, cities, span):
+    """The cities' bills on the issue (2026-12-21, the owner): a list of their own after the states', every year, never
+    in the states' map, counts, table or filters (section.city, not section.st, which the page's scripts count). Each
+    city's heading links to its own page; its bills open in place like the states' (issueopen.js reads the heading's
+    id for the city's name)."""
+    by = year_view(iid, cities, *span)[0]
+    secs = []
+    for st in sorted(by, key=lambda s: cities[s]["name"]):
+        n, laws, mine = by[st]
+        if not n:
+            continue
+        name = cities[st]["name"]
+        secs.append(f'<section class="city" data-name="{e(name.lower())}"><h3 id="{st}"><a href="../../{st}/">{e(name)}</a> '
+                    f'<span class="note">({n} bill{"" if n == 1 else "s"}{f", {laws} became law" if laws else ""})</span></h3>'
+                    f'<ul class="bills">{bill_items(iid, st, mine)}</ul></section>')
+    if not secs:
+        return ""
+    return ('<h2 id="cities">Cities</h2><p class="note">City councils&rsquo; bills on this issue, every year we have. '
+            'Not in the states&rsquo; counts, map or filters above.</p>' + "".join(secs))
+
+
 def by_entry(v, light=False):
     """summary.json's count for a state: [bills, laws], then its bills by sponsors' party, D, B, R (the rest have none);
     with light (All years), then those of its bills from the older records by party, D, B, R, none (the chart stripes
@@ -2453,7 +2476,7 @@ def panel_row(iid, st, f, b):
 
 def main(site):
     from datetime import date
-    states, congress = load(site), load(site, congress=True)
+    states, congress, cities = load(site), load(site, congress=True), load(site, cities=True)
     if not states:
         print("issues: no state has data/issues_<session>.json; not built")
         return
@@ -2516,7 +2539,7 @@ def main(site):
         # "All years": every year above, each bill once: the issue's main page.
         # (Its list of every bill by state is list.html, read by the page once open: 2026-12-13, the biggest pages were
         # 21 MB, past the 15 MB a search engine reads of a page.)
-        page, info, open_, listing = issue_page(issue, states, "all", years, default, False, congress, thin_years, spans, fbox, lazy=True)
+        page, info, open_, listing = issue_page(issue, states, "all", years, default, False, congress, thin_years, spans, fbox, lazy=True, cities=cities)
         open(os.path.join(site, "issues", iid, "index.html"), "w", encoding="utf-8").write(page)
         open(os.path.join(site, "issues", iid, "list.html"), "w", encoding="utf-8").write(listing)
         # (all.html, "All years" until 2026-11-29, and the years' pages, <year>.html, until 2026-12-05: _redirects sends
