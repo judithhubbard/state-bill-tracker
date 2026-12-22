@@ -38,7 +38,7 @@ const STATE = {
   // ALISON has no address for one bill's page (its search is built in the browser), so a bill links to its newest text
   // (each version's `link`, a PDF) and the Act's page at the Secretary of State.
   billUrl(p, session = DATA.session) {
-    return `https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/${session}RS/${p}-int.pdf`;
+    return `https://alaleg.gov/files/pdf/SearchableInstruments/${session}RS/${p}-int.pdf`;
   },
   textLinks(b) {
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
@@ -53,7 +53,8 @@ const STATE = {
       if (lsYears.includes(String(DATA.session))) out.push(link(`https://legiscan.com/AL/bill/${v.p}/${DATA.session}`, `${esc(v.p)} at LegiScan`));
     }
     if (b.chapter) out.push(link(`https://arc-sos.state.al.us/cgi/actdetail.mbr/detail?page=act&year=${DATA.session}&act=${b.chapter}`, `Act ${DATA.session}-${b.chapter} at the Secretary of State`));
-    out.push(link("https://alison.legislature.state.al.us/bill-search", "Search ALISON for its status, votes and amendments"));
+    // (ALISON moved to alaleg.gov, its old addresses forwarded there, 2026-12-21; still no address for one bill's page.)
+    out.push(link("https://alaleg.gov/legislation", "Search the Legislature&rsquo;s site for its status, votes and amendments"));
     return out.join("<br>");
   },
 
