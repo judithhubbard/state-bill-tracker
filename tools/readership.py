@@ -831,7 +831,11 @@ def build(gp, cr, gs, em, now):
     places = {"footer": "Footers", "about": "The About page", "note": "The “Glad this helped” note", "other": "Elsewhere"}
     crow = [(lab, evc(f"support/clicked/{k}")) for k, lab in places.items()]
     cb = (f'<p>About page: {plural(about, "visit")}. The “Glad this helped” note was shown {plural(evc("support/shown"), "time")}, '
-          f'and its “chip in” link clicked {plural(evc("support/give"), "time")}.</p>'
+          f'and its “chip in” link clicked {plural(evc("support/give"), "time")}. '
+          # (The returning reader's note, 2026-12-22: tracker.html's regularNote(), regular/shown, testimonial, share, give.)
+          f'The “Glad you keep coming back” note was shown {plural(evc("regular/shown"), "time")}: '
+          f'“Write a testimonial” clicked {plural(evc("regular/testimonial"), "time")}, “share it” {plural(evc("regular/share"), "time")}, '
+          f'“chip in” {plural(evc("regular/give"), "time")}.</p>'
           + table("Contribute link clicked from", crow, ["Clicks"]))
     glance.append(("Contribute clicks", sum(c for _, c in crow), f"About page: {plural(about, 'visit')}", "contributions"))
     parts.append(section("Contributions", cb, f"Clicks counted from {short(first.isoformat())}. Contributions themselves are in Stripe."))
