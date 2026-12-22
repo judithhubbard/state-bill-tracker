@@ -64,6 +64,10 @@ def uses(year):
     finished official copy."""
     if year in FORCE:
         return year in available()
+    if P.SOURCE == "alison":
+        # (The Legislature's API first; Open States' whole copy only for a year the API has never given: 2026-12-21.)
+        return year in available() and not LSRC.official_finished(year) and \
+            not os.path.exists(os.path.join(P.DATA, str(year), "bills.json"))
     return P.SOURCE == "openstates" and year in available() and not LSRC.official_finished(year)
 
 
@@ -307,6 +311,107 @@ def _tie_votes(b, lines, votes, seats):
         votes[f"{h}{n}"] = {"yeas": counts.get("yes", 0), "nays": counts.get("no", 0),
                             "abstains": counts.get("abstain", 0), "passes": counts.get("not voting", 0),
                             "votes": members}
+
+
+def official_votes(year, lines, birs, have=None):
+    """Member votes for the Legislature's own roll calls (2026-12-21: alaleg.gov's REST API gives each voting line its
+    roll call number, "R 223", but no tally or members): each of Open States' roll calls of the year put on the official
+    roll call it is, {"H223": {"yeas", "nays", "abstains", "passes", "votes": [{"memberName", "vote"}]}}, as fetch.py's
+    votes.json. have: the roll calls already on file, never replaced. Returns (votes, counts).
+
+    The join: a roll call whose description names its number ("Motion to Adopt - Adopted Roll Call 224") goes to that
+    number in its house; one without ("Third Reading in House of Origin", Open States' name for a BIR's vote) goes to an
+    official voting line of the same day and house not yet taken, first the one with the same words, then the same kind
+    (convert.kind_of(): passage, concurrence, conference report, BIR), then the only one left that day."""
+    have = dict(have or {})
+    slots = {}   # (house letter, number) -> (day, kind, words, bill)
+    for l in list(lines) + list(birs):
+        n, h = l.get("rollCallNbr"), (l.get("body") or "")[:1]
+        if n and h in ("H", "S"):
+            words = _text(l.get("matter"))
+            k = "bir" if l.get("birTitle") else LSRC._kind(words, False)
+            slots.setdefault((h, int(n)), (l.get("calendarDate") or "", k, words, l.get("instrumentNbr") or ""))
+    taken, got, unmatched, kept = set(), {}, 0, 0
+    pending = []
+    for b in records(year):
+        for v in b.get("votes") or []:
+            house = HOUSE.get((v.get("organization") or {}).get("classification") or "")
+            if not house:
+                continue
+            desc, day = _text(v.get("motion_text")), (v.get("start_date") or "")[:10]
+            n = LSRC._roll_no(desc)
+            pending.append((n is None, house[0], day, desc, n, re.sub(r"\s+", "", b.get("identifier") or ""), v))
+    for unnumbered, h, day, desc, n, num, v in sorted(pending, key=lambda x: x[:4]):
+        if n is not None:
+            key = (h, n) if (h, n) in slots else None
+        else:
+            free = [k for k, s in slots.items() if k[0] == h and s[0] == day and s[3] == num and k not in taken]
+            kind = LSRC._desc_kind(desc, False)
+            key = next((k for k in free if slots[k][2] == desc), None) \
+                or next((k for k in free if slots[k][1] == kind), None) \
+                or (free[0] if len(free) == 1 else None)
+        if not key or key in taken:
+            unmatched += 1
+            continue
+        taken.add(key)
+        name = f"{key[0]}{key[1]}"
+        if name in have:
+            kept += 1
+            continue
+        counts = {c.get("option"): int(c.get("value") or 0) for c in v.get("counts") or []}
+        members = []
+        for m in v.get("votes") or []:
+            code, who = VOTE.get(m.get("option")), _text(m.get("voter_name") or (m.get("voter") or {}).get("name"))
+            if code and who:
+                members.append({"memberName": who, "vote": code})
+        got[name] = {"yeas": counts.get("yes", 0), "nays": counts.get("no", 0), "abstains": counts.get("abstain", 0),
+                     "passes": counts.get("not voting", 0), "votes": members, "from": "openstates"}
+    have.update(got)
+    return have, {"roll calls": len(slots), "added": len(got), "already on file": kept, "not matched": unmatched,
+                  "official roll calls without members": sum(1 for k in slots if f"{k[0]}{k[1]}" not in have)}
+
+
+def people(year):
+    """[{"house", "name", "district", "party", "first", "last"}]: every member Open States' roll calls of the year name,
+    with district and party ("D", "R"), for members with no record here (convert.sponsor_resolver())."""
+    out = {}
+    for b in records(year):
+        for v in b.get("votes") or []:
+            h = {"lower": "H", "upper": "S"}.get((v.get("organization") or {}).get("classification") or "")
+            for m in v.get("votes") or [] if h else []:
+                p = m.get("voter") or {}
+                name = _text(m.get("voter_name") or p.get("name"))
+                if name and (h, name) not in out and _district(p):
+                    party = {"Democratic": "D", "Republican": "R"}.get(_text(p.get("party")), _text(p.get("party")))
+                    words = [w for w in name.split() if w.lower() not in SUFFIX]
+                    out[(h, name)] = {"house": h, "name": name, "district": _district(p), "party": party,
+                                      "first": words[0] if words else "", "last": words[-1] if words else "",
+                                      "id": None, "active": True}
+    return list(out.values())
+
+
+def vote_years():
+    """The years read from the Legislature whose members' votes are Open States' (votes.json's "from")."""
+    out = []
+    for d in sorted(glob.glob(os.path.join(P.DATA, "[0-9]" * 4))):
+        y = int(os.path.basename(d))
+        if uses(y):
+            continue
+        v = LSRC.LC.read_json(os.path.join(d, "votes.json"), {}) or {}
+        if any(isinstance(x, dict) and x.get("from") == "openstates" for x in v.values()):
+            out.append(y)
+    return out
+
+
+def seats(year):
+    """{(house, full name): district} from Open States' roll calls and sponsors of the year: the members a roll call or
+    sponsor names who have no member record here (those elected in 2026, as convert.seat_of() needs them)."""
+    out = {}
+    for h, names in _roster(list(records(year))).items():
+        for name, d in names.items():
+            if d:
+                out[(h, name)] = d
+    return out
 
 
 def calendar(year, today=None):

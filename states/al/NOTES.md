@@ -357,3 +357,42 @@ User-Agent statebilltracker.org, one request a second: 200 and JSON for /session
 - So: bills, histories, agendas and fiscal notes can come from the Legislature again (the standing rule: official
   first); member votes and members need another source (Open States' bulk files, or the journals).
 
+**Switched (2026-12-21, the owner's yes): `SOURCE = "alison"` again, read through the REST API.** states/al/api.py
+reads each unfinished year's /instruments, /histories, /birs and /fiscal-notes (500 a page, until a short page: 2026
+was 41 requests, about 90 seconds) into the same files the GraphQL era wrote (bills.json, history.json, birs.json, plus
+fiscal_notes.json), and /meetings with /agendas into agendas.json; fetch.py's `api_session()`. The API takes no
+"changed since" filter, so a year's lists are read whole, but the histories, BIRs and fiscal notes are skipped when
+the bill list (each bill's updatedAt, last action and status) is unchanged and they were read in the last 20 hours.
+- **Checked against the GraphQL copy of 2026 (2026-12-21):** the same 1,046 bills, the same 11,385 history lines (ids,
+  order, dates, houses, words, roll call numbers all equal; 244 committee names lose a trailing space), the same 935
+  BIRs, every bill field equal (Act numbers, act summaries, companions, PDF links) except: sponsors come as names ("Weaver
+  (A)") with `cosponsorNames` ("Chestnut (P); England (C)") where GraphQL had member ids (convert.py resolves both), no
+  companionOid, and no enrolled or re-enrolled PDF link (made from the introduced one's name when the record has an
+  enrolled date, "-enr.pdf", "-reenr.pdf": all equal to GraphQL's links). Converted, the 2026 page is the same bill for
+  bill: stages (298/122/142/34/360 laws/1 veto), steps, sponsors, floor votes and every member's vote; co-sponsors the same
+  sets, alphabetical instead of GraphQL's order.
+- **Members' votes:** the API's lines give a roll call's number ("R 223") but no tally and no members.
+  `openstates_source.official_votes()` puts each of Open States' roll calls on the official one: by the number its
+  description names ("Motion to Adopt - Adopted Roll Call 224"), else (Open States' "Third Reading in House of Origin",
+  a BIR) on a voting line of the same bill, day and house not yet taken, same words first, then the same kind, then the
+  only one left. On 2026: 2,507 of 2,508 official roll calls joined, every tally and every member's code equal to the
+  GraphQL copy; 5 of Open States' roll calls matched no official line; 1 official roll call has no Open States copy.
+  (Matching an unnumbered roll call across all of a day's bills swapped BIR tallies between bills: 670 wrong; within its
+  own bill, none.) Saved in votes.json with `"from": "openstates"` (a roll call already on file is never replaced);
+  convert.py then takes those members' seats from Open States (`OPEN.seats()`; names in Open States' forms, "Brock
+  Colvin") and gives a line its tally from the roll call where the line has none. How's "About this data" says the
+  members' votes of those years are Open States' (profile.py's `how_html()`, `OPEN.vote_years()`).
+- **Members elected in 2026** have no member record here (the API has no members): a sponsor or co-sponsor name that
+  matches no record is looked up among the members Open States' roll calls name that year, with their district and party
+  (`OPEN.people()`, convert.py's `_OS_PEOPLE`). The contacts (names, districts, offices) stay contacts.py's, from the
+  last member list and states/al/elected_2026.json.
+- **Finished years:** 2023-26 keep their GraphQL copies (finished, member votes from the Legislature itself); the API's
+  copy of 2026 is the same. A year read from the API is finished from August 1 once its lists were read after that day
+  and every roll call has its members (or from September 1 whatever Open States lacks).
+- **Open States' share:** openstates.py still runs first in Alabama's job (at most 40 requests a day), now for the
+  unfinished years' roll calls; its PDF texts and Act numbers are read only for a year read wholly from its copy, which
+  with `SOURCE = "alison"` is a year the API has never given (no bills.json): if the API refuses before a year's first
+  copy, Open States' stands in (`openstates_source.uses()`), and a refused run keeps every last copy.
+- **2027:** /sessions lists 2027RS (February 2 to May 19, 2027) and 2027OS (January 12-21); /instruments/2027RS was
+  empty on 2026-12-21 (no prefiled bills yet). The known wait (states/al/waiting.json) is removed: access is back.
+

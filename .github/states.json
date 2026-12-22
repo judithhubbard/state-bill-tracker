@@ -359,7 +359,7 @@
    ],
    "minutes": 60,
    "run": "(command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null); python3 states/al/openstates.py || echo 'Open States step failed'; al=0; python3 states/al/fetch.py || al=$?; python3 states/al/contacts.py && exit $al",
-   "note": "contacts.py runs even when fetch.py is refused (the alaleg.gov API's 403 since 2026-12-02), so the members elected in November (states/al/elected_2026.json) are written as contacts_2027.json; the job still fails when the download did. openstates.py runs first: with profile.py's SOURCE = \"openstates\" it reads the years without a finished official copy from Open States (OPENSTATES_API_KEY, at most 40 requests a day) and their introduced PDFs from alaleg.gov; otherwise it does nothing."
+   "note": "contacts.py runs even when fetch.py fails, so the members elected in November (states/al/elected_2026.json) are written as contacts_2027.json; the job still fails when the download did. openstates.py runs first: with profile.py's SOURCE = \"alison\" (2026-12-21 on) it reads Open States' copy of the unfinished years for their roll calls' members, which alaleg.gov's REST API lacks (fetch.py then reads the API and joins them); a year the API never gave comes wholly from Open States' copy (OPENSTATES_API_KEY, at most 40 requests a day)."
   },
   {
    "name": "Kentucky",

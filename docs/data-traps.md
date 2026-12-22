@@ -1290,3 +1290,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   (data_check and test/wording_check.js: 23 bills with a step after today). states/ny/convert.py's load_session() now
   leaves out actions dated after today (BUILD_TODAY in tests) until the day comes; the bill's last date falls back to its
   publish date. Caught by the existing "step after today" checks.
+- **A roll call's number without its votes (Alabama, 2026-12-21).** alaleg.gov's REST API gives each voting line its roll
+  call's number ("R 223") but no tally and no members, so members' votes come from Open States' copy of each roll call,
+  put on the official number (openstates_source.official_votes()). Open States names some roll calls without their
+  number ("Third Reading in House of Origin", a budget isolation resolution); matched against all of a day's lines, 670
+  of 2026's 2,508 BIR tallies landed on the wrong bill, so an unnumbered one is matched only within its own bill's lines
+  (then every tally and member's vote equal to the Legislature's own copy). data_check's check_al_votes() FAILs a year
+  whose votes are Open States' with over 5% of its roll calls left without members, and LOOKs at the count otherwise.

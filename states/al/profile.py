@@ -32,14 +32,16 @@ def session_label(session):
     return str(session)
 
 
-# Where the bills of a year whose official copy can't be refreshed come from: "alison", the Legislature's own GraphQL
-# API (alaleg.gov since 2026-12-02, answering 403 to programs: states/al/NOTES.md); "openstates", Open States' copy (the
+# Where the bills of a year whose official copy can't be refreshed come from: "alison", the Legislature's own (its open
+# REST API at alaleg.gov/api since 2026-12-21, states/al/api.py, with each roll call's members from Open States' copy,
+# which the API lacks; the GraphQL endpoint before, 403 from 2026-12-02: states/al/NOTES.md); with "alison", a year the
+# API never gave a copy of comes from Open States' copy while it has one (openstates_source.uses()); "openstates", Open States' copy (the
 # owner's choice, 2026-12-16: states/al/openstates.py downloads it in Alabama's own job, openstates_source.py reads it);
 # or "legiscan", LegiScan's copy (downloaded only on GitHub by legiscan.py in the LegiScan job, into data/legiscan/al/;
 # states/al/legiscan_source.py turns it into ALISON's shape for convert.py). The official copies of finished years
 # (data/al/<year>/state.json "finished": 2023-26) are always used; LegiScan's only for a year without a finished one
 # (2027 on). Switching on is this one line, the owner's decision; AL_SOURCE in the environment overrides it (a test build).
-SOURCE = os.environ.get("AL_SOURCE") or "openstates"
+SOURCE = os.environ.get("AL_SOURCE") or "alison"  # (official again, 2026-12-21: the owner's yes)
 
 
 def legiscan_on():
@@ -61,6 +63,16 @@ def how_html(text):
     CC BY 4.0 license asks for the credit), or Open States for the years read from its copy. Unchanged while the switch
     is off."""
     from states.al import legiscan_source as LS, openstates_source as OS
+    vote_years = OS.vote_years()
+    if vote_years:
+        which = " and ".join(str(y) for y in vote_years)
+        para = ("      <p>The Legislature's public API gives each roll call's number but not how each member voted, so the "
+                f"members' votes of {which} come from <a href=\"https://openstates.org/\" target=\"_blank\" rel=\"noopener\">"
+                "Open States</a>' copy of the same roll calls. Everything else comes from the Legislature.</p>\n")
+        at = text.find("      <p>Where the data comes from:")
+        end = text.find("</p>", at) if at >= 0 else -1
+        if end >= 0:
+            text = text[:end + 5] + para + text[end + 5:]
     os_years = OS.years()
     if os_years:
         which = " and ".join(str(y) for y in os_years)

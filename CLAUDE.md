@@ -49,8 +49,9 @@ here; add a line here only for a new standing rule. Keep this file under about 2
   since 2026-12-18: apps.azleg.gov by the webmaster's permission, its web service as the fallback; Open States' copies
   only until those are whole, then as the last fallback); Hawaii (the Legislature's pages on data.capitol.hawaii.gov with
   its IT's permission, every year since 2026-12-18; Open States' copy of a year until that year's is whole); Iowa (official pages, else Open
-  States); DC (the Council's LIMS API since 2026-11-30, LegiScan's last copy as the fallback); Alabama (2027 on from Open
-  States while alaleg.gov refuses programs, 2026-12-16; finished years stay official). Each is in the state's
+  States); DC (the Council's LIMS API since 2026-11-30, LegiScan's last copy as the fallback); Alabama (official again since 2026-12-21:
+  alaleg.gov's open REST API, with roll calls' members from Open States, which the API lacks; Open States' whole copy
+  only for a year the API never gave). Each is in the state's
   NOTES.md.
 - **Blocked sites:** obey robots.txt and bot blocks; when one blocks data the site needs, drop it and ask the owner,
   never work around it, and keep data already gathered. Owner-approved exceptions: Wikidata and Commons (2026-11-22:

@@ -577,6 +577,7 @@ def check(state):
     check_governor_days(state, loaded)
     check_rereferrals(state, loaded)
     check_openstates(state, C, loaded)
+    check_al_votes(state, loaded)
     check_law_list(state, C, loaded)
     # (2026-12-18) A state's own official count of laws and vetoes, where its converter has one (`official_counts()`:
     # Oklahoma's Secretary of State's file of enrolled measures, states/ok/sos.py).
@@ -2676,6 +2677,38 @@ def check_rereferrals(state, loaded):
                                f"e.g. {missed[:4]}")
         if wrong:
             say(state, "FAIL", f"{s}: {len(wrong)} bills shown in another committee after a re-referral, e.g. {wrong[:4]}")
+
+
+def check_al_votes(state, loaded):
+    """Alabama's roll calls left without their members (2026-12-21: alaleg.gov's REST API gives a roll call's number on
+    its line but no tally or members; openstates_source.official_votes() puts Open States' copy of each on it;
+    docs/data-traps.md, "A roll call's number without its votes"). FAIL: a year with over 5% of its roll calls on bill
+    lines and BIRs without members (a join gone wrong, Open States behind, or no copy of the year); LOOK: how many have
+    them and how many wait, for a year whose members come from Open States or that has any waiting."""
+    if state != "al":
+        return
+    import json as J
+    for s in loaded:
+        folder = os.path.join(HERE, "data", "al", str(s))
+        try:
+            votes = J.load(open(os.path.join(folder, "votes.json"), encoding="utf-8")) or {}
+        except (OSError, ValueError):
+            continue
+        joined = any(isinstance(v, dict) and v.get("from") == "openstates" for v in votes.values())
+        keys = set()
+        for name, field in (("history.json", "lines"), ("birs.json", "birs")):
+            try:
+                rows = J.load(open(os.path.join(folder, name), encoding="utf-8")).get(field) or []
+            except (OSError, ValueError):
+                rows = []
+            keys |= {f"{(x.get('body') or '')[:1]}{x['rollCallNbr']}" for x in rows if x.get("rollCallNbr")}
+        left = sorted(k for k in keys if k not in votes)
+        if not joined and not left:
+            continue  # (the Legislature's own copy, every roll call read)
+        msg = (f"{s}: {len(keys) - len(left)} of {len(keys)} roll calls have their members"
+               + (" (from Open States)" if joined else "")
+               + (f"; {len(left)} wait, e.g. {left[:6]}" if left else ""))
+        say(state, "FAIL" if keys and len(left) > 0.05 * len(keys) else "LOOK", msg)
 
 
 def check_openstates(state, C, loaded):

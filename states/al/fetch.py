@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Download Alabama's bills from ALISON, the Legislature's website (https://alison.legislature.state.al.us/). Its pages
+"""Download Alabama's bills from the Legislature. **Since 2026-12-21 from its open REST API, https://alaleg.gov/api
+(states/al/api.py: bills, histories, BIRs, fiscal notes, meetings and agendas, in the same files and fields as below),
+with each roll call's members from Open States' copy (openstates_source.official_votes(): the API gives a roll call's
+number but not its votes), and no members or committees (kept as last read).** The GraphQL endpoint below answered 403
+from 2026-12-02 and is no longer asked; its readers are kept for the finished years' record of how they were read.
+
+The rest of this note describes the GraphQL era (2026-11-08 to 2026-12-01), whose files the API's copy keeps.
+ALISON, the Legislature's website (https://alison.legislature.state.al.us/). Its pages
 are built in the browser from a GraphQL endpoint, https://alison.legislature.state.al.us/graphql (no key; undocumented,
 introspection off: the queries here are the ones the site's own page scripts send, with fields they ask for). There is
 no robots.txt (checked 2026-11-08: /robots.txt answers with the site's "not found" page, and
@@ -95,6 +102,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from states import window as W
 from states.al import profile as P
+from states.al import api as API
 
 ENDPOINT = "https://alison.legislature.state.al.us/graphql"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "al"))
@@ -580,6 +588,43 @@ def session(year):
         print(f"{year}: finished and fully read; nothing else to download", flush=True)
         return
     os.makedirs(folder, exist_ok=True)
+    api_session(year, s, folder, state, state_path)
+
+
+def api_session(year, s, folder, state, state_path):
+    """A year from the REST API (states/al/api.py), 2026-12-21 on: bills, histories and BIRs (and fiscal notes), then
+    each roll call's members from Open States' copy (states/al/openstates.py runs first in the job), then the introduced
+    PDFs' synopses. The API has no bill texts beyond the PDFs, so "What it does" comes from those and the act summary."""
+    bills, lines, birs = API.read_session(year, folder, state, save, load, TODAY.isoformat(), out_of_time)
+    save(state, state_path)
+    if not bills:
+        print(f"{s}: no bills" + (" yet" if year >= YEAR else ""), flush=True)
+        return
+    from states.al import openstates_source as OPEN
+    path = os.path.join(folder, "votes.json")
+    votes, counts = OPEN.official_votes(year, lines, birs, load(path, {}) or {})
+    save(votes, path)
+    status = Counter(b["currentStatus"] for b in bills)
+    print(f"{s}: {len(bills)} bills ({sum(bool(b.get('actNbr')) for b in bills)} with Act numbers; "
+          f"{status.get('Enacted', 0)} enacted), {len(lines)} history lines, {len(birs)} BIRs; roll calls: {counts}", flush=True)
+    if not out_of_time():
+        intro_pdfs(folder)
+    write_texts(folder)
+    # Finished: read after the session (August 1), and every roll call with its members; from September 1, with at most
+    # 2% still without (Open States never copied them). A year whose roll calls mostly lack members (no Open States copy
+    # of it: 2023 read here on 2026-12-21, 1,474 roll calls and none with members) is never finished, so it's read again.
+    after = TODAY.isoformat() >= finished_by(year)
+    late = TODAY.isoformat() >= f"{year}-09-01"
+    left = counts["official roll calls without members"]
+    if after and all(state.get(k, "") >= finished_by(year) for k in ("bills", "history", "birs")) \
+            and (not left or late and left <= 0.02 * max(1, counts["roll calls"])):
+        state["finished"] = True
+        print(f"{year}: finished", flush=True)
+    save(state, state_path)
+
+
+def graphql_session(year, s, folder, state, state_path):
+    """A year from the GraphQL endpoint (until 2026-12-01; it answers 403 since): kept, not called."""
     bills = read_bills(s, folder, state)
     if not bills:
         print(f"{s}: no bills" + (" yet" if year >= YEAR else ""), flush=True)
@@ -715,7 +760,18 @@ def special_order():
 # Members and committees -------------------------------------------------------------------------------------------
 
 def members():
-    """Every member record and every public committee with its members, weekly. Returns True when there is a copy."""
+    """The members and committees as last read from the GraphQL endpoint (2026-12-01): the REST API has neither, so
+    they're kept as they are (the 2026 winners come from states/al/elected_2026.json: contacts.py). Returns True when
+    there is a copy."""
+    folder = os.path.join(DATA, "members")
+    path, cpath = os.path.join(folder, "members.json"), os.path.join(folder, "committees.json")
+    print("members and committees: the REST API has none; the last copies are kept", flush=True)
+    return os.path.exists(path) and os.path.exists(cpath)
+
+
+def graphql_members():
+    """Every member record and every public committee with its members, weekly (the GraphQL endpoint: not called since
+    2026-12-02). Returns True when there is a copy."""
     folder = os.path.join(DATA, "members")
     os.makedirs(folder, exist_ok=True)
     path, cpath = os.path.join(folder, "members.json"), os.path.join(folder, "committees.json")
@@ -823,8 +879,8 @@ def main():
         if not ONLY:
             members()
             try:
-                agendas()
-            except Refused:
+                API.agendas(save, os.path.join(DATA, str(YEAR)), TODAY.isoformat(), AGENDA_DAYS, out_of_time)
+            except API.Refused:
                 raise
             except Exception as e:  # never let the agendas stop the bills
                 print(f"agendas: failed ({type(e).__name__}: {e}); the last copy is kept", flush=True)
@@ -832,15 +888,18 @@ def main():
             if out_of_time():
                 break
             session(year)
-    except Refused as e:
+    except (Refused, API.Refused) as e:
         print(f"Stopped: the server refused a request ({e})", flush=True)
         refused = str(e) or "refused"  # (what it said, for data/al/refused.json)
     missing = never_downloaded(years)
+    STATS["requests"] += API.STATS["requests"]
     print(f"run: {STATS['requests']} requests ({STATS['votes']} roll calls, {STATS['texts']} texts), "
           f"{round((time.time() - START) / 60)} min"
           + ("; stopped at the time limit" if out_of_time() else "")
           + ("; refused" if refused else "")
-          + (f"; request failures {dict(FAILS)}" if FAILS else "; no request failures")
+          + (f"; request failures {dict(FAILS)}" if FAILS else "")
+          + (f"; API request failures {API.STATS['failures']}" if API.STATS["failures"] else "")
+          + ("" if FAILS or API.STATS["failures"] else "; no request failures")
           + (f"; never downloaded: {' '.join(missing)}" if missing else "; nothing missing"), flush=True)
     if ONLY:
         return

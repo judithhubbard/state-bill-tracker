@@ -123,6 +123,7 @@ def voters(session):
 
 
 _LS_SEATS = {}  # (house, name) -> district, from LegiScan's people, while a year from its copy is converted
+_OS_PEOPLE = {}  # session -> Open States' members of the year, for a year whose votes come from its copy (load_session())
 
 
 def seat_of(h, name):
@@ -155,6 +156,8 @@ def sponsor_resolver(session):
         hits = [x for x in members() if x["house"] == h and norm(x["last"]) == norm(last)]
         if not hits:
             hits = [x for x in members() if x["house"] == h and norm(x["name"]).endswith(norm(last))]
+        if not hits:  # (a member with no record here, elected in 2026: Open States' roll calls name them, _OS_PEOPLE)
+            hits = [x for x in _OS_PEOPLE.get(session, []) if x["house"] == h and norm(x["last"]) == norm(last)]
         if initial:
             narrowed = [x for x in hits if x["first"][:1].upper() == initial.upper() or x["name"][:1].upper() == initial.upper()]
             hits = narrowed or hits
@@ -507,6 +510,19 @@ def load_session(session):
     if LS.uses(session):
         fetched = LS.fetched(session)
         _LS_SEATS.update(LS.load(session)["seats"])
+    elif any(v.get("from") == "openstates" for v in votes.values()):
+        # (The Legislature's REST API, 2026-12-21 on: its lines give the roll call's number only; the members' votes are
+        # Open States' copy of each roll call (openstates_source.official_votes()), named as Open States names them:
+        # their seats and the members elected in 2026 come from the same copy.)
+        from states.al import openstates_source as OPEN
+        _LS_SEATS.update(OPEN.seats(session))
+        _OS_PEOPLE[session] = OPEN.people(session)
+    # The roll call's tally on its line, where the line has none (the REST API's lines: BIRs and amendments read it).
+    for l in lines:
+        if l.get("yeas") is None and l.get("rollCallNbr") and (l.get("body") or "")[:1] in ("H", "S"):
+            rc = votes.get(f"{l['body'][0]}{l['rollCallNbr']}")
+            if rc:
+                l["yeas"], l["nays"] = rc.get("yeas"), rc.get("nays")
     # Each house's members that year: everyone on its roll calls (names), for putting back a member a roll call leaves out.
     house_names = defaultdict(set)
     for (h, n), c in voters(session).items():
@@ -892,6 +908,13 @@ def record(session, b, tx, hist, votes, find, parties, house_names):
             m = by_id.get(x)
             if m and m["name"] != sponsor and m["name"] not in cos:
                 cos.append(m["name"])
+    elif b.get("cosponsorNames"):
+        # (The REST API names them as the site shows them, "Chestnut (P); England (C)", where GraphQL gave member ids.)
+        for w in [x.strip() for x in b["cosponsorNames"].split(";") if x.strip()]:
+            m = find(origin, w)
+            name = m["name"] if m else w
+            if name != sponsor and name not in cos:
+                cos.append(name)
     else:
         bl = re.sub(r"\((?:N & P|Constitutional Amendment)\)", "", tx.get("byline") or "")
         bl = re.sub(r"^By (?:Representatives?|Senators?)\s*", "", bl.strip())

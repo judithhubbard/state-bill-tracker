@@ -209,20 +209,25 @@ def main(argv):
     if not key():
         raise SystemExit("No Open States API key (~/.openstates_api_key or OPENSTATES_API_KEY)")
     forced = [int(argv[argv.index("--year") + 1])] if "--year" in argv else []
-    if not forced and P.SOURCE != "openstates":
+    if not forced and P.SOURCE not in ("openstates", "alison"):
         print("Open States is not Alabama's source (profile.py's SOURCE): nothing to do", flush=True)
         return
+    # (With "alison", the Legislature's API (2026-12-21 on): Open States' copy is read for its roll calls' members, which
+    # the API lacks, and stands in whole only for a year the API has never given (openstates_source.uses()). Its PDF
+    # texts and Act numbers are read only for such a year: fetch.py reads the API's own.)
+    from states.al import openstates_source as OPEN
     years = forced or [y for y in W.years() if not finished(y)]
     stopped = ""
     try:
         known = sessions()
         for y in years:
             year_(y, known)
-            if not forced and not out_of_time():
+            whole = P.SOURCE == "openstates" or OPEN.uses(y)
+            if not forced and whole and not out_of_time():
                 texts(y)
             # The laws' Act numbers from their enacted fiscal notes on alaleg.gov (states/al/acts.py; no Open States
             # requests), each read once.
-            if not forced and not out_of_time():
+            if not forced and whole and not out_of_time():
                 from states.al import acts as ACTS
                 ACTS.fetch(y, out_of_time)
     except Stop as e:
