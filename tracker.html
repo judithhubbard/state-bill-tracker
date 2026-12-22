@@ -690,7 +690,7 @@ table.oc th { vertical-align: bottom; }
 main { display: grid; gap: 16px; min-width: 0; }
 .notice .nmore { font-size: 13px; margin-left: 4px; }
 .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 32px; align-items: start; }
-.side { position: sticky; top: env(safe-area-inset-top, 0px); max-height: 100vh; overflow-y: auto; padding: 4px 22px 16px 0; border-right: 1px solid var(--rule); }
+.side { position: sticky; top: env(safe-area-inset-top, 0px); max-height: 100vh; overflow-y: auto; padding: 4px 22px 16px 4px; margin-left: -4px; border-right: 1px solid var(--rule); }  /* (4px each way: room for a chosen box's outline, which the scrolling column cut off at its left edge, 2026-12-21) */
 .side-toggle { display: none; }
 .side-body { display: grid; gap: 16px; }
 .group { display: grid; gap: 8px; }
@@ -1294,6 +1294,7 @@ table.commcounts td { font-variant-numeric: tabular-nums; font-weight: 600; }
 .ccard h3 { margin: 0; font: 700 16px var(--body); }
 .ccard .cnote { margin: 0; font-size: 13px; color: var(--ink-2); }
 .chalves { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.chalves.one { grid-template-columns: 1fr; } .chalves.one .ch { background: none; padding: 0; }
 .ch { display: grid; gap: 2px; align-content: start; font-size: 13px; background: var(--paper); border-radius: 6px; padding: 8px 10px; }
 .ch .house { font: 700 12px var(--body); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); }
 .ch b { font-size: 14px; }
@@ -1740,6 +1741,8 @@ details.morefilters #moreCount { margin-left: 6px; color: var(--gold); text-tran
 .tl .leg b.light { background: none; color: var(--ink-2); }
 .tl .yrs { position: absolute; top: 0; left: 0; right: 0; height: 16px; }
 .tl .yrs span { position: absolute; font: 700 12px var(--body); color: var(--ink-2); padding-left: 5px; border-left: 1px solid var(--ink-2); }
+/* (Each year's line runs down through the tracks, so a date lines up with its year: 2026-12-21, the owner.) */
+.tl .yrs span::after { content: ""; position: absolute; left: -1px; top: 16px; height: 190px; border-left: 1px dashed var(--rule); pointer-events: none; }
 .tl .now { position: absolute; width: 2px; background: var(--veto); }
 .tl .now i { position: absolute; top: -15px; left: 4px; font: 600 11px var(--body); font-style: normal; color: var(--veto); }
 .tl ol { list-style: none; margin: 0; padding: 0; }
@@ -1831,6 +1834,7 @@ html.whopage .whoseg:not(:empty) { display: inline-flex; }
 .actview h3 { margin: 0; font: 700 16px var(--display); font-stretch: 90%; }
 .actview p { margin: 0; max-width: 78ch; }
 .act-sec { display: grid; gap: 10px; }
+#impact > .act-sec { margin-top: 30px; }  /* (the weigh-in sections under "How to have an impact": room above each heading, 2026-12-21, the owner) */
 .act-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
 .card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; display: grid; gap: 6px; align-content: start; }
 .card ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14px; }
@@ -1841,7 +1845,7 @@ html.whopage .whoseg:not(:empty) { display: inline-flex; }
 
 @media (max-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .side { position: static; max-height: none; overflow: visible; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); padding: 0; }
+  .side { position: static; max-height: none; overflow: visible; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); padding: 0; margin-left: 0; }
   .act-grid { grid-template-columns: minmax(0, 1fr); }
   .side-toggle { display: flex; justify-content: space-between; cursor: pointer; padding: 10px 14px; font: 700 15px var(--display); font-stretch: 85%; }
   .side-toggle span { font: 600 12.5px var(--body); color: var(--navy); }
@@ -8062,6 +8066,8 @@ function renderStats() {
       const pi = pctOf(ii, ni), more = ii && pi >= 1;
       return vrow(l, `${num(n)} bills`, more && inAllYears ? [[pctOf(law, n) + pi, "li"], [pctOf(law, n), "l"]] : [[pctOf(law, n), "l"]],
         `<b class="big">${pctOf(law, n)}%</b> became law${more ? `<small>${inAllYears ? "Another" : `In ${inYears}, another`} ${pi}% inside a larger bill</small>` : ""}`); }).join("")}</div>`;
+  // (No finished session on the site yet, a new place's first term: say so, not "Chicago, all bills in ." over empty bars.)
+  if (!past_.length) $("statOdds").innerHTML = `<h2>Odds of becoming law${ofTopic}</h2><p class="note">These odds count finished sessions, and ${esc(stateName())} has none on the site yet.</p>`;
   // (How the last finished session's laws passed, on their own or inside a larger bill: omnibusStats().)
   if (t === "all") $("statOdds").insertAdjacentHTML("beforeend", omnibusStats());
 
@@ -12562,7 +12568,9 @@ function renderHowPic() {
   const wideSvg = () => {
     const id = "hp-ah-w", W = 860, cy = 160, out = [];
     const lanes = UNI ? [{ name: H[0], top: 96 }] : [{ name: H[0], top: 14 }, { name: H[1], top: 170 }];
-    const xs = relay ? [66, 156, 246] : [90, 200, 310], bandW = relay ? 506 : 380;
+    // (One house, a council or Nebraska: its three steps spread over the space two houses' joining step would take, so the
+    // "N in 10 stop here" pill clears the vote's second line and no long empty arrow runs to the Mayor: 2026-12-21, the owner.)
+    const xs = relay ? [66, 156, 246] : UNI ? [100, 245, 390] : [90, 200, 310], bandW = relay ? 506 : UNI ? 480 : 380;
     for (const L of lanes) {
       L.y = L.top + 64;
       out.push(`<rect class="band" x="0" y="${L.top}" width="${bandW}" height="136" rx="12"/>`, text(16, L.top + 24, L.name, "lane", "start"));
@@ -12724,8 +12732,9 @@ function renderHowComm() {
       // Approval rates count bills that start in a committee; Rules only ever sees bills from other committees.
       const p = past[k];
       const usual = p && p[0] >= 20 && !/^Rules$/.test(name(k)) ? commOdds(p[1], p[0]) : "";  // (one wording everywhere)
-      return `<div class="ch"><span class="house">${HOUSE[house]}</span>
-        <b>${esc(commPlain(name(k)))}</b>
+      // (One house: its name and the committee's, already the card's heading, aren't said again, 2026-12-21, the owner.)
+      return `<div class="ch">${UNI ? "" : `<span class="house">${HOUSE[house]}</span>
+        <b>${esc(commPlain(name(k)))}</b>`}
         ${c?.chair ? `<span>Chair: ${esc(c.chair)}</span>` : ""}
         <span><button type="button" class="linkish" data-commbills="${esc(k)}">${num(counts[k])} bills</button>${DATA.current ? " this session" : ""}</span>
         ${usual ? `<span class="muted">${usual}</span>` : ""}</div>`;
@@ -12733,7 +12742,7 @@ function renderHowComm() {
   };
   const cards = [...groups.values()].sort((a, b) => b.total - a.total).map((g) => {
     const note = COMM_NOTES[g.label.toLowerCase()];
-    return `<div class="ccard"><h3>${esc(g.label)}</h3>${note ? `<p class="cnote">${esc(note)}</p>` : ""}<div class="chalves">${UNI ? "" : half("S", g.S)}${half(LOW, g[LOW])}</div></div>`;
+    return `<div class="ccard"><h3>${esc(g.label)}</h3>${note ? `<p class="cnote">${esc(note)}</p>` : ""}<div class="chalves${UNI ? " one" : ""}">${UNI ? "" : half("S", g.S)}${half(LOW, g[LOW])}</div></div>`;
   });
   // (What committees do is in The steps; the cards are each subject's committees, busiest first.)
   $("howComm").innerHTML = `<h2>Committees</h2>
@@ -13647,6 +13656,14 @@ let STATS_SET = false;
 function setupStats() {
   if (STATS_SET) return;
   STATS_SET = true;
+  // (A city's bills are all local: there the box leaves out "bills about one place", 2026-12-21.)
+  const gen = STATE.city && document.querySelector(".statgen .term");
+  if (gen) {
+    const tip = "Bills about one street, property, business, person or group, and street namings. They pass far more often than other bills, so leaving them out gives truer odds for most bills.";
+    gen.textContent = "bills about one place";
+    gen.dataset.tip = tip;
+    gen.setAttribute("aria-description", tip);
+  }
   // The current page draws its network live; past pages carry one worked out by the build.
   // Partners (the co-sponsor network) and Topics (who works on what): back on 2026-11-22 (the owner: they were the way to
   // explore legislators), linked both ways with the header's member lists. Repeat tries stays hidden (one line under Odds).
