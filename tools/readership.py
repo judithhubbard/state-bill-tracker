@@ -31,7 +31,10 @@ import engagement as E  # noqa: E402
 SITE = "https://statebilltracker.org"
 # When the person check went live (commit 028c2c07, 7:46 a.m. Eastern on 2026-12-14, published within the hour): from
 # here on the people site counts only pages where a person showed up.
-START = "2026-12-19T05:00:00Z"  # midnight Eastern, Dec 19: the first whole day of the one-signal counter
+# Midnight Eastern, Dec 21: the first whole day of people counts (people/<step>), so every part of the page starts the same
+# day (2026-12-21, the owner: parts said "since Dec 19" and others "from Dec 21"). The one-signal counter began Dec 19;
+# those two days are in the footnote's "before" total.
+START = "2026-12-21T05:00:00Z"
 # (2026-12-18, the owner: "I don't like having these mixed and confusing metrics ... we can start the counter now". The
 # page counts from Dec 18's publish, when every page began counting each browser once a day, week and month
 # (unique/...) and each visit's furthest steps (reached/...): one measure for each question. Earlier counts, made other
@@ -122,7 +125,8 @@ def gc_flows():
     col = {h.lstrip("0123456789"): i for i, h in enumerate(head)}   # (the first heading carries the format's number: "2Path")
     visits = collections.defaultdict(list)
     for r in rows:
-        if len(r) < len(head) or r[col["Bot"]] not in ("0", "") or r[col["Path"]].startswith("/admin"):
+        # (From START, like the rest of the page: 2026-12-21.)
+        if len(r) < len(head) or r[col["Bot"]] not in ("0", "") or r[col["Path"]].startswith("/admin") or r[col["Date"]] < START:
             continue
         visits[r[col["Session"]]].append((r[col["Date"]], r[col["Event"]] in ("1", "true"), r[col["Path"]]))
     out = {}
@@ -140,7 +144,7 @@ def gc_flows():
         o = out.setdefault(first, {"n": 0, "next": {}})
         o["n"] += 1
         o["next"][nxt] = o["next"].get(nxt, 0) + 1
-    return {"since": min((r[col["Date"]] for r in rows), default=""), "flows": out}
+    return {"since": max(START, min((r[col["Date"]] for r in rows), default=START)), "flows": out}
 
 
 def gc_crawlers(end):
@@ -830,7 +834,7 @@ def build(gp, cr, gs, em, now):
           f'and its “chip in” link clicked {plural(evc("support/give"), "time")}.</p>'
           + table("Contribute link clicked from", crow, ["Clicks"]))
     glance.append(("Contribute clicks", sum(c for _, c in crow), f"About page: {plural(about, 'visit')}", "contributions"))
-    parts.append(section("Contributions", cb, "Clicks counted from Dec 19. Contributions themselves are in Stripe."))
+    parts.append(section("Contributions", cb, f"Clicks counted from {short(first.isoformat())}. Contributions themselves are in Stripe."))
 
     # Crawlers
     if cr is None:
