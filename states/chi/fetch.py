@@ -233,6 +233,22 @@ def main(args):
         save(meta_path, meta)
         if out_of_time(limit):
             break
+    # (Until every listed ordinance's record has been read once, data/chi/incomplete holds Chicago back: build_site.sh
+    # builds no partial copy, and keeps the last build's pages once there is one. 2026-12-22, at launch.)
+    never, lists_missing = 0, []
+    for y in want:
+        ms = load(os.path.join(ROOT, f"{y}.json"), None)
+        if ms is None:
+            lists_missing.append(str(y))
+            continue
+        never += sum(1 for m in ms if m["matterId"] not in meta["details"])
+    marker = os.path.join(DATA, "incomplete")
+    if never or lists_missing:
+        with open(marker, "w") as f:
+            f.write(f"{never} records never read; lists missing: {' '.join(lists_missing) or 'none'}\n")
+        print(f"not complete yet: {never} records never read, lists missing: {lists_missing or 'none'}", flush=True)
+    elif os.path.exists(marker):
+        os.remove(marker)
     open(os.path.join(DATA, "last_checked"), "w").write(datetime.now(timezone.utc).isoformat(timespec="seconds"))
     print(f"read {read} ordinances' records; {c.summary()}", flush=True)
 
