@@ -31,5 +31,16 @@
   "note": "Read WJLA and WHRO: Lancaster County injunction Jun 25, 2026; Washington County's statewide injunction from Jul 21; the state case and the federal suit were stayed Jul 28 until the Supreme Court decides the Illinois and Connecticut cases, injunction left in place. Fixed the month format and used WHRO, which covers the stay.",
   "recheck": "monthly",
   "waiting_for": "the case's next ruling or appeal"
+ },
+ "2025:SB854": {
+  "status": "blocked",
+  "since": "2026-02-27",
+  "words": "Blocked by a federal judge since Feb 2026 (state appealing)",
+  "source": "https://minnlawyer.com/2026/03/02/federal-judge-blocks-virginia-social-media-limits-minors/",
+  "source_name": "Associated Press (via Minnesota Lawyer)",
+  "checked": "2026-12-22",
+  "note": "AP (Feb 27-Mar 2, 2026): Judge Giles enjoined the one-hour limit. Fourth Circuit (No. 26-1252) denied stays Apr 10 and Aug 24, 2026 (MediaPost), heard argument Oct 28, 2026 (Courthouse News); no decision found.",
+  "recheck": "monthly",
+  "issue": "kidsonline"
  }
 }

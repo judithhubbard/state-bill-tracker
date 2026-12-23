@@ -31,5 +31,28 @@
   "note": "Read docket 25-1026 (NSSF v. James): 2nd Circuit decision July 10, 2025, rehearing denied Dec 2, 2025, certiorari denied June 15, 2026. Added the Supreme Court denial to the words since the source is that docket.",
   "recheck": "quarterly",
   "waiting_for": "nothing expected: the case is over or settled for now"
+ },
+ "2023:S7694A": {
+  "status": "challenged",
+  "since": "2026-11-23",
+  "words": "Challenged in federal court Nov 2026; rules start Jan 2027",
+  "source": "https://www.fingerlakes1.com/2026/11/28/netchoice-sues-to-block-new-yorks-social-media-feed-rules-before-january-start/",
+  "source_name": "FingerLakes1.com",
+  "checked": "2026-12-22",
+  "note": "FingerLakes1 (Nov 28, 2026) reports NetChoice's S.D.N.Y. suit against the SAFE for Kids Act rules on feeds and overnight alerts, due Jan 25, 2027. No ruling found.",
+  "recheck": "weekly",
+  "issue": "kidsonline",
+  "waiting_for": "Ruling on blocking it before it starts Jan 2027"
+ },
+ "2025:S4505": {
+  "status": "challenged",
+  "since": "2026-11-13",
+  "words": "Challenged in federal court Nov 2026",
+  "source": "https://news3lv.com/news/nation-world/internet-trade-group-sues-ny-over-law-mandating-warning-labels-for-social-media-platforms-new-york-kathy-hochul-meta-youtube-instagram-rtt",
+  "source_name": "Sinclair national desk (News 3 LV)",
+  "checked": "2026-12-22",
+  "note": "Sinclair (Nov 2026), Bloomberg Government and Fox Business: NetChoice sued AG James Nov 13, 2026 (S.D.N.Y. No. 1:26-cv-09983) over the warning-label law. The governor and sponsors confirm the law is S4505/A5346, signed Dec 2025 with a chapter amendment. No ruling found.",
+  "recheck": "monthly",
+  "issue": "kidsonline"
  }
 }

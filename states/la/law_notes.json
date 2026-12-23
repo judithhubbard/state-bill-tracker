@@ -9,5 +9,27 @@
   "note": "Read WBRZ: on Jan 15, 2026 Judge Ron Johnson (19th JDC) denied the state's motion to end the suit against the Act 466 ban; a hearing was set for June and plaintiffs plan a trial; no later ruling found. Gave the filing date (Jan 8, 2024) and dropped 'going to trial', which no source confirms is scheduled. Bill row matches (HB648).",
   "recheck": "monthly",
   "issue": "transgender"
+ },
+ "2023:SB162": {
+  "status": "struck down",
+  "since": "2025-12-15",
+  "words": "Struck down for ten big platforms Dec 2025 (state appealing)",
+  "source": "https://www.wafb.com/2025/12/16/louisianas-law-requiring-social-media-age-verification-minors-slapped-down-court/",
+  "source_name": "WAFB (Baton Rouge)",
+  "checked": "2026-12-22",
+  "note": "Read the Dec 15, 2025 order (M.D. La. No. 3:25-cv-231, Doc. 78): summary judgment for NetChoice; R.S. 51:1751-1754 held unconstitutional as applied, and 51:1751-1756 permanently enjoined only against ten named members (Meta, Nextdoor, Pinterest, Reddit, Snap, X, YouTube, Tumblr, Discord, Twitch). Louisiana's 5th Cir. appeal No. 26-30016 was briefed by May 2026; no ruling found.",
+  "recheck": "monthly",
+  "issue": "kidsonline"
+ },
+ "2024:HB577": {
+  "status": "struck down",
+  "since": "2025-12-15",
+  "words": "Struck down with the 2023 law for ten platforms (state appealing)",
+  "source": "https://www.wafb.com/2025/12/16/louisianas-law-requiring-social-media-age-verification-minors-slapped-down-court/",
+  "source_name": "WAFB (Baton Rouge)",
+  "checked": "2026-12-22",
+  "note": "The Dec 15, 2025 order (Doc. 78, p. 3) cites La. H.B. 577, Act No. 656 as setting the July 1, 2025 start, and permanently enjoins R.S. 51:1751-1756 as amended, but only against ten named NetChoice members. Appeal No. 26-30016 pending.",
+  "recheck": "monthly",
+  "issue": "kidsonline"
  }
 }

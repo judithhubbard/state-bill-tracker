@@ -20,5 +20,16 @@
   "note": "Read CBS Baltimore (Sept 27, 2026): Judge Bennett denied a preliminary injunction in Bathras v. Moore, and SB 334 takes effect Jan 1, 2027. The NRA/FPC/SAF suit was filed May 26, 2026, and Glock, NSSF and other makers filed a second suit in Nov 2026 (search results, including The Daily Record). Added the denial to the words.",
   "recheck": "monthly",
   "waiting_for": "the case's next ruling or appeal"
+ },
+ "2024:SB571": {
+  "status": "challenged",
+  "since": "2025-11-24",
+  "words": "Challenged in federal court; in effect, no ruling against it",
+  "source": "https://thedailyrecord.com/2025/12/01/maryland-kids-code-lawsuit-netchoice-first-amendment/",
+  "source_name": "The Daily Record (Maryland)",
+  "checked": "2026-12-22",
+  "note": "Daily Record (Dec 1, 2025) and Bloomberg Law: Judge Bennett denied the motion to dismiss Nov 24, 2025; on July 7, 2026 he let NetChoice add a commerce-clause claim. No injunction or merits ruling found.",
+  "recheck": "monthly",
+  "issue": "kidsonline"
  }
 }

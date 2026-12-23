@@ -53,5 +53,38 @@
   "note": "Read the Texas Tribune story: Judge Eskridge's Feb 20, 2026 preliminary injunction covers only Houston, Katy and Plano ISDs and four provisions (club ban, DEI duties, names/pronouns by birth sex, instruction on sexual orientation/gender identity). No appeal or later ruling found.",
   "recheck": "monthly",
   "issue": "transgender"
+ },
+ "2023:HB18": {
+  "status": "partly blocked",
+  "since": "2025-02-07",
+  "words": "Filter, ad and age-check rules blocked; full appeals court rehearing case",
+  "source": "https://www.texastribune.org/2025/02/07/texas-scope-act-minors-social-media-restrictions/",
+  "source_name": "Texas Tribune",
+  "checked": "2026-12-22",
+  "note": "Texas Tribune (Feb 7, 2025): Judge Pitman blocked two content-filtering sections (first in Aug 2024) plus two ad limits and one age-verification rule. Read the Fifth Circuit order of Oct 28, 2026 (Nos. 24-50721, 25-50096) granting rehearing en banc and vacating the July 24, 2026 panel opinion, so the district injunctions stand pending en banc argument.",
+  "recheck": "monthly",
+  "issue": "kidsonline"
+ },
+ "2023:HB1181": {
+  "status": "upheld",
+  "since": "2025-06-27",
+  "words": "Upheld by the U.S. Supreme Court in June 2025",
+  "source": "https://www.supremecourt.gov/opinions/24pdf/23-1122_3e04.pdf",
+  "source_name": "U.S. Supreme Court",
+  "checked": "2026-12-22",
+  "note": "Free Speech Coalition v. Paxton, No. 23-1122, decided June 27, 2025, upheld the law under intermediate scrutiny.",
+  "recheck": "quarterly",
+  "issue": "kidsonline"
+ },
+ "2025:SB2420": {
+  "status": "in effect again",
+  "since": "2026-05-28",
+  "words": "In effect since May 2026; appeals court lifted block (appeal pending)",
+  "source": "https://www.tpr.org/news/2026-05-28/texas-app-age-verification-law-allowed-to-go-into-effect-for-now",
+  "source_name": "Texas Public Radio",
+  "checked": "2026-12-22",
+  "note": "TPR (May 28, 2026): Fifth Circuit administrative stay that day. Read the Fifth Circuit order of June 4, 2026 (Nos. 25-51073, 26-50001) granting a stay pending appeal. The Supreme Court denied CCIA's and SEAT's applications on July 6, 2026 (order list; AP), not June. Merits appeal pending.",
+  "recheck": "monthly",
+  "issue": "kidsonline"
  }
 }

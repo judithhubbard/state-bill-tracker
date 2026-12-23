@@ -42,5 +42,28 @@
   "note": "Read WFYI: the 7th Circuit ruled 2-1 (Nov 13, 2024) that SEA 480 is likely constitutional and vacated the injunction. Search confirmed rehearing en banc was denied Mar 18, 2025; no Supreme Court ruling followed, and the law is in force.",
   "recheck": "quarterly",
   "issue": "transgender"
+ },
+ "2024:SB17": {
+  "status": "in effect again",
+  "since": "2024-08-16",
+  "words": "In effect since Aug 2024; appeals court lifted the block",
+  "source": "https://www.insideindianabusiness.com/articles/federal-appeals-court-lets-porn-website-age-verification-mandate-go-into-effect",
+  "source_name": "Indiana Capital Chronicle (via Inside Indiana Business)",
+  "checked": "2026-12-22",
+  "note": "Judge Young enjoined the law June 28, 2024; the Seventh Circuit (No. 24-2174) stayed that injunction effective Aug 16, 2024, so the law has been in force since. After Free Speech Coalition v. Paxton (June 27, 2025) the injunction was reportedly vacated and Aylo dismissed its claims, but I could not find the vacatur order or date, so 'since' uses the stay.",
+  "recheck": "monthly",
+  "issue": "kidsonline"
+ },
+ "2026:HB1408": {
+  "status": "challenged",
+  "since": "2026-11-18",
+  "words": "Challenged in federal court Nov 2026; starts Jan 2027",
+  "source": "https://news.bgov.com/litigation/indianas-addictive-social-media-law-draws-first-amendment-suit",
+  "source_name": "Bloomberg Government",
+  "checked": "2026-12-22",
+  "note": "Bloomberg Government: NetChoice sued AG Rokita Nov 18, 2026 (S.D. Ind. No. 1:26-cv-02500) over HEA 1408, effective Jan 1, 2027. No ruling found.",
+  "recheck": "weekly",
+  "issue": "kidsonline",
+  "waiting_for": "Ruling on blocking it before it starts Jan 2027"
  }
 }

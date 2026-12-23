@@ -163,5 +163,16 @@
   "note": "Read the Daily Montanan (Nov 25, 2026): Chief Judge Brian Morris permanently blocked HB 359 (2023), the drag law, on free speech, equal protection and due process grounds. The article does not say the state will appeal (the first pass's note did; that is unconfirmed). No TSV row for HB 359.",
   "recheck": "quarterly",
   "issue": "transgender"
+ },
+ "2023:SB544": {
+  "status": "challenged",
+  "since": "2025-08-06",
+  "words": "Suit dismissed on standing Aug 2025; law in effect",
+  "source": "https://news.bloomberglaw.com/litigation/montanas-online-age-verification-law-survives-free-speech-suit",
+  "source_name": "Bloomberg Law",
+  "checked": "2026-12-22",
+  "note": "The court's judgment (D. Mont. No. 9:24-cv-67, Doc. 50, Aug 6, 2025) dismissed the case per the Aug 6 order; Bloomberg Law (Aug 8, 2025) says Judge Molloy found no standing after a 2025 amendment left only private suits. Not a merits ruling, so not 'upheld'; no appeal found.",
+  "recheck": "quarterly",
+  "issue": "kidsonline"
  }
 }

@@ -9,5 +9,16 @@
   "note": "Read Nebraska Public Media: on July 26, 2024 the court rejected only Planned Parenthood's single-subject challenge to LB 574 (abortion plus minors' gender care); it did not rule on the care limits themselves. Reworded to say so. No TSV row for LB 574 (2023).",
   "recheck": "quarterly",
   "issue": "transgender"
+ },
+ "2025:LB383": {
+  "status": "partly blocked",
+  "since": "2026-06-27",
+  "words": "Age checks and parental consent blocked since June 2026 (appeals pending)",
+  "source": "https://www.kwit.org/podcast/spm-news/2026-06-29/federal-judge-blocks-social-media-law-from-going-into-effect-in-nebraska",
+  "source_name": "KWIT (public radio)",
+  "checked": "2026-12-22",
+  "note": "Bloomberg Law and KWIT: Judge Gerrard enjoined the age-verification and parental-consent provisions June 27, 2026, leaving parental monitoring tools in force. State appeal (8th Cir. No. 26-2478, July 23, 2026) and NetChoice cross-appeal (26-2486) pending; no ruling found.",
+  "recheck": "monthly",
+  "issue": "kidsonline"
  }
 }

@@ -20,5 +20,16 @@
   "note": "Confirmed via WABE and Fox 5 coverage: Judge Calvert permanently barred denial of hormone therapy under SB 185 on Dec 3, 2025; Georgia appealed (11th Cir. No. 25-14263), argued Apr 24, 2026, no decision found. Surgery funding part not decided. Bill row matches.",
   "recheck": "monthly",
   "issue": "transgender"
+ },
+ "2023:SB351": {
+  "status": "in effect again",
+  "since": "2026-10-15",
+  "words": "In effect; appeals court lifted the block Oct 2026 (suit continues)",
+  "source": "https://www.wabe.org/court-lifts-block-on-georgia-law-that-restricts-childrens-access-to-social-media/",
+  "source_name": "WABE (Atlanta public radio)",
+  "checked": "2026-12-22",
+  "note": "WABE, AJC and Atlanta News First (Oct 15-19, 2026): Eleventh Circuit (Newsom, Luck, Tjoflat) vacated the injunction against SB 351 on Oct 15, 2026 and reversed the vagueness and Section 230 rulings; case goes back to N.D. Ga. No Supreme Court filing found.",
+  "recheck": "monthly",
+  "issue": "kidsonline"
  }
 }

@@ -31,5 +31,71 @@
   "note": "Read KSL (Oct 7, 2025): the families and the UHSAA dismissed the suit with prejudice, and House Speaker Schultz said HB 11 (2022) 'is now fully in effect.' The law has no row in the TSV.",
   "recheck": "quarterly",
   "issue": "transgender"
+ },
+ "2023:SB152": {
+  "status": "repealed",
+  "since": "2024-03-13",
+  "words": "Replaced in 2024 after a lawsuit; never took effect",
+  "source": "https://www.courthousenews.com/utah-urges-10th-circuit-to-reinstate-social-media-law-for-minors/",
+  "source_name": "Courthouse News Service",
+  "checked": "2026-12-22",
+  "note": "le.utah.gov shows SB 194 and HB 464 (2024) signed Mar 13, 2024; KUER (Mar 15, 2024) and Covington report they repealed and replaced the 2023 Social Media Regulation Act after NetChoice's suit, before its delayed start.",
+  "recheck": "quarterly",
+  "issue": "kidsonline"
+ },
+ "2023:HB311": {
+  "status": "repealed",
+  "since": "2024-03-13",
+  "words": "Replaced in 2024 after a lawsuit; never took effect",
+  "source": "https://www.courthousenews.com/utah-urges-10th-circuit-to-reinstate-social-media-law-for-minors/",
+  "source_name": "Courthouse News Service",
+  "checked": "2026-12-22",
+  "note": "Same as SB 152: the 2023 act (SB 152 and HB 311) was replaced by SB 194 and HB 464, both signed Mar 13, 2024 (le.utah.gov). HB 464 rewrote HB 311's private-suit provisions.",
+  "recheck": "quarterly",
+  "issue": "kidsonline"
+ },
+ "2023:SB287": {
+  "status": "challenged",
+  "since": "2024-10-01",
+  "words": "Suit dismissed (private suits only); appeals court agreed Oct 2024",
+  "source": "https://www.ca10.uscourts.gov/sites/ca10/files/opinions/010111121586.pdf",
+  "source_name": "U.S. Court of Appeals for the Tenth Circuit",
+  "checked": "2026-12-22",
+  "note": "Tenth Circuit opinion in Free Speech Coalition v. Anderson, No. 23-4104 (Oct 1, 2024, 2-1) affirmed the Aug 2023 dismissal because the officials sued don't enforce the law; rehearing en banc denied Nov 2024 (Bloomberg Law). Not a merits ruling, so not 'upheld'.",
+  "recheck": "quarterly",
+  "issue": "kidsonline"
+ },
+ "2024:SB194": {
+  "status": "blocked",
+  "since": "2024-09-10",
+  "words": "Blocked by a federal judge since Sept 2024 (state appealing)",
+  "source": "https://www.deseret.com/utah/2024/09/10/utah-social-media-law-blocked/",
+  "source_name": "Deseret News",
+  "checked": "2026-12-22",
+  "note": "Deseret News (Sept 10, 2024): Judge Shelby enjoined the act. Bloomberg Law reports Tenth Circuit argument Nov 20, 2025 (No. 24-4100); no decision found through Dec 2026.",
+  "recheck": "monthly",
+  "issue": "kidsonline"
+ },
+ "2025:SB142": {
+  "status": "challenged",
+  "since": "2026-04-21",
+  "words": "Suit dropped Apr 2026 after HB 498 changed enforcement",
+  "source": "https://www.deseret.com/politics/2026/04/27/apple-meta-google-drop-lawsuit-against-utah-app-store-verification-act-after-winning-lawsuit-against-similar-law-in-texas/",
+  "source_name": "Deseret News",
+  "checked": "2026-12-22",
+  "note": "Deseret News (Apr 27, 2026), KSL and Bloomberg Law: CCIA's Feb 2026 suit was dismissed by stipulation Apr 21, 2026 after HB 498 (signed Mar 2026) removed AG enforcement and the AG disavowed enforcing it. The law was amended, not replaced, and never blocked, so 'superseded' does not fit; status set to challenged with the ending in words.",
+  "recheck": "quarterly",
+  "issue": "kidsonline"
+ },
+ "2026:SB73": {
+  "status": "partly blocked",
+  "since": "2026-09-24",
+  "words": "VPN rule blocked by a federal judge since Sept 2026",
+  "source": "https://www.kuer.org/politics-government/2026-09-24/utah-pornhub-aylo-vpn-rules-lawsuit",
+  "source_name": "KUER (Salt Lake public radio)",
+  "checked": "2026-12-22",
+  "note": "KUER (Sept 24, 2026), KPCW and Biometric Update: Judge Barlow preliminarily enjoined only the actual-location (VPN) rule, Utah Code 78B-3-1002(3); the rest of the age-check law stays in force. No appeal found. The first pass's claim that Utah began enforcing on Nov 2, 2026 was not confirmed.",
+  "recheck": "monthly",
+  "issue": "kidsonline"
  }
 }

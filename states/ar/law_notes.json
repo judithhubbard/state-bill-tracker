@@ -9,5 +9,38 @@
   "note": "Read NBC News: the full 8th Circuit reversed 8-2 in Aug 2025, relying on Skrmetti, so Arkansas's 2021 SAFE Act (HB 1570, Act 626) is enforceable. Nothing later found. The law is not in the TSV, so there is no row to show it under.",
   "recheck": "quarterly",
   "issue": "transgender"
+ },
+ "2023:SB396": {
+  "status": "struck down",
+  "since": "2025-03-31",
+  "words": "Struck down by a federal judge in Mar 2025 (state appealing)",
+  "source": "https://www.axios.com/local/nw-arkansas/2025/04/03/arkansas-social-media-law-blocked",
+  "source_name": "Axios Northwest Arkansas",
+  "checked": "2026-12-22",
+  "note": "Act 689 (SB396) was permanently enjoined Mar 31, 2025 (Axios, Columbia GFoE). Arkansas's 8th Cir. appeal No. 25-1889 is still briefed and pending (state reply brief Feb 2026; Law360 Apr 2026); no appeals ruling found. The first pass's claim that it is consolidated with the Act 900/901 appeal was not confirmed.",
+  "recheck": "monthly",
+  "issue": "kidsonline"
+ },
+ "2025:SB611": {
+  "status": "blocked",
+  "since": "2026-04-20",
+  "words": "Blocked by a federal judge since Apr 2026 (state appealing)",
+  "source": "https://www.ualrpublicradio.org/local-regional-news/2026-04-20/federal-judge-blocks-reworked-arkansas-law-restricting-minors-social-media",
+  "source_name": "Little Rock Public Radio",
+  "checked": "2026-12-22",
+  "note": "Little Rock Public Radio and Axios (Apr 20-22, 2026): Judge Brooks preliminarily enjoined Act 900 on Monday Apr 20, 2026, a day before it took effect. Arkansas's combined 8th Cir. brief on Acts 900/901 was filed Aug 2026; no ruling found.",
+  "recheck": "monthly",
+  "issue": "kidsonline"
+ },
+ "2025:SB612": {
+  "status": "blocked",
+  "since": "2025-12-15",
+  "words": "Blocked by a federal judge since Dec 2025 (state appealing)",
+  "source": "https://www.mediapost.com/publications/article/414449/arkansas-addictive-practices-law-likely-unconsti.html",
+  "source_name": "MediaPost",
+  "checked": "2026-12-22",
+  "note": "MediaPost and Bloomberg Law report Judge Brooks preliminarily enjoined Act 901 in Dec 2025 (Dec 15, same day as the Louisiana ruling); Arkansas appealed and the 8th Cir. appeal is briefed with Act 900's. No appeals ruling found.",
+  "recheck": "monthly",
+  "issue": "kidsonline"
  }
 }

@@ -42,5 +42,18 @@
   "note": "Read the Statehouse News Bureau story: the Ohio Supreme Court stayed the 10th District's ruling in Apr 2025, so the minors' care ban (HB 68) is enforceable; sports part not challenged. Oral argument was Mar 24, 2026 and I found no decision. Added the month and shortened; set since to Apr 2025 (the article's date, not the stay date itself).",
   "recheck": "quarterly",
   "issue": "transgender"
+ },
+ "2023:HB33": {
+  "status": "blocked",
+  "since": "2026-08-17",
+  "words": "Appeals court ruled for Ohio June 2026; still blocked pending Supreme Court appeal",
+  "source": "https://netchoice.org/wp-content/uploads/2026/08/25-3371_Stay-Granted.pdf",
+  "source_name": "U.S. Court of Appeals for the Sixth Circuit (order; copy hosted by NetChoice)",
+  "checked": "2026-12-22",
+  "note": "The Sixth Circuit (No. 25-3371) reversed the Apr 2025 permanent injunction June 18, 2026 (AP, JURIST), denied rehearing Aug 5, and on Aug 17, 2026 stayed its mandate pending a cert petition. The Supreme Court extended the petition deadline to Jan 2, 2027 (26A557, Nov 30). Caution: a search summary of the CourtListener docket mentions a Nov 5, 2026 order denying a motion to extend the mandate stay; I could not open it, so confirm the law is still blocked before publishing.",
+  "recheck": "weekly",
+  "issue": "kidsonline",
+  "waiting_for": "NetChoice's Supreme Court petition (due Jan 2, 2027)",
+  "next_date": "2027-01-02"
  }
 }

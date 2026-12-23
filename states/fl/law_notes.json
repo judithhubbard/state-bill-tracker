@@ -64,5 +64,16 @@
   "note": "Read the Aug 14, 2025 News Service of Florida story: Judge Walker found the provision violates Title VII but issued no injunction and paused the case for the 11th Circuit's en banc Lange case, after the 11th Circuit reversed his injunction July 2, 2025. Reworded so a reader isn't told of a 'block' that no longer exists; the case is still live. Bill row matches (HB1069, the education bill containing the pronoun provision).",
   "recheck": "monthly",
   "issue": "transgender"
+ },
+ "2024:HB3": {
+  "status": "in effect again",
+  "since": "2026-10-14",
+  "words": "In effect; appeals court lifted the block Oct 2026 (suit continues)",
+  "source": "https://courthousenews.com/11th-circuit-sides-with-florida-over-social-media-ban-for-minors/",
+  "source_name": "Courthouse News Service",
+  "checked": "2026-12-22",
+  "note": "Courthouse News, JURIST and WJLA (Oct 14-15, 2026): a unanimous Eleventh Circuit panel (CCIA v. Uthmeier, No. 25-11881) reversed and vacated the preliminary injunction, finding HB 3 likely constitutional; enforcement may proceed while the case returns to district court.",
+  "recheck": "monthly",
+  "issue": "kidsonline"
  }
 }

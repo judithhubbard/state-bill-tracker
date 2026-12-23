@@ -31,5 +31,16 @@
   "note": "Read the Supreme Court docket 24-612 (Eknes-Tucker v. Marshall): 11th Circuit decision Aug 21, 2023, rehearing denied Aug 28, 2024, petition dismissed by stipulation June 6, 2025. Alabama's SB 184 (2022) is the law. The law is not in the TSV, so there is no row to show it under.",
   "recheck": "monthly",
   "issue": "transgender"
+ },
+ "2026:HB161": {
+  "status": "challenged",
+  "since": "2026-10-28",
+  "words": "Challenged in federal court Oct 2026; case paused for state rules",
+  "source": "https://www.fox10tv.com/2026/11/19/alabama-ag-asks-input-app-store-age-verification-rules-amid-lawsuit/",
+  "source_name": "WALA Fox 10",
+  "checked": "2026-12-22",
+  "note": "Fox 10 (Nov 19, 2026) and Bloomberg Government/MLex (Oct 28, 2026) report CCIA's M.D. Ala. suit over Act 2026-59 (HB161, effective Jan 1, 2027) and an agreement to pause it while the AG writes age-verification rules (RFI issued Nov 2026). No ruling found through Dec 22, 2026.",
+  "recheck": "monthly",
+  "issue": "kidsonline"
  }
 }

@@ -9,5 +9,18 @@
   "note": "WLOS confirms that on Jan 5, 2023 the SC Supreme Court held 3-2 that the 2021 Fetal Heartbeat Act (S 1) is unconstitutional. It was later replaced by S 474 (2023).",
   "recheck": "quarterly",
   "waiting_for": "nothing: struck down, replaced"
+ },
+ "2025:H3431": {
+  "status": "challenged",
+  "since": "2026-02-13",
+  "words": "Challenged in federal court since Feb 2026; in effect",
+  "source": "https://www.wltx.com/article/tech/south-carolinas-new-social-media-law-kids-under-16-changes-jan-1/101-0600a77f-d1de-4e77-838b-74177c96191e",
+  "source_name": "WLTX (Columbia)",
+  "checked": "2026-12-22",
+  "note": "SC Daily Gazette (Feb 13, 2026) reports the suit (D.S.C. No. 3:26-cv-00543). WLTX (Dec 10, updated Dec 13, 2026) says the preliminary-injunction request is still pending, with a hearing set for Jan 22, 2027 before Chief Judge Lydon; no ruling.",
+  "recheck": "weekly",
+  "issue": "kidsonline",
+  "waiting_for": "Ruling on blocking it (hearing Jan 22, 2027)",
+  "next_date": "2027-01-22"
  }
 }
