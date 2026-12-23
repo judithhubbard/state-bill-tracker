@@ -2772,7 +2772,16 @@ function soloAddress(b) {
     // (A shared "I oppose" link keeps its ?side= through a reload: 2026-12-05.)
     const u = new URL(billLink(b, linkSide(b)));
     history.replaceState(history.state, "", u.pathname + u.search);
+    soloTitle();
   } catch (e) {}
+}
+// (A bill of an older session comes here from its stored bill page, which sends it on to the session's page: the tab kept
+// the session's title, "New York Bill Tracker 2017–18", until 2026-12-22. The bill's, as the bill page words it: "NY A435
+// (2017–18): ...". The main session's bill page sets its own: data-bill-page.)
+function soloTitle() {
+  const de = document.documentElement, b = ONE != null ? BILLS[ONE] : null;
+  if (!ROOT || !b || !b.title || !de.classList.contains("solo") || de.hasAttribute("data-bill-page")) return;
+  document.title = `${STATE.code === "us" ? "U.S." : STATE.code === "chi" ? "Chicago" : STATE.code.toUpperCase()} ${SN(b.nums[0])} (${span(DATA.session)}): ${String(b.title).slice(0, 90)}`;
 }
 // (The bill's own address, /ny/bill/S7421, is served with html.solo already set, so the page doesn't change shape when the
 // script starts: lists_pages/bill_worker.js. So the guard is the "See all" line, not the class.)
@@ -10929,6 +10938,8 @@ function drawAll() {
   // One bill shown (#S7421, the "Showing one bill" chip): only the bill and the chip, without the list's count, share, sort
   // and filters, whose zeros read as wrong (2026-11-26, the owner). Clearing the chip brings them back.
   document.documentElement.classList.toggle("onebill", ONE != null && !EMBED);
+  // (Its title arrives with the rows part, after the first drawing: soloTitle() again each time.)
+  soloTitle();
   // A filter that reads a part not in yet (a text search, the vote filter ...) waits for it: the list says "Loading…"
   // until then.
   const missing = listNeeds();
@@ -13003,6 +13014,7 @@ const partiesOf = (p) => (Array.isArray(p) ? (p[0] && p[1] ? "DR" : p[0] ? "D" :
 function setRow(b, title, acts, T, more) {
   const s = (i) => (i < 0 ? null : T[i]);
   b.title = title;
+  if (ONE === b.idx) soloTitle();
   b.vers.forEach((v, k) => { v.actions = ((acts || [])[k] || []).map(([dt, t]) => [dayOf(dt), T[t]]); });
   if (more) {
     const [laws, comms, cosp, program, law, parties, mainTopic, vers, memo, comm, videos, pclass] = more;
