@@ -3321,11 +3321,15 @@ function statusParts(b) {
   } else if (b.stage === 4) {
     small = live && b.due ? `Sent ${fmtDate(D.deliv)} · ${dueWords(b.due)}` : `Sent ${fmtDate(D.deliv)}`;
   } else if (b.stage === 5) {
-    small = `${lawLine(b)}${b.chapter ? ` · ${lawNo(b.chapter)}` : ""}${partlyVetoed(b) ? " · part vetoed" : ""} · ${fmtDate(D.signed)}`;
+    // (Only what the "Became law" label doesn't say, 2026-12-23's busyness review: "Signed · Chapter 490 · Dec 19, 2026",
+    // "Without the Mayor's signature · Dec 19", not "Became law" over "Signed into law · ...".)
+    const how = lawLine(b).replace(/^Signed into law\b/, "Signed").replace(/^Became law\s*/, "");
+    small = [how && how[0].toUpperCase() + how.slice(1), b.chapter && lawNo(b.chapter), partlyVetoed(b) && "part vetoed", fmtDate(D.signed)].filter(Boolean).join(" · ");
   } else if (b.stage === 6) {
     // Nevada: a veto after the session goes back to the next regular session (STATE.vetoReturns).
     const back = STATE.vetoReturns?.(b);
-    small = (b.veto ? `Memo ${b.veto} · ` : "") + fmtDate(D.vetoed) + (back ? ` · ${back.short}` : "");
+    // (The veto memo's number only in the opened bill: it means nothing in a list. 2026-12-23.)
+    small = fmtDate(D.vetoed) + (back ? ` · ${back.short}` : "");
     // (An override under way, 2026-12-17: "House overrode 415–5 · Senate next", or "Override vote next".)
     if (!back && live && !UNI && vetoOpen(b)) {
       const done = vetoVotes(b).filter(voteCarried).pop();
@@ -3895,7 +3899,9 @@ function renderGov() {
   if ($("govDeskLine")) {
     const k = deskAll.length;
     $("govDeskLine").textContent = !k ? "" : `${num(k)} ${k === 1 ? "bill awaits" : "bills await"} a decision${nextDue ? `; ${k === 1 ? "its" : "the next"} deadline is about ${dueDay(nextDue)}` : ""}.`;
-    $("govDeskLine").hidden = !k;
+    // (Hidden since 2026-12-23's busyness review: the tile "1 on the desk" and the desk's own list, each bill with its
+    // deadline, say it. The counts in the Signed and Vetoed tabs only while searching: the tiles give the whole counts.)
+    $("govDeskLine").hidden = true;
   }
   if ($("pcTiles")) $("pcTiles").outerHTML = pcTiles(govTileList({ desk: deskAll.length, law: lawAll ? lawAll[3] : 0, lawWord: lawKind === "law" ? "became law" : "signed", vetoed: vetoAll ? vetoAll[3] : 0 }));
   if (GOV_Q && !found) { $("govRec").innerHTML = `<p class="muted">No bills match “${esc(GOV_Q)}”.</p>`; return; }
@@ -3925,7 +3931,7 @@ function renderGov() {
     </section>`}
     ${!shown ? "" : `<section>
       <h2>${esc(span(DATA.session))} session so far</h2>
-      <nav class="subtabs" aria-label="Decisions">${kinds.map(([k, label, l, whole]) => `<button type="button" data-govkind="${k}" aria-pressed="${k === GOV_KIND}">${esc(label)} (${govCount(l.length, whole)})</button>`).join("")}</nav>
+      <nav class="subtabs" aria-label="Decisions">${kinds.map(([k, label, l, whole]) => `<button type="button" data-govkind="${k}" aria-pressed="${k === GOV_KIND}">${esc(label)}${GOV_Q ? ` (${govCount(l.length, whole)})` : ""}</button>`).join("")}</nav>
       ${govList(GOV_KIND, shown[2])}
     </section>`}
     ${GOV_Q || !DATA.sessions.some((x) => x.session < DATA.session) ? "" : `<section>
@@ -11322,7 +11328,9 @@ function sponsHint(b) {
   const tally = (p) => groups.reduce((s, g) => s + g[1].filter((x) => x[2] === p).reduce((k, x) => k + x[1].length, 0), 0);
   const party = NOPARTY ? "" : grouped ? [["D", "Democrat"], ["R", "Republican"]].map(([p, w]) => [tally(p), w]).filter(([k]) => k).map(([k, w]) => `${num(k)} ${w}${k === 1 ? "" : "s"}`).join(", ")
     : partyTag(b).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace(/^.*?Sponsors?:\s*/i, "").trim();
-  const who = !leads.length ? "" : rest > 0 ? `${leads.join(", ")} and ${num(rest)} other${rest === 1 ? "" : "s"}` : andList(leads);
+  // (Not the lead sponsors again: the row's byline names them just above. "+5 others · 7 Democrats"; 2026-12-23's
+  // busyness review.)
+  const who = !leads.length ? "" : rest > 0 ? `+${num(rest)} other${rest === 1 ? "" : "s"}` : "";
   return [who, party].filter(Boolean).join(" · ");
 }
 // A large bill's fold says what's in it: "Its main parts: school vouchers, firearms, …" (in place of its formal title).

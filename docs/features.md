@@ -2529,3 +2529,11 @@ The beside-the-map finder says "Find an issue"; the small "All issues" link abov
   the town "Chicago" (Cook County is more than the city). tracker.html's cityLine(), yourlegs.js's `city`.
 - **Governors' photos in the party line's box: 56 pixels (2026-12-23, the owner asked why the Mayor's was so small; 40
   before).**
+
+- **Busyness review, first pass (2026-12-23, the owner approved before-and-after pictures):** a row's grey line says only
+  what its label doesn't ("Signed · Chapter 416 · Nov 24, 2026"; no veto memo number in lists); "Who sponsors it" gives
+  only the others and the parties ("+5 others · 7 Democrats"), the lead sponsors being named under the title; the
+  governor's page drops its desk sentence and the Signed/Vetoed tabs' counts except while searching. Kept on the owner's
+  word: the progress bars on laws and vetoes (they help scanning), "What it does" even when it repeats the title, the
+  front page's three points (her own lines).
+
