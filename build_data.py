@@ -1272,14 +1272,38 @@ p {{ margin: 0 0 12px; }} .muted {{ color: var(--muted); }} a {{ color: var(--li
 .who {{ display: flex; gap: 16px; align-items: center; margin: 20px 0 12px; }} .who > div:last-child {{ min-width: 0; }} .who p {{ margin: 0; }}
 .ph {{ width: 96px; height: 120px; border-radius: 4px; overflow: hidden; flex: none; background: var(--chip); }}
 .ph img {{ display: block; width: 100%; height: 100%; object-fit: cover; }}
+.site {{ display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; margin: 0 0 18px; }} .site a {{ font-weight: 500; }}
+.mast {{ border-bottom: 1px solid color-mix(in srgb, var(--muted) 30%, transparent); padding-bottom: 12px; }}
+.mast .name {{ font-size: 22px; font-weight: 800; margin: 0; }} .mast .name a {{ color: var(--fg); text-decoration: none; }}
+.follow {{ font: 600 15px system-ui, sans-serif; padding: 7px 16px; border-radius: 8px; border: 1px solid var(--link); background: none; color: var(--link); cursor: pointer; }}
+.follow[aria-pressed="true"] {{ background: var(--link); color: var(--bg); }}
 </style></head><body><main class="incoming">
-<a href="../">&larr; {P.SITE_NAME}</a>
+<!-- (The site's header, as a state page's: 2026-12-23, the owner asked where it was.) -->
+<nav class="site" aria-label="Site"><a href="../../">&larr; State Bill Tracker</a><a href="../../your-bills/">Your bills</a><a href="../../your-legislators/">Your legislators</a><a href="../../about/">About</a></nav>
+<header class="mast"><p class="name"><a href="../">{P.SITE_NAME}</a></p></header>
 <div class="who">{photo}<div>
 <h1>{html_escape(title)}</h1>
 <p class="muted">{party}{" · " if party else ""}{html_escape(line)}</p>
 </div></div>
 <p>New in {years}.{when} Their bills will be listed here.</p>
+<p><button type="button" class="follow" id="follow" aria-pressed="false">Follow</button> <span class="muted" id="followNote">Their bills will show in Your bills once they take office.</span></p>
 {f"<p>{reach}</p>" if reach else ""}{f'<p><a href="../{session}.html">All members in {years}</a></p>' if listed else ""}
+<script>
+// Follow now, before they take office (2026-12-23, the owner): the same record lists_pages/memberfollow.js keeps
+// (abt:memberfollows, "<st>:<slug>"), found by name and page address once their full page takes this one's place.
+(() => {{
+  const KEY = "abt:memberfollows", id = {json.dumps(f"{STATE}:{slug}")}, m = {json.dumps({"st": STATE, "slug": slug, "house": house, "name": x["name"], "title": TITLES[house]})};
+  const read = () => {{ try {{ return JSON.parse(localStorage.getItem(KEY) || "{{}}") || {{}}; }} catch (e) {{ return {{}}; }} }};
+  const btn = document.getElementById("follow"), show = () => {{ const on = !!read()[id]; btn.setAttribute("aria-pressed", String(on)); btn.textContent = on ? "Following" : "Follow"; }};
+  btn.addEventListener("click", () => {{
+    const o = read(), day = new Date().toISOString().slice(0, 10);
+    if (o[id]) delete o[id]; else o[id] = {{ ...m, since: day, seen: day, known: null }};
+    try {{ localStorage.setItem(KEY, JSON.stringify(o)); }} catch (e) {{}}
+    show();
+  }});
+  show();
+}})();
+</script>
 </main></body></html>
 """
 

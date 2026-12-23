@@ -1263,6 +1263,8 @@ a.phone:hover { text-decoration-color: currentColor; }
 .howpic .lb { font: 700 14px var(--display); fill: var(--ink); }
 .howpic .lb.law { fill: var(--law-c); font-size: 15px; }
 .howpic .sm { font: 12px var(--body); fill: var(--ink-2); }
+.howpic .sm.now { fill: var(--ink); font-weight: 600; }
+.howpic .later { opacity: .45; }
 .howpic .bg { fill: var(--sheet); }
 .howpic .ar { fill: none; stroke: var(--refer); stroke-width: 2; stroke-linecap: round; }
 .howpic .ar.dash { stroke-dasharray: 4 4; }
@@ -2794,7 +2796,7 @@ function soloAddress(b) {
 function soloTitle() {
   const de = document.documentElement, b = ONE != null ? BILLS[ONE] : null;
   if (!ROOT || !b || !b.title || !de.classList.contains("solo") || de.hasAttribute("data-bill-page")) return;
-  document.title = `${STATE.code === "us" ? "U.S." : STATE.code === "chi" ? "Chicago" : STATE.code.toUpperCase()} ${SN(b.nums[0])} (${span(DATA.session)}): ${String(b.title).slice(0, 90)}`;
+  document.title = `${STATE.code === "us" ? "U.S." : STATE.code === "chi" ? "Chicago" : STATE.code === "sea" ? "Seattle" : STATE.code.toUpperCase()} ${SN(b.nums[0])} (${span(DATA.session)}): ${String(b.title).slice(0, 90)}`;
 }
 // (The bill's own address, /ny/bill/S7421, is served with html.solo already set, so the page doesn't change shape when the
 // script starts: lists_pages/bill_worker.js. So the guard is the "See all" line, not the class.)
@@ -3595,12 +3597,15 @@ function myReps() {
   // A district can have more than one Assembly member (New Jersey's have two). New Hampshire's towns vote in all their
   // House districts (STATE.townInAllDistricts: their own and a "floterial" one over them and their neighbors).
   const town = STATE.townInAllDistricts && c.town ? DATA.towns?.find((t) => townKey(t) === c.town) : null;
-  // Members elected at large (the District's Council: STATE.atLarge, their district's number) represent everyone.
+  // Members elected at large (the District's Council: STATE.atLarge, their district's number; Seattle's two citywide
+  // positions, a list) represent everyone.
   const also = (h) => (h !== LOW ? [] : town ? town[3].map(([d]) => d) : STATE.townInAllDistricts ? (c.also || []) : [])
-    .concat(h === LOW && STATE.atLarge ? [STATE.atLarge] : []);
+    .concat(h === LOW ? atLargeSeats() : []);
   return BOTH.flatMap((h) => LEGS.filter((L) => L.house === h && (L.district === +c[h] || also(h).includes(L.district))))
     .map((L) => ({ title: L.title, name: L.name, house: L.house, last: lastName(L.name) }));
 }
+// The districts of members elected at large (STATE.atLarge: one number, the District's 9, or a list, Seattle's [8, 9]).
+const atLargeSeats = () => (STATE.atLarge ? [].concat(STATE.atLarge) : []);
 // Seats left vacant (a member died or resigned: the profile's VACANT, DATA.vacant) among the visitor's districts:
 // ["Senate District 35: vacant"]. (2026-11-27: Andrea Stewart-Cousins's seat.)
 function vacantReps() {
@@ -4068,13 +4073,13 @@ function renderTownReps(box) {
   // (A state's own word for a district: the District of Columbia's wards, STATE.districtWord; members elected at large,
   // STATE.atLarge, aren't a choice: they represent everyone, STATE.atLargeLine.)
   const DW = STATE.districtWord || "District";
-  const districts = [...new Set(LEGS.map((L) => L.district))].filter((d) => d !== STATE.atLarge).sort((a, b) => a - b);
+  const districts = [...new Set(LEGS.map((L) => L.district))].filter((d) => !atLargeSeats().includes(d)).sort((a, b) => a - b);
   const who = (d) => LEGS.filter((L) => L.district === d).sort((a, b) => (a.house === b.house ? 0 : a.house === "S" ? -1 : 1)).map((L) => shortName(L.name)).join(", ");
   const distOpts = `<option value="">Choose your ${DW.toLowerCase()}</option>` + districts.map((d) => `<option value="${d}"${d === c?.S ? " selected" : ""}>${DW} ${d}: ${esc(who(d))}</option>`).join("");
   const where = !town ? "" : town[2].length > 1
     ? `${esc(named(town))} is split between ${andList(town[2].map(([d]) => `${DW} ${d}`))}. ${STATE.addressLookup && ROOT ? "Look up your address, or pick yours below." : "Pick yours below."}`
     : `${esc(named(town))} is in ${DW} ${town[2][0][0]}.`;
-  const atLarge = STATE.atLarge && STATE.atLargeLine ? `<p class="muted">${STATE.atLargeLine(LEGS.filter((L) => L.district === STATE.atLarge).map((L) => esc(L.name)))}</p>` : "";
+  const atLarge = STATE.atLarge && STATE.atLargeLine ? `<p class="muted">${STATE.atLargeLine(LEGS.filter((L) => atLargeSeats().includes(L.district)).map((L) => esc(L.name)))}</p>` : "";
   box.innerHTML = `<div class="repsel"><label>${esc(TOWN_WORD)} <select id="repT">${townOpts}</select></label> <label>${esc(DW)} <select id="repD">${distOpts}</select></label></div>
     ${where ? `<p class="muted">${where}</p>` : ""}${atLarge}
     ${repFindHtml()}`;
@@ -12694,6 +12699,12 @@ function renderHowPic() {
   const items = (STATE.unsigned || []).map((u) => { const t = (u.term || "").replace(/ /g, " ");
     return { dies: !!u.dies, text: (u.dies || u.law).replace(u.term || "\u0000", t), tip: u.tip || "", term: t }; });
   const lawLines = items.filter((u) => !u.dies), dies = items.find((u) => u.dies);
+  // Which one applies today (2026-12-23, the owner: in late December New York's 10 days were misleading, since a bill sent
+  // then dies unsigned): once the Legislature has adjourned for the year (WR.standing()'s adjourned, or the state's own
+  // STATE.pocketNow(today)), the pocket veto's line says "Now:" and the 10-day lines fade.
+  let pocketNow = false;
+  try { pocketNow = !!dies && !!DATA?.current && (STATE.pocketNow ? STATE.pocketNow(new Date()) : !!WR.standing({ stage: 4 }).adjourned); } catch (e) {}
+  if (pocketNow) dies.text = `Now: ${dies.text.charAt(0).toLowerCase()}${dies.text.slice(1)}`;
   const over = typeof STATE.override === "string" ? { t: STATE.override } : STATE.override || { t: "Two-thirds can override" };
 
   // Words split at a colon, then at spaces, to lines of at most `max` letters.
@@ -12743,7 +12754,7 @@ function renderHowPic() {
     if (dies) out.push(arrow(id, g.gx, g.gy, g.dx, g.dy, R, 16));
     out.push(chip(g.sx, g.sy, "Signs it", "tag sign", 70));
     let y = g.sy + 32;
-    for (const u of lawLines) { const L = wrapWords(u.text, g.wrapLaw); out.push(note(g.sx, y, L, u.tip, "sm", u.term)); y += L.length * 15 + 6; }
+    for (const u of lawLines) { const L = wrapWords(u.text, g.wrapLaw); out.push(`<g${pocketNow ? ' class="later"' : ""}>${note(g.sx, y, L, u.tip, "sm", u.term)}</g>`); y += L.length * 15 + 6; }
     out.push(node(g.gx, g.gy, R, "g", "gov"), node(g.lx, g.ly, R + 2, "l", "law"), node(g.vx, g.vy, 18, "v", "no"));
     // (What the governor does first, where the state says: New York's office requests each bill. STATE.govNote.)
     out.push(text(g.glx, g.gly, EXEC.The, "lb", g.ganchor || "middle", STATE.govNote || ""));
@@ -12753,7 +12764,7 @@ function renderHowPic() {
       const D = wrapWords(dies.text, g.wrapDies), dy = g.dly === "above" ? g.dy - 22 - (D.length - 1) * 15 : g.dy + 36;
       // (A long label above the node: the picture grows upward to hold its first line, 2026-11-28.)
       if (g.dly === "above") HOWPIC_TOP = Math.min(HOWPIC_TOP, dy - 16);
-      out.push(node(g.dx, g.dy, 16, "x", "no"), text(g.dx, dy, D, "sm", "middle", dies.tip, dies.term));
+      out.push(node(g.dx, g.dy, 16, "x", "no"), text(g.dx, dy, D, pocketNow ? "sm now" : "sm", "middle", dies.tip, dies.term));
     }
     return out.join("");
   };

@@ -17,6 +17,9 @@ const STATE = {
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.
   tracks: "twins",
   unsigned: [{ law: "Not signed in 10 days: becomes law (rare)", tip: "Not counting Sundays. The 10 days start when the bill reaches the governor, which in New York is when the governor's office asks for it. From 2017 to 2026 no bill became law this way." }, { dies: "Sent at the end of the year, not signed in 30 days: dies (pocket veto, rare)", term: "at the end of the year", tip: "Going home in June is a recess, not an adjournment: the Legislature's year ends in late December. Bills it sends in those last days get 30 days from then, and one left unsigned dies, with no veto to override. One to five bills a session end this way." }],
+  // When the pocket veto is the rule for a bill sent now (How's picture, tracker.html's pocketNow): a bill sent in the last
+  // 10 days of the Legislature's year (it ends in late December; June is a recess) gets 30 days, and dies unsigned.
+  pocketNow: (d) => d.getMonth() === 11 && d.getDate() >= 20,
   // The governor's step in How's picture: what happens in practice (2026-11-28, the owner).
   govNote: "The governor's office requests each bill when it's ready to act, any day through December. The governor then signs or vetoes it.",
   override: "Two-thirds can override",
