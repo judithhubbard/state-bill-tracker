@@ -1,5 +1,5 @@
 {
- "_about": "Winners of California's 80 Assembly seats and the 20 even-numbered Senate seats, November 3, 2026 (states/ca/elected.py): Wikipedia's summary tables and Brownstein Hyatt Farber Schreck's client alert, which agree on 91 seats; the other nine are an early leader or a misspelling in the alert, each settled by a later report (the seat's note). The odd-numbered Senate seats weren't up. Not yet checked against the Secretary of State's certified Statement of Vote (due December 11).",
+ "_about": "Winners of California's 80 Assembly seats and the 20 even-numbered Senate seats, November 3, 2026 (states/ca/elected.py): Wikipedia's summary tables and Brownstein Hyatt Farber Schreck's client alert, which agree on 91 seats; the other nine are an early leader or a misspelling in the alert, each settled by a later report (the seat's note). The odd-numbered Senate seats weren't up. Checked 2026-12-23 against the Secretary of State's certified Statement of Vote (sos.ca.gov, 55-state-senator.pdf and 60-state-assembly.pdf): all 100 winners and parties the same (A:72, Kluwe by 933 votes).",
  "sources": [
   "https://en.wikipedia.org/wiki/2026_California_State_Assembly_election",
   "https://en.wikipedia.org/wiki/2026_California_State_Senate_election",
