@@ -110,6 +110,72 @@ def issues_of(r):
     return sorted(i for i in got if i in known and i not in bad and "*" not in bad)
 
 
+# ---- After the comments close (the owner, 2026-12-23: "Comments closed", kept a year, with what became of each) ----
+# Every rule once listed is kept in "closed" for a year after its deadline. Once a day each, the Federal Register's
+# documents with the same regulation number (RIN) published after it say what happened: a final rule (type "Rule": its
+# preamble answers the significant comments), a withdrawal, a revised proposal, or the comments reopened.
+KEEP_DAYS = 365
+CHECKS_A_RUN = 60
+
+
+def outcome(r, today):
+    """{"out": "final"|"withdrawn"|"revised"|"reopened"|"", "date", "url", "until"} from the documents after r."""
+    seen, found = set(), []
+    for rin in r.get("rins") or []:
+        q = [("per_page", "50"), ("order", "oldest"), ("conditions[regulation_id_number]", rin),
+             ("conditions[publication_date][gte]", r.get("published") or "2000-01-01")] + \
+            [("fields[]", f) for f in ("document_number", "type", "action", "publication_date", "html_url", "comments_close_on", "title")]
+        d = get(API + "?" + urllib.parse.urlencode(q))
+        time.sleep(1)
+        for x in d.get("results") or []:
+            if x["document_number"] == r["doc"] or x["document_number"] in seen or (x.get("publication_date") or "") > today.isoformat():
+                continue
+            seen.add(x["document_number"])
+            found.append(x)
+    best = {"out": ""}
+    rank = {"final": 4, "withdrawn": 3, "revised": 2, "reopened": 1}
+    for x in found:
+        act = (x.get("action") or "").lower()
+        if "correct" in act:
+            continue
+        if x.get("type") == "Rule":
+            kind = "final"
+        elif "withdraw" in act:
+            kind = "withdrawn"
+        elif x.get("type") == "Proposed Rule" and re.search(r"reopen|extension|extend", act):
+            kind = "reopened"
+        elif x.get("type") == "Proposed Rule" and re.search(r"supplemental|revised|proposed rule", act):
+            kind = "revised"
+        else:
+            continue
+        if rank[kind] >= rank.get(best["out"], 0):
+            best = {"out": kind, "date": x.get("publication_date"), "url": x.get("html_url"),
+                    "until": x.get("comments_close_on") or ""}
+    return best
+
+
+def closed_rules(prev, open_docs, today):
+    """The rules listed before whose comments have closed, kept a year, each checked once a day for an outcome."""
+    keep = {}
+    for x in (prev.get("closed") or []) + (prev.get("rules") or []):
+        if x["doc"] in open_docs or not x.get("due") or x["due"] >= today.isoformat():
+            continue
+        if (today - date.fromisoformat(x["due"])).days > KEEP_DAYS:
+            continue
+        keep.setdefault(x["doc"], x)
+    n = 0
+    for x in sorted(keep.values(), key=lambda x: x.get("checked", "")):
+        if x.get("checked") == today.isoformat() or x.get("out") == "final" or n >= CHECKS_A_RUN:
+            continue
+        n += 1
+        try:
+            x.update(outcome(x, today))
+            x["checked"] = today.isoformat()
+        except Exception as e:
+            print(f"rules: {x['doc']}'s outcome wasn't read ({type(e).__name__}); next run")
+    return sorted(keep.values(), key=lambda x: x["due"], reverse=True)
+
+
 def main():
     today = datetime.now(ZoneInfo("America/New_York")).date()
     try:
@@ -133,14 +199,25 @@ def main():
             "published": r.get("publication_date"), "url": r.get("html_url"),
             "regdoc": info.get("document_id") or "", "docket": info.get("docket_id") or "",
             "comments": info.get("comments_count"), "issues": ids,
+            "rins": r.get("regulation_id_numbers") or [],
         })
     out.sort(key=lambda x: (x["due"] or "9999", x["title"]))
     waiting = [x["doc"] for x in out if not x["line"]]
     if waiting:
         print(f"rules: LOOK {len(waiting)} without a plain line yet (states/us/rule_lines.json): {', '.join(waiting)}")
+    try:
+        prev = json.load(open(OUT))
+    except (OSError, ValueError):
+        prev = {}
+    closed = closed_rules(prev, {x["doc"] for x in out}, today)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump({"fetched": datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d %H:%M"),
-               "open": len(rules), "technical": skipped, "rules": out}, open(OUT, "w"), indent=1, ensure_ascii=False)
+               "open": len(rules), "technical": skipped, "rules": out, "closed": closed}, open(OUT, "w"), indent=1, ensure_ascii=False)
+    if closed:
+        outs = {}
+        for x in closed:
+            outs[x.get("out") or "none yet"] = outs.get(x.get("out") or "none yet", 0) + 1
+        print("rules: comments closed on " + ", ".join(f"{n} {k}" for k, n in outs.items()))
     per = {}
     for x in out:
         for i in x["issues"]:

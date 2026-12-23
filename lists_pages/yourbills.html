@@ -1979,7 +1979,7 @@ async function connectNamed(slug, key, w) {
 // Every action logged in this browser, in every state (each state's page keeps its own: abt:<st>:log), newest first, as
 // one list under the starred bills (watchrows.js's actionsHtml(), as a state's Watchlist tab lists its own); each line
 // opens its bill in place, the person's own card (embed.js's Opener). A filter by state, and "Copy as text".
-let ACTS = [], ACT_ONLY = "";
+let ACTS = [], ACT_ONLY = "", RULE_FATE = null;
 function readLogs() {
   const out = [];
   try {
@@ -2005,9 +2005,18 @@ async function drawActs() {
   let rl = {};
   try { rl = JSON.parse(localStorage.getItem("abt:rules:log") || "{}") || {}; } catch (e) {}
   const now = new Date().toISOString().slice(0, 10), mdy = (d) => new Date(`${d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  // (What became of each rule after its comments closed: /rules/status.json, issues_site.py's write_all_rules(),
+  // {doc: [due, outcome, its day, its link]}; read once, only when a rule was commented on.)
+  if (Object.keys(rl).length && !RULE_FATE) { try { const r = await fetch("/rules/status.json"); RULE_FATE = r.ok ? await r.json() : {}; } catch (e) { RULE_FATE = {}; } }
+  const FATE = { final: "final rule published", withdrawn: "withdrawn", revised: "a revised proposal came out", reopened: "comments reopened" };
+  const nowOf = (doc, due) => {
+    const [, out, day] = (RULE_FATE || {})[doc] || [];
+    if (out && FATE[out]) return `${FATE[out]}${day ? ` ${mdy(day)}` : ""}`;
+    return due ? (due >= now ? `comments close ${mdy(due)}` : "comments closed, no final rule yet") : "";
+  };
   const rules = Object.entries(rl).flatMap(([doc, es]) => (Array.isArray(es) ? es : []).filter((e) => e && /^\d{4}-\d\d-\d\d$/.test(e.d || "")).map((e) => ({
     id: `act-rule-${e.id}`, st: "rule", rule: true, bill: `rule:${doc}`, d: e.d, eid: e.id || 0, how: "Comment", who: e.who || "", note: "",
-    num: "", title: e.title || doc, now: e.due ? (e.due >= now ? `comments close ${mdy(e.due)}` : "comments closed") : "", href: e.href || "", cur: true, msg: "" })));
+    num: "", title: e.title || doc, now: nowOf(doc, e.due), href: e.href || "", cur: true, msg: "" })));
   ACTS = rules.concat(logs.map(({ st, session, num, e }) => {
     const x = by.get(crossKey(st, session, num));
     return { id: `act-${st}-${e.id}`, st, session, bill: crossKey(st, session, num), d: e.d, eid: e.id || 0, how: e.how || "", who: e.who || "", note: e.note || "",

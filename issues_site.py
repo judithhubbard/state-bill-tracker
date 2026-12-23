@@ -2469,17 +2469,37 @@ FOLLOW_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists
 _RULES = None
 
 
-def rules_for(iid):
+def _load_rules():
+    """(open, closed): the rules whose comments are open today, and those closed in the last year (rules.py's
+    "closed", with what became of each; a rule whose deadline passed since the last download joins them here)."""
     global _RULES
     if _RULES is None:
         try:
             d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "us", "rules.json"), encoding="utf-8"))
-            from datetime import date
-            today = date.today().isoformat()
-            _RULES = [r for r in d.get("rules", []) if (r.get("due") or "") >= today]
         except (OSError, ValueError):
-            _RULES = []
-    return [r for r in _RULES if iid in r.get("issues", [])]
+            d = {}
+        from datetime import date
+        today = date.today().isoformat()
+        rs = d.get("rules", [])
+        _RULES = ([r for r in rs if (r.get("due") or "") >= today],
+                  sorted([r for r in rs if (r.get("due") or "9999") < today] + d.get("closed", []), key=lambda r: r.get("due") or "", reverse=True))
+    return _RULES
+
+
+def rules_for(iid):
+    return [r for r in _load_rules()[0] if iid in r.get("issues", [])]
+
+
+def closed_for(iid):
+    return [r for r in _load_rules()[1] if iid in r.get("issues", [])]
+
+
+def rule_fate(r):
+    """What became of a rule after its comments closed, in words, with its link: ("Final rule published Apr 2, 2027", url)."""
+    words = {"final": "Final rule published", "withdrawn": "Withdrawn", "revised": "A revised proposal came out", "reopened": "Comments reopened"}
+    if not r.get("out") in words:
+        return "", ""
+    return f'{words[r["out"]]}{" " + day(r["date"]) if r.get("date") else ""}', r.get("url") or ""
 
 
 def rules_link(iid, one=None):
@@ -2507,6 +2527,11 @@ RULES_CSS = """
 .rcard .rdid { font: inherit; background: none; border: 0; padding: 0; color: var(--navy); text-decoration: underline; cursor: pointer; }
 .rcard .rdone { color: var(--st-5-ink); font-weight: 600; } .rcard .rdone button { font: inherit; font-weight: 400; background: none; border: 0; padding: 0; color: var(--navy); text-decoration: underline; cursor: pointer; margin-left: 6px; }
 .rcard .cn, .rcard .cn a { color: var(--ink-2); }
+.rclosed { margin: 26px 0 0; max-width: 860px; } .rclosed > summary { cursor: pointer; font-weight: 700; font-size: 17px; margin-bottom: 10px; color: var(--ink); }
+.rcard .due.shut { color: var(--ink-2); font-weight: 600; } .rcard .fate { color: var(--ink); } .rcard .fate a { color: var(--navy); }
+.rnone { color: var(--ink-2); max-width: 760px; }
+.rfind { margin: 0 0 18px; } .rfind input { width: min(420px, 100%); font: inherit; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink); }
+.rcard .ron { grid-column: 1 / -1; font-size: 13.5px; color: var(--ink-2); margin-top: 8px; } .rcard .ron a { color: var(--navy); }
 .rsrc { color: var(--ink-2); font-size: 13.5px; margin: 12px 0 0; max-width: 860px; }
 @media (max-width: 560px) { .rcard { grid-template-columns: 1fr; } .rcard .due { grid-column: 1; grid-row: auto; justify-self: start; } }
 """
@@ -2521,6 +2546,7 @@ RULES_JS = """<script>
   const md = (d) => new Date(`${d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   function draw(li) {
     const es = read()[li.dataset.doc] || [], box = li.querySelector(".rdidbox");
+    if (li.dataset.closed) { box.innerHTML = es.length ? `<span class="rdone">&check; You commented ${md(es[es.length - 1].d)}</span>` : ""; return; }
     box.innerHTML = es.length ? `<span class="rdone">&check; You commented ${md(es[es.length - 1].d)}<button type="button" data-undo>Undo</button></span>`
       : `<button type="button" class="rdid" data-did>I did this</button>`;
   }
@@ -2545,7 +2571,24 @@ RULES_JS = """<script>
 </script>"""
 
 
-def rule_card(r):
+_ISSUE_NAMES = {i["id"]: i["name"] for i in issues.ISSUES}
+
+
+def rule_on(r, up):
+    """'On: Child care · Immigration', each the issue's rules page (the all-rules page's cards)."""
+    return ('<span class="ron">On ' + " &middot; ".join(f'<a href="{up}issues/{i}/rules/">{e(_ISSUE_NAMES[i])}</a>' for i in r.get("issues", []) if i in _ISSUE_NAMES) + "</span>")
+
+
+def rule_card(r, closed=False, on=""):
+    if closed:
+        said, url = rule_fate(r)
+        word = {"final": "How the agency answered comments", "withdrawn": "The notice"}.get(r.get("out") or "", "Read it")
+        fate = (f'{e(said)} &middot; <a href="{e(url)}">{word} &rsaquo;</a>' if said and url else "No final rule yet")
+        why = f'<span class="why">{e(r["line"])}</span>' if r.get("line") else ""
+        return (f'<li class="rcard closed" data-doc="{e(r["doc"])}" data-closed="1">'
+                f'<span class="ag">{e(r.get("agency") or "")}</span><span class="due shut">Comments closed {e(day(r["due"]))}</span>'
+                f'<span class="t"><a href="{e(r.get("url") or "")}">{e(r["title"])}</a></span>{why}'
+                f'<span class="ract"><span class="fate">{fate}</span><span class="rdidbox"></span></span>{on}</li>')
     due = day(r["due"]).rsplit(",", 1)[0] if r.get("due") else ""
     comment = f'https://www.regulations.gov/commenton/{r["regdoc"]}' if r.get("regdoc") else r["url"]
     n = r.get("comments")
@@ -2555,13 +2598,13 @@ def rule_card(r):
             f'<span class="ag">{e(r["agency"])}</span><span class="due">Comments due {e(due)}</span>'
             f'<span class="t"><a href="{e(r["url"])}">{e(r["title"])}</a></span><span class="why">{e(r.get("line") or "")}</span>'
             f'<span class="ract"><a class="cbtn" href="{e(comment)}">Comment &rsaquo;</a><span class="rdidbox"></span>'
-            f'{f"<span class=cn>{seen}</span>" if seen else ""}</span></li>')
+            f'{f"<span class=cn>{seen}</span>" if seen else ""}</span>{on}</li>')
 
 
 def write_rules(site, issue):
     """/issues/<id>/rules/: the issue's rules open for comment, or nothing (and no page) when none is."""
-    iid, rs = issue["id"], rules_for(issue["id"])
-    if not rs:
+    iid, rs, shut = issue["id"], rules_for(issue["id"]), closed_for(issue["id"])
+    if not rs and not shut:
         return 0
     name = issue["name"]
     title = f"{name}: rules open for comment"
@@ -2570,11 +2613,13 @@ def write_rules(site, issue):
                                            site_meta.root() + f"issues/{iid}/rules/") + site_meta.analytics(), css=css() + RULES_CSS) + f"""
 <p class="crumbs"><a href="../../../">State Bill Tracker</a> / <a href="../../">Issues</a> / <a href="../">{e(name)}</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>
 <div class="titlerow"><h1>Rules open for comment</h1></div>
-<p class="rback"><a href="../">&larr; {e(name)} bills</a></p>
+<p class="rback"><a href="../">&larr; {e(name)} bills</a> &middot; <a href="../../../rules/">All rules open for comment</a></p>
 <p class="lede rlede">Rules federal agencies have proposed. Anyone can comment before the deadline.</p>
 <ul class="rtips"><li>Comments are public, usually with your name.</li><li>It isn&rsquo;t a vote: say how the rule would affect you, with specifics.</li><li>Comments are due by 11:59 p.m. Eastern on the day shown, and the agency must answer significant comments when it makes the rule final.</li></ul>
-<h2 style="font-size:19px;margin:0 0 10px">Federal agencies</h2>
-<ul class="rcards">{"".join(rule_card(r) for r in rs)}</ul>
+{f"""<h2 style="font-size:19px;margin:0 0 10px">Federal agencies</h2>
+<ul class="rcards">{"".join(rule_card(r) for r in rs)}</ul>""" if rs else '<p class="rnone">No rules on this issue are open for comment right now.</p>'}
+{f"""<details class="rclosed"><summary>Comments closed ({len(shut)})</summary>
+<ul class="rcards">{"".join(rule_card(r, True) for r in shut)}</ul></details>""" if shut else ""}
 <p class="rsrc">Each line on what a rule would do is from the agency&rsquo;s summary in the Federal Register.</p>
 </main>
 {RULES_JS}
@@ -2584,6 +2629,60 @@ def write_rules(site, issue):
     os.makedirs(os.path.join(site, "issues", iid, "rules"), exist_ok=True)
     open(os.path.join(site, "issues", iid, "rules", "index.html"), "w", encoding="utf-8").write(body)
     return len(rs)
+
+
+def write_all_rules(site):
+    """/rules/: every rule on any issue, open ones soonest deadline first, each naming its issues, and those closed in the
+    last year folded below (the owner, 2026-12-23); /rules/status.json: each rule's deadline and what became of it, for
+    Your bills' Your actions ({document number: [due, outcome, its day, its link]})."""
+    op, shut = _load_rules()
+    os.makedirs(os.path.join(site, "rules"), exist_ok=True)
+    json.dump({r["doc"]: [r.get("due") or "", r.get("out") or "", r.get("date") or "", r.get("url") or ""] for r in shut + op},
+              open(os.path.join(site, "rules", "status.json"), "w"), separators=(",", ":"))
+    title = "Rules open for comment"
+    body = HEAD.format(title=e(f"{title} · State Bill Tracker"), desc=e("Federal rules that agencies have proposed and are taking public comments on, on the issues State Bill Tracker follows, with deadlines."),
+                       meta=site_meta.tags(f"{title} · State Bill Tracker", "Federal rules that agencies have proposed and are taking public comments on, with deadlines.", site_meta.root() + "rules/") + site_meta.analytics(),
+                       css=css() + RULES_CSS) + f"""
+<p class="crumbs"><a href="../">State Bill Tracker</a> / <a href="../issues/">Issues</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>
+<div class="titlerow"><h1>{title}</h1></div>
+<p class="lede rlede">Rules federal agencies have proposed on the issues this site follows. Anyone can comment before the deadline.</p>
+<ul class="rtips"><li>Comments are public, usually with your name.</li><li>It isn&rsquo;t a vote: say how the rule would affect you, with specifics.</li><li>Comments are due by 11:59 p.m. Eastern on the day shown, and the agency must answer significant comments when it makes the rule final.</li></ul>
+<p class="rfind"><input id="rfind" type="search" placeholder="Find a rule" aria-label="Find a rule" autocomplete="off"></p>
+<p class="rnone" id="rnomatch" hidden>No rule matches.</p>
+{f"""<h2 style="font-size:19px;margin:0 0 10px" id="rhopen">Federal agencies</h2>
+<ul class="rcards" id="ropen">{"".join(rule_card(r, on=rule_on(r, "../")) for r in op)}</ul>""" if op else '<p class="rnone">No rules on the issues this site follows are open for comment right now.</p>'}
+{f"""<details class="rclosed"><summary>Comments closed ({len(shut)})</summary>
+<ul class="rcards">{"".join(rule_card(r, True, rule_on(r, "../")) for r in shut)}</ul></details>""" if shut else ""}
+<p class="rsrc">Each line on what a rule would do is from the agency&rsquo;s summary in the Federal Register.</p>
+</main>
+{RULES_JS}
+<script>
+// Find a rule: the cards holding every word typed (title, agency, its line, its issues); the closed ones open when one
+// matches (the owner, 2026-12-23: the closed list can reach a year's rules).
+(() => {{
+  const box = document.getElementById("rfind"), det = document.querySelector("details.rclosed");
+  if (!box) return;
+  const cards = [...document.querySelectorAll(".rcard")];
+  const go = () => {{
+    const ws = box.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    let open = 0, shut = 0;
+    for (const c of cards) {{
+      const ok = ws.every((w) => c.textContent.toLowerCase().includes(w));
+      c.hidden = !ok;
+      if (ok) c.dataset.closed ? shut++ : open++;
+    }}
+    for (const id of ["ropen", "rhopen"]) {{ const el = document.getElementById(id); if (el) el.hidden = ws.length > 0 && !open; }}
+    if (det) {{ det.hidden = ws.length > 0 && !shut; if (ws.length && shut) det.open = true; }}
+    document.getElementById("rnomatch").hidden = !ws.length || open + shut > 0;
+  }};
+  box.addEventListener("input", go);
+  if (box.value) go();
+}})();
+</script>
+</body>
+</html>
+"""
+    open(os.path.join(site, "rules", "index.html"), "w", encoding="utf-8").write(body)
 
 
 FOLLOW_CSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "issuefollow.css")).read()
@@ -2784,7 +2883,7 @@ def main(site):
                         meta=site_meta.tags("Issues across the states · State Bill Tracker", f"{lede} {idx_facts}", site_meta.root() + "issues/") + site_meta.analytics()) + f"""
 <p class="crumbs"><a href="../">State Bill Tracker</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>
 <h1>Issues across the states</h1>
-<p class="lede">{e(lede).replace("the same issue", iterm("the same issue", "Found by words in bills' titles and summaries. Congress is on each issue's page."), 1)}</p>
+<p class="lede">{e(lede).replace("the same issue", iterm("the same issue", "Found by words in bills' titles and summaries. Congress is on each issue's page."), 1)}{f' <a href="../rules/">{len(_load_rules()[0])} federal rule{"" if len(_load_rules()[0]) == 1 else "s"} open for comment &rsaquo;</a>' if _load_rules()[0] else ""}</p>
 <script>document.documentElement.classList.add("js")</script>
 <div class="itools"><input id="find" type="search" placeholder="Find an issue" aria-label="Find an issue" autocomplete="off"></div>
 <p class="inone" id="none" hidden>No issue by that name.</p>
@@ -2819,6 +2918,7 @@ def main(site):
 </html>
 """
     open(os.path.join(site, "issues", "index.html"), "w", encoding="utf-8").write(index)
+    write_all_rules(site)
     json.dump({"years": years, "thin": thin_years, "cover": cover, "lightst": lightst, "spans": spans, "states": len(states),
                "default": default, "open": opened, "nodata": nodata, "groups": issues.GROUPS, "issues": summary},
               open(os.path.join(site, "issues", "summary.json"), "w"), ensure_ascii=False, separators=(",", ":"))

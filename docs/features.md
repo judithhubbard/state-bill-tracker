@@ -2555,6 +2555,14 @@ The beside-the-map finder says "Find an issue"; the small "All issues" link abov
   the comment in this browser (abt:rules:log, {document number: [entries]}); Your bills' Your actions lists it as a
   RULE line linking back ("Commented to ... · comments close Jan 11"; "1 action on 1 rule"). Regulations.gov's key
   (REGULATIONS_GOV_KEY, ~/.regulations_gov_key; the owner's, 2026-12-23) is for the plain-language summaries agencies
-  now post with some rules: none readable yet on 2026-12-23. Next (notes/todo.md): state rules on the same page,
-  starring a rule, the final rule's follow-up.
+  now post with some rules: none readable yet on 2026-12-23. A rule without a checked line shows its title alone, and the
+  download's log lists those waiting (LOOK). After the deadline (the same day, before the first closed on Dec 30): rules.py
+  keeps every rule it listed in "closed" for a year (KEEP_DAYS) and once a day reads the Federal Register's later
+  documents with the same RIN (outcome(): a final rule, withdrawn, a revised proposal, comments reopened); each rules
+  page folds "Comments closed (N)" below the open ones, each with what became of it ("Final rule published Dec 1, 2026 ·
+  How the agency answered comments ›", "No final rule yet") and "✓ You commented" where the visitor did. /rules/
+  (write_all_rules()) lists every rule on any issue, each naming its issues, with a plain "Find a rule" box (no year
+  filter: a year at most is kept), linked from each rules page and the Issues index; /rules/status.json gives Your
+  actions what became of a rule commented on ("final rule published Dec 1"). Next (notes/todo.md): state rules on the
+  same page, starring a rule, linking Congressional Review Act resolutions.
 
