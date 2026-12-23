@@ -208,5 +208,60 @@
   "note": "Google, Meta and TikTok each sued AG Bonta about Nov 4, 2026 (Reuters via Digg; Tubefilter Nov 5; NBC LA Nov 8) over AB 1709's feed, autoplay and scroll limits for under-16s, starting Jan 1, 2027. No ruling found. 'since' moved to the filing date.",
   "recheck": "monthly",
   "issue": "kidsonline"
+ },
+ "2023:SB261": {
+  "status": "blocked",
+  "since": "2025-11-18",
+  "words": "Blocked by federal appeals court since Nov 2025; case goes on",
+  "source": "https://news.bgov.com/esg/california-climate-reporting-partially-blocked-by-ninth-circuit",
+  "source_name": "Bloomberg Government",
+  "checked": "2026-12-23",
+  "note": "The Ninth Circuit enjoined SB 261 pending appeal on 2025-11-18, so \"since\" is that date, as the words already say. On 2026-11-09 a panel kept it halted (Bloomberg Government).",
+  "recheck": "monthly",
+  "issue": "climate"
+ },
+ "2023:SB253": {
+  "status": "partly blocked",
+  "since": "2026-11-09",
+  "words": "Supply-chain (Scope 3) reporting blocked on appeal, Nov 2026; rest in effect",
+  "source": "https://news.bgov.com/esg/california-climate-reporting-partially-blocked-by-ninth-circuit",
+  "source_name": "Bloomberg Government",
+  "checked": "2026-12-23",
+  "note": "Bloomberg Government (2026-11-09): Scope 1 and 2 reporting goes ahead; the Scope 3 supply-chain requirement was held likely unconstitutional (the denial of a preliminary injunction was reversed). Whether the district court has formally entered the Scope 3 injunction on remand was not found.",
+  "recheck": "monthly",
+  "issue": "climate"
+ },
+ "2025:SB805": {
+  "status": "partly blocked",
+  "since": "2026-04-22",
+  "words": "ID rule blocked for federal officers by appeals court, Apr 2026",
+  "source": "https://cdn.ca9.uscourts.gov/datastore/opinions/2026/10/14/26-926.pdf",
+  "source_name": "U.S. Court of Appeals for the Ninth Circuit (Oct 14, 2026); NBC Los Angeles (Apr 22, 2026)",
+  "checked": "2026-12-23",
+  "note": "Judge Snyder declined to block SB 805 in Feb 2026, but the Ninth Circuit granted an injunction pending appeal on Apr 22, 2026 (NBC LA; 173 F.4th 1060), and on Oct 14, 2026 (opinion read: United States v. California, No. 26-926) reversed and ordered a preliminary injunction against enforcing section 10 (Penal Code 13654, visible ID) against federal agencies and officers. It still applies to state and local officers. First pass's 'challenged' was outdated.",
+  "recheck": "monthly",
+  "issue": "immigration"
+ },
+ "2025:SB627": {
+  "status": "partly blocked",
+  "since": "2026-02-09",
+  "words": "Mask ban blocked for federal officers, Feb 2026",
+  "source": "https://www.cbsnews.com/news/judge-blocks-californias-ban-on-federal-agents-wearing-masks",
+  "source_name": "CBS News; Bloomberg Law",
+  "checked": "2026-12-23",
+  "note": "Judge Christina Snyder's preliminary injunction of Feb 9, 2026 blocks section 3 (the mask ban) as applied to federal officers, because it exempts some state officers; it still applies to local and state officers it covers. The Ninth Circuit's Oct 14, 2026 opinion addressed only SB 805; a partisan outlet's claim of a Ninth Circuit stay of all of SB 627 was not confirmed. Status 'partly blocked' because only its application to federal officers is blocked.",
+  "recheck": "monthly",
+  "issue": "immigration"
+ },
+ "2025:AB604": {
+  "status": "challenged",
+  "since": "2026-02-04",
+  "words": "Federal judges and U.S. Supreme Court refused to block it, early 2026",
+  "source": "https://www.npr.org/2026/01/14/nx-s1-5647442/midterm-elections-redistricting-trump-california",
+  "source_name": "NPR",
+  "checked": "2026-12-23",
+  "note": "Panel denied PI 2-1 Jan 14, 2026; Supreme Court denied emergency application Feb 4, 2026. Case consolidated with Noyes v. Newsom; motions to dismiss briefed through June 12, 2026; no ruling found.",
+  "recheck": "monthly",
+  "issue": "redistricting"
  }
 }

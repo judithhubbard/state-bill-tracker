@@ -32,5 +32,16 @@
   "recheck": "weekly",
   "issue": "kidsonline",
   "waiting_for": "Ruling on blocking it before it starts Jan 2027"
+ },
+ "2023:S259": {
+  "status": "challenged",
+  "since": "2026-03-30",
+  "words": "Challenged in federal court by industry and the U.S.; no ruling yet",
+  "source": "https://www.vermontpublic.org/local-news/2026-03-31/vermont-defends-its-landmark-climate-superfund-law-against-trump-administration-lawsuit",
+  "source_name": "Vermont Public",
+  "checked": "2026-12-23",
+  "note": "Vermont Public and WCAX confirm the 2026-03-30 hearing before Judge Lanthier on the Chamber/API and U.S. suits against Act 122 of 2024. The Sabin Center docket shows no decision after the hearing. A ruling between April and December 2026 could not be ruled out: the search budget ran out before a final check. Re-check before publishing.",
+  "recheck": "monthly",
+  "issue": "climate"
  }
 }

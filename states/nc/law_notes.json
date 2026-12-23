@@ -9,5 +9,71 @@
   "note": "Docket confirms the July 29, 2024 final judgment permanently enjoining G.S. 90-21.83B(a)(7) and upholding the rest; no appeal on the docket (last filing that day). Georgetown tracker swapped for the docket. Separately, Bryant v. Moore (2024) blocked physician-only and in-person dispensing rules for mifepristone; its 4th Circuit appeal is undecided.",
   "recheck": "quarterly",
   "waiting_for": "nothing: final judgment, no appeal"
+ },
+ "2023:S747": {
+  "status": "upheld",
+  "since": "2026-03-26",
+  "words": "Same-day registration rules upheld, Mar 2026 (challengers appealing)",
+  "source": "https://ncnewsline.com/2026/03/27/nc-law-removing-voters-for-undeliverable-mail-does-not-violate-voting-rights-federal-court-rules/",
+  "source_name": "NC Newsline",
+  "checked": "2026-12-23",
+  "note": "Judge Thomas Schroeder (M.D.N.C.) had preliminarily blocked the undeliverable-mail rule for same-day registrants in Jan 2024 until the state revised the process; after a bench trial in Oct 2025 he ruled on Mar 26, 2026 that SB 747's same-day registration changes are constitutional. The plaintiffs (League of Women Voters NC and others) announced an appeal to the Fourth Circuit. The ruling covers the same-day registration parts, not every provision of SB 747. Confirmed by Carolina Journal (Mar 26 order; plaintiffs appealed, 4th Cir. No. 26-1532, briefing through Aug 2026); no Fourth Circuit decision found.",
+  "recheck": "monthly",
+  "issue": "voting"
+ },
+ "2021:H976": {
+  "status": "superseded",
+  "since": "2022-02-17",
+  "words": "Struck down Feb 2022; redrawn that month and again in 2023",
+  "source": "https://abc11.com/post/congressional-maps-redistricting-north-carolina-politics-redrawn-voting/11593263/",
+  "source_name": "ABC11",
+  "checked": "2026-12-23",
+  "note": "The 2021 House map was first replaced by the remedial House plan HB 980 (S.L. 2022-4), ratified Feb 17, 2022 and approved by the trial court Feb 23, 2022, then by H898 in Oct 2023. Harper ruling later reversed Apr 28, 2023.",
+  "recheck": "quarterly",
+  "issue": "redistricting"
+ },
+ "2021:S739": {
+  "status": "superseded",
+  "since": "2022-02-17",
+  "words": "Struck down Feb 2022; redrawn that month and again in 2023",
+  "source": "https://abc11.com/post/congressional-maps-redistricting-north-carolina-politics-redrawn-voting/11593263/",
+  "source_name": "ABC11",
+  "checked": "2026-12-23",
+  "note": "The 2021 Senate map was replaced by the legislature's remedial Senate plan (Feb 17, 2022; approved Feb 23, 2022), then by S758 in Oct 2023.",
+  "recheck": "quarterly",
+  "issue": "redistricting"
+ },
+ "2021:S740": {
+  "status": "superseded",
+  "since": "2023-10-25",
+  "words": "Struck down Feb 2022 (later reversed); replaced by 2023 map",
+  "source": "https://abc11.com/post/congressional-maps-redistricting-north-carolina-politics-redrawn-voting/11593263/",
+  "source_name": "ABC11",
+  "checked": "2026-12-23",
+  "note": "The legislature's 2022 remedial congressional plan was rejected and a court-drawn map used in 2022, so S740 was replaced by law only with S757 (ratified Oct 25, 2023; no governor role).",
+  "recheck": "quarterly",
+  "issue": "redistricting"
+ },
+ "2023:H898": {
+  "status": "upheld",
+  "since": "2025-11-20",
+  "words": "Upheld by federal court Nov 2025 (appeal pending)",
+  "source": "https://abc11.com/post/federal-judges-uphold-several-north-carolina-us-house-districts-drawn-republicans/18184812/",
+  "source_name": "ABC11 (AP)",
+  "checked": "2026-12-23",
+  "note": "Three-judge court ruled Nov 20, 2025 against challenges to the 2023 maps. AP names congressional and state Senate districts; Loyola says the ruling covers the 2023 congressional and legislative maps including HB 898. Appeal listed as pending (Loyola); appeal not confirmed in news.",
+  "recheck": "monthly",
+  "issue": "redistricting"
+ },
+ "2025:S249": {
+  "status": "challenged",
+  "since": "2025-11-26",
+  "words": "Federal court refused to block it Nov 2025; suits pending",
+  "source": "https://www.pbs.org/newshour/politics/judges-allow-north-carolina-to-use-a-map-drawn-in-bid-to-give-republicans-another-u-s-house-seat",
+  "source_name": "PBS NewsHour (AP)",
+  "checked": "2026-12-23",
+  "note": "Three-judge court unanimously denied PI Nov 26, 2025. Gallop v. Hirsch pending (E.D.N.C.; 4th Cir. No. 26-2792) per Loyola. (Key corrected to S249, North Carolina's numbering, 2026-12-23.)",
+  "recheck": "monthly",
+  "issue": "redistricting"
  }
 }

@@ -22,5 +22,27 @@
   "issue": "kidsonline",
   "waiting_for": "Ruling on blocking it (hearing Jan 22, 2027)",
   "next_date": "2027-01-22"
+ },
+ "2021:S865": {
+  "status": "upheld",
+  "since": "2025-09-17",
+  "words": "Upheld by U.S. Supreme Court 2024; state suit rejected 2025",
+  "source": "https://www.live5news.com/2025/09/17/sc-supreme-court-sides-with-state-redistricting-lawsuit/",
+  "source_name": "Live 5 News",
+  "checked": "2026-12-23",
+  "note": "US Supreme Court reversed the District 1 ruling May 23, 2024 (merits); SC Supreme Court dismissed the partisan claim Sept 17, 2025 (5-0, nonjusticiable). Status upheld rests on the 2024 merits ruling.",
+  "recheck": "quarterly",
+  "issue": "redistricting"
+ },
+ "2021:H4493": {
+  "status": "superseded",
+  "since": "2022-06-17",
+  "words": "House lines redrawn in 2022 settlement (S 1024)",
+  "source": "https://www.scstatehouse.gov/sess124_2021-2022/bills/1024.htm",
+  "source_name": "South Carolina General Assembly, S. 1024 history",
+  "checked": "2026-12-23",
+  "note": "S. 1024 (Horry County precincts; House reapportionment) signed June 17, 2022 (bill page read). Settlement stipulation not separately confirmed; only the House lines were redrawn.",
+  "recheck": "quarterly",
+  "issue": "redistricting"
  }
 }

@@ -54,5 +54,49 @@
   "note": "The injunction covered only the two plaintiffs: one graduated, and the other left the case in July 2026 after the Supreme Court sent it back. KJZZ quotes her lawyer saying the ban 'is still in effect'. A formal dismissal order wasn't confirmed, and azfamily reported that it had not yet been entered. Reworded so readers don't think the whole law was ever blocked; switched to the public radio source.",
   "recheck": "quarterly",
   "issue": "transgender"
+ },
+ "2022:HB2492": {
+  "status": "partly struck down",
+  "since": "2025-02-25",
+  "words": "Parts struck down; Supreme Court heard the appeal Dec 2026",
+  "source": "https://www.adn.com/nation-world/2026/12/08/supreme-court-hears-rnc-appeal-over-arizona-citizenship-proof-and-voter-roll-purges/",
+  "source_name": "Anchorage Daily News (AP)",
+  "checked": "2026-12-23",
+  "note": "Supreme Court docket 25-1017 (decision below 129 F.4th 691, the Feb. 2025 Ninth Circuit opinion): cert granted June 29, 2026; argued Dec. 8, 2026 (AP via ITV, Al Jazeera, Ballotpedia). Ninth Circuit denied rehearing en banc Sept. 22, 2025 (No. 24-3188 opinion). No decision yet. AP page itself returned 403 to me; same AP story read elsewhere.",
+  "recheck": "monthly",
+  "issue": "voting"
+ },
+ "2022:HB2243": {
+  "status": "partly struck down",
+  "since": "2025-02-25",
+  "words": "Parts struck down; Supreme Court heard the appeal Dec 2026",
+  "source": "https://www.adn.com/nation-world/2026/12/08/supreme-court-hears-rnc-appeal-over-arizona-citizenship-proof-and-voter-roll-purges/",
+  "source_name": "Anchorage Daily News (AP)",
+  "checked": "2026-12-23",
+  "note": "Same case as HB2492; the Supreme Court's questions cover the noncitizen voter-roll removal law, including removals within 90 days of an election (Al Jazeera, AP). Argued Dec. 8, 2026, no decision yet.",
+  "recheck": "monthly",
+  "issue": "voting"
+ },
+ "2022:SB1260": {
+  "status": "in effect again",
+  "since": "2026-08-07",
+  "words": "Block lifted by the full Ninth Circuit, Aug 2026",
+  "source": "https://www.courthousenews.com/en-banc-ninth-circuit-reverses-lower-court-bar-on-arizona-voter-registration-law/",
+  "source_name": "Courthouse News Service",
+  "checked": "2026-12-23",
+  "note": "The Sept. 20, 2024 panel ruling (Arizona Capitol Times) was followed by rehearing en banc, which was granted. On Aug. 7, 2026 the en banc court (Arizona Alliance for Retired Americans v. Mayes, No. 22-16490, 2026 WL 2277101) vacated the preliminary injunction against both the cancellation provision (plaintiffs lacked standing) and the felony provision (likely does not reach registration or outreach work). Courthouse News page returned 403 to me; ruling confirmed through search excerpts of it and a court filing citing the opinion.",
+  "recheck": "quarterly",
+  "issue": "voting"
+ },
+ "2021:SB1485": {
+  "status": "challenged",
+  "since": "2022-06-24",
+  "words": "Voting Rights Act suit pending; no ruling against the law",
+  "source": "https://kjzz.org/content/1791534/us-district-court-allows-az-2021-early-ballot-law-be-challenged",
+  "source_name": "KJZZ",
+  "checked": "2026-12-23",
+  "note": "KJZZ (June 29, 2022) reports the judge let the Voting Rights Act claim against the 2021 early-ballot-list law go forward (exact ruling date not in the article). AG's summary-judgment motion (Apr. 15, 2026) and reply (June 8, 2026) name S.B. 1485 and say no voter has yet been removed (first notices due Jan. 15, 2027). No merits ruling found. A separate Arizona Supreme Court case (CV-26-0023-PR) concerns how the list removals are carried out, not found to rule against the law.",
+  "recheck": "monthly",
+  "issue": "voting"
  }
 }

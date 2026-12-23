@@ -9,5 +9,16 @@
   "note": "Read LPM: the Supreme Court's June 18, 2025 ruling upheld the Sept 2023 appeals decision covering Kentucky and Tennessee, ending Kentucky's case. Bill row matches (SB150).",
   "recheck": "quarterly",
   "issue": "transgender"
+ },
+ "2026:SB183": {
+  "status": "challenged",
+  "since": "2026-10-29",
+  "words": "Challenged in federal court by investor groups; no ruling yet",
+  "source": "https://www.esgdive.com/news/ceres-iccr-ucf-sue-kentucky-over-law-targeting-proxy-advice/873889/",
+  "source_name": "ESG Dive",
+  "checked": "2026-12-23",
+  "note": "The law is SB 183 of the 2026 session (Acts ch. 10, 2026; vetoed 2026-03-27, overridden 2026-03-31): it requires proxy advisors weighing nonpecuniary factors to disclose that. The site's 2025 SB183 (retirement-system fiduciary duties) is a different bill. Ceres, ICCR and United Church Funds sued in E.D. Ky. on 2026-10-29 (ESG Dive); suits by Glass Lewis and ISS in Kentucky were not found (ESG Dive lists their suits only in TX, KS, IN, OK). No ruling.",
+  "recheck": "monthly",
+  "issue": "esg"
  }
 }

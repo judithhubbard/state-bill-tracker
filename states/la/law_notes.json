@@ -31,5 +31,38 @@
   "note": "The Dec 15, 2025 order (Doc. 78, p. 3) cites La. H.B. 577, Act No. 656 as setting the July 1, 2025 start, and permanently enjoins R.S. 51:1751-1756 as amended, but only against ten named NetChoice members. Appeal No. 26-30016 pending.",
   "recheck": "monthly",
   "issue": "kidsonline"
+ },
+ "2024:HB71": {
+  "status": "in effect again",
+  "since": "2026-02-20",
+  "words": "Block lifted Feb 2026; Supreme Court declined review Dec 2026",
+  "source": "https://scotusblog.com/2026/12/court-declines-to-hear-cases-on-ten-commandments-in-public-schools/",
+  "source_name": "SCOTUSblog",
+  "checked": "2026-12-23",
+  "note": "Confirmed in SCOTUSblog (Dec 14, 2026: cert denied in Brumley v. Roake and Dier v. Landry; en banc Fifth Circuit in Feb 2026 let Louisiana enforce the law, challenge premature) and Wikipedia's House Bill 71 article (en banc 12-6 on Feb 20, 2026 lifted the injunction; cert denied Dec 14, 2026). Only 'since' changed: the block was lifted, and the law became enforceable, on 2026-02-20; the Dec 14 denial left that in place. Keep 2026-12-14 instead if 'since' is meant as the latest event.",
+  "recheck": "quarterly",
+  "issue": "religion"
+ },
+ "2024:SBXA8": {
+  "status": "struck down",
+  "since": "2026-04-29",
+  "words": "Struck down by U.S. Supreme Court Apr 2026 as racial gerrymander",
+  "source": "https://www.opb.org/article/2026/04/29/supreme-court-calls-louisiana-s-house-map-an-unconstitutional-racial-gerrymander/",
+  "source_name": "NPR via OPB",
+  "checked": "2026-12-23",
+  "note": "Callais decided Apr 29, 2026 (NPR/OPB, Louisiana Illuminator, Deseret News); the Eleventh Circuit's Aug 2026 opinion confirms the holding.",
+  "recheck": "quarterly",
+  "issue": "redistricting"
+ },
+ "2026:SB121": {
+  "status": "challenged",
+  "since": "2026-05-29",
+  "words": "Sued in state and federal court; no ruling against it",
+  "source": "https://lailluminator.com/2026/05/29/litigation-looms-as-louisiana-legislature-approves-new-congressional-map/",
+  "source_name": "Louisiana Illuminator",
+  "checked": "2026-12-23",
+  "note": "Signed May 29, 2026; suits filed in state and federal court. A June 2, 2026 order set a three-judge hearing from June 17 on whether the plan satisfies Callais; no ruling against SB 121 found through Dec 2026 (searches found none; Loyola lists none). Outcome of the June hearing unconfirmed.",
+  "recheck": "monthly",
+  "issue": "redistricting"
  }
 }

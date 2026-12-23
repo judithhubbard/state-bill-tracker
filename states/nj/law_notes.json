@@ -54,5 +54,16 @@
   "note": "Read the Sept 10, 2025 Koons opinion: footnote 4 says the injunction stays in effect for movie/TV sets, private property open to the public, unsecured guns in vehicles and the $300,000 insurance requirement. That panel opinion was vacated for en banc rehearing (argued Feb 11, 2026) and no en banc ruling has been found, so the 2023 partial stay still governs. The film-set ban was added to the words; the source moved to the official govinfo copy.",
   "recheck": "monthly",
   "waiting_for": "the case's next ruling or appeal"
+ },
+ "2020:A5207": {
+  "status": "partly struck down",
+  "since": "2025-07-22",
+  "words": "Ban on private immigration detention contracts struck down; affirmed July 2025",
+  "source": "https://whyy.org/articles/new-jersey-law-banning-immigration-detention-contracts-overturned-us-appeals-court",
+  "source_name": "WHYY; New Jersey Monitor (July 22, 2025)",
+  "checked": "2026-12-23",
+  "note": "CoreCivic v. Murphy: Judge Kirsch granted summary judgment Aug 29, 2023 and permanently enjoined AB 5207 as to CoreCivic's ICE contracts; the Third Circuit affirmed 2-1 on July 22, 2025 (not July 29), mandate issued Aug 13, 2025 (Clearinghouse), so no rehearing appears pending. Coverage says the ruling reaches the ban on private detention contracts, not the bar on public agencies' contracts, hence 'partly struck down'. GEO Group's separate suit was reported pending.",
+  "recheck": "quarterly",
+  "issue": "immigration"
  }
 }

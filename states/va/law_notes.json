@@ -42,5 +42,27 @@
   "note": "AP (Feb 27-Mar 2, 2026): Judge Giles enjoined the one-hour limit. Fourth Circuit (No. 26-1252) denied stays Apr 10 and Aug 24, 2026 (MediaPost), heard argument Oct 28, 2026 (Courthouse News); no decision found.",
   "recheck": "monthly",
   "issue": "kidsonline"
+ },
+ "2026:HB1384": {
+  "status": "struck down",
+  "since": "2026-05-08",
+  "words": "Amendment it put to voters voided by Virginia Supreme Court, May 2026",
+  "source": "https://www.pbs.org/newshour/politics/virginia-supreme-court-strikes-down-democrats-redistricting-plan-dimming-partys-midterm-hopes",
+  "source_name": "PBS NewsHour (AP)",
+  "checked": "2026-12-23",
+  "note": "Supreme Court of Virginia (4-3, May 8, 2026) affirmed Judge Hurley and declared the Apr 21 referendum null and void. Hurley's Jan 27 ruling had also held HB 1384's ballot question violated the Submission Clause. The state high court's opinion centered on the intervening-election requirement.",
+  "recheck": "quarterly",
+  "issue": "redistricting"
+ },
+ "2026:HB29": {
+  "status": "struck down",
+  "since": "2026-05-08",
+  "words": "Cannot take effect after court voided the amendment, May 2026",
+  "source": "https://www.whro.org/virginia-government/2026-05-08/supreme-court-of-virginia-strikes-down-redistricting-amendment-keeps-current-maps-in-place",
+  "source_name": "WHRO",
+  "checked": "2026-12-23",
+  "note": "Hurley's Jan 2026 injunction barred implementing the new map; the Supreme Court of Virginia affirmed May 8, 2026, so the 2021 maps stay for the rest of the decade (WHRO). Not merely \"challenged\".",
+  "recheck": "quarterly",
+  "issue": "redistricting"
  }
 }

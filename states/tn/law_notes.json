@@ -87,5 +87,38 @@
   "note": "Courthouse News and Bloomberg Law (Aug 28, 2026): a split Sixth Circuit panel (No. 25-5660) vacated the denial of a preliminary injunction and remanded for the other factors. NetChoice filed a supplemental brief in district court Oct 2026; no new ruling found.",
   "recheck": "monthly",
   "issue": "kidsonline"
+ },
+ "2025:SBXA6002": {
+  "status": "partly struck down",
+  "since": "2026-02-25",
+  "words": "Felony for officials voting for sanctuary policies struck down Feb 2026",
+  "source": "https://www.newschannel5.com/news/tennessees-felony-law-when-local-officials-vote-for-sanctuary-policies-is-ruled-unconstitutional",
+  "source_name": "AP (via NewsChannel 5 and Daily Memphian)",
+  "checked": "2026-12-23",
+  "note": "AP (Feb 26, 2026): Davidson County Chancellor Russell Perkins signed an agreed order among the AG, the district attorney and seven Metro council members declaring the Class E felony for officials who vote for sanctuary policies unconstitutional; the AG had declined to defend it. The rest of the law (immigration enforcement division) stands. An agreed order, not a contested ruling. Exact day (Wed Feb 25) per the first pass; reports say Wednesday or Thursday.",
+  "recheck": "quarterly",
+  "issue": "immigration"
+ },
+ "2025:HB322": {
+  "status": "challenged",
+  "since": "2026-09-30",
+  "words": "Church challenge dismissed for lack of standing, Sept 2026; law in effect",
+  "source": "https://tennesseelookout.com/2026/10/05/judge-dismisses-lutheran-church-challenge-to-tennessee-law-making-it-a-crime-to-harbor-immigrants/",
+  "source_name": "Tennessee Lookout; court's order (Southeastern Synod v. Finney, M.D. Tenn. 3:25-cv-00684, Doc. 96)",
+  "checked": "2026-12-23",
+  "note": "Chief Judge William Campbell granted Tennessee's motion to dismiss for lack of standing; the order (Doc. 96) is file-stamped 09/30/26, which settles the date (States Newsroom's 'Sept 20' is wrong). PI had been denied in March 2026. No merits ruling; no appeal reported. Order copy: https://tennesseelookout.com/wp-content/uploads/2026/10/Lutheran-Synod.pdf. HB 322 is the human smuggling act (tracker data: 'creates the offense of human smuggling').",
+  "recheck": "monthly",
+  "issue": "immigration"
+ },
+ "2025:HB1704": {
+  "status": "challenged",
+  "since": "2026-07-17",
+  "words": "Federal suit pending; first suit dismissed for standing June 2026",
+  "source": "https://www.wkms.org/government-politics/2026-07-23/civil-rights-groups-renew-legal-challenge-to-tennessee-law-making-illegal-immigration-a-state-crime",
+  "source_name": "WKMS (Tennessee Lookout)",
+  "checked": "2026-12-23",
+  "note": "WKMS (July 23, 2026): Judge Eli Richardson dismissed the first suit in June 2026 for lack of standing, without reaching the merits; a renewed suit was filed July 17, 2026. Tracker data confirms HB 1704 creates the failing-to-depart-after-removal-order misdemeanor. No later ruling checked (no search spent).",
+  "recheck": "monthly",
+  "issue": "immigration"
  }
 }

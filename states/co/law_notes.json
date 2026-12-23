@@ -64,5 +64,16 @@
   "note": "Judge Martinez preliminarily enjoined the warning-label law Nov 7, 2025 (CPR). Bloomberg Government, MediaPost and WLF report the AG and NetChoice filed a stipulated dismissal of the Tenth Circuit appeal (No. 25-1456) on Dec 2, 2026, so the injunction stands; the court's formal dismissal order was not found. 'since' set to the block date.",
   "recheck": "quarterly",
   "issue": "kidsonline"
+ },
+ "2025:HB1161": {
+  "status": "blocked",
+  "since": "2025-12-19",
+  "words": "Gas stove warning labels blocked by a federal judge since Dec 2025",
+  "source": "https://www.coloradopolitics.com/2025/12/19/federal-court-issues-injunction-on-colorado-gas-stove-labels-law",
+  "source_name": "Colorado Politics",
+  "checked": "2026-12-23",
+  "note": "Colorado Politics (2025-12-19): Judge S. Kato Crews preliminarily enjoined HB25-1161's gas-stove warning label on First Amendment grounds. No appeal or later ruling found.",
+  "recheck": "monthly",
+  "issue": "climate"
  }
 }

@@ -86,5 +86,148 @@
   "note": "TPR (May 28, 2026): Fifth Circuit administrative stay that day. Read the Fifth Circuit order of June 4, 2026 (Nos. 25-51073, 26-50001) granting a stay pending appeal. The Supreme Court denied CCIA's and SEAT's applications on July 6, 2026 (order list; AP), not June. Merits appeal pending.",
   "recheck": "monthly",
   "issue": "kidsonline"
+ },
+ "2025:SB10": {
+  "status": "upheld",
+  "since": "2026-04-21",
+  "words": "Upheld by full appeals court Apr 2026; Supreme Court declined review Dec 2026",
+  "source": "https://scotusblog.com/2026/12/court-declines-to-hear-cases-on-ten-commandments-in-public-schools/",
+  "source_name": "SCOTUSblog",
+  "checked": "2026-12-23",
+  "note": "Confirmed in SCOTUSblog (Dec 14, 2026: full Fifth Circuit upheld 9-8; cert denied Dec 14; incoming AG Nathan Johnson, from Jan 1, 2027, says he won't defend it) and Wikipedia's Texas Senate Bill 10 and Nathan v. Alamo Heights articles (Biery's injunction of Aug 20, 2025 reversed on Apr 21, 2026; joint cert petition Aug 2026, denied Dec 14, 2026). Only 'since' changed to the date of the merits ruling, which matches the words; keep 2026-12-14 if 'since' should be the date it became final.",
+  "recheck": "quarterly",
+  "issue": "religion"
+ },
+ "2023:HB900": {
+  "status": "partly struck down",
+  "since": "2025-10-21",
+  "words": "Book-rating rules for vendors struck down Oct 2025 (state appealing)",
+  "source": "https://www.publishersweekly.com/pw/print/20251027/98927-federal-judge-orders-permanent-injunction-against-texas-book-ratings-law.html",
+  "source_name": "Publishers Weekly",
+  "checked": "2026-12-23",
+  "note": "Publishers Weekly (read): Judge Alan Albright's permanent injunction of Oct 21, 2025 bars enforcing HB 900's new Education Code 35.001-35.003 (the vendor rating rules). KUT (Oct 22, 2025, read) reports the same ruling made the block permanent. Caveat: neither article confirms the appeal (PW says the commissioner 'may' appeal again); '(state appealing)' rests on the first researcher's 5th Cir. No. 25-50891, which I could not re-check (web search was used up). KUT's site search shows no later ruling. Fifth Circuit heard the state's appeal of the permanent injunction about Dec 3, 2026 (Bloomberg Government); no decision as of 2026-12-23.",
+  "recheck": "monthly",
+  "issue": "books"
+ },
+ "2021:SB13": {
+  "status": "struck down, stayed",
+  "since": "2026-05-29",
+  "words": "Struck down Feb 2026; enforced during the state's appeal",
+  "source": "https://www.ca5.uscourts.gov/opinions/pub/26/26-50111-CV0.pdf",
+  "source_name": "U.S. Court of Appeals for the Fifth Circuit (order)",
+  "checked": "2026-12-23",
+  "note": "Texas Tribune confirms Judge Albright held SB 13 facially overbroad on 2026-02-04. The Fifth Circuit stay of 2026-05-29 (Bloomberg Government, 2026-06-01, per the first pass) could NOT be independently re-read: search budget ran out and the article is not reachable. If it cannot be confirmed, use status \"struck down\", since 2026-02-04, words \"Struck down by a federal judge, Feb 2026\". Stay confirmed 2026-12-23 from the Fifth Circuit order (No. 26-50111) and Latham & Watkins summary.",
+  "recheck": "monthly",
+  "issue": "esg"
+ },
+ "2025:SB2337": {
+  "status": "blocked",
+  "since": "2025-08-29",
+  "words": "Blocked by a federal judge since Aug 2025",
+  "source": "https://www.esgdive.com/news/judge-grants-iss-glass-lewis-preliminary-injunction-halts-enforcement-texas-anti-esg-law-sb2337/759013/",
+  "source_name": "ESG Dive",
+  "checked": "2026-12-23",
+  "note": "ESG Dive confirms Judge Albright (W.D. Tex.) preliminarily enjoined SB 2337 as to ISS and Glass Lewis on 2025-08-29, before its Sept 1 start. The Ballotpedia source does not mention SB 2337 and was replaced. No appeal ruling found.",
+  "recheck": "monthly",
+  "issue": "esg"
+ },
+ "2021:SBXB1": {
+  "status": "in effect again",
+  "since": "2026-08-12",
+  "words": "Lower-court rulings against it reversed on appeal, 2025-2026",
+  "source": "https://www.texastribune.org/2026/08/12/texas-mail-ballot-voter-id-application-appeal-ruling/",
+  "source_name": "Texas Tribune",
+  "checked": "2026-12-23",
+  "note": "District Judge Xavier Rodriguez had struck down parts of SB 1 (mail ID-number rule, assistance limits, vote-harvesting ban, ADA claims); the Fifth Circuit stayed those rulings and reversed them: ID-number rule (Aug 2025), assistance limits under Section 208 (Aug 29, 2025; certiorari denied June 29, 2026 in No. 25-904), paid vote-harvesting ban (Feb 2026), and nine provisions struck under the ADA (Aug 12, 2026). Several suits were consolidated, so some claims may remain in the district court. Confirmed: Fifth Circuit Feb 12, 2026 (paid vote-harvesting ban, Fox 4/Courthouse News) and Aug 12, 2026 (No. 25-50246, reversed the March 2025 ruling in its entirety, mostly on standing; Texas Tribune).",
+  "recheck": "monthly",
+  "issue": "voting"
+ },
+ "2023:SB1750": {
+  "status": "challenged",
+  "since": "2024-02-16",
+  "words": "In effect since Sept 2023; Harris County dropped its suit",
+  "source": "https://search.txcourts.gov/Case.aspx?cn=23-0656&coa=cossup",
+  "source_name": "Texas Supreme Court docket, No. 23-0656",
+  "checked": "2026-12-23",
+  "note": "A Travis County judge blocked SB 1750 (abolishing Harris County's elections administrator) in Aug 2023; the Texas Supreme Court stayed that order on Aug 22, 2023, letting the law take effect Sept 1. After the case was abated, the Court granted an unopposed motion and dismissed the appeal on Feb 16, 2024, with no merits ruling. Confirmed: Harris County nonsuited in Nov 2023 (electionline, Texas Tribune); docket shows the unopposed dismissal Feb 16, 2024.",
+  "recheck": "monthly",
+  "issue": "voting"
+ },
+ "2023:SBXD4": {
+  "status": "in effect again",
+  "since": "2026-05-29",
+  "words": "In effect since May 2026 after appeals court lifted blocks (suits pending)",
+  "source": "https://www.texastribune.org/2026/04/24/texas-immigration-law-sb-4-5th-circuit-court-of-appeals-ruling/",
+  "source_name": "Texas Tribune (Apr 24, 2026); Fox 4 Dallas-Fort Worth (May 29, 2026)",
+  "checked": "2026-12-23",
+  "note": "Texas Tribune: on Apr 24, 2026 the Fifth Circuit (10-7) vacated the injunction for lack of standing, without reaching the merits. Fox 4 (May 29, 2026): a Fifth Circuit panel (Southwick dissenting) stayed Judge Ezra's new injunction, so the reentry crime, magistrates' removal orders and the rest can be enforced. Bloomberg Law (May 30) reports the same one-page stay. The first pass's 'Texas Tribune Dec 10, 2026' was not found; no newer ruling found.",
+  "recheck": "monthly",
+  "issue": "immigration"
+ },
+ "2021:HBXC1": {
+  "status": "superseded",
+  "since": "2023-06-12",
+  "words": "Re-enacted in 2023 (HB 1000); challenge continues",
+  "source": "https://capitol.texas.gov/BillLookup/History.aspx?LegSess=88R&Bill=HB1000",
+  "source_name": "Texas Legislature Online, HB 1000 (88R) history",
+  "checked": "2026-12-23",
+  "note": "HB 1000 signed by the Governor June 12, 2023 (TLO). LULAC v. Abbott on the 2021 maps still awaiting ruling.",
+  "recheck": "quarterly",
+  "issue": "redistricting"
+ },
+ "2021:SBXC4": {
+  "status": "superseded",
+  "since": "2023-06-18",
+  "words": "Re-enacted in 2023 (SB 375); challenge continues",
+  "source": "https://capitol.texas.gov/BillLookup/History.aspx?LegSess=88R&Bill=SB375",
+  "source_name": "Texas Legislature Online, SB 375 (88R) history",
+  "checked": "2026-12-23",
+  "note": "SB 375 became law June 18, 2023, filed without the Governor's signature (TLO), not June 12.",
+  "recheck": "quarterly",
+  "issue": "redistricting"
+ },
+ "2021:SBXC6": {
+  "status": "superseded",
+  "since": "2025-08-29",
+  "words": "Replaced by 2025 map; challenge to it still pending",
+  "source": "https://capitol.texas.gov/BillLookup/History.aspx?LegSess=892&Bill=HB4",
+  "source_name": "Texas Legislature Online, HB 4 (89th, 2nd C.S.) history",
+  "checked": "2026-12-23",
+  "note": "HB 4 signed by the Governor Aug 29, 2025 (TLO), confirming the date.",
+  "recheck": "quarterly",
+  "issue": "redistricting"
+ },
+ "2023:HB1000": {
+  "status": "challenged",
+  "since": "2025-08-11",
+  "words": "Tried in 2025; no ruling yet, case paused",
+  "source": "https://www.texastribune.org/2025/11/18/texas-redistricting-ruling-lawsuit-el-paso-court-2026-midterms/",
+  "source_name": "Texas Tribune",
+  "checked": "2026-12-23",
+  "note": "Trial May 21-June 11, 2025; ruling reserved, case stayed Aug 11, 2025 (Loyola); Tribune (Nov 2025) says the 2021-map case remains pending. No later ruling found (Loyola docket ends Apr 27, 2026).",
+  "recheck": "monthly",
+  "issue": "redistricting"
+ },
+ "2023:SB375": {
+  "status": "challenged",
+  "since": "2025-08-11",
+  "words": "Tried in 2025; no ruling yet, case paused",
+  "source": "https://www.texastribune.org/2025/11/18/texas-redistricting-ruling-lawsuit-el-paso-court-2026-midterms/",
+  "source_name": "Texas Tribune",
+  "checked": "2026-12-23",
+  "note": "As HB 1000.",
+  "recheck": "monthly",
+  "issue": "redistricting"
+ },
+ "2025:HBXB4": {
+  "status": "in effect again",
+  "since": "2026-04-27",
+  "words": "Block reversed by U.S. Supreme Court Apr 2026; trial pending",
+  "source": "https://rollcall.com/2026/04/27/supreme-court-wipes-out-lower-court-ruling-against-texas-redistricting/",
+  "source_name": "Roll Call",
+  "checked": "2026-12-23",
+  "note": "Blocked Nov 18, 2025 (Texas Tribune, NPR); Supreme Court summarily reversed the PI Apr 27, 2026 (Roll Call; Loyola docket). Nothing later found.",
+  "recheck": "quarterly",
+  "issue": "redistricting"
  }
 }

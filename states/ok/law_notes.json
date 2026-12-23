@@ -119,5 +119,49 @@
   "note": "Bridge v. Oklahoma State Dept. of Education: dismissed in 2024, 10th Circuit argued Nov 2025; searches found no decision through December 2026, so the appeal is still pending and the law in force. Bill row matches (SB615, school restrooms).",
   "recheck": "monthly",
   "issue": "transgender"
+ },
+ "2021:HB2034": {
+  "status": "partly struck down",
+  "since": "2026-04-07",
+  "words": "Struck down for state pensions by state Supreme Court, Apr 2026",
+  "source": "https://www.bondbuyer.com/news/oklahoma-fossil-fuel-boycotter-law-ruled-unconstitutional",
+  "source_name": "The Bond Buyer",
+  "checked": "2026-12-23",
+  "note": "The Energy Discrimination Elimination Act of 2022 is HB 2034 (2021-22 legislature, passed 2022-05-09; the site's own record shows it as a law). SB 1572 was the Senate twin that died in committee. Bond Buyer (2026-04-08): the Oklahoma Supreme Court held the act unconstitutional as applied to public pensions on 2026-04-07; the contract ban appears to remain.",
+  "recheck": "quarterly",
+  "issue": "esg"
+ },
+ "2026:HB4429": {
+  "status": "blocked",
+  "since": "2026-10-31",
+  "words": "Blocked by a federal judge since Oct 2026 (state appealing)",
+  "source": "https://www.climatecasechart.com/collections/glass-lewis-co-llc-v-drummond_7d3a",
+  "source_name": "Sabin Center Climate Litigation Database (court docket)",
+  "checked": "2026-12-23",
+  "note": "The court's own order (W.D. Okla., No. 5:26-cv-02111-PRW and the Glass Lewis case, filed 2026-10-31) grants ISS and Glass Lewis preliminary injunctions against enforcing H.B. 4429 (signed 2026-05-01, effective 2026-11-01). The Sabin Center docket lists the Attorney General's notice of appeal on 2026-11-30. The site lists HB4428, a different bill.",
+  "recheck": "monthly",
+  "issue": "esg"
+ },
+ "2025:SB1027": {
+  "status": "struck down",
+  "since": "2026-11-10",
+  "words": "Struck down by Oklahoma Supreme Court, Nov 2026",
+  "source": "https://www.news9.com/oklahoma-politics/oklahoma-supreme-court-sb-1027-unconstitutional",
+  "source_name": "News 9 (Oklahoma City)",
+  "checked": "2026-12-23",
+  "note": "In McVay v. Lepak the Oklahoma Supreme Court ruled 5-4 (reported Nov 10, 2026) that SB 1027's initiative petition rules (residency of circulators, county caps, pay-per-signature ban, out-of-state money ban, gist changes) violate the state and U.S. constitutions and could not be severed, so the whole act falls and the earlier law applies. A rehearing petition could be filed within 10 days; I could not check whether one was. Confirmed: McVay v. Lepak, 2026 OK 81 (No. 123179), decided Nov 10, 2026, 5-4. The OSCN docket shows no rehearing petition, and a release card was sent to West on Dec 11, 2026, so the ruling is final.",
+  "recheck": "quarterly",
+  "issue": "voting"
+ },
+ "2023:HB4156": {
+  "status": "blocked",
+  "since": "2025-06-03",
+  "words": "Blocked by a federal judge since June 2025 (state appealing)",
+  "source": "https://www.okgazette.com/news/enforcement-of-oklahoma-immigration-law-blocked-indefinitely-13222082/",
+  "source_name": "Oklahoma Gazette; The Oklahoman (via Yahoo News)",
+  "checked": "2026-12-23",
+  "note": "Oklahoma Gazette (June 6, 2025): Judge Bernard Jones's order 'Tuesday' (June 3, 2025) keeps the 'impermissible occupation' crime unenforceable while Padres Unidos de Tulsa v. Drummond proceeds. Oklahoma appealed (Tenth Circuit No. 25-6080, filed June 5, 2025; U.S. and 22 states filed amicus briefs Sept 2025), so '(state appealing)' added. Two searches found no Tenth Circuit decision through Dec 2026.",
+  "recheck": "monthly",
+  "issue": "immigration"
  }
 }

@@ -20,5 +20,16 @@
   "note": "Read WOWT (Apr 6, 2026): the 8th Circuit overturned the injunction on SF 496's library limits and K-6 gender identity instruction ban. The first pass said rehearing was denied in May 2026; I found an en banc petition but couldn't confirm the denial. Words stand.",
   "recheck": "quarterly",
   "issue": "transgender"
+ },
+ "2023:SF2340": {
+  "status": "blocked",
+  "since": "2025-10-23",
+  "words": "Blocked since June 2024; appeals court agreed Oct 2025 (state appealing)",
+  "source": "https://ecf.ca8.uscourts.gov/opndir/25/10/242263P.pdf",
+  "source_name": "U.S. Court of Appeals for the Eighth Circuit; Supreme Court docket 26-49",
+  "checked": "2026-12-23",
+  "note": "Read the opinion: Iowa Migrant Movement for Justice v. Bird, No. 24-2263, filed Oct 23, 2025, affirms the preliminary injunction against Senate File 2340 (modified in part). Supreme Court docket 26-49 (supremecourt.gov): Iowa's petition filed July 2, 2026; on Oct 19, 2026 the Court invited the Solicitor General's views; still pending.",
+  "recheck": "monthly",
+  "issue": "immigration"
  }
 }

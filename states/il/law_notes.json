@@ -20,5 +20,38 @@
   "note": "The Agreed Permanent Injunction Order (N.D. Ill. No. 3:23-cv-50279, Dec 14, 2023) bars the Attorney General from enforcing SB 1909 (P.A. 103-0270) only against the named plaintiffs (NIFLA and its 81 Illinois members and four centers), not against everyone; status narrowed to 'partly blocked'. Catholic Review source replaced with the court order (also reported by WTTW and NPR Illinois, Dec 13, 2023).",
   "recheck": "quarterly",
   "waiting_for": "nothing: agreed permanent order for the plaintiffs"
+ },
+ "2021:SB667": {
+  "status": "challenged",
+  "since": "2025-07-25",
+  "words": "U.S. suit against sanctuary laws dismissed July 2025 (U.S. appealing)",
+  "source": "https://www.nbcnews.com/politics/trump-administration/federal-judge-dismisses-trump-administrations-lawsuit-chicago-sanctuar-rcna221197",
+  "source_name": "NBC News; ABC7 Chicago (Oct 24, 2025)",
+  "checked": "2026-12-23",
+  "note": "Judge Lindsay Jenkins dismissed United States v. Illinois (N.D. Ill.) on July 25, 2025: the U.S. lacked standing, and she also said the policies are protected by the Tenth Amendment and not preempted. Dismissal was without prejudice; DOJ didn't amend, so it became with prejudice, and DOJ appealed to the Seventh Circuit (No. 25-2904) in Oct 2025 (ABC7). WTTW reports Seventh Circuit argument on Oct 29, 2026; no decision yet. The suit names the Way Forward Act (SB 667) and TRUST Act. Status changed from 'upheld' to 'challenged' because the dismissal rests on standing and an appeal is pending.",
+  "recheck": "monthly",
+  "issue": "immigration"
+ },
+ "2021:HB2777": {
+  "status": "struck down",
+  "since": "2021-10-19",
+  "words": "Struck down by federal court Oct 2021; already replaced",
+  "source": "https://www.stlpr.org/government-politics-issues/2021-10-19/federal-court-tosses-illinois-legislative-redistricting-maps-calling-them-unconstitutional",
+  "source_name": "St. Louis Public Radio",
+  "checked": "2026-12-23",
+  "note": "Three-judge court held the June 2021 legislative plan unconstitutional Oct 19, 2021 (STLPR, Capitol News Illinois).",
+  "recheck": "quarterly",
+  "issue": "redistricting"
+ },
+ "2021:SB927": {
+  "status": "upheld",
+  "since": "2021-12-30",
+  "words": "Upheld by federal court Dec 2021",
+  "source": "https://redistricting.lls.edu/wp-content/uploads/IL-McConchie-20211230-Final-Order.pdf",
+  "source_name": "U.S. District Court (N.D. Ill.), final order of Dec 30, 2021",
+  "checked": "2026-12-23",
+  "note": "Panel upheld SB 927 Dec 30, 2021 (court order; Capitol Fax). Ives v. Pritzker (filed May 8, 2026) seeks only to void and enjoin the Illinois Voting Rights Act of 2011 (prayer for relief read directly); it mentions SB 927 but does not ask to void it, so it is not a challenge to this law.",
+  "recheck": "quarterly",
+  "issue": "redistricting"
  }
 }

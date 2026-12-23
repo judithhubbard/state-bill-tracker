@@ -87,5 +87,16 @@
   "recheck": "weekly",
   "issue": "transgender",
   "waiting_for": "Wyoming Supreme Court ruling (argued Oct 2026)"
+ },
+ "2025:HB156": {
+  "status": "challenged",
+  "since": "2025-07-22",
+  "words": "Federal suit dismissed for lack of standing, July 2025",
+  "source": "https://www.wyomingpublicmedia.org/politics-government/2025-07-22/judge-tosses-federal-lawsuit-against-new-voter-residency-requirement",
+  "source_name": "Wyoming Public Media",
+  "checked": "2026-12-23",
+  "note": "The Equality State Policy Center challenged HB 156's proof of citizenship and residency rules; on July 22, 2025 U.S. District Judge Scott Skavdahl dismissed the case without prejudice for lack of standing (the group is not a voter), without reaching the merits. No appeal or new suit found.",
+  "recheck": "monthly",
+  "issue": "voting"
  }
 }

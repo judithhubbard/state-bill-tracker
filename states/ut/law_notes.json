@@ -97,5 +97,38 @@
   "note": "KUER (Sept 24, 2026), KPCW and Biometric Update: Judge Barlow preliminarily enjoined only the actual-location (VPN) rule, Utah Code 78B-3-1002(3); the rest of the age-check law stays in force. No appeal found. The first pass's claim that Utah began enforcing on Nov 2, 2026 was not confirmed.",
   "recheck": "monthly",
   "issue": "kidsonline"
+ },
+ "2024:HB29": {
+  "status": "challenged",
+  "since": "2026-09-15",
+  "words": "Authors' suit allowed to go forward Sept 2026; no block",
+  "source": "https://www.sltrib.com/news/education/2026/09/17/authors-can-still-sue-utah-over/",
+  "source_name": "Salt Lake Tribune",
+  "checked": "2026-12-23",
+  "note": "Salt Lake Tribune (Sept 17, 2026, read): Judge Robert Shelby ruled 'on Tuesday' (Sept 15, 2026) that the authors have standing and denied most of the state's motion to dismiss over the 2024 sensitive-materials law; no injunction. Wikipedia's book-banning article confirms the suits and that removals went on (45 books banned statewide as of Dec 2026). The 2024 law the suit targets is HB 29 (signed Mar 18, 2024).",
+  "recheck": "monthly",
+  "issue": "books"
+ },
+ "2025:SBXA1012": {
+  "status": "struck down",
+  "since": "2025-11-10",
+  "words": "Rejected by state judge Nov 2025; court picked another map",
+  "source": "https://www.yahoo.com/news/articles/judge-rejects-utah-legislature-congressional-075405785.html",
+  "source_name": "Deseret News (via Yahoo)",
+  "checked": "2026-12-23",
+  "note": "Nov 10, 2025 ruling rejected Map C and adopted a plaintiffs' map (Deseret News, KSL, Ballotpedia).",
+  "recheck": "quarterly",
+  "issue": "redistricting"
+ },
+ "2025:SBXA1011": {
+  "status": "blocked",
+  "since": "2025-11-10",
+  "words": "Blocked by state judge since Nov 2025",
+  "source": "https://www.lwv.org/sites/default/files/2025-11/2025-11-10-Order.pdf",
+  "source_name": "Utah Third District Court order (Nov 10, 2025)",
+  "checked": "2026-12-23",
+  "note": "Court order quoted directly by first pass; nothing later found that changes it. The Jan 6, 2026 final judgment covers only S.B. 200 and H.B. 2004, so the S.B. 1011 injunction remains preliminary.",
+  "recheck": "monthly",
+  "issue": "redistricting"
  }
 }

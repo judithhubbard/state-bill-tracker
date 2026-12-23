@@ -42,5 +42,16 @@
   "note": "Read KCUR (Jan 13, 2026): the Missouri Supreme Court unanimously upheld the SAFE Act's ban on transition care for minors and the Medicaid funding ban. SB49 (2023) is the SAFE Act.",
   "recheck": "quarterly",
   "issue": "transgender"
+ },
+ "2025:HBXB1": {
+  "status": "repealed",
+  "since": "2026-11-03",
+  "words": "Rejected by voters Nov 2026 after courts sent it to a referendum",
+  "source": "https://stlpr.org/government-politics-issues/2026-11-03/missouri-voters-reject-proposition-a-congressional-redistricting-map",
+  "source_name": "St. Louis Public Radio",
+  "checked": "2026-12-23",
+  "note": "STLPR (read): voters rejected Prop A Nov 3, 2026, 62-38 per AP; 2022 map used for Nov 2026 under court rulings; the 2025 lines will not take effect.",
+  "recheck": "quarterly",
+  "issue": "redistricting"
  }
 }

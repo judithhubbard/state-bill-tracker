@@ -1,0 +1,13 @@
+{
+ "2019:O20199714": {
+  "status": "challenged",
+  "since": "2025-07-25",
+  "words": "U.S. suit against Welcoming City Ordinance dismissed July 2025 (U.S. appealing)",
+  "source": "https://www.nbcnews.com/politics/trump-administration/federal-judge-dismisses-trump-administrations-lawsuit-chicago-sanctuar-rcna221197",
+  "source_name": "NBC News; ABC7 Chicago (Oct 24, 2025)",
+  "checked": "2026-12-23",
+  "note": "Same case as Illinois SB 667: dismissed July 25, 2025 (standing, Tenth Amendment, not preempted), DOJ appeal pending in the Seventh Circuit (argued Oct 29, 2026 per WTTW). The suit challenges the Welcoming City Ordinance as a whole; not verified that O2019-9714 is the amending ordinance in the tracker's record (check the record's title before showing it). Record checked 2026-12-23: O2019-9714 amends Municipal Code Chapter 2-173, the Welcoming City Ordinance.",
+  "recheck": "monthly",
+  "issue": "immigration"
+ }
+}

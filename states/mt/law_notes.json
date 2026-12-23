@@ -174,5 +174,126 @@
   "note": "The court's judgment (D. Mont. No. 9:24-cv-67, Doc. 50, Aug 6, 2025) dismissed the case per the Aug 6 order; Bloomberg Law (Aug 8, 2025) says Judge Molloy found no standing after a 2025 amendment left only private suits. Not a merits ruling, so not 'upheld'; no appeal found.",
   "recheck": "quarterly",
   "issue": "kidsonline"
+ },
+ "2023:HB971": {
+  "status": "struck down",
+  "since": "2024-12-18",
+  "words": "Ban on climate review struck down by state Supreme Court, Dec 2024",
+  "source": "https://www.kpax.com/news/mt-supreme-court-upholds-held-v-montana-climate-case-ruling",
+  "source_name": "KPAX",
+  "checked": "2026-12-23",
+  "note": "Montana Supreme Court affirmed Held v. Montana 6-1 (2024 MT 312, 2024-12-18), upholding the ruling that HB 971's ban on considering greenhouse gases in MEPA reviews is unconstitutional (KPAX).",
+  "recheck": "quarterly",
+  "issue": "climate"
+ },
+ "2023:SB557": {
+  "status": "partly struck down",
+  "since": "2024-12-18",
+  "words": "Part barring courts from voiding permits over climate struck down",
+  "source": "https://www.kpax.com/news/mt-supreme-court-upholds-held-v-montana-climate-case-ruling",
+  "source_name": "KPAX",
+  "checked": "2026-12-23",
+  "note": "KPAX does not mention SB 557; the claim rests on the opinion (2024 MT 312, paras. 69, 73) and the district court's Aug 2023 order striking 75-1-201(6)(a)(ii), MCA. The opinion could not be fetched (Justia blocked); this matches my reading of the case but was not re-read. Better source: the Montana Supreme Court opinion itself.",
+  "recheck": "quarterly",
+  "issue": "climate"
+ },
+ "2025:SB221": {
+  "status": "challenged",
+  "since": "2026-01-16",
+  "words": "Challenged by youth plaintiffs in state court since Jan 2026",
+  "source": "https://dailymontanan.com/2026/01/20/youth-climate-plaintiffs-file-suit-in-state-district-court/",
+  "source_name": "Daily Montanan",
+  "checked": "2026-12-23",
+  "note": "Daily Montanan (2026-01-20): Held v. Montana II, in the First Judicial District, challenges SB 221, HB 285 and HB 291; the complaint is dated 2026-01-16. No merits ruling found.",
+  "recheck": "monthly",
+  "issue": "climate"
+ },
+ "2025:HB285": {
+  "status": "challenged",
+  "since": "2026-01-16",
+  "words": "Challenged by youth plaintiffs in state court since Jan 2026",
+  "source": "https://dailymontanan.com/2026/01/20/youth-climate-plaintiffs-file-suit-in-state-district-court/",
+  "source_name": "Daily Montanan",
+  "checked": "2026-12-23",
+  "note": "Named in Held v. Montana II (Daily Montanan, 2026-01-20); no merits ruling found.",
+  "recheck": "monthly",
+  "issue": "climate"
+ },
+ "2025:HB291": {
+  "status": "challenged",
+  "since": "2026-01-16",
+  "words": "Challenged by youth plaintiffs in state court since Jan 2026",
+  "source": "https://dailymontanan.com/2026/01/20/youth-climate-plaintiffs-file-suit-in-state-district-court/",
+  "source_name": "Daily Montanan",
+  "checked": "2026-12-23",
+  "note": "Named in Held v. Montana II (Daily Montanan, 2026-01-20); no merits ruling found.",
+  "recheck": "monthly",
+  "issue": "climate"
+ },
+ "2021:HB176": {
+  "status": "struck down",
+  "since": "2024-03-27",
+  "words": "Struck down by Montana Supreme Court, Mar 2024 (end of Election Day registration)",
+  "source": "https://law.justia.com/cases/montana/supreme-court/2024/da-22-0667.html",
+  "source_name": "Montana Supreme Court, Montana Democratic Party v. Jacobsen, 2024 MT 66",
+  "checked": "2026-12-23",
+  "note": "The Montana Supreme Court on Mar 27, 2024 affirmed a Sept 2022 district court judgment that HB 176, SB 169, HB 530 section 2 and HB 506 violate the Montana Constitution. The U.S. Supreme Court denied the Secretary of State's petition (No. 24-220) on Jan 21, 2025. Confirmed: 2024 MT 66; cert denied Jan 21, 2025 (No. 24-220, Supreme Court docket). Words changed: HB 176 ended Election Day registration (deadline noon the day before).",
+  "recheck": "quarterly",
+  "issue": "voting"
+ },
+ "2021:SB169": {
+  "status": "struck down",
+  "since": "2024-03-27",
+  "words": "Struck down by Montana Supreme Court, Mar 2024",
+  "source": "https://law.justia.com/cases/montana/supreme-court/2024/da-22-0667.html",
+  "source_name": "Montana Supreme Court, Montana Democratic Party v. Jacobsen, 2024 MT 66",
+  "checked": "2026-12-23",
+  "note": "The Montana Supreme Court on Mar 27, 2024 affirmed a Sept 2022 district court judgment that HB 176, SB 169, HB 530 section 2 and HB 506 violate the Montana Constitution. The U.S. Supreme Court denied the Secretary of State's petition (No. 24-220) on Jan 21, 2025. Confirmed: 2024 MT 66; cert denied Jan 21, 2025 (No. 24-220).",
+  "recheck": "quarterly",
+  "issue": "voting"
+ },
+ "2021:HB530": {
+  "status": "partly struck down",
+  "since": "2024-03-27",
+  "words": "Paid ballot-collection ban (section 2) struck down, Mar 2024",
+  "source": "https://law.justia.com/cases/montana/supreme-court/2024/da-22-0667.html",
+  "source_name": "Montana Supreme Court, Montana Democratic Party v. Jacobsen, 2024 MT 66",
+  "checked": "2026-12-23",
+  "note": "The Montana Supreme Court on Mar 27, 2024 affirmed the permanent injunction against HB 530 section 2 (the rule barring paid collection of ballots), along with HB 176, SB 169 and HB 506; certiorari denied Jan 21, 2025. The rest of HB 530 (election security rules) was not at issue. Confirmed against 2024 MT 66 and the No. 24-220 docket.",
+  "recheck": "quarterly",
+  "issue": "voting"
+ },
+ "2025:SB490": {
+  "status": "blocked",
+  "since": "2026-05-08",
+  "words": "Blocked by a state judge since May 2026 (Election Day registration limits)",
+  "source": "https://flatheadbeacon.com/2026/05/11/judge-blocks-election-day-voter-registration-changes/",
+  "source_name": "Flathead Beacon",
+  "checked": "2026-12-23",
+  "note": "Lewis and Clark County District Judge Adam Larson issued a preliminary injunction on May 11, 2026, finding SB 490 (noon cutoff for Election Day registration, end of Monday registration) likely unconstitutional. A trial was scheduled for August 2026; I could not confirm whether a final ruling followed. Checked: the order granting the preliminary injunction is dated May 8, 2026 (reported May 11 by Flathead Beacon, Daily Montanan, KPAX, AP); the judge is Adam Larsen. No trial ruling or appeal found through Dec 2026 (searched Daily Montanan, Montana Free Press, KPAX, MTPR).",
+  "recheck": "monthly",
+  "issue": "voting"
+ },
+ "2025:SB276": {
+  "status": "challenged",
+  "since": "2026-05-08",
+  "words": "Challenged in state court; judge declined to block it, May 2026",
+  "source": "https://flatheadbeacon.com/2026/05/11/judge-blocks-election-day-voter-registration-changes/",
+  "source_name": "Flathead Beacon",
+  "checked": "2026-12-23",
+  "note": "The same suit (Montana Federation of Public Employees et al.) challenges SB 276, the voter ID revision; on May 11, 2026 Judge Larson denied an injunction against it, so it is in effect. Trial was set for August 2026; outcome not found. Checked: same May 8, 2026 order (Judge Adam Larsen) declined to block SB 276; no later ruling found.",
+  "recheck": "monthly",
+  "issue": "voting"
+ },
+ "2021:HB506": {
+  "status": "struck down",
+  "since": "2024-03-27",
+  "words": "Struck down by Montana Supreme Court, Mar 2024",
+  "source": "https://law.justia.com/cases/montana/supreme-court/2024/da-22-0667.html",
+  "source_name": "Montana Supreme Court, Montana Democratic Party v. Jacobsen, 2024 MT 66",
+  "checked": "2026-12-23",
+  "note": "HB 506 (ballots for voters who turn 18 shortly before an election) was held unconstitutional together with HB 176, SB 169 and HB 530 section 2 on Mar 27, 2024; certiorari denied Jan 21, 2025. Confirmed against 2024 MT 66 and the No. 24-220 docket.",
+  "recheck": "quarterly",
+  "issue": "voting"
  }
 }

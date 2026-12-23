@@ -65,5 +65,16 @@
   "recheck": "weekly",
   "issue": "kidsonline",
   "waiting_for": "Ruling on blocking it before it starts Jan 2027"
+ },
+ "2026:HB1273": {
+  "status": "blocked",
+  "since": "2026-06-26",
+  "words": "Blocked by a federal judge since Jun 2026",
+  "source": "https://www.insurancejournal.com/news/national/2026/06/30/875729.htm",
+  "source_name": "Insurance Journal (Reuters)",
+  "checked": "2026-12-23",
+  "note": "Reuters (Insurance Journal) and ESG Dive confirm Judge Brookman's preliminary injunction of 2026-06-26. No appeal was found in either report, so \"(state appealing)\" was removed.",
+  "recheck": "monthly",
+  "issue": "esg"
  }
 }

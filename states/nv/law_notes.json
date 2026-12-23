@@ -9,5 +9,16 @@
   "note": "Read the Nevada Independent: the unanimous Nevada Supreme Court reversed the Lyon County ruling that had found AB 286's unfinished-frame and assembly bans vague and enjoined them. No later developments found.",
   "recheck": "quarterly",
   "waiting_for": "nothing expected: the case is over or settled for now"
+ },
+ "2021:AB321": {
+  "status": "challenged",
+  "since": "2026-08-21",
+  "words": "GOP suit over late-arriving mail ballots ended, Aug 2026",
+  "source": "https://cdn.ca9.uscourts.gov/datastore/memoranda/2026/08/21/24-5071.pdf",
+  "source_name": "U.S. Court of Appeals for the Ninth Circuit, RNC v. Burgess (memorandum)",
+  "checked": "2026-12-23",
+  "note": "The RNC challenged the counting of mail ballots received up to four business days after Election Day (NRS 293.269921, from AB 321); Judge Miranda Du dismissed for lack of standing in 2024. On Aug 21, 2026 the Ninth Circuit (No. 24-5071, memorandum) dismissed the appeal because the plaintiffs, who said they would drop the case anyway, were not aggrieved. No ruling against the law. (The first pass's claim about Watson v. RNC is not in the memorandum and was not checked, so it is removed.)",
+  "recheck": "monthly",
+  "issue": "voting"
  }
 }

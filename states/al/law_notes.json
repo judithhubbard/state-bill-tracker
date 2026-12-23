@@ -42,5 +42,16 @@
   "note": "Fox 10 (Nov 19, 2026) and Bloomberg Government/MLex (Oct 28, 2026) report CCIA's M.D. Ala. suit over Act 2026-59 (HB161, effective Jan 1, 2027) and an agreement to pause it while the AG writes age-verification rules (RFI issued Nov 2026). No ruling found through Dec 22, 2026.",
   "recheck": "monthly",
   "issue": "kidsonline"
+ },
+ "2024:SB1": {
+  "status": "partly blocked",
+  "since": "2024-09-24",
+  "words": "Blocked for blind, disabled and illiterate voters since Sep 2024 (state appealing)",
+  "source": "https://www.apr.org/news/2024-09-25/federal-court-rules-alabama-cannot-restrict-voting-assistance-for-disabled-blind-low-literacy-residents",
+  "source_name": "Alabama Public Radio (AP)",
+  "checked": "2026-12-23",
+  "note": "APR: Judge Proctor's preliminary injunction (Tuesday, Sept. 24, 2024) bars enforcing SB1's key penalties against disabled, blind or low-literacy voters and their helpers; AG appealed the same day. ABC/AP: 11th Circuit kept the block. 11th Circuit certified questions Dec. 15, 2025 (Courthouse News, Bloomberg Law); Alabama Supreme Court answered one on Nov. 25, 2026 (SC-2025-1006). Federal appeal still pending; nothing newer found.",
+  "recheck": "monthly",
+  "issue": "voting"
  }
 }

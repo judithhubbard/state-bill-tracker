@@ -20,5 +20,16 @@
   "note": "Bloomberg Law and KWIT: Judge Gerrard enjoined the age-verification and parental-consent provisions June 27, 2026, leaving parental monitoring tools in force. State appeal (8th Cir. No. 26-2478, July 23, 2026) and NetChoice cross-appeal (26-2486) pending; no ruling found.",
   "recheck": "monthly",
   "issue": "kidsonline"
+ },
+ "2023:LB20": {
+  "status": "upheld",
+  "since": "2024-10-16",
+  "words": "Nebraska Supreme Court ordered it enforced, Oct 2024",
+  "source": "https://www.npr.org/2024/10/16/nx-s1-5155077/nebraska-felon-voting-ruling",
+  "source_name": "NPR",
+  "checked": "2026-12-23",
+  "note": "After the Secretary of State refused to apply LB 20 (restoring voting rights after a felony sentence) on the Attorney General's view that it was unconstitutional, the Nebraska Supreme Court on Oct 16, 2024 ordered him to comply, finding he had not shown the law unconstitutional. Confirmed by NPR, PBS/AP, CBS: Oct 16, 2024 ruling ordering the Secretary to comply with LB 20.",
+  "recheck": "quarterly",
+  "issue": "voting"
  }
 }

@@ -55,5 +55,16 @@
   "issue": "kidsonline",
   "waiting_for": "NetChoice's Supreme Court petition (due Jan 2, 2027)",
   "next_date": "2027-01-02"
+ },
+ "2021:HB458": {
+  "status": "partly struck down",
+  "since": "2024-07-22",
+  "words": "Ban on helping disabled voters return ballots struck down, July 2024",
+  "source": "https://www.wcpo.com/news/state/state-ohio/federal-judge-tosses-ohio-voting-restrictions-on-voters-with-disabilities",
+  "source_name": "WCPO (Associated Press)",
+  "checked": "2026-12-23",
+  "note": "HB 458 (signed Jan 2023) is Ohio's photo ID and absentee law. Judge Donald Nugent (N.D. Ohio) upheld the photo ID requirement on Jan 8, 2024 (Courthouse News). On July 22, 2024 Judge Bridget Meehan Brennan held that its limits on who may help disabled voters return absentee ballots are preempted by Section 208 of the Voting Rights Act and enjoined them; the Secretary of State issued a directive carrying out the order in Sept 2024. Confirmed from the opinion (League of Women Voters of Ohio v. LaRose, No. 1:23-cv-02414, N.D. Ohio, July 22, 2024): permanent injunction against R.C. 3599.21(A)(9)-(10), enacted by HB 458, as applied to helpers of disabled voters. The state did not appeal.",
+  "recheck": "monthly",
+  "issue": "voting"
  }
 }

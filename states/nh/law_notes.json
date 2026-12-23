@@ -9,5 +9,60 @@
   "note": "The Globe says the plaintiffs (Tirrell, Turmelle) filed a stipulation of dismissal 'late Wednesday' (July 8, 2026, the date in the URL). The reasons were changed circumstances and the Supreme Court's June 30, 2026 sports ruling. The paper says no pending litigation now blocks the law. The 2024 injunction covered only the two plaintiffs, so the words are accurate.",
   "recheck": "quarterly",
   "issue": "transgender"
+ },
+ "2024:HB1569": {
+  "status": "partly struck down",
+  "since": "2026-05-28",
+  "words": "Proof-of-citizenship rule struck down, May 2026 (state appealing)",
+  "source": "https://www.nhpr.org/politics/2026-06-25/state-appeals-ruling-striking-down-proof-of-citizenship-voting-law-nh",
+  "source_name": "New Hampshire Public Radio",
+  "checked": "2026-12-23",
+  "note": "On May 28, 2026 U.S. District Judge Samantha Elliott ruled that HB 1569's documentary proof-of-citizenship requirement and its repeal of qualified voter affidavits unconstitutionally burden the right to vote; proof of identity, age and domicile remain. The state appealed to the First Circuit, which denied a stay on Sept 4, 2026; briefing was under way in Nov 2026. Confirmed: NHPR; First Circuit No. 26-1740 stay denied Sept 4, 2026; opening brief Nov 6, 2026; no merits decision found.",
+  "recheck": "monthly",
+  "issue": "voting"
+ },
+ "2025:SB287": {
+  "status": "upheld",
+  "since": "2025-12-12",
+  "words": "Upheld by a state judge, Dec 2025 (appeal argued Nov 2026)",
+  "source": "https://www.nhpr.org/nh-news/2025-12-14/judge-strikes-down-challenge-to-nh-absentee-voting-law",
+  "source_name": "New Hampshire Public Radio",
+  "checked": "2026-12-23",
+  "note": "Rockingham Superior Court Judge David Ruoff dismissed a suit by three visually impaired voters in Dec 2025, finding the absentee-ballot ID requirement reasonable and constitutional. The plaintiffs appealed (Robertson v. Scanlan, No. 2026-0030); the New Hampshire Supreme Court heard argument about Nov 23, 2026, no decision found. Confirmed: NHPR names SB 287 in its Nov 23, 2026 story on the NH Supreme Court argument; notice of appeal Jan 9, 2026; no decision found.",
+  "recheck": "monthly",
+  "issue": "voting"
+ },
+ "2026:HB323": {
+  "status": "challenged",
+  "since": "2026-10-22",
+  "words": "In effect; Supreme Court paused a partial block, Oct 2026",
+  "source": "https://scotusblog.com/2026/10/supreme-court-allows-new-hampshire-to-restrict-use-of-student-ids-in-voting/",
+  "source_name": "SCOTUSblog",
+  "checked": "2026-12-23",
+  "note": "HB 323 (a 2025 bill signed April 2026) removed student IDs as voter ID. Judge Joseph Laplante declined to block that in Sept-Oct 2026 but barred the state from discouraging officials from accepting student IDs under the safety-valve provision; the U.S. Supreme Court stayed that order on Oct 22, 2026 (Scanlan v. Coalition for Open Democracy, No. 26A512) while the appeal proceeds. Confirmed from SCOTUSblog (No. 26A512, Oct 22, 2026).",
+  "recheck": "monthly",
+  "issue": "voting"
+ },
+ "2022:HB50": {
+  "status": "upheld",
+  "since": "2025-06-04",
+  "words": "Upheld by New Hampshire Supreme Court June 2025",
+  "source": "https://www.nhpr.org/nh-news/2025-06-05/nh-supreme-court-rejects-dover-and-rochesters-2020-redistricting-complaint",
+  "source_name": "New Hampshire Public Radio",
+  "checked": "2026-12-23",
+  "note": "NH Supreme Court affirmed for the state June 4, 2025 (City of Dover v. Secretary of State, No. 2024-0259): the Legislature had a rational basis for the House plan.",
+  "recheck": "quarterly",
+  "issue": "redistricting"
+ },
+ "2022:SB240": {
+  "status": "challenged",
+  "since": "2023-11-29",
+  "words": "Partisan-gerrymander suit dismissed Nov 2023 as a political question",
+  "source": "https://law.justia.com/cases/new-hampshire/supreme-court/2023/2022-0629.html",
+  "source_name": "NH Supreme Court opinion, Brown v. Secretary of State (via Justia)",
+  "checked": "2026-12-23",
+  "note": "Decided Nov 29, 2023, not July. Held partisan gerrymandering claims nonjusticiable (Laws 2022 ch. 45, Senate map). A political-question dismissal is not a merits ruling, so challenged (ended without merits ruling), not upheld.",
+  "recheck": "monthly",
+  "issue": "redistricting"
  }
 }

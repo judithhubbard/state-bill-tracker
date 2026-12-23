@@ -42,5 +42,27 @@
   "note": "MediaPost and Bloomberg Law report Judge Brooks preliminarily enjoined Act 901 in Dec 2025 (Dec 15, same day as the Louisiana ruling); Arkansas appealed and the 8th Cir. appeal is briefed with Act 900's. No appeals ruling found.",
   "recheck": "monthly",
   "issue": "kidsonline"
+ },
+ "2025:SB433": {
+  "status": "partly struck down",
+  "since": "2026-03-16",
+  "words": "Struck down in six school districts in Mar 2026 (state appealing)",
+  "source": "https://www.ualrpublicradio.org/local-regional-news/2026-03-16/federal-judge-blocks-arkansas-ten-commandments-law",
+  "source_name": "Little Rock Public Radio",
+  "checked": "2026-12-23",
+  "note": "Little Rock Public Radio (read): on Mon Mar 16, 2026 Judge Brooks permanently barred six districts (Fayetteville, Springdale, Bentonville, Siloam Springs, Conway, Lakeside) from enforcing Act 573 of 2025 and declared it unconstitutional; the AG said he would appeal. KUAF (Mar 19, 2026) reports the permanent injunction too. Neither station's site search nor anything else found shows an Eighth Circuit decision through Dec 22, 2026. The 8th Cir. docket number and Sept 2026 argument are the first researcher's and were not re-checked (web search was used up). Appeal confirmed 2026-12-23: Stinson v. Arkansas, 8th Cir. No. 26-1722, briefed; no decision.",
+  "recheck": "monthly",
+  "issue": "religion"
+ },
+ "2023:SB81": {
+  "status": "in effect again",
+  "since": "2026-07-30",
+  "words": "Appeals court lifted block in July 2026; now enforceable",
+  "source": "https://katv.com/news/local/federal-appeals-court-allows-arkansas-to-enforce-library-law-on-obscene-materials",
+  "source_name": "KATV",
+  "checked": "2026-12-23",
+  "note": "KATV (Jul 31, 2026, read): the Eighth Circuit on Thu Jul 30, 2026 reversed the 2024 ruling against Sections 1 and 5 of Act 372 of 2023 (Section 5: no standing; Section 1: not vague), Fayetteville Public Library v. Crawford County. Wikipedia's book-banning article confirms Jul 30, 2026 and that the provisions can now be enforced while the case goes on. No later rehearing or petition found.",
+  "recheck": "monthly",
+  "issue": "books"
  }
 }

@@ -53,5 +53,27 @@
   "note": "Non-neutral sources replaced with the federal docket (D. Del. 1:25-cv-00173): stipulated status quo order Mar 17, 2025, then a consent judgment June 26, 2026. I read the judgment: it declares Del. Code 2501M-2503M (SB 300) unenforceable and permanently enjoins the Attorney General; the state does not concede it is unconstitutional. Date and words updated to the permanent order.",
   "recheck": "quarterly",
   "waiting_for": "nothing: consent judgment"
+ },
+ "2021:SB320": {
+  "status": "struck down",
+  "since": "2022-10-07",
+  "words": "Struck down by the Delaware Supreme Court in Oct 2022",
+  "source": "https://courts.delaware.gov/Opinions/Download.aspx?id=341420",
+  "source_name": "Delaware Supreme Court, Albence v. Higgin",
+  "checked": "2026-12-23",
+  "note": "Opinion text: order entered Oct. 7, 2022; Vote-by-Mail Statute violates Art. V, sec. 4A. Delaware Public Media (Oct. 7, 2022) names it SB 320.",
+  "recheck": "quarterly",
+  "issue": "voting"
+ },
+ "2021:HB25": {
+  "status": "struck down",
+  "since": "2022-10-07",
+  "words": "Same-day registration struck down by Delaware Supreme Court, Oct 2022",
+  "source": "https://www.delawarepublic.org/politics-government/2022-10-07/delawares-supreme-court-tosses-out-vote-by-mail-and-same-day-registration",
+  "source_name": "Delaware Public Media",
+  "checked": "2026-12-23",
+  "note": "The opinion (courts.delaware.gov id=341420) does not give bill numbers; Delaware Public Media and other Oct. 7, 2022 reports identify the same-day registration law as HB 25, upheld by Chancery and struck down by the Supreme Court's Oct. 7, 2022 order. Source switched to the report that names the bill.",
+  "recheck": "quarterly",
+  "issue": "voting"
  }
 }

@@ -54,5 +54,71 @@
   "note": "Sinclair (Nov 2026), Bloomberg Government and Fox Business: NetChoice sued AG James Nov 13, 2026 (S.D.N.Y. No. 1:26-cv-09983) over the warning-label law. The governor and sponsors confirm the law is S4505/A5346, signed Dec 2025 with a chapter amendment. No ruling found.",
   "recheck": "monthly",
   "issue": "kidsonline"
+ },
+ "2023:S2129B": {
+  "status": "struck down",
+  "since": "2026-09-23",
+  "words": "Struck down by two federal judges, Aug and Sep 2026 (state appealing)",
+  "source": "https://news.bloombergtax.com/environment-and-energy/judge-rules-against-new-york-over-states-climate-superfund-law",
+  "source_name": "Bloomberg Tax",
+  "checked": "2026-12-23",
+  "note": "Ch. 679 of 2024 (S2129B) held preempted by the Clean Air Act on 2026-08-31 (Chief Judge Sannes, N.D.N.Y., summary judgment) and on 2026-09-23 (Judge Castel, S.D.N.Y., United States v. New York); confirmed by Spectrum News and law-firm summaries. New York's appeals to the Second Circuit were reported by the Times Union on 2026-10-26 (FingerLakes1, 2026-10-27) and the Sabin Center docket lists the notice of appeal on 2026-10-23. No newer ruling found.",
+  "recheck": "monthly",
+  "issue": "climate"
+ },
+ "2025:S824": {
+  "status": "struck down",
+  "since": "2026-09-23",
+  "words": "Superfund Act it amends struck down, Aug and Sep 2026 (state appealing)",
+  "source": "https://news.bloombergtax.com/environment-and-energy/judge-rules-against-new-york-over-states-climate-superfund-law",
+  "source_name": "Bloomberg Tax",
+  "checked": "2026-12-23",
+  "note": "S824 is the 2025 chapter amendment to the Climate Change Superfund Act; both 2026 rulings held the Act as amended preempted (the courts ruled on the Act, not S824 by name, which the words say). Appeal confirmed as for S2129B.",
+  "recheck": "monthly",
+  "issue": "climate"
+ },
+ "2023:A3006C": {
+  "status": "upheld",
+  "since": "2026-06-30",
+  "words": "All-electric new buildings rule upheld by federal appeals court, Jun 2026",
+  "source": "https://ny1.com/nyc/all-boroughs/politics/2026/06/30/court-affirms-new-york-s-all-electric-buildings-mandate",
+  "source_name": "NY1 (Spectrum News)",
+  "checked": "2026-12-23",
+  "note": "NY1 confirms the Second Circuit held on 2026-06-30 that EPCA does not preempt the All-Electric Buildings Act (Part RR of ch. 56 of 2023, A3006C). No further appeal reported in the article; a later Supreme Court petition could not be checked (search budget out).",
+  "recheck": "quarterly",
+  "issue": "climate"
+ },
+ "2021:S1046E": {
+  "status": "challenged",
+  "since": "2025-11-20",
+  "words": "Town's challenge rejected by state's top court, Nov 2025 (no merits ruling)",
+  "source": "https://redistricting.lls.edu/?p=17173",
+  "source_name": "Loyola Law School redistricting case page (Clarke v. Town of Newburgh)",
+  "checked": "2026-12-23",
+  "note": "An Orange County judge struck down the John R. Lewis Voting Rights Act of New York in Nov 2024; the Appellate Division reversed on Jan 30, 2025, and the Court of Appeals affirmed on Nov 20, 2025, holding that the Town of Newburgh lacked capacity to bring a facial challenge, without deciding the constitutional question. The law is in effect. Confirmed: Loyola page lists the Court of Appeals decision of Nov 20, 2025 as the latest event.",
+  "recheck": "monthly",
+  "issue": "voting"
+ },
+ "2023:S7394A": {
+  "status": "upheld",
+  "since": "2024-08-20",
+  "words": "Upheld by New York's top court, Aug 2024",
+  "source": "https://spectrumlocalnews.com/nys/central-ny/politics/2024/08/20/n-y--high-court-says-voting-early-by-mail-is-constitutional",
+  "source_name": "Spectrum News",
+  "checked": "2026-12-23",
+  "note": "Republican plaintiffs including Rep. Elise Stefanik challenged the Early Mail Voter Act under the state constitution; the trial court and Appellate Division rejected the suit, and the Court of Appeals upheld the law 6-1 on Aug 20, 2024 (Stefanik v. Hochul). Confirmed 6-1, Aug 20, 2024 (CBS, ABC/AP, Spectrum, Law.com). Source replaced: the cited Courthouse News piece is about the May 2024 Appellate Division ruling and could not be read.",
+  "recheck": "monthly",
+  "issue": "voting"
+ },
+ "2021:S7150": {
+  "status": "struck down",
+  "since": "2022-04-27",
+  "words": "Voided by NY's top court Apr 2022, with maps drawn under it",
+  "source": "https://www.albanylaw.edu/government-law-center/redistricting-revisited",
+  "source_name": "Albany Law School Government Law Center",
+  "checked": "2026-12-23",
+  "note": "Per Albany Law's Government Law Center, the Court of Appeals in Harkenrider (Apr 27, 2022) \"opined that this statute was void, as it conflicted with the procedure mandated by the Constitution.\" The court's own site blocks automated reads, so the opinion text was not read directly.",
+  "recheck": "monthly",
+  "issue": "redistricting"
  }
 }

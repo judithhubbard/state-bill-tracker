@@ -31,5 +31,38 @@
   "note": "WABE, AJC and Atlanta News First (Oct 15-19, 2026): Eleventh Circuit (Newsom, Luck, Tjoflat) vacated the injunction against SB 351 on Oct 15, 2026 and reversed the vagueness and Section 230 rulings; case goes back to N.D. Ga. No Supreme Court filing found.",
   "recheck": "monthly",
   "issue": "kidsonline"
+ },
+ "2023:HBXA1": {
+  "status": "upheld",
+  "since": "2023-12-28",
+  "words": "Approved by a federal judge Dec 2023; used through 2026 elections",
+  "source": "https://www.npr.org/2023/12/29/1222096391/a-federal-judge-has-approved-georgia-s-newly-revised-political-maps",
+  "source_name": "NPR",
+  "checked": "2026-12-23",
+  "note": "Judge Jones approved the remedial congressional, Senate and House maps Dec 28, 2023 (NPR, AP via PBS). Used for 2026; after the Aug 2026 vacatur, the 2021 plans return afterward unless enjoined again (Loyola).",
+  "recheck": "quarterly",
+  "issue": "redistricting"
+ },
+ "2023:SBXA1": {
+  "status": "upheld",
+  "since": "2023-12-28",
+  "words": "Approved by a federal judge Dec 2023; used through 2026 elections",
+  "source": "https://www.npr.org/2023/12/29/1222096391/a-federal-judge-has-approved-georgia-s-newly-revised-political-maps",
+  "source_name": "NPR",
+  "checked": "2026-12-23",
+  "note": "As above (Senate map).",
+  "recheck": "quarterly",
+  "issue": "redistricting"
+ },
+ "2023:SBXA3": {
+  "status": "upheld",
+  "since": "2023-12-28",
+  "words": "Approved by a federal judge Dec 2023; used through 2026 elections",
+  "source": "https://www.npr.org/2023/12/29/1222096391/a-federal-judge-has-approved-georgia-s-newly-revised-political-maps",
+  "source_name": "NPR",
+  "checked": "2026-12-23",
+  "note": "As above (congressional map).",
+  "recheck": "quarterly",
+  "issue": "redistricting"
  }
 }

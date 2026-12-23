@@ -64,5 +64,16 @@
   "note": "Read KCUR (Dec 2, 2026): Judge James McCabria let SB 244's restroom and driver's license rules stay in force while the suit (filed Feb 2026) goes on; challengers plan to appeal. Reworded to lead with the ruling and its date and set since to the ruling.",
   "recheck": "monthly",
   "issue": "transgender"
+ },
+ "2025:SB375": {
+  "status": "blocked",
+  "since": "2026-06-24",
+  "words": "Blocked by a federal judge since Jun 2026",
+  "source": "https://www.esgdive.com/news/iss-glass-lewis-score-wins-against-kansas-indiana-anti-esg-laws/824244/",
+  "source_name": "ESG Dive",
+  "checked": "2026-12-23",
+  "note": "Judge Holly Teeter (D. Kan.) granted ISS and Glass Lewis preliminary injunctions on 2026-06-24 (ESG Dive; Ballotpedia). No appeal reported. Source changed to trade press over Ballotpedia.",
+  "recheck": "monthly",
+  "issue": "esg"
  }
 }

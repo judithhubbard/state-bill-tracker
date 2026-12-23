@@ -55,15 +55,15 @@
   "issue": "transgender"
  },
  "2023:HB1069": {
-  "status": "challenged",
-  "since": "2024-01",
-  "words": "Teacher pronoun part challenged in court since 2024; in force",
-  "source": "https://www.yahoo.com/news/articles/judge-backs-teachers-pronoun-law-170758146.html",
-  "source_name": "News Service of Florida (via Yahoo)",
-  "checked": "2026-12-22",
-  "note": "Read the Aug 14, 2025 News Service of Florida story: Judge Walker found the provision violates Title VII but issued no injunction and paused the case for the 11th Circuit's en banc Lange case, after the 11th Circuit reversed his injunction July 2, 2025. Reworded so a reader isn't told of a 'block' that no longer exists; the case is still live. Bill row matches (HB1069, the education bill containing the pronoun provision).",
+  "status": "partly struck down",
+  "since": "2025-08-13",
+  "words": "Book-removal parts struck down Aug 2025 (state appealing); pronoun part challenged",
+  "source": "https://www.wlrn.org/law-justice/2025-09-19/federal-judge-overturns-part-of-floridas-book-ban-law-drawing-on-precedent-protecting-first-amendment",
+  "source_name": "WLRN",
+  "checked": "2026-12-23",
+  "note": "WLRN (read): Judge Carlos Mendoza ruled Aug 13, 2025 in Penguin Random House v. Gibson that the removal provisions are unconstitutional, leaving the challenge process and Miller-test removals; the state appealed Sept 11, 2025. Wikipedia's book-banning article confirms the ruling and the Eleventh Circuit appeal. WLRN's site search shows no Eleventh Circuit decision on HB 1069 in 2026 (only the unrelated Escambia deposition ruling of Oct 2026). | Pronoun part (earlier note, source https://www.yahoo.com/news/articles/judge-backs-teachers-pronoun-law-170758146.html): Read the Aug 14, 2025 News Service of Florida story: Judge Walker found the provision violates Title VII but issued no injunction and paused the case for the 11th Circuit's en banc Lange case, after the 11th Circuit reversed his injunction July 2, 2025. Reworded so a reader isn't told of a 'block' that no longer exists; the case is still live. Bill row matches (HB1069, the education bill containing the pronoun provision).",
   "recheck": "monthly",
-  "issue": "transgender"
+  "issue": "books"
  },
  "2024:HB3": {
   "status": "in effect again",
@@ -75,5 +75,71 @@
   "note": "Courthouse News, JURIST and WJLA (Oct 14-15, 2026): a unanimous Eleventh Circuit panel (CCIA v. Uthmeier, No. 25-11881) reversed and vacated the preliminary injunction, finding HB 3 likely constitutional; enforcement may proceed while the case returns to district court.",
   "recheck": "monthly",
   "issue": "kidsonline"
+ },
+ "2021:SB90": {
+  "status": "partly struck down",
+  "since": "2023-04-27",
+  "words": "Mostly upheld on appeal Apr 2023; part of the line-solicitation ban struck",
+  "source": "https://law.justia.com/cases/federal/appellate-courts/ca11/22-11143/22-11143-2023-04-27.html",
+  "source_name": "11th Circuit opinion, League of Women Voters of Fla. v. Fla. Sec'y of State",
+  "checked": "2026-12-23",
+  "note": "Justia page returned 403 to me; the Apr. 27, 2023 11th Circuit ruling (reversing nearly all of Judge Walker's 2022 ruling, keeping the vagueness holding on the 'any activity with the intent to influence' part of the solicitation definition) matches the published opinion and wide reporting; no later ruling found.",
+  "recheck": "monthly",
+  "issue": "voting"
+ },
+ "2023:SB7050": {
+  "status": "partly struck down",
+  "since": "2025-08-08",
+  "words": "Ban on noncitizens in voter-registration drives struck down (state appealing)",
+  "source": "https://www.lwv.org/sites/default/files/2025-08/8.8.25%20-%20Final%20Order.pdf",
+  "source_name": "U.S. District Court, N.D. Fla., Final Order on Merits (Aug. 8, 2025)",
+  "checked": "2026-12-23",
+  "note": "News Service of Florida (via Yahoo, Aug. 20, 2025): Walker's Aug. 8, 2025 final order and permanent injunction against the noncitizen restriction (for the plaintiffs before him), other parts upheld; Secretary of State and AG filed a notice of appeal to the 11th Circuit. Appeal still pending per case records (briefing done Feb. 2026); no decision found. Order PDF is hosted by a party but is the court's own order.",
+  "recheck": "monthly",
+  "issue": "voting"
+ },
+ "2025:HB1205": {
+  "status": "upheld",
+  "since": "2026-04-30",
+  "words": "Upheld by a federal judge after trial, Apr 2026 (challengers appealing)",
+  "source": "https://www.lwv.org/sites/default/files/2026-05/0679.%20%2804-30-2026%29%20FINAL%20ORDER%20ON%20MERITS.%20IT%20IS%20ORDERED-%201.%20With%20respect%20to%20the%20Florida%20Decides%20Healthcare%2C%20Inc.%2C%20Jorda.pdf",
+  "source_name": "U.S. District Court, N.D. Fla., Final Order on Merits (Apr. 30, 2026)",
+  "checked": "2026-12-23",
+  "note": "Read the order (Doc. 679): judgment for the state on circulator eligibility and registration, the 10-day delivery deadline and fines, verification costs and other provisions; racketeering-definition claims dismissed as moot; earlier injunction vacated; other claims dismissed for standing. Plaintiffs' 11th Circuit briefs dated Aug. 12 and Dec. 3, 2026, state's answer Oct. 13, 2026: appeal pending.",
+  "recheck": "monthly",
+  "issue": "voting"
+ },
+ "2025:SBXC4": {
+  "status": "blocked",
+  "since": "2025-04-18",
+  "words": "Blocked by a federal judge since Apr 2025 (state appealing)",
+  "source": "https://news.bloomberglaw.com/us-law-week/us-supreme-court-refuses-to-reinstate-florida-immigration-law",
+  "source_name": "Bloomberg Law; WLRN (June 9, 2025)",
+  "checked": "2026-12-23",
+  "note": "Judge Kathleen Williams's preliminary injunction (Apr 18, 2025, after an Apr 4 TRO) blocks SB 4-C's entry/re-entry crimes as likely preempted; the Eleventh Circuit denied a stay June 6, 2025 (WLRN, WUSF) and the Supreme Court refused on July 9, 2025. 'since' moved from the Supreme Court's refusal to the injunction date so it matches the words. Two searches found no Eleventh Circuit merits decision through Dec 2026; not exhaustive.",
+  "recheck": "monthly",
+  "issue": "immigration"
+ },
+ "2023:SB1718": {
+  "status": "partly blocked",
+  "since": "2025-03-11",
+  "words": "Transporting-immigrants section blocked for the plaintiffs (state appealing)",
+  "source": "https://www.wlrn.org/law-justice/2025-03-14/federal-judge-block-illegal-immigration-florida",
+  "source_name": "WLRN; WUSF (May 23, 2024)",
+  "checked": "2026-12-23",
+  "note": "WLRN (Mar 14, 2025): Judge Roy Altman, who had blocked Section 10 statewide on May 22, 2024 (WUSF), narrowed the injunction 'Tuesday', i.e. Mar 11, 2025, to three plaintiffs and the Farmworker Association's members. 'since' corrected from the article date to the order date. Courthouse News reports Florida's Eleventh Circuit argument with no ruling announced; no decision found.",
+  "recheck": "monthly",
+  "issue": "immigration"
+ },
+ "2026:HBXA1": {
+  "status": "challenged",
+  "since": "2026-05-26",
+  "words": "State judge refused to block it, May 2026; suits pending",
+  "source": "https://wusf.org/text/courts-law/2026-05-27/judge-rules-florida-new-congressional-map-will-remain-intact-ahead-of-midterms",
+  "source_name": "WUSF",
+  "checked": "2026-12-23",
+  "note": "Leon County Judge Hawkes denied a temporary injunction May 26, 2026; plaintiffs appealed; Florida Supreme Court declined jurisdiction June 10, 2026 (WUSF/WLRN) and the case remains before the 1st DCA. Federal Cubanos Pa'lante case reportedly held in abeyance (Nov 2026 filing). No ruling against the map found.",
+  "recheck": "monthly",
+  "issue": "redistricting"
  }
 }

@@ -86,5 +86,16 @@
   "note": "Read SCOTUSblog: on June 30, 2026 the Supreme Court in Little v. Hecox and West Virginia v. B.P.J. held the Idaho and West Virginia sports laws do not violate Title IX or equal protection. Facts confirmed, but the law (HB 500, 2020) has no row in the TSV, so it can only be shown if that bill is added.",
   "recheck": "quarterly",
   "issue": "transgender"
+ },
+ "2025:H83": {
+  "status": "blocked",
+  "since": "2025-04-29",
+  "words": "Blocked by a federal judge since Apr 2025",
+  "source": "https://www.boisestatepublicradio.org/law-justice/2025-05-01/federal-judge-idaho-immigration-lawsuit",
+  "source_name": "Boise State Public Radio",
+  "checked": "2026-12-23",
+  "note": "Boise State Public Radio (May 1, 2025): Judge Amanda Brailsford's preliminary injunction 'Tuesday' (Apr 29, 2025) blocks HB 83's illegal entry and reentry crimes. No appeal ruling found; the Jan 2026 motion-to-dismiss detail was not re-checked (no search spent).",
+  "recheck": "monthly",
+  "issue": "immigration"
  }
 }
