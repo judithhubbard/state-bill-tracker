@@ -2032,7 +2032,7 @@ fetch("list.html").then((r) => (r.ok ? r.text() : Promise.reject(r.status))).the
     body = HEAD.format(title=e(f"{page_title} · State Bill Tracker"), desc=e(page_desc), meta=meta, css=css() + FOLLOW_CSS) + f"""
 {crumbs}
 <div class="titlerow"><h1>{e(issue['name']) + (" in " + e(place) if one else "")}</h1><div id="ifollow" data-issue="{iid}" data-name="{e(issue['name'])}"{f' data-st="{one}"' if one else ""}></div></div>
-<div class="ihead"><p class="lede">{e(LEDE.get(iid) or DESC.get(iid, ""))} <span class="facts">{e(facts)}</span>{related_line(iid) if not one else ""}</p><div class="ihr" id="ihr"></div></div>
+<div class="ihead"><p class="lede">{e(LEDE.get(iid) or DESC.get(iid, ""))} <span class="facts">{e(facts)}</span>{related_line(iid) if not one else ""}{rules_link(iid, one)}</p><div class="ihr" id="ihr"></div></div>
 <div id="idata" hidden data-light="{LIGHT_MODE.get(iid, "")}" data-year="{year}" data-base="{"../" if one else ""}" data-names="{e(json.dumps(all_names or {**names, **({"us": "Congress"} if congress else {})}, separators=(",", ":")))}" data-spans="{e(json.dumps(current_spans(states, congress), separators=(",", ":"), ensure_ascii=False))}"></div>
 {ydata}
 {issue_bar(issue, year_menu, year, by, names, us_n > 0, one)}
@@ -2460,6 +2460,132 @@ VIEWS_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_
 # One year in All years, on the same page (2026-12-05: no page per year): lists_pages/issueyear.js.
 YEAR_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "issueyear.js")).read().replace("</", "<\\/")
 FOLLOW_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "issuefollow.js")).read().replace("</", "<\\/")
+# ---- Rules open for comment (the owner, 2026-12-22 and 2026-12-23: a page of their own per issue, not a group among the
+# bills; notes/todo.md "Rules open for comment") ----
+# states/us/rules.py's data/us/rules.json: the federal proposed rules whose comment period is open, each with the issues
+# it's on. The issue page says "3 rules open for comment ›" (rules_link()) only while one is; the rules page,
+# /issues/<id>/rules/, lists them soonest deadline first, each with "Comment ›" (Regulations.gov's form) and "I did
+# this", which logs the comment in this browser (abt:rules:log, {document number: [entries]}) for Your actions.
+_RULES = None
+
+
+def rules_for(iid):
+    global _RULES
+    if _RULES is None:
+        try:
+            d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "us", "rules.json"), encoding="utf-8"))
+            from datetime import date
+            today = date.today().isoformat()
+            _RULES = [r for r in d.get("rules", []) if (r.get("due") or "") >= today]
+        except (OSError, ValueError):
+            _RULES = []
+    return [r for r in _RULES if iid in r.get("issues", [])]
+
+
+def rules_link(iid, one=None):
+    n = len(rules_for(iid))
+    if not n:
+        return ""
+    return f'<span class="rel rlink"><a href="{"../" if one else ""}rules/">{n} rule{"" if n == 1 else "s"} open for comment &rsaquo;</a></span>'
+
+
+RULES_CSS = """
+.rback { margin: -6px 0 18px; } .rback a { color: var(--navy); }
+.rlede { max-width: 760px; } .rtips { list-style: none; padding: 0; margin: 14px 0 26px; max-width: 760px; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+.rtips li { padding-left: 16px; position: relative; margin: 3px 0; } .rtips li::before { content: "\u2022"; position: absolute; left: 2px; }
+.rcards { list-style: none; padding: 0; margin: 0; max-width: 860px; border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); }
+.rcard { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 14px 16px 16px; border-top: 1px solid var(--rule); }
+.rcard:first-child { border-top: 0; }
+.rcard .ag { font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--ink-2); }
+.rcard .due { grid-column: 2; grid-row: 1; justify-self: end; font-size: 13px; font-weight: 600; color: var(--st-3-ink); white-space: nowrap; }
+.rcard .t, .rcard .why, .rcard .ract { grid-column: 1 / -1; }
+.rcard .t { font-weight: 700; font-size: 16.5px; line-height: 1.35; margin-top: 2px; } .rcard .t a { color: inherit; text-decoration: none; } .rcard .t a:hover { text-decoration: underline; }
+.rcard .why { color: var(--ink-2); line-height: 1.45; margin-top: 3px; }
+.rcard .ract { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 10px; font-size: 14px; }
+.rcard .cbtn { display: inline-block; padding: 5px 14px; border: 1px solid var(--navy); border-radius: 999px; font-weight: 600; color: var(--navy); text-decoration: none; }
+.rcard .cbtn:hover { background: var(--navy); color: var(--sheet); }
+.rcard .rdid { font: inherit; background: none; border: 0; padding: 0; color: var(--navy); text-decoration: underline; cursor: pointer; }
+.rcard .rdone { color: var(--st-5-ink); font-weight: 600; } .rcard .rdone button { font: inherit; font-weight: 400; background: none; border: 0; padding: 0; color: var(--navy); text-decoration: underline; cursor: pointer; margin-left: 6px; }
+.rcard .cn, .rcard .cn a { color: var(--ink-2); }
+.rsrc { color: var(--ink-2); font-size: 13.5px; margin: 12px 0 0; max-width: 860px; }
+@media (max-width: 560px) { .rcard { grid-template-columns: 1fr; } .rcard .due { grid-column: 1; grid-row: auto; justify-self: start; } }
+"""
+
+RULES_JS = """<script>
+// "I did this" on a rule: the comment logged in this browser (abt:rules:log), for Your actions on /your-bills/.
+(() => {
+  const KEY = "abt:rules:log";
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } };
+  const write = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
+  const day = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const md = (d) => new Date(`${d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  function draw(li) {
+    const es = read()[li.dataset.doc] || [], box = li.querySelector(".rdidbox");
+    box.innerHTML = es.length ? `<span class="rdone">&check; You commented ${md(es[es.length - 1].d)}<button type="button" data-undo>Undo</button></span>`
+      : `<button type="button" class="rdid" data-did>I did this</button>`;
+  }
+  const cards = [...document.querySelectorAll(".rcard[data-doc]")];
+  cards.forEach(draw);
+  document.addEventListener("click", (e) => {
+    const li = e.target.closest(".rcard[data-doc]");
+    if (!li) return;
+    const o = read(), k = li.dataset.doc;
+    if (e.target.closest("[data-did]")) {
+      (o[k] ||= []).push({ id: Date.now(), d: day(), how: "Comment", who: li.dataset.who, title: li.dataset.title, due: li.dataset.due, href: location.pathname });
+      write(o); draw(li);
+      if (window.goatcounter?.count) window.goatcounter.count({ path: `rules/commented/${k}`, title: "Commented on a rule", event: true });
+    } else if (e.target.closest("[data-undo]")) {
+      (o[k] || []).pop();
+      if (!(o[k] || []).length) delete o[k];
+      write(o); draw(li);
+    }
+  });
+  addEventListener("storage", (e) => { if (e.key === KEY) cards.forEach(draw); });
+})();
+</script>"""
+
+
+def rule_card(r):
+    due = day(r["due"]).rsplit(",", 1)[0] if r.get("due") else ""
+    comment = f'https://www.regulations.gov/commenton/{r["regdoc"]}' if r.get("regdoc") else r["url"]
+    n = r.get("comments")
+    seen = (f'<a href="https://www.regulations.gov/docket/{e(r["docket"])}/comments">{n:,} comment{"" if n == 1 else "s"} so far</a>' if n and r.get("docket")
+            else f"{n:,} comments so far" if n else "")
+    return (f'<li class="rcard" data-doc="{e(r["doc"])}" data-who="{e(r["agency"])}" data-title="{e(r["title"])}" data-due="{e(r.get("due") or "")}">'
+            f'<span class="ag">{e(r["agency"])}</span><span class="due">Comments due {e(due)}</span>'
+            f'<span class="t"><a href="{e(r["url"])}">{e(r["title"])}</a></span><span class="why">{e(r.get("line") or "")}</span>'
+            f'<span class="ract"><a class="cbtn" href="{e(comment)}">Comment &rsaquo;</a><span class="rdidbox"></span>'
+            f'{f"<span class=cn>{seen}</span>" if seen else ""}</span></li>')
+
+
+def write_rules(site, issue):
+    """/issues/<id>/rules/: the issue's rules open for comment, or nothing (and no page) when none is."""
+    iid, rs = issue["id"], rules_for(issue["id"])
+    if not rs:
+        return 0
+    name = issue["name"]
+    title = f"{name}: rules open for comment"
+    body = HEAD.format(title=e(f"{title} · State Bill Tracker"), desc=e(f"Federal rules on {name.lower()} that agencies have proposed and are taking public comments on, with deadlines."),
+                       meta=site_meta.tags(f"{title} · State Bill Tracker", f"Federal rules on {name.lower()} that agencies have proposed and are taking public comments on, with deadlines.",
+                                           site_meta.root() + f"issues/{iid}/rules/") + site_meta.analytics(), css=css() + RULES_CSS) + f"""
+<p class="crumbs"><a href="../../../">State Bill Tracker</a> / <a href="../../">Issues</a> / <a href="../">{e(name)}</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>
+<div class="titlerow"><h1>Rules open for comment</h1></div>
+<p class="rback"><a href="../">&larr; {e(name)} bills</a></p>
+<p class="lede rlede">Rules federal agencies have proposed. Anyone can comment before the deadline.</p>
+<ul class="rtips"><li>Comments are public, usually with your name.</li><li>It isn&rsquo;t a vote: say how the rule would affect you, with specifics.</li><li>Comments are due by 11:59 p.m. Eastern on the day shown, and the agency must answer significant comments when it makes the rule final.</li></ul>
+<h2 style="font-size:19px;margin:0 0 10px">Federal agencies</h2>
+<ul class="rcards">{"".join(rule_card(r) for r in rs)}</ul>
+<p class="rsrc">Each line on what a rule would do is from the agency&rsquo;s summary in the Federal Register.</p>
+</main>
+{RULES_JS}
+</body>
+</html>
+"""
+    os.makedirs(os.path.join(site, "issues", iid, "rules"), exist_ok=True)
+    open(os.path.join(site, "issues", iid, "rules", "index.html"), "w", encoding="utf-8").write(body)
+    return len(rs)
+
+
 FOLLOW_CSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "issuefollow.css")).read()
 
 
@@ -2546,7 +2672,7 @@ def main(site):
     # The states with fewer years than that ("All years": the panel's note and each tile's tip).
     spans = year_spans(states, years, default)
     os.makedirs(os.path.join(site, "issues"), exist_ok=True)
-    summary, opened, thin_y, feed_n, state_pages = [], {}, {}, 0, 0
+    summary, opened, thin_y, feed_n, state_pages, rules_n = [], {}, {}, 0, 0, 0
     # The legislatures that met each year but whose data for it isn't on the site (the front page's map marks them "no
     # data", apart from "no session").
     nodata = {str(y): sorted(no_data(states, y)) for y in years if y <= default}
@@ -2558,6 +2684,7 @@ def main(site):
         fed = feeds(site, issue, states, congress)
         write_recent(site, issue, states, congress)
         write_light(site, iid, {**states, **congress})
+        rules_n += write_rules(site, issue)
         feed_n += sum(1 for st, n in fed.items() if n and st != "us")
         fbox = feed_box(iid, {**{st: d["name"] for st, d in states.items()}, **{st: d["name"] for st, d in congress.items()}})
         for y in years:
@@ -2703,7 +2830,7 @@ def main(site):
               open(os.path.join(site, "issues", "counts.json"), "w"), separators=(",", ":"))
     print("issues:", ", ".join(f"{s['name']} {s['y'][str(default)]['bills']}" for s in summary), "; years", years,
           "; fewer states and titles only:", ", ".join(f"{y} ({cover[str(y)][0]} states, {cover[str(y)][1]} light)" for y in thin_years),
-          f"; {len(spans)} states with fewer years; {state_pages} state pages; feeds: {len(summary)} national, {feed_n} issue-state pairs with bills (made on request)")
+          f"; {len(spans)} states with fewer years; {state_pages} state pages; feeds: {len(summary)} national, {feed_n} issue-state pairs with bills (made on request); {rules_n} rules open for comment on issue pages")
 
 
 if __name__ == "__main__":

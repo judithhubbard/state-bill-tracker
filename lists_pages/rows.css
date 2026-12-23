@@ -381,6 +381,8 @@
 .wacts .wa-row { border-bottom: 1px solid var(--rule); }
 .wacts .wa-row:last-child { border-bottom: 0; }
 .wacts .wa-btn { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 2px 12px; width: 100%; padding: 10px 12px; margin: 0; background: none; border: 0; border-radius: 8px; text-align: left; font: inherit; font-size: 14.5px; line-height: 1.4; color: var(--ink); cursor: pointer; }
+/* (A rule commented on: a link to its rules page, looking like the bills' lines.) */
+.wacts a.wa-btn, .wacts a.wa-btn * { text-decoration: none; } .wacts a.wa-btn:hover .wa-bill { text-decoration: underline; }
 .wacts .wa-btn:hover { background: var(--paper); }
 .wacts .wa-btn:focus-visible { outline: 3px solid var(--hover); outline-offset: -3px; }
 .wacts .wa-d { color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }

@@ -86,7 +86,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   settings). Every watchlist scan (`/^abt:([a-z]{2}):watch$/`) needs the state in the name. Site-wide names stay plain:
   abt:follows, abt:lists, abt:memberfollows (legislators followed), abt:all:published, abt:yourbills:*, abt:tabseen, abt:billseen, abt:groupby, abt:listmoving (a list's "Only bills still moving"), abt:listfold, abt:bulkwatch (Add all's Undo, below), abt:issueview, abt:supportnote, abt:visitdays and abt:opens (regularNote(), below), abt:yoursnews (the header count, below), abt:laststate (the
   front page's "Your state" menu: the last state page visited, set by tracker.html and the front page's links),
-  abt:did (today's steps already counted as "people/<step>", the readership page's people counts, 2026-12-20), abt:lastvisit (the day of the browser's last visit to any state's page, for the visit counts' first or returning, 2026-12-17; each state's own STORE + "lastvisit" gates its watchlist-size count), abt:signoff (Take action's "Your name and town", for every state), abt:nudge (the first-step prompts' state, below) and abt:sendwith (how its emails are sent: gmail,
+  abt:did (today's steps already counted as "people/<step>", the readership page's people counts, 2026-12-20), abt:lastvisit (the day of the browser's last visit to any state's page, for the visit counts' first or returning, 2026-12-17; each state's own STORE + "lastvisit" gates its watchlist-size count), abt:signoff (Take action's "Your name and town", for every state), abt:nudge (the first-step prompts' state, below), abt:rules:log (comments on rules open for comment, below) and abt:sendwith (how its emails are sent: gmail,
   outlook, yahoo, app). Per state, STORE + "why": Take action's "Why it matters to you", one per bill; never published.
 - **First steps for visitors (2026-12-05, the owner approved after a mock; engagement: ~135 visits and 27 bills opened a
   week, but no stars, drafts or follows).** Three quiet prompts, each at the moment it fits, each with a ×, never again
@@ -2540,4 +2540,21 @@ The beside-the-map finder says "Find an issue"; the small "All issues" link abov
   signed" and "162 vetoed" are buttons; the chosen list shows right under the search box (renderGov()'s GOV_VIEW), the
   desk when anything is on it, else the laws. The "Signed / Vetoed" tabs and "session so far" heading are gone (with 123
   bills on the desk they sat some 3,300 pixels down). While searching, every list's matches show, as before.
+
+- **Rules open for comment (2026-12-23, the owner, after two mocks: a page of their own, not among the bills).**
+  states/us/rules.py (Congress's download job) reads every federal proposed rule whose comments are open from the
+  Federal Register's API (no key), leaves out technical ones (TECHNICAL: airworthiness, drawbridges, fisheries, state
+  air plans, wine regions ...), matches the rest to issues with issues.py's matcher plus RULE_PATTERNS (rule wording:
+  "PERM", "gender ideology", "Head Start"; NOT_ISSUE drops a wrong match), and writes data/us/rules.json with one plain
+  line each (states/us/rule_lines.json, written from the agency's summary and checked; a new rule gets the summary's
+  first sentence made plain until one is written). issues_site.py: the issue page says "3 rules open for comment ›"
+  (rules_link(), only while one is open; a state's issue page links the same federal rules for now), and
+  /issues/<id>/rules/ (write_rules()) lists them soonest deadline first: "← <Issue> bills", three short lines (public,
+  not a vote, the deadline and the agency's answer), cards with agency, title, the plain line, "Comments due",
+  "Comment ›" (Regulations.gov's form), the comment count linked to the docket's comments, and "I did this", which logs
+  the comment in this browser (abt:rules:log, {document number: [entries]}); Your bills' Your actions lists it as a
+  RULE line linking back ("Commented to ... · comments close Jan 11"; "1 action on 1 rule"). Regulations.gov's key
+  (REGULATIONS_GOV_KEY, ~/.regulations_gov_key; the owner's, 2026-12-23) is for the plain-language summaries agencies
+  now post with some rules: none readable yet on 2026-12-23. Next (notes/todo.md): state rules on the same page,
+  starring a rule, the final rule's follow-up.
 

@@ -566,7 +566,9 @@ const WatchRows = (() => {
   // (abt:<st>:followups, seenOf()/setSeen(): {"2025:S1234": {ev: the news day, until: when "Not now" shows it again}}), so
   // each new event shows once.
   const DID = { Email: ["Emailed", "wrote to"], Letter: ["Wrote to", "wrote to"], "Phone call": ["Called", "called"], Meeting: ["Met with", "met with"],
-    Testimony: ["Testified to", "testified to"], "Social media": ["Messaged", "messaged"] };
+    Testimony: ["Testified to", "testified to"], "Social media": ["Messaged", "messaged"],
+    // (A comment on a rule open for comment: the rules pages, rulespage.js, 2026-12-23.)
+    Comment: ["Commented to", "commented to"] };
   const didOf = (e, i) => (DID[e.how] || ["Contacted", "contacted"])[i];
   const UP = /^(?:Approved|Passed|Signed|Became law|Enacted|Reported|Sent on by committee|Placed on the floor|On the floor calendar|Taken out of committee|Sent to the floor|Sent to (?:the )?(?:governor|mayor|president)\b|Delivered to (?:the )?governor|(?:First|Second) report)/i;
   // (Checked first: Virginia's "Passed by indefinitely" is a defeat; its "Left in Finance", "Continued to next session".)
@@ -606,13 +608,19 @@ const WatchRows = (() => {
     // (None yet: one line saying where they come from.)
     if (!all.length) return `<section class="wacts"><h2 class="wa-h">Your actions</h2><p class="wa-none">Actions you mark with “I did this” show up here.</p></section>`;
     const rows = opt.only ? all.filter((r) => r.st === opt.only) : all;
-    const month = today().slice(0, 7), mo = rows.filter((r) => r.d.startsWith(month)), bills = (xs) => new Set(xs.map((r) => r.bill)).size;
-    const sum = mo.length ? `You've taken ${plural(mo.length, "action")} on ${plural(bills(mo), "bill")} this month${mo.length < rows.length ? ` (${rows.length} in all)` : ""}.`
-      : `You've taken ${plural(rows.length, "action")} on ${plural(bills(rows), "bill")}.`;
+    // (Rules commented on are counted apart: "on 2 bills and 1 rule".)
+    const month = today().slice(0, 7), mo = rows.filter((r) => r.d.startsWith(month));
+    const on = (xs) => { const b = new Set(xs.filter((r) => !r.rule).map((r) => r.bill)).size, u = new Set(xs.filter((r) => r.rule).map((r) => r.bill)).size;
+      return [b && plural(b, "bill"), u && plural(u, "rule")].filter(Boolean).join(" and "); };
+    const sum = mo.length ? `You've taken ${plural(mo.length, "action")} on ${on(mo)} this month${mo.length < rows.length ? ` (${rows.length} in all)` : ""}.`
+      : `You've taken ${plural(rows.length, "action")} on ${on(rows)}.`;
     const sts = [...new Set(all.map((r) => r.st))], name = opt.stName || ((s) => s.toUpperCase());
     const filter = !opt.oneState && sts.length > 1 ? `<select class="wa-pick" data-actst aria-label="Which state"><option value="">All states</option>${sts.sort((a, b) => name(a).localeCompare(name(b)))
       .map((s) => `<option value="${h(s)}"${s === opt.only ? " selected" : ""}>${h(name(s))}</option>`).join("")}</select>` : "";
     const line = (r) => {
+      // (A rule: a link to its issue's rules page, not a bill's card.)
+      if (r.rule) return `<li class="wa-row"><a class="wa-btn" href="${h(r.href)}"><span class="wa-d" title="${h(fullDay(r.d))}">${h(md(r.d))}</span><span class="wa-t"><span class="wa-did">${h(didOf(r, 0))} ${h(r.who)}</span>`
+        + `<span class="wa-bill">${opt.oneState ? "" : `<span class="wr-st">RULE</span>`}${h(r.title)}${r.now ? `<span class="wa-now"> — ${h(r.now)}</span>` : ""}</span></span></a></li>`;
       const badge = opt.oneState ? "" : `<span class="wr-st">${h(r.st.toUpperCase())}</span>`;
       return `<li class="wa-row"><button type="button" class="wa-btn rowbtn" data-open="${h(r.id)}" aria-controls="emb-${h(r.id)}" aria-expanded="false">`
         + `<span class="wa-d" title="${h(fullDay(r.d))}">${h(md(r.d))}</span><span class="wa-t"><span class="wa-did">${h(didOf(r, 0))} ${h(r.who)}${r.note ? `<span class="wa-note"> · ${h(r.note)}</span>` : ""}</span>`
@@ -636,7 +644,8 @@ const WatchRows = (() => {
   // The same as plain text, to pass on to a group: "Dec 3, 2026 · Emailed Sen. Diegnan · NJ S2431, Defibrillators on
   // trains (now: in committee)".
   const actionsText = (rows, opt = {}) => rows.filter((r) => !opt.only || r.st === opt.only)
-    .map((r) => `${fullDay(r.d)} · ${didOf(r, 0)} ${r.who}${r.note ? ` (${r.note})` : ""} · ${opt.oneState ? "" : `${r.st.toUpperCase()} `}${r.num}, ${r.title}${r.now ? ` (now: ${lc(r.now)})` : ""}`
+    .map((r) => r.rule ? `${fullDay(r.d)} · ${didOf(r, 0)} ${r.who} · Federal rule: ${r.title}${r.now ? ` (${r.now})` : ""}`
+      : `${fullDay(r.d)} · ${didOf(r, 0)} ${r.who}${r.note ? ` (${r.note})` : ""} · ${opt.oneState ? "" : `${r.st.toUpperCase()} `}${r.num}, ${r.title}${r.now ? ` (now: ${lc(r.now)})` : ""}`
       + (opt.msgs && r.msg ? `\n\n${r.msg.replace(/^/gm, "    ")}\n` : "")).join("\n");
   // ---- One message to your own legislators (2026-12-06, the owner, in place of "2 of these need Sen. Thune. Copy one
   // message about all 2" above each group, which named leaders and chairs who aren't the reader's, mixed sides and

@@ -2001,11 +2001,18 @@ async function drawActs() {
   const bills = [...new Map(logs.map((x) => [crossKey(x.st, x.session, x.num), x])).values()]
     .map((x) => ({ st: x.st, session: x.session, num: x.num, stance: entryOf(readWatch(x.st)[`${x.session}:${x.num}`]).stance === "oppose" ? "oppose" : "" }));
   const by = new Map((bills.length ? await OneList.items(bills, true) : []).map((x) => [x.key, x]));
-  ACTS = logs.map(({ st, session, num, e }) => {
+  // (Comments on federal rules, from the rules pages: abt:rules:log, {document number: [entries]}; 2026-12-23.)
+  let rl = {};
+  try { rl = JSON.parse(localStorage.getItem("abt:rules:log") || "{}") || {}; } catch (e) {}
+  const now = new Date().toISOString().slice(0, 10), mdy = (d) => new Date(`${d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const rules = Object.entries(rl).flatMap(([doc, es]) => (Array.isArray(es) ? es : []).filter((e) => e && /^\d{4}-\d\d-\d\d$/.test(e.d || "")).map((e) => ({
+    id: `act-rule-${e.id}`, st: "rule", rule: true, bill: `rule:${doc}`, d: e.d, eid: e.id || 0, how: "Comment", who: e.who || "", note: "",
+    num: "", title: e.title || doc, now: e.due ? (e.due >= now ? `comments close ${mdy(e.due)}` : "comments closed") : "", href: e.href || "", cur: true, msg: "" })));
+  ACTS = rules.concat(logs.map(({ st, session, num, e }) => {
     const x = by.get(crossKey(st, session, num));
     return { id: `act-${st}-${e.id}`, st, session, bill: crossKey(st, session, num), d: e.d, eid: e.id || 0, how: e.how || "", who: e.who || "", note: e.note || "",
       num: WatchRows.numText(st, x?.full || num), title: x?.title || "", now: x?.found ? x.label : "", x, cur: !!x?.current, sess: x?.sessionLabel || String(session), msg: e.msg || "" };
-  }).sort((p, q) => q.d.localeCompare(p.d) || q.eid - p.eid);
+  })).sort((p, q) => q.d.localeCompare(p.d) || q.eid - p.eid);
   if (ACT_ONLY && !ACTS.some((r) => r.st === ACT_ONLY)) ACT_ONLY = "";
   const at = TABS.get("actions");
   if (at) { at.count = ACTS.length || ""; drawStrip(); }
@@ -2013,7 +2020,7 @@ async function drawActs() {
 }
 function drawActList() {
   const box = $("acts"), open = Opener.parkAll();
-  box.innerHTML = WatchRows.actionsHtml(ACTS, { stName, only: ACT_ONLY });
+  box.innerHTML = WatchRows.actionsHtml(ACTS, { stName: (s) => (s === "rule" ? "Federal rules" : stName(s)), only: ACT_ONLY });
   box.hidden = false;  // (empty: one line saying where actions come from)
   for (const r of ACTS) if (r.x?.found && r.x.page) Opener.row(r.id, { st: r.st, session: r.session, page: r.x.page, full: r.x.full, stance: r.x.stance, href: r.x.href, name: `${r.st === "us" ? "" : `${stName(r.st)} `}${r.num}`, mine: true });
   Opener.wire(box);
@@ -2045,7 +2052,7 @@ addEventListener("storage", (e) => {
   if (/^abt:([a-z]{2,3}):watch$/.test(e.key || "")) { draw(); redrawAll(); recount(); }
   if (e.key === WatchRows.news.KEY) { redrawAll(); recount(); if (ITEMS.length) drawNews(); }
   // (An action logged or a follow-up answered, here in a bill's card or on a state's page: the list, and the rows' lines.)
-  if (/^abt:[a-z]{2,3}:(?:log|followups)$/.test(e.key || "")) { drawActs(); if (ITEMS.length) { drawStarred(ITEMS); starSum(); } }
+  if (/^abt:(?:[a-z]{2,3}|rules):(?:log|followups)$/.test(e.key || "")) { drawActs(); if (ITEMS.length) { drawStarred(ITEMS); starSum(); } }
   if (e.key === NAMED || e.key === PUB) { syncTabs(); drawLists(); }
   if (e.key === NamedLists.ORDER) syncTabs();
   if (e.key === IssueFollow.KEY) { for (const k of Object.keys(FI)) delete FI[k]; syncTabs(); drawIssues(); }

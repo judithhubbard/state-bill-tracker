@@ -1,0 +1,16 @@
+{
+ "_about": "One plain line per rule for the rules pages (issues_site.py), written from the agency's summary in the Federal Register and checked against it; states/us/rules.py uses a cleaned first sentence of the summary for a rule not here. \"from\" names the source.",
+ "2026-24239": {"line": "Would replace the Family Violence Prevention and Services Program's rules and set a process for removing a state's recognized domestic violence coalition.", "from": "summary"},
+ "2026-24660": {"line": "Would set up a roster and review board for arbitrators in disputes between federal agencies and their employees' unions.", "from": "summary"},
+ "2026-24581": {"line": "Would rewrite the 2012 prison rape standards for prisons, jails and juvenile facilities, removing what the Justice Department calls \"gender ideology.\"", "from": "summary"},
+ "2026-24900": {"line": "Gives more time to comment on the FDA's proposed rule on substances \"generally recognized as safe\" in food.", "from": "summary"},
+ "2026-25211": {"line": "Would require Head Start programs to verify citizenship and immigration status, limiting the program to U.S. citizens, U.S. nationals and \"qualified aliens.\"", "from": "summary"},
+ "2026-23370": {"line": "Would tighten how employers show no U.S. workers are available before sponsoring an immigrant for a green card, and end the Schedule A exemption from that test.", "from": "summary"},
+ "2026-25906": {"line": "Would drop the \"as low as reasonably achievable\" principle from the Energy Department's radiation protection rules for workers, and weighs raising the public dose limit.", "from": "summary"},
+ "2026-23936": {"line": "Would require retirement plan managers to choose investments and cast shareholder votes only for retirement security, and drop the \"tiebreaker\" test.", "from": "summary"},
+ "2026-25482": {"line": "Would add conditions to USCIS's paid fast processing and extend it from 15 to 30 business days for some petitions.", "from": "summary"},
+ "2026-26032": {"line": "Would set when employers that band together can sponsor one group health plan, an \"association health plan.\"", "from": "summary"},
+ "2026-26074": {"line": "Would replace the Child Care and Development Fund's rules; the agency says to cut paperwork for states and make sure funds reach eligible children and providers.", "from": "summary"},
+ "2026-26076": {"line": "Would update safety and environmental management rules for offshore oil and gas operators, including cybersecurity risks.", "from": "summary"},
+ "2026-24349": {"line": "Would clarify when a change in who controls a licensed gun business affects its federal firearms license.", "from": "summary"}
+}
