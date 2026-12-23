@@ -2536,4 +2536,8 @@ The beside-the-map finder says "Find an issue"; the small "All issues" link abov
   governor's page drops its desk sentence and the Signed/Vetoed tabs' counts except while searching. Kept on the owner's
   word: the progress bars on laws and vetoes (they help scanning), "What it does" even when it repeats the title, the
   front page's three points (her own lines).
+- **The governor's page: the tiles pick the list (2026-12-23, the owner approved a mock):** "123 on the desk", "1,130
+  signed" and "162 vetoed" are buttons; the chosen list shows right under the search box (renderGov()'s GOV_VIEW), the
+  desk when anything is on it, else the laws. The "Signed / Vetoed" tabs and "session so far" heading are gone (with 123
+  bills on the desk they sat some 3,300 pixels down). While searching, every list's matches show, as before.
 

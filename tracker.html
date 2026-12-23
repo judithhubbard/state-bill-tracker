@@ -745,6 +745,10 @@ main { display: grid; gap: 16px; min-width: 0; }
 .pcard .pc-tile { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 9px; min-width: 0; }
 .pcard .pc-tile b { display: block; font: 700 22px/1.1 var(--display); font-variant-numeric: tabular-nums; color: var(--ink); }
 .pcard .pc-tile span { font-size: 12.5px; line-height: 1.25; color: var(--ink-2); display: block; }
+/* The governor's tiles pick the list below (renderGov()'s GOV_VIEW): buttons, the chosen one outlined. */
+.pcard .pc-tiles.gov .pc-tile { font: inherit; text-align: left; cursor: pointer; color: inherit; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; }
+.pcard .pc-tiles.gov .pc-tile:hover { border-color: var(--ink-2); }
+.pcard .pc-tiles.gov .pc-tile[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .pcard .pc-reach { display: grid; gap: 4px; font-size: 13.5px; color: var(--ink-2); }
 .pcard .pc-reach a { overflow-wrap: anywhere; }
 .pcard .pc-reach .phone { font-size: 13.5px; }
@@ -3833,6 +3837,10 @@ const GOV_KINDS = {
   overridden: ["Veto overridden", overriddenLaw],
 };
 let GOV_KIND = "signed";
+// Which list the governor's page shows (2026-12-23, the owner: with 123 bills on the desk, the Signed and Vetoed lists were
+// out of reach below it): the card's tiles pick it, "desk" or "decided" (GOV_KIND then says which); null, the desk when
+// anything is on it, else the laws. While searching, every list's matches show, as before.
+let GOV_VIEW = null;
 const GOV_SHOWN = {};
 // What's typed in the governor's page's box (#govQ): its lists show only the bills that match, as the main search reads.
 let GOV_Q = "";
@@ -3903,7 +3911,16 @@ function renderGov() {
     // deadline, say it. The counts in the Signed and Vetoed tabs only while searching: the tiles give the whole counts.)
     $("govDeskLine").hidden = true;
   }
-  if ($("pcTiles")) $("pcTiles").outerHTML = pcTiles(govTileList({ desk: deskAll.length, law: lawAll ? lawAll[3] : 0, lawWord: lawKind === "law" ? "became law" : "signed", vetoed: vetoAll ? vetoAll[3] : 0 }));
+  const view = GOV_Q ? null : GOV_VIEW || (deskAll.length ? "desk" : "decided");
+  if (view === "decided" && !GOV_VIEW && GOV_KIND !== "vetoed") GOV_KIND = lawKind;
+  if ($("pcTiles")) {
+    const tiles = govTileList({ desk: deskAll.length, law: lawAll ? lawAll[3] : 0, lawWord: lawKind === "law" ? "became law" : "signed", vetoed: vetoAll ? vetoAll[3] : 0 });
+    const keys = [["desk", ""], ["decided", lawKind], ["decided", "vetoed"]];
+    $("pcTiles").outerHTML = `<div class="pc-tiles gov" id="pcTiles">${tiles.map(([n, label], i) => {
+      const [v, k] = keys[i], on = view === v && (v === "desk" || GOV_KIND === k || (k !== "vetoed" && GOV_KIND !== "vetoed"));
+      return `<button type="button" class="pc-tile" data-govview="${v}"${k ? ` data-govk="${k}"` : ""} aria-pressed="${on}"><b>${n == null ? "–" : num(n)}</b><span>${esc(label)}</span></button>`;
+    }).join("")}</div>`;
+  }
   if (GOV_Q && !found) { $("govRec").innerHTML = `<p class="muted">No bills match “${esc(GOV_Q)}”.</p>`; return; }
   if (kinds.length && !kinds.some(([k]) => k === GOV_KIND)) GOV_KIND = kinds[0][0];
   const shown = kinds.find(([k]) => k === GOV_KIND);
@@ -3923,13 +3940,17 @@ function renderGov() {
   }).join("");
   const msgsAll = (DATA.vetoMsgs || []).map((i) => BILLS[i]).filter((b) => b && byThisGov(b)), msgs = msgsAll.filter(govHit).sort(newest);
   $("govRec").innerHTML = `
-    ${GOV_Q && !desk.length ? "" : `<section>
+    ${(GOV_Q && !desk.length) || view === "decided" ? "" : `<section>
       <h2>On ${EXEC.the}'s desk (${govCount(desk.length, deskAll.length)})</h2>
       ${desk.length > 1 ? `<p class="muted">Soonest deadline first.</p>` : ""}
       ${desk.length ? govList("desk", desk) : `<p class="muted">No bills are waiting for ${EXEC.the} right now.</p>`}
       ${coming && !GOV_Q ? `<p class="muted">${num(coming)} more ${coming === 1 ? "bill has" : "bills have"} ${passedBothLc} and ${coming === 1 ? "hasn't" : "haven't"} reached ${EXEC.the} yet.</p>` : ""}
     </section>`}
-    ${!shown ? "" : `<section>
+    ${!shown || view === "desk" ? "" : view === "decided" ? `<section>
+      <h2>${esc(shown[1])} in ${esc(span(DATA.session))}</h2>
+      ${kinds.filter(([k]) => k !== "vetoed").length > 1 && GOV_KIND !== "vetoed" ? `<nav class="subtabs" aria-label="Decisions">${kinds.filter(([k]) => k !== "vetoed").map(([k, label]) => `<button type="button" data-govkind="${k}" aria-pressed="${k === GOV_KIND}">${esc(label)}</button>`).join("")}</nav>` : ""}
+      ${govList(GOV_KIND, shown[2])}
+    </section>` : `<section>
       <h2>${esc(span(DATA.session))} session so far</h2>
       <nav class="subtabs" aria-label="Decisions">${kinds.map(([k, label, l, whole]) => `<button type="button" data-govkind="${k}" aria-pressed="${k === GOV_KIND}">${esc(label)}${GOV_Q ? ` (${govCount(l.length, whole)})` : ""}</button>`).join("")}</nav>
       ${govList(GOV_KIND, shown[2])}
@@ -12353,6 +12374,15 @@ function wire() {
     if (GOV_Q && !partReady("search")) need("search").then(() => { if (GOV_Q) renderGov(); }, () => {});
     if (GOV_Q.length >= 3) countOnce("governor/searched");
   }, 180); });
+  // The governor's card's tiles: which list shows (GOV_VIEW).
+  $("person").addEventListener("click", (e) => {
+    const v = e.target.closest("[data-govview]");
+    if (!v) return;
+    GOV_VIEW = v.dataset.govview;
+    if (v.dataset.govk) GOV_KIND = v.dataset.govk;
+    countOnce(`governor/tile/${GOV_VIEW === "desk" ? "desk" : GOV_KIND}`);
+    renderGov();
+  });
   $("govRec").addEventListener("click", (e) => {
     const k = e.target.closest("[data-govkind]");
     if (k) { GOV_KIND = k.dataset.govkind; countOnce(`governor/${GOV_KIND}`); renderGov(); return; }
