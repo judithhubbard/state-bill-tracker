@@ -92,7 +92,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   week, but no stars, drafts or follows).** Three quiet prompts, each at the moment it fits, each with a ×, never again
   once acted on or closed (abt:nudge, site-wide: { follow, near, list }: "done" or "no"). (a) `followNudge()`: on the first
   3 bills opened (not in cards or frames) while nothing is starred in any state, a line under the row, "☆ Star this bill
-  · See it on your Watchlist when it moves", the row's star lit; any star ends it. (b) `nearOf()` in `taList()`: the
+  · See it on your Watchlist when it moves", the row's star lit; any star ends it. **Off since 2026-12-23** (the owner: 205 shown, 3
+  stars from it in a month; followNudge() returns nothing). (b) `nearOf()` in `taList()`: the
   decider's own row lit (no extra button), "Write now ›" opening its draft: the governor's desk with a deadline within
   30 days ("She could decide any day. Deadline: about Dec 16."; the owner: a date alone suggests there's time; the
   pronoun is the profile's `govPronoun`, else "The governor could ..."), New York's bills waiting to be called for ("She

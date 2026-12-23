@@ -9903,6 +9903,8 @@ function anyStars() {
 // (a) A bill opened, nothing starred yet anywhere: a line under the bill's row, its star lit. Its first three bills only.
 let FOLLOW_SHOWN = 0;
 function followNudge(b) {
+  // Off since 2026-12-23 (the owner, after a month: shown to 205 visitors, 3 starred from it): the row's star does this.
+  if (true) return "";
   // (Not on a bill that can no longer move: WI AB18, dead, read "Star this bill / See it on your Watchlist when it moves", 2026-12-06.)
   if (nudgeGet("follow") || isWatched(b) || anyStars() || !DATA.current || b.stage >= 5 || !stillAlive(b)) return "";
   if (!FOLLOW_SHOWN_AT.has(b.idx)) { if (FOLLOW_SHOWN >= 3) return ""; FOLLOW_SHOWN++; FOLLOW_SHOWN_AT.add(b.idx); countOnce("nudge/follow/shown"); }
