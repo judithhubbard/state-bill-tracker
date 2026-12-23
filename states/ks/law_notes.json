@@ -75,5 +75,16 @@
   "note": "Judge Holly Teeter (D. Kan.) granted ISS and Glass Lewis preliminary injunctions on 2026-06-24 (ESG Dive; Ballotpedia). No appeal reported. Source changed to trade press over Ballotpedia.",
   "recheck": "monthly",
   "issue": "esg"
+ },
+ "2025:SB4": {
+  "status": "blocked",
+  "since": "2026-07-16",
+  "words": "Blocked by a state judge since Jul 2026 (state appealing)",
+  "source": "https://www.kcur.org/politics-elections-and-government/2026-07-16/kansas-judge-election-law-mail-ballots-grace-period",
+  "source_name": "KCUR",
+  "checked": "2026-12-23",
+  "note": "Read: Judge Folsom's temporary injunction against SB 4 (2025, over veto) on 2026-07-16. Court of Appeals denied a stay (KCTV5, Jul 28) and the Kansas Supreme Court declined to intervene (KCTV5, Jul 31); an October 2026 appeals order kept the grace period for November; the appeal of the injunction was set for argument Nov 24, 2026, no decision found.",
+  "recheck": "monthly",
+  "issue": "elections"
  }
 }

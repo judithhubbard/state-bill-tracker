@@ -9,5 +9,38 @@
   "note": "Read Dakota News Now (Sep 17, 2026): the North Dakota Supreme Court upheld the 2023 minors' care ban. The article doesn't name HB 1254 and the TSV has no row for it, so it can only be shown if that bill is added.",
   "recheck": "quarterly",
   "issue": "transgender"
+ },
+ "2023:SB2150": {
+  "status": "upheld",
+  "since": "2025-11-21",
+  "words": "In effect: state Supreme Court reversed ruling against it, Nov 2025",
+  "source": "https://www.pbs.org/newshour/politics/abortion-banned-again-in-north-dakota-after-court-reverses-a-judges-earlier-decision",
+  "source_name": "Associated Press (via PBS NewsHour)",
+  "checked": "2026-12-23",
+  "note": "Access Independent Health Services v. Wrigley, 2025 ND 199, Nov 21, 2025 (AP/PBS, Spokesman-Review dated Nov 21). Three of five justices found the ban vague, but four votes are needed to void a law, so the district court's 2024 ruling was reversed and the ban is in force. Source swapped to AP.",
+  "recheck": "quarterly",
+  "issue": "health"
+ },
+ "2025:HB1473": {
+  "status": "struck down",
+  "since": "2026-04-27",
+  "words": "Struck down by a federal judge, Apr 2026 (state appealing)",
+  "source": "https://www.beckershospitalreview.com/pharmacy/federal-judge-permanently-blocks-north-dakota-340b-drug-law/",
+  "source_name": "Becker's Hospital Review; Bloomberg Law",
+  "checked": "2026-12-23",
+  "note": "Judge Traynor (D.N.D.) ruled Apr 27, 2026 that HB 1473 is preempted and regulates commerce outside the state; permanent injunction. State appealed Apr 29 (8th Cir. No. 26-1860); stay pending appeal denied July 27, 2026 (Becker's, Bloomberg Law). No 8th Circuit ruling found.",
+  "recheck": "monthly",
+  "issue": "health"
+ },
+ "2019:SB2344": {
+  "status": "partly struck down",
+  "since": "2022-08-04",
+  "words": "Parts letting operators use pore space without pay struck down, Aug 2022",
+  "source": "https://law.justia.com/cases/north-dakota/supreme-court/2022/20210148.html",
+  "source_name": "North Dakota Supreme Court, Northwest Landowners Ass'n v. State, 2022 ND 150 (via Justia)",
+  "checked": "2026-12-23",
+  "note": "The first pass tied the wrong ruling to SB 2344. The Dec 2025 ruling by Judge Benson was about the state's CO2 storage (amalgamation) law, not the 2019 pore-space law; it is on appeal. SB 2344 (2019) itself was decided Aug 4, 2022: the ND Supreme Court unanimously held its provisions letting oil and gas operators use pore space without consent or compensation, and barring claims for it, were unconstitutional takings, but reversed the district court's voiding of the whole act (2022 ND 150; reported by The Dakotan, Aug 2022). No further appeal.",
+  "recheck": "quarterly",
+  "issue": "environment"
  }
 }

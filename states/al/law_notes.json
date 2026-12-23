@@ -53,5 +53,27 @@
   "note": "APR: Judge Proctor's preliminary injunction (Tuesday, Sept. 24, 2024) bars enforcing SB1's key penalties against disabled, blind or low-literacy voters and their helpers; AG appealed the same day. ABC/AP: 11th Circuit kept the block. 11th Circuit certified questions Dec. 15, 2025 (Courthouse News, Bloomberg Law); Alabama Supreme Court answered one on Nov. 25, 2026 (SC-2025-1006). Federal appeal still pending; nothing newer found.",
   "recheck": "monthly",
   "issue": "voting"
+ },
+ "2019:HB314": {
+  "status": "in effect again",
+  "since": "2022-06-24",
+  "words": "Blocked Oct 2019; in effect since Jun 2022 after Dobbs",
+  "source": "https://www.fox10tv.com/2022/06/24/alabama-ag-calls-abortion-clinics-close-says-laws-now-full-effect/?outputType=amp",
+  "source_name": "WALA Fox10",
+  "checked": "2026-12-23",
+  "note": "Judge Myron Thompson dissolved the Oct 2019 preliminary injunction on 2022-06-24 (one-page order, Doc. 193, on the state's unopposed emergency motion after Dobbs). Act 2019-189 enforceable since. Source replaced with local news on the order.",
+  "recheck": "quarterly",
+  "issue": "health"
+ },
+ "2024:SB129": {
+  "status": "challenged",
+  "since": "2025-08-13",
+  "words": "Judge refused to block it, Aug 2025; suit pending",
+  "source": "https://www.apr.org/news/2025-08-14/courts-alabama-anti-diversity-law-to-remain-in-place",
+  "source_name": "Alabama Public Radio",
+  "checked": "2026-12-23",
+  "note": "Judge R. David Proctor signed the memorandum opinion denying a preliminary injunction on 2025-08-13 (Simon v. Ivey), not 08-14. Plaintiffs appealed the denial (Dec 2025); no ruling against the law. Status stays challenged.",
+  "recheck": "monthly",
+  "issue": "education"
  }
 }

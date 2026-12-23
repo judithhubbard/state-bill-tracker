@@ -64,5 +64,71 @@
   "note": "KATV (Jul 31, 2026, read): the Eighth Circuit on Thu Jul 30, 2026 reversed the 2024 ruling against Sections 1 and 5 of Act 372 of 2023 (Section 5: no standing; Section 1: not vague), Fayetteville Public Library v. Crawford County. Wikipedia's book-banning article confirms Jul 30, 2026 and that the provisions can now be enforced while the case goes on. No later rehearing or petition found.",
   "recheck": "monthly",
   "issue": "books"
+ },
+ "2025:HB1150": {
+  "status": "blocked",
+  "since": "2025-07-28",
+  "words": "Blocked by a federal judge since Jul 2025 (state appealing)",
+  "source": "https://talkbusiness.net/2025/07/arkansas-pbm-law-put-on-hold-by-federal-judge/",
+  "source_name": "Talk Business & Politics",
+  "checked": "2026-12-23",
+  "note": "Talk Business: Judge Brian Miller enjoined Act 624 on Monday 2025-07-28; AG Griffin appealed. The 8th Circuit held a hearing in September and an Aug 2026 report still describes the appeal as pending; no appellate ruling found. (A separate June 2026 8th Circuit ruling concerned a different Arkansas PBM law.)",
+  "recheck": "monthly",
+  "issue": "health"
+ },
+ "2025:SB207": {
+  "status": "struck down",
+  "since": "2026-06-30",
+  "words": "Struck down by a federal judge, Jun 2026 (state appealing)",
+  "source": "https://talkbusiness.net/2026/07/federal-judge-again-strikes-down-parts-of-arkansas-initiative-referendum-rules/",
+  "source_name": "Talk Business & Politics",
+  "checked": "2026-12-23",
+  "note": "Act 218 = SB207 (UA extension summary of the Nov 2025 injunction). Talk Business: Judge Brooks granted summary judgment 2026-06-30 against the ballot-title reading, fraud script, ID check, post-circulation affidavit and pause-collection rules. Final judgment 2026-08-21; the Secretary of State appealed it to the 8th Circuit (No. 26-2906), no ruling found.",
+  "recheck": "monthly",
+  "issue": "elections"
+ },
+ "2025:SB208": {
+  "status": "struck down",
+  "since": "2026-06-30",
+  "words": "Canvasser ID-check rule struck down, Jun 2026 (state appealing)",
+  "source": "https://talkbusiness.net/2026/07/federal-judge-again-strikes-down-parts-of-arkansas-initiative-referendum-rules/",
+  "source_name": "Talk Business & Politics",
+  "checked": "2026-12-23",
+  "note": "Act 240 = SB208 (UA extension summary of the Nov 2025 injunction). Talk Business: Judge Brooks granted summary judgment 2026-06-30 against the ballot-title reading, fraud script, ID check, post-circulation affidavit and pause-collection rules. Final judgment 2026-08-21; the Secretary of State appealed it to the 8th Circuit (No. 26-2906), no ruling found.",
+  "recheck": "monthly",
+  "issue": "elections"
+ },
+ "2025:SB210": {
+  "status": "struck down",
+  "since": "2026-06-30",
+  "words": "Ballot-title reading rule struck down, Jun 2026 (state appealing)",
+  "source": "https://talkbusiness.net/2026/07/federal-judge-again-strikes-down-parts-of-arkansas-initiative-referendum-rules/",
+  "source_name": "Talk Business & Politics",
+  "checked": "2026-12-23",
+  "note": "Act 274 = SB210 (UA extension summary of the Nov 2025 injunction). Talk Business: Judge Brooks granted summary judgment 2026-06-30 against the ballot-title reading, fraud script, ID check, post-circulation affidavit and pause-collection rules. Final judgment 2026-08-21; the Secretary of State appealed it to the 8th Circuit (No. 26-2906), no ruling found.",
+  "recheck": "monthly",
+  "issue": "elections"
+ },
+ "2025:SB211": {
+  "status": "struck down",
+  "since": "2026-06-30",
+  "words": "Affidavit and cooling-off rules struck down, Jun 2026 (state appealing)",
+  "source": "https://talkbusiness.net/2026/07/federal-judge-again-strikes-down-parts-of-arkansas-initiative-referendum-rules/",
+  "source_name": "Talk Business & Politics",
+  "checked": "2026-12-23",
+  "note": "Act 241 = SB211 (UA extension summary of the Nov 2025 injunction). Talk Business: Judge Brooks granted summary judgment 2026-06-30 against the ballot-title reading, fraud script, ID check, post-circulation affidavit and pause-collection rules. Final judgment 2026-08-21; the Secretary of State appealed it to the 8th Circuit (No. 26-2906), no ruling found.",
+  "recheck": "monthly",
+  "issue": "elections"
+ },
+ "2025:HB1574": {
+  "status": "struck down",
+  "since": "2026-08-21",
+  "words": "Canvasser residency rule struck down, Aug 2026 (state appealing)",
+  "source": "https://katv.com/news/federal-judge-strikes-down-arkansas-laws-restricting-ballot-initiatives",
+  "source_name": "KATV",
+  "checked": "2026-12-23",
+  "note": "Act 453 = HB1574 (official chamber actions: \"HB1574 is now Act 453\"). Residency rule was left for the July 2026 trial, then held unconstitutional in the 2026-08-21 final judgment (KATV 2026-08-24). Appeal to the 8th Circuit pending (No. 26-2906).",
+  "recheck": "monthly",
+  "issue": "elections"
  }
 }

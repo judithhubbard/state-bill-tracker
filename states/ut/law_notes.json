@@ -130,5 +130,16 @@
   "note": "Court order quoted directly by first pass; nothing later found that changes it. The Jan 6, 2026 final judgment covers only S.B. 200 and H.B. 2004, so the S.B. 1011 injunction remains preliminary.",
   "recheck": "monthly",
   "issue": "redistricting"
+ },
+ "2023:HB215": {
+  "status": "struck down, stayed",
+  "since": "2025-04-18",
+  "words": "Vouchers ruled unconstitutional Apr 2025; program runs during state's appeal",
+  "source": "https://www.ksl.com/article/51300193",
+  "source_name": "KSL",
+  "checked": "2026-12-23",
+  "note": "Judge Laura Scott ruled the Utah Fits All program (HB 215, 2023) unconstitutional Apr 18, 2025 and let it run during the appeal (KSL, KUER, Standard-Examiner). The Utah Supreme Court granted interlocutory review; briefing in 2026, no decision found through Dec 2026.",
+  "recheck": "monthly",
+  "issue": "education"
  }
 }

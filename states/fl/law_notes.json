@@ -141,5 +141,38 @@
   "note": "Leon County Judge Hawkes denied a temporary injunction May 26, 2026; plaintiffs appealed; Florida Supreme Court declined jurisdiction June 10, 2026 (WUSF/WLRN) and the case remains before the 1st DCA. Federal Cubanos Pa'lante case reportedly held in abeyance (Nov 2026 filing). No ruling against the map found.",
   "recheck": "monthly",
   "issue": "redistricting"
+ },
+ "2021:HB1": {
+  "status": "in effect again",
+  "since": "2024-10-07",
+  "words": "In effect since Oct 2024 after appeals court lifted block",
+  "source": "https://media.ca11.uscourts.gov/opinions/pub/files/202113489.pdf",
+  "source_name": "11th Circuit opinion, Dream Defenders v. Governor",
+  "checked": "2026-12-23",
+  "note": "11th Circuit opinion in No. 21-13489, filed 2024-10-07, reversed the preliminary injunction and remanded (read from the opinion). Source replaced with the court's opinion.",
+  "recheck": "monthly",
+  "issue": "criminal"
+ },
+ "2022:HB7": {
+  "status": "partly blocked",
+  "since": "2024-03-04",
+  "words": "Workplace training limits blocked; appeals court agreed Mar 2024",
+  "source": "https://media.ca11.uscourts.gov/opinions/pub/files/202213135.pdf",
+  "source_name": "11th Circuit opinion, Honeyfund.com v. Governor",
+  "checked": "2026-12-23",
+  "note": "Honeyfund.com v. Governor, 11th Cir. filed 2024-03-04, affirmed the injunction against the workplace-training limits. Higher-education part (Pernell) not re-checked; partly blocked holds either way.",
+  "recheck": "monthly",
+  "issue": "speech"
+ },
+ "2023:SB264": {
+  "status": "in effect again",
+  "since": "2025-11-04",
+  "words": "Appeals court lifted block on land-purchase limits, Nov 2025",
+  "source": "https://www.nbcnews.com/news/us-news/us-appeals-court-says-florida-can-ban-chinese-citizens-buying-property-rcna242034",
+  "source_name": "NBC News",
+  "checked": "2026-12-23",
+  "note": "NBC News 2025-11-04: 11th Circuit 2-1 (Luck, Lagoa; Wilson dissenting) found no standing on the purchase limits, rejected preemption and discrimination claims on registration, and cleared the way for enforcement.",
+  "recheck": "monthly",
+  "issue": "other"
  }
 }

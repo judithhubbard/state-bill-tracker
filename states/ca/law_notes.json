@@ -263,5 +263,82 @@
   "note": "Panel denied PI 2-1 Jan 14, 2026; Supreme Court denied emergency application Feb 4, 2026. Case consolidated with Noyes v. Newsom; motions to dismiss briefed through June 12, 2026; no ruling found.",
   "recheck": "monthly",
   "issue": "redistricting"
+ },
+ "2023:AB2839": {
+  "status": "struck down",
+  "since": "2025-08-29",
+  "words": "Struck down by a federal judge, Aug 2025 (state appealing)",
+  "source": "https://m.washingtontimes.com/news/2025/aug/30/jokes-newsom-court-sides-babylon-bee-striking-anti-deepfake-law/",
+  "source_name": "Washington Times",
+  "checked": "2026-12-23",
+  "note": "Kohls v. Bonta, E.D. Cal. No. 2:24-cv-02527, Doc. 101 filed 2025-08-29: summary judgment and injunction against AB 2839 (read from the order itself). Defendants appealed 2025-09-19; briefing in the 9th Circuit done Mar 2026, no ruling found. Washington Times kept as the news source; the order is the primary check.",
+  "recheck": "monthly",
+  "issue": "elections"
+ },
+ "2023:AB2655": {
+  "status": "struck down",
+  "since": "2025-08-05",
+  "words": "Struck down by a federal judge, Aug 2025",
+  "source": "https://news.bloomberglaw.com/litigation/musk-challenged-california-anti-deepfake-law-struck-by-judge",
+  "source_name": "Bloomberg Law",
+  "checked": "2026-12-23",
+  "note": "Judge Mendez ruled from the bench on 2025-08-05 that AB 2655 is preempted by Section 230 in full (Bloomberg Law 2025-08-06); judgment and permanent injunction followed later in August, and the state stipulated 2025-08-28 not to enforce it against any interactive computer service.",
+  "recheck": "quarterly",
+  "issue": "elections"
+ },
+ "2023:SB399": {
+  "status": "blocked",
+  "since": "2025-09-30",
+  "words": "Blocked since Sep 2025; appeals court agreed Oct 2026",
+  "source": "https://courthousenews.com/captive-audience-meetings-still-ok-in-california/",
+  "source_name": "Courthouse News",
+  "checked": "2026-12-23",
+  "note": "Preliminary injunction (E.D. Cal.) about 2025-09-30; the 9th Circuit affirmed it on 2026-10-29 (California Chamber of Commerce v. Bonta, No. 25-6874), finding the law a likely content-based First Amendment violation. Case continues.",
+  "recheck": "monthly",
+  "issue": "labor"
+ },
+ "2025:AB288": {
+  "status": "partly blocked",
+  "since": "2025-12-26",
+  "words": "Mostly blocked by a federal judge since Dec 2025",
+  "source": "https://news.bloomberglaw.com/daily-labor-report/nlrb-wins-court-order-blocking-californias-new-labor-board-law",
+  "source_name": "Bloomberg Law",
+  "checked": "2026-12-23",
+  "note": "Judge Troy Nunley (E.D. Cal.) granted the NLRB a partial preliminary injunction on 2025-12-26, barring the provisions letting PERB take private-sector cases; some parts left in place, so partly blocked. No appeal ruling found.",
+  "recheck": "quarterly",
+  "issue": "labor"
+ },
+ "2021:SB343": {
+  "status": "blocked",
+  "since": "2026-07-14",
+  "words": "Recycling-label rules blocked by a federal judge since Jul 2026",
+  "source": "https://news.bloomberglaw.com/litigation/california-recyclability-labeling-law-paused-by-federal-judge",
+  "source_name": "Bloomberg Law",
+  "checked": "2026-12-23",
+  "note": "S.D. Cal. preliminary injunction issued 2026-07-14 (California League of Food Producers v. Bonta, No. 3:26-cv-01675-WQH) barring the AG from enforcing SB 343, on vagueness and commercial-speech grounds. No appeal ruling found.",
+  "recheck": "quarterly",
+  "issue": "environment"
+ },
+ "2021:AB2098": {
+  "status": "repealed",
+  "since": "2024-01-01",
+  "words": "Blocked Jan 2023; repealed from Jan 2024",
+  "source": "https://www.beckershospitalreview.com/legal-regulatory-issues/californias-covid-19-misinformation-law-is-dead/",
+  "source_name": "Becker's Hospital Review",
+  "checked": "2026-12-23",
+  "note": "Blocked 2023-01-25 (Hoeg v. Newsom); repealed by SB 815 effective 2024-01-01; appeals mooted. Matches the record.",
+  "recheck": "quarterly",
+  "issue": "health"
+ },
+ "2019:SB27": {
+  "status": "partly struck down",
+  "since": "2019-11-21",
+  "words": "Presidential tax-return rule struck down, Nov 2019",
+  "source": "https://www.kqed.org/news/11787660/california-supreme-court-strikes-down-law-requiring-release-of-trump-taxes",
+  "source_name": "KQED",
+  "checked": "2026-12-23",
+  "note": "Patterson v. Padilla (S257302), 2019-11-21: California Supreme Court struck the presidential tax-return requirement for the primary ballot.",
+  "recheck": "quarterly",
+  "issue": "elections"
  }
 }

@@ -20,5 +20,16 @@
   "note": "The law is SB 183 of the 2026 session (Acts ch. 10, 2026; vetoed 2026-03-27, overridden 2026-03-31): it requires proxy advisors weighing nonpecuniary factors to disclose that. The site's 2025 SB183 (retirement-system fiduciary duties) is a different bill. Ceres, ICCR and United Church Funds sued in E.D. Ky. on 2026-10-29 (ESG Dive); suits by Glass Lewis and ISS in Kentucky were not found (ESG Dive lists their suits only in TX, KS, IN, OK). No ruling.",
   "recheck": "monthly",
   "issue": "esg"
+ },
+ "2026:SB1": {
+  "status": "partly blocked",
+  "since": "2026-07-16",
+  "words": "Superintendent-power sections blocked by state judge since Jul 2026",
+  "source": "https://spectrumnews1.com/ky/louisville/news/2026/07/16/jcps-lawsuit",
+  "source_name": "Spectrum News 1",
+  "checked": "2026-12-23",
+  "note": "Confirmed SB 1 (2026, Acts Ch. 153, over the veto) is the JCPS bill (KRS 160.370 reenacted for counties of 500,000+; official bill page in data). Judge Kaelin blocked several sections on 2026-07-16; WDRB also reports the superintendent-authority parts blocked while the suit goes on. No later ruling found. Words reworded: the whole law is about JCPS, so 'parts on JCPS' did not name the part.",
+  "recheck": "quarterly",
+  "issue": "education"
  }
 }

@@ -20,5 +20,27 @@
   "note": "The RNC challenged the counting of mail ballots received up to four business days after Election Day (NRS 293.269921, from AB 321); Judge Miranda Du dismissed for lack of standing in 2024. On Aug 21, 2026 the Ninth Circuit (No. 24-5071, memorandum) dismissed the appeal because the plaintiffs, who said they would drop the case anyway, were not aggrieved. No ruling against the law. (The first pass's claim about Watson v. RNC is not in the memorandum and was not checked, so it is removed.)",
   "recheck": "monthly",
   "issue": "voting"
+ },
+ "2019:SB551": {
+  "status": "partly struck down",
+  "since": "2021-05-13",
+  "words": "Payroll tax rate part struck down by Nevada Supreme Court, May 2021",
+  "source": "https://law.justia.com/cases/nevada/supreme-court/2021/81924.html",
+  "source_name": "Nevada Supreme Court, Legislature v. Settelmeyer (via Justia); Las Vegas Sun",
+  "checked": "2026-12-23",
+  "note": "Decided May 13, 2021 (not May 27), unanimous, opinion by Chief Justice Hardesty (Las Vegas Sun, Record-Courier, KNPR). The sections keeping the Modified Business Tax rate from dropping needed two-thirds and were void; the other parts of SB 551 were severed and stand, so 'partly struck down'.",
+  "recheck": "quarterly",
+  "issue": "taxes"
+ },
+ "2019:SB542": {
+  "status": "struck down",
+  "since": "2021-05-13",
+  "words": "Struck down by the Nevada Supreme Court, May 2021",
+  "source": "https://law.justia.com/cases/nevada/supreme-court/2021/81924.html",
+  "source_name": "Nevada Supreme Court, Legislature v. Settelmeyer (via Justia); Las Vegas Sun",
+  "checked": "2026-12-23",
+  "note": "Same ruling, May 13, 2021: SB 542's extension of the $1 DMV technology fee was a tax increase passed without two-thirds and is unconstitutional. Date corrected from May 27.",
+  "recheck": "quarterly",
+  "issue": "taxes"
  }
 }

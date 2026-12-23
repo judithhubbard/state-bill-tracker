@@ -9,5 +9,16 @@
   "note": "KELO (Oct 5, 2026) confirms Judge Camela Theeler's July 17, 2026 preliminary injunction blocks HB 1274's enforcement only against Mayday Health and Nancy Turbak Berry; the Eighth Circuit order (No. 26-2705) denied a stay Oct 1, 2026. Law otherwise in effect. Source switched to the news report (the court order PDF is on a Georgetown tracker site; it was read and agrees).",
   "recheck": "monthly",
   "waiting_for": "8th Circuit appeal No. 26-2705 (briefing; argument not set); trial expected in 2027"
+ },
+ "2025:HB1184": {
+  "status": "struck down",
+  "since": "2025-08-29",
+  "words": "Petition deadline struck down Aug 2025; full appeals court rehearing (state appealing)",
+  "source": "https://storage.courtlistener.com/recap/gov.uscourts.sdd.82802/gov.uscourts.sdd.82802.68.0.pdf",
+  "source_name": "U.S. District Court (D.S.D.) order",
+  "checked": "2026-12-23",
+  "note": "Judge Theeler's order of Aug 29, 2025 (Doc. 68, 4:25-cv-04050) declared HB 1184's February filing deadline unconstitutional and permanently enjoined enforcing HB 1184. The Eighth Circuit panel affirmed Aug 11, 2026 (Dakota News Now), but on Oct 1, 2026 the court granted rehearing en banc and VACATED the panel opinion and judgment (order in No. 25-2940), with argument set for January 2027. So the merits ruling standing is the district court's of Aug 2025; the panel's affirmance no longer stands.",
+  "recheck": "monthly",
+  "issue": "elections"
  }
 }

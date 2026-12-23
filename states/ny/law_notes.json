@@ -120,5 +120,60 @@
   "note": "Per Albany Law's Government Law Center, the Court of Appeals in Harkenrider (Apr 27, 2022) \"opined that this statute was void, as it conflicted with the procedure mandated by the Constitution.\" The court's own site blocks automated reads, so the opinion text was not read directly.",
   "recheck": "monthly",
   "issue": "redistricting"
+ },
+ "2019:A2176A": {
+  "status": "upheld",
+  "since": "2025-11-17",
+  "words": "DOJ's challenge dismissed by a federal judge, Nov 2025 (DOJ appealing)",
+  "source": "https://www.local10.com/news/national/2025/11/18/judge-tosses-doj-lawsuit-challenging-a-new-york-law-barring-immigration-agents-from-state-courts",
+  "source_name": "Associated Press (via Local10)",
+  "checked": "2026-12-23",
+  "note": "Protect Our Courts Act (S425A/A2176A of 2019-20). Judge D'Agostino (NDNY) dismissed DOJ's suit Nov 17, 2025 (AP, Spectrum News). The United States appealed to the 2nd Circuit on Jan 15, 2026 (No. 26-104; Civil Rights Litigation Clearinghouse docket); amicus briefs filed June 2026; no ruling found. Words now note the appeal.",
+  "recheck": "monthly",
+  "issue": "other"
+ },
+ "2019:A3675B": {
+  "status": "upheld",
+  "since": "2025-12-23",
+  "words": "DOJ's challenge dismissed by a federal judge, Dec 2025 (DOJ appealing)",
+  "source": "https://spectrumlocalnews.com/nys/central-ny/politics/2025/12/23/federal-judge-dismisses-doj-lawsuit-against-new-york-s--green-light-law-",
+  "source_name": "Spectrum News; The Hill",
+  "checked": "2026-12-23",
+  "note": "Green Light Law. Judge Nardacci (NDNY) granted New York's motion to dismiss on Tuesday Dec 23, 2025 (Spectrum News, The Hill, CBS). The United States appealed to the 2nd Circuit on Feb 20, 2026 (No. 26-387; Clearinghouse docket); no ruling found.",
+  "recheck": "monthly",
+  "issue": "other"
+ },
+ "2023:A4282B": {
+  "status": "upheld",
+  "since": "2025-10-16",
+  "words": "Upheld by New York's top court, Oct 2025",
+  "source": "https://www.cbsnews.com/newyork/news/new-york-local-elections-even-numbered-years",
+  "source_name": "CBS New York; Spectrum News",
+  "checked": "2026-12-23",
+  "note": "Court of Appeals ruled unanimously on Thursday Oct 16, 2025 (CBS New York, Oct 17).",
+  "recheck": "quarterly",
+  "issue": "elections"
+ },
+ "2025:S8034": {
+  "status": "struck down",
+  "since": "2026-07-20",
+  "words": "Struck down by a federal judge, Jul 2026",
+  "source": "https://news.bgov.com/daily-labor-report/judge-voids-new-york-law-claiming-nlrb-powers-for-state-board",
+  "source_name": "Bloomberg Law",
+  "checked": "2026-12-23",
+  "note": "Judge Komitee (EDNY) granted Amazon summary judgment on Mon July 20, 2026, making the injunction permanent: the 2025 SERA amendment (PERB over private-sector disputes) is preempted by the NLRA (Bloomberg Law, July 21). No appeal found in news. Bill match by subject, as the first pass said (the law was S8034A/A8590A).",
+  "recheck": "quarterly",
+  "issue": "labor"
+ },
+ "2021:S9407B": {
+  "status": "struck down, stayed",
+  "since": "2026-10-21",
+  "words": "Body-armor purchase ban struck down, Oct 2026; on hold (state appealing)",
+  "source": "https://courthousenews.com/new-york-body-armor-prohibition-struck-down-by-judge/",
+  "source_name": "Courthouse News",
+  "checked": "2026-12-23",
+  "note": "Heeter v. James (WDNY), Judge Sinatra, Oct 21, 2026: summary judgment and permanent injunction, stayed 14 days (Courthouse News, Spectrum News). The state filed a notice of appeal Oct 30, 2026, and on Nov 4 the court kept the stay in place for an expedited appeal (docket reports in trackers; no 2nd Circuit ruling found). So the ban still applies while the appeal goes on.",
+  "recheck": "monthly",
+  "issue": "firearms"
  }
 }

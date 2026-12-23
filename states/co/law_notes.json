@@ -75,5 +75,27 @@
   "note": "Colorado Politics (2025-12-19): Judge S. Kato Crews preliminarily enjoined HB25-1161's gas-stove warning label on First Amendment grounds. No appeal or later ruling found.",
   "recheck": "monthly",
   "issue": "climate"
+ },
+ "2024:SB205": {
+  "status": "repealed",
+  "since": "2026-05-14",
+  "words": "Repealed and replaced before taking effect, May 2026",
+  "source": "https://www.cbsnews.com/colorado/news/ai-regulation-colorado-governor-signs-law/",
+  "source_name": "CBS Colorado",
+  "checked": "2026-12-23",
+  "note": "The 2026-04-27 order was only an agreed pause of enforcement in X.AI v. Weiser. Gov. Polis signed SB 26-189 on 2026-05-14, repealing and replacing SB 24-205 with a narrower law effective 2027-01-01, so the 2024 Act never took effect. The xAI suit continues against the replacement.",
+  "recheck": "quarterly",
+  "issue": "other"
+ },
+ "2019:HB19-1129": {
+  "status": "partly blocked",
+  "since": "2026-06-02",
+  "words": "Blocked for one counselor's talk therapy since Jun 2026",
+  "source": "https://www.coloradopolitics.com/2026/06/08/judge-approves-injunction-for-colorado-springs-counselor-after-scotus-rules-in-conversion-therapy-case/",
+  "source_name": "Colorado Politics",
+  "checked": "2026-12-23",
+  "note": "Colorado Politics: Judge Gordon Gallagher signed the agreed preliminary injunction 2026-06-02, covering only plaintiff Kaley Chiles's talk-only counseling, after the Supreme Court reversed the 10th Circuit in Chiles v. Salazar. Colorado's 2019 conversion-therapy ban is HB19-1129.",
+  "recheck": "quarterly",
+  "issue": "health"
  }
 }

@@ -20,5 +20,27 @@
   "note": "Read the 9th Circuit's Aug 10, 2026 remand opinion: after the Supreme Court's 6-3 Wolford v. Lopez ruling (June 25, 2026), it affirmed the injunction against HRS 134-9.5 (private-property default), 134-9.1(a)(12) (banks) and shared public parking areas, and lifted it for (a)(4) and (a)(9). Rewrote the words to name the parts.",
   "recheck": "monthly",
   "waiting_for": "the case's next ruling or appeal"
+ },
+ "2025:SB2471": {
+  "status": "partly blocked",
+  "since": "2026-12-18",
+  "words": "Corporate election spending ban blocked for one challenger, Dec 2026",
+  "source": "https://www.hawaiinewsnow.com/2026/12/19/federal-judge-issues-injunction-against-new-hawaii-law-corporate-political-spending/",
+  "source_name": "Hawaii News Now",
+  "checked": "2026-12-23",
+  "note": "SB 2471 is Act 11 (May 14, 2026) per the Legislature's record in the tracker. Judge Kobayashi granted the Grassroot Institute a preliminary injunction on Dec 18, 2026 (Aloha State Daily Dec 18, Hawaii News Now, Civil Beat), limited to Grassroot, with briefing ordered on a broader injunction. Law takes effect Jul 1, 2027; a U.S. Chamber suit is also pending.",
+  "recheck": "monthly",
+  "issue": "elections"
+ },
+ "2025:SB1396": {
+  "status": "partly blocked",
+  "since": "2025-12-31",
+  "words": "Cruise ship tax blocked by appeals court since Dec 2025",
+  "source": "https://news.bloomberglaw.com/business-and-practice/hawaiis-green-fee-on-cruise-ships-blocked-pending-appeal",
+  "source_name": "Bloomberg Law",
+  "checked": "2026-12-23",
+  "note": "SB 1396 is Act 96 (May 27, 2025). Judge Otake denied a preliminary injunction Dec 23, 2025; a Ninth Circuit panel enjoined the cruise provisions pending appeal Dec 31, 2025 (Bloomberg Law, CBS News, Garden Island); hotel parts unaffected. Argued Apr 2026; no merits opinion found.",
+  "recheck": "monthly",
+  "issue": "taxes"
  }
 }

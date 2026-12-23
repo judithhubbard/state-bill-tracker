@@ -31,5 +31,16 @@
   "note": "After the Secretary of State refused to apply LB 20 (restoring voting rights after a felony sentence) on the Attorney General's view that it was unconstitutional, the Nebraska Supreme Court on Oct 16, 2024 ordered him to comply, finding he had not shown the law unconstitutional. Confirmed by NPR, PBS/AP, CBS: Oct 16, 2024 ruling ordering the Secretary to comply with LB 20.",
   "recheck": "quarterly",
   "issue": "voting"
+ },
+ "2023:LB50": {
+  "status": "upheld",
+  "since": "2025-04-18",
+  "words": "Upheld by the Nebraska Supreme Court, Apr 2025",
+  "source": "https://www.yahoo.com/news/supreme-court-upholds-legislature-authority-154353531.html",
+  "source_name": "Nebraska Examiner (via Yahoo)",
+  "checked": "2026-12-23",
+  "note": "State ex rel. Hilgers v. Evnen, 318 Neb. 803 (Apr 18, 2025): unanimous reversal of the Lancaster County ruling against LB 50's parole sections (Nebraska Examiner, WOWT, Jurist).",
+  "recheck": "quarterly",
+  "issue": "criminal"
  }
 }

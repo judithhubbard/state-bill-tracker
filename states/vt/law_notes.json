@@ -43,5 +43,16 @@
   "note": "Vermont Public and WCAX confirm the 2026-03-30 hearing before Judge Lanthier on the Chamber/API and U.S. suits against Act 122 of 2024. The Sabin Center docket shows no decision after the hearing. A ruling between April and December 2026 could not be ruled out: the search budget ran out before a final check. Re-check before publishing.",
   "recheck": "monthly",
   "issue": "climate"
+ },
+ "2025:S23": {
+  "status": "partly blocked",
+  "since": "2026-09-08",
+  "words": "Blocked as applied to one satire video since Sep 2026",
+  "source": "https://vtdigger.org/2026/09/09/federal-judge-blocks-vermont-ags-probe-of-planet-hank-ai-video/",
+  "source_name": "VTDigger",
+  "checked": "2026-12-23",
+  "note": "S.23 is Act 75 (2026) per the Legislature's bill page. Judge Sessions preliminarily enjoined the AG's investigative demand over the creator's June 7 video, finding it likely protected and within the satire exemption (VTDigger, WCAX, Sep 9, 2026). Broader challenge pending; no appeal or later ruling found.",
+  "recheck": "quarterly",
+  "issue": "speech"
  }
 }

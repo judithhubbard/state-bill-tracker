@@ -9,5 +9,27 @@
   "note": "Read SCOTUSblog: on June 30, 2026 the Supreme Court held West Virginia's Save Women's Sports Act violates neither Title IX nor equal protection. SCOTUSblog says 2022, but the law is HB 3293 of 2021. The law is not in the TSV, so there is no row to show it under.",
   "recheck": "quarterly",
   "issue": "transgender"
+ },
+ "2025:HB2354": {
+  "status": "partly blocked",
+  "since": "2025-12-23",
+  "words": "Food dye sales ban blocked since Dec 2025; school-meal ban stands",
+  "source": "https://wvpublic.org/story/health-science/federal-judge-blocks-enforcement-of-state-food-dye-ban/",
+  "source_name": "West Virginia Public Broadcasting",
+  "checked": "2026-12-23",
+  "note": "Judge Berger (S.D. W.Va.) preliminarily enjoined the Department of Health from enforcing HB 2354's dye/additive ban on Dec 23, 2025 (likely void for vagueness). The order does not reach the school-food provisions, in effect since Aug 2025 (WVPB, Food Dive, Food Safety News), so 'partly blocked'. No appeal ruling or amendment found.",
+  "recheck": "quarterly",
+  "issue": "health"
+ },
+ "2024:SB325": {
+  "status": "blocked",
+  "since": "2024-12-17",
+  "words": "Blocked since Dec 2024; full appeals court rehearing (state appealing)",
+  "source": "https://news.bloomberglaw.com/litigation/appeals-court-upholds-block-on-west-virginia-contract-pharmacy-law",
+  "source_name": "Bloomberg Law",
+  "checked": "2026-12-23",
+  "note": "Judge Johnston preliminarily enjoined SB 325 on Dec 17, 2024 (ruling dated 12.17.2024; Bloomberg Law). A split Fourth Circuit panel affirmed Mar 31, 2026; the full court granted rehearing en banc May 28, 2026 (Law360, AHLA), no en banc decision found. 'since' moved to the date of the block, matching the words.",
+  "recheck": "monthly",
+  "issue": "health"
  }
 }

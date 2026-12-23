@@ -120,5 +120,38 @@
   "note": "WKMS (July 23, 2026): Judge Eli Richardson dismissed the first suit in June 2026 for lack of standing, without reaching the merits; a renewed suit was filed July 17, 2026. Tracker data confirms HB 1704 creates the failing-to-depart-after-removal-order misdemeanor. No later ruling checked (no search spent).",
   "recheck": "monthly",
   "issue": "immigration"
+ },
+ "2023:HB48": {
+  "status": "upheld",
+  "since": "2026-11-02",
+  "words": "Council cap upheld by Tennessee Supreme Court, Nov 2026",
+  "source": "https://tennesseelookout.com/2026/11/02/tennessee-supreme-court-paves-way-to-cut-metro-council-give-state-control-of-airport-authority/",
+  "source_name": "Tennessee Lookout",
+  "checked": "2026-12-23",
+  "note": "HB 48 (2023, Pub. Ch. 21) is the 20-member metro council cap. The Tennessee Supreme Court upheld it on Nov 2, 2026 (Tennessee Lookout, Axios Nashville, WSMV, NewsChannel 5; Nashville's own FAQ), finding no Exemption Clause violation; a Local Legislation Clause claim was dismissed after the Legislature amended the law. When the cut takes effect is still open. Source moved to the Nov 2026 report of the ruling itself (the cited Jun 2025 article covered only the Court of Appeals).",
+  "recheck": "quarterly",
+  "issue": "local"
+ },
+ "2023:SB1326": {
+  "status": "superseded",
+  "since": "2026-11-02",
+  "words": "Replaced by a 2026 law; challenge dismissed as moot, Nov 2026",
+  "source": "https://tennesseelookout.com/2026/11/02/tennessee-supreme-court-paves-way-to-cut-metro-council-give-state-control-of-airport-authority/",
+  "source_name": "Tennessee Lookout",
+  "checked": "2026-12-23",
+  "note": "SB 1326 (2023, Pub. Ch. 488, airport authorities) confirmed. On Nov 2, 2026 the Tennessee Supreme Court held the case moot because a 2026 law now covers all metropolitan airport authorities, VACATED the lower-court rulings that had found the 2023 law unconstitutional, and ordered the case dismissed (Tennessee Lookout, WSMV, NewsChannel 5). The old words 'Ruled unconstitutional on appeal' no longer hold, since those rulings were vacated. Metro's separate suit over the 2026 law is pending.",
+  "recheck": "quarterly",
+  "issue": "local"
+ },
+ "2023:SB281": {
+  "status": "in effect again",
+  "since": "2023-07-28",
+  "words": "Dues-deduction ban briefly blocked; in effect since Jul 2023, suit dropped",
+  "source": "https://www.chalkbeat.org/tennessee/2023/8/11/23829032/tennessee-teachers-lawsuits-tea-payroll-dues-crt-prohibited-concepts-bill-lee",
+  "source_name": "Chalkbeat Tennessee",
+  "checked": "2026-12-23",
+  "note": "SB 281 (Pub. Ch. 437, 'relative to wages') confirmed. The three-judge chancery panel had temporarily barred the ban from July 1; on Jul 28, 2023 it denied TEA's temporary injunction (NewsChannel 9), letting it take effect; TEA moved to dismiss in Aug 2023 (Chalkbeat, Memphis Flyer).",
+  "recheck": "quarterly",
+  "issue": "labor"
  }
 }

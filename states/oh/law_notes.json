@@ -66,5 +66,16 @@
   "note": "HB 458 (signed Jan 2023) is Ohio's photo ID and absentee law. Judge Donald Nugent (N.D. Ohio) upheld the photo ID requirement on Jan 8, 2024 (Courthouse News). On July 22, 2024 Judge Bridget Meehan Brennan held that its limits on who may help disabled voters return absentee ballots are preempted by Section 208 of the Voting Rights Act and enjoined them; the Secretary of State issued a directive carrying out the order in Sept 2024. Confirmed from the opinion (League of Women Voters of Ohio v. LaRose, No. 1:23-cv-02414, N.D. Ohio, July 22, 2024): permanent injunction against R.C. 3599.21(A)(9)-(10), enacted by HB 458, as applied to helpers of disabled voters. The state did not appeal.",
   "recheck": "monthly",
   "issue": "voting"
+ },
+ "2023:HBXA1": {
+  "status": "in effect again",
+  "since": "2025-09-16",
+  "words": "Foreign-national donation ban back in effect, appeals court, Sep 2025",
+  "source": "https://www.govinfo.gov/content/pkg/USCOURTS-ca6-24-03818/pdf/USCOURTS-ca6-24-03818-0.pdf",
+  "source_name": "U.S. Court of Appeals for the 6th Circuit, OPAWL v. Yost, Nos. 24-3768/3818 (Sept 16, 2025)",
+  "checked": "2026-12-23",
+  "note": "Read the opinion: decided Sept 16, 2025, per curiam (Kethledge, Murphy; Mathis dissenting), holding Ohio likely to prevail and vacating the district court's preliminary injunction against R.C. 3517.121 (HB 1 of the 2024 special session); the Oct 2024 stay opinion (118 F.4th 770) had already let it be enforced. Case continues in district court. Words now give the month.",
+  "recheck": "monthly",
+  "issue": "elections"
  }
 }

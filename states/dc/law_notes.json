@@ -1,0 +1,13 @@
+{
+ "2025:B224": {
+  "status": "challenged",
+  "since": "2026-12-10",
+  "words": "Judge refused to block it, Dec 2026; takes effect Jan 2027 (suit pending)",
+  "source": "https://news.bgov.com/litigation/dc-judge-wont-halt-ticket-resale-consumer-protection-law",
+  "source_name": "Bloomberg Government",
+  "checked": "2026-12-23",
+  "note": "B26-0224 is the RESALE Amendment Act (D.C. Law 26-181) per the tracker's LIMS data. Judge Nichols denied both preliminary injunction motions (Ticket Policy Forum/SeatGeek et al. and NATP) on Thursday Dec 10, 2026 (Bloomberg Government; TicketNews). Its resale limits apply from Jan 1, 2027, so 'In effect' was premature; words changed.",
+  "recheck": "monthly",
+  "issue": "other"
+ }
+}

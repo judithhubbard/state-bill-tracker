@@ -31,5 +31,38 @@
   "note": "Bloomberg Government (Aug 14, 2026) reports Judge Tiffany Cartwright (W.D. Wash.) signed a stipulated order on Thursday Aug 13: Washington won't enforce the ban against Brian Tingley before trial. That relief covers him only. Bloomberg Law and Law360 confirm the case was partly reopened July 31, 2026 after Chiles. This is a well-known case and still live, and I found no later ruling.",
   "recheck": "monthly",
   "issue": "transgender"
+ },
+ "2025:SB5974": {
+  "status": "partly struck down",
+  "since": "2026-10-02",
+  "words": "Sheriff standards struck for elected sheriffs, Oct 2026 (state appealing)",
+  "source": "https://washingtonstatestandard.com/2026/10/02/judge-permanently-blocks-wa-sheriff-standards-law/",
+  "source_name": "Washington State Standard",
+  "checked": "2026-12-23",
+  "note": "Judge Schaller (Thurston County) partly blocked SB 5974 in Apr 2026 (OPB, KNKX), the Supreme Court commissioner refused to lift it May 5 (KUOW, Spokesman-Review), and on Oct 2, 2026 she ruled the Section 9 qualifications unconstitutional and permanently blocked them (WA State Standard, Fox 13, MyNorthwest); police-chief and volunteer parts unaffected. AG says it will appeal.",
+  "recheck": "monthly",
+  "issue": "other"
+ },
+ "2025:SB5375": {
+  "status": "partly blocked",
+  "since": "2025-10-14",
+  "words": "Confession reporting permanently barred by agreed court order, Oct 2025",
+  "source": "https://www.courthousenews.com/washington-will-not-require-clergy-to-report-information-obtained-from-confessions/",
+  "source_name": "Courthouse News",
+  "checked": "2026-12-23",
+  "note": "Preliminary injunction Jul 18, 2025 as to confession; the parties filed a joint motion for a stipulated permanent injunction and final judgment Oct 10, 2025, entered days later (Courthouse News, KOMO, Clearinghouse), barring enforcement for sacramental confession and other privileged clergy communications; the rest of the mandatory-reporting law stands. Source moved to the Oct 2025 report of the agreed order.",
+  "recheck": "quarterly",
+  "issue": "other"
+ },
+ "2021:SB5078": {
+  "status": "upheld",
+  "since": "2025-05-08",
+  "words": "Magazine ban upheld by Washington Supreme Court, May 2025",
+  "source": "https://www.opb.org/article/2025/05/08/washington-supreme-court-upholds-ban-on-large-ammo-clips/",
+  "source_name": "OPB",
+  "checked": "2026-12-23",
+  "note": "State v. Gator's Custom Guns, May 8, 2025 (OPB; court's own release). The cert petition (U.S. No. 25-153) is still pending per the Supreme Court docket: repeatedly relisted through Jun 29, 2026, supplemental brief Aug 3, 2026, no grant or denial.",
+  "recheck": "quarterly",
+  "issue": "firearms"
  }
 }

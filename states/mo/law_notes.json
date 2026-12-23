@@ -53,5 +53,16 @@
   "note": "STLPR (read): voters rejected Prop A Nov 3, 2026, 62-38 per AP; 2022 map used for Nov 2026 under court rulings; the 2025 lines will not take effect.",
   "recheck": "quarterly",
   "issue": "redistricting"
+ },
+ "2025:SB22": {
+  "status": "struck down",
+  "since": "2026-01-23",
+  "words": "Struck down by Missouri Supreme Court Jan 2026",
+  "source": "https://www.kcur.org/politics-elections-and-government/2026-01-23/missouri-supreme-court-strikes-down-law-on-ballot-language-and-attorney-generals-special-powers",
+  "source_name": "KCUR",
+  "checked": "2026-12-23",
+  "note": "Read: unanimous Missouri Supreme Court (Powell, C.J.) struck SB 22 (2025) in full on Friday 2026-01-23 for changing the bill's original purpose; declined to sever. Final.",
+  "recheck": "quarterly",
+  "issue": "elections"
  }
 }

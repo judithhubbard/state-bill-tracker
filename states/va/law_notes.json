@@ -64,5 +64,27 @@
   "note": "Hurley's Jan 2026 injunction barred implementing the new map; the Supreme Court of Virginia affirmed May 8, 2026, so the 2021 maps stay for the rest of the decade (WHRO). Not merely \"challenged\".",
   "recheck": "quarterly",
   "issue": "redistricting"
+ },
+ "2026:HB1482": {
+  "status": "partly blocked",
+  "since": "2026-06-30",
+  "words": "Mask ban blocked for federal officers; appeals court agreed Nov 2026",
+  "source": "https://news.bloomberglaw.com/litigation/virginia-cant-enforce-ice-officer-mask-ban-fourth-circuit-says",
+  "source_name": "Bloomberg Law",
+  "checked": "2026-12-23",
+  "note": "HB 1482 (Acts ch. 1131, signed May 20, 2026; twin SB 352 ch. 1132) is the mask/identity law, Va. Code 19.2-83.6:2. Judge Payne's Jun 30, 2026 injunction (corrected Aug 18) bars enforcing it only against federal officers acting officially, so 'partly blocked'. The Fourth Circuit affirmed 2-1 on Nov 23, 2026 (U.S. v. Descano, Nos. 26-1874/26-2258; Bloomberg Law, WJLA, Police1).",
+  "recheck": "monthly",
+  "issue": "criminal"
+ },
+ "2026:SB783": {
+  "status": "in effect again",
+  "since": "2026-11-23",
+  "words": "In effect again; appeals court lifted the block, Nov 2026",
+  "source": "https://wjla.com/news/local/story/appeals-court-allows-virginia-restriction-on-local-ice-cooperation-to-resume",
+  "source_name": "WJLA",
+  "checked": "2026-12-23",
+  "note": "SB 783 (signed Apr 22, 2026; twin HB 1441), Va. Code 15.2-1726.1. Judge Payne's Aug 31, 2026 injunction protecting existing 287(g) agreements was VACATED by the Fourth Circuit on Nov 23, 2026 (2-1; opinion in U.S. v. Descano, Nos. 26-1874/26-2258; WJLA Nov 24). The district suit continues.",
+  "recheck": "monthly",
+  "issue": "other"
  }
 }

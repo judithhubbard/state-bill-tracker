@@ -1,0 +1,35 @@
+{
+ "2023:HF3": {
+  "status": "partly struck down",
+  "since": "2025-02-07",
+  "words": "Foreign-owned corporation donation limit struck down Feb 2025",
+  "source": "https://www.startribune.com/federal-judge-blocks-minnesota-law-to-limit-donations-from-foreign-corporations/601218850",
+  "source_name": "Star Tribune",
+  "checked": "2026-12-23",
+  "note": "HF 3 (2023) is the broad elections bill that amended Minn. Stat. 211B.15. Judge Tostrud's summary-judgment order of 2025-02-07 (Minnesota Chamber of Commerce v. Choi; order PDF and Bloomberg Law) permanently enjoined the foreign-influenced corporation limit, after a Dec 2023 preliminary injunction. No appeal found (appeal deadline passed). Status changed to 'partly struck down', since only one provision of HF 3 fell.",
+  "recheck": "quarterly",
+  "issue": "elections"
+ },
+ "2023:HF2497": {
+  "status": "partly struck down",
+  "since": "2025-08-22",
+  "words": "Ban on faith statements in PSEO struck down Aug 2025",
+  "source": "https://www.mprnews.org/story/2025/08/23/judge-strikes-down-minnesota-law-banning-religious-tests-for-college-credit-program",
+  "source_name": "MPR News",
+  "checked": "2026-12-23",
+  "note": "Read: Judge Brasel ruled late Friday, Aug 22, 2025, that the 2023 education finance bill's PSEO faith-statement ban (and the tied nondiscrimination clause) is unconstitutional (also Star Tribune, Minnesota Lawyer). HF 2497 is the 2023 education finance bill. No appeal found; state agreed not to enforce meanwhile.",
+  "recheck": "quarterly",
+  "issue": "education"
+ },
+ "2023:HF5247": {
+  "status": "partly struck down",
+  "since": "2026-12-15",
+  "words": "Binary trigger ban struck Aug 2025; leave changes Dec 2026",
+  "source": "https://minnesotareformer.com/2026/12/16/minnesota-judge-strikes-down-more-of-2024-mega-omnibus-including-paid-leave-amendments/",
+  "source_name": "Minnesota Reformer",
+  "checked": "2026-12-23",
+  "note": "HF 5247 is the 2024 omnibus (data: 93rd Legislature, 2024). Judge Castro struck the binary trigger ban (Aug 2025), affirmed by the Court of Appeals 2026-05-26 (MPR, KSTP); on 2026-12-15 he voided Articles 10, 11 and 73 (misclassification, sick and safe time, paid leave amendments) (court judgment; Valley News Live, KAXE). Earlier law and the rest of the bill stand. Words given dates; no appeal of the December ruling found yet.",
+  "recheck": "quarterly",
+  "issue": "other"
+ }
+}

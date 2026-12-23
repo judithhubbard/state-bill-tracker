@@ -20,5 +20,16 @@
   "note": "Read CT Mirror: Judge Dooley (D. Conn.) preliminarily enjoined the convertible-pistol sales ban hours before its Oct 1 start, in suits by Glock and NSSF; other reports date the order Sept 30, 2026. CGA records confirm HB 5043 is Public Act 26-41 (signed May 26, 2026). No appeal ruling found.",
   "recheck": "monthly",
   "waiting_for": "the case's next ruling or appeal"
+ },
+ "2026:SB397": {
+  "status": "partly blocked",
+  "since": "2026-11-20",
+  "words": "Mask ban and prosecution of federal agents blocked, Nov 2026",
+  "source": "https://ctmirror.org/2026/11/20/federal-judge-blocks-ct-law-that-sought-to-regulate-ice-agents/",
+  "source_name": "CT Mirror",
+  "checked": "2026-12-23",
+  "note": "CT Mirror 2026-11-20: Judge Vernon Oliver enjoined four sections (three on Inspector General investigation/prosecution of federal agents, one on the officer mask misdemeanor); AG reviewing next steps.",
+  "recheck": "quarterly",
+  "issue": "other"
  }
 }

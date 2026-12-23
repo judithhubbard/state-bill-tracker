@@ -9,5 +9,16 @@
   "note": "Read the Fifth Circuit opinion, No. 25-60348, filed Nov 19, 2026: it vacates the renewed preliminary injunction and remands. The Fifth Circuit had stayed that injunction July 17, 2025.",
   "recheck": "monthly",
   "issue": "kidsonline"
+ },
+ "2025:HB1193": {
+  "status": "in effect again",
+  "since": "2026-10-22",
+  "words": "DEI ban blocked Aug 2025; injunction vacated Oct 2026",
+  "source": "https://www.wlox.com/2026/10/23/botch-job-federal-appeals-court-reverses-injunction-reassigns-anti-dei-case/",
+  "source_name": "WLOX",
+  "checked": "2026-12-23",
+  "note": "HB 1193 (2025) is the K-12 and college DEI ban (official status in data). The 5th Circuit vacated Judge Wingate's preliminary injunction on 2026-10-22 and reassigned the case (AP via NY1/News4Jax, Courthouse News). The suit continues before a new judge.",
+  "recheck": "quarterly",
+  "issue": "education"
  }
 }

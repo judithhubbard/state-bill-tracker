@@ -64,5 +64,27 @@
   "note": "Signed May 29, 2026; suits filed in state and federal court. A June 2, 2026 order set a three-judge hearing from June 17 on whether the plan satisfies Callais; no ruling against SB 121 found through Dec 2026 (searches found none; Loyola lists none). Outcome of the June hearing unconfirmed.",
   "recheck": "monthly",
   "issue": "redistricting"
+ },
+ "2024:HB173": {
+  "status": "blocked",
+  "since": "2025-01-31",
+  "words": "25-foot police buffer law blocked since Jan 2025 (state appealing)",
+  "source": "https://www.wbrz.com/news/judge-rejects-25-foot-buffer-zone-around-police-activity-says-2024-law-unconstitutionally-vague",
+  "source_name": "WBRZ",
+  "checked": "2026-12-23",
+  "note": "HB 173 (2024) is Act 259 (official status in data). Judge deGravelles's preliminary injunction is dated 2025-01-31 (court ruling PDF, Verite News v. Murrill). Louisiana appealed (5th Cir. No. 25-30128); argued about June 1, 2026 (Bloomberg Law, panel split); no decision found. Date corrected, appeal added; RCFP is plaintiffs' counsel, so replaced with news.",
+  "recheck": "monthly",
+  "issue": "speech"
+ },
+ "2024:SB159": {
+  "status": "struck down",
+  "since": "2026-02-12",
+  "words": "Veterans' claims consultant law struck down Feb 2026 (state appealing)",
+  "source": "https://lailluminator.com/2026/02/12/federal-court-strikes-down-disabled-veterans-claims-consultants/",
+  "source_name": "Louisiana Illuminator",
+  "checked": "2026-12-23",
+  "note": "SB 159 (2024) is Act 479, the PLUS Act (official status in data). Judge Brian Jackson struck it in full (supremacy clause, First Amendment), Feb 2026 (Bloomberg Law, Military.com). State appealed (5th Cir. No. 26-30123); the 2026 legislative fix fell apart (Illuminator, 2026-06-03). Ruling may be dated a day earlier than the 12th.",
+  "recheck": "monthly",
+  "issue": "other"
  }
 }

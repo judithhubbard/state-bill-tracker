@@ -98,5 +98,60 @@
   "note": "KJZZ (June 29, 2022) reports the judge let the Voting Rights Act claim against the 2021 early-ballot-list law go forward (exact ruling date not in the article). AG's summary-judgment motion (Apr. 15, 2026) and reply (June 8, 2026) name S.B. 1485 and say no voter has yet been removed (first notices due Jan. 15, 2027). No merits ruling found. A separate Arizona Supreme Court case (CV-26-0023-PR) concerns how the list removals are carried out, not found to rule against the law.",
   "recheck": "monthly",
   "issue": "voting"
+ },
+ "2022:HB2319": {
+  "status": "struck down",
+  "since": "2023-07-21",
+  "words": "Struck down by a federal judge, Jul 2023",
+  "source": "https://www.ksl.com/article/50691985/court-strikes-down-limits-on-filming-of-police-in-arizona",
+  "source_name": "AP via KSL",
+  "checked": "2026-12-23",
+  "note": "Judge John Tuchi permanently enjoined the 8-foot police-filming limit in July 2023 after a Sep 2022 preliminary injunction; leaders declined to defend it.",
+  "recheck": "quarterly",
+  "issue": "speech"
+ },
+ "2021:SB1824": {
+  "status": "partly struck down",
+  "since": "2021-11-02",
+  "words": "Vaccine-passport and school vaccine riders voided, Nov 2021",
+  "source": "https://cases.justia.com/arizona/supreme-court/2022-cv-21-0234-t-ap.pdf",
+  "source_name": "Arizona Supreme Court opinion, Arizona School Boards Ass'n v. State",
+  "checked": "2026-12-23",
+  "note": "The court's opinion (para 7) shows SB 1824's voided sections were sec. 12 (no school mandates for HPV or emergency-use vaccines) and sec. 13 (no COVID vaccine passports or vaccine mandates by state and local governments), not a mask-mandate ban. Trial court judgment 2021-09-27; Supreme Court decision order 2021-11-02, opinion 2022-01-06. Budget parts stand.",
+  "recheck": "quarterly",
+  "issue": "health"
+ },
+ "2021:HB2898": {
+  "status": "partly struck down",
+  "since": "2021-11-02",
+  "words": "Unrelated riders, incl. school mask ban, voided Nov 2021",
+  "source": "https://cases.justia.com/arizona/supreme-court/2022-cv-21-0234-t-ap.pdf",
+  "source_name": "Arizona Supreme Court opinion, Arizona School Boards Ass'n v. State",
+  "checked": "2026-12-23",
+  "note": "Opinion para 6: HB 2898 sec. 12 (school mask and vaccine mandate ban), sec. 21 (race/sex \"blame\" curriculum ban) and sec. 50 (AG suits over school closures) voided under the title rule. Decision order 2021-11-02; rest of the K-12 budget bill stands.",
+  "recheck": "quarterly",
+  "issue": "education"
+ },
+ "2021:SB1825": {
+  "status": "partly struck down",
+  "since": "2021-11-02",
+  "words": "Unrelated riders, incl. university vaccine ban, voided Nov 2021",
+  "source": "https://cases.justia.com/arizona/supreme-court/2022-cv-21-0234-t-ap.pdf",
+  "source_name": "Arizona Supreme Court opinion, Arizona School Boards Ass'n v. State",
+  "checked": "2026-12-23",
+  "note": "Opinion para 8: SB 1825 sec. 2 (universities and community colleges barred from requiring COVID vaccines, testing or masks) voided under the title rule. Decision order 2021-11-02.",
+  "recheck": "quarterly",
+  "issue": "education"
+ },
+ "2021:SB1819": {
+  "status": "struck down",
+  "since": "2021-11-02",
+  "words": "Whole bill voided by Arizona Supreme Court, Nov 2021",
+  "source": "https://cases.justia.com/arizona/supreme-court/2022-cv-21-0234-t-ap.pdf",
+  "source_name": "Arizona Supreme Court opinion, Arizona School Boards Ass'n v. State",
+  "checked": "2026-12-23",
+  "note": "The opinion (para 46) holds SB 1819 void in its entirety for violating the single-subject rule, not just its riders; KJZZ (2021-11-04) also says the court nullified the entire act. Decision order 2021-11-02.",
+  "recheck": "quarterly",
+  "issue": "other"
  }
 }

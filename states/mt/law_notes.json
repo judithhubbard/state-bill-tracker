@@ -295,5 +295,27 @@
   "note": "HB 506 (ballots for voters who turn 18 shortly before an election) was held unconstitutional together with HB 176, SB 169 and HB 530 section 2 on Mar 27, 2024; certiorari denied Jan 21, 2025. Confirmed against 2024 MT 66 and the No. 24-220 docket.",
   "recheck": "quarterly",
   "issue": "voting"
+ },
+ "2025:HB413": {
+  "status": "partly blocked",
+  "since": "2026-02-13",
+  "words": "Student residency rule blocked by state judge since Feb 2026",
+  "source": "https://dailymontanan.com/2026/03/03/judge-says-voter-residency-requirement-likely-violates-constitutional-rights/",
+  "source_name": "Daily Montanan",
+  "checked": "2026-12-23",
+  "note": "HB 413 (2025) 'Revise election laws regarding residency' (official data). Judge Marks's order granting the preliminary injunction is dated 2026-02-13 (court order PDF); blocks the residency requirement for people in Montana for temporary purposes such as college. No appeal found.",
+  "recheck": "quarterly",
+  "issue": "elections"
+ },
+ "2025:SB25": {
+  "status": "partly blocked",
+  "since": "2026-09-16",
+  "words": "AI campaign-ad law blocked for two challengers, Sep 2026",
+  "source": "https://dailymontanan.com/2026/09/18/federal-judge-says-ai-deepfake-election-law-violates-first-amendment/",
+  "source_name": "Daily Montanan",
+  "checked": "2026-12-23",
+  "note": "SB 25 (2025) 'Revise election laws regarding disclosure requirements for the use of AI in elections' (official data). Judge Watters's preliminary injunction for Dan Bartel and his PAC only (Accountability in State Government v. Knudsen) was issued 'late Wednesday' (NBC Montana, 2026-09-21), i.e. Sept 16; also Route Fifty, MediaPost. Date corrected; no appeal found.",
+  "recheck": "quarterly",
+  "issue": "speech"
  }
 }

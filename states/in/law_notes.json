@@ -76,5 +76,27 @@
   "note": "Reuters (Insurance Journal) and ESG Dive confirm Judge Brookman's preliminary injunction of 2026-06-26. No appeal was found in either report, so \"(state appealing)\" was removed.",
   "recheck": "monthly",
   "issue": "esg"
+ },
+ "2025:SB10": {
+  "status": "in effect again",
+  "since": "2026-04-20",
+  "words": "Student-ID ban blocked Apr 2026, back in force on appeal",
+  "source": "https://www.ipm.org/news/2026-04-20/indiana-college-id-voting-ban-goes-back-into-effect-as-injunction-is-stayed",
+  "source_name": "Indiana Public Media",
+  "checked": "2026-12-23",
+  "note": "Read: SEA 10 (2025) removed college IDs; Judge Young's preliminary injunction (Apr 14, 2026) was stayed pending appeal by the 7th Circuit on Apr 20, 2026 (Purcell). Also reported by Bloomberg Law, CBS Chicago, Indiana Capital Chronicle. No merits ruling found; appeal pending.",
+  "recheck": "monthly",
+  "issue": "elections"
+ },
+ "2023:HB1186": {
+  "status": "blocked",
+  "since": "2024-09",
+  "words": "25-foot police buffer law blocked as too vague since Sep 2024",
+  "source": "https://www.ipm.org/news/2025-08-07/appeals-court-upholds-block-on-indianas-25-foot-police-buffer-law-citing-vagueness",
+  "source_name": "Indiana Public Media",
+  "checked": "2026-12-23",
+  "note": "HEA 1186 (2023) created the 25-foot crime. A federal judge enjoined it in Sept 2024 (WBOI 2024-09-27); the 7th Circuit affirmed on 2025-08-05 (RCFP v. Rokita, No. 24-2927, opinion read via IPM/Indiana Capital Chronicle) and sent the injunction's scope back to the district court. The 2025 fix (HEA 1122, 'reasonable belief' of interference) did not moot the case; whether the amended version is covered is unsettled. 'since' moved to the date of the block (Sept 2024); source replaced with a read article.",
+  "recheck": "quarterly",
+  "issue": "speech"
  }
 }

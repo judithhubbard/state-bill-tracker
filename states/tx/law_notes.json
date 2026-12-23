@@ -229,5 +229,38 @@
   "note": "Blocked Nov 18, 2025 (Texas Tribune, NPR); Supreme Court summarily reversed the PI Apr 27, 2026 (Roll Call; Loyola docket). Nothing later found.",
   "recheck": "quarterly",
   "issue": "redistricting"
+ },
+ "2025:SB2972": {
+  "status": "partly blocked",
+  "since": "2025-10-14",
+  "words": "Overnight and end-of-term campus speech limits blocked since Oct 2025 (state appealing)",
+  "source": "https://texastribune.org/2026/10/06/texas-college-campus-protest-first-amendment-lawsuit/",
+  "source_name": "Texas Tribune",
+  "checked": "2026-12-23",
+  "note": "Judge David Ezra (W.D. Tex.) preliminarily enjoined the UT System from enforcing SB 2972's overnight and end-of-semester restrictions on Oct 14, 2025 (FOCUS v. Eltife). The Fifth Circuit heard the appeal Oct 6, 2026 (Texas Tribune, Fox 7, KXAN); no ruling found through Dec 2026.",
+  "recheck": "monthly",
+  "issue": "speech"
+ },
+ "2025:SB25": {
+  "status": "partly blocked",
+  "since": "2026-02-11",
+  "words": "Food warning labels blocked for challengers since Feb 2026 (state appealing)",
+  "source": "https://news.bloomberglaw.com/litigation/texas-law-requiring-food-warning-labels-likely-unconstitutional",
+  "source_name": "Bloomberg Law",
+  "checked": "2026-12-23",
+  "note": "Preliminary injunction against enforcing Section 9 of SB 25 entered Feb 11, 2026 (W.D. Tex.; order and multiple reports). The AG appealed Mar 5, 2026; Fifth Circuit argument was Dec 2, 2026 (Bloomberg Government) with no ruling yet.",
+  "recheck": "monthly",
+  "issue": "health"
+ },
+ "2023:HB2127": {
+  "status": "challenged",
+  "since": "2026-11-20",
+  "words": "In effect; cities' suit ended without a ruling on the law, Nov 2026",
+  "source": "https://www.texastribune.org/2026/11/20/death-star-bill-texas-supreme-court/",
+  "source_name": "Texas Tribune",
+  "checked": "2026-12-23",
+  "note": "The Third Court of Appeals dismissed Houston, San Antonio and El Paso's suit for lack of standing on Jul 18, 2025 (KUT), denied rehearing in Apr and en banc in May 2026; the Texas Supreme Court denied review on Nov 20, 2026 (Texas Tribune, Fox 4/7), ending that case with no merits ruling. Date moved to the final step and words say the suit ended.",
+  "recheck": "quarterly",
+  "issue": "local"
  }
 }

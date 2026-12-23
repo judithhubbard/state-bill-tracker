@@ -97,5 +97,16 @@
   "note": "Boise State Public Radio (May 1, 2025): Judge Amanda Brailsford's preliminary injunction 'Tuesday' (Apr 29, 2025) blocks HB 83's illegal entry and reentry crimes. No appeal ruling found; the Jan 2026 motion-to-dismiss detail was not re-checked (no search spent).",
   "recheck": "monthly",
   "issue": "immigration"
+ },
+ "2025:H135": {
+  "status": "partly blocked",
+  "since": "2025-07-24",
+  "words": "Immigration checks for HIV drug program blocked since Jul 2025",
+  "source": "https://www.spokesman.com/stories/2025/jul/25/idaho-judge-makes-provisional-ruling-on-law-blocki",
+  "source_name": "Spokesman-Review",
+  "checked": "2026-12-23",
+  "note": "Spokesman-Review (2025-07-25): Fourth District (state) Judge Amanda Brailsford ruled Thursday 2025-07-24, a preliminary injunction with provisional class status for the Ryan White HIV program; other parts of H135 remain in effect.",
+  "recheck": "quarterly",
+  "issue": "health"
  }
 }

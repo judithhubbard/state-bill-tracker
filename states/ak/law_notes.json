@@ -1,0 +1,24 @@
+{
+ "2021:SB9": {
+  "status": "partly struck down",
+  "since": "2026-01-14",
+  "words": "Live-music limit at breweries struck down, Jan 2026",
+  "source": "https://alaskabeacon.com/2026/01/15/anchorage-judge-overturns-state-law-limiting-live-music-at-breweries-and-distilleries/",
+  "source_name": "Alaska Beacon",
+  "checked": "2026-12-23",
+  "note": "Order granting summary judgment in Zip Kombucha v. Richard is dated 2026-01-14 (Judge Adolf Zeman). Game ban, hours and serving limits upheld. A 2026-02-27 state AMCO advisory says the state will not appeal.",
+  "recheck": "quarterly",
+  "issue": "speech"
+ },
+ "2023:SB189": {
+  "status": "struck down",
+  "since": "2025-07-22",
+  "words": "Voided for breaking the one-subject rule, Jul 2025; parts re-passed",
+  "source": "https://www.ktoo.org/2025/07/23/former-state-legislator-wins-lawsuit-that-sought-to-enforce-a-clause-of-the-alaska-constitution/",
+  "source_name": "KTOO",
+  "checked": "2026-12-23",
+  "note": "KTOO: Judge Larry Woolford signed the order 2025-07-22 voiding SB 189 (33rd Legislature) under the single-subject rule; the combined bills were re-passed in 2025; no appeal expected.",
+  "recheck": "quarterly",
+  "issue": "other"
+ }
+}

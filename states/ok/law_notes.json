@@ -163,5 +163,16 @@
   "note": "Oklahoma Gazette (June 6, 2025): Judge Bernard Jones's order 'Tuesday' (June 3, 2025) keeps the 'impermissible occupation' crime unenforceable while Padres Unidos de Tulsa v. Drummond proceeds. Oklahoma appealed (Tenth Circuit No. 25-6080, filed June 5, 2025; U.S. and 22 states filed amicus briefs Sept 2025), so '(state appealing)' added. Two searches found no Tenth Circuit decision through Dec 2026.",
   "recheck": "monthly",
   "issue": "immigration"
+ },
+ "2021:HB1775": {
+  "status": "in effect again",
+  "since": "2026-09-09",
+  "words": "In effect: appeals court lifted partial block, Sep 2026",
+  "source": "https://www.kgou.org/education/2026-09-10/federal-appeals-court-rules-full-house-bill-1775-enforcement-can-move-forward-while-lawsuit-continues",
+  "source_name": "KGOU",
+  "checked": "2026-12-23",
+  "note": "10th Circuit, Sept 9, 2026, 2-1 (Phillips, Hartz; Moritz dissenting), vacated the 2024 partial preliminary injunction; case back in district court (KGOU, The 74, Education Week).",
+  "recheck": "monthly",
+  "issue": "education"
  }
 }

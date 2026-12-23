@@ -65,5 +65,16 @@
   "note": "CoreCivic v. Murphy: Judge Kirsch granted summary judgment Aug 29, 2023 and permanently enjoined AB 5207 as to CoreCivic's ICE contracts; the Third Circuit affirmed 2-1 on July 22, 2025 (not July 29), mandate issued Aug 13, 2025 (Clearinghouse), so no rehearing appears pending. Coverage says the ruling reaches the ban on private detention contracts, not the bar on public agencies' contracts, hence 'partly struck down'. GEO Group's separate suit was reported pending.",
   "recheck": "quarterly",
   "issue": "immigration"
+ },
+ "2020:A1649": {
+  "status": "upheld",
+  "since": "2025-06-17",
+  "words": "Upheld by NJ Supreme Court Jun 2025; federal appeal pending",
+  "source": "https://newjerseymonitor.com/2025/06/17/press-not-exempt-from-law-limiting-publication-of-officials-addresses-court-rules/",
+  "source_name": "New Jersey Monitor",
+  "checked": "2026-12-23",
+  "note": "Daniel's Law, P.L.2020 c.125 (A1649). Kratovil v. New Brunswick, NJ Supreme Court, June 17, 2025, upheld it as applied to a journalist. The data brokers' First Amendment case is back at the 3rd Circuit after the NJ Supreme Court answered its certified question on Aug 12, 2026 (no mental-state requirement for actual damages; NJ Monitor, NJ Globe). No 3rd Circuit ruling found.",
+  "recheck": "monthly",
+  "issue": "speech"
  }
 }
