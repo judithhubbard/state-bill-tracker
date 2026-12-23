@@ -31,5 +31,38 @@
   "note": "Florida Supreme Court upheld the 15-week law April 1, 2024, which put the 2023 six-week law into effect May 1, 2024; Amendment 4 failed Nov 2024. Words name the replacing bill.",
   "recheck": "quarterly",
   "waiting_for": "nothing: replaced"
+ },
+ "2023:SB254": {
+  "status": "in effect again",
+  "since": "2024-08-26",
+  "words": "Struck down Jun 2024; enforced during state's appeal since Aug 2024",
+  "source": "https://www.wlrn.org/law-justice/2024-08-29/appellate-court-allows-florida-to-enforce-gender-affirming-care-ban",
+  "source_name": "WLRN",
+  "checked": "2026-12-22",
+  "note": "Doe v. Ladapo: Hinkle's June 2024 ruling was stayed 2-1 by the 11th Circuit on Aug 26, 2024 (rehearing of stay denied Oct 2024); appeal argued Jan 2025; no merits decision found through December 2026. Bill row matches (SB254). Shortened the words to under 12.",
+  "recheck": "monthly",
+  "issue": "transgender"
+ },
+ "2023:SB1438": {
+  "status": "in effect again",
+  "since": "2026-08-04",
+  "words": "Upheld by the full 11th Circuit, Aug 2026",
+  "source": "https://www.wlrn.org/government-politics/2026-08-05/floridas-no-children-at-drag-shows-law-upheld-by-federal-appeals-court",
+  "source_name": "WLRN",
+  "checked": "2026-12-22",
+  "note": "Read WLRN Aug 5, 2026: full 11th Circuit, 8-5, vacated the injunction against the Protection of Children Act (SB 1438). Supreme Court docket 26A601 shows HM Florida-ORL seeking extensions to petition (Oct and Nov 2026); no petition yet found. The law is not in the TSV, so there is no row to show it under.",
+  "recheck": "quarterly",
+  "issue": "transgender"
+ },
+ "2023:HB1069": {
+  "status": "challenged",
+  "since": "2024-01",
+  "words": "Teacher pronoun part challenged in court since 2024; in force",
+  "source": "https://www.yahoo.com/news/articles/judge-backs-teachers-pronoun-law-170758146.html",
+  "source_name": "News Service of Florida (via Yahoo)",
+  "checked": "2026-12-22",
+  "note": "Read the Aug 14, 2025 News Service of Florida story: Judge Walker found the provision violates Title VII but issued no injunction and paused the case for the 11th Circuit's en banc Lange case, after the 11th Circuit reversed his injunction July 2, 2025. Reworded so a reader isn't told of a 'block' that no longer exists; the case is still live. Bill row matches (HB1069, the education bill containing the pronoun provision).",
+  "recheck": "monthly",
+  "issue": "transgender"
  }
 }

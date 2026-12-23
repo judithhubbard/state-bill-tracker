@@ -31,5 +31,16 @@
   "note": "Struck in Feb 2025 (WYSU). The First District affirmed on Feb 25, 2026 (2026-Ohio-639) but let two minor parts stand (a gestational-age definition and abortion reports), hence 'mostly'. No Ohio Supreme Court appeal found.",
   "recheck": "quarterly",
   "waiting_for": "nothing: the state didn't appeal the Feb 2026 ruling"
+ },
+ "2023:HB68": {
+  "status": "upheld",
+  "since": "2026-12-19",
+  "words": "Care ban upheld by the Ohio Supreme Court, Dec 2026",
+  "source": "https://www.usnews.com/news/best-states/ohio/articles/2026-12-19/ohio-supreme-court-upholds-state-ban-on-hormone-therapy-and-puberty-blockers-for-trans-youth",
+  "source_name": "AP",
+  "checked": "2026-12-22",
+  "note": "Read the Statehouse News Bureau story: the Ohio Supreme Court stayed the 10th District's ruling in Apr 2025, so the minors' care ban (HB 68) is enforceable; sports part not challenged. Oral argument was Mar 24, 2026 and I found no decision. Added the month and shortened; set since to Apr 2025 (the article's date, not the stay date itself).",
+  "recheck": "quarterly",
+  "issue": "transgender"
  }
 }

@@ -97,5 +97,27 @@
   "note": "KGOU confirms SB 779 (admitting privileges or an agreement with a nearby physician) is held by the same order. Still pending.",
   "recheck": "monthly",
   "waiting_for": "Oklahoma County district court (temporary injunction since 2023)"
+ },
+ "2023:SB613": {
+  "status": "upheld",
+  "since": "2025-08-06",
+  "words": "Upheld by the 10th Circuit, Aug 2025",
+  "source": "https://www.yahoo.com/news/articles/federal-court-upholds-oklahoma-ban-191302875.html",
+  "source_name": "Oklahoma Voice",
+  "checked": "2026-12-22",
+  "note": "Read Oklahoma Voice (via Yahoo): 10th Circuit unanimously upheld SB 613 on Aug 6, 2025, relying on Skrmetti; the plaintiffs then dismissed the case (Clearinghouse). Bill row matches.",
+  "recheck": "quarterly",
+  "issue": "transgender"
+ },
+ "2021:SB615": {
+  "status": "challenged",
+  "since": "2022-09",
+  "words": "Challenged in court since Sep 2022; appeal pending",
+  "source": "https://www.publicradiotulsa.org/local-regional/2025-11-24/appeals-court-considers-oklahoma-school-bathroom-law",
+  "source_name": "Public Radio Tulsa",
+  "checked": "2026-12-22",
+  "note": "Bridge v. Oklahoma State Dept. of Education: dismissed in 2024, 10th Circuit argued Nov 2025; searches found no decision through December 2026, so the appeal is still pending and the law in force. Bill row matches (SB615, school restrooms).",
+  "recheck": "monthly",
+  "issue": "transgender"
  }
 }

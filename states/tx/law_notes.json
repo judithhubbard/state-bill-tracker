@@ -20,5 +20,38 @@
   "note": "Read the Aug 25, 2022 order: Penal Code 46.02(a)'s under-21 element (added by HB 1927) and Gov't Code 411.172's age rules are unconstitutional as applied to law-abiding 18-to-20-year-olds, and enforcement is enjoined. Search results (Texas Tribune and others) confirm Texas withdrew its appeal in Dec 2022. Confirmed.",
   "recheck": "quarterly",
   "waiting_for": "nothing expected: the case is over or settled for now"
+ },
+ "2023:SB14": {
+  "status": "upheld",
+  "since": "2024-06-28",
+  "words": "Upheld by the Texas Supreme Court, Jun 2024",
+  "source": "https://www.texastribune.org/2024/06/28/texas-supreme-court-gender-affirming-care/",
+  "source_name": "Texas Tribune",
+  "checked": "2026-12-22",
+  "note": "State v. Loe: Texas Supreme Court upheld SB 14 8-1 on June 28, 2024; nothing later found. Bill row matches (tx 2023 SB14).",
+  "recheck": "quarterly",
+  "issue": "transgender"
+ },
+ "2023:SB12": {
+  "status": "struck down",
+  "since": "2026-08-25",
+  "words": "Struck down again by a federal judge, Aug 2026 (state appealing)",
+  "source": "https://www.texastribune.org/2026/08/25/texas-drag-show-ban-law-unconstitutional-second-ruling/",
+  "source_name": "Texas Tribune",
+  "checked": "2026-12-22",
+  "note": "Read the Texas Tribune story of Aug 25, 2026: Judge Hittner again held 2023's SB 12 (drag performances) unconstitutional after the 5th Circuit's remand, pausing the law that took effect in March 2026; Paxton said he would appeal. No 5th Circuit stay found through December 2026. The TSV has no 2023 SB 12 row (its tx 2025 SB12 is a different law). The law is not in the TSV, so there is no row to show it under.",
+  "recheck": "monthly",
+  "issue": "transgender"
+ },
+ "2025:SB12": {
+  "status": "partly blocked",
+  "since": "2026-02-20",
+  "words": "Club ban and other parts blocked in three districts, Feb 2026",
+  "source": "https://www.texastribune.org/?p=136083",
+  "source_name": "Texas Tribune",
+  "checked": "2026-12-22",
+  "note": "Read the Texas Tribune story: Judge Eskridge's Feb 20, 2026 preliminary injunction covers only Houston, Katy and Plano ISDs and four provisions (club ban, DEI duties, names/pronouns by birth sex, instruction on sexual orientation/gender identity). No appeal or later ruling found.",
+  "recheck": "monthly",
+  "issue": "transgender"
  }
 }

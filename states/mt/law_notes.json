@@ -86,5 +86,82 @@
   "note": "Legislature's Oct 2025 litigation update (official) and Daily Montanan (Apr 1, 2026) confirm: TRO Sept 27, 2023 (Daily Montanan 2023), preliminary injunction Nov 15, 2024, and the Montana Supreme Court affirmed 5-2 on March 31, 2026 (2026 MT 64). Case continues; still blocked. Source swapped to the news report of the 2026 ruling.",
   "recheck": "monthly",
   "waiting_for": "trial court (Lewis and Clark County, DV-23-592) after the Supreme Court's Mar 2026 ruling"
+ },
+ "2023:SB99": {
+  "status": "struck down",
+  "since": "2025-05-13",
+  "words": "Struck down by a state court, May 2025",
+  "source": "https://dailymontanan.com/2025/05/14/district-court-strikes-down-ban-on-gender-affirming-care-for-trans-youth/",
+  "source_name": "Daily Montanan",
+  "checked": "2026-12-22",
+  "note": "Read the Daily Montanan: Judge Jason Marks permanently blocked SB 99 on May 13, 2025 (equal protection, privacy). Later post-judgment motions were denied (Feb 2026 order listed); I found no Montana Supreme Court ruling on the final judgment.",
+  "recheck": "quarterly",
+  "issue": "transgender"
+ },
+ "2021:SB280": {
+  "status": "struck down",
+  "since": "2023-06-26",
+  "words": "Struck down by a state court, Jun 2023",
+  "source": "https://www.mtpr.org/montana-news/2023-06-27/judge-strikes-down-state-restrictions-on-birth-certificate-changes-for-transgender-residents",
+  "source_name": "Montana Public Radio",
+  "checked": "2026-12-22",
+  "note": "Read the June 26, 2023 order's text myself: Judge Moses declared SB 280 and its rule unconstitutional and permanently enjoined them. Replaced the ACLU-hosted PDF with Montana Public Radio's June 27, 2023 report on the same ruling (the state had conceded vagueness).",
+  "recheck": "quarterly",
+  "issue": "transgender"
+ },
+ "2021:HB112": {
+  "status": "partly struck down",
+  "since": "2024-04-26",
+  "words": "Struck down for colleges; Montana Supreme Court agreed, Apr 2024",
+  "source": "https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240424-April-2024/03.020-2024_MT_86.pdf",
+  "source_name": "Montana Supreme Court",
+  "checked": "2026-12-22",
+  "note": "Search results and KTVH confirm Barrett v. State, 2024 MT 86 (Apr 26, 2024, 4-3): HB 112 is unconstitutional as applied to the university system (Regents' authority), but still applies to K-12. 'Upheld on appeal' could be misread as the law being upheld, so I reworded it.",
+  "recheck": "quarterly",
+  "issue": "transgender"
+ },
+ "2025:HB121": {
+  "status": "struck down",
+  "since": "2026-12-14",
+  "words": "Struck down by a state court, Dec 2026 (state appealing)",
+  "source": "https://montanafreepress.org/2026/12/14/district-court-judge-strikes-down-montana-bathroom-bill-law/",
+  "source_name": "Montana Free Press",
+  "checked": "2026-12-22",
+  "note": "Read the Daily Montanan: Judge Shane Vannatta issued a TRO in Apr 2025 and a preliminary injunction in May 2025 against HB 121. The state's appeal (DA 25-0397) was fully briefed by Nov 2025, and I found no ruling. Added '(state appealing)'.",
+  "recheck": "monthly",
+  "issue": "transgender"
+ },
+ "2025:SB437": {
+  "status": "blocked",
+  "since": "2026-11-17",
+  "words": "Blocked by a state court since Nov 2026",
+  "source": "https://dailymontanan.com/2026/11/19/court-halts-enforcement-of-law-defining-sex-in-montana-code/",
+  "source_name": "Daily Montanan",
+  "checked": "2026-12-22",
+  "note": "Read the Daily Montanan: Judge Leslie Halligan preliminarily enjoined SB 437 (the definition of sex) on Nov 17, 2026. The article doesn't mention an appeal. SB437 matches the TSV ('Revise definition of sex in Montana law').",
+  "recheck": "monthly",
+  "issue": "transgender"
+ },
+ "2023:SB458": {
+  "status": "struck down",
+  "since": "2025-02-18",
+  "words": "Struck down by a state court, Feb 2025",
+  "source": "https://dailymontanan.com/2025/02/19/court-strikes-down-montana-law-narrowly-defining-male-and-female/",
+  "source_name": "Daily Montanan",
+  "checked": "2026-12-22",
+  "note": "Read the Daily Montanan (Feb 2025): Judge Halligan held SB 458 (2023) facially unconstitutional. Appeal status not reported. The law has no row in the TSV, so it can only be shown if SB 458 is added.",
+  "recheck": "quarterly",
+  "issue": "transgender"
+ },
+ "2023:HB359": {
+  "status": "struck down",
+  "since": "2026-11-25",
+  "words": "Struck down by a federal court, Nov 2026",
+  "source": "https://dailymontanan.com/2026/11/25/federal-judge-strikes-montanas-drag-ban-as-unconstitutional/",
+  "source_name": "Daily Montanan",
+  "checked": "2026-12-22",
+  "note": "Read the Daily Montanan (Nov 25, 2026): Chief Judge Brian Morris permanently blocked HB 359 (2023), the drag law, on free speech, equal protection and due process grounds. The article does not say the state will appeal (the first pass's note did; that is unconfirmed). No TSV row for HB 359.",
+  "recheck": "quarterly",
+  "issue": "transgender"
  }
 }

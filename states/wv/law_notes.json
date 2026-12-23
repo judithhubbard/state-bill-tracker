@@ -1,0 +1,13 @@
+{
+ "2021:HB3293": {
+  "status": "upheld",
+  "since": "2026-06-30",
+  "words": "Sports law upheld by U.S. Supreme Court, Jun 2026",
+  "source": "https://www.scotusblog.com/2026/06/court-rules-that-states-can-exclude-transgender-athletes-from-girls-and-womens-sports-teams/",
+  "source_name": "SCOTUSblog",
+  "checked": "2026-12-22",
+  "note": "Read SCOTUSblog: on June 30, 2026 the Supreme Court held West Virginia's Save Women's Sports Act violates neither Title IX nor equal protection. SCOTUSblog says 2022, but the law is HB 3293 of 2021. The law is not in the TSV, so there is no row to show it under.",
+  "recheck": "quarterly",
+  "issue": "transgender"
+ }
+}

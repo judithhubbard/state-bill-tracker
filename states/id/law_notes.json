@@ -20,5 +20,71 @@
   "note": "The 9th Circuit (Dec 2, 2024) kept only the 'recruiting' part blocked. In April-May 2026 the state was still asking for a certified question and summary judgment, with no ruling found, so the injunction stands.",
   "recheck": "monthly",
   "waiting_for": "district court: the certification and summary-judgment motions (briefed May 2026)"
+ },
+ "2020:H509": {
+  "status": "in effect again",
+  "since": "2026-01-08",
+  "words": "In effect again after a court order was lifted, Jan 2026",
+  "source": "https://idahocapitalsun.com/2026/01/09/federal-judge-rules-idaho-can-prevent-transgender-people-from-changing-sex-on-birth-certificate/",
+  "source_name": "Idaho Capital Sun",
+  "checked": "2026-12-22",
+  "note": "Read the AG's Jan 9, 2026 release: a magistrate judge dissolved the 2018 F.V. injunction on Jan 8, 2026 by joint stipulation, letting the birth certificate law (codified 2020, amended 2024) be enforced. H509 (2020, 'Birth certificates') is the law the 2020 ruling held covered by that injunction. Words are accurate and neutral.",
+  "recheck": "quarterly",
+  "issue": "transgender"
+ },
+ "2023:H71": {
+  "status": "in effect again",
+  "since": "2025-06",
+  "words": "Fully in effect after challengers dropped their suit, Jun 2025",
+  "source": "https://www.kivitv.com/downtown-boise/lawsuit-against-idahos-ban-on-gender-affirming-care-for-minors-dismissed-by-families",
+  "source_name": "KIVI-TV",
+  "checked": "2026-12-22",
+  "note": "Read the AG's release: Poe v. Labrador was jointly dismissed on June 18, 2025 (the day of Skrmetti), ending the injunction that the Supreme Court had narrowed to two families in Apr 2024. H71 (2023, 'Genital mutilation of a child') is the Vulnerable Child Protection Act.",
+  "recheck": "quarterly",
+  "issue": "transgender"
+ },
+ "2023:S1100": {
+  "status": "upheld",
+  "since": "2025-03-20",
+  "words": "9th Circuit declined to block it, Mar 2025; suit dropped May 2026",
+  "source": "https://www.boisestatepublicradio.org/news/2026-05-21/s1100-boise-high-saga-bathroom-bill-trans-lawsuit",
+  "source_name": "Boise State Public Radio",
+  "checked": "2026-12-22",
+  "note": "Read the AG's May 21, 2026 release: district court denied a preliminary injunction Oct 2023, 9th Circuit unanimously affirmed Mar 2025, and plaintiffs agreed to dismiss the case and appeal in May 2026. Added the year the suit was dropped; S1100 is the K-12 restroom and locker room law.",
+  "recheck": "quarterly",
+  "issue": "transgender"
+ },
+ "2024:H668": {
+  "status": "partly blocked",
+  "since": "2024-09-03",
+  "words": "Prison hormone therapy part blocked by a court since Sep 2024",
+  "source": "https://www.boisestatepublicradio.org/politics-government/2024-09-04/raul-labrador-transgender-healthcare-hormones-eighth-amendment",
+  "source_name": "Boise State Public Radio",
+  "checked": "2026-12-22",
+  "note": "Read BSPR (Sep 4, 2024): Judge Nye certified a class and blocked H668's ban as applied to hormone therapy for people in state prisons; surgery not challenged. The 90-day prison injunction has been renewed repeatedly (ninth order listed Jul 30, 2026; tenth motion filed Sep 2026); I could not read a ruling on the tenth, so current status is likely but not certain.",
+  "recheck": "monthly",
+  "issue": "transgender"
+ },
+ "2026:H752": {
+  "status": "partly blocked",
+  "since": "2026-06-16",
+  "words": "Some restroom rules blocked by a federal court since Jun 2026",
+  "source": "https://www.ksl.com/article/51512300/us-judge-limits-enforcement-of-idahos-transgender-bathroom-access-law",
+  "source_name": "Reuters",
+  "checked": "2026-12-22",
+  "note": "Read Reuters (via KSL) and KOMO: on June 16, 2026 Judge Brailsford barred enforcement for single-user restrooms and where no single-user restroom is available (vagueness); multi-user restrooms, locker rooms and showers stay enforceable. Words now say which part; swapped KOMO, which didn't describe the scope, for the Reuters story that does. No appeal ruling found.",
+  "recheck": "monthly",
+  "issue": "transgender"
+ },
+ "2020:H500": {
+  "status": "upheld",
+  "since": "2026-06-30",
+  "words": "Upheld by the U.S. Supreme Court, Jun 2026",
+  "source": "https://www.scotusblog.com/2026/06/court-rules-that-states-can-exclude-transgender-athletes-from-girls-and-womens-sports-teams/",
+  "source_name": "SCOTUSblog",
+  "checked": "2026-12-22",
+  "note": "Read SCOTUSblog: on June 30, 2026 the Supreme Court in Little v. Hecox and West Virginia v. B.P.J. held the Idaho and West Virginia sports laws do not violate Title IX or equal protection. Facts confirmed, but the law (HB 500, 2020) has no row in the TSV, so it can only be shown if that bill is added.",
+  "recheck": "quarterly",
+  "issue": "transgender"
  }
 }

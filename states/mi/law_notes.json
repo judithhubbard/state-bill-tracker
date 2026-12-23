@@ -1,0 +1,24 @@
+{
+ "2023:HB4616": {
+  "status": "partly struck down",
+  "since": "2026-07-31",
+  "words": "Ban not enforced against talk therapy, by court order, Jul 2026",
+  "source": "https://www.michiganpublic.org/politics-government/2026-07-31/mi-agrees-not-to-enforce-conversion-therapy-ban-to-comply-with-supreme-court-ruling",
+  "source_name": "Michigan Public",
+  "checked": "2026-12-22",
+  "note": "The Dec 2025 6th Circuit preliminary injunction for Catholic Charities is no longer the current state. After Chiles v. Salazar (Mar 31, 2026), Michigan stipulated, and on July 31, 2026 Judge Beckering (W.D. Mich.) entered a final judgment closing the case. Michigan Public and Bloomberg Law say it permanently bars enforcing the ban against talk therapy. Some coverage reads it as covering all talk-only counselors, while the state calls it relief for the plaintiffs; I didn't read the order itself. So I changed the status from 'partly blocked' to 'partly struck down' (a final judgment) and updated",
+  "recheck": "quarterly",
+  "issue": "transgender"
+ },
+ "2023:SB4": {
+  "status": "upheld",
+  "since": "2026-08-05",
+  "words": "Upheld by a federal court, Aug 2026 (appeal pending)",
+  "source": "https://www.michiganpublic.org/criminal-justice-legal-system/2026-12-04/aclu-of-mi-intervenes-in-religious-group-lawsuits-challenging-michigans-anti-discrimination-law",
+  "source_name": "Michigan Public",
+  "checked": "2026-12-22",
+  "note": "I read the Aug 5, 2026 opinion in Christian Healthcare Centers v. Nessel (W.D. Mich.): plaintiff's summary judgment motion denied, the state's granted. Bloomberg Law confirms Sacred Heart lost the same day. Michigan Public (Dec 4, 2026) says both cases are on appeal at the 6th Circuit. One nuance: the court also held that the First Amendment lets this clinic keep its pronoun and hiring policies, but the law itself was upheld.",
+  "recheck": "monthly",
+  "issue": "transgender"
+ }
+}

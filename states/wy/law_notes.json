@@ -75,5 +75,17 @@
   "note": "Site data: HB 126 (2026) is the Human Heartbeat Act (HEA 29). Judge Forgey's temporary injunction of April 24, 2026 (Cowboy State Daily, WyoFile) blocks Article Four; the newspaper confirms Article Five's post-viability ban took effect after the governor's certification. No later ruling found.",
   "recheck": "monthly",
   "waiting_for": "trial court (Judge Forgey); any appeal of the April 2026 injunction"
+ },
+ "2025:HB32": {
+  "status": "challenged",
+  "since": "2026-10-13",
+  "words": "Challenge argued at the Wyoming Supreme Court, Oct 2026",
+  "source": "https://cowboystatedaily.com/2026/10/13/wyoming-supreme-court-considers-birth-certificate-sex-change-cases-says-one-is-awkward/",
+  "source_name": "Cowboy State Daily",
+  "checked": "2026-12-22",
+  "note": "Confirmed from the Legislature's digest that HB0032 (2025) is the What is a Woman Act. Read Cowboy State Daily: KR's appeal (after a Natrona County judge upheld the act in fall 2025) argues it violates the state constitution, and the Wyoming Supreme Court heard it Oct 13, 2026 with no ruling yet. Updated the words and source to the argument.",
+  "recheck": "weekly",
+  "issue": "transgender",
+  "waiting_for": "Wyoming Supreme Court ruling (argued Oct 2026)"
  }
 }

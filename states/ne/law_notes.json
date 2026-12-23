@@ -1,0 +1,13 @@
+{
+ "2023:LB574": {
+  "status": "upheld",
+  "since": "2024-07-26",
+  "words": "Single-subject challenge rejected by Nebraska Supreme Court, Jul 2024",
+  "source": "https://nebraskapublicmedia.org/en/news/news-articles/nebraska-supreme-court-affirms-law-restricting-abortion-gender-health-care-for-minors/",
+  "source_name": "Nebraska Public Media",
+  "checked": "2026-12-22",
+  "note": "Read Nebraska Public Media: on July 26, 2024 the court rejected only Planned Parenthood's single-subject challenge to LB 574 (abortion plus minors' gender care); it did not rule on the care limits themselves. Reworded to say so. No TSV row for LB 574 (2023).",
+  "recheck": "quarterly",
+  "issue": "transgender"
+ }
+}

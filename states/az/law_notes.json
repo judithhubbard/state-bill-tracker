@@ -43,5 +43,16 @@
   "note": "Arizona Capitol Times confirms Judge Frank Moskowitz declared the 15-week limit unconstitutional and permanently enjoined it on March 5, 2025; no one defended it and no appeal reported. Source swapped from Fox10 to the state paper of record.",
   "recheck": "quarterly",
   "waiting_for": "nothing: struck down, no appeal"
+ },
+ "2022:SB1165": {
+  "status": "in effect again",
+  "since": "2026-07",
+  "words": "Had been blocked for two students only; suit dropped Jul 2026",
+  "source": "https://www.kjzz.org/the-show/2026-07-13/the-lone-teenager-challenging-arizonas-transgender-sports-ban-leaves-the-case",
+  "source_name": "KJZZ",
+  "checked": "2026-12-22",
+  "note": "The injunction covered only the two plaintiffs: one graduated, and the other left the case in July 2026 after the Supreme Court sent it back. KJZZ quotes her lawyer saying the ban 'is still in effect'. A formal dismissal order wasn't confirmed, and azfamily reported that it had not yet been entered. Reworded so readers don't think the whole law was ever blocked; switched to the public radio source.",
+  "recheck": "quarterly",
+  "issue": "transgender"
  }
 }

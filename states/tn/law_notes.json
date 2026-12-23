@@ -32,5 +32,38 @@
   "recheck": "monthly",
   "waiting_for": "6th Circuit rehearing with all its judges: argument Mar 10, 2027",
   "next_date": "2027-02-16"
+ },
+ "2023:SB1": {
+  "status": "upheld",
+  "since": "2025-06-18",
+  "words": "Care ban upheld by U.S. Supreme Court, Jun 2025",
+  "source": "https://www.nbcnews.com/politics/supreme-court/supreme-court-upholds-tennessee-ban-transgender-youth-medical-care-rcna190627",
+  "source_name": "NBC News",
+  "checked": "2026-12-22",
+  "note": "Supreme Court upheld Tennessee's SB 1 / HB 1 care ban 6-3 in United States v. Skrmetti on June 18, 2025 (confirmed in the Kentucky and Arkansas coverage read). No later development changes it. The law is not in the TSV, so there is no row to show it under.",
+  "recheck": "quarterly",
+  "issue": "transgender"
+ },
+ "2023:SB3": {
+  "status": "in effect again",
+  "since": "2024-07-18",
+  "words": "Drag law in effect again since Jul 2024",
+  "source": "https://komonews.com/news/nation-world/supreme-court-declines-to-hear-case-on-tennessee-law-restricting-drag-shows",
+  "source_name": "KOMO (The National News Desk)",
+  "checked": "2026-12-22",
+  "note": "Read the KOMO/TNND article: the Supreme Court denied review of Friends of George's v. Mulroy on Feb 25, 2025, leaving the 6th Circuit's 2024 standing ruling that let the Adult Entertainment Act be enforced. Wording fine. The law is not in the TSV, so there is no row to show it under.",
+  "recheck": "quarterly",
+  "issue": "transgender"
+ },
+ "2021:HB1182": {
+  "status": "struck down",
+  "since": "2022-05-17",
+  "words": "Restroom sign law struck down by a federal judge, May 2022",
+  "source": "https://www.yahoo.com/news/judge-strikes-down-tennessees-transgender-210645553.html",
+  "source_name": "NBC News",
+  "checked": "2026-12-22",
+  "note": "Read the NBC News story (via Yahoo): Judge Aleta Trauger permanently blocked the 2021 restroom-sign law, HB 1182, on May 17, 2022 as compelled speech; no appeal reported. Bill number is HB 1182 (2021). The law is not in the TSV, so there is no row to show it under.",
+  "recheck": "quarterly",
+  "issue": "transgender"
  }
 }

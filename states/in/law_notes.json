@@ -31,5 +31,16 @@
   "note": "The Court of Appeals (3-0, Dec 29, 2025) held the 2024 law (Rep. Jeter's bill, HB 1235, 'prohibited causes of action concerning firearms') constitutional and retroactive, ordering dismissal of Gary's 1999 suit; the Indiana Supreme Court denied transfer 4-1 in May 2026 (read IPM). Words now say what the upholding did.",
   "recheck": "quarterly",
   "waiting_for": "nothing expected: the case is over or settled for now"
+ },
+ "2023:SB480": {
+  "status": "upheld",
+  "since": "2024-11-13",
+  "words": "Upheld by the 7th Circuit, Nov 2024",
+  "source": "https://www.wfyi.org/public-affairs/2024-11-15/federal-appeals-court-upholds-indianas-trans-youth-gender-affirming-care-ban",
+  "source_name": "WFYI",
+  "checked": "2026-12-22",
+  "note": "Read WFYI: the 7th Circuit ruled 2-1 (Nov 13, 2024) that SEA 480 is likely constitutional and vacated the injunction. Search confirmed rehearing en banc was denied Mar 18, 2025; no Supreme Court ruling followed, and the law is in force.",
+  "recheck": "quarterly",
+  "issue": "transgender"
  }
 }

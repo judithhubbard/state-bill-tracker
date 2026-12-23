@@ -20,5 +20,16 @@
   "note": "The D&E ban was preliminarily enjoined Oct 27, 2016 and, by the Oct 26, 2017 judgment, declared unconstitutional only as applied to the plaintiff clinics and enjoined; the 11th Circuit affirmed Aug 22, 2018 (No. 17-15208; the Justia link's 16-17296 was the mooted earlier appeal). Words changed from 'struck down' to 'blocked' because the ruling was as-applied. No order lifting it after Dobbs found (govinfo lists no later opinions), though the 2019 ban covers these abortions.",
   "recheck": "quarterly",
   "waiting_for": "nothing: permanent order, affirmed in 2018"
+ },
+ "2022:SB184": {
+  "status": "in effect again",
+  "since": "2023-08-21",
+  "words": "In effect since Aug 2023 after an appeals court lifted block",
+  "source": "https://www.supremecourt.gov/docket/docketfiles/html/public/24-612.html",
+  "source_name": "U.S. Supreme Court",
+  "checked": "2026-12-22",
+  "note": "Read the Supreme Court docket 24-612 (Eknes-Tucker v. Marshall): 11th Circuit decision Aug 21, 2023, rehearing denied Aug 28, 2024, petition dismissed by stipulation June 6, 2025. Alabama's SB 184 (2022) is the law. The law is not in the TSV, so there is no row to show it under.",
+  "recheck": "monthly",
+  "issue": "transgender"
  }
 }

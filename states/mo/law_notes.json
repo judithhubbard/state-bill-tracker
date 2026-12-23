@@ -31,5 +31,16 @@
   "note": "Read KBIA (8th Circuit affirmed, Aug 2024) and St. Louis Public Radio (Supreme Court declined Missouri's appeal Oct 6, 2025). Added that appeals are over and switched to the source covering the final step.",
   "recheck": "quarterly",
   "waiting_for": "nothing expected: the case is over or settled for now"
+ },
+ "2023:SB49": {
+  "status": "upheld",
+  "since": "2026-01-13",
+  "words": "Upheld by the Missouri Supreme Court, Jan 2026",
+  "source": "https://www.kcur.org/politics-elections-and-government/2026-01-13/missouri-supreme-court-transgender-care-ban-gender-affirming-surgery",
+  "source_name": "KCUR",
+  "checked": "2026-12-22",
+  "note": "Read KCUR (Jan 13, 2026): the Missouri Supreme Court unanimously upheld the SAFE Act's ban on transition care for minors and the Medicaid funding ban. SB49 (2023) is the SAFE Act.",
+  "recheck": "quarterly",
+  "issue": "transgender"
  }
 }

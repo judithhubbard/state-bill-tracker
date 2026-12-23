@@ -1,0 +1,13 @@
+{
+ "2021:HB1570": {
+  "status": "in effect again",
+  "since": "2025-08-12",
+  "words": "Upheld by the 8th Circuit, Aug 2025, after being struck down",
+  "source": "https://www.nbcnews.com/nbc-out/out-politics-and-policy/us-appeals-court-upholds-arkansas-law-banning-youth-transgender-care-rcna224700",
+  "source_name": "NBC News",
+  "checked": "2026-12-22",
+  "note": "Read NBC News: the full 8th Circuit reversed 8-2 in Aug 2025, relying on Skrmetti, so Arkansas's 2021 SAFE Act (HB 1570, Act 626) is enforceable. Nothing later found. The law is not in the TSV, so there is no row to show it under.",
+  "recheck": "quarterly",
+  "issue": "transgender"
+ }
+}

@@ -9,5 +9,27 @@
   "note": "Read the article (Washington State Standard, reprinted by the Kent Reporter, Dec 4, 2025; the Standard's own site returns 403): Thurston County Superior Court upheld HB 1240's sale ban in Nov 2025, the plaintiffs plan to appeal, and the federal cases are paused. The Supreme Court is hearing Viramontes/Grant (argued Dec 2, 2026), which may decide such bans. Words now name the Nov 2025 ruling.",
   "recheck": "monthly",
   "waiting_for": "the case's next ruling or appeal"
+ },
+ "2025:HB1296": {
+  "status": "upheld",
+  "since": "2026-05-15",
+  "words": "Upheld by state court May 2026; voters kept it Nov 2026",
+  "source": "https://www.opb.org/article/2026/05/17/washington-parental-rights-law/",
+  "source_name": "OPB",
+  "checked": "2026-12-22",
+  "note": "OPB confirms Thurston County Superior Court Judge John Skinder dismissed the challenge to HB 1296 on Friday, May 15, 2026, with an appeal likely. I found no appeal filing. Axios and others report voters rejected Initiative 001 (repeal of HB 1296) on Nov 3, 2026, about 52-48. The only change: I added the month of the vote.",
+  "recheck": "quarterly",
+  "issue": "transgender"
+ },
+ "2017:SB5722": {
+  "status": "challenged",
+  "since": "2026-08-13",
+  "words": "Not enforced against one therapist during suit since Aug 2026",
+  "source": "https://news.bgov.com/litigation/washington-wont-enforce-conversion-therapy-ban-on-therapist",
+  "source_name": "Bloomberg Government",
+  "checked": "2026-12-22",
+  "note": "Bloomberg Government (Aug 14, 2026) reports Judge Tiffany Cartwright (W.D. Wash.) signed a stipulated order on Thursday Aug 13: Washington won't enforce the ban against Brian Tingley before trial. That relief covers him only. Bloomberg Law and Law360 confirm the case was partly reopened July 31, 2026 after Chiles. This is a well-known case and still live, and I found no later ruling.",
+  "recheck": "monthly",
+  "issue": "transgender"
  }
 }

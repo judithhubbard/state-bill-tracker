@@ -9,5 +9,16 @@
   "note": "CBS confirms the Iowa Supreme Court struck the 2017 law's 72-hour wait on June 29, 2018, and the 20-week ban was not challenged. Later laws replaced the wait rather than reviving 72 hours.",
   "recheck": "quarterly",
   "waiting_for": "nothing: struck down in 2018"
+ },
+ "2023:SF496": {
+  "status": "in effect again",
+  "since": "2026-04",
+  "words": "In effect again after 8th Circuit lifted a block, Apr 2026",
+  "source": "https://www.wowt.com/2026/04/06/appeals-court-reinstates-iowa-law-restricting-k-6-library-materials-gender-sexuality-instruction/",
+  "source_name": "WOWT",
+  "checked": "2026-12-22",
+  "note": "Read WOWT (Apr 6, 2026): the 8th Circuit overturned the injunction on SF 496's library limits and K-6 gender identity instruction ban. The first pass said rehearing was denied in May 2026; I found an en banc petition but couldn't confirm the denial. Words stand.",
+  "recheck": "quarterly",
+  "issue": "transgender"
  }
 }

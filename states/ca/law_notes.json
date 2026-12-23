@@ -152,5 +152,16 @@
   "note": "Gun-rights groups sued in Oct 2025 (Renna v. Bonta; ABC7 Oct 15, 2025) and the U.S. Justice Department on July 1, 2026; Judge Almadani (C.D. Cal.) denied the DOJ's TRO on July 9, 2026, and the private plaintiffs' injunction motion was reportedly denied on procedural grounds Aug 24, 2026, so the law is in force. Replaced the DOJ press release (a party's advocacy) with Bloomberg Law's report of the TRO denial; the note's case name 'Jaymes v. Bonta' looks wrong (Jaymes is the excise-tax case).",
   "recheck": "monthly",
   "waiting_for": "the case's next ruling or appeal"
+ },
+ "2023:AB1955": {
+  "status": "partly blocked",
+  "since": "2026-06-18",
+  "words": "Parent-notice ban blocked for seven suing parents since Jun 2026",
+  "source": "https://www4.wng.org/Huntington-Beach-v.-Gavin-Newsom-order.pdf",
+  "source_name": "9th Circuit",
+  "checked": "2026-12-22",
+  "note": "I read the Ninth Circuit's June 18, 2026 order in City of Huntington Beach v. Newsom (No. 25-3826). It enjoins enforcement of AB 1955 sections 5 and 6 (Educ. Code 220.3(a), 220.5(a)) only as to Parents 2A, 3A, 4A, 5A, 6A, 7A and 10A, pending the appeal. So 'seven parents' is right. The law firm alert first cited (AALRR) never states that scope, so I switched the link to the order itself. It is hosted by WORLD (wng.org); K-12 Dive (Jun 26, 2026) is a news fallback but it is vaguer. I found no later ruling.",
+  "recheck": "monthly",
+  "issue": "transgender"
  }
 }

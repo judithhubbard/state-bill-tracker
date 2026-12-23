@@ -42,5 +42,16 @@
   "note": "Read the order: Del Toro v. Polis, No. 25-cv-2725 (D. Colo.), Judge Martinez denied a preliminary injunction against SB 25-003's permit-to-purchase sections on Nov 4, 2026; those sections took effect Aug 1, 2026. Added the ruling to the words. The Aug 2025 filing month was not confirmed.",
   "recheck": "monthly",
   "waiting_for": "the case's next ruling or appeal"
+ },
+ "2025:HB1312": {
+  "status": "challenged",
+  "since": "2025-05-19",
+  "words": "Challenged in court since May 2025 (appeal pending)",
+  "source": "https://www.chalkbeat.org/colorado/2025/05/20/state-sued-by-defending-education-over-transgender-rights-law",
+  "source_name": "Chalkbeat Colorado",
+  "checked": "2026-12-22",
+  "note": "I read Chalkbeat on the May 19, 2025 suit over the name and pronoun provisions. Searches show the federal district court denied preliminary injunctions in all three suits (Defending Education, XX-XY Athletics, Born Again Used Books). The 10th Circuit heard the consolidated appeals (Nos. 26-1101, -1103, -1104) on Nov 16, 2026, and I found no ruling yet. The law is in force, so I added '(appeal pending)' because the live appeal is the newsworthy part.",
+  "recheck": "monthly",
+  "issue": "transgender"
  }
 }

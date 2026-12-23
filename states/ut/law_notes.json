@@ -20,5 +20,16 @@
   "note": "The clinic provisions were enjoined May 2, 2023 (KSL), but the Legislature's H.B. 560 (2024, 'Licensing Modifications', signed March 14, 2024, effective on signing by two-thirds votes) restores abortion-clinic licensing and lets clinics perform abortions, repealing the enjoined parts (KSL Feb 2024: 'repeal parts of Utah abortion clinic ban'). 'Blocked since 2023' is no longer the current state; the rest of HB 467 is in force.",
   "recheck": "quarterly",
   "waiting_for": "nothing: repealed"
+ },
+ "2022:HB11": {
+  "status": "in effect again",
+  "since": "2025-10-06",
+  "words": "In effect again after challengers dropped their suit, Oct 2025",
+  "source": "https://www.ksl.com/article/51386698",
+  "source_name": "KSL",
+  "checked": "2026-12-22",
+  "note": "Read KSL (Oct 7, 2025): the families and the UHSAA dismissed the suit with prejudice, and House Speaker Schultz said HB 11 (2022) 'is now fully in effect.' The law has no row in the TSV.",
+  "recheck": "quarterly",
+  "issue": "transgender"
  }
 }

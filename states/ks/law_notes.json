@@ -42,5 +42,27 @@
   "note": "The Aug 3, 2026 judgment permanently enjoins HB 2749's 'most important reason' and added questions (the older reporting law survives); the state had agreed not to enforce HB 2749 until judgment. Passed in 2024 (2023-24 biennium). 'On appeal' removed: no neutral report of an appeal or reopening found.",
   "recheck": "quarterly",
   "waiting_for": "nothing: struck Aug 2026, no appeal found"
+ },
+ "2025:SB63": {
+  "status": "partly blocked",
+  "since": "2026-05-15",
+  "words": "Minors' hormone and blocker ban blocked since May 2026 (state appealing)",
+  "source": "https://www.hppr.org/hppr-news/2026-05-26/judge-halts-kansas-ban-on-gender-affirming-care-for-minors-questions-state-witness-credibility",
+  "source_name": "High Plains Public Radio",
+  "checked": "2026-12-22",
+  "note": "Read HPPR: Douglas County Judge Carl Folsom temporarily blocked SB 63's ban on puberty blockers and hormones for minors statewide; AG Kobach said the state would appeal (his release is dated May 16, 2026). Found no appellate stay. Added '(state appealing)'.",
+  "recheck": "monthly",
+  "issue": "transgender"
+ },
+ "2025:SB244": {
+  "status": "challenged",
+  "since": "2026-12-01",
+  "words": "Judge declined to block it, Dec 2026; appeal planned",
+  "source": "https://www.kcur.org/2026-12-02/kansas-judge-allows-transgender-id-and-bathroom-restrictions-to-remain-in-place",
+  "source_name": "KCUR",
+  "checked": "2026-12-22",
+  "note": "Read KCUR (Dec 2, 2026): Judge James McCabria let SB 244's restroom and driver's license rules stay in force while the suit (filed Feb 2026) goes on; challengers plan to appeal. Reworded to lead with the ruling and its date and set since to the ruling.",
+  "recheck": "monthly",
+  "issue": "transgender"
  }
 }

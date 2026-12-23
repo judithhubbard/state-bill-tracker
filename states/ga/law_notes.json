@@ -1,0 +1,24 @@
+{
+ "2023:SB140": {
+  "status": "in effect again",
+  "since": "2023-09-05",
+  "words": "In effect again since Sep 2023 after a brief court block",
+  "source": "https://www.pbs.org/newshour/politics/georgia-can-resume-enforcing-ban-on-hormone-replacement-therapy-for-transgender-youth-judge-says",
+  "source_name": "PBS NewsHour",
+  "checked": "2026-12-22",
+  "note": "Koe v. Noggle: the hormone-therapy injunction of Aug 2023 was stayed in Sept 2023 after the 11th Circuit's Alabama ruling; the case is still listed active with no later ruling found. Bill row matches (SB140). Kept because the brief block is often reported.",
+  "recheck": "quarterly",
+  "issue": "transgender"
+ },
+ "2025:SB185": {
+  "status": "partly struck down",
+  "since": "2025-12-03",
+  "words": "Hormone therapy ban for inmates struck down, Dec 2025 (state appealing)",
+  "source": "https://www.bangordailynews.com/2025/12/09/nation/judge-orders-georgia-to-continue-hormone-therapy-for-transgender-inmates/",
+  "source_name": "Bangor Daily News (AP)",
+  "checked": "2026-12-22",
+  "note": "Confirmed via WABE and Fox 5 coverage: Judge Calvert permanently barred denial of hormone therapy under SB 185 on Dec 3, 2025; Georgia appealed (11th Cir. No. 25-14263), argued Apr 24, 2026, no decision found. Surgery funding part not decided. Bill row matches.",
+  "recheck": "monthly",
+  "issue": "transgender"
+ }
+}
