@@ -144,7 +144,7 @@ def full_title(m):
 
 # Clauses of a title that list what it amends or ratifies, not what it does: where the short title stops.
 _TAIL = re.compile(r"^(?:and )?(?:amending|adding|repealing|ratifying|recodifying|renumbering|declaring an emergency|"
-                   r"making technical|and confirming|creating a new|lifting a proviso)\b", re.I)
+                   r"making technical|and confirming|lifting a proviso)\b", re.I)
 
 
 def title_of(m):
@@ -198,6 +198,10 @@ def record(session, m, d):
             comm = to_committee(atext) or routed
         rc = votes_of.get(str(h.get("MatterHistoryId")))
         tally = ""
+        # (After a veto, the Council's vote is on overriding it: CB 120325 of 2022, "not passed ... the Mayor's Veto was
+        # sustained", 5-3; a "passed" there overrides it.)
+        if k in ("passed", "failed") and any(s[1] == "veto" for s in steps):
+            k = "override" if k == "passed" else "sustained"
         if k in ("commpass", "commfail") and rc:
             v = vote_of(rc, day, comm or "Committee", "C")
             if v:
@@ -408,8 +412,10 @@ def agendas(session):
             continue
         for i in e.get("_items") or []:
             n = number(i.get("EventItemMatterFile"))
-            if n and [f"Council {comm}" if comm else "Council", when, what] not in out[n]:
-                out[n].append([f"Council {comm}" if comm else "Council", when, what])
+            # ("Council floor" for the full Council's meeting: data_check's agenda shape.)
+            e_ = [f"Council {comm}" if comm else "Council floor", when, what]
+            if n and e_ not in out[n]:
+                out[n].append(e_)
     return dict(out)
 
 

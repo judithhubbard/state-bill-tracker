@@ -36,6 +36,9 @@ TITLES = {"S": "Councilmember", "C": "Councilmember"}
 STAT_CYCLE = False
 # The citywide positions' seats (C:8, C:9): they represent everyone (profile.js's atLarge).
 AT_LARGE = (8, 9)
+# History lines that really come years after a period: the City Clerk retires bills left open (2026-06-09 retired two
+# levy bills of 2023). test/data_check.py doesn't take them for typos in the year.
+LATE_LINES = r"Retired by the City Clerk"
 
 
 def starts(until=None):

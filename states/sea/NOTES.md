@@ -17,7 +17,9 @@ Worker's STATES (lists_worker/src/index.js), only with the owner's yes (see "Goi
   once), and the same districts with water areas (Seattle_City_Council_Districts_including_Water, layer 1) for "Find by
   address".
 - **Not used:** the bills' attachments (the "Summary and Fiscal Note" .docx, which has a plain summary) are on
-  legistar2.granicus.com, whose robots.txt disallows everything (2026-12-23): left alone, so no "What it does".
+  legistar2.granicus.com, whose robots.txt disallows everything (2026-12-23): left alone. "What it does" is the
+  bill's full title ("From the bill's full title."), where the list shows a shorter one: the "Relating to" clause and
+  the clauses after it up to the first that lists sections amended or acts ratified (convert.py's title_of()).
 
 ## What it holds
 
@@ -88,7 +90,18 @@ Ordinance numbers with no Legistar record: 127039 (2024) and 127531 (2026) (the 
 laws have no passed date (CB 120314, Ord 126570; CB 120651, Ord 126895), and CB 120170's passed date (2023-11-27) is two
 years after its ordinance number (126438, a 2021 number): stages here come from the history, not these dates.
 
-STAGE_TOTALS
+Stages on the site (2026-12-23, after the whole first download; claims bills left out; bills open at a period's end
+counted in the newest period):
+
+| Period | Bills | In committee | Passed a committee | Law | Vetoed | Closed without becoming law |
+|---|---|---|---|---|---|---|
+| 2022-23 | 390 | 15 | 0 | 374 | 1 (CB 120325, override failed 5-3) | 12 retired, 3 voted down |
+| 2024-25 | 300 | 7 | 1 | 292 | 0 | 5 retired, 3 voted down |
+| 2026-27 | 150 (4 carried in) | 8 | 3 | 138 | 1 (CB 121283, override failed 5-4) | 1 voted down |
+
+Laws by period (374 + 292 + 138 = 804, claims bills out) don't match the table above directly because ~50 claims
+ordinances a year are left out; with them, Legistar's laws by year match the Clerk's numbers to within the two missing
+records.
 
 ## The Mayor and the Council (checked 2026-12-23)
 
