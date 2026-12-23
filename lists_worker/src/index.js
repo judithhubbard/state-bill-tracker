@@ -45,7 +45,7 @@ const BILL_RE = /^[-+]?[A-Z]{1,7}\d{1,11}$/; // a bill number without spaces or 
 const CROSS_RE = /^([-+]?)([a-z]{2,3}):(\d{4}):([A-Z]{1,7}\d{1,11})$/;
 const ALL = "all";
 const STATES = new Set(("al ak az ar ca co ct de fl ga hi id il in ia ks ky la me md ma mi mn ms mo mt ne nv nh nj nm ny nc nd oh ok or pa "
-  + "ri sc sd tn tx ut vt va wa wv wi wy us dc nyc chi").split(" "));  // (dc, nyc and chi since 2026-12-22: a list across places with one of their bills was refused)
+  + "ri sc sd tn tx ut vt va wa wv wi wy us dc nyc chi sea").split(" "));  // (dc, nyc and chi since 2026-12-22, sea since 2026-12-23: a list across places with one of their bills was refused)
 const MAX_BILLS = 500;
 const MAX_TITLE = 60;        // anyone's list
 const MAX_GROUP_TITLE = 120; // a group's

@@ -133,7 +133,7 @@ records.
   needs looking up there, under the owner's Wikidata rules).
 - Not on the issue pages (issues.py covers states and Congress).
 
-## Going live (the owner's yes first)
+## Going live (the owner said yes 2026-12-23; done that day)
 
 1. build_site.sh: add "sea" to STATES (after "chi").
 2. lists_pages/home.js CITIES: `{ code: "sea", st: "wa", name: "Seattle", place: "Seattle city", town: "Seattle city" }`

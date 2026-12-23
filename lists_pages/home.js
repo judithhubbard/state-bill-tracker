@@ -85,6 +85,7 @@ const Home = (() => {
   const CITIES = [
     { code: "nyc", st: "ny", name: "New York City", place: "New York city", counties: ["Bronx", "Kings", "New York", "Queens", "Richmond"] },
     { code: "chi", st: "il", name: "Chicago", place: "Chicago city", town: "Chicago" },
+    { code: "sea", st: "wa", name: "Seattle", place: "Seattle city", town: "Seattle city" },
   ];
   // The city the visitor is in, in state st: {code, name}, or null. got: {counties: [...], town} picked on the page; an
   // address looked up in that state counts first.
