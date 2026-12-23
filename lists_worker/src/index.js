@@ -566,7 +566,33 @@ export default {
           await env.LISTS.put(RS_PAGE, text);
           return reply(req, { saved: text.length });
         }
+        // When each state's sources last answered (2026-12-17, "When the site last checked"): publish.yml gathers every
+        // download job's data/<st>/sources.json and puts the whole set here, PUT /admin/checks {"at", "states": {st: {...}}}.
+        // One KV write a publish; GET /checks below serves it.
+        if (parts[1] === "checks" && !parts[2] && req.method === "PUT") {
+          const body = await req.json();
+          if (!body || typeof body.states !== "object") return fail(req, 400, "No states.");
+          const text = JSON.stringify({ at: String(body.at || new Date().toISOString()), states: body.states });
+          if (text.length > 400000) return fail(req, 413, "Too big.");
+          await env.LISTS.put("checks", text);
+          return reply(req, { saved: Object.keys(body.states).length });
+        }
         return fail(req, 404, "Unknown admin request.");
+      }
+
+      // ---- When each state's sources last answered, for the opened bill's "Checked ..." line, the state page's tip and
+      // the Data status page (2026-12-17). Read only when one of those is shown, not on every page: cached at the edge
+      // for 5 minutes, so most reads cost no KV read. ----
+      if (parts[0] === "checks" && !parts[1] && req.method === "GET") {
+        const cache = caches.default, key = new Request("https://checks.internal/checks");
+        let hit = await cache.match(key);
+        if (!hit) {
+          const text = (await env.LISTS.get("checks")) || JSON.stringify({ at: null, states: {} });
+          hit = new Response(text, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300" } });
+          ctx.waitUntil(cache.put(key, hit.clone()));
+        }
+        return new Response(hit.body, { status: 200, headers: { "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=300", ...corsHeaders(req) } });
       }
 
       // For an uptime checker: the Worker answers and can read its storage.

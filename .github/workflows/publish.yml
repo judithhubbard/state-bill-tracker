@@ -131,6 +131,18 @@ jobs:
           grep -q '^rebuilt: none$' "$RUNNER_TEMP/build.log" || echo "rebuilt=yes" >> "$GITHUB_OUTPUT"
           echo "failed=$(sed -n 's/^build failed for://p' "$RUNNER_TEMP/build.log")" >> "$GITHUB_OUTPUT"
 
+      # When each state's sources last answered (tools/checks.py): the download jobs' sources.json, gathered from the
+      # last 8 hours' runs and saved to the lists Worker, which the pages read for "Checked ..." (2026-12-17). Apart
+      # from the upload, so the times stay true between uploads. Never fails the run.
+      - name: Gather when each source answered
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          LISTS_ADMIN_TOKEN: ${{ secrets.LISTS_ADMIN_TOKEN }}
+        run: python3 tools/checks.py
+
       # Each state's bill counts and newest action today (built/freshness.json, kept with the pages), which the daily
       # check compares with (check_site.py's freshness()). About a second; never holds up the site.
       - name: Note each state's bill counts

@@ -2566,3 +2566,15 @@ The beside-the-map finder says "Find an issue"; the small "All issues" link abov
   actions what became of a rule commented on ("final rule published Dec 1"). Next (notes/todo.md): state rules on the
   same page, starring a rule, linking Congressional Review Act resolutions.
 
+
+## When the site last checked (the owner, 2026-12-17; plumbing 2026-12-23)
+
+A download job's own time (data/<st>/last_checked) says only that the job didn't fail; many steps fail quietly. So
+each source's last good read is kept apart (states/sources.py, data/<st>/sources.json: group "bills", "agendas", "what"
+or "contacts", a plain name, ok, tried, every (hours), quiet (agendas out of session)). Every state gets a "job" entry
+from download.yml's gather step (its bills-and-votes time until its own steps mark their sources; right as it is for
+single-source states); New York's fetch.py marks its five sources. Each job hands its sources.json over as an artifact
+(checks-<key>, 2 days); publish.yml's tools/checks.py merges the last 8 hours' into the lists Worker's set (PUT
+/admin/checks; the newer good read wins), served at GET /checks (cached 5 minutes). A source is behind when its last
+good read is over 3 times its schedule (and 6 hours) old. Still to come (notes/todo.md): the multi-source states'
+own marks, the opened bill's "Checked ..." line, the state page's tip, the Data status page.

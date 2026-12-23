@@ -32,6 +32,9 @@ import glob, hashlib, json, os, subprocess, sys
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")))
+from states import sources as SRC  # (each source's last good read, data/ny/sources.json: "When the site last checked")
+
 HERE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 DATA = os.path.join(HERE, "data")
 OWN = os.path.join(DATA, "ny")
@@ -77,11 +80,13 @@ def main():
     env = {"PROBLEMS_FILE": PROBLEMS}
 
     # 1. The Assembly memos first, so "What it does" (written by fetch_bills.py) has the newest.
-    for s in [CURRENT] + ([NEXT] if NEXT else []):
-        step(f"Assembly memos {s}", ["states/ny/memos.py", str(s)], 15, {"FETCH_MINUTES": "17"})
+    memos = [step(f"Assembly memos {s}", ["states/ny/memos.py", str(s)], 15, {"FETCH_MINUTES": "17"})
+             for s in [CURRENT] + ([NEXT] if NEXT else [])]
+    SRC.note(OWN, "assembly-memos", "what", "The Assembly's sponsors' memos", memos[0])
 
     # 2. Bills from the Senate's Open Legislation API.
     ok = step(f"Bills {CURRENT}", ["fetch_bills.py", str(CURRENT), "--if-changed"], 10)
+    SRC.note(OWN, "senate-api", "bills", "The Senate's legislation records (bills, actions, votes, the governor's actions)", ok)
     if not ok:
         problems.append(f"The {CURRENT} bills didn't download from the Senate's API (fetch_bills.py).")
     if NEXT:
@@ -109,10 +114,13 @@ def main():
 
     # 3. Assembly floor votes (nyassembly.gov), for bills that passed the Assembly since last checked.
     if os.path.exists(os.path.join(DATA, f"bills_{CURRENT}.json")):
-        step(f"Assembly votes {CURRENT}", ["fetch_assembly_votes.py", str(CURRENT)], 12)
+        SRC.note(OWN, "assembly-votes", "bills", "The Assembly's floor votes",
+                 step(f"Assembly votes {CURRENT}", ["fetch_assembly_votes.py", str(CURRENT)], 12))
 
     # 4. Committee agendas; they matter only while committees meet (January to June).
-    if not step(f"Committee agendas {CURRENT}", ["fetch_agendas.py", str(CURRENT)], 6, env) and NOW.month <= 6:
+    agendas = step(f"Committee agendas {CURRENT}", ["fetch_agendas.py", str(CURRENT)], 6, env)
+    SRC.note(OWN, "agendas", "agendas", "The Senate's and Assembly's committee agendas", agendas, quiet=NOW.month > 6)
+    if not agendas and NOW.month <= 6:
         problems.append("Committee agendas didn't download.")
 
     # 5. Contacts, once a day.
@@ -123,7 +131,8 @@ def main():
         fresh = False
     if fresh:
         print("\n== Contacts: already refreshed today")
-    elif not step(f"Contacts {CURRENT}", ["fetch_contacts.py", str(CURRENT)], 10):
+    elif not SRC.note(OWN, "contacts", "contacts", "The Senate's and Assembly's member pages",
+                      step(f"Contacts {CURRENT}", ["fetch_contacts.py", str(CURRENT)], 10), every=24):
         print("Contacts refresh failed; the last copy is kept")
 
     with open(PROBLEMS, "a") as f:

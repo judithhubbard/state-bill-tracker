@@ -291,7 +291,7 @@ jobs:
           PATHS: ${{ matrix.path }}
         run: |
           # (A pattern that matches no file yet, as New York's "data/agendas_*.json" can, mustn't fail the step.)
-          n=$( (find $PATHS -newer "$RUNNER_TEMP/started" -type f ! -name last_checked 2>/dev/null || true) | wc -l)
+          n=$( (find $PATHS -newer "$RUNNER_TEMP/started" -type f ! -name last_checked ! -name sources.json 2>/dev/null || true) | wc -l)
           age=$(( $(date +%s) - PREV_CHECKED ))
           echo "$n files changed; last checked mark saved $((age / 3600)) hours ago"
           echo "any=$([ "$n" -gt 0 ] || [ "$age" -gt 43200 ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
@@ -311,6 +311,33 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: python3 tools/prune_caches.py "${{ matrix.key }}-" "${{ matrix.key }}-${{ github.run_id }}"
+      # When each source last answered (data/<state>/sources.json, states/sources.py), handed to publish.yml apart from the
+      # data's cache, which is saved only when something changed or every 12 hours: publish.yml gathers every state's
+      # into the site's /checks.json, so "Checked 40 minutes ago" is true to the run. (Not counted as a change above.)
+      - name: Gather when each source answered
+        if: always()
+        env:
+          PATHS: ${{ matrix.path }}
+          DL: ${{ steps.dl.outcome }}
+        run: |
+          set -f
+          mkdir -p "$RUNNER_TEMP/checks"
+          for d in $PATHS; do
+            case "$d" in *'*'*|*.json) continue ;; esac
+            # (The job's own result, every state's: its bills-and-votes time until its steps mark their own sources.)
+            [ -d "$d" ] && python3 states/sources.py job "$d" "$([ "$DL" = success ] && echo 1 || echo 0)"
+            [ -f "$d/sources.json" ] && cp "$d/sources.json" "$RUNNER_TEMP/checks/$(basename "$d").json"
+          done
+          ls "$RUNNER_TEMP/checks"
+      - name: Hand them to the publish
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: checks-${{ matrix.key }}
+          path: ${{ runner.temp }}/checks/
+          if-no-files-found: ignore
+          retention-days: 2
       - name: Keep the files asked for (a run from a branch)
         if: always() && inputs.artifact != '' && github.ref != 'refs/heads/main'
         uses: actions/upload-artifact@v4
