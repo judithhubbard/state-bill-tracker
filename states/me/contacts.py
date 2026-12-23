@@ -330,7 +330,10 @@ def main(session):
     from datetime import date
     today = date.today()
     nxt = P.session_of(today.year + 1)  # (the Legislature elected last November, in December)
-    if nxt > session and nxt not in folders() and balance.in_office_from("me", nxt) <= today:
+    # (Whether or not the new session has bill records yet: once Open States listed the 133rd, the old "not in folders()"
+    # test stopped this, nothing else refreshed contacts_2027.json, and the publish check failed on "last refreshed
+    # 2026-12-18", 2026-12-23.)
+    if nxt > session and balance.in_office_from("me", nxt) <= today:
         if sitting(nxt) is None:
             print(f"{nxt}: the sitting members' lists couldn't be read; kept the last copy")
     if session > P.session_of(today.year):
