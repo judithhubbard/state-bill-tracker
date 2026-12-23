@@ -375,7 +375,16 @@ async function readershipPage(req, env) {
   if (req.method !== "GET") return rsHtml("Not allowed.", 405);
   if (!same(cookie, want)) return rsHtml(rsForm(""));
   const page = await env.LISTS.get(RS_PAGE);
-  return rsHtml(page || "The page hasn't been built yet: it's made each morning.", page ? 200 : 404);
+  if (!page) return rsHtml("The page hasn't been built yet: it's made each morning.", 404);
+  // (The page's own script, the time-span buttons (tools/readership.py, 2026-12-22), may run, and only it: allowed by its
+  // SHA-256 in the policy. The policy without it blocked the buttons: they did nothing on the site.)
+  const hashes = [];
+  for (const m of page.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+    const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(m[1])));
+    hashes.push(`'sha256-${btoa(String.fromCharCode(...d))}'`);
+  }
+  return rsHtml(page, 200, hashes.length ? { "Content-Security-Policy":
+    `default-src 'none'; script-src ${hashes.join(" ")}; style-src 'unsafe-inline'; img-src data:; form-action 'self'; frame-ancestors 'none'` } : {});
 }
 
 export default {
