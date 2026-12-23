@@ -2356,6 +2356,20 @@ def _sim_words(text):
     return out
 
 
+def divided_vote(r):
+    """65536 when a recorded floor vote on the bill, in either house, had at least one in ten of those voting against;
+    131072 when it has recorded floor votes and none had anyone against; else 0 (tracker.html's DIVIDED, the owner's
+    2026-12-23 "Floor vote" filter). Voice votes ("VP"/"VF") and motions to reconsider ("R...") name no one: left out."""
+    votes = nos = 0
+    for h, kind, comm, date, y, n, *rest in r.get("votes") or []:
+        res = str((rest[1] if len(rest) > 1 else "") or "")
+        if kind != "F" or res.startswith(("V", "R")) or not isinstance(y, int) or not isinstance(n, int) or y + n < 5:
+            continue
+        if n * 10 >= y + n:
+            return 65536
+        votes, nos = votes + 1, nos + n
+    return 131072 if votes and not nos else 0
+
 # A bill whose contents became law inside a larger bill (states/part_of.py): the profile's PART_OF adds what the record
 # doesn't say.
 def law_notes(session):
@@ -4850,7 +4864,7 @@ def compute(prev=None):
         omni = OM.find(recs, STATE)
         steps = real_steps(session, recs, current)
         for i, r in enumerate(recs):
-            flags = (r["local"] and 1) | (r["senDeleg"] and 2) | (r["budget"] and 4) | (r["asmDeleg"] and 8) | (r["passedS"] and 16) | (r["passedA"] and 32) | (["", "person", "org", "naming"].index(r["narrow"]) << 6 if r["narrow"] != "place" else 512) | (256 if r.get("shell") else 0) | (1024 if r.get("ballot") else 0) | (2048 if r.get("lapsed") else 0) | (4096 if r.get("passedAgain") else 0) | (8192 if r.get("differ") else 0) | (16384 if r.get("conf") else 0) | (32768 if i in omni else 0)
+            flags = (r["local"] and 1) | (r["senDeleg"] and 2) | (r["budget"] and 4) | (r["asmDeleg"] and 8) | (r["passedS"] and 16) | (r["passedA"] and 32) | (["", "person", "org", "naming"].index(r["narrow"]) << 6 if r["narrow"] != "place" else 512) | (256 if r.get("shell") else 0) | (1024 if r.get("ballot") else 0) | (2048 if r.get("lapsed") else 0) | (4096 if r.get("passedAgain") else 0) | (8192 if r.get("differ") else 0) | (16384 if r.get("conf") else 0) | (32768 if i in omni else 0) | divided_vote(r)
             vers = [[v["p"], S(v["sponsor"]), v["cosp"], S(v["statusDesc"]), S(v["committee"]),
                      [[a[0].replace("-", ""), S(a[1])] for a in v["actions"]],
                      [S(n) for n in v["cosponsors"]] if session >= current else [], v.get("district") or 0,

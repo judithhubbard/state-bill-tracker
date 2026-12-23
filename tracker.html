@@ -647,7 +647,8 @@ table.oc th { vertical-align: bottom; }
 .legs-head input { margin-left: auto; width: 11em; max-width: 100%; font-size: 13px; padding: 3px 7px; }
 .legs-x { appearance: none; background: none; border: 0; color: var(--ink-2); font-size: 20px; line-height: 1; padding: 0 4px; cursor: pointer; }
 .legs-head h2 + .legs-x { margin-left: auto; }
-.legs-head .gov-ph { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; background: var(--chip); flex: none; }
+.cityline { margin: 10px 0 0; }
+.legs-head .gov-ph { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; background: var(--chip); flex: none; }
 .legs-scroll { margin-top: 8px; max-height: min(65vh, 560px); overflow-y: auto; }
 .legtab { width: 100%; border-collapse: collapse; table-layout: fixed; overflow-wrap: anywhere; }
 .legtab .lt-district { width: 32%; }
@@ -2028,6 +2029,10 @@ html.embed #notice { display: none !important; }
             <label for="intro">Year introduced</label>
             <select id="intro"><option value="">Either year</option></select>
           </div>
+          <div class="field" id="dividedField">
+            <label for="divided"><span class="term" role="button" tabindex="0" data-tip="A recorded floor vote on the bill in either house where at least one in ten of those voting voted no. Voice votes aren&#x27;t counted: they record no names." aria-description="A recorded floor vote on the bill in either house where at least one in ten of those voting voted no. Voice votes aren&#x27;t counted: they record no names.">Floor vote</span></label>
+            <select id="divided"><option value="">Any</option></select>
+          </div>
           </div>
         </details>
       </div>
@@ -2281,8 +2286,8 @@ const passedBothLc = PASSED_BOTH.charAt(0).toLowerCase() + PASSED_BOTH.slice(1);
 STAGE_TEXT.prefiled = STATE.stageText.prefiled || Object.fromEntries(Object.entries(STAGE_TEXT.live).map(([k, v]) => [k, ["Prefiled", ...v.slice(1)]]));
 const KEY_DATES = ["intro", "floor", "passS", "passA", "died", "deliv", "signed", "vetoed"];
 const PAGE = 100;
-const FILTER_KEYS = ["stage", "topics", "law", "comm", "progress", "house", "hist", "intro", "sort", "who", "whoCos", "party", "nearby", "voted", "changed", "agenda", "amend", "issue"];
-const blank = () => ({ agenda: "", amend: "", astep: "", issue: "", stage: null, topics: new Set(), q: "", law: "", comm: "", progress: "", house: "", hist: "", intro: "", sort: "recent", who: "", whoCos: false, party: "", nearby: false, voted: "", changed: "", shown: PAGE });
+const FILTER_KEYS = ["stage", "topics", "law", "comm", "progress", "house", "hist", "intro", "sort", "who", "whoCos", "party", "nearby", "voted", "changed", "agenda", "amend", "issue", "divided"];
+const blank = () => ({ divided: "", agenda: "", amend: "", astep: "", issue: "", stage: null, topics: new Set(), q: "", law: "", comm: "", progress: "", house: "", hist: "", intro: "", sort: "recent", who: "", whoCos: false, party: "", nearby: false, voted: "", changed: "", shown: PAGE });
 
 // "Places": leave out bills only about other counties, or keep only bills about yours.
 // A bill's places are the counties it's only about ([] for bills not about specific places).
@@ -2564,6 +2569,14 @@ const PROGRESS = {
   never: { label: UNI ? "Never passed" : "Never passed either house", test: (b) => !b.passedS && !b.passedA },
 };
 if (UNI) for (const k of ["passedS", "passedA", "onlyS", "onlyA"]) delete PROGRESS[k];
+// Floor votes (the owner, 2026-12-23, from Chicago Councilmatic's "Divided Votes"): a bill with a recorded floor vote, in
+// either house, where at least one in ten of those voting said no (build_data.py's divided_vote(): flags & 65536), or
+// whose recorded floor votes all had no one against (flags & 131072). One rule in every state: unanimous votes are most
+// of them in DC, Alabama, Florida; few in Maine or New Hampshire, which record a roll call mostly when one is asked for.
+const DIVIDED = {
+  split: { label: "Divided: 1 in 10 or more voted no", test: (b) => b.divided === "split" },
+  none: { label: "Unanimous: no one voted no", test: (b) => b.divided === "none" },
+};
 const HOUSES = Object.fromEntries([["both", "Both houses"], ...Object.entries(STATE.houses).map(([h, n]) => [h, `${n} only`])]);
 // The Bills filter's choices: the sponsors' party, sponsor_class()'s, as every party tag on the site says it (2026-12-07,
 // the owner: the one-in-five rule everywhere; until then "Both parties" here meant any sponsor or co-sponsor of each).
@@ -2940,6 +2953,7 @@ function matches(b, skip) {
   if (state.who && !sponsoredBy(b, LEG_BY_ID[state.who], state.whoCos)) return false;
   if (skip !== "hist" && state.hist && !HIST_FILTERS[state.hist].test(b)) return false;
   if (skip !== "intro" && state.intro && b.intro !== +state.intro) return false;
+  if (skip !== "divided" && state.divided && !DIVIDED[state.divided].test(b)) return false;
   if (skip !== "party" && state.party && partyKey(b) !== state.party) return false;
   // (With no county chosen it does nothing: every bill about particular places would be "far away".)
   if (skip !== "nearby" && state.nearby && homes().length && farAway(b)) return false;
@@ -3626,6 +3640,13 @@ function electLine(reps) {
   }));
   return next.length ? ` · From ${esc(fmtDate(e.opens))}: ${andList(next)}` : "";
 }
+// A city on the site that the visitor's place is in (lists_pages/home.js's Home.city(): an address looked up, the
+// counties picked, or the town): "You're in New York City. See the City Council's bills ›" (the owner, 2026-12-23).
+function cityLine() {
+  if (!ROOT || typeof Home === "undefined" || !DATA?.current) return "";
+  const c = Home.city(STATE.code, { counties: homes(), town: (chosenReps()?.town || "").split("|")[0] });
+  return c ? `<p class="cityline">You’re in ${esc(c.name)}. <a href="${esc(new URL(`../${c.code}/`, ROOT).href)}">See the City Council’s bills ›</a></p>` : "";
+}
 function renderMyReps() {
   if (lostWhere()) return homeWhere();
   const box = $("myReps");
@@ -3649,7 +3670,7 @@ function renderMyReps() {
   // Drawn when it's opened (a long towns list comes in its own part).
   if (!$("whereBox").open) return;
   if (DATA.townsLater && !partReady("towns")) { box.innerHTML = LOADING_HTML; need("towns").then(renderMyReps, () => {}); return; }
-  if (DATA.towns) return renderTownReps(box);
+  if (DATA.towns) { renderTownReps(box); box.insertAdjacentHTML("beforeend", cityLine()); return; }
   const reps = myReps(), c = chosenReps();
   const d = countyDistricts(HOME);
   const opts = (h) => {
@@ -3669,7 +3690,7 @@ function renderMyReps() {
     ${where ? `<p class="muted">${where}</p>` : ""}
     ${ROOT ? `<form class="repfind" id="repFind"><label>Find by address <input type="search" id="repAddr" placeholder="Street, town, ${STATE.abbr || "NY"}" autocomplete="street-address"></label> <button class="act-btn" type="submit">Look up</button><button type="button" class="linkish rephere" data-rephere${"geolocation" in navigator && window.isSecureContext ? "" : " hidden"}>Use my location</button></form>
     <p class="muted" id="repMsg">We do not store your address or location; your county and district numbers are saved to this browser only.</p>` : ""}
-    <div class="repsel"><label>Senate <select id="repS">${opts("S")}</select></label> <label>${HOUSE[LOW]} <select id="repA">${opts(LOW)}</select></label></div>`;
+    <div class="repsel"><label>Senate <select id="repS">${opts("S")}</select></label> <label>${HOUSE[LOW]} <select id="repA">${opts(LOW)}</select></label></div>${cityLine()}`;
 }
 // ---- The party line under the title (balance.py's summary_html(), the current session's page only): each house's name
 // opens its members here, and the governor's (the President's) the office's contacts. The same name again closes it. ----
@@ -3731,7 +3752,7 @@ function renderLegs() {
     const desk = BILLS.filter((b) => b.stage === 4).length;
     // (The party line's tip has the full name, "Governor Mikie Sherrill"; DATA.governor is the last name.)
     const who = document.querySelector('#power [data-legs="G"]')?.closest(".bp-ch")?.title || `${EXEC.title} ${DATA.governor || ""}`;
-    const ph = DATA.govNow?.photo ? `<img class="gov-ph" src="${esc(DATA.govNow.photo)}" alt="" title="${esc(DATA.govNow.photoBy || "")}" width="40" height="40" onerror="this.remove()">` : "";
+    const ph = DATA.govNow?.photo ? `<img class="gov-ph" src="${esc(DATA.govNow.photo)}" alt="" title="${esc(DATA.govNow.photoBy || "")}" width="56" height="56" onerror="this.remove()">` : "";
     box.innerHTML = `<div class="legs-head">${ph}<h2>${esc(who.trim())}</h2>${close}</div>
       <p class="reach">${GOV_REACH}</p>${govNext() ? `<p>${govNext()}</p>` : ""}
       <p>${desk ? `<button type="button" class="linkish" data-legsdesk>${num(desk)} bill${desk === 1 ? "" : "s"} waiting for ${esc(EXEC.the)}</button>` : `No bills are waiting for ${esc(EXEC.the)}.`}</p>
@@ -9425,6 +9446,7 @@ function activeFilters() {
   if (state.house) out.push(["house", null, "Version in", opt("house", state.house)]);
   if (state.hist) out.push(["hist", null, "History", opt("hist", state.hist)]);
   if (state.intro) out.push(["intro", null, "Introduced", state.intro]);
+  if (state.divided) out.push(["divided", null, "Floor vote", DIVIDED[state.divided].label]);
   if (state.voted) out.push(["voted", null, "Vote", opt("voted", state.voted)]);
   if (state.nearby && homes().length) out.push(["nearby", null, "Only", `bills that could affect ${homeName()}`]);
   if (state.changed) out.push(["changed", null, "New activity", CHANGED[state.changed].label()]);
@@ -10886,9 +10908,10 @@ function selectOptions() {
     changed: ["Any time", Object.entries(CHANGED).filter(([k]) => !/visit/i.test(k) || LAST_VISIT).map(([k, c]) => [k, c.label(), c.test])],
     hist: ["Any history", Object.entries(HIST_FILTERS).filter(([, f]) => !f.past || !DATA.current).map(([k, f]) => [k, f.label, f.test])],
     intro: ["Either year", years.map((y) => [String(y), `${y}${y === DATA.session ? " (first year)" : " (second year)"}`, (b) => b.intro === y])],
+    divided: ["Any", Object.entries(DIVIDED).map(([k, d]) => [k, d.label, d.test])],
   };
 }
-const MORE_KEYS = ["party", "progress", "law", "comm", "house", "hist", "intro"];
+const MORE_KEYS = ["party", "progress", "law", "comm", "house", "hist", "intro", "divided"];
 function fillSelects() {
   $("votedField").hidden = !DATA.current || !votePeople().length;
   $("votedLabel").textContent = PRESET?.who ? "How they voted" : `How your ${REPS_WORD} voted`;
@@ -11526,7 +11549,7 @@ function syncIssue() {
 function syncControls() {
   syncIssue();
   $("q").value = state.q;
-  for (const id of ["law", "comm", "progress", "house", "hist", "intro", "sort", "party", "voted", "changed"]) $(id).value = state[id];
+  for (const id of ["law", "comm", "progress", "house", "hist", "intro", "divided", "sort", "party", "voted", "changed"]) $(id).value = state[id];
   for (const id of ["whoCos", "nearby"]) $(id).checked = !!state[id];
   $("who").value = state.who && LEG_BY_ID[state.who] ? LEG_BY_ID[state.who].label : "";
 }
@@ -11616,7 +11639,7 @@ function wire() {
     if (q.length >= 3) SAID_TIMER = setTimeout(() => { if (state.q === q && !BILLS.some((b) => matches(b))) { const w = searchSaid(q); if (w) countOnce(`search/nothing/${STATE.code || "ny"}/${w}`); } }, 2500);
   }, 180); });
   let SAID_TIMER = 0;
-  for (const id of ["comm", "progress", "house", "hist", "intro", "sort", "party", "voted", "changed"]) $(id).addEventListener("change", (e) => { state[id] = e.target.value; state.shown = PAGE; render(); });
+  for (const id of ["comm", "progress", "house", "hist", "intro", "divided", "sort", "party", "voted", "changed"]) $(id).addEventListener("change", (e) => { state[id] = e.target.value; state.shown = PAGE; render(); });
   // Opening the filters (or "More filters") counts the lists inside.
   for (const id of ["side", "moreFilters"]) $(id).addEventListener("toggle", fillStaleSelects);
   // The Share menu closes on a click outside it, or once it's used.
@@ -13342,6 +13365,8 @@ function decode(raw) {
       sen: !!(flags & 2), asm: !!(flags & 8), budget: !!(flags & 4), passedS: !!(flags & 16), passedA: !!(flags & 32), narrow: flags & 512 ? "place" : ["", "person", "org", "naming"][(flags >> 6) & 3], shell: !!(flags & 256), ballot: !!(flags & 1024),
       // A budget or omnibus bill: one bill carrying many separate measures (states/omnibus.py).
       omnibus: !!(flags & 32768),
+      // Its recorded floor votes: "split" (one in ten or more against, in any), "none" (no one against, in all), "" none.
+      divided: flags & 65536 ? "split" : flags & 131072 ? "none" : "",
       // A constitutional amendment's first passage that the next Legislature let die, or passed again, as the state's own
       // record of its second round says (build_data.py's flags; Nevada's converter reads it: states/nv/convert.py).
       lapsed: !!(flags & 2048), passedAgain: !!(flags & 4096),
@@ -13726,6 +13751,8 @@ function hydrate(raw) {
   if (NOPARTY) $("partyField").hidden = true;
   // One-year sessions have no "first year or second year" filter.
   if (YEARS < 2) $("intro")?.closest(".field")?.setAttribute("hidden", "");
+  // No recorded floor votes this session (yet): no floor-vote filter.
+  $("dividedField").hidden = !BILLS.some((b) => b.divided);
   setupLegislators(raw);
   renderSessions(raw);
   loadWatch();

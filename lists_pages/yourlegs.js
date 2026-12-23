@@ -111,7 +111,8 @@ const YourLegs = (() => {
     }
     const h = Home.read(), county = h?.st === st && h.county ? h.county : get(`abt:${st}:county`);
     const place = county ? `${/County|Parish|Borough|city|City/.test(county) ? county : `${county} County`}, ${stName(st)}` : stName(st);
-    return { st, place, groups, seats };
+    // (A city on the site that the place is in, Home.city(): "You're in New York City. See the City Council's bills ›".)
+    return { st, place, groups, seats, city: Home.city(st, { counties: county ? [county] : [] }) };
   }
   return { seatsOf, homeState, choose, load, stOfName };
 })();

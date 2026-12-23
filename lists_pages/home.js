@@ -48,7 +48,9 @@ const Home = (() => {
     const now = got.find(Boolean);
     const st = layer(now, /^States$/);
     if (!st?.STUSAB) return null;
-    const out = { st: st.STUSAB.toLowerCase(), fips: +st.STATE, county: layer(now, /^Counties$/) || {}, d: {}, geo: {} };
+    // (place: the city, town or village it's in, as the Census names it, "New York city", "Chicago city": for a city on
+    // the site, city(); not an address.)
+    const out = { st: st.STUSAB.toLowerCase(), fips: +st.STATE, county: layer(now, /^Counties$/) || {}, place: layer(now, /^Incorporated Places$/)?.NAME || "", d: {}, geo: {} };
     PERIODS.forEach(([y], i) => {
       const g = got[i];
       if (!g) return;
@@ -61,7 +63,7 @@ const Home = (() => {
   // (abt:<st>:reps), give way to it; a page that looked it up keeps its own pick again right after (tracker.html's setReps()).
   function keep(found) {
     if (!found || typeof found !== "object") return;
-    write({ st: found.st, fips: found.fips, county: found.county?.NAME || "", at: new Date().toISOString().slice(0, 10), d: found.d });
+    write({ st: found.st, fips: found.fips, county: found.county?.NAME || "", place: found.place || "", at: new Date().toISOString().slice(0, 10), d: found.d });
     try { localStorage.removeItem(`abt:${found.st}:reps`); localStorage.removeItem("abt:us:reps"); } catch (e) {}
   }
   // A congressional district's GEOID as Congress's page numbers it: the state's FIPS code times 100 plus the district
@@ -76,5 +78,26 @@ const Home = (() => {
     if (names && Object.keys(names).length) return +(Object.keys(names).find((d) => distKey(names[d]) === distKey(base)) || 0) || 0;
     return /^\d+$/.test(base) ? +base : 0;
   }
-  return { KEY, PERIODS, period, read, write, lookUp, lookUpAt, keep, cdNumber, number };
+  // The cities the site covers, each inside a state (the owner, 2026-12-23: a visitor whose place is in one is pointed to
+  // its council's bills, on the state's page and Your legislators). place: the Census's name for it (an address looked
+  // up); counties: when it's exactly those counties (New York City's five), a county picked is enough; town: the town
+  // picked from a state's list. Add a city here when it's added to the site.
+  const CITIES = [
+    { code: "nyc", st: "ny", name: "New York City", place: "New York city", counties: ["Bronx", "Kings", "New York", "Queens", "Richmond"] },
+    { code: "chi", st: "il", name: "Chicago", place: "Chicago city", town: "Chicago" },
+  ];
+  // The city the visitor is in, in state st: {code, name}, or null. got: {counties: [...], town} picked on the page; an
+  // address looked up in that state counts first.
+  function city(st, got = {}) {
+    const h = read(), base = (c) => String(c || "").replace(/ County$/, "");
+    for (const c of CITIES) {
+      if (c.st !== st) continue;
+      if (h?.st === st && h.place) { if (h.place === c.place) return c; continue; }
+      const cs = (got.counties || []).map(base);
+      if (c.counties && cs.length && cs.every((x) => c.counties.includes(x))) return c;
+      if (c.town && got.town === c.town) return c;
+    }
+    return null;
+  }
+  return { KEY, PERIODS, period, read, write, lookUp, lookUpAt, keep, cdNumber, number, city, CITIES };
 })();

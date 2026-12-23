@@ -116,7 +116,8 @@ async function draw() {
   if (!st) { box.innerHTML = finder("", null); return; }
   box.innerHTML = `<p class="yl-where">${esc(DATA.place)} <span aria-hidden="true">·</span> <button type="button" class="linkish" id="ylChange" aria-expanded="${OPEN}">change</button></p>`
     + (OPEN ? finder(st, DATA.seats) : "")
-    + DATA.groups.map((g) => `<section class="yl-g"><h2>${esc(g.label)}</h2>${g.cards.length ? `<ul class="yl-cards">${g.cards.map(card).join("")}</ul>` : ""}${g.note ? `<p class="yl-note">${esc(g.note)}</p>` : ""}</section>`).join("");
+    + DATA.groups.map((g) => `<section class="yl-g"><h2>${esc(g.label)}</h2>${g.cards.length ? `<ul class="yl-cards">${g.cards.map(card).join("")}</ul>` : ""}${g.note ? `<p class="yl-note">${esc(g.note)}</p>` : ""}</section>`).join("")
+    + (DATA.city ? `<section class="yl-g"><h2>${esc(DATA.city.name)}</h2><p class="yl-note">You’re in ${esc(DATA.city.name)}. <a href="/${esc(DATA.city.code)}/">See the City Council’s bills ›</a></p></section>` : "");
 }
 document.addEventListener("click", async (e) => {
   if (e.target.closest("#ylChange")) { OPEN = !OPEN; MSG = ""; await draw(); if (OPEN) $("ylAddr")?.focus(); return; }

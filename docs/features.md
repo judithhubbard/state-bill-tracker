@@ -2511,3 +2511,20 @@ Housing · Kids online · Property taxes · All 82 issues ›" (home.html's .isr
 owner's pick of issues people are talking about, not a rule ("most bills" doesn't say which bills matter); revisited each
 January and mid-session (notes/todo.md). Clicks count as home/issues line/<id> (readership: "Front page: the issues line").
 The beside-the-map finder says "Find an issue"; the small "All issues" link above the map was removed.
+- **Floor vote filter (2026-12-23, the owner, from Chicago Councilmatic's "Divided Votes").** "Floor vote" in More filters:
+  "Divided: 1 in 10 or more voted no" (a recorded floor vote on the bill, in either house, with at least one in ten of
+  those voting against) or "Unanimous: no one voted no" (every recorded floor vote had no one against). One rule in every
+  place: unanimous final votes are 93% of DC's and 84% of Alabama's but 3-10% of Maine's, New Hampshire's, Vermont's and
+  Congress's (2023-26), where a roll call is mostly held when someone asks for one. Voice votes and motions to reconsider
+  don't count; votes with fewer than five voting are skipped. build_data.py's divided_vote() (flags & 65536 / 131072),
+  tracker.html's DIVIDED; the field is hidden in a session with no recorded floor votes. Missed votes were already on
+  member pages ("Excused or absent", with the typical member's number).
+- **A city on the site, from its state's page (2026-12-23, the owner: "Should this be wired in more generically?").**
+  When the visitor's place is in a city the site covers, "Find your legislators" on the state's page and Your legislators
+  say "You're in New York City. See the City Council's bills ›". One list, lists_pages/home.js's `CITIES` (code, state,
+  the Census's place name, and the counties when the city is exactly those, or the town picked): add a city there when
+  it's added to the site. An address looked up now keeps its place's name too (abt:home's `place`, "New York city"; never
+  the address); a county picked counts when the city is whole counties (New York City's five); Chicago needs an address or
+  the town "Chicago" (Cook County is more than the city). tracker.html's cityLine(), yourlegs.js's `city`.
+- **Governors' photos in the party line's box: 56 pixels (2026-12-23, the owner asked why the Mayor's was so small; 40
+  before).**
