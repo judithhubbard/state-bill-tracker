@@ -52,7 +52,7 @@ NOT_TAXPROTEST = r"!\b(?:bid protests?|protest(?:s|ed)? (?:of |against )?(?:an? 
 
 # Shared exclusions for the sixth batch's rules.
 # Insurance that isn't health coverage, and coverage of one kind of care alone.
-NOT_COVER = r"!\b(?:workers'? compensation|pet insurance|animal insurance|travel insurance|dental (?:benefits? )?(?:plans?|insurance|benefits?|services|care|coverage|providers?|loss ratios?)|vision (?:plans?|insurance|care|benefits?|coverage)|disability income|long-term care insurance|life insurance|motor vehicles?|automobiles?|uninsured motorists?)\b"
+NOT_COVER = r"!\b(?:workers['’]? compensation|pet insurance|animal insurance|travel insurance|dental (?:benefits? )?(?:plans?|insurance|benefits?|services|care|coverage|providers?|loss ratios?)|vision (?:plans?|insurance|care|benefits?|coverage)|disability income|long-term care insurance|life insurance|motor vehicles?|automobiles?|uninsured motorists?)\b"
 # Medicaid bills about paying providers or covering one service, not about who is covered.
 NOT_MCAID_SERVICE = r"!\b(?:reimbursement rates?|provider rates?|rates? of (?:payment|reimbursement)|payment rates?|fee schedules?|directed payments?|provider taxes|assessments? on hospitals)\b"
 # The sex offender registry's administration.
@@ -137,7 +137,7 @@ STORMWATER = (r"\b(?=storm ?water)" + "".join(f"(?<!\\b{w}{s})" for w in ("water
 NOT_STORMWATER = (r"!\b(?:permit\w*|MS4s?|NPDES|pollut\w*|pollutants?|water quality|TMDL|total maximum daily loads?|nutrients?|sediment|"
                   r"discharg\w*|Chesapeake Bay|impaired waters?|phosphorus|nitrogen|trash|litter|tires?|"
                   r"waiv\w*|exempt\w*|credits? against|shut ?offs?|nonpayment|non-payment|delinquen\w*|liens?|low-income|discounts?|churches|religious|"
-                  r"diversion of funds|surplus|abat\w* (?:the )?storm ?water (?:user'?s? )?(?:fees?|charges?)|farms?|contaminat\w*|construction sites?|construction activit\w*|tax characteri[sz]ation|algae|algal|septic|onsite sewage|taxiways?|runways?|pipelines?|solar|(?:sewer|wastewater|drinking water) infrastructure|subject to (?:the )?(?:\w+ )?(?:charges?|fees?)|clean energy|C-?PACE)\b")
+                  r"diversion of funds|surplus|abat\w* (?:the )?storm ?water (?:user['’]?s? )?(?:fees?|charges?)|farms?|contaminat\w*|construction sites?|construction activit\w*|tax characteri[sz]ation|algae|algal|septic|onsite sewage|taxiways?|runways?|pipelines?|solar|(?:sewer|wastewater|drinking water) infrastructure|subject to (?:the )?(?:\w+ )?(?:charges?|fees?)|clean energy|C-?PACE)\b")
 
 # Carbon kept in soil, forests, wetlands and farms (natural carbon sequestration): not carbon capture and storage.
 NOT_NATURE = (r"!\b(?:soils?|forests?|forestry|trees|timber\w*|vegetation|agricultur\w*|farm\w*|crops?|wetlands?|blue carbon|teal carbon|"
@@ -163,12 +163,12 @@ NOT_K12AID = (r"!\b(?:nonpublic schools?|private (?:elementary|secondary|K-12)\b
               r"scholarship[- ](?:granting|funding) organi[sz]ations?|scholarship organi[sz]ations?|tax[- ]credit scholarships?|vouchers?|empowerment scholarships?|"
               r"opportunity scholarships?|kindergarten|K-12)\b")
 # Scholarships that aren't for college: K-12 private-school programs by name, early learning, driver's education.
-NOT_K12SCHOL = (r"!\b(?:early (?:learning|childhood)|child ?care|pre-?k\w*|preschool\w*|driver'?s? education|special needs scholarships?|Backpack|Lindsey Nicole Henry|Lifeline Scholarship|Ed ?Choice|"
+NOT_K12SCHOL = (r"!\b(?:early (?:learning|childhood)|child ?care|pre-?k\w*|preschool\w*|driver['’]?s? education|special needs scholarships?|Backpack|Lindsey Nicole Henry|Lifeline Scholarship|Ed ?Choice|"
                 r"parental choice|independent schools?|school choice|low income students scholarship|access and opportunity scholarships?|federal tax credit|students with disabilities (?:scholarship|program)|"
                 r"elementary and secondary (?:education )?scholarships?|Georgia Promise Scholarship|Freedom Scholarship|Hope and Inclusion|education scholarship (?:trust fund|tax credits?|accounts?)|scholarship accounts?|Equal Opportunity Education Scholarship|Educational Choice for Children|Invest in Kids)\b|(?-i:\bHope Scholarship\b)")
 # Who may play on women's and girls' teams: the transgender issue, not college sports.
-NOT_SPORTSEX = (r"!\b(?:biological(?:ly)? (?:sex|male|female)|sex at birth|sex assigned|gender identity|transgender|women'?s sports|girls'? sports|designated (?:for|as) (?:females?|women|girls)|"
-                r"male (?:participation|students?|athletes?)|female (?:intercollegiate|athletic\w*|sports?|teams?)|opposite sex|women'?s (?:collegiate |intercollegiate )?(?:sports|athletics|teams)|women and girls|girls and women|female athletes?)\b")
+NOT_SPORTSEX = (r"!\b(?:biological(?:ly)? (?:sex|male|female)|sex at birth|sex assigned|gender identity|transgender|women['’]?s sports|girls['’]? sports|designated (?:for|as) (?:females?|women|girls)|"
+                r"male (?:participation|students?|athletes?)|female (?:intercollegiate|athletic\w*|sports?|teams?)|opposite sex|women['’]?s (?:collegiate |intercollegiate )?(?:sports|athletics|teams)|women and girls|girls and women|female athletes?)\b")
 
 ISSUES = [
     {"id": "datacenters", "group": "Technology", "name": "Data centers", "words": ["data center", "hyperscale", "large load"],
@@ -184,7 +184,7 @@ ISSUES = [
      "rules": [[r"\bPFAS\b"], [r"perfluoro(?!carbons?\b)"], [r"polyfluoro"], [r"perfluorinated"], [r"\bforever chemicals?\b"],
                [r"\bPFOA\b"], [r"\bPFOS\b"], [r"\bfire[- ]?fighting foams?\b"], [r"(?-i)\bAFFF\b"],
                [r"\baqueous film[- ]forming foam"],
-               [r"\b(?:turnout gear|firefighters?'? (?:personal )?protective (?:equipment|clothing))\b", r"\b(?:chemicals?|toxic|substances?)\b"],
+               [r"\b(?:turnout gear|firefighters?['’]? (?:personal )?protective (?:equipment|clothing))\b", r"\b(?:chemicals?|toxic|substances?)\b"],
                # Sewage sludge spread on farmland, where PFAS concentrate (2026-11-17): bills on it count even when they don't
                # name PFAS. Not sludge turned into energy, wages, landfills or manure.
                [r"\b(?:sewage sludge|sewer sludge|biosolids?|septage|(?:wastewater|treatment plant) sludge|toxic sludge)\b",
@@ -368,7 +368,7 @@ ISSUES = [
                [r"\bwinner[- ]take[- ]all\b", r"\b(?:elector\w*|president\w*)\b"], [r"\b(?:faithless|faithful|false|fake|alternate) (?:slates? of )?electors?\b"]],
      # Not votes by a company's or cooperative's members, nor Mississippi's private bills restoring one person's right to
      # vote ("Suffrage; restore to Frankie Ward, Jr").
-     "none": [r"\b(?:shareholders?|stockholders?|cooperatives?|homeowners'? associations?|condominiums?|voting (?:interests?|shares|stock|securities|power))\b",
+     "none": [r"\b(?:shareholders?|stockholders?|cooperatives?|homeowners['’]? associations?|condominiums?|voting (?:interests?|shares|stock|securities|power))\b",
               r"\brestore (?:the right of )?suffrage to (?!(?:persons|people|individuals|those|all|certain|any|felons|citizens|residents)\b)"],
      "filters": {"Voter ID": [r"\bvoter ID\b", r"\bidentification\b", r"\bphoto ID\b"],
                   "Mail and absentee voting": [r"\babsentee\b", r"\bmail(?:-in| in)? (?:ballots?|voting)\b", r"\bvote[- ]by[- ]mail\b", r"\bballots? by mail\b"],
@@ -447,7 +447,7 @@ ISSUES = [
                 r"\b(?:cap|caps|capping|limit|limits|limiting) (?:on )?(?:the )?(?:annual )?(?:growth|increases?) (?:in|of) (?:the )?(?:amount of )?property tax|\bmaximum appraised value\b",
                 r"!\b(?:exclusions?|exceptions?|exceed\w*|overrid\w*|waiv\w*|business(?:es)?|commercial|vehicles?|boats)\b"],
                [r"\bmarket value exclusions?\b"],
-               [r"\brenters?'? (?:credits?|rebates?|refunds?)\b"],
+               [r"\brenters?['’]? (?:credits?|rebates?|refunds?)\b"],
                [r"\b(?:eliminat\w*|abolish\w*|repeal\w*) (?:the |all )?(?:residential |real )?(?:property|ad valorem) tax(?:es|ation)?\b(?! (?:exemptions?|credits?|code|laws?|provisions|abatements?))"]],
      # New Jersey's Energy Tax Receipts Property Tax Relief aid goes to municipalities, not households.
      "none": [r"\benergy tax receipts\b"]},
@@ -461,8 +461,21 @@ ISSUES = [
                 r"!\b(?:demographic\w*|data brokers?|collect\w* (?:and maintain |and report )?(?:data|information))\b"],
                [r"\b(?:add\w*|includ\w*|inserts?|protect\w*)\W+(?:\w+\W+){0,6}?gender identity\b", r"!\b(?:demographic\w*|data brokers?)\b"], [r"\bgender[- ](?:affirming|transition\w*|reassignment|dysphoria|expression|markers?|nonconforming)\b"],
                [r"\bsex[- ](?:reassignment|change)\b"], [r"\bpuberty[- ]block\w*\b"], [r"\bcross-sex\b"], [r"\bnon-?binary\b"],
+               # Care bans whose titles never say "transgender" (2026-12-15, from the court-ruling research: Tennessee's SB 1
+               # of 2023, "to identify with, or live as, a purported identity inconsistent with the minor's sex"; Alabama's
+               # SB 184 of 2022, "intended to alter appearance of gender"; Arkansas's HB 1570 of 2021, the "SAFE Act").
+               [r"\bidentify with,? or live as\b"], [r"\bidentity inconsistent with (?:the )?(?:\w+['’]s )?sex\b"],
+               [r"\balter\w* (?:the )?appearance of (?:\w+['’]s )?(?:gender|sex)\b"], [r"\bsave adolescents from experimentation\b"],
+               # (Nebraska's LB 574 of 2023, "gender altering procedures"; North Dakota's HB 1254 of 2023 names the surgeries.)
+               [r"\bgender[- ]altering\b"], [r"\b(?:metoidioplasty|phalloplasty|vaginoplasty)\b"],
+               # Sports by "single-sex" teams (West Virginia's HB 3293 of 2021, "single-sex participation in interscholastic
+               # athletic events").
+               [r"\bsingle[- ]sex\b", r"\b(?:athlet\w*|sports?|interscholastic|intercollegiate)\b"],
                [r"\bbiological(?:ly)? (?:sex|males?|females?|wom[ae]n|m[ae]n|boys?|girls?)\b"], [r"\bsex (?:assigned |designated |observed )?at birth\b"],
-               [r"\bsex designations?\b"], [r"\bwomen'?s bill of rights\b"], [r"\b(?:women|girls)'?s? sports\b", r"!\bprofessional women'?s sports\b"],
+               [r"\bsex designations?\b"], [r"\bwomen['’]?s bill of rights\b"],
+               # Laws defining "sex" for all of state law (Montana's SB 458 of 2023, "Define sex in Montana law";
+               # Alabama's SB 79 of 2025, "Sex-based terms, defined").
+               [r"\bdefin\w* (?:the (?:term|word) )?[\"“]?sex[\"”]? (?:in|for (?:purposes of|all of)) (?:\w+ )?(?:law|code|statutes?)\b"], [r"\bsex[- ]based terms\b"], [r"\b(?:women|girls)['’]?s? sports\b", r"!\bprofessional women['’]?s sports\b"],
                [r"\b(?:athletic|sports?|interscholastic|intercollegiate) (?:teams?|events?|competitions?)\b", r"\b(?:designated for|based on|according to|of the opposite) (?:biological )?(?:sex|females?|males?|girls|boys|women|men)\b"],
                [r"\b(?:restrooms?|bathrooms?|locker rooms?|changing (?:rooms?|facilities)|showers?)\b", r"\b(?:single[- ]sex|multiple[- ]occupancy|opposite sex|biological|sex|among sexes)\b",
                 r"!\b(?:baby|diaper|infant)"],
@@ -471,7 +484,7 @@ ISSUES = [
                [r"\b(?:all-gender|gender-neutral|gender-inclusive) (?:restrooms?|bathrooms?|facilities|toilets?|changing|locker)"], [r"\b(?:preferred|chosen) names?\b", r"\b(?:students?|schools?|employees?|gender)\b"]],
      "filters": {"Sports": [r"\bsports?\b", r"\bathlet", r"\bteams?\b"],
                  "Health care": [r"\bgender[- ](?:affirming|transition|reassignment|dysphoria)", r"\bpuberty", r"\bhormon", r"\bsurg", r"\bhealth care\b", r"\bmedical\b"],
-                 "Birth certificates and IDs": [r"\bbirth certificates?\b", r"\bdriver'?s licen", r"\bidentification cards?\b", r"\bsex designations?\b", r"\bgender markers?\b", r"\bvital records?\b"],
+                 "Birth certificates and IDs": [r"\bbirth certificates?\b", r"\bdriver['’]?s licen", r"\bidentification cards?\b", r"\bsex designations?\b", r"\bgender markers?\b", r"\bvital records?\b"],
                  "Bathrooms and locker rooms": [r"\brestrooms?\b", r"\bbathrooms?\b", r"\blocker rooms?\b", r"\bchanging (?:rooms?|facilities)\b"],
                  "Schools": [r"\bschools?\b", r"\bstudents?\b", r"\bpronouns?\b"],
                  "Discrimination protections": [r"\bdiscriminat", r"\bcivil rights\b", r"\bhuman rights\b", r"\bhate crimes?\b"]}},
@@ -686,7 +699,7 @@ ISSUES = [
               r"\b(?:flood\w* (?:of )?(?:fields?|crops?|rice)|waterfowl|official state (?:book|work))\b",
               r"\b(?:NFIP (?:Automatic )?(?:Extension|Stopgap)|National Flood Insurance Program (?:Automatic )?Extension|(?:extend|reauthoriz)\w* (?:the (?:authorization|authority) (?:of|for) )?the National Flood Insurance Program (?:through|until|to)\b|To extend the National Flood Insurance Program\.)"],
      "filters": {"Flood insurance and disclosure": [r"\bflood insurance\b", r"\binsurance (?:\w+ ){0,4}?floods?\b", r"\bNational Flood Insurance\b", r"\bNFIP\b", r"\bflood (?:\w+ ){0,3}?(?:disclos\w*|notices?)\b",
-                                                    r"\bdisclos\w* (?:\w+ ){0,6}?(?:flood\w*|sea[- ]level|inundation)", r"\b(?:seller|landlord|lessor)s?'? (?:\w+ ){0,4}?(?:flood\w*)", r"\bflood (?:damage )?claims?\b"],
+                                                    r"\bdisclos\w* (?:\w+ ){0,6}?(?:flood\w*|sea[- ]level|inundation)", r"\b(?:seller|landlord|lessor)s?['’]? (?:\w+ ){0,4}?(?:flood\w*)", r"\bflood (?:damage )?claims?\b"],
                  "Floodplains and maps": [r"\bflood ?plains?\b", r"\bflood ?ways?\b", r"\bflood (?:\w+ ){0,2}?maps?\b", r"\bflood (?:hazard|risk) (?:areas?|zones?)\b", r"\bflood ?zones?\b",
                                           r"\b(?:special )?flood hazard areas?\b", r"\bbase flood elevation\b", r"\b(?:100|500|one hundred)-year (?:flood|storm)", r"\bflood maps?\b", r"\binundation (?:maps?|zones?|areas?)\b", r"\bFIRMs?\b"],
                  "Levees, dams and stormwater": [r"\blevees?\b", r"\bdikes?\b", r"\bdams?\b", r"\bstorm ?water\b", r"\bgreen infrastructure\b", r"\bflood ?(?:control|walls?|gates?)\b", r"\bdrainage\b", r"\bArmy Corps\b|\bCorps of Engineers\b"],
@@ -842,7 +855,7 @@ ISSUES = [
      # powers (quarantine, closures, mask orders). Not animals' vaccines or plant quarantines.
      "rules": [[r"\bvaccin\w*\b", ANIMALS], [r"\bimmuni[sz]ations?\b", ANIMALS], [r"\b(?:un)?immuni[sz](?:e|ed|ing)\b", r"\b(?:vaccin\w*|against|children|students?|diseases?|schools?)\b", ANIMALS, r"!\b(?:liab\w*|lawsuits?|claims?|suits?)\b"], [r"\bmRNA\b"], [r"\binoculat\w*\b", ANIMALS],
                [r"\bpublic health (?:orders?|powers?|authority|mandates?|disasters?)\b"],
-               [r"\bpublic health emergenc\w*\b", r"\b(?:emergency powers?|governor'?s? (?:authority|powers?)|terminat\w*|renew\w*|extend\w* (?:a|an|the|any)|extension of|duration|legislat\w* (?:approval|consent|oversight)|limit\w* (?:on|the)|quarantin\w*|isolation|clos(?:e|ure|ing)|mandates?|process for declaring|(?:may|to) declare)\b", NOT_PHE],
+               [r"\bpublic health emergenc\w*\b", r"\b(?:emergency powers?|governor['’]?s? (?:authority|powers?)|terminat\w*|renew\w*|extend\w* (?:a|an|the|any)|extension of|duration|legislat\w* (?:approval|consent|oversight)|limit\w* (?:on|the)|quarantin\w*|isolation|clos(?:e|ure|ing)|mandates?|process for declaring|(?:may|to) declare)\b", NOT_PHE],
                [r"\b(?:emergency (?:powers?|orders?|declarations?|executive orders?)|disaster emergenc\w*)\b", r"\b(?:public health|pandemic|epidemic|COVID|infectious disease|contagious disease|communicable disease|health officers?)\b", NOT_PHE],
                [r"\b(?:health officers?|boards? of health|health (?:directors?|commissioners?|departments?))\b", r"\b(?:quarantin\w*|isolation orders?|clos(?:e|ure|ing) (?:of )?(?:businesses|schools|churches|places of worship)|business closures?|mask (?:orders?|mandates?|requirements?)|emergency powers?|(?:authority|powers?) to (?:order|mandate|close|require))\b"],
                [r"\bquarantin\w*\b", ANIMALS, NOT_PHE, r"!\b(?:plants?|pests?|insects?|seeds?|nurser\w*|agricultur\w*|crops?|trees?|weeds?|beetles?|fruit|citrus|forest\w*)\b"],
@@ -851,7 +864,7 @@ ISSUES = [
      # Bargaining rights, public and private; union dues and payroll deduction, right-to-work, recognition, strikes. Not
      # a passing "subject to the collective bargaining agreement" in a bill about something else.
      "rules": [[r"\bcollective(?:ly)? bargain\w*\b", NOT_CBA],
-               [r"\b(?:labor|employee|public employee|employees'?) (?:unions?|organizations?)\b", r"\b(?:bargain\w*|dues|represent\w*|recogni\w*|organiz(?:e|ing)|strikes?|membership|release time|members' rights)\b", NOT_CBA, r"!\b(?:representatives? (?:of|from) (?:a |an |the )?(?:statewide )?(?:labor|employee) organizations?|members? of (?:a |an )?labor organization (?:that|who)|(?:one|two|three|four) (?:members?|representatives?) (?:of|from|representing|recommended by)|recommendation of the labor organization)\b"],
+               [r"\b(?:labor|employee|public employee|employees['’]?) (?:unions?|organizations?)\b", r"\b(?:bargain\w*|dues|represent\w*|recogni\w*|organiz(?:e|ing)|strikes?|membership|release time|members' rights)\b", NOT_CBA, r"!\b(?:representatives? (?:of|from) (?:a |an |the )?(?:statewide )?(?:labor|employee) organizations?|members? of (?:a |an )?labor organization (?:that|who)|(?:one|two|three|four) (?:members?|representatives?) (?:of|from|representing|recommended by)|recommendation of the labor organization)\b"],
                [r"\b(?:labor organizing|unioni[sz](?:e|ed|ing|ation)|union (?:labor|busting|violence|organizing|avoidance)|anti-?union)\b"],
                [r"(?<!collective )(?<!collectively )\bbargain\w*\b", r"\b(?:employ\w*|workers?|unions?|labor|teachers?|physicians?|nurses?)\b", r"!\bplea (?:bargain\w*|agreements?)\b", NOT_CBA],
                [r"\bunions?\b", r"\b(?:dues|membership|organiz\w*|representation|recogni\w*|bargain\w*|members|officers|stewards?|release time|neutrality|card check)\b", r"\b(?:employ\w*|workers?|labor|teachers?)\b", NOT_CBA, r"!\b(?:credit unions?|European Union|civil unions?|union county|union (?:station|pacific|city|township|parish)|student unions?)\b"],
@@ -865,17 +878,17 @@ ISSUES = [
      # Citizens' initiatives and referendums: signature rules, vote thresholds, single subject, circulators, ballot
      # titles. These bills are under Voting and elections too.
      "rules": [[r"\binitiative (?:and referend\w* )?(?:petitions?|measures?|process\w*|proposals?|powers?|rights?)\b"], [r"\breferend(?:um|a|ums) (?:petitions?|process\w*|powers?|rights?)\b"],
-               [r"\binitiative and referend\w*\b"], [r"\b(?:citizens?'?|people'?s|popular|indirect|direct) initiatives?\b"], [r"\bstatewide initiatives?\b", r"\b(?:ballot|voters|electors|petitions?|referend\w*|signatures?)\b"],
+               [r"\binitiative and referend\w*\b"], [r"\b(?:citizens?['’]?|people['’]?s|popular|indirect|direct) initiatives?\b"], [r"\bstatewide initiatives?\b", r"\b(?:ballot|voters|electors|petitions?|referend\w*|signatures?)\b"],
                [r"\binitiated (?:measures?|statutes?|constitutional amendments?|acts?|laws?|petitions?)\b(?!,? (?:no\. )?\d| of \d{4}| \d+ of \d{4})"],
                [r"\bballot (?:initiatives?|measures?|questions?)\b(?! committees?)", r"\b(?:petitions?|signatures?|circulat(?:ors?|ing petitions?|ion of (?:a |the )?petitions?)|proposed by initiative|citizen-initiated)\b"],
                
                [r"\bpetition (?:circulators?|circulation|signatures?|gatherers?)\b", r"\b(?:initiative|referend\w*|ballot|constitutional amendment)\b"],
                [r"\bsignature (?:gatherers?|gathering|requirements?|thresholds?|verification)\b", r"\b(?:initiative|referend\w*|ballot (?:measure|question|issue)|constitutional amendment)\b"],
                [r"\bballot (?:titles?|summar(?:y|ies))\b", r"\b(?:initiative|referend\w*|measures?|petitions?)\b"],
-               [r"\bpeople'?s veto\b"]],
+               [r"\bpeople['’]?s veto\b"]],
      # California's digests name the initiative acts a bill amends ("an initiative measure approved by the voters").
      # Oregon's bills say when they take effect "if the Act is referred to the people ... by referendum petition".
-     "none": [r"\b(?:an|the|this) initiative (?:measure|statute|act)(?:,)? (?:approved|enacted|adopted|passed)\b", r"\breferred to the people by (?:either )?the Legislative Assembly or by referendum petition\b", r"\b(?:ordinance|regulation|resolution),? or initiative measure\b", r"\binfluence (?:\w+ ){0,3}?referendum petitions?\b", r"\b(?:enacted|approved|adopted) (?:in \d{4} )?by (?:an?|the) (?:citizens?'? )?initiative(?: measure)?\b", r"\ban initiative (?:measure|statute)[,.]", r"\bProposition \d+\b(?:.{0,80})\binitiative (?:measure|statute)\b(?!.{0,40}\b(?:petition|signature))"]},
+     "none": [r"\b(?:an|the|this) initiative (?:measure|statute|act)(?:,)? (?:approved|enacted|adopted|passed)\b", r"\breferred to the people by (?:either )?the Legislative Assembly or by referendum petition\b", r"\b(?:ordinance|regulation|resolution),? or initiative measure\b", r"\binfluence (?:\w+ ){0,3}?referendum petitions?\b", r"\b(?:enacted|approved|adopted) (?:in \d{4} )?by (?:an?|the) (?:citizens?['’]? )?initiative(?: measure)?\b", r"\ban initiative (?:measure|statute)[,.]", r"\bProposition \d+\b(?:.{0,80})\binitiative (?:measure|statute)\b(?!.{0,40}\b(?:petition|signature))"]},
     {"id": "rcv", "group": "Elections and government", "name": "Ranked-choice voting", "words": ["ranked choice", "instant runoff", "rcv", "approval voting"],
      # Ranked-choice (instant-runoff) voting, adopting or banning it, and approval voting. These bills are under Voting and
      # elections too.
@@ -1000,7 +1013,7 @@ ISSUES = [
                [r"\bpre-?existing (?:medical )?conditions?\b", r"\b(?:health (?:insurance|benefit plans?|plans?|coverage)|insurers?|coverage|Medicare|Medigap|beneficiaries)\b", NOT_COVER],
                [r"\bguaranteed (?:issue|renewab\w*)\b", r"\bhealth\b", NOT_COVER],
                [r"\bessential health benefits?\b", r"\b(?:codif\w*|(?<!Patient )protect\w*|federal law|Affordable Care Act|(?-i:ACA)(?! \d))\b", NOT_COVER, r"!\b(?:defray\w*|in addition to (?:the )?essential health benefits|as an? essential health benefits?)\b"],
-               [r"\b(?:uninsured rates?|(?:coverage|insurance) (?:for|to) (?:the )?uninsured|number of uninsured|uninsured (?:residents|individuals|people|population|children|adults|Texans|Californians|families|workers|immigrants)\W+(?:\w+\W+){0,5}?(?:coverage|insurance|enroll\w*|eligib\w*))\b", NOT_COVER, r"!\b(?:motorists?|motor vehicles?|underinsured motorist|uncompensated care|charity care|hospital (?:financial assistance|bills?)|medical debts?|employers'? fund)\b"],
+               [r"\b(?:uninsured rates?|(?:coverage|insurance) (?:for|to) (?:the )?uninsured|number of uninsured|uninsured (?:residents|individuals|people|population|children|adults|Texans|Californians|families|workers|immigrants)\W+(?:\w+\W+){0,5}?(?:coverage|insurance|enroll\w*|eligib\w*))\b", NOT_COVER, r"!\b(?:motorists?|motor vehicles?|underinsured motorist|uncompensated care|charity care|hospital (?:financial assistance|bills?)|medical debts?|employers['’]? fund)\b"],
                [r"\bhealth (?:insurance |care )?coverage (?:for|to) (?:all|every|undocumented|immigrants?|uninsured|residents)\b(?! (?:part-time |full-time )?(?:faculty|employees|staff|members))"],
                [r"\bindividual (?:health insurance )?market\b", r"\b(?:reinsurance|stabiliz\w*|affordab\w*|premium (?:assistance|subsid\w*|tax credits?)|public option)\b", NOT_COVER],
                [r"\bindividual (?:health insurance )?mandate\b|\bindividual (?:shared )?responsibility (?:payment|requirement|penalty)\b"]],
@@ -1080,7 +1093,7 @@ ISSUES = [
                # Fair Share tax, Hawaii's and Vermont's surtaxes, Congress's millionaires' taxes).
                [r"\b(?:increas\w*|rais\w*|higher)\b (?:\w+ ){0,4}?(?:personal |individual )?income tax (?:rates?|brackets?)\b|\bincome tax (?:rates?|brackets?) (?:\w+ ){0,4}?(?:increas\w*|higher)\b|"
                 r"\bnew (?:top |highest )?(?:income )?tax brackets?\b|\b(?:income )?tax rates? (?:on|for) (?:the )?(?:highest|high|top)[- ](?:income )?earners\b|"
-                r"\b(?<!ultra-)(?:millionaires?'?|high[- ]earners?'?|high[- ]income) (?:sur)?tax(?:es)?\b|\bsurtax(?:es)? on (?:\w+ ){0,3}?(?:income|taxable income|earners|individuals)\b|"
+                r"\b(?<!ultra-)(?:millionaires?['’]?|high[- ]earners?['’]?|high[- ]income) (?:sur)?tax(?:es)?\b|\bsurtax(?:es)? on (?:\w+ ){0,3}?(?:income|taxable income|earners|individuals)\b|"
                 r"\b(?:personal |individual )?income tax (?:surtax|surcharge)\b|\bfair share tax\b",
                 r"!\b(?:corporat\w* (?:net )?(?:income |franchise )?tax rates?|county|city of|municipal\w*|school district|standard deduction|sales tax|property tax\w*|net value of assets|wealth tax)\b", NOT_TAXITEM],
                [r"\bflat (?:income )?tax\b|\bsingle (?:income )?tax rate\b", r"\bincome\b", NOT_TAXITEM, r"!\b(?:gambling|wager\w*|lottery)\b"],
@@ -1132,7 +1145,7 @@ ISSUES = [
      # Pennsylvania's EITC (its Educational Improvement Tax Credit, a scholarship credit: School vouchers), or rules that
      # don't count the credit as income for benefits.
      "rules": [[r"\bchild tax credits?\b|\b(?:young |refundable |dependent )?child(?:'s)? (?:income )?tax credits?\b|\b(?:refundable |young |state |Minnesota |Kentucky |Colorado |\w+ )?child credits?\b|\bempire state child (?:tax )?credit\b|\bchild and dependent tax credits?\b|\bbaby bonus\b", NOT_EITC],
-               [r"\bearned income (?:tax )?credits?\b|\bworking famil(?:y|ies)'? (?:income )?(?:tax )?credits?\b|\b(?:child and|thriving) famil(?:y|ies)'? tax credits?\b", NOT_EITC],
+               [r"\bearned income (?:tax )?credits?\b|\bworking famil(?:y|ies)['’]? (?:income )?(?:tax )?credits?\b|\b(?:child and|thriving) famil(?:y|ies)['’]? tax credits?\b", NOT_EITC],
                [r"(?-i)\b(?:EITC|CalEITC|YCTC|CTC)\b", r"\bcredits?\b", NOT_EITC]]},
     {"id": "gastax", "group": "Taxes", "name": "Gas taxes and electric vehicle fees", "words": ["gas tax", "fuel tax", "ev fee", "road usage charge", "mileage tax", "diesel tax"],
      # (2026-12-03) Taxes on gasoline and diesel (rates, indexing, holidays and suspensions, refunds and exemptions,
@@ -1171,8 +1184,8 @@ ISSUES = [
      # insurance.
      # Bills that only extend the National Flood Insurance Program's authorization are left out (the owner, 2026-11-17).
      "none": [r"\b(?:NFIP (?:Automatic )?(?:Extension|Stopgap)|National Flood Insurance Program (?:Automatic )?Extension|extend (?:the (?:authorization|authority) (?:of|for) )?the National Flood Insurance Program (?:through|until|to))\b"],
-     "rules": [[r"\b(?:homeowners?'?s?|homeowner's|residential property|property|dwelling|hazard|windstorm|wind(?:storm)? and hail|condominium|renters'?|flood) insurance\b(?! (?:valuation|taxes?) )", r"!\b(?:title insurance|property and casualty insurance|casualty insurance|auto(?:mobile)? insurance|liability and property insurance|commercial property insurance|credit property insurance|floodplain (?:management|regulations?|ordinances?))\b"],
-               [r"\b(?:homeowners?'?s?|residential property|dwelling|property insurance) (?:polic(?:y|ies)|coverage|insurers?|premiums?|claims?)\b"],
+     "rules": [[r"\b(?:homeowners?['’]?s?|homeowner's|residential property|property|dwelling|hazard|windstorm|wind(?:storm)? and hail|condominium|renters['’]?|flood) insurance\b(?! (?:valuation|taxes?) )", r"!\b(?:title insurance|property and casualty insurance|casualty insurance|auto(?:mobile)? insurance|liability and property insurance|commercial property insurance|credit property insurance|floodplain (?:management|regulations?|ordinances?))\b"],
+               [r"\b(?:homeowners?['’]?s?|residential property|dwelling|property insurance) (?:polic(?:y|ies)|coverage|insurers?|premiums?|claims?)\b"],
                [r"\bFAIR plans?\b|\bFair Access to Insurance Requirements\b"], [r"\bCitizens Property Insurance\b"], [r"\binsurers? of last resort\b|\bresidual (?:property )?market\b"],
                [r"\b(?:fortif\w*|mitigation|hardening|wind-?resistant|roof)\b", r"\b(?:insurance|premiums?|insurers?)\b", r"\b(?:homes?|roofs?|wildfire|hurricane|windstorm|dwellings?|residential)\b", r"!\b(?:health|auto(?:mobile)?|motor vehicles?|crop)\b"],
                [r"\bwindstorm insurance\b|\bTexas Windstorm Insurance Association\b|\bwind pool\b"]]},
@@ -1217,7 +1230,7 @@ ISSUES = [
                [r"\binvoluntar\w* (?:commitment|treatment|hospitali[sz]ation|admissions?|examinations?|evaluations?|outpatient|holds?|psychiatric|detention|mental health)\b"],
                [r"\b(?:assisted outpatient treatment|civil commitment|emergency (?:custody|detention|evaluation|hold) (?:order|of|for)|Baker Act|Kendra's Law)\b", r"!\bsexually violent\b"],
                [r"\bparity\b", r"\b(?:mental health|behavioral health|substance use disorder|psychiatric)\b"],
-               [r"\b(?:(?:school|student|pupil)s?'? (?:mental|behavioral) health|school-based (?:mental|behavioral) health|mental health days?|(?:mental|behavioral) health (?:\w+ ){0,3}?(?:in|for|at|of|to) (?:public )?(?:schools?|students?|pupils?)|(?:schools?|school districts?|students?|pupils?)'? (?:\w+ ){0,3}?(?:mental|behavioral) health (?:services|supports?|resources|screenings?|assessments?|programs?|professionals?|counselors?|days?|education|instruction|awareness|first aid|needs|absences?))\b", r"!\b(?:nursing|medical|social work|graduate) (?:schools?|students?)\b", r"!\b(?:careers?|degrees?|workforce|loan (?:repayment|forgiveness)|scholarships?|mobile devices?|cell ?phones?|bus drivers?|educator preparation|athletes?)\b"],
+               [r"\b(?:(?:school|student|pupil)s?['’]? (?:mental|behavioral) health|school-based (?:mental|behavioral) health|mental health days?|(?:mental|behavioral) health (?:\w+ ){0,3}?(?:in|for|at|of|to) (?:public )?(?:schools?|students?|pupils?)|(?:schools?|school districts?|students?|pupils?)['’]? (?:\w+ ){0,3}?(?:mental|behavioral) health (?:services|supports?|resources|screenings?|assessments?|programs?|professionals?|counselors?|days?|education|instruction|awareness|first aid|needs|absences?))\b", r"!\b(?:nursing|medical|social work|graduate) (?:schools?|students?)\b", r"!\b(?:careers?|degrees?|workforce|loan (?:repayment|forgiveness)|scholarships?|mobile devices?|cell ?phones?|bus drivers?|educator preparation|athletes?)\b"],
                [r"\bsuicide prevention\b|\b(?:veterans?|youth|teen|military|first responders?) suicides?\b", r"!\bassisted suicide\b"]],
      "filters": {"988 and crisis response": [r"\b988\b", r"\bcrisis\b", r"\bmobile (?:crisis|response)\b"],
                  "Involuntary treatment": [r"\binvoluntar", r"\bcivil commitment\b", r"\bassisted outpatient\b", r"\bemergency (?:custody|detention|evaluation|hold)\b", r"\bBaker Act\b", r"\bKendra's Law\b"],
@@ -1268,7 +1281,7 @@ ISSUES = [
                  "Free community college": [r"\bfree (?:community )?college\b", r"\btuition[- ]free\b", r"\bdebt[- ]free\b", r"\bPromise (?:program|scholarships?|grants?)\b", r"\bReconnect\b", r"\blast[- ]dollar\b", r"\bfree tuition\b"],
                  "Student loans": [r"\b(?:student|education(?:al)?) (?:loans?|debt|borrowers?)\b", r"\bloan (?:forgiveness|repayment|redemption|cancellation|servic\w*)\b", r"\bPublic Service Loan\b"],
                  "Textbooks": [r"\btextbooks?\b", r"\bcourse materials?\b", r"\bopen educational resources?\b", r"\binclusive access\b"],
-                 "College savings": [r"\b529\b", r"\bcollege savings\b", r"\bqualified tuition (?:programs?|plans?)\b", r"\b(?:ScholarShare|my529|Invest529|CollegeAdvantage|Bright Start|Edvest|Path2College|CollegeInvest)\b", r"\bchild(?:ren)?'?s? savings accounts?\b"]}},
+                 "College savings": [r"\b529\b", r"\bcollege savings\b", r"\bqualified tuition (?:programs?|plans?)\b", r"\b(?:ScholarShare|my529|Invest529|CollegeAdvantage|Bright Start|Edvest|Path2College|CollegeInvest)\b", r"\bchild(?:ren)?['’]?s? savings accounts?\b"]}},
     {"id": "colleges", "group": "Education", "name": "Colleges: oversight, speech and campus life", "body": 0, "budget": False,
      "words": ["tenure", "campus free speech", "academic freedom", "accreditation", "board of regents", "trustees", "legacy admissions", "nil", "student athletes", "hazing", "title ix", "campus safety", "antisemitism", "university"],
      "rules": [[r"\b(?:tenure|post-tenure|tenured)\b", r"\b(?:faculty|professors?|instructors?|academic)\b", HIGHERED],
@@ -1281,8 +1294,8 @@ ISSUES = [
                [r"\bboards? of (?:regents|trustees|governors|visitors|curators|supervisors)\b", HIGHERED,
                 r"\b(?:membership|composition|appoint\w*|student (?:members?|trustees?|regents?|representatives?)|faculty (?:members? of the board|trustees?|regents?)|reconstitut\w*|vacat\w*|abolish\w*|restructur\w*|reorganiz\w*|governance|quorum|elect(?:ed|ion)|confirm\w*|nominat\w*|removal|remove|conflicts? of interest|open meetings?|ethics|term limits|terms of office)\b",
                 r"!\bunder the administration of\b"],
-               [r"\bgoverning boards?\b", HIGHERED, r"\b(?:membership|composition|members?'? compensation|student (?:members?|trustees?)|appoint\w*|elect(?:ed|ions?)|terms? of office|reconstitut\w*|abolish\w*)\b", r"!\b(?:school districts?|under the administration of)\b"],
-               [r"\b(?:university|college|higher education) (?:systems?|governance|presidents?|chancellors?)\b", r"\b(?:governance|presidential (?:search|selection)|(?:president|chancellor)s?'? (?:search|selection|compensation|salar\w*|contracts?)|restructur\w*|reorganiz\w*|merg\w*|consolidat\w*|oversight)\b"],
+               [r"\bgoverning boards?\b", HIGHERED, r"\b(?:membership|composition|members?['’]? compensation|student (?:members?|trustees?)|appoint\w*|elect(?:ed|ions?)|terms? of office|reconstitut\w*|abolish\w*)\b", r"!\b(?:school districts?|under the administration of)\b"],
+               [r"\b(?:university|college|higher education) (?:systems?|governance|presidents?|chancellors?)\b", r"\b(?:governance|presidential (?:search|selection)|(?:president|chancellor)s?['’]? (?:search|selection|compensation|salar\w*|contracts?)|restructur\w*|reorganiz\w*|merg\w*|consolidat\w*|oversight)\b"],
                # Who gets in (legacy preferences, tests, automatic admission), not a high school's college admission tests
                # or an applicant "applying for admission" in a bill about something else.
                [r"\b(?:(?:college|university|undergraduate|freshman|first-year|medical school|law school|legacy|direct|guaranteed|automatic) admissions?|admissions? (?:polic\w*|standards?|criteria|preferences?|decisions?|offices?|officers?|process\w*|requirements?)|admission of students)\b",
@@ -1296,7 +1309,7 @@ ISSUES = [
                # Hazing bills that don't say where count, but not those for middle and high schools alone.
                [r"\bhazing\b", r"!\b(?:middle (?:and|&) high schools?|middle schools?|high schools?|school districts?|interscholastic|K-12|bullying|principals?|school safety teams?|law enforcement (?:training )?academ\w*|correctional|military)\b"],
                [r"\b(?:sexual (?:assaults?|misconduct|harassment|violence)|(?-i:Title IX)|dating violence|stalking|affirmative consent)\b", r"(?:" + HIGHERED + r"|\bcampus(?:es)?\b)", NOT_SPORTSEX],
-               [r"(?<!, )\b(?:campus (?:safety|security|police|public safety|crime|threat)|Clery|university police|college police|campus carry)\b", HIGHERED, r"!\b(?:hospitals?|medical centers?|retirement|pensions?|sheriff'?s?|municipal police|dual office|toll\w*|employment protections|benefits|civil service|year (?:retirement )?plans?|service credit)\b"],
+               [r"(?<!, )\b(?:campus (?:safety|security|police|public safety|crime|threat)|Clery|university police|college police|campus carry)\b", HIGHERED, r"!\b(?:hospitals?|medical centers?|retirement|pensions?|sheriff['’]?s?|municipal police|dual office|toll\w*|employment protections|benefits|civil service|year (?:retirement )?plans?|service credit)\b"],
                [r"\b(?:(?:hate|bias)[- ](?:crimes?|incidents?|speech|intimidation)|harassment)\b", r"\b(?:campus(?:es)?|institutions? of higher (?:education|learning))\b", r"!\bsexual harassment\b"],
                [r"\bantisemit\w*\b", HIGHERED],
                [r"\b(?:(?:closure|closing|merger|consolidation|merging|consolidating) of (?:a |an |the |two )?(?:\w+ ){0,4}?(?:colleges?|universit\w*|institutions? of higher|campus(?:es)?)|(?:college|university|campus|institutional) (?:closures?|mergers?|consolidations?)|merger (?:between|with) (?:the )?(?:\w+ ){0,4}?(?:colleges?|universit\w*)|(?:merge|consolidate)s? (?:\w+ ){0,5}?(?:colleges?|universit\w*)|teach-?outs?)\b"],
@@ -1518,6 +1531,13 @@ ASIDE = re.compile(r"\((?:e\.g\.|i\.e\.|for example|such as)[^)]*\)", re.I)
 SECTION_MARK = re.compile(r"(?:^|(?<=\n)|(?<=\. ))(?:\(Sec(?:tion|s)?\.? \d[\w.-]*(?:, [\w.-]+)*\)|(?:SECTION|Section|SEC\.|Sec\.) \d+[A-Za-z]?(?:\.\d+)*[.:)]?)\s")
 # For what the rule still misses: {"<st>:<session>:<number>": {"<issue>": "why it belongs"}}.
 OVERRIDES = {
+    # Laws on transgender people whose titles are too general for a rule (2026-12-15, the court-ruling research).
+    "mt:2023:SB458": {"transgender": "defines sex in state law as male or female by reproductive biology; struck down by a Montana court"},
+    "ut:2022:HB11": {"transgender": "bars transgender girls from girls' school sports"},
+    "tn:2021:HB1182": {"transgender": "requires a sign at public restrooms that let people of either sex use them; blocked by a federal court"},
+    "tn:2023:SB1": {"transgender": "bans puberty blockers, hormones and surgery for transgender minors; upheld by the U.S. Supreme Court (Skrmetti)"},
+    "nd:2023:HB1254": {"transgender": "bans gender transition care for minors"},
+    "ne:2023:LB574": {"transgender": "the Let Them Grow Act: limits gender transition care for minors"},
     # Minnesota joined the National Popular Vote compact in its 2023 state government and elections omnibus (Laws 2023,
     # chapter 62, article 4, sections 123-125; Minn. Stat. 208.051-.052), but the summary the site shows is the Senate's of
     # SF 1426 before conference, which neither names it nor reaches article 4 (2026-11-26, the owner).
