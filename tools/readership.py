@@ -1045,6 +1045,9 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;width:4.5em}
 .tw{overflow:auto;border-radius:10px;max-height:34em;border:1px solid var(--line)}.tw table{border:0;border-radius:0}thead th{position:sticky;top:0;background:var(--card);z-index:1}
 .sub{color:var(--mute);font-size:13px;margin-top:2px}
+/* (A breakdown under a number wraps: the numbers' no-wrap once made one long line widen its column and squeeze the
+   first into a letter a line, "Where they went next", the owner, 2026-12-23; and no first column narrower than its words.) */
+.n .sub{white-space:normal;min-width:16em}td:first-child,th:first-child{min-width:7.5em}
 .dim{color:var(--mute)}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .bars{--plot:110px;position:relative;display:flex;gap:2px;align-items:stretch;margin:4px 0 8px;border-bottom:0}
