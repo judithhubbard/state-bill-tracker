@@ -1154,8 +1154,11 @@ def check(state):
         # Dates with a typo in the year (NH's HB 425 of 2025: "03/06/2035"; HB 49 of 2023: "04/13/2022"): far outside the
         # session. (Carried-over bills reach back a year or two; laws are signed and vetoes taken up a year after.)
         years = getattr(P, "YEARS", 2)
-        stray = [r["nums"][0] for r in recs for v in r["vers"] for d, _ in v["actions"]
-                 if d and re.match(r"\d{4}", str(d)) and not s - 3 <= int(str(d)[:4]) <= s + years + 1]
+        # (P.LATE_LINES: lines that really come years later, Seattle's Clerk retiring bills left open for years.)
+        late = getattr(P, "LATE_LINES", None)
+        stray = [r["nums"][0] for r in recs for v in r["vers"] for d, t in v["actions"]
+                 if d and re.match(r"\d{4}", str(d)) and not s - 3 <= int(str(d)[:4]) <= s + years + 1
+                 and not (late and re.match(late, t))]
         if stray:
             say(state, "FAIL" if len(set(stray)) > 0.005 * len(recs) else "LOOK",
                 f"{s}: {len(stray)} history lines dated years from the session, e.g. {sorted(set(stray))[:4]}")
@@ -1941,8 +1944,9 @@ def check(state):
         # every legislator's district is one some place in "Where you live" gives.
         towns = json.load(open(P.TOWNS_PATH)) if os.path.exists(getattr(P, "TOWNS_PATH", "")) else []
         if towns and isinstance(towns[0], list) and len(towns[0]) >= 3:
-            # (Members elected at large, the District's Council's district 9, P.AT_LARGE, represent every place.)
-            have = {"S": set(), "L": {P.AT_LARGE} if hasattr(P, "AT_LARGE") else set()}
+            # (Members elected at large, the District's Council's district 9, P.AT_LARGE, represent every place; Seattle's
+            # two citywide positions, a tuple, (8, 9).)
+            have = {"S": set(), "L": set(P.AT_LARGE if isinstance(P.AT_LARGE, (tuple, list, set)) else [P.AT_LARGE]) if hasattr(P, "AT_LARGE") else set()}
             for t in towns:
                 for key, i in (("S", 2), ("L", 3 if len(t) > 3 else 2)):
                     have[key] |= {int(d[0]) for d in t[i] if isinstance(d, list) and str(d[0]).isdigit()}

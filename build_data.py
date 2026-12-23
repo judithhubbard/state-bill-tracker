@@ -5673,10 +5673,11 @@ def finish(session, core, current, urls):
                                              {s: v for s, v in whole.items() if not own(s)})
             left.update({s: person_page(*v, s) for s, v in members.items() if own(s)})
             left.update({s: v for s, v in whole.items() if own(s)})
-            for slug, html in left.items():  # (a page that couldn't be packed: a file, as before)
+            # (Not "html": that's the session's page, written below; a page left as a file once replaced it, 2026-12-23.)
+            for slug, page_html in left.items():  # (a page that couldn't be packed: a file, as before)
                 os.makedirs(os.path.join(GITHUB, slug), exist_ok=True)
                 with open(os.path.join(GITHUB, slug, "index.html"), "w") as f:
-                    f.write(html)
+                    f.write(page_html)
             os.makedirs(os.path.join(GITHUB, "data"), exist_ok=True)
             with open(os.path.join(GITHUB, "data", "people.json"), "w", encoding="utf-8") as f:
                 json.dump(packed, f, ensure_ascii=False, separators=(",", ":"))
