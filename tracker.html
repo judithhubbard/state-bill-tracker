@@ -2367,7 +2367,10 @@ const fmtDate = (d) => {
 // The governor's deadline, worded one way everywhere (2026-12-06, the owner's "Deadline: about Dec 16"): worked out from
 // the delivery day, so "about"; no year when it's this year's.
 const dueDay = (d) => (d && d.slice(0, 4) === isoToday().slice(0, 4) ? fmtDate(d).replace(/, \d{4}$/, "") : fmtDate(d));
-const dueWords = (d) => `Deadline: about ${dueDay(d).replace(/ /g, "\u00a0")}`;   // (the date kept on one line on a phone)
+// (Past it by more than a day, the deadline being worked out: "Deadline passed Dec 16 · action not posted yet", not a
+// deadline that seems still to come. New York's A1541B, signed Dec 16, 2026 and posted two days later; notes/todo.md.)
+const duePassed = (d) => !!d && (Date.parse(d.slice(0, 10)) - Date.parse(isoToday())) / 864e5 < -1;
+const dueWords = (d) => duePassed(d) ? `Deadline passed ${dueDay(d).replace(/ /g, "\u00a0")} · action not posted yet` : `Deadline: about ${dueDay(d).replace(/ /g, "\u00a0")}`;   // (the date kept on one line on a phone)
 const num = (n) => n.toLocaleString("en-US");
 const fmtMonth = (d) => (d ? new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, 1).toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "");
 const isoToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -3323,7 +3326,7 @@ function statusParts(b) {
     small = f.ballot && D.signed ? `${referredWord(b)} ${fmtDate(D.signed)}; sent to the voters · passed ${passedOn()}`
       : `${f.ballot ? `Sent to the voters, not ${EXEC.the}` : STATE.passedBothNote(live, b)} · passed ${passedOn()}`;
   } else if (b.stage === 4) {
-    small = live && b.due ? `Sent ${fmtDate(D.deliv)} · ${dueWords(b.due)}` : `Sent ${fmtDate(D.deliv)}`;
+    small = live && b.due ? (duePassed(b.due) ? dueWords(b.due) : `Sent ${fmtDate(D.deliv)} · ${dueWords(b.due)}`) : `Sent ${fmtDate(D.deliv)}`;
   } else if (b.stage === 5) {
     // (Only what the "Became law" label doesn't say, 2026-12-23's busyness review: "Signed · Chapter 490 · Dec 19, 2026",
     // "Without the Mayor's signature · Dec 19", not "Became law" over "Signed into law · ...".)
