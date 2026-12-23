@@ -330,7 +330,8 @@ jobs:
           done
           ls "$RUNNER_TEMP/checks"
       - name: Hand them to the publish
-        if: always()
+        # (Not from a branch: a test run, one with a pretend date among them, mustn't reach the site's times.)
+        if: always() && github.ref == 'refs/heads/main'
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
@@ -352,7 +353,8 @@ jobs:
   # out with the next quick publish).
   publish:
     needs: [plan, download]
-    if: ${{ always() && inputs.lane != 'slow' && needs.plan.outputs.any == 'yes' }}
+    # (Never from a branch: a test run's data is its own, and the publish would build main's.)
+    if: ${{ always() && inputs.lane != 'slow' && needs.plan.outputs.any == 'yes' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       actions: write

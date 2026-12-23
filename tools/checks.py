@@ -39,7 +39,7 @@ def current():
 
 def runs(hours):
     since = (datetime.now(timezone.utc) - timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    out = subprocess.run(["gh", "run", "list", "-w", "download.yml", "-L", "40", "--created", f">={since}",
+    out = subprocess.run(["gh", "run", "list", "-w", "download.yml", "-L", "40", "-b", "main", "--created", f">={since}",
                           "--json", "databaseId,createdAt"], capture_output=True, text=True, check=True).stdout
     return [r["databaseId"] for r in sorted(json.loads(out), key=lambda r: r["createdAt"])]
 
