@@ -533,6 +533,17 @@
    "minutes": 45,
    "run": "python3 states/chi/fetch.py && python3 states/chi/contacts.py",
    "note": "The City Clerk's eLMS public API (states/chi/fetch.py; no key, no robots.txt; one request a second as statebilltracker.org): the non-routine ordinances of each term in the window, each record read when its list entry changed, members, committees, meetings and agendas. A run stops a few minutes before its limit and the next resumes; the first copy (about 7,000 records) takes a few runs. contacts.py builds the members and committees from the saved records (no requests); the wards' community areas (data/chi/district_*.json) were made once by states/chi/wards.py and are in git."
+  },
+  {
+   "name": "Seattle",
+   "code": "sea",
+   "key": "sea-data-v1",
+   "paths": [
+    "data/sea"
+   ],
+   "minutes": 45,
+   "run": "python3 states/sea/fetch.py && python3 states/sea/contacts.py",
+   "note": "The Seattle City Council's Legistar Web API (states/legistar.py, states/sea/fetch.py; no key, one request a second as statebilltracker.org): the council bills of each two-year Council period in the window, each bill's histories, sponsors and member votes when it changed, members and upcoming meetings. A run stops a few minutes before its limit and the next resumes; until every bill has been read once, data/sea/incomplete keeps Seattle out of the build (the first copy, about 5,000 requests, takes a few runs). contacts.py builds the members from those records and the Council's members page (seattle.gov/council/members, once a day); the districts' neighborhoods (data/sea/district_towns.json) were made once by states/sea/districts.py and are in git."
   }
  ]
 }

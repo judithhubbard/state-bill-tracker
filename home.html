@@ -776,7 +776,7 @@ const NAMES = { AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: 
   NJ: "New Jersey", NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma",
   OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota", TN: "Tennessee",
   TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming",
-  NYC: "New York City", CHI: "Chicago" };
+  NYC: "New York City", CHI: "Chicago", SEA: "Seattle" };
 // The states built in this run (the list's links, "ca/"), and their party control ({ca: {dots: [[party, supermajority] x3], title}}).
 const built = {};
 for (const a of document.querySelectorAll(".allst a")) built[a.getAttribute("href").replace(/\/.*$/, "").toUpperCase()] = a.getAttribute("href");
@@ -825,7 +825,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const tiles = document.getElementById("tiles");
 // Cities on the map as dots (the CSS's .cdot): D.C.'s tile, whichever view drew it, becomes one (keeping its hover, its
 // panel in an issue and its link); a city inside a state's tile (CITY_IN) gets a link of its own over the corner.
-const CITY_IN = { NYC: "NY", CHI: "IL" };
+const CITY_IN = { NYC: "NY", CHI: "IL", SEA: "WA" };
 function placeCities() {
   const dc = tiles.querySelector('[data-st="dc"]:not(.cdot)');
   if (dc) {
@@ -1918,7 +1918,7 @@ drawMine();
   // "New York · A 56B", "NYC Council · Int 966", "D.C. Council · B 46"), and All · States · Congress · Cities chips when
   // the results come from more than one level. D.C. is a city here, as on the front page's list.
   const levelOf = (st) => (st === "us" ? "congress" : st.length === 3 || st === "dc" ? "cities" : "states");
-  const CITY_NAMES = { dc: "D.C. Council", nyc: "NYC Council", chi: "Chicago Council" };
+  const CITY_NAMES = { dc: "D.C. Council", nyc: "NYC Council", chi: "Chicago Council", sea: "Seattle Council" };
   const placeLabel = (st) => CITY_NAMES[st] || stateName(st);
   // (The number search and the words' folding: status.js's BillSearch, shared with the list editor's search.)
   const { fold, STOP, WORDY, stem, numbersIn, numScore } = BillSearch;

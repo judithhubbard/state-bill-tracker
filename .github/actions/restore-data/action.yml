@@ -338,6 +338,12 @@ runs:
         path: "data/chi"
         key: chi-data-v1-latest
         restore-keys: chi-data-v1-
+    - name: Restore Seattle
+      uses: actions/cache/restore@v4
+      with:
+        path: "data/sea"
+        key: sea-data-v1-latest
+        restore-keys: sea-data-v1-
     - name: Restore Iowa
       uses: actions/cache/restore@v4
       with:

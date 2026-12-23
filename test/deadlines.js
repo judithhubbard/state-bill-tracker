@@ -322,6 +322,13 @@ const CASES = {
       [2026, "2026-11-12", "2026-12-12", "Int 0891-2026: sent November 12, adopted December 12"],
     ],
   },
+  sea: {
+    rule: "The Seattle City Clerk's \"How a Bill Becomes a Law\" (City Charter, Art. IV, sec. 12): after the Council passes a bill it goes to the Mayor, who signs it, lets it become law unsigned, or vetoes it, and \"regardless of the action the Mayor takes, the Bill is submitted to the City Clerk within 10 calendar days\". Cases are bills' own records (Legistar, read 2026-12-23).",
+    cases: [
+      [2026, "2026-10-23", "2026-11-02", "CB 121283: submitted for the Mayor's signature October 23, vetoed November 2, the tenth day"],
+      [2026, "2026-11-13", "2026-11-23", "CB 121276: submitted November 13 (signed the same day)"],
+    ],
+  },
   chi: {
     rule: "65 ILCS 20/21-16 (the Revised Cities and Villages Act of 1941): the Mayor returns a vetoed ordinance with objections to the Council, which may pass it again by two-thirds of the alderpersons elected (34 of 50). No count of days from delivery: an ordinance not vetoed stands once the Council's next meeting passes without a veto read (states/chi/convert.py's veto_window_closed()), so the profile's govDeadline gives none.",
     cases: [

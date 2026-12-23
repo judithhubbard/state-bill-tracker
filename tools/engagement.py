@@ -25,7 +25,7 @@ NAMES = {
     "ny": "New York", "nc": "North Carolina", "nd": "North Dakota", "oh": "Ohio", "ok": "Oklahoma", "or": "Oregon",
     "pa": "Pennsylvania", "ri": "Rhode Island", "sc": "South Carolina", "sd": "South Dakota", "tn": "Tennessee",
     "tx": "Texas", "ut": "Utah", "vt": "Vermont", "va": "Virginia", "wa": "Washington", "wv": "West Virginia",
-    "wi": "Wisconsin", "wy": "Wyoming", "dc": "DC", "us": "Congress", "nyc": "NYC", "chi": "Chicago"}
+    "wi": "Wisconsin", "wy": "Wyoming", "dc": "DC", "us": "Congress", "nyc": "NYC", "chi": "Chicago", "sea": "Seattle"}
 SITE = "https://statebilltracker.org"
 
 # What people did, in the order of the steps: (label, note, test on the event's name). None: not counted by the site.
