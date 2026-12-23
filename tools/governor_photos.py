@@ -28,7 +28,7 @@ WIDTH = 240
 PRESIDENT = "Q11696"
 # Places whose executive isn't a state's governor (2026-12-21, the owner: no photo of New York City's Mayor): the office's
 # Wikidata item, held (P39) by the person in legislatures.json's "governor".
-MAYORS = {"dc": "Q5190572", "nyc": "Q785304", "chi": "Q1760078"}
+MAYORS = {"dc": "Q5190572", "nyc": "Q785304", "chi": "Q1760078", "sea": "Q32945293"}
 # Names that more than one person fits, settled by eye: name -> Wikidata id.
 PICK = {"David Crowley": "Q28151883"}  # Milwaukee County Executive, born 1986 (not the Cincinnati council member, 1937)
 

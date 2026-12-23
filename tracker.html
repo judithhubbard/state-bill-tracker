@@ -2459,7 +2459,14 @@ function pocketNote(b) {
 }
 // A vetoed bill's dated sentence under its road, where standNote() dates the steps of a bill still moving: "Vetoed on Jun
 // 17, 2026." (The decided bill's grey box below no longer says it.)
-const vetoDay = (b) => (b.stage === 6 && b.dates.vetoed ? `<p class="rwnote stand">Vetoed by ${EXEC.the} on ${fmtDate(b.dates.vetoed)}.</p>${overrideRoad(b)}` : "");
+const vetoDay = (b) => (b.stage === 6 && b.dates.vetoed ? `<p class="rwnote stand">Vetoed by ${EXEC.the} on ${fmtDate(b.dates.vetoed)}.${uniOverride(b)}</p>${overrideRoad(b)}` : "");
+// One house's vote on the override, said after the veto (2026-12-23: Seattle's CB 121283, "Vetoed by the Mayor" alone hid
+// the Council's 5-4 that fell short; overrideSteps() draws two houses' votes only).
+function uniOverride(b) {
+  const v = UNI ? vetoVotes(b).pop() : null;
+  // (Still vetoed, so the vote fell short, whatever its yes and no: an override needs more than half.)
+  return v ? ` The override failed, ${v.yes}–${v.no}, on ${fmtDate(v.date)}.` : "";
+}
 // The override, while one is under way or after one was tried (2026-12-17, the owner, on Congress's H.R. 185): its own
 // short row under the road, "OVERRIDE  [✓ House 415–5] — [Senate] — Law", each house's vote in the order taken; the
 // house that votes next outlined in gold. (A row of its own: two more steps on the road would be too wide for a phone.)

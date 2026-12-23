@@ -164,8 +164,16 @@ def title_of(m):
         for p in parts[1:]:
             m = re.search(r"\b(?:Code|Ordinance \d+|Chapters? [\w.]+|Sections? [\w.]+),? to (?!the\b|a\b|an\b)([a-z].{10,})$", p)
             if m:
-                return f"{out[0]}, to {m.group(1)}"
-    return "; ".join(out)
+                return cut(f"{out[0]}, to {m.group(1)}")
+    return cut("; ".join(out))
+
+
+def cut(t, most=170):
+    """A short title kept to about two lines in the list (2026-12-23: a long second clause made rows of seven lines):
+    cut at the last word before `most` characters, with "…"."""
+    if len(t) <= most + 20:
+        return t
+    return t[:most].rsplit(" ", 1)[0].rstrip(",;") + "…"
 
 
 def record(session, m, d):
@@ -215,6 +223,8 @@ def record(session, m, d):
         elif k in ("sustained", "override") and rc:
             v = vote_of(rc, day, "Veto override", "F")
             if v:
+                # (Its outcome said, not taken from more yes than no: CB 121283's 5-4 fell short of the 6 needed.)
+                v.append("P" if k == "override" else "F")
                 votes.append(v)
                 tally = f", {v[4]}-{v[5]} (6 needed)"
         the = "the full Council" if comm == "Council" else f"the {comm} Committee" if comm else "committee"
