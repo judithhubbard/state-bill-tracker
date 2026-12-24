@@ -461,6 +461,11 @@ def build(gp, cr, gs, em, now, span=None):
     week_from = max(monday, first)
     uday = unique_days("day")
     back_days = unique_days("day", returning=True)
+    # (A day's visitors are at least its new browsers, visit/first: until 2026-12-24 a page sent its four counts at once
+    # and the last, unique/..., often didn't arrive (Dec 24 had 2 visit/first and no unique/...). site_meta.counter_tag()
+    # now spaces them and sends unique/ first.)
+    for d, k in ((ev.get("visit/first") or {}).get("days") or {}).items():
+        uday[d] = max(uday.get(d, 0), k)
     back_wk = sum(n for d, n in back_days.items() if d >= week_from.isoformat())
     if whole:
         glance.append(("Visitors this week", in_period("week", week_from), f"each browser once, since {short(week_from.isoformat())}", "who-came"))
