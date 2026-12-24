@@ -446,6 +446,9 @@ async function stats(req, env, now) {
     follow: await one("SELECT (SELECT COUNT(*) FROM bills) bills, (SELECT COUNT(DISTINCT person) FROM bills) bill_people, (SELECT COUNT(DISTINCT person) FROM lists) list_people, (SELECT COUNT(DISTINCT slug) FROM lists) lists, (SELECT COUNT(DISTINCT person) FROM members) member_people, (SELECT COUNT(DISTINCT member) FROM members) members, (SELECT COUNT(DISTINCT bill) FROM follows) followed"),
     tallies: await all("SELECT k, n FROM hits WHERE k LIKE 'sent%' OR k LIKE 'mail%' OR k LIKE 'unsub%' OR k LIKE 'short%' ORDER BY k"),
     blocked: await all("SELECT day, why, COUNT(*) n FROM blocked GROUP BY day, why ORDER BY day"),
+    // (The mornings that ran to their last round, newest first: shortfall()'s warned<day>, for check_site.py's daily
+    // check that the emails still go out. 2026-12-23.)
+    rounds: (await all("SELECT substr(k, 7) day FROM hits WHERE k LIKE 'warned%' ORDER BY k DESC LIMIT 7")).map((r) => r.day),
   });
 }
 

@@ -647,6 +647,40 @@ def compact_table():
 
 compact_table()
 
+
+# The bill emails still go out (the owner, 2026-12-23): the email Worker's counts (GET /emails/stats, ALERTS_STATS_KEY)
+# list the mornings that ran to their last round (13:55 UTC, its shortfall() step). None yesterday or today: the Worker's
+# morning stopped (a problem). A morning that left people with news unsent (the daily cap, or the morning ran out): a
+# problem too, since they're the emails people asked for.
+def emails_sent():
+    import urllib.request
+    key = os.environ.get("ALERTS_STATS_KEY") or ""
+    if not key:
+        try:
+            key = open(os.path.expanduser("~/.alerts_stats_key")).read().strip()
+        except OSError:
+            warnings.append("The bill emails not checked (no ALERTS_STATS_KEY)")
+            return
+    try:
+        req = urllib.request.Request("https://statebilltracker.org/emails/stats", headers={"Authorization": "Bearer " + key, "User-Agent": "statebilltracker.org"})
+        d = json.load(urllib.request.urlopen(req, timeout=60))
+    except Exception as e:
+        problems.append(f"The bill emails: the email Worker's counts couldn't be read ({type(e).__name__}): is the Worker up?")
+        return
+    if "rounds" not in d:
+        warnings.append("The bill emails not checked: the email Worker hasn't been uploaded since its counts gained \"rounds\" (alerts_worker/: wrangler deploy)")
+        return
+    day = date.fromisoformat(d["day"])
+    if not d["rounds"] or date.fromisoformat(d["rounds"][0]) < day - timedelta(days=1):
+        problems.append(f"The bill emails: the email Worker's morning hasn't run to its end since {d['rounds'][0] if d['rounds'] else 'it started keeping count'} (its cron, 11:00-13:55 UTC)")
+        return
+    for t in d.get("tallies", []):
+        if t["k"] == f"short{d['rounds'][0]}:people" and t["n"]:
+            problems.append(f"The bill emails: {t['n']} people with news got no email on {d['rounds'][0]} (the daily cap or the morning ran out; the site's inbox has the note)")
+
+
+emails_sent()
+
 report = ("## Problems\n\n" + "\n".join(f"- {p}" for p in problems) + "\n") if problems else "## Data looks sound\n"
 if known:
     report += "\n## Known waits (the owner knows; not failing the run)\n\n" + "\n".join(f"- {k}" for k in known) + "\n"

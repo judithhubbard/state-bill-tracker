@@ -326,6 +326,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           LISTS_ADMIN_TOKEN: ${{ secrets.LISTS_ADMIN_TOKEN }}
+          ALERTS_STATS_KEY: ${{ secrets.ALERTS_STATS_KEY }}
         run: python3 check_site.py
 
       # Each state's governor's deadline (profile.js's govDeadline()) against its constitution's rule (test/deadlines.js).

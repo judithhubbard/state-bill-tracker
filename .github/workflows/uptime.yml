@@ -1,0 +1,26 @@
+# Every hour: is the site up? (tools/uptime.py; the owner, 2026-12-23.) One page of each kind, the status file and the two
+# Workers; a part failing twice, 3 minutes apart, fails the run, so GitHub emails the owner. It changes nothing.
+# Run by hand: gh workflow run uptime.yml
+name: Is the site up
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: tools/uptime.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python3 tools/uptime.py
