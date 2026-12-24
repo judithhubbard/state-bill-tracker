@@ -253,6 +253,13 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   state's preview, not the bill's: add its name. Checked after: NY, US, TX, CA, WY bills as a browser (stored), as
   facebookexternalhit and Googlebot (built); a 2017 bill goes to the 2017 page (its tab title then the session's, not the
   bill's: to fix).
+  **The cities (2026-12-24):** the rule's `substring(path, 1, 3)` takes two letters, so people opening a New York City
+  bill's address got New York State's page and Chicago's and Seattle's got "Page not found" (search engines, let through,
+  got the right pages; the site's own checks, named statebilltracker, never saw it). Now "Stored bill pages" ends `and not
+  starts_with(http.request.uri.path, "/nyc/")` (and "/chi/", "/sea/"), and a second rule, "Stored bill pages (cities)",
+  matches `starts_with(path, "/nyc/bill/")` (or chi, sea) with the same crawler list and rewrites to `concat("/",
+  substring(http.request.uri.path, 1, 4), "/data/billpage/")`. **A new place with a three-letter code goes in both
+  rules.** tools/uptime.py fetches a state's and each city's bill page as a browser every hour.
 
 - **The usage watch (2026-12-14, the owner):** .github/workflows/usage-watch.yml runs tools/cf_usage.py every 30 minutes
   and fails (GitHub emails the owner) once a day at each of 25% (before noon UTC), 50% and 75% of the 100,000 runs. Each

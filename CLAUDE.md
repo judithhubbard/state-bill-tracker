@@ -88,7 +88,8 @@ Copy states/nj or states/va and decide each of these: in profile.py, `YEARS`, `L
 `calendar`/`calendarDays`, `tracks`/`unsigned`/`override` (How's picture, `renderHowPic()`: "twins" or "relay"; what a
 bill the governor doesn't sign does, as `law` and `dies` lines with a tip; Nebraska's `trackVote`); and write how.html
 and weighin.html. Add an entry in `.github/states.json` and a restore step in .github/actions/restore-data/action.yml (check_site.py fails if one
-is missing). Then run the review: record every tab, Statistics section, How section, bill panels at each stage and a
+is missing). A place with a three-letter code (a city) also goes in both Cloudflare "Stored bill pages" rules and
+tools/uptime.py's browser checks (docs/hosting.md). Then run the review: record every tab, Statistics section, How section, bill panels at each stage and a
 watchlist, and grep the text for other states' names and rules. Statistics' pictures must say something: if Partners
 or Topics is scattered dots, use the small-body tables or a new rule, not a label fix (docs/features.md, 2026-12-24).
 
