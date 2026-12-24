@@ -382,7 +382,7 @@ def agendas():
                 canceled.add(((c.get("id") or "").upper(), mtg_stamp(m.get("mtgTime"))))
     first, last = date.fromordinal(date.today().toordinal() - 1).isoformat(), \
         date.fromordinal(date.today().toordinal() + 21).isoformat()
-    out, raw, n, failed = {}, {}, 0, 0
+    out, raw, n, failed, row = {}, {}, 0, 0, 0
     for m in cal:
         when, mid = m.get("mtgTime") or "", m.get("mtgID")
         com = re.search(r"com=(\w+)", m.get("link") or "")
@@ -398,7 +398,14 @@ def agendas():
             break
         if d is None:
             failed += 1
+            row += 1
+            # (Three meetings in a row unanswered: the route is down, not one meeting. The January dry run, 2026-12-23:
+            # 104 meetings each tried four times, timing out, ran the whole download out of its 85 minutes.)
+            if row >= 3:
+                print(f"agendas: agencal not answering ({row} meetings in a row); stopped", flush=True)
+                break
             continue
+        row = 0
         n += 1
         raw[mid] = d
         for key in bills_in(d, []):

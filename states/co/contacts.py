@@ -76,6 +76,11 @@ def build(year):
 
 
 def main(year):
+    # (A session not opened yet has no member list: kept the last contacts, not a failed download. The January dry
+    # run, 2026-12-23: this crash stopped the job's step, so its "checked" time stood still until the session opened.)
+    if not os.path.exists(os.path.join(P.DATA, str(year), "members.json")):
+        print(f"{year}: no member list yet (the session hasn't opened); kept the last contacts")
+        return
     out = build(year)
     if len(out["people"]) < 90:
         raise SystemExit(f"only {len(out['people'])} legislators; kept the last contacts")
