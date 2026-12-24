@@ -34,7 +34,7 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   `npx -y wrangler@4.152.0 pages deploy <repo>/_site --project-name=statebilltracker --branch=main --commit-dirty=true`.
 - **Launched 2026-11-21.** statebilltracker.org is a Cloudflare zone in the owner's account (nameservers aurora and randall
   .ns.cloudflare.com, set at Porkbun; registration stays at Porkbun) with the Pages project's custom domains
-  statebilltracker.org and www.statebilltracker.org; statebilltracker.pages.dev serves the same files. statebilltracker.com
+  statebilltracker.org and www.statebilltracker.org; statebilltracker.pages.dev serves the same files. **www forwards to the root (2026-12-23, the owner):** a Cloudflare Redirect Rule (the "Redirect from WWW to root" template, 301, query string kept): Search Console had found the www copies and left them "Crawled - currently not indexed" as duplicates. (The dashboard warned the www record might not be proxied; it is, as a Pages custom domain: the warning was wrong.) statebilltracker.com
   forwards with a Porkbun 302 (path kept). publish.yml builds with SITE_BASE=https://statebilltracker.org/ and LAUNCHED=1
   (search engines allowed, GoatCounter on). **New York moved here 2026-11-22:** albanybilltracker.org (the
   AlbanyBillTracker repo's main, merged from move-to-statebilltracker) now serves only forwarding pages that carry each
