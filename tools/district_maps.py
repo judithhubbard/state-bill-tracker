@@ -10,6 +10,10 @@ Cities, from the outlines each publishes (data/<city>/geo/, not in git):
   Seattle: data/sea/geo/districts.geojson (the City's GIS, states/sea/districts.py), C_DISTRICT.
   New York City: data/nyc/geo/districts.geojson (NYC Open Data 872g-cjhh, Council districts clipped to the shoreline).
   Chicago: data/chi/geo/wards.geojson (data.cityofchicago.org p293-wvbd, states/chi/wards.py).
+  DC: data/dc/geo/wards.geojson (DC GIS, Wards from 2022, CC BY 4.0: maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/
+  Administrative_Other_Boundaries_WebMercator/MapServer/53/query?where=1%3D1&outFields=WARD,NAME&outSR=4326&f=geojson).
+Congress (--congress): the Census's 119th Congress districts and its state outlines (cb_2024_us_cd119_500k, cb_2024_us_
+  state_500k), Alaska and Hawaii moved beside the lower 48 (usa()).
 States, from the Census Bureau's cartographic boundary files for 2024 (www2.census.gov/geo/tiger/GENZ2024/shp/
 cb_2024_us_sldu_500k.zip and cb_2024_us_sldl_500k.zip, unzipped into CENSUS_DIR/sldu and CENSUS_DIR/sldl; read with
 pyshp), matched to the live site's data/seats.json: by number, else by the district's name where the members list names
@@ -24,7 +28,7 @@ from collections import defaultdict
 
 HERE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 CITIES = {"sea": ("districts.geojson", "C_DISTRICT", "C"), "nyc": ("districts.geojson", "coundist", "I"),
-          "chi": ("wards.geojson", "ward", "O")}
+          "chi": ("wards.geojson", "ward", "O"), "dc": ("wards.geojson", "WARD", "B")}
 BOX = 600       # the longer side, in the map's units
 TOL = 0.9       # simplification, in those units (about a pixel at full size)
 MIN_AREA = 12   # pieces smaller than this (islets) are left out, unless a district has nothing bigger
@@ -58,28 +62,57 @@ def area(r):
     return abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(r, r[1:] + r[:1]))) / 2
 
 
-def draw(shapes):
-    """{key: [ring, ...]} in lon/lat (outer rings and holes alike) -> {"w", "h", "d": {key: path}, "c": {key: [x, y]}}."""
+def albers(lon, lat, lon0=-96, lat0=37.5, p1=29.5, p2=45.5):
+    """Albers equal-area conic, in radians of the earth (x east, y north)."""
+    r = math.radians
+    n = (math.sin(r(p1)) + math.sin(r(p2))) / 2
+    C = math.cos(r(p1)) ** 2 + 2 * n * math.sin(r(p1))
+    rho = lambda la: math.sqrt(max(C - 2 * n * math.sin(r(la)), 0)) / n
+    th = n * r(lon - lon0)
+    return rho(lat) * math.sin(th), rho(lat0) - rho(lat) * math.cos(th)
+
+
+def usa(lon, lat):
+    """The 50 states and DC as on most U.S. maps: Alaska shrunk and Hawaii moved, both beside the lower 48's southwest."""
+    if lat > 50 and lon < -129:  # Alaska
+        x, y = albers(lon, lat, -154, 50, 55, 65)
+        return x * 0.35 - 0.228, y * 0.35 - 0.235
+    if lat < 24 and lon < -150:  # Hawaii
+        x, y = albers(lon, lat, -157, 20, 8, 18)
+        return x - 0.1, y - 0.2
+    return albers(lon, lat)
+
+
+def draw(shapes, proj=None):
+    """{key: [ring, ...]} in lon/lat (outer rings and holes alike) -> {"w", "h", "d": {key: path}, "c": {key: [x, y]}}.
+    proj: (lon, lat) -> (x, y north), else lon/lat scaled at the middle latitude."""
     allpts = [p for rings in shapes.values() for r in rings for p in r]
-    lat0 = sum(p[1] for p in allpts) / len(allpts)
-    k = math.cos(math.radians(lat0))
-    xs, ys = [p[0] * k for p in allpts], [-p[1] for p in allpts]
+    if not proj:
+        k = math.cos(math.radians(sum(p[1] for p in allpts) / len(allpts)))
+        proj = lambda x, y: (x * k, y)
+    shapes = {key: [[proj(x, y) for x, y in r] for r in rings] for key, rings in shapes.items()}
+    xs, ys = [p[0] for rings in shapes.values() for r in rings for p in r], [-p[1] for rings in shapes.values() for r in rings for p in r]
     x0, y0, w, h = min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
     s = BOX / max(w, h)
     out, cent = {}, {}
     for key, rings in shapes.items():
         parts, big, bigA = [], None, 0
-        proj = [[((x * k - x0) * s, (-y - y0) * s) for x, y in r] for r in rings]
+        proj = [[((x - x0) * s, (-y - y0) * s) for x, y in r] for r in rings]
         top = max((area(p) for p in proj), default=0)
+        # (A small district keeps more of its shape, for the close-up on its member's page: tracker.html's distBox().)
+        allp = [p for r in proj for p in r] or [(0, 0)]
+        dim = max(max(p[0] for p in allp) - min(p[0] for p in allp), max(p[1] for p in allp) - min(p[1] for p in allp))
+        tol = min(TOL, max(dim / 30, 0.08))
         for pts in proj:
             a = area(pts)
-            if a < MIN_AREA and a < top:
+            if a < MIN_AREA and a < top and a < (dim * dim) / 50:
                 continue
             if a > bigA:
                 big, bigA = pts, a
-            pts = simplify(pts, TOL)
+            pts = simplify(pts, tol)
             if len(pts) >= 4 or (len(pts) >= 3 and a == top):
-                parts.append("M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in pts) + "Z")
+                f = 2 if tol < 0.3 else 1
+                parts.append("M" + "L".join(f"{x:.{f}f},{y:.{f}f}" for x, y in pts) + "Z")
         out[key] = "".join(parts)
         if big:  # (the label's place: the largest piece's centroid)
             A = cx = cy = 0
@@ -91,7 +124,16 @@ def draw(shapes):
     return {"w": round(w * s), "h": round(h * s), "d": {x: out[x] for x in order}, "c": cent}
 
 
+# The last year a map's lines hold, where they're known to change (the owner, 2026-12-24): build_data.py's dist_maps()
+# leaves a map out of a session after it, so a redrawn chamber shows no map until it's drawn again, not a wrong one.
+# Update it with the map (notes/todo.md, "District maps in January 2027").
+UNTIL = {("us", "H"): 2026,  # (Congress's 120th districts: Texas, California, Missouri, North Carolina, Ohio, Utah redrew)
+         ("mi", "S"): 2026}  # (Detroit-area Senate districts redrawn, first used in the 2026 election)
+
+
 def save(st, house, res):
+    if (st, house) in UNTIL:
+        res["until"] = UNTIL[(st, house)]
     path = os.path.join(HERE, "states", st, f"district_map_{house}.json")
     json.dump(res, open(path, "w"), separators=(",", ":"))
     print(st, house, len(res["d"]), "districts", f"{res['w']}x{res['h']}", os.path.getsize(path), "bytes")
@@ -168,9 +210,38 @@ def states(only):
             save(st, h, draw(shapes))
 
 
+def congress():
+    """Congress (/us/): the House by district (seats.json's key: the state's code times 100 plus the district, 0 for one
+    at large or a delegate), the Senate by state (the state's code); the 50 states and DC, without the territories."""
+    import shapefile, glob
+    def read(kind):
+        r = shapefile.Reader(glob.glob(os.path.join(os.environ["CENSUS_DIR"], kind, "*.shp"))[0])
+        flds = [f[0] for f in r.fields[1:]]
+        for sr in r.iterShapeRecords():
+            d = dict(zip(flds, sr.record))
+            if int(d["STATEFP"]) > 56 or not sr.shape.points:
+                continue
+            pts, parts = sr.shape.points, list(sr.shape.parts) + [len(sr.shape.points)]
+            rings = [pts[a:b] for a, b in zip(parts, parts[1:])]
+            if d["STATEFP"] == "02":
+                rings = [[(x - 360 if x > 0 else x, y) for x, y in rg] for rg in rings]
+            if d["STATEFP"] == "15":  # (Hawaii without its uninhabited northwestern islands, past Kauai and Niihau)
+                rings = [rg for rg in rings if min(x for x, _ in rg) > -161]
+            yield d, rings
+    house = {}
+    for d, rings in read("cd119"):
+        cd = d["CD119FP"]
+        house[str(int(d["STATEFP"]) * 100 + (0 if cd in ("00", "98") else int(cd)))] = rings
+    save("us", "H", draw(house, usa))
+    senate = {str(int(d["STATEFP"])): rings for d, rings in read("state") if d["STATEFP"] != "11"}
+    save("us", "S", draw(senate, usa))
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
-    if args and args[0] == "--states":
+    if args and args[0] == "--congress":
+        congress()
+    elif args and args[0] == "--states":
         states(args[1:] or sorted(json.load(urllib.request.urlopen(urllib.request.Request(
             "https://statebilltracker.org/status.json", headers={"User-Agent": "statebilltracker.org"})))))
     else:

@@ -2631,9 +2631,14 @@ issue's line in the column (fiFresh()). Bill emails don't cover followed issues 
   table) and on each member's page (their district filled; citywide seats the whole city; a district under a fifteenth
   of the map drawn close up with its neighbors, `distBox()`). Cities from their open data; states from the Census's 2024
   cartographic boundary files (SLDU/SLDL), matched to seats.json by number or district name, Maryland's 1A/1B as one,
-  vacant seats' districts drawn as "_<name>". Left out: Mississippi (the Census has 2 more districts a chamber: check for
-  a redistricting), Congress and DC (to do: CD119 and the wards). New Hampshire's House is drawn without its 39
+  vacant seats' districts drawn as "_<name>". Left out: Mississippi (districts redrawn for its 2025 special elections,
+  after the Census's May 2024 plans). New Hampshire's House is drawn without its 39
   floterial seats (no map on those members' pages). A chamber with a seat that has no outline is left out and printed.
+  Congress (`--congress`): the Census's 119th districts (keys: state code × 100 + district, 0 at large or a delegate;
+  territories have no map) and states for the Senate, Alaska and Hawaii moved beside the lower 48 (`usa()`). DC: its 2022
+  wards (DC GIS, CC BY 4.0); at-large members show the whole city. Shown only for the current session; a file's "until"
+  (`UNTIL` in the tool: Congress's House and Michigan's Senate, 2026) drops it from later sessions, so a redrawn chamber
+  shows no map rather than a wrong one (build_data.py's `dist_maps(session)`). Past sessions' maps: notes/todo.md.
   Made once by hand; again after a redistricting.
 - **The signing memo first:** "Signed with an approval memo" / "Signed with changes to come" opens the bill's panel, under
   its title (signingMemo()). A governor thanked by the follow-up prompt isn't offered again in "Thank lawmakers".

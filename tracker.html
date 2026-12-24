@@ -658,7 +658,7 @@ table.oc th { vertical-align: bottom; }
 .legs-body.over { flex-direction: column; gap: 4px; } .legs-body.over .distmap { flex: none; width: 100%; position: static; }
 .legs-body.over .distmap svg { max-height: 380px; } .legs-body.over .legs-scroll { width: 100%; }
 .distmap path { fill: var(--sheet); stroke: var(--ink-2); stroke-width: .8; vector-effect: non-scaling-stroke; cursor: pointer; }
-.distmap path.on { fill: var(--navy); }
+.distmap path.on { fill: var(--navy); } .distmap svg.zoom path:not(.on) { stroke-opacity: .4; }
 .distmap path.hl { fill: color-mix(in srgb, var(--navy) 55%, var(--sheet)); }
 .distmap text { font: 700 20px var(--body); fill: var(--ink); text-anchor: middle; pointer-events: none; }
 .legtab tr.hl td { background: color-mix(in srgb, var(--navy) 12%, transparent); }
@@ -3884,7 +3884,7 @@ const DIST_MAP_P = {};
 const distHas = (h) => !!ROOT && (DATA.distMaps || []).includes(h);
 const loadDistMap = (h) => (DIST_MAP_P[h] ||= fetch(new URL(`data/district_map_${h}.json`, ROOT)).then((r) => (r.ok ? r.json() : null)).catch(() => null));
 // (A small district on a member's page, Boston's in Massachusetts's, is drawn with its neighbors around it, not as a speck:
-// a district under a fifteenth of the map's width is shown four times its size, at least a tenth of the map.)
+// a district under a fifteenth of the map's width is shown five times its size, at least a fortieth of the map.)
 function distBox(m, on) {
   const nums = (m.d[on] || "").match(/-?[\d.]+/g);
   if (!nums) return null;
@@ -3892,7 +3892,7 @@ function distBox(m, on) {
   for (let i = 0; i + 1 < nums.length; i += 2) { const x = +nums[i], y = +nums[i + 1]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   const big = Math.max(m.w, m.h), dim = Math.max(x1 - x0, y1 - y0);
   if (dim > big / 15) return null;
-  const s = Math.max(dim * 4, big / 10), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w = s * 1.4;
+  const s = Math.max(dim * 5, big / 40), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w = s * 1.4;
   return [cx - w / 2, cy - s / 2, w, s];
 }
 function distSvg(m, on, label, h) {
@@ -13925,12 +13925,12 @@ function renderPerson(L, past) {
     </aside>`;
   $("person").hidden = false;
   pcMistake(L.label);
-  // (Their district filled; a citywide seat, the whole city; a seat with no outline (New Hampshire's floterial seats),
-  // no map.)
+  // (Their district filled; a citywide or at-large seat, the whole city; a seat with no outline (New Hampshire's floterial
+  // seats, Congress's territories' delegates), no map.)
   if (distHas(L.house) && !past) loadDistMap(L.house).then((m) => {
     const el = $("pcMap");
     if (!m || !el) return;
-    const k = String(L.district), on = m.d[k] ? k : STATE.city ? "all" : "";
+    const k = String(L.district), on = m.d[k] ? k : STATE.city || /at-large|citywide/i.test(DNAME(L.house, k) || "") ? "all" : "";
     if (!on) return;
     el.innerHTML = `<p class="pc-cap">${on === "all" ? "Citywide" : esc(String(DNAME(L.house, L.district) || `District ${k}`).replace(/ \(.*\)$/, ""))}</p>${distSvg(m, on, `${L.name}'s district`, L.house)}`;
     el.hidden = false;

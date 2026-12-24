@@ -3640,10 +3640,22 @@ def seat_label(house, district):
     return f"District {district}"
 
 
-def dist_maps():
-    """The chambers with a district map (tools/district_maps.py), as house letters."""
+def dist_maps(session=None):
+    """The chambers with a district map (tools/district_maps.py), as house letters; with session, only maps whose lines
+    still hold in its first year (the file's "until", where the lines are known to change: a redrawn chamber shows no map
+    until it's drawn again, not a wrong one)."""
     d = os.path.join(HERE, "states", STATE)
-    return sorted(m.group(1) for f in (os.listdir(d) if os.path.isdir(d) else []) if (m := re.fullmatch(r"district_map_([A-Z])\.json", f)))
+    out = []
+    for f in sorted(os.listdir(d) if os.path.isdir(d) else []):
+        m = re.fullmatch(r"district_map_([A-Z])\.json", f)
+        if not m:
+            continue
+        if session:
+            until = re.search(rb'"until":\s*(\d{4})', open(os.path.join(d, f), "rb").read()[-200:])
+            if until and int(str(session)[:4]) > int(until.group(1)):
+                continue
+        out.append(m.group(1))
+    return out
 
 
 def write_seats(session, legs):
@@ -5009,7 +5021,7 @@ def compute(prev=None):
                and os.path.exists(getattr(P, "TOWNS_PATH", "")) else {}),
             # Districts with names (Massachusetts): {"S": {"3": "1st Middlesex"}, "H": {...}}, keyed by the seat number.
             **({"districtNames": json.load(open(P.DISTRICT_NAMES_PATH))} if session == current and os.path.exists(getattr(P, "DISTRICT_NAMES_PATH", "")) else {}),
-            **({"distMaps": dist_maps()} if session == current and dist_maps() else {}),
+            **({"distMaps": dist_maps(session)} if session == current and dist_maps(session) else {}),
         }
         # Certified results of amendments and measures sent to the voters (ballot_results()), on any session's page.
         # (And what the records themselves say took an amendment off the ballot: r["offBallot"], ballot_of().)
