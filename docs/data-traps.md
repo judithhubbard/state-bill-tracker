@@ -1341,3 +1341,11 @@ legislature's statement under it: 3,968 of Indiana's 4,000 bill pages, about 31,
 Indiana, Mississippi, Vermont, South Dakota, Montana, Delaware, Pennsylvania ...). `seo_record()` now takes the statement
 when the summary is only the enacting title (`ENACTING_ONLY`). Check: data_check.py LOOKs when over 20% of a session's
 bills have only the enacting title and no statement (a second source is worth a look).
+
+## Scheduled hearings shown as done; a committee named "None" (2026-12-24)
+
+North Dakota's 2027 prefiled bills carry January hearings in their Hearings list; the converter put every hearing in the
+history, so 24 bills showed steps dated after today, and the API names the committee of the Senate's 56 budget hearings
+"None" (the string), which went onto agendas as a committee. Now a hearing still to come goes only on the agenda, and a
+"None" committee is taken from the room (`hearing_committee()`, states/nd/NOTES.md). Checks: data_check.py's
+future-dated history lines and agenda entry format (both caught it in the publish checks).

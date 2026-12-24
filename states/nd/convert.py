@@ -535,9 +535,10 @@ def record(session, b, p, amendment, chapters, rolls, by_bill, seat, members):
         steps.append((d, h or "G", t, "other"))
     # Hearings, from the bill's own list (the actions' "Committee Hearing 09:00" lines don't name the committee).
     for x in b.get("hearings") or []:
-        cn = text((x.get("committee") or {}).get("name"))
+        cn = hearing_committee(session, x)
         m = re.match(r"(House|Senate|Joint) (.+)$", cn)
-        if x.get("type") == "Bill Hearing" and m and x.get("date") and not re.search(r"cancel", text(x.get("description")), re.I):
+        # One still to come is on the agenda (agendas()), not in the history.
+        if x.get("type") == "Bill Hearing" and m and x.get("date") and x["date"][:10] <= date.today().isoformat() and not re.search(r"cancel", text(x.get("description")), re.I):
             hh = CHAMBER.get(m.group(1), origin)
             steps.append((x["date"][:10], hh, f"Hearing in the {m.group(1) + ' ' if m.group(1) == 'Joint' else ''}{re.sub(r' - .*', '', m.group(2))} Committee"
                           , "hearing"))
@@ -955,6 +956,31 @@ def videos(session):
     return renumbered(session, out)
 
 
+_ROOMS = {}
+
+
+def hearing_committee(session, x):
+    """A hearing's committee ("Senate Appropriations - Human Resources Division"). The API writes "None" for some, such
+    as the Senate's January 2027 budget hearings, held before the Senate's Appropriations divisions were entered: those
+    take the committee that alone used the same room in the session before (Harvest, Red River and Sakakawea held only
+    Senate Appropriations and its divisions in 2025), named without the division."""
+    cn = text((x.get("committee") or {}).get("name"))
+    if cn and cn != "None":
+        return cn
+    if session not in _ROOMS:
+        seen = {}
+        for s in sessions():
+            if s < session:
+                seen = {}
+                for b in load(s, "bills").values():
+                    for h in b.get("hearings") or []:
+                        c = re.sub(r" - .*$", "", text((h.get("committee") or {}).get("name")))
+                        if c and c != "None" and h.get("room"):
+                            seen.setdefault(h["room"], set()).add(c)
+        _ROOMS[session] = {r: next(iter(cs)) for r, cs in seen.items() if len(cs) == 1}
+    return _ROOMS[session].get(x.get("room") or "", "")
+
+
 def agendas(session):
     """Bills on upcoming committee hearings (each bill's Hearings): bill -> [["House Education", "2027-01-14T09:00:00"], ...]."""
     today = date.today().isoformat()
@@ -965,7 +991,7 @@ def agendas(session):
             continue
         for x in b.get("hearings") or []:
             when = x.get("date") or ""
-            cn = re.sub(r" - .*$", "", text((x.get("committee") or {}).get("name")))
+            cn = re.sub(r" - .*$", "", hearing_committee(session, x))
             if when[:10] < today or not cn or re.search(r"cancel", text(x.get("description")), re.I):
                 continue
             entry = [cn, when[:19]]
