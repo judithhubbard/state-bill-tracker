@@ -1599,6 +1599,8 @@ textarea.ta-fld { resize: vertical; min-height: 4.6em; }
 /* (First in the panel, at the body's size, not the panel's smaller one: 2026-12-09, the owner found it "tiny and low down".) */
 .whatbox { max-width: 78ch; margin: 0; font-size: 15px; line-height: 1.5; }
 .whatbox .whatdoes .wd-stmt p:not(.muted) { font-size: inherit; }
+/* The opened bill's "Checked 40 minutes ago · nothing new since Dec 4" (checkedSlot(), 2026-12-23). */
+.checked { margin: 10px 0 0; font-size: 13px; color: var(--ink-2); } .checked:empty { display: none; }
 /* "Every action", at the end of History (2026-11-26, the owner): each version's actions open, no second click. */
 .allacts { margin-top: 14px; }
 .allacts .aa-h { margin: 0 0 6px; font: 700 12px/1.3 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
@@ -9865,6 +9867,58 @@ function staleNotice(raw) {
   if (w?.notice && isoToday() <= (w.until || "")) return esc(w.notice);
   return `Last updated ${fmtDate(day)}, ${days} days ago. The daily update is behind, so recent actions may be missing.`;
 }
+// ---- When the site last checked (the owner, 2026-12-17; docs/features.md, "When the site last checked") ----
+// Each source's last good read, from the lists server's GET /checks (tools/checks.py fills it after each publish): this
+// state's {key: {group, name, ok, tried, every, quiet}}. "job" (the download job's own time) counts only for a state
+// none of whose steps marks a bills source of its own (states/sources.py's shown()). Read once a page, current
+// sessions on the public site only; the opened bill's "Checked ..." line and the header's "updated" tip wait for it.
+let CHECKS = null;
+function loadChecks() {
+  if (CHECKS || !ROOT || !LISTS_API || !DATA?.current) return;
+  CHECKS = {};
+  fetch(`${LISTS_API}/checks`).then((r) => (r.ok ? r.json() : null)).then((j) => {
+    const got = j?.states?.[STATE.code] || {}, own = {};
+    for (const [k, v] of Object.entries(got)) if (k !== "job" && v && typeof v === "object") own[k] = v;
+    if (got.job && !Object.values(own).some((v) => v.group === "bills")) own.job = got.job;
+    CHECKS = own;
+    fillChecked();
+  }).catch(() => {});
+}
+const hoursSince = (t) => (Date.now() - Date.parse(t)) / 36e5;
+// (Behind: no good read in over three times its schedule, and at least 6 hours; agendas out of session never are.)
+const srcBehind = (e) => !e.quiet && (!e.ok || hoursSince(e.ok) > Math.max(6, 3 * (e.every || 2)));
+function agoWords(t) {
+  const h = hoursSince(t);
+  if (h < 1) { const m = Math.max(1, Math.round(h * 60)); return `${m} minute${m === 1 ? "" : "s"} ago`; }
+  if (h < 24) { const n = Math.round(h); return `${n} hour${n === 1 ? "" : "s"} ago`; }
+  const d = new Date(t);
+  return `on ${fmtDate(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`)}`;
+}
+const srcName = (e, cap) => { const s = e.name || "the legislature's records"; return cap ? s[0].toUpperCase() + s.slice(1) : s.replace(/^The /, "the "); };
+// The opened bill's last line of History: "Checked 40 minutes ago · nothing new since Dec 4" (day: its last action).
+function checkedLine(day) {
+  const src = Object.values(CHECKS || {}).filter((e) => e.group === "bills" && e.ok);
+  if (!src.length) return "";
+  const newest = src.map((e) => e.ok).sort().pop(), late = src.filter(srcBehind), named = src.filter((e) => e.name);
+  const tip = `The site reads ${named.length ? andList(named.map((e) => srcName(e))) : "the legislature's records"} every ${src[0].every || 2} hours for new actions and votes.${STATE.checkLag ? ` ${STATE.checkLag}` : ""}`;
+  const quiet = day && day < isoToday() ? ` · nothing new since ${dueDay(day)}` : "";
+  const lag = late.length ? ` · ${andList(late.map((e) => srcName(e)))} last answered ${agoWords(late[0].ok || late[0].tried)}` : "";
+  return `${TERM("Checked", tip)} ${agoWords(newest)}${late.length ? lag : quiet}`;
+}
+// The header's "updated ..." tip: one sentence when all is current, else only what's behind.
+function updatedTip() {
+  const src = Object.values(CHECKS || {});
+  if (!src.length) return "";
+  const late = src.filter(srcBehind), named = src.filter((e) => e.name && !e.quiet);
+  const lag = STATE.checkLag ? ` ${STATE.checkLag}` : "";
+  if (!late.length) return `Checked every 2 hours${named.length ? ` with ${andList(named.map((e) => srcName(e)))}` : ""}. Everything answered on the last check.${lag}`;
+  return `${late.map((e) => `${srcName(e, true)} last answered ${agoWords(e.ok || e.tried).replace(/^on /, "")}`).join("; ")}; the rest answered on the last check.${lag}`;
+}
+function fillChecked() {
+  for (const el of document.querySelectorAll("[data-checked]")) el.innerHTML = checkedLine(el.dataset.day);
+  const u = $("updWord"), tip = updatedTip();
+  if (u && tip) u.outerHTML = TERM(u.innerHTML, tip);
+}
 function countUse(name, tries = 0) {
   // In a frame (a card on Your bills, a list or an issue page), the page around it counts it: GoatCounter skips frames.
   if (window.top !== window.self) { try { parent.postMessage({ sbtCount: name }, location.origin); } catch (e) {} return; }
@@ -11325,6 +11379,12 @@ const clipText = (s, n) => { const t = String(s).replace(/\s+/g, " ").trim(); re
 // "8 steps, last action Jun 30" (the History list's lines; its newest action's date: the steps are only the main ones, and
 // Mississippi's JR 1 of 2026 read "last Dec 9" over a list of actions to Dec 10. 2026-12-11, the owner). A scheduled
 // hearing isn't an action yet: nothing after today.
+// (The opened bill's "Checked ..." line, filled now or when the lists server answers: fillChecked().)
+function checkedSlot(b) {
+  if (!DATA?.current) return "";
+  const day = b.vers.flatMap((v) => (v.actions || []).map((a) => a[0])).filter((d) => d && d <= isoToday()).sort().pop() || "";
+  return `<p class="checked" data-checked data-day="${day}">${CHECKS ? checkedLine(day) : ""}</p>`;
+}
 function histHint(html, b) {
   // (Lines only for a hearing's video, <li data-v>, aren't steps.)
   const steps = html.match(/<li><time>[^<]*<\/time>/g) || [], n = steps.length, times = steps.map((x) => x.replace(/^<li>/, ""));
@@ -11435,7 +11495,7 @@ function fillDetail(el) {
   const html = `${inCard ? "" : copyLinks(b)}${inCard || EMBED ? "" : followNudge(b)}${laterNote(b, true)}${slot ? "" : wb}${sisterLine(b)}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${refiledLine(b)}${nsF}
     ${fiscalNote(b)}
     ${fin ? pfold(b.stage === 5 ? "Bills that became law inside it" : "Bills now part of it", fin.hint, fin.html) : ""}
-    ${pfold("History", histHint(hist, b), hearingTerm(hist + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`))}
+    ${pfold("History", histHint(hist, b), hearingTerm(hist + checkedSlot(b) + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`))}
     ${vdiffFold(b)}
     ${lawsFold(b)}
     ${pfold("Who sponsors it", sponsHint(b), spons + panelTags(b, folded))}
@@ -13766,7 +13826,8 @@ function hydrate(raw) {
   // the pages served with a title of their own, a legislator's "Asm. Anna Kelles · New York Bill Tracker" (2026-12-15:
   // the script put back "New York Bill Tracker", the title Google reads after running it).)
   if (!document.documentElement.hasAttribute("data-bill-page") && (!document.title || document.title.startsWith(SITE_TITLE))) document.title = raw.current ? SITE_TITLE : `${SITE_TITLE} ${span(raw.session)}`;
-  $("sessionLabel").textContent = `${LEGISLATURE_NAME} · ${span(raw.session)} session${raw.upcoming ? ` · prefiled bills · updated ${fmtUpdated(raw.fetched)}` : raw.current ? ` · updated ${fmtUpdated(raw.fetched)}` : " (final)"}`;
+  $("sessionLabel").innerHTML = esc(`${LEGISLATURE_NAME} · ${span(raw.session)} session`) + (raw.upcoming ? ` · prefiled bills · <span id="updWord">updated ${esc(fmtUpdated(raw.fetched))}</span>` : raw.current ? ` · <span id="updWord">updated ${esc(fmtUpdated(raw.fetched))}</span>` : " (final)");
+  loadChecks();
   $("fetched").textContent = `Data as of ${raw.fetched}`;
   const embedded = document.documentElement.classList.contains("embed");  // (#embed=: only a card is shown)
   if (!embedded) try { renderHowPic(); } catch (e) { console.error(e); }

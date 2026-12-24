@@ -8,6 +8,9 @@ const STATE = {
   // The governor's pronoun, for "She could decide any day." (the bill panel's lit row, nearOf()); change it with the governor
   // (GOVERNORS in profile.py). A state without it says "The governor could ...".
   govPronoun: "She",
+  // (The known lag, said in the "Checked ..." tips: the Senate's records show the governor's actions a day or two late;
+  // A1541B, signed Dec 16, 2026, appeared Dec 18. tracker.html's checkedLine()/updatedTip().)
+  checkLag: "The governor's actions reach the Senate's records a day or two after the governor acts.",
   // The public site, and the Worker that keeps published watchlists.
   publicSite: "https://statebilltracker.org/ny/",
   listsApi: "https://state-lists.lists-worker.workers.dev",

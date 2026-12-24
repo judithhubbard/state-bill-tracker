@@ -86,7 +86,7 @@ def main():
 
     # 2. Bills from the Senate's Open Legislation API.
     ok = step(f"Bills {CURRENT}", ["fetch_bills.py", str(CURRENT), "--if-changed"], 10)
-    SRC.note(OWN, "senate-api", "bills", "The Senate's legislation records (bills, actions, votes, the governor's actions)", ok)
+    SRC.note(OWN, "senate-api", "bills", "The Senate's legislation records", ok)
     if not ok:
         problems.append(f"The {CURRENT} bills didn't download from the Senate's API (fetch_bills.py).")
     if NEXT:
