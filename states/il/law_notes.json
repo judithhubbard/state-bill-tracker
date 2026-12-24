@@ -53,5 +53,28 @@
   "note": "Panel upheld SB 927 Dec 30, 2021 (court order; Capitol Fax). Ives v. Pritzker (filed May 8, 2026) seeks only to void and enjoin the Illinois Voting Rights Act of 2011 (prayer for relief read directly); it mentions SB 927 but does not ask to void it, so it is not a challenge to this law.",
   "recheck": "quarterly",
   "issue": "redistricting"
+ },
+ "2023:HB4951": {
+  "status": "partly blocked",
+  "since": "2026-06-01",
+  "words": "Its swipe-fee ban permanently blocked for most banks and card networks, Jun 2026",
+  "source": "https://bankingjournal.aba.com/2026/06/judge-kendall-permanently-enjoins-ifpa-interchange-fee-prohibition-for-most-banks-and-payment-card-networks/",
+  "source_name": "ABA Banking Journal",
+  "checked": "2026-12-24",
+  "note": "Illinois Bankers Association v. Raoul: after the OCC's April 2026 rule and the 7th Circuit's remand, Judge Virginia Kendall permanently enjoined the Interchange Fee Prohibition Act (in the FY25 revenue bill, HB 4951) as to national banks, federal savings associations, out-of-state state banks and card networks (Jun 1, 2026; ABA Banking Journal, Bloomberg Government). Its start was moved to 2027.",
+  "recheck": "monthly",
+  "issue": "other",
+  "waiting_for": "further rulings or appeal"
+ },
+ "2019:HB2691": {
+  "status": "struck down",
+  "since": "2026-07-24",
+  "words": "Its state aid for undocumented students struck down by a federal judge, Jul 2026",
+  "source": "https://www.nprillinois.org/illinois/2026-08-05/federal-court-blocks-in-state-tuition-rates-and-financial-aid-for-undocumented-college-students-in-illinois",
+  "source_name": "NPR Illinois",
+  "checked": "2026-12-24",
+  "note": "United States v. Illinois (S.D. Ill.): the court permanently enjoined Illinois's in-state tuition and aid for undocumented students, the RISE Act (HB 2691 of 2019) among them, as preempted by federal law (Jul 24, 2026; Higher Ed Dive, NPR Illinois, Chicago Sun-Times). Students lost aid for the 2026-27 year.",
+  "recheck": "monthly",
+  "issue": "immigration"
  }
 }

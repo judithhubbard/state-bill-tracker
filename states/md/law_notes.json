@@ -31,5 +31,16 @@
   "note": "Daily Record (Dec 1, 2025) and Bloomberg Law: Judge Bennett denied the motion to dismiss Nov 24, 2025; on July 7, 2026 he let NetChoice add a commerce-clause claim. No injunction or merits ruling found.",
   "recheck": "monthly",
   "issue": "kidsonline"
+ },
+ "2021:SB787": {
+  "status": "partly struck down",
+  "since": "2025-10-15",
+  "words": "Its ban on showing the digital ad tax on invoices struck down, Oct 2025 (the tax stands)",
+  "source": "https://marylandmatters.org/2025/10/17/judget-strikes-down-provision-of-digital-ad-tax-as-first-amendment-violation/",
+  "source_name": "Maryland Matters",
+  "checked": "2026-12-24",
+  "note": "Chamber of Commerce v. Lierman: the 4th Circuit held the pass-through ban violates the First Amendment (Aug 15, 2025); the district court entered final judgment and a permanent injunction Oct 15, 2025; the state won't appeal (Maryland Matters, CCIA, Route Fifty).",
+  "recheck": "quarterly",
+  "issue": "taxes"
  }
 }

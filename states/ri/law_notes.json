@@ -9,5 +9,28 @@
   "note": "WJAR (read) reports Chief Judge McConnell granted the state summary judgment on Nov 24, 2026, calling the claims 'plainly meritless', after the 1st Circuit (Mar 2024) and the Supreme Court's denial (Jun 2025). Moved the note to the final ruling, which the first pass described but did not date in the words.",
   "recheck": "monthly",
   "waiting_for": "the case's next ruling or appeal"
+ },
+ "2023:H5174": {
+  "status": "challenged",
+  "since": "2024-07-12",
+  "words": "Ruled an unconstitutional taking by a trial court, Jul 2024; in effect during the state's appeal",
+  "source": "https://thepublicsradio.org/shoreline-access/judge-sides-with-property-owners-in-blow-to-new-shoreline-access-law/",
+  "source_name": "The Public's Radio",
+  "checked": "2026-12-24",
+  "note": "The 2023 shoreline access law (H 5174 / S 417) set the public's boundary 10 feet landward of the seaweed line. A Washington County Superior Court judge held it a taking without compensation (Jul 12, 2024; The Public's Radio, Providence Business News); the state appealed and the law stays in effect while the RI Supreme Court decides (amicus briefs Mar 2026).",
+  "recheck": "monthly",
+  "issue": "environment",
+  "waiting_for": "the RI Supreme Court's decision"
+ },
+ "2023:H5289": {
+  "status": "struck down",
+  "since": "2026-07-29",
+  "words": "Struck down by the state Supreme Court, Jul 2026",
+  "source": "https://www.courts.ri.gov/Opinions/Supreme-25-223.pdf",
+  "source_name": "Rhode Island Supreme Court opinion",
+  "checked": "2026-12-24",
+  "note": "Myles Standish Associates v. City of Providence (No. 2025-223): the special act (P.L. 2023 ch. 387/388; H 5289 / S 443) letting Providence's license board override a remonstrance for one Waterman Street property needed local voter approval under article 13, section 4 (the opinion; GoLocalProv).",
+  "recheck": "quarterly",
+  "issue": "local"
  }
 }

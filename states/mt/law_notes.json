@@ -317,5 +317,16 @@
   "note": "SB 25 (2025) 'Revise election laws regarding disclosure requirements for the use of AI in elections' (official data). Judge Watters's preliminary injunction for Dan Bartel and his PAC only (Accountability in State Government v. Knudsen) was issued 'late Wednesday' (NBC Montana, 2026-09-21), i.e. Sept 16; also Route Fifty, MediaPost. Date corrected; no appeal found.",
   "recheck": "quarterly",
   "issue": "speech"
+ },
+ "2021:HB407": {
+  "status": "struck down",
+  "since": "2026-12-17",
+  "words": "Its ban on local plastic-container rules struck down by a state court, Dec 2026",
+  "source": "https://dailymontanan.com/2026/12/17/bozeman-can-ban-plastics-jury-says/",
+  "source_name": "Daily Montanan",
+  "checked": "2026-12-24",
+  "note": "Cottonwood Environmental Law Center v. State (Lewis and Clark County, Judge McMahon): HB 407's statewide uniformity for auxiliary containers held to violate the right to a clean and healthful environment (Daily Montanan, Bloomberg Government, Waste360; reports differ on whether a jury or the judge decided). Appeal not yet reported.",
+  "recheck": "monthly",
+  "issue": "environment"
  }
 }

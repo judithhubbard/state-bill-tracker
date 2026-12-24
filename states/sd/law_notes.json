@@ -20,5 +20,16 @@
   "note": "Judge Theeler's order of Aug 29, 2025 (Doc. 68, 4:25-cv-04050) declared HB 1184's February filing deadline unconstitutional and permanently enjoined enforcing HB 1184. The Eighth Circuit panel affirmed Aug 11, 2026 (Dakota News Now), but on Oct 1, 2026 the court granted rehearing en banc and VACATED the panel opinion and judgment (order in No. 25-2940), with argument set for January 2027. So the merits ruling standing is the district court's of Aug 2025; the panel's affirmance no longer stands.",
   "recheck": "monthly",
   "issue": "elections"
+ },
+ "2019:HB1094": {
+  "status": "struck down",
+  "since": "2020-01-09",
+  "words": "Its petition circulator rules struck down by a federal judge, Jan 2020",
+  "source": "https://news.ballotpedia.org/2020/01/15/judge-strikes-down-south-dakota-initiative-petition-circulator-disclosure-requirement/",
+  "source_name": "Ballotpedia News",
+  "checked": "2026-12-24",
+  "note": "SD Voice v. Noem: Judge Charles Kornmann struck the circulator disclosure and badge provisions after a bench trial (Jan 9, 2020). The Legislature replaced the law (SB 180, 2020); the 8th Circuit dismissed the appeal as moot without vacating the ruling (Ballotpedia, the 8th Circuit's opinion).",
+  "recheck": "quarterly",
+  "issue": "voting"
  }
 }

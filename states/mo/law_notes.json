@@ -64,5 +64,28 @@
   "note": "Read: unanimous Missouri Supreme Court (Powell, C.J.) struck SB 22 (2025) in full on Friday 2026-01-23 for changing the bill's original purpose; declined to sever. Final.",
   "recheck": "quarterly",
   "issue": "elections"
+ },
+ "2022:HB1878": {
+  "status": "partly struck down",
+  "since": "2026-03-24",
+  "words": "Its limits on voter registration drives struck down by the state Supreme Court, Mar 2026",
+  "source": "https://campaignlegal.org/update/victory-missouri-supreme-court-upholds-ruling-blocking-law-criminalizing-voter-engagement",
+  "source_name": "Campaign Legal Center (plaintiffs' lawyers)",
+  "checked": "2026-12-24",
+  "note": "The Missouri Supreme Court upheld the permanent injunction against four registration-solicitation provisions (paid solicitors, Missouri-voter requirement and others) as unconstitutional restrictions on speech (Mar 24, 2026; Campaign Legal Center, LWV). The same day it ruled challengers to the photo voter ID part lacked standing, so that part stands.",
+  "recheck": "quarterly",
+  "issue": "voting"
+ },
+ "2022:SB775": {
+  "status": "partly struck down",
+  "since": "2025-11-17",
+  "words": "Its crime of giving students 'explicit sexual material' struck down, Nov 2025 (state appealing)",
+  "source": "https://missouriindependent.com/2025/11/18/missouri-court-strikes-down-2022-law-that-pulled-library-books-off-shelves/",
+  "source_name": "Missouri Independent",
+  "checked": "2026-12-24",
+  "note": "Jackson County Judge J. Dale Youngs held Section 573.550 (from SB 775) vague and overbroad and permanently enjoined it (Nov 17, 2025; Missouri Independent, KCUR, ACLU of Missouri). Reports say the case is headed to the Missouri Supreme Court. The rest of the omnibus is untouched.",
+  "recheck": "monthly",
+  "issue": "books",
+  "waiting_for": "the state's appeal"
  }
 }

@@ -141,5 +141,17 @@
   "note": "Judge Laura Scott ruled the Utah Fits All program (HB 215, 2023) unconstitutional Apr 18, 2025 and let it run during the appeal (KSL, KUER, Standard-Examiner). The Utah Supreme Court granted interlocutory review; briefing in 2026, no decision found through Dec 2026.",
   "recheck": "monthly",
   "issue": "education"
+ },
+ "2020:SB200": {
+  "status": "struck down",
+  "since": "2025-08-25",
+  "words": "Its repeal of the voters' redistricting law struck down, Aug 2025; a court-chosen congressional map",
+  "source": "https://www.kuer.org/politics-government/2025-08-25/judge-tosses-utahs-congressional-districts-and-orders-the-state-to-redraw-its-maps",
+  "source_name": "KUER",
+  "checked": "2026-12-24",
+  "note": "League of Women Voters of Utah v. Legislature: Judge Dianna Gibson held the Legislature's 2020 replacement of Proposition 4 (SB 200) unconstitutional (Aug 25, 2025), later adopting the plaintiffs' congressional map over the Legislature's Map C (KUER, Ballotpedia, KSL). Legislators said they would keep appealing; no Utah Supreme Court decision found.",
+  "recheck": "monthly",
+  "issue": "redistricting",
+  "waiting_for": "the Utah Supreme Court"
  }
 }

@@ -31,5 +31,29 @@
   "note": "HF 5247 is the 2024 omnibus (data: 93rd Legislature, 2024). Judge Castro struck the binary trigger ban (Aug 2025), affirmed by the Court of Appeals 2026-05-26 (MPR, KSTP); on 2026-12-15 he voided Articles 10, 11 and 73 (misclassification, sick and safe time, paid leave amendments) (court judgment; Valley News Live, KAXE). Earlier law and the rest of the bill stand. Words given dates; no appeal of the December ruling found yet.",
   "recheck": "quarterly",
   "issue": "other"
+ },
+ "2025:SF4760": {
+  "status": "partly blocked",
+  "since": "2026-07-27",
+  "words": "Its prediction-market ban blocked by a federal judge, Jul 2026",
+  "source": "https://www.mprnews.org/story/2026/07/27/minnesota-ban-on-kalshi-polymarket-prediction-markets-put-on-hold-by-federal-judge",
+  "source_name": "MPR News",
+  "checked": "2026-12-24",
+  "note": "The ban, in the 2026 public safety bill, was preliminarily enjoined by Judge Katherine Menendez (Jul 27, 2026) at the CFTC's, Kalshi's and Polymarket's request as likely preempted by the Commodity Exchange Act (MPR News, Courthouse News, The Block). The rest of the bill is untouched.",
+  "recheck": "monthly",
+  "issue": "other",
+  "waiting_for": "a final ruling or an appeal"
+ },
+ "2025:HF1606": {
+  "status": "blocked",
+  "since": "2026-10-02",
+  "words": "Blocked by a federal appeals court while xAI's challenge goes on, Oct 2026",
+  "source": "https://mprnews.org/story/2026/10/02/us-appeals-court-blocks-minnesota-law-barring-nudified-photos-in-xai-lawsuit",
+  "source_name": "MPR News",
+  "checked": "2026-12-24",
+  "note": "X.AI LLC v. Ellison: Judge Donovan Frank denied a preliminary injunction (Sep 4, 2026); the 8th Circuit granted an injunction pending appeal in a one-line order (Oct 2, 2026; MPR News, Minnesota Lawyer, Bloomberg Government).",
+  "recheck": "monthly",
+  "issue": "kidsonline",
+  "waiting_for": "the 8th Circuit's decision"
  }
 }

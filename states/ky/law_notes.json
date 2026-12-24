@@ -31,5 +31,27 @@
   "note": "Confirmed SB 1 (2026, Acts Ch. 153, over the veto) is the JCPS bill (KRS 160.370 reenacted for counties of 500,000+; official bill page in data). Judge Kaelin blocked several sections on 2026-07-16; WDRB also reports the superintendent-authority parts blocked while the suit goes on. No later ruling found. Words reworded: the whole law is about JCPS, so 'parts on JCPS' did not name the part.",
   "recheck": "quarterly",
   "issue": "education"
+ },
+ "2022:SB1": {
+  "status": "partly struck down",
+  "since": "2025-12-18",
+  "words": "Its limits on the Louisville school board struck down by the state Supreme Court, Dec 2025",
+  "source": "https://www.wkms.org/2025-12-18/kentucky-supreme-court-reverses-course-strikes-down-law-limiting-jcps-board-power",
+  "source_name": "WKMS",
+  "checked": "2026-12-24",
+  "note": "On rehearing, the Kentucky Supreme Court reversed its Dec 2024 decision and held 4-3 (Dec 18, 2025) that the provisions moving JCPS board powers to the superintendent are special legislation (Section 59); the rest of SB 1 not addressed (WKMS, Spectrum News, WDRB).",
+  "recheck": "quarterly",
+  "issue": "education"
+ },
+ "2022:HB9": {
+  "status": "struck down",
+  "since": "2026-02-19",
+  "words": "Its charter school funding struck down by the state Supreme Court, Feb 2026",
+  "source": "https://spectrumnews1.com/ky/louisville/news/2026/02/19/charter-schools-supreme-court",
+  "source_name": "Spectrum News",
+  "checked": "2026-12-24",
+  "note": "Unanimous (Justice Keller): charter schools under HB 9 aren't common schools, so public education money can't fund them; affirmed the trial court's block (WKMS, Spectrum News, LEX18).",
+  "recheck": "quarterly",
+  "issue": "education"
  }
 }

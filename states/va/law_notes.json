@@ -86,5 +86,16 @@
   "note": "SB 783 (signed Apr 22, 2026; twin HB 1441), Va. Code 15.2-1726.1. Judge Payne's Aug 31, 2026 injunction protecting existing 287(g) agreements was VACATED by the Fourth Circuit on Nov 23, 2026 (2-1; opinion in U.S. v. Descano, Nos. 26-1874/26-2258; WJLA Nov 24). The district suit continues.",
   "recheck": "monthly",
   "issue": "other"
+ },
+ "2020:HB881": {
+  "status": "in effect again",
+  "since": "2023-10-13",
+  "words": "In effect again since Oct 2023; the challenge dismissed Nov 2023",
+  "source": "https://www.virginiamercury.com/2023/10/13/virginia-supreme-court-reinstates-ban-on-slots-like-skill-games/",
+  "source_name": "Virginia Mercury",
+  "checked": "2026-12-24",
+  "note": "Sadler v. Commonwealth: a Greensville judge enjoined the skill-games ban in Dec 2021; the Virginia Supreme Court vacated the injunction Oct 13, 2023, and the trial court granted the state summary judgment Nov 13, 2023 (Virginia Mercury, Cardinal News, NBC12).",
+  "recheck": "quarterly",
+  "issue": "other"
  }
 }

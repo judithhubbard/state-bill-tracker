@@ -20,5 +20,16 @@
   "note": "HB 1193 (2025) is the K-12 and college DEI ban (official status in data). The 5th Circuit vacated Judge Wingate's preliminary injunction on 2026-10-22 and reassigned the case (AP via NY1/News4Jax, Courthouse News). The suit continues before a new judge.",
   "recheck": "quarterly",
   "issue": "education"
+ },
+ "2020:HB1521": {
+  "status": "upheld",
+  "since": "2026-06-29",
+  "words": "Its five-day grace period for mail ballots upheld by the U.S. Supreme Court, Jun 2026",
+  "source": "https://www.npr.org/2026/06/29/nx-s1-5815312/supreme-court-mail-ballot-grace-period-ruling",
+  "source_name": "NPR",
+  "checked": "2026-12-24",
+  "note": "Watson v. Republican National Committee, 5-4 (Justice Barrett): federal election-day statutes don't preempt Mississippi's counting of mail ballots postmarked by Election Day and received within five business days (Miss. Code 23-15-637, as amended by HB 1521 of 2020); reversed the 5th Circuit (NPR, SCOTUSblog, Ballotpedia).",
+  "recheck": "quarterly",
+  "issue": "voting"
  }
 }

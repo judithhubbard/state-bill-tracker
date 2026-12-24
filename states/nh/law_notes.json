@@ -64,5 +64,29 @@
   "note": "Decided Nov 29, 2023, not July. Held partisan gerrymandering claims nonjusticiable (Laws 2022 ch. 45, Senate map). A political-question dismissal is not a merits ruling, so challenged (ended without merits ruling), not upheld.",
   "recheck": "monthly",
   "issue": "redistricting"
+ },
+ "2021:HB2": {
+  "status": "partly struck down",
+  "since": "2024-05-28",
+  "words": "Its 'divisive concepts' teaching limits struck down, May 2024 (state appealing)",
+  "source": "https://www.nhpr.org/education/2024-05-29/divisive-banned-concepts-unconstitutional-teaching-racism-sexism-oppression",
+  "source_name": "NHPR",
+  "checked": "2026-12-24",
+  "note": "Judge Paul Barbadoro held the 2021 banned-concepts provisions (passed in the budget trailer HB 2) unconstitutionally vague (May 28, 2024; NHPR, Education Week). The state appealed; the 1st Circuit heard it Apr 2025 (No. 24-1690), no decision found.",
+  "recheck": "monthly",
+  "issue": "education",
+  "waiting_for": "the 1st Circuit's decision"
+ },
+ "2025:HB2": {
+  "status": "partly blocked",
+  "since": "2025-10-02",
+  "words": "Its DEI ban blocked for most school districts since Oct 2025",
+  "source": "https://www.nhpr.org/nh-news/2025-10-03/judge-bars-new-hampshire-from-enforcing-dei-ban-on-most-school-districts",
+  "source_name": "NHPR",
+  "checked": "2026-12-24",
+  "note": "Judge Landya McCafferty preliminarily enjoined the anti-DEI provisions of the 2025 budget trailer bill for nearly all public school districts (Oct 2, 2025; NHPR, ACLU, Bloomberg Law), on vagueness and conflict with federal disability law. One later headline speaks of the ban being struck down: check its date and scope at the next recheck.",
+  "recheck": "monthly",
+  "issue": "education",
+  "waiting_for": "a final ruling"
  }
 }
