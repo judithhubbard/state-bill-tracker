@@ -2576,5 +2576,9 @@ from download.yml's gather step (its bills-and-votes time until its own steps ma
 single-source states); New York's fetch.py marks its five sources. Each job hands its sources.json over as an artifact
 (checks-<key>, 2 days); publish.yml's tools/checks.py merges the last 8 hours' into the lists Worker's set (PUT
 /admin/checks; the newer good read wins), served at GET /checks (cached 5 minutes). A source is behind when its last
-good read is over 3 times its schedule (and 6 hours) old. Still to come (notes/todo.md): the multi-source states'
-own marks, the opened bill's "Checked ..." line, the state page's tip, the Data status page.
+good read is over 3 times its schedule (and 6 hours) old. On the page (7172390d, the owner approved the mock):
+tracker.html's loadChecks() reads GET /checks once (public site, current sessions); an opened bill's History ends with
+checkedSlot()'s "Checked 1 hour ago · nothing new since Dec 4" (or what's behind), "Checked" a dotted word naming the
+bills sources; the header's "updated ..." gets updatedTip(). A profile's checkLag says a known lag (New York's governor's
+actions). Still to come (notes/todo.md): the Data status page, the Watchlist's one line, the multi-source states' own
+marks.
