@@ -137,6 +137,12 @@ const IssueFollow = (() => {
   function draw() {
     const f = IssueFollow.read()[id], st = where(), lab = IssueFollow.label(st, nameOf);
     const short = lab.short === "Every state" ? "every state" : lab.short;
+    // (data-all: a page for every state, the National Popular Vote compact's, follows it everywhere, with no place menu.)
+    if (box.dataset.all !== undefined) {
+      box.innerHTML = `<button type="button" class="fb" aria-pressed="${!!f}">${f ? "✓ Following" : "Follow this issue"}</button>`
+        + `<p class="where"${f ? "" : ' style="visibility:hidden"'}>New bills show in <a href="/your-bills/#issues">Your bills</a></p>`;
+      return;
+    }
     box.innerHTML = `<button type="button" class="fb" aria-pressed="${!!f}">${f ? "✓ Following" : "Follow this issue"}</button>`
       + `<span class="in">in <button type="button" class="ipl" aria-expanded="${open}" aria-controls="ipk-page"${lab.full.includes(",") ? ` title="${lab.full.replace(/"/g, "&quot;")}"` : ""}>${short}</button></span>`
       + `<div class="ipk pop" id="ipk-page" role="group" aria-label="Where to follow it"${open ? "" : " hidden"}>${open ? IssueFollow.pickerHtml(st, places, n) : ""}</div>`

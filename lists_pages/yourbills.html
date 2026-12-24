@@ -131,8 +131,11 @@ body.on-issues .bystate { display: none; }
 #fiList .fi-n { grid-column: 4; justify-self: end; }
 #fiList .fi-pl { grid-column: 3; grid-row: 1; justify-self: start; font-weight: 400; font-size: 14.5px; color: var(--ink-2); }
 #fiList .fi-pl:hover { color: var(--hover); }
-#fiList .fi-pk { grid-column: 2 / -1; grid-row: 2; margin: -4px 14px 14px 0; }
-#fiList .fi-body { grid-column: 1 / -1; grid-row: 3; }
+/* (The issue's rules open for comment, under its name: fiRules(), 2026-12-23.) */
+#fiList .fi-rl { grid-column: 2 / -1; grid-row: 2; margin: -8px 0 12px; font-size: 14.5px; }
+#fiList .fi-rl .new { margin-left: 6px; }
+#fiList .fi-pk { grid-column: 2 / -1; grid-row: 3; margin: -4px 14px 14px 0; }
+#fiList .fi-body { grid-column: 1 / -1; grid-row: 4; }
 .fi-new { margin: 10px 0 0; }
 .fi-newrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 10px; margin: 0 0 8px; }
 .fi-newrow select { font: inherit; padding: 5px 6px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; max-width: 100%; }
@@ -148,8 +151,9 @@ body.on-issues .bystate { display: none; }
   #fiList .fi-name { grid-row: 1; }
   #fiList .fi-n { grid-column: 3; grid-row: 1; }
   #fiList .fi-pl { grid-column: 2; grid-row: 2; align-self: start; margin: 2px 0 12px; }
-  #fiList .fi-pk { grid-column: 1 / -1; grid-row: 3; margin: 0 10px 12px; }
-  #fiList .fi-body { grid-row: 4; } }
+  #fiList .fi-rl { grid-column: 2 / -1; grid-row: 3; margin: -6px 0 12px; }
+  #fiList .fi-pk { grid-column: 1 / -1; grid-row: 4; margin: 0 10px 12px; }
+  #fiList .fi-body { grid-row: 5; } }
 @media (max-width: 640px) { .fi-body { padding: 0 8px 12px; } .fi-head { padding: 12px 10px; }
   /* (An open bill's card takes the row's whole width inside the issue's box: the box is already indented.) */
   .fi-body .wrows .wr-emb { margin: 0 0 14px 4px; padding-left: 10px; } }
@@ -964,7 +968,7 @@ function issueLinks() {
   const fs = IssueFollow.read(), ids = [...document.querySelectorAll("#fiList > .fi")].map((li) => li.dataset.fi).filter((id) => fs[id]);
   if (!ids.length) return "";
   return `<div class="yl-secs" role="none"><div class="yl-secl" role="none">${ids.map((id) => {
-    const n = FI[id]?.news, k = n && !FI[id].seen ? n.fresh.length + n.laws.length : 0;
+    const k = fiFresh(id);   // (with its new rules open for comment)
     return `<button type="button" class="yl-sec" data-jumpfi="${esc(id)}"><span class="yl-st">${esc(fs[id].name)}${IssueFollow.places(fs[id].st).length ? ` <small>${esc(fiLabel(fs[id].st).short)}</small>` : ""}</span>${k ? `<span class="yl-sn">${k} new</span>` : ""}</button>`;
   }).join("")}</div></div>`;
 }
@@ -1503,16 +1507,44 @@ function fiPlace(id, f) {
   const l = fiLabel(f.st);
   return `<button type="button" class="ipl fi-pl" aria-expanded="false" aria-controls="fip-${esc(id)}" aria-label="${esc(`Where: ${l.full || "every state"}. Change`)}"${l.full.includes(",") ? ` title="${esc(l.full)}"` : ""}>${esc(l.short)}</button>`;
 }
-const fiFresh = (id) => (FI[id]?.news && !FI[id].seen ? FI[id].news.fresh.length + FI[id].news.laws.length : 0);
+// Each followed issue's rules open for comment (/rules/by-issue.json, issues_site.py's write_all_rules(); the owner,
+// 2026-12-23): "2 rules open for comment ›" under the issue, "1 new" for a rule opened since the person last followed
+// the link. Seen rules are kept on the follow (abt:issuefollows' rulesSeen); the rules open when the issue was first shown
+// here are seen, as its bills then are known.
+let RULES_BY = null;
+async function loadRulesBy() {
+  if (RULES_BY) return RULES_BY;
+  try { const r = await fetch("/rules/by-issue.json"); RULES_BY = r.ok ? await r.json() : {}; } catch (e) { RULES_BY = {}; }
+  return RULES_BY;
+}
+function rulesSeen(id, docs) {
+  const all = IssueFollow.read(), f = all[id];
+  if (!f) return;
+  f.rulesSeen = [...new Set([...(f.rulesSeen || []), ...docs])];
+  try { localStorage.setItem(IssueFollow.KEY, JSON.stringify(all)); } catch (e) {}
+}
+const ruleNew = (id, f) => { const rs = (RULES_BY || {})[id] || []; return Array.isArray(f.rulesSeen) ? rs.filter(([d]) => !f.rulesSeen.includes(d)).length : 0; };
+function fiRules(id, f) {
+  const rs = (RULES_BY || {})[id] || [];
+  if (!rs.length) return "";
+  if (!Array.isArray(f.rulesSeen)) rulesSeen(id, rs.map(([d]) => d));
+  const k = ruleNew(id, IssueFollow.read()[id] || f);
+  return `<p class="fi-rl"><a href="/issues/${esc(id)}/rules/" data-rseen="${esc(id)}">${rs.length} rule${rs.length === 1 ? "" : "s"} open for comment &rsaquo;</a>${k ? ` <span class="new">${k} new</span>` : ""}</p>`;
+}
+document.addEventListener("click", (e) => {
+  const a = e.target.closest?.("a[data-rseen]");
+  if (a) { rulesSeen(a.dataset.rseen, ((RULES_BY || {})[a.dataset.rseen] || []).map(([d]) => d)); countUse("your-bills/issue rules opened"); }
+});
+const fiFresh = (id) => (FI[id]?.news && !FI[id].seen ? FI[id].news.fresh.length + FI[id].news.laws.length : 0) + ruleNew(id, IssueFollow.read()[id] || {});
 async function drawIssues() {
   const p = panelOf("issues");
   if (!p) return;
   const fs = IssueFollow.read(), ids = Object.keys(fs);
-  await Promise.all(ids.map(async (id) => { if (!FI[id]) FI[id] = { news: await IssueFollow.news(id) }; }));
-  const k = (id) => (FI[id].news ? FI[id].news.fresh.length + FI[id].news.laws.length : 0);
+  await Promise.all([loadRulesBy(), ...ids.map(async (id) => { if (!FI[id]) FI[id] = { news: await IssueFollow.news(id) }; })]);
+  const k = (id) => (FI[id].news ? FI[id].news.fresh.length + FI[id].news.laws.length : 0) + ruleNew(id, fs[id]);
   ids.sort((a, b) => (k(b) > 0) - (k(a) > 0) || fs[a].name.localeCompare(fs[b].name));
   $("fiList").innerHTML = ids.map((id) => `<li class="fi" data-fi="${esc(id)}"><button type="button" class="fi-head" aria-expanded="false" aria-controls="fib-${esc(id)}">${fiHead(id, fs[id])}</button>`
-    + fiPlace(id, fs[id]) + `<div class="ipk fi-pk" id="fip-${esc(id)}" role="group" aria-label="${esc(`Where to follow ${fs[id].name}`)}" hidden></div>`
+    + fiPlace(id, fs[id]) + fiRules(id, fs[id]) + `<div class="ipk fi-pk" id="fip-${esc(id)}" role="group" aria-label="${esc(`Where to follow ${fs[id].name}`)}" hidden></div>`
     + `<div class="fi-body" id="fib-${esc(id)}" hidden></div></li>`).join("");
   const t = TABS.get("issues");
   if (t) { t.fresh = ids.reduce((n, id) => n + k(id), 0); drawStrip(); }

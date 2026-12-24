@@ -195,11 +195,12 @@ def write(site, HEAD, css, site_meta):
     # (Newest first, the owner, 2026-12-23: the chart above reads oldest to newest; the list is read for what's recent.)
     joined = "".join(jrow(j) for j in sorted(d["joined"], key=lambda j: j["date"], reverse=True))
     votes = "".join(f'<p class="sub2">{e(NAMES[v["st"]])}&rsquo;s voters {e(v["result"])} its law in {v["date"][:4]}: {e(v["what"])}, {v["yes"]}% yes. <a href="{e(v["source"])}">Results &rsaquo;</a></p>' for v in d.get("votes", []))
-    body = HEAD.format(title=e(f"{title} · State Bill Tracker"), desc=e(desc), css=css() + CSS,
+    import issues_site
+    body = HEAD.format(title=e(f"{title} · State Bill Tracker"), desc=e(desc), css=css() + issues_site.FOLLOW_CSS + CSS,
                        meta=site_meta.tags(f"{title} · State Bill Tracker", desc, site_meta.root() + "issues/popularvote/compact/") + site_meta.analytics()) + f"""
 <p class="crumbs"><a href="../../../">State Bill Tracker</a> / <a href="../../">Issues</a> / <a href="../">{e(name)}</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>
 <div class="npv">
-<div class="titlerow"><h1>{title}</h1></div>
+<div class="titlerow"><h1>{title}</h1><div id="ifollow" data-issue="popularvote" data-name="{e(name)}" data-all></div></div>
 <p class="rback"><a href="../">&larr; {e(name)} bills</a></p>
 <p class="lede">States that join agree to give their electoral votes to the presidential candidate who wins the most votes nationwide. It takes effect only once the states that have joined hold 270 of the 538 electoral votes, a majority; until then each state awards its votes as it does now.</p>
 <div class="npvstat"><b>{have}</b><span>of 270 electoral votes &middot; {len(members) - ("DC" in members)} states and the District of Columbia</span></div>
@@ -218,6 +219,7 @@ def write(site, HEAD, css, site_meta):
 <p class="rsrc">Each joining from the state&rsquo;s session laws; bills from each legislature&rsquo;s records. Earlier attempts that didn&rsquo;t become law are left out.</p>
 </div>
 </main>
+<script>{issues_site.FOLLOW_JS}</script>
 </body>
 </html>
 """

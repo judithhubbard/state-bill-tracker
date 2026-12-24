@@ -2594,3 +2594,14 @@ paragraph; the count; a step chart (each year's joinings labeled, placed where t
 (numbers, the furthest one's progress marks and short status, the title in the tip), "To join" and "To leave it" in
 two boxes (the owner: the titles made a wall of text); the states that have joined, newest first (the owner), each with
 its law linked. A new joining: add it to compact.json with its official source.
+The page has "Follow this issue" beside its title (issuefollow.js with data-all: the same follow as the issue page's,
+every state, no place menu). A safeguard: npv_page.py writes check.json with any compact bill that became law and isn't
+in compact.json; check_site.py's compact_table() reads it from the live site and fails until the table is updated.
+
+## Rules in followed issues (the owner, 2026-12-23)
+
+Your bills' Issues tab: under an issue with federal rules open for comment, "N rules open for comment ›" to its rules
+page (fiRules() in yourbills.html, from /rules/by-issue.json, written by issues_site.py's write_all_rules()), with a
+"N new" badge for rules opened since the person last followed that link (rulesSeen on the follow in abt:issuefollows;
+the rules open when the issue is first shown there count as seen). New rules count in the Issues tab's dot and the
+issue's line in the column (fiFresh()). Bill emails don't cover followed issues yet.

@@ -2648,6 +2648,13 @@ def write_all_rules(site):
     os.makedirs(os.path.join(site, "rules"), exist_ok=True)
     json.dump({r["doc"]: [r.get("due") or "", r.get("out") or "", r.get("date") or "", r.get("url") or ""] for r in shut + op},
               open(os.path.join(site, "rules", "status.json"), "w"), separators=(",", ":"))
+    # (And each issue's open rules, {issue id: [[document number, deadline], ...]}, for Your bills' followed issues:
+    # "2 rules open for comment ›", with "1 new" for one opened since last seen. The owner, 2026-12-23.)
+    by = {}
+    for r in op:
+        for iid in r.get("issues", []):
+            by.setdefault(iid, []).append([r["doc"], r.get("due") or ""])
+    json.dump(by, open(os.path.join(site, "rules", "by-issue.json"), "w"), separators=(",", ":"))
     title = "Rules open for comment"
     body = HEAD.format(title=e(f"{title} · State Bill Tracker"), desc=e("Federal rules that agencies have proposed and are taking public comments on, on the issues State Bill Tracker follows, with deadlines."),
                        meta=site_meta.tags(f"{title} · State Bill Tracker", "Federal rules that agencies have proposed and are taking public comments on, with deadlines.", site_meta.root() + "rules/") + site_meta.analytics(),
