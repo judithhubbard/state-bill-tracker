@@ -489,6 +489,13 @@ footer p { margin: 0; max-width: 90ch; }
 .whatdoes { display: grid; gap: 6px; }
 .whatdoes .wd-stmt p { margin: 0 0 6px; font-size: 14px; }
 .whatdoes .wd-stmt p.muted { font-size: 12.5px; margin: 0; }
+.wd-stmt p.muted.wd-who { margin: 0 0 6px; }
+/* A sponsor's memo as "What it does" (Pennsylvania): the memo first, the official title after it, labeled (2026-12-24, the
+   owner: "An act ..." above the memo made the whole thing unclear). The texts can arrive after the panel is drawn, so
+   the order is the stylesheet's. */
+.whatdoes:has(.wd-who) { display: flex; flex-direction: column; }
+.whatdoes:has(.wd-who) > p.wd-sum { order: 2; margin-top: 10px; font-size: 13px; color: var(--ink-2); }
+.whatdoes:has(.wd-who) > p.wd-sum::before { content: "Official title: "; font-weight: 600; }
 .keydates ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 13px; }
 .keydates li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; }
 .keydates time { font-family: var(--body); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
@@ -9178,7 +9185,11 @@ function whatItDoesHtml(b, head = true) {
       ? parts.secs.map((x) => `<li>${esc(x)}</li>`).join("") : '<li class="loading">Loading…</li>'}</ol></details>` : ""}</div>` : "";
   const more = full && STATE.summaryLink ? STATE.summaryLink(b) : null;
   const moreLink = more?.url ? ` <a class="wd-more" href="${esc(more.url)}" target="_blank" rel="noopener" data-out="summary">${esc(more.text)} ↗</a>` : "";
-  const body = `${mp}${full ? `<div class="wd-stmt">${stmt ? lead : ""}<p class="muted">${esc(label || "From the sponsor's statement.")}${moreLink}</p></div>` : ""}
+  // (A sponsor's own case for the bill, Pennsylvania's co-sponsorship memos, says whose it is before the words, so a
+  // folded "What it does" never shows them unattributed: 2026-12-24, the owner.)
+  const theirs = /the sponsor's own case/.test(label || "");
+  const src = `<p class="muted${theirs ? " wd-who" : ""}">${esc(label || "From the sponsor's statement.")}${moreLink}</p>`;
+  const body = `${mp}${full ? `<div class="wd-stmt">${theirs ? src : ""}${stmt ? lead : ""}${theirs ? "" : src}</div>` : ""}
     ${commText ? `<details class="memo"><summary${comm ? ` title="${esc(comm)}"` : ""}>Committee statement${when ? `, ${when.slice(0, 4) === isoToday().slice(0, 4) ? fmtDate(when).replace(/, \d{4}$/, "") : fmtDate(when)}` : ""}</summary>${paras(commText)}</details>` : ""}
     ${cost ? `<details class="memo"><summary>What it would cost (${BODY}'s budget office)</summary>${paras(cost)}</details>` : ""}`;
   return head ? `<div class="whatdoes"><h4>What it does</h4>${body}</div>` : body;
@@ -11304,10 +11315,13 @@ function whatBox(body) {
   if (!body || !body.trim()) return "";
   // (The summary's own "Read the rest" fold is opened up: "Read more" here shows all of it in one click.)
   // (Not a summary in parts: its list shows a line a part, the rest folded, digestHtml().)
-  const inner = body.replace(/<h4>[^<]*<\/h4>/, "").replace(/<details class="memo"><summary>Read the rest<\/summary>([\s\S]*?)<\/details>/, "$1"),
+  // (Nor a sponsor's own case, which says whose it is first and keeps its own "Read the rest": cut at 3.6 lines, its source
+  // line was all that showed, 2026-12-24.)
+  const theirs = body.includes("wd-who");
+  const inner = theirs ? body.replace(/<h4>[^<]*<\/h4>/, "") : body.replace(/<h4>[^<]*<\/h4>/, "").replace(/<details class="memo"><summary>Read the rest<\/summary>([\s\S]*?)<\/details>/, "$1"),
     // (Nor the bill's full title, where that's all there is (Seattle, Montana): the row shows it cut, and opening the
     // bill is how to read it whole, not a second click on "Read more": 2026-12-24, the owner.)
-    long = !inner.includes('class="dg-list"') && !inner.includes("From the bill’s full title") && !inner.includes("From the bill's full title")
+    long = !theirs && !inner.includes('class="dg-list"') && !inner.includes("From the bill’s full title") && !inner.includes("From the bill's full title")
       && inner.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").length > 330;
   return `<section class="whatbox"><h4 class="wb-h">What it does</h4><div class="wb-body${long ? " clamp" : ""}">${inner}</div>`
     + (long ? `<button type="button" class="linkish wb-more" aria-expanded="false">Read more</button>` : "") + `</section>`;
@@ -11644,7 +11658,7 @@ function fillDetail(el) {
   // issues and topics on a line, the official links on the next).
   // (A summary that's only the title again says nothing new: left out. Congress's records give the title there when the
   // official title is older than the summary shown: states/us/convert.py.)
-  const sum = b.summary && b.summary !== b.title && !folded ? `<p>${esc(b.summary)}</p>` : "";
+  const sum = b.summary && b.summary !== b.title && !folded ? `<p class="wd-sum">${esc(b.summary)}</p>` : "";
   // (A large bill: its main parts first, then its formal title, "An act to provide for reconciliation ...".)
   // (A law's later fate goes first in the panel, with its source: laterNote() in html below; the row's own line hides while it's open.)
   const what = sum ? `<div class="whatdoes"><h4>What it does</h4>${mainParts(b) ? `${whatItDoes(b, false)}${sum}` : `${sum}${whatItDoes(b, false)}`}</div>` : whatItDoes(b, inCard);

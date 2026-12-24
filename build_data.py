@@ -2895,6 +2895,8 @@ def issue_inputs(session, recs, texts, party_of=None, long=False):
         # ("aka": a title the record was also known by, matched too: Alaska's official short title, 2026-11-26.)
         head = f"{r['title']}. {r['summary'] or ''}" + (f" {r['aka']}." if r.get("aka") else "")
         body = " ".join(x for j, x in enumerate(t[:5]) if j in (0, 3, 4) and isinstance(x, str))
+        if len(t) > 5 and "the sponsor's own case" in (t[5] or ""):
+            body = ""  # (a sponsor's memo argues as well as says what the bill does: not matched to issues, 2026-12-24)
         intro = max(session, int((r["first"] or str(session))[:4]))
         law = ""
         if r["stage"] == 5:
@@ -3324,11 +3326,15 @@ def seo_record(r, text=None):
     write_status() adds a sixth item: the bill's page on the legislature's own site, when the profile has one."""
     lower = getattr(P, "LOWER_NAME", "Assembly")
     one = lower in ("Legislature", "Council")
-    summ = re.sub(r"<[^>]+>", " ", r.get("summary") or (text[0] if text and isinstance(text[0], str) else "")).lstrip("\x01")
+    # (Never a sponsor's own case, Pennsylvania's co-sponsorship memos: a page's summary would show it as the site's.)
+    theirs = len(text or []) > 5 and "the sponsor's own case" in (text[5] or "")
+    summ = re.sub(r"<[^>]+>", " ", r.get("summary") or (text[0] if text and isinstance(text[0], str) and not theirs else "")).lstrip("\x01")
     # (A summary that is only the enacting title, "A BILL FOR AN ACT to amend the Indiana Code concerning utilities.",
     # gives way to the legislature's own statement when there is one: Indiana's digest. 2026-12-24: 3,968 of Indiana's
     # 4,000 bill pages said only that.)
     stmt = text[0] if text and isinstance(text[0], str) else ""
+    if theirs:
+        stmt = ""
     if stmt.strip() and ENACTING_ONLY.match(summ.strip()):
         summ = re.sub(r"<[^>]+>", " ", stmt).lstrip("\x01")
     paras = [re.sub(r"[ \t]+", " ", x).strip() for x in summ.split("\n") if x.strip()]

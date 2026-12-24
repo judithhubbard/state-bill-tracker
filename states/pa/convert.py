@@ -286,6 +286,10 @@ def _load_session(session):
         cal = json.load(open(os.path.join(folder(session), "calendar_descriptions.json")))
     except (OSError, ValueError):
         cal = {}
+    try:
+        memos = json.load(open(os.path.join(folder(session), "memos.json")))
+    except (OSError, ValueError):
+        memos = {}
     recs, index = [], {}
     for b in sorted(bills(session), key=lambda b: (b.findtext("body"), int(b.findtext("number")))):
         p = number(b)
@@ -416,6 +420,13 @@ def _load_session(session):
             texts[p] = {"statement": said, "label": "From the committee's description of the bill."}
         if p in cal and not says_title(cal[p][1], title):
             texts[p] = {"statement": cal[p][1], "label": "From the House Calendar's description of the bill."}
+        m = memos.get(p) or {}
+        if p not in texts and m.get("text"):
+            # No staff description: the sponsor's co-sponsorship memo (fetch.py's memos()), said to be theirs (the owner,
+            # 2026-12-24: "show the memos with a clear indication that it is from the sponsor").
+            who = f'{"Sen." if p[0] == "S" else "Rep."} {m["by"]}' + (f', {m["party"]}' if m.get("party") else "")
+            texts[p] = {"statement": m["text"], "label": "From the sponsor's memo asking other members to sign on"
+                        + (f" ({who})" if m.get("by") else "") + ": the sponsor's own case for the bill."}
         for d, h, t, a in steps:
             m = re.search(r"\((\d+)-(\d+)\)", a)
             if m and h in HOUSE and (t.startswith("PASSED") or t in ("CONCURRED", "CONCURRED AS AMENDED", "FAILED")) and (h, d) not in floor_days:

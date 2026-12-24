@@ -45,6 +45,19 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Act"; data_check failed on 10 such in 2025-26). On 2026-11-22: 3 calendars, 306 bills (all of them already had a
   committee description, so coverage didn't rise: 2025-26 has 940 of 4,184 bills, 22.5%, after dropping 29 title-only
   descriptions; 263 now read from the calendar).
+- **"What it does" from the sponsor's co-sponsorship memo (2026-12-24, the owner: "show the memos with a clear indication
+  that it is from the sponsor"; reversing the earlier choice to leave them out).** For a bill with no staff description
+  (about 3 in 4), the memo the sponsor sent the other members to ask them to sign on. The bill history file links each
+  (<cosponsorshipMemo memoUrl=...>; 3,959 of 2025-26's bills; 2023-24's file links none). fetch.py's `memos()` reads each
+  once, 15 minutes a run at one a second (a first copy in about five runs), into data/pa/<session>/memos.json ({bill:
+  {url, by, party, date, text}}; a memo with no text is asked again monthly). convert.py uses it only where neither the
+  committee nor the House Calendar describes the bill, labeled "From the sponsor's memo asking other members to sign on
+  (Rep. Tarik Khan, D): the sponsor's own case for the bill." The panel puts that line before the memo's words and doesn't
+  fold the box at 3.6 lines (tracker.html's whatItDoesHtml()/whatBox(): a label with "the sponsor's own case"), so the
+  memo is never shown unattributed; the official title follows it, as "Official title: An Act ..." (the stylesheet's
+  .whatdoes:has(.wd-who): the owner found "An act ..." above the memo unclear). The bill's plain title stays the memo's
+  subject line, unmarked, as since the start (the owner, 2026-12-24). Left out of the bill pages' summaries
+  (seo_record()) and of issue matching (issue_inputs()), since a memo argues as well as describes.
 - **Committee agendas (2026-11-22):** `agendas()` in fetch.py reads each chamber's committee meeting RSS feed
   (https://www.palegis.us/house/rss/committee/schedule and /senate/rss/committee/schedule; two requests a run, before the
   roll calls) into data/pa/<session>/agendas.json, meetings from yesterday to three weeks ahead. Each item has
