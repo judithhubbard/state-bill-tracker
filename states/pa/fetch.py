@@ -375,6 +375,72 @@ def calendars():
     print(f"calendars: {len(ids)} listed, {got} descriptions read now")
 
 
+MEMO_MINUTES = 15  # a run's share of its time for memos (one a second: about 800; a first copy of a session in ~5 runs)
+MEMO_AGAIN = 30 * 86400  # a memo that didn't answer, or had no text, is asked again a month later
+
+
+def memo_page(page):
+    """A co-sponsorship memo's page -> {"by", "party", "date", "text"} (paragraphs joined by newlines), or None."""
+    body = re.search(r'Memo\s*<hr\s*/?>\s*</div>\s*<div class="mt-3">(.*?)</div>\s*(?:<div class="h3|$)', page, re.S)
+    if not body:
+        return None
+    raw = re.sub(r"(?i)<br\s*/?>|</p>|</li>|</h\d>", "\n", body.group(1))
+    raw = re.sub(r"(?i)<li[^>]*>", "\n- ", raw)
+    paras = [re.sub(r"[ \t\u00a0\u200b]+", " ", html.unescape(re.sub(r"<[^>]+>", "", x))).strip() for x in raw.split("\n")]
+    text = "\n".join(x for x in paras if x and x != "-")
+    by = re.search(r"Circulated By.*?<a [^>]*>\s*(?:Representative|Senator)?\s*([^<]+?)\s*</a>", page, re.S)
+    party = re.search(r'Circulated By.*?badge bg-party-(\w)', page, re.S)
+    when = re.search(r'header-pretitle">\s*([A-Z][a-z]+ \d{1,2}, \d{4})', page)
+    return {"by": by.group(1).replace("Representative ", "").strip() if by else "", "party": party.group(1) if party else "",
+            "date": when.group(1) if when else "", "text": text} if text else None
+
+
+def memos(session, until):
+    """Each bill's co-sponsorship memo (the bill history file links it: <cosponsorshipMemo memoUrl=...>), the sponsor's own
+    explanation sent to the other members to ask them to sign on, into data/pa/<session>/memos.json: {bill: {"url", "by",
+    "party", "date", "text"}}, or {"url", "none": time} when it had no text. Read once each; until a time.time() limit.
+    The owner, 2026-12-24: "What it does" for a bill with no staff description, labeled as the sponsor's (convert.py).
+    2023-24's file links no memos."""
+    try:
+        z = zipfile.ZipFile(os.path.join(DATA, f"billhistory_{session}_0.zip"))
+        root = ET.fromstring(z.read(z.namelist()[0]))
+    except (OSError, zipfile.BadZipFile, ET.ParseError, IndexError):
+        return
+    want = {}
+    for bill in root.iter("bill"):
+        m = bill.find("cosponsorshipMemo")
+        kind = (bill.findtext("type") or "").strip().upper()
+        digits = (bill.findtext("number") or "").strip()
+        num = f'{(bill.findtext("body") or "").strip()[:1]}B{int(digits) if digits.isdigit() else digits}'
+        if m is not None and m.get("memoUrl") and kind in ("B", "BILL", "") and re.fullmatch(r"[HS]B\d+", num):
+            want[num] = html.unescape(m.get("memoUrl"))
+    path = os.path.join(DATA, str(session), "memos.json")
+    try:
+        have = json.load(open(path))
+    except (OSError, ValueError):
+        have = {}
+    got = 0
+    for num, url in sorted(want.items(), key=lambda x: (x[0][0], -int(x[0][2:]))):
+        old = have.get(num)
+        if old and old.get("url") == url and (old.get("text") or time.time() - old.get("none", 0) < MEMO_AGAIN):
+            continue
+        if time.time() > until:
+            break
+        page = get(url)
+        if page is False:
+            continue
+        m = memo_page(page or "")
+        have[num] = {"url": url, **m} if m else {"url": url, "none": int(time.time())}
+        got += 1
+        if got % 100 == 0:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            save(path, have)
+    if got:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        save(path, have)
+    print(f"memos {session}: {sum(bool(v.get('text')) for v in have.values())} of {len(want)} bills' memos read ({got} now)")
+
+
 def begun(session):
     """Whether a session has convened (the first Tuesday of January of its first year)."""
     return date.today() >= date(session, 1, 1 + (1 - date(session, 1, 1).weekday()) % 7)
@@ -406,6 +472,12 @@ def main():
             got[s] = list(bills)
     for s in sorted(got, reverse=True):
         votes(s, got[s])
+    until = time.time() + MEMO_MINUTES * 60
+    for s in sorted(got, reverse=True):
+        try:
+            memos(s, until)
+        except Exception as e:  # never holds the run
+            print(f"memos {s}: {e}")
     held = set(INCOMPLETE)
     for s in range(FIRST, CURRENT + 1, 2):
         try:
