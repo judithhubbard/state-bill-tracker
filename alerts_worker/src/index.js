@@ -465,8 +465,10 @@ async function shortfall(env, today, now) {
   const n = async (q, ...a) => (await env.DB.prepare(q).bind(...a).first())?.n || 0;
   const start = Date.parse(`${today}T05:00:00Z`), monday = eastern(now).getUTCDay() === 1;
   const short = {
-    lists: await n("SELECT COUNT(DISTINCT l.slug) n FROM lists l LEFT JOIN list_info i ON i.slug = l.slug WHERE i.day IS NULL OR i.day <> ?", today),
-    legislators: await n("SELECT COUNT(DISTINCT m.member) n FROM members m LEFT JOIN member_info i ON i.member = m.member WHERE i.day IS NULL OR i.day <> ?", today),
+    // (Only what was followed before its reading closed, 11:30 and 11:45 UTC: one followed later is read tomorrow, not short;
+    // 2026-12-24, a senator-elect followed at 12:05 was reported as "ran out of room".)
+    lists: await n("SELECT COUNT(DISTINCT l.slug) n FROM lists l LEFT JOIN list_info i ON i.slug = l.slug WHERE (i.day IS NULL OR i.day <> ?1) AND l.since < ?2", today, Date.parse(`${today}T11:30:00Z`)),
+    legislators: await n("SELECT COUNT(DISTINCT m.member) n FROM members m LEFT JOIN member_info i ON i.member = m.member WHERE (i.day IS NULL OR i.day <> ?1) AND m.since < ?2", today, Date.parse(`${today}T11:45:00Z`)),
     states: await n("SELECT COUNT(DISTINCT substr(bill, 1, 2)) n FROM follows WHERE substr(bill, 1, 2) NOT IN (SELECT st FROM states WHERE day = ?)", today),
     people: await n(`SELECT COUNT(*) n FROM people p WHERE ${HAS_NEWS}`, start, monday ? 1 : 0),
   };
