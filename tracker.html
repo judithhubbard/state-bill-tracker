@@ -655,6 +655,8 @@ table.oc th { vertical-align: bottom; }
 .legs-body { display: flex; gap: 18px; align-items: flex-start; } .legs-body .legs-scroll { flex: 1; min-width: 0; }
 .distmap svg { display: block; width: 100%; height: auto; }
 .legs-body .distmap { flex: 0 0 220px; margin-top: 12px; position: sticky; top: 0; }
+.legs-body.over { flex-direction: column; gap: 4px; } .legs-body.over .distmap { flex: none; width: 100%; position: static; }
+.legs-body.over .distmap svg { max-height: 380px; } .legs-body.over .legs-scroll { width: 100%; }
 .distmap path { fill: var(--sheet); stroke: var(--ink-2); stroke-width: .8; vector-effect: non-scaling-stroke; cursor: pointer; }
 .distmap path.on { fill: var(--navy); }
 .distmap path.hl { fill: color-mix(in srgb, var(--navy) 55%, var(--sheet)); }
@@ -3863,22 +3865,40 @@ function renderLegs() {
   box.innerHTML = `<div class="legs-head"><h2>${esc(HOUSE[k])}</h2><span class="muted">${num(here.length)} members${split.length ? `: ${split.join(", ")}` : ""}</span>
       <input type="search" id="legsQ" placeholder="Name or district" aria-label="Find a member by name or district" autocomplete="off">${close}</div>
     ${lead && !leadL ? `<p class="muted">${esc(lead.role)}: ${esc(lead.name)}</p>` : ""}
-    ${STATE.distMap && ROOT ? `<div class="legs-body"><div class="distmap" id="legsMap" hidden></div>` : ""}<div class="legs-scroll"><table class="legtab"><thead><tr>${NOPARTY ? "" : th("party", "Party")}${th("name", "Name")}${th("district", k === "S" && STATE.townRegions ? esc(STATE.regionWord || "State") : "District")}${th("bills", "Bills", "Bills they sponsor this session")}${th("laws", "Laws", "Their bills that became law this session")}</tr></thead><tbody id="legsRows"></tbody></table></div>
-    ${STATE.distMap && ROOT ? `</div>` : ""}
+    ${distHas(k) ? `<div class="legs-body"><div class="distmap" id="legsMap" hidden></div>` : ""}<div class="legs-scroll"><table class="legtab"><thead><tr>${NOPARTY ? "" : th("party", "Party")}${th("name", "Name")}${th("district", k === "S" && STATE.townRegions ? esc(STATE.regionWord || "State") : "District")}${th("bills", "Bills", "Bills they sponsor this session")}${th("laws", "Laws", "Their bills that became law this session")}</tr></thead><tbody id="legsRows"></tbody></table></div>
+    ${distHas(k) ? `</div>` : ""}
     ${DATA.current && LEGS.length ? `<p class="muted legs-more">Who works with whom: <button type="button" class="linkish" data-gostat="statNet">Partners</button> · <button type="button" class="linkish" data-gostat="statWho">Topics</button>, in Statistics</p>` : ""}`;
   legRows();
-  if (STATE.distMap && ROOT) loadDistMap().then((m) => { const el = $("legsMap"); if (!m || !el) return; el.innerHTML = distSvg(m, null, `${HOUSE[k]} districts`); el.hidden = false; });
+  if (distHas(k)) loadDistMap(k).then((m) => { const el = $("legsMap"); if (!m || !el || LEGS_OPEN !== k) return; el.innerHTML = distSvg(m, null, `${HOUSE[k]} districts`, k); el.hidden = false;
+    // (A wide map, or one of many districts, over the table at the box's width, not squeezed beside it: Massachusetts's
+    // 160 in 220 pixels were too small to point at.)
+    el.closest(".legs-body")?.classList.toggle("over", m.w > m.h * 1.15 || Object.keys(m.d).length > 60); });
 }
 // A city's districts as a map (tools/district_maps.py's data/district_map.json: {w, h, d: {number: path}, c: {number:
 // [x, y]}}), beside the members table, each district lit with its member's row (wire(): pointing at either), and on a
 // member's page with theirs filled (2026-12-24, the owner: "Is there a map?"). Numbers on the districts where there are
 // few enough to read (Seattle's 7); New York City's 51 and Chicago's 50 say theirs on pointing.
-let DIST_MAP_P = null;
-const loadDistMap = () => (DIST_MAP_P ||= fetch(new URL("data/district_map.json", ROOT)).then((r) => (r.ok ? r.json() : null)).catch(() => null));
-function distSvg(m, on, label) {
-  const few = Object.keys(m.d).length <= 12, all = on === "all";
-  const name = (k) => DNAME(LOW, k) || `District ${k}`;
-  return `<svg viewBox="-4 -4 ${m.w + 8} ${m.h + 8}" role="img" aria-label="${esc(label)}">${Object.entries(m.d).map(([k, d]) =>
+// (A chamber has one where the build found states/<st>/district_map_<house>.json: DATA.distMaps. A vacant seat's
+// district is keyed "_<the Census's name>".)
+const DIST_MAP_P = {};
+const distHas = (h) => !!ROOT && (DATA.distMaps || []).includes(h);
+const loadDistMap = (h) => (DIST_MAP_P[h] ||= fetch(new URL(`data/district_map_${h}.json`, ROOT)).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+// (A small district on a member's page, Boston's in Massachusetts's, is drawn with its neighbors around it, not as a speck:
+// a district under a fifteenth of the map's width is shown four times its size, at least a tenth of the map.)
+function distBox(m, on) {
+  const nums = (m.d[on] || "").match(/-?[\d.]+/g);
+  if (!nums) return null;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i + 1 < nums.length; i += 2) { const x = +nums[i], y = +nums[i + 1]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const big = Math.max(m.w, m.h), dim = Math.max(x1 - x0, y1 - y0);
+  if (dim > big / 15) return null;
+  const s = Math.max(dim * 4, big / 10), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w = s * 1.4;
+  return [cx - w / 2, cy - s / 2, w, s];
+}
+function distSvg(m, on, label, h) {
+  const few = Object.keys(m.d).length <= 12, all = on === "all", box = on && !all ? distBox(m, on) : null;
+  const name = (k) => (k[0] === "_" ? `District ${k.slice(1).toUpperCase()}` : DNAME(h, k) || `District ${k}`);
+  return `<svg viewBox="${box ? box.map((v) => v.toFixed(1)).join(" ") : `-4 -4 ${m.w + 8} ${m.h + 8}`}"${box ? ' class="zoom"' : ""} role="img" aria-label="${esc(label)}">${Object.entries(m.d).map(([k, d]) =>
     `<path data-dist="${esc(k)}" d="${d}"${all || String(on) === k ? ' class="on"' : ""}><title>${esc(String(name(k)).replace(/ \(.*\)$/, ""))}</title></path>`).join("")}${
     few ? Object.entries(m.c).map(([k, [x, y]]) => `<text x="${x}" y="${y}" dy=".35em">${esc(k)}</text>`).join("") : ""}</svg>`;
 }
@@ -3900,7 +3920,7 @@ function legRows() {
     return { L, n, law, party: legParty(L), dist: String(DNAME(L.house, L.district) || DNUM(L.house, L.district)) };
   }).filter(({ L, dist }) => !q || L.name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(q) || dist.toLowerCase() === q || dist.toLowerCase().startsWith(q + " ") || dist.toLowerCase().startsWith(q + "'"))
     .sort(LEG_SORTS[LEGS_VIEW.by]);
-  body.innerHTML = rows.map(({ L, n, law, party, dist }) => `<tr${STATE.distMap ? ` data-dist="${esc(String(L.district))}"` : ""}>${NOPARTY ? "" : `<td class="lt-party">${party ? `<abbr class="bp-pty bp-${party}" title="${esc(L.party)}">${party}</abbr>` : ""}</td>`}
+  body.innerHTML = rows.map(({ L, n, law, party, dist }) => `<tr${distHas(k) ? ` data-dist="${esc(String(L.district))}"` : ""}>${NOPARTY ? "" : `<td class="lt-party">${party ? `<abbr class="bp-pty bp-${party}" title="${esc(L.party)}">${party}</abbr>` : ""}</td>`}
     <td class="lt-name">${ROOT && L.slug ? `<a href="${esc(ROOT + L.slug)}/">${esc(L.name)}</a>` : esc(L.name)}${L === leadL ? `<span class="legrole">${esc(lead.role)}</span>` : ""}</td>
     <td class="lt-district">${distCell(dist)}</td><td class="lt-bills">${num(n)}</td><td class="lt-laws">${num(law)}</td></tr>`).join("")
     || `<tr><td colspan="${NOPARTY ? 4 : 5}" class="muted">No one by that name.</td></tr>`;
@@ -12643,7 +12663,8 @@ function wire() {
   $("legsBox").addEventListener("click", (e) => {
     const x = e.target.closest?.("#legsMap path[data-dist]");
     if (!x) return;
-    const q = $("legsQ"), want = String(DNAME(LOW, x.dataset.dist) || `District ${x.dataset.dist}`).replace(/ \(.*\)$/, "");
+    if (x.dataset.dist[0] === "_") return;  // (a vacant seat's district)
+    const q = $("legsQ"), want = String(DNAME(LEGS_OPEN, x.dataset.dist) || `District ${x.dataset.dist}`).replace(/ \(.*\)$/, "");
     q.value = q.value === want ? "" : want;
     LEGS_VIEW.q = q.value; legRows(); distHl(x.dataset.dist);
   });
@@ -13900,16 +13921,18 @@ function renderPerson(L, past) {
       <p class="pc-cap">${esc(span(DATA.session))}</p>
       ${tiles}
       ${reach.length ? `<div class="pc-reach"><p class="pc-cap">Contact</p>${reach.join("")}</div>` : ""}
-      ${STATE.distMap && ROOT && !past ? `<div class="distmap pc-map" id="pcMap" hidden></div>` : ""}
+      ${distHas(L.house) && !past ? `<div class="distmap pc-map" id="pcMap" hidden></div>` : ""}
     </aside>`;
   $("person").hidden = false;
   pcMistake(L.label);
-  // (Their district filled; a citywide seat, the whole city.)
-  if (STATE.distMap && ROOT && !past) loadDistMap().then((m) => {
+  // (Their district filled; a citywide seat, the whole city; a seat with no outline (New Hampshire's floterial seats),
+  // no map.)
+  if (distHas(L.house) && !past) loadDistMap(L.house).then((m) => {
     const el = $("pcMap");
     if (!m || !el) return;
-    const k = String(L.district), on = m.d[k] ? k : "all";
-    el.innerHTML = `<p class="pc-cap">${on === "all" ? "Citywide" : esc(String(DNAME(L.house, L.district) || `District ${k}`).replace(/ \(.*\)$/, ""))}</p>${distSvg(m, on, `${L.name}'s district`)}`;
+    const k = String(L.district), on = m.d[k] ? k : STATE.city ? "all" : "";
+    if (!on) return;
+    el.innerHTML = `<p class="pc-cap">${on === "all" ? "Citywide" : esc(String(DNAME(L.house, L.district) || `District ${k}`).replace(/ \(.*\)$/, ""))}</p>${distSvg(m, on, `${L.name}'s district`, L.house)}`;
     el.hidden = false;
   });
 }

@@ -1,27 +1,33 @@
 #!/usr/bin/env python3
-"""A city's districts as a small map for its members box (the owner, 2026-12-24: "Is there a map?"): each district's
-outline, simplified, as SVG paths in states/<city>/district_map.json, which build_data.py copies to the page's data/ and
-tracker.html draws beside the members table (distMap()). Made once, by hand, from the outlines the city publishes (data/
-<city>/geo/, not in git), since district lines change once a decade; run it again after a redistricting.
+"""Each chamber's districts as a small map (the owner, 2026-12-24: "Is there a map?", then "What about district maps on
+legislator pages", "What about state district maps?"): every district's outline, simplified, as SVG paths in
+states/<st>/district_map_<house>.json, keyed by the district as the members list names it (seats.json's keys).
+build_data.py copies them to the page's data/ and lists them in DATA.distMaps; tracker.html draws them beside the
+members table and on each member's page (distSvg()). Made once, by hand, since district lines change once a decade;
+run it again after a redistricting.
 
+Cities, from the outlines each publishes (data/<city>/geo/, not in git):
   Seattle: data/sea/geo/districts.geojson (the City's GIS, states/sea/districts.py), C_DISTRICT.
-  New York City: data/nyc/geo/districts.geojson (NYC Open Data 872g-cjhh, City Council Districts clipped to the
-    shoreline), coundist.
-  Chicago: data/chi/geo/wards.geojson (data.cityofchicago.org p293-wvbd, states/chi/wards.py), ward.
+  New York City: data/nyc/geo/districts.geojson (NYC Open Data 872g-cjhh, Council districts clipped to the shoreline).
+  Chicago: data/chi/geo/wards.geojson (data.cityofchicago.org p293-wvbd, states/chi/wards.py).
+States, from the Census Bureau's cartographic boundary files for 2024 (www2.census.gov/geo/tiger/GENZ2024/shp/
+cb_2024_us_sldu_500k.zip and cb_2024_us_sldl_500k.zip, unzipped into CENSUS_DIR/sldu and CENSUS_DIR/sldl; read with
+pyshp), matched to the live site's data/seats.json: by number, else by the district's name where the members list names
+them ("2nd Middlesex", "Chittenden-2", "Grafton 11", "45B"), and a district the Census splits into parts (Maryland's 1A,
+1B) as one. A chamber where any seat has no outline is left out and said (a state that redrew its lines since 2024).
 
-Usage: python3 tools/district_maps.py [sea nyc chi]
+Usage: python3 tools/district_maps.py sea nyc chi
+       CENSUS_DIR=... PYTHONPATH=<pyshp> python3 tools/district_maps.py --states [wy ny ...]
 """
-import json, math, os, sys
+import json, math, os, re, sys, urllib.request
+from collections import defaultdict
 
 HERE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-CITIES = {"sea": ("districts.geojson", "C_DISTRICT"), "nyc": ("districts.geojson", "coundist"), "chi": ("wards.geojson", "ward")}
+CITIES = {"sea": ("districts.geojson", "C_DISTRICT", "C"), "nyc": ("districts.geojson", "coundist", "I"),
+          "chi": ("wards.geojson", "ward", "O")}
 BOX = 600       # the longer side, in the map's units
 TOL = 0.9       # simplification, in those units (about a pixel at full size)
-MIN_AREA = 12   # rings smaller than this (islets) are left out
-
-
-def polys(g):
-    return [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]
+MIN_AREA = 12   # pieces smaller than this (islets) are left out, unless a district has nothing bigger
 
 
 def simplify(pts, tol):
@@ -52,43 +58,121 @@ def area(r):
     return abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(r, r[1:] + r[:1]))) / 2
 
 
-def build(city):
-    name, key = CITIES[city]
-    feats = json.load(open(os.path.join(HERE, "data", city, "geo", name)))["features"]
-    allpts = [p for f in feats for poly in polys(f["geometry"]) for ring in poly for p in ring]
+def draw(shapes):
+    """{key: [ring, ...]} in lon/lat (outer rings and holes alike) -> {"w", "h", "d": {key: path}, "c": {key: [x, y]}}."""
+    allpts = [p for rings in shapes.values() for r in rings for p in r]
     lat0 = sum(p[1] for p in allpts) / len(allpts)
     k = math.cos(math.radians(lat0))
     xs, ys = [p[0] * k for p in allpts], [-p[1] for p in allpts]
     x0, y0, w, h = min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
     s = BOX / max(w, h)
-    W, H = round(w * s), round(h * s)
     out, cent = {}, {}
-    for f in feats:
-        num = str(int(float(f["properties"][key])))
+    for key, rings in shapes.items():
         parts, big, bigA = [], None, 0
-        for poly in polys(f["geometry"]):
-            for j, ring in enumerate(poly):
-                pts = [((x * k - x0) * s, (-y - y0) * s) for x, y in ring]
-                a = area(pts)
-                if a < MIN_AREA:
-                    continue
-                if j == 0 and a > bigA:
-                    big, bigA = pts, a
-                pts = simplify(pts, TOL)
-                if len(pts) >= 4:
-                    parts.append("M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in pts) + "Z")
-        out[num] = "".join(parts)
+        proj = [[((x * k - x0) * s, (-y - y0) * s) for x, y in r] for r in rings]
+        top = max((area(p) for p in proj), default=0)
+        for pts in proj:
+            a = area(pts)
+            if a < MIN_AREA and a < top:
+                continue
+            if a > bigA:
+                big, bigA = pts, a
+            pts = simplify(pts, TOL)
+            if len(pts) >= 4 or (len(pts) >= 3 and a == top):
+                parts.append("M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in pts) + "Z")
+        out[key] = "".join(parts)
         if big:  # (the label's place: the largest piece's centroid)
             A = cx = cy = 0
             for (x1, y1), (x2, y2) in zip(big, big[1:] + big[:1]):
                 c = x1 * y2 - x2 * y1
                 A += c; cx += (x1 + x2) * c; cy += (y1 + y2) * c
-            cent[num] = [round(cx / (3 * A), 1), round(cy / (3 * A), 1)] if A else [round(big[0][0], 1), round(big[0][1], 1)]
-    res = {"w": W, "h": H, "d": dict(sorted(out.items(), key=lambda x: int(x[0]))), "c": cent}
-    path = os.path.join(HERE, "states", city, "district_map.json")
+            cent[key] = [round(cx / (3 * A), 1), round(cy / (3 * A), 1)] if A else [round(big[0][0], 1), round(big[0][1], 1)]
+    order = sorted(out, key=lambda x: (int(re.sub(r"\D", "", x) or 0), x))
+    return {"w": round(w * s), "h": round(h * s), "d": {x: out[x] for x in order}, "c": cent}
+
+
+def save(st, house, res):
+    path = os.path.join(HERE, "states", st, f"district_map_{house}.json")
     json.dump(res, open(path, "w"), separators=(",", ":"))
-    print(city, len(out), "districts", f"{W}x{H}", os.path.getsize(path), "bytes")
+    print(st, house, len(res["d"]), "districts", f"{res['w']}x{res['h']}", os.path.getsize(path), "bytes")
 
 
-for c in sys.argv[1:] or CITIES:
-    build(c)
+def city(c):
+    name, key, house = CITIES[c]
+    feats = json.load(open(os.path.join(HERE, "data", c, "geo", name)))["features"]
+    shapes = defaultdict(list)
+    for f in feats:
+        g = f["geometry"]
+        for poly in ([g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]):
+            shapes[str(int(float(f["properties"][key])))] += poly
+    save(c, house, draw(shapes))
+
+
+def norm(x):
+    """A district's name in a form both sides share: "State Senate District 05" and "5" -> "5"; "Belknap 01" ->
+    "belknap 1"; "Third Middlesex" and "3rd Middlesex" stay apart (Massachusetts's Senate spells them out both ways)."""
+    x = re.sub(r"\s+", " ", str(x).strip().lower())
+    x = re.sub(r"^(state )?(senate|house|assembly|legislative|representative)? ?district ", "", x)
+    x = re.sub(r"\b(north|south) (east|west)\b", r"\1\2", x)  # (Vermont's "Chittenden Southeast", Census's "South East")
+    return re.sub(r"\b0+(\d)", r"\1", x)
+
+
+def census(kind):
+    import shapefile  # pyshp
+    import glob
+    r = shapefile.Reader(glob.glob(os.path.join(os.environ["CENSUS_DIR"], kind, "*.shp"))[0])
+    flds = [f[0] for f in r.fields[1:]]
+    by = defaultdict(dict)
+    for sr in r.iterShapeRecords():
+        d = dict(zip(flds, sr.record))
+        if not sr.shape.points or "not defined" in str(d["NAME"]).lower():
+            continue
+        pts, parts = sr.shape.points, list(sr.shape.parts) + [len(sr.shape.points)]
+        rings = [pts[a:b] for a, b in zip(parts, parts[1:])]
+        if d["STUSPS"] == "AK":  # (the Aleutians cross 180°: one side of it)
+            rings = [[(x - 360 if x > 0 else x, y) for x, y in r] for r in rings]
+        by[d["STUSPS"]][norm(d["NAME"])] = rings
+    return by
+
+
+def states(only):
+    cen = {"S": census("sldu"), "L": census("sldl")}
+    for st in only:
+        req = urllib.request.Request(f"https://statebilltracker.org/{st}/data/seats.json", headers={"User-Agent": "statebilltracker.org"})
+        seats = json.loads(urllib.request.urlopen(req, timeout=60).read())
+        names = seats.get("n") or {}
+        for h, ds in seats["m"].items():
+            pool = cen["S" if (h == "S" or st == "ne") else "L"].get(st.upper(), {})
+            shapes, missing = {}, []
+            for key in ds:
+                nm = (names.get(h) or {}).get(key)
+                found = [n for n in ([norm(key)] + ([norm(nm)] if nm else [])) if n in pool]
+                if found:
+                    shapes[key] = pool[found[0]]
+                    continue
+                parts = [n for n in pool if re.fullmatch(re.escape(norm(key)) + r"[a-z]", n)]
+                if parts:  # (Maryland's 1A, 1B, 1C as District 1)
+                    shapes[key] = [r for n in parts for r in pool[n]]
+                    continue
+                missing.append(key)
+            if missing and not (st == "nh" and h == "H" and len(missing) < 60):
+                print(st, h, "LEFT OUT:", len(missing), "seats with no outline, e.g.", missing[:8])
+                continue
+            if missing:  # (New Hampshire's floterial seats overlap the base districts: drawn without them)
+                print(st, h, "without its", len(missing), "floterial seats")
+            # (A vacant seat's district is still drawn, under the Census's name for it, so the map has no hole.)
+            used = {id(r) for rings in shapes.values() for r in rings}
+            for n, rings in pool.items():
+                if rings and id(rings[0]) not in used:
+                    shapes[f"_{n}"] = rings
+            save(st, h, draw(shapes))
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if args and args[0] == "--states":
+        states(args[1:] or sorted(json.load(urllib.request.urlopen(urllib.request.Request(
+            "https://statebilltracker.org/status.json", headers={"User-Agent": "statebilltracker.org"})))))
+    else:
+        for c in args or CITIES:
+            city(c)

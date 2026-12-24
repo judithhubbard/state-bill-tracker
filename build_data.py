@@ -3640,6 +3640,12 @@ def seat_label(house, district):
     return f"District {district}"
 
 
+def dist_maps():
+    """The chambers with a district map (tools/district_maps.py), as house letters."""
+    d = os.path.join(HERE, "states", STATE)
+    return sorted(m.group(1) for f in (os.listdir(d) if os.path.isdir(d) else []) if (m := re.fullmatch(r"district_map_([A-Z])\.json", f)))
+
+
 def write_seats(session, legs):
     """Who holds each district, for "Your legislators" on Your bills (2026-12-13, the owner: one list of a visitor's state
     and federal legislators, lists_pages/home.js): data/seats.json, {"s": the current session, "low": the lower house's
@@ -3711,12 +3717,11 @@ def write_seats(session, legs):
     os.makedirs(os.path.join(GITHUB, "data"), exist_ok=True)
     with open(os.path.join(GITHUB, "data", "seats.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
-    # A city's district map (tools/district_maps.py, states/<city>/district_map.json), read by the members box and the
-    # members' pages (tracker.html's distMap(); 2026-12-24, the owner).
-    dm = os.path.join(HERE, "states", STATE, "district_map.json")
-    if os.path.exists(dm):
-        import shutil
-        shutil.copyfile(dm, os.path.join(GITHUB, "data", "district_map.json"))
+    # Each chamber's district map (tools/district_maps.py, states/<st>/district_map_<house>.json), read by the members box
+    # and the members' pages (tracker.html's distSvg(); 2026-12-24, the owner); DATA.distMaps lists them.
+    import shutil
+    for h in dist_maps():
+        shutil.copyfile(os.path.join(HERE, "states", STATE, f"district_map_{h}.json"), os.path.join(GITHUB, "data", f"district_map_{h}.json"))
 
 
 def write_members(session, inputs, legs):
@@ -5004,6 +5009,7 @@ def compute(prev=None):
                and os.path.exists(getattr(P, "TOWNS_PATH", "")) else {}),
             # Districts with names (Massachusetts): {"S": {"3": "1st Middlesex"}, "H": {...}}, keyed by the seat number.
             **({"districtNames": json.load(open(P.DISTRICT_NAMES_PATH))} if session == current and os.path.exists(getattr(P, "DISTRICT_NAMES_PATH", "")) else {}),
+            **({"distMaps": dist_maps()} if session == current and dist_maps() else {}),
         }
         # Certified results of amendments and measures sent to the voters (ballot_results()), on any session's page.
         # (And what the records themselves say took an amendment off the ballot: r["offBallot"], ballot_of().)

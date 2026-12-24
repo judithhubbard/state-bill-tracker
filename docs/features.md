@@ -2625,10 +2625,15 @@ issue's line in the column (fiFresh()). Bill emails don't cover followed issues 
   session button is clicked; stages, committees and a legislator don't (they belong to one session).
 - **"What it does" that is only the full title** (Seattle, Montana) isn't folded behind "Read more": opening the bill is
   how to read the title whole.
-- **District maps for the cities** (tools/district_maps.py → states/<city>/district_map.json → data/district_map.json;
-  tracker.html's `distSvg()`): beside the members table (pointing at a row lights its district and the reverse; a
-  district clicked shows its member alone) and on each member's page (their district filled; citywide seats the whole
-  city). Outlines from the cities' open data, simplified; made once, again after a redistricting. `distMap: true` in the
-  city's profile.js turns it on.
+- **District maps** (the owner, 2026-12-24; tools/district_maps.py → states/<st>/district_map_<house>.json → data/,
+  listed in DATA.distMaps; tracker.html's `distSvg()`): beside the members table (pointing at a row lights its district
+  and the reverse; a district clicked shows its member alone; a wide map or one of over 60 districts goes above the
+  table) and on each member's page (their district filled; citywide seats the whole city; a district under a fifteenth
+  of the map drawn close up with its neighbors, `distBox()`). Cities from their open data; states from the Census's 2024
+  cartographic boundary files (SLDU/SLDL), matched to seats.json by number or district name, Maryland's 1A/1B as one,
+  vacant seats' districts drawn as "_<name>". Left out: Mississippi (the Census has 2 more districts a chamber: check for
+  a redistricting), Congress and DC (to do: CD119 and the wards). New Hampshire's House is drawn without its 39
+  floterial seats (no map on those members' pages). A chamber with a seat that has no outline is left out and printed.
+  Made once by hand; again after a redistricting.
 - **The signing memo first:** "Signed with an approval memo" / "Signed with changes to come" opens the bill's panel, under
   its title (signingMemo()). A governor thanked by the follow-up prompt isn't offered again in "Thank lawmakers".

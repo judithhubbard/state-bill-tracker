@@ -9,8 +9,6 @@
 if (typeof document !== "undefined") document.documentElement.classList.add("longnums");
 const STATE = {
   code: "chi",
-  // The districts drawn beside the members table and on members' pages (data/district_map.json: tools/district_maps.py).
-  distMap: true,
   name: "Chicago",
   // "How a bill becomes law in Chicago".
   inName: "Chicago",
