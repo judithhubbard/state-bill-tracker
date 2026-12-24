@@ -109,7 +109,10 @@ def build(session):
             "party": PARTY.get(m["party"], PARTY.get(pg.get("party"), m["party"])) or KNOWN_PARTY.get(code),
             "email": None, "form": pg.get("contact") or kept.get("form"),
             "phone": phones[0][1] if phones else None, "phones": phones,
-            "url": f"https://www.scstatehouse.gov/member.php?code={code}", "image": None,
+            # (The Statehouse's own photo, /images/members/<code, ten digits>.jpg: linked, never fetched, since robots.txt
+            # closes /images/; the owner's choice, 2026-12-24, photos.py's LINK_UNASKED.)
+            "url": f"https://www.scstatehouse.gov/member.php?code={code}",
+            "image": f"https://scstatehouse.gov/images/members/{int(code):010d}.jpg" if str(code).isdigit() else None,
             "office": address(pg.get("columbia")) or (C.text(row.get("address")) if re.search(r"\bColumbia\b", row.get("address") or "", re.I) else None)
                       or kept.get("office"), "position": pos if now and LEAD.match(pos) else None,
             "places": C.text(pg.get("district_counties")), "dataName": m["name"],

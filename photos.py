@@ -813,6 +813,12 @@ def robots(url):
     return _ROBOTS[host]
 
 
+# Official photos under a folder robots.txt closes, linked without ever being asked for: visitors' browsers load them, as
+# from the legislature's own member pages (the owner, 2026-12-24: South Carolina's /images/members/, 31 members without a
+# photo otherwise). Never fetched, checked or copied here.
+LINK_UNASKED = re.compile(r"^https://(?:www\.)?scstatehouse\.gov/images/members/\d{10}\.jpg$")
+
+
 def allowed(url):
     # (Connecticut's robots.txt bars /legpics/, but its server leaves out a certificate, so robots() can't read it and took
     # it as no rules. 2026-12-10.)
@@ -945,6 +951,8 @@ class Checks:
         old = self.seen.get(url)
         if url.startswith(API_PHOTOS):
             return "big"  # (only a small copy is ever shown: `shrink()` asks for it with the key)
+        if not allowed(url) and LINK_UNASKED.search(url):
+            return "ok"  # (never asked for; the owner's choice to link it: LINK_UNASKED)
         if not allowed(url):
             # Never asked for (robots.txt): linked only when an answer from before robots.txt was read showed a light
             # photo (visitors' browsers load it, as from the legislature's own page); unknown or heavy ones left out,
