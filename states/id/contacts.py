@@ -134,6 +134,14 @@ def sitting(session):
             # that sends to the member's Legislature address, which the page doesn't show: the contact for members with
             # no email in the last contacts (the members elected in 2026).
             p["form"] = listed[sid]["url"]
+        m = listed.get(sid) or {}
+        if not p.get("phones") and m.get("phones"):
+            # (Their own page's phones, fetch.py's roster_pages(): the session-only Statehouse line after their own.)
+            own = [x for x in m["phones"] if "Session" not in x[0]]
+            p["phones"] = own + [x for x in m["phones"] if x not in own]
+            p["phone"] = p["phones"][0][1]
+        if not p.get("office") and m.get("address"):
+            p["office"] = m["address"]
         p["dataName"] = C.surname(p["name"]) if p["dataName"] == p["name"] else p["dataName"]
     return seated.write(os.path.join(P.DATA, f"contacts_{session}.json"), session, people, P.TIMEZONE, {},
                         "the Secretary of State's official 2026 general election results")

@@ -661,7 +661,9 @@ def roster_pages():
     folder = os.path.join(DATA, "members")
     path = os.path.join(folder, "roster.json")
     last = load(path)
-    if last and last.get("read", "") >= (TODAY - timedelta(days=MEMBER_DAYS)).isoformat():
+    # (A copy from before the members' own pages were read, 2026-12-24, is read again at once.)
+    if last and last.get("read", "") >= (TODAY - timedelta(days=MEMBER_DAYS)).isoformat() \
+            and all("phones" in m for m in last.get("members") or []):
         return
     out = []
     for house, page_path in NEW_PAGES:
@@ -682,6 +684,22 @@ def roster_pages():
                             "district": int(district.group(1)), "seat": seat.group(1) if house == "H" and seat else "",
                             "post": text(post.group(1)).strip() if post else "", "url": link.group(1),
                             "year": int(year)})
+    # (Each member's own page: its hidden contact section, "<p>PO Box 190385 Boise ID 83709</p> <p>Home (208) 514-9501</p>
+    # <p>Statehouse (208) 332-1407 (Session Only)</p>": the phones and mailing address of members the last contacts don't
+    # have, the 18 elected in 2026; 2026-12-24, the owner: fill gaps rather than accept them. A page that can't be read
+    # keeps the last copy's.)
+    old = {m.get("url"): m for m in (last or {}).get("members") or []}
+    for m in out:
+        page = request(m["url"].replace(SITE, ""), f"{m['name']} page", "legislator-info")
+        sec = re.search(r'id="ContactDiv"[^>]*>(.*?)</section>', page or "", re.S)
+        lines = [re.sub(r"\s+", " ", text(x)).strip() for x in re.findall(r"<p>(.*?)</p>", sec.group(1), re.S)] if sec else []
+        phones = [[re.sub(r"\s+", " ", re.sub(r"\(?\d{3}\)?[ .-]?\d{3}-\d{4}", "", x)).strip() or "Phone",
+                   re.search(r"\(?\d{3}\)?[ .-]?\d{3}-\d{4}", x).group(0)] for x in lines if re.search(r"\(?\d{3}\)?[ .-]?\d{3}-\d{4}", x)]
+        address = next((x for x in lines if not re.search(r"\d{3}-\d{4}", x) and re.search(r"\b(?:ID|Idaho)\b", x)), "")
+        if sec:
+            m["phones"], m["address"] = phones, address
+        elif old.get(m["url"]):
+            m["phones"], m["address"] = old[m["url"]].get("phones") or [], old[m["url"]].get("address") or ""
     if sum(m["house"] == "H" for m in out) >= 65 and sum(m["house"] == "S" for m in out) >= 33:
         save({"read": TODAY.isoformat(), "year": max(m["year"] for m in out), "members": out}, path)
         print(f"roster: {len(out)} members, year {max(m['year'] for m in out)}", flush=True)
