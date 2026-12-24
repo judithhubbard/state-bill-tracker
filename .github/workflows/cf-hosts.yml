@@ -1,0 +1,23 @@
+# Requests by host name, day by day, run by hand (tools/cf_hosts.py; the owner, 2026-12-24). Read-only: counts only.
+name: Requests by host
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: Days back
+        default: "8"
+permissions:
+  contents: read
+jobs:
+  hosts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - name: Count
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
+        run: python3 tools/cf_hosts.py "${{ inputs.days }}"
