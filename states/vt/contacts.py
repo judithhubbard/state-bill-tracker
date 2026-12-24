@@ -139,8 +139,15 @@ def build(session):
     ls = legiscan_ids(session)
     ls_people, os_given = legiscan_people(session), open_states_given()
     # The last file's email and phone for a member whose page isn't read yet (a new General Assembly's pages come over several
-    # runs; until 2026-12-18 the file's emails were Open States'), by house and name.
+    # runs; until 2026-12-18 the file's emails were Open States'), by house and name. A new General Assembly's first files
+    # also take the previous one's, by PersonID only (the same person; returning members keep their @leg.state.vt.us
+    # address): 2026-12-24, the 2027 list had an email for 77 of 180 with 5 pages read.
     before, before_id = {}, {}
+    earlier = L.read_json(os.path.join(P.DATA, f"contacts_{session - 2}.json"), {}) or {}
+    if earlier.get("ids") == "legislature":
+        for x in (earlier.get("people") or {}).values():
+            if x.get("id"):
+                before_id[str(x["id"])] = x
     last_file = L.read_json(os.path.join(P.DATA, f"contacts_{session}.json"), {}) or {}
     for sid, x in (last_file.get("people") or {}).items():
         before[(sid[0], last(x.get("name") or ""), (x.get("key") or " ")[0])] = x
