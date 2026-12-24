@@ -2545,6 +2545,12 @@ function vetoTop(b) {
     + `<div class="pfb">${lead ? `<p class="vb-lead">${lead}</p>` : ""}${quote}${foot}</div></details>`;
 }
 function signingMemo(b) {
+  // (Signed with a memo whose text isn't out yet: the history says "APPROVAL MEMO.110" days before the Senate's data has
+  // the text. 2026-12-24, the owner: A11560, signed Dec 23, showed nothing of its memo.)
+  if (!b.memo && b.stage === 5) {
+    const m = b.vers.flatMap((v) => v.actions || []).map(([, t]) => /\bAPPROVAL MEMO\.?\s*(\d+)/i.exec(t || "")).find(Boolean);
+    if (m) return `<div class="chapam"><b>Signed with an approval memo</b> (No. ${esc(m[1])}). Its text isn&rsquo;t published yet; it will show here when it is.</div>`;
+  }
   if (!b.memo) return "";
   if (!changesAgreed(b)) return `<div class="chapam">${memoText(b.memo, "What the governor wrote when signing")}</div>`;
   const next = followUps(b).map((x) => `The follow-up bill is ${billBtn(x)}: ${followUpStatus(x)}.`).join(" ")
