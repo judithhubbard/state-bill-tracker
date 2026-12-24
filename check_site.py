@@ -629,6 +629,24 @@ def list_bills():
 
 list_bills()
 
+
+# The National Popular Vote compact's page counts its members from a hand-checked table (states/npv/compact.json);
+# npv_page.py writes /issues/popularvote/compact/check.json with any compact bill that became law and isn't in it (a
+# joining by a state not listed, or a repeal by one that is). A problem until the table is updated (2026-12-23).
+def compact_table():
+    import urllib.request
+    try:
+        req = urllib.request.Request("https://statebilltracker.org/issues/popularvote/compact/check.json", headers={"User-Agent": "statebilltracker.org"})
+        got = json.load(urllib.request.urlopen(req, timeout=60))
+    except Exception as e:
+        warnings.append(f"The compact page's check not read ({type(e).__name__})")
+        return
+    for x in got.get("missing", []):
+        problems.append(f"National Popular Vote compact: {x} became law; add it to states/npv/compact.json (with its official source)")
+
+
+compact_table()
+
 report = ("## Problems\n\n" + "\n".join(f"- {p}" for p in problems) + "\n") if problems else "## Data looks sound\n"
 if known:
     report += "\n## Known waits (the owner knows; not failing the run)\n\n" + "\n".join(f"- {k}" for k in known) + "\n"

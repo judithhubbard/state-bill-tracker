@@ -222,6 +222,13 @@ def write(site, HEAD, css, site_meta):
 </html>
 """
     os.makedirs(os.path.join(site, "issues", "popularvote", "compact"), exist_ok=True)
+    # (Any compact bill that became law and isn't in the table: a joining by a state not listed, a repeal by one that is.
+    # check_site.py reads this from the live site and fails until compact.json is updated.)
+    missing = [f"{NAMES.get(st.upper(), st)} {b[0]} ({b[7]}, a joining)" for st, b in join if (b[3] or 0) >= 5 and st.upper() not in members] + \
+              [f"{NAMES.get(st.upper(), st)} {b[0]} ({b[7]}, a repeal)" for st, b in leave if (b[3] or 0) >= 5]
+    for m in missing:
+        print(f"the compact page: LOOK {m} became law; add it to states/npv/compact.json")
+    json.dump({"missing": missing}, open(os.path.join(site, "issues", "popularvote", "compact", "check.json"), "w"))
     open(os.path.join(site, "issues", "popularvote", "compact", "index.html"), "w", encoding="utf-8").write(body)
     return have
 
