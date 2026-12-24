@@ -89,7 +89,8 @@ Copy states/nj or states/va and decide each of these: in profile.py, `YEARS`, `L
 bill the governor doesn't sign does, as `law` and `dies` lines with a tip; Nebraska's `trackVote`); and write how.html
 and weighin.html. Add an entry in `.github/states.json` and a restore step in .github/actions/restore-data/action.yml (check_site.py fails if one
 is missing). Then run the review: record every tab, Statistics section, How section, bill panels at each stage and a
-watchlist, and grep the text for other states' names and rules.
+watchlist, and grep the text for other states' names and rules. Statistics' pictures must say something: if Partners
+or Topics is scattered dots, use the small-body tables or a new rule, not a label fix (docs/features.md, 2026-12-24).
 
 **Years kept (2026-11-16): every state keeps the same window,** `states/window.py`: this year and the four before, never
 before 2023 (`first_year()` = max(2023, year - 4)). A two-year session counts while any of its years is in the window.
