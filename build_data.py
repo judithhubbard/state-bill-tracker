@@ -3538,6 +3538,7 @@ h2 {{ font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: 
 table {{ border-collapse: collapse; }} td {{ padding: 3px 0; vertical-align: baseline; }}
 td:first-child {{ color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; padding-right: 14px; white-space: nowrap; }}
 a {{ color: var(--link); font-weight: 600; }} td span {{ color: var(--muted); font-size: 14px; margin-left: 6px; }} p {{ margin: 0 0 8px; }}
+@media (max-width: 480px) {{ td:first-child {{ white-space: normal; width: 8.5em; }} }}  /* (Congress's longest seats, "Northern Mariana Islands at-large", made the page 388px wide at 375: 2026-12-23) */
 </style></head><body><main>
 <a href="../">&larr; {escape(P.SITE_NAME)}</a>
 <h1>{escape(title)}</h1>

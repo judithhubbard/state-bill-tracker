@@ -9,6 +9,8 @@
 //   2. Every page works, in headless Chrome: no script errors; three bills opened at different stages (in committee,
 //      passed one or both houses, signed or vetoed), each tab visited and back, and at 375px no sideways scroll with a
 //      bill open.
+//   2b. The pages beyond the states (nationalPages(): issues, the compact, rules, compare, how, Congress's members, Your
+//      legislators, Your bills, and Your bills with an issue followed): drawn, no errors, no sideways scroll, axe-core.
 //   3. Accessibility: axe-core on the front page, and on each state's Bills view (a bill open) and Statistics view, in
 //      light and dark themes (serious and critical violations FAIL, moderate and minor are LOOK); a keyboard test on
 //      the front page and one state page; the map's dots, supermajority rings and "changes in January" outlines have
@@ -122,6 +124,68 @@ function quickLane() {
   } catch (e) {
     LOOK("Freshness", `couldn't read download.yml's runs with gh (${String(e.message).split("\n")[0]}); every state held to ${ALL_HOURS} hours`);
     return { codes: new Set(), note: "unknown" };
+  }
+}
+
+// ---- the pages beyond the states (the owner, 2026-12-23: only the state pages and the front page were checked live) ----
+// Each loads with no script errors and no failed requests, has what it must show once drawn (a count of elements, or
+// words), and doesn't scroll sideways at 375px; axe-core in light mode. Your bills is also checked with an issue followed
+// (its Issues tab drawn, with that issue's row).
+const NATIONAL = [
+  ["Issues", "issues/", "a[href*='#all-']", 40],
+  ["An issue page", "issues/popularvote/", "#ifollow button", 1],
+  ["The compact page", "issues/popularvote/compact/", ".jl li", 15],
+  ["The rules page", "rules/", ".rcard", 1],
+  ["An issue's rules page", "issues/immigration/rules/", "h1", 1],
+  ["Compare", "compare/", "#rows > *", 10],
+  ["How laws are made", "how/", "a[href$='/how/']", 40],
+  ["Members of Congress", "us/legislators/", "td a[href^='../']", 400],
+  ["Your legislators", "your-legislators/", "input", 1],
+  ["Your bills", "your-bills/", "#tablist", 1],
+];
+async function nationalPages() {
+  const errors = [];
+  for (const [name, rel, sel, least] of NATIONAL) {
+    const page = await newPage(errors);
+    try {
+      const resp = await page.goto(BASE + rel, { waitUntil: "networkidle2" });
+      if (!resp || resp.status() !== 200) { FAIL("Pages load", `${name} (/${rel}): HTTP ${resp && resp.status()}`); continue; }
+      await sleep(1500);
+      const n = await page.evaluate((s) => document.querySelectorAll(s).length, sel);
+      if (n < least) FAIL("National pages", `${name} (/${rel}): ${n} of "${sel}", expected at least ${least}`);
+      await page.setViewport({ width: 375, height: 800 });
+      await sleep(400);
+      const w = await page.evaluate(() => document.documentElement.scrollWidth);
+      if (w > 376) FAIL("Phone width", `${name} (/${rel}): ${w}px wide at 375px`);
+      await page.setViewport({ width: 1200, height: 900 });
+      if (AXE_ON) await runAxe(page, `${name} (/${rel})`, false);
+    } catch (e) {
+      FAIL("National pages", `${name} (/${rel}): ${String(e.message || e).split("\n")[0]}`);
+    } finally {
+      report("Script errors", `${name} (/${rel})`, errors);
+      await page.close().catch(() => {});
+    }
+    await sleep(1000);
+  }
+  // Your bills with an issue followed: the Issues tab, its row, and its rules line when it has rules open.
+  const page = await newPage(errors);
+  try {
+    await page.goto(BASE + "your-bills/", { waitUntil: "networkidle2" });
+    await page.evaluate(() => localStorage.setItem("abt:issuefollows", JSON.stringify({ immigration: { name: "Immigration", st: "", since: "2026-12-01", seen: "2026-12-01" } })));
+    await page.goto(BASE + "your-bills/#issues", { waitUntil: "networkidle2" });
+    await sleep(2500);
+    const got = await page.evaluate(async () => {
+      const rules = await fetch("/rules/by-issue.json").then((r) => r.json()).catch(() => null);
+      return { row: !!document.querySelector('#fiList .fi[data-fi="immigration"]'), line: !!document.querySelector("#fiList .fi-rl"), rules: rules ? (rules.immigration || []).length : -1 };
+    });
+    if (!got.row) FAIL("National pages", "Your bills: an issue followed doesn't show in its Issues tab");
+    if (got.rules < 0) FAIL("National pages", "Your bills: /rules/by-issue.json couldn't be read");
+    else if (got.rules > 0 && !got.line) FAIL("National pages", `Your bills: Immigration has ${got.rules} rules open but its row has no rules line`);
+  } catch (e) {
+    FAIL("National pages", `Your bills with an issue followed: ${String(e.message || e).split("\n")[0]}`);
+  } finally {
+    report("Script errors", "Your bills (an issue followed)", errors);
+    await page.close().catch(() => {});
   }
 }
 
@@ -569,6 +633,7 @@ async function stateKeyboard(page, url, where) {
   const { states } = await frontPage();
   log(`front page: ${states.length} states; quick lane (${quick.note}): ${[...quick.codes].sort().join(" ") || "none"}`);
   await searchLinks(ONLY ? states.filter((s) => ONLY.includes(s)) : states);
+  if (!flag("no-national")) { log("the national pages"); await nationalPages(); }
   // A different starting state each day, so if time runs short, a different set goes without axe.
   const listed = ONLY ? states.filter((s) => ONLY.includes(s)) : states;
   const day = Math.floor(Date.now() / 86400000);
@@ -598,7 +663,7 @@ async function stateKeyboard(page, url, where) {
     (IMPACT[e.impact] >= 3 ? FAIL : LOOK)("Accessibility (axe-core)", line);
   }
 
-  const order = ["Pages load", "Freshness", "Bill counts", "Script errors", "Front page", "Search", "Tabs", "Bills", "Phone width",
+  const order = ["Pages load", "Freshness", "Bill counts", "Script errors", "Front page", "National pages", "Search", "Tabs", "Bills", "Phone width",
     "Accessibility (axe-core)", "Accessibility", "Keyboard", "Map text equivalents", "Checker"];
   const print = (kind, list) => {
     const groups = {};

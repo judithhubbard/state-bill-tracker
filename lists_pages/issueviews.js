@@ -235,7 +235,7 @@ const IV = (() => {
     // (Bills whose words became law inside another bill are with the laws, "Passed as part of ...": counted in the key.)
     const inside = lis.filter((li) => li.dataset.g === "l" && li.dataset.stage !== "5").length;
     box.innerHTML = `<p class="sh">${spansTerm(lis)}: <b>${pl(lis.length, "bill")}</b> ${where(lis)}</p>`
-      + `<div class="sbar" role="img" aria-label="${SUMK.map(([g, w]) => `${k(g)} ${w}`).join(", ")}">${SUMK.filter(([g]) => k(g)).map(([g, w]) => `<a href="#" data-g="${g}" class="k-${g}" style="flex-grow:${k(g)}" title="${k(g).toLocaleString()} ${w}" tabindex="-1" aria-hidden="true"></a>`).join("")}</div>`
+      + `<div class="sbar" role="img" aria-label="${SUMK.map(([g, w]) => `${k(g)} ${w}`).join(", ")}">${SUMK.filter(([g]) => k(g)).map(([g, w]) => `<span data-g="${g}" class="k-${g}" style="flex-grow:${k(g)}" title="${k(g).toLocaleString()} ${w}"></span>`).join("")}</div>`
       + `<p class="skey">${SUMK.filter(([g]) => k(g)).map(([g, w]) => `<a href="#" data-g="${g}"><i class="k-${g}"></i><b>${k(g).toLocaleString()}</b> ${w}${g === "l" && inside ? ` <span class="inl">(${inside} inside another bill)</span>` : ""}</a>`).join("")}</p>`;
   }
   function sentence(me) {
@@ -363,7 +363,9 @@ const IV = (() => {
   bar.addEventListener("change", (e) => { if (e.target.matches(".fsent select")) fit(e.target); });
   // (Each group's link in This session's bar: a part or its key scrolls to the group, and opens "Didn't pass".)
   document.addEventListener("click", (e) => {
-    const a = e.target.closest(".isum a[data-g]");
+    // (The bar's parts are plain spans, clickable with a mouse: links inside role="img" failed axe-core's nested-interactive,
+    // 2026-12-23. The key below has the same links for the keyboard and screen readers.)
+    const a = e.target.closest(".isum a[data-g], .isum .sbar [data-g]");
     if (!a) return;
     e.preventDefault();
     const g = $(`#vg-${a.dataset.g}`);

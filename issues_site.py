@@ -386,7 +386,7 @@ ul.bills li.emb .lite p.lnote { margin: 0; font-size: 13px; color: var(--ink-2);
 .isum { margin: 4px 0 8px; max-width: 760px; }
 .isum .sh { font-size: 15px; color: var(--ink); margin: 0 0 6px; }
 .isum .sbar { display: flex; height: 14px; border-radius: 3px; overflow: hidden; gap: 2px; }
-.isum .sbar a { display: block; height: 100%; }
+.isum .sbar span { display: block; height: 100%; cursor: pointer; }
 /* Progress colors, one set for the issue maps and the session bar (2026-12-21, the owner: they match the bills' own
    pips and labels): pale teal for filed or in committee, teal for out of a committee, gold for the governor's desk,
    green for a law, red for a veto, gray stripes for bills that won't pass. */
