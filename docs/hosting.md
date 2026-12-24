@@ -396,3 +396,11 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   ("Shock Hosting scraper"): `(ip.src.asnum in {395092 40676 55990 136907 132203 45090}) or (Chrome/145 on X11 Linux)`.
   China Mobile (a phone network) left alone. Also seen: "nginx-ssl early hints" (~1,700 an hour), apparently
   Cloudflare's own Early Hints fetches (they can't be turned off on Pages: see 2026-12-20 above).
+
+**A dry run of a future day (2026-12-23):** `.github/fakedate/sitecustomize.py` makes every Python script think it's
+another day (date.today(), datetime.now(), time.time(), moved by whole days) when its folder is on PYTHONPATH and
+SBT_TODAY is set. For a January check: a branch whose download.yml step sets `SBT_TODAY: "2027-01-07"` and
+`PYTHONPATH: ${{ github.workspace }}/.github/fakedate`, LegiScan's job replaced by `legiscan.py --dry-run --today=...`
+(never datasets from a branch), then `gh workflow run download.yml --ref <branch> -f states=<every code but legiscan>`.
+Branch runs start no publish and send no source times. The first (2026-12-23) found Colorado's and Alaska's contacts
+crashing before a session opens and Utah's agenda reader running out the clock; all else moved to 2027 cleanly.
