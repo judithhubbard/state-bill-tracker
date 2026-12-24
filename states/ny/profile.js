@@ -50,15 +50,16 @@ const STATE = {
     return `https://www.nysenate.gov/legislation/bills/${session}/${n}${v ? `/amendment/${v}` : ""}`;
   },
   // The Senate's bill page has the text and, for Senate bills, the sponsor's memo; Assembly memos are on the Assembly's site.
+  // (With its history, Actions=Y, since 2026-12-24: the owner opened A11560's link after it was signed and saw no signing.)
   asmUrl(p, session = DATA.session) {
-    return `https://nyassembly.gov/leg/?default_fld=&leg_video=&bn=A${p.slice(1).replace(/^\d+/, (n) => n.padStart(5, "0"))}&term=${session}&Summary=Y&Text=Y&Memo=Y`;
+    return `https://nyassembly.gov/leg/?default_fld=&leg_video=&bn=A${p.slice(1).replace(/^\d+/, (n) => n.padStart(5, "0"))}&term=${session}&Summary=Y&Actions=Y&Text=Y&Memo=Y`;
   },
   textLinks(b) {
     // Each house's site has its own version's text and its sponsor's memo.
     const s = b.vers.find((v) => v.p[0] === "S"), a = b.vers.find((v) => v.p[0] === "A");
     const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-out="bill-text">${text} ↗</a>`;
     return [s && link(STATE.billUrl(s.p), `${esc(s.p)} on the Senate's site: text and sponsor's memo`),
-      a && link(STATE.asmUrl(a.p), `${esc(a.p)} on the Assembly's site: text and sponsor's memo`)].filter(Boolean).join("<br>");
+      a && link(STATE.asmUrl(a.p), `${esc(a.p)} on the Assembly's site: history, text and sponsor's memo`)].filter(Boolean).join("<br>");
   },
 
   // The governor has 10 days, not counting Sundays, after delivery; after the Legislature's final
