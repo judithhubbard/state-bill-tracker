@@ -41,6 +41,9 @@ SHARED_LABEL = re.compile(r"switchboard|message|main line|caucus|toll.?free", re
 # Nebraska's Legislature is nonpartisan: no member has a party on the site.
 NO_PARTY = {"ne"}
 FIELDS = ("party", "contact", "phone", "own phone", "page", "photo", "office")
+# Fields the site never shows (build_data.py passes email, phones, form, page and photo; the owner, 2026-12-24: office
+# addresses stay off the site): still counted in the table, never a lost contact (89 Maine offices failed the check that day).
+NOT_SHOWN = {"office"}
 # Losses checked against the legislature's own pages and found to be the source's change, not ours: {st: (until, why,
 # {field: names})}. Until that day they're listed as explained, not counted (the run's next snapshot drops them from the
 # comparison; an entry past its day does nothing and can be deleted).
@@ -194,6 +197,8 @@ def main():
                     left.append(m["name"])
                     continue
                 for f in FIELDS:
+                    if f in NOT_SHOWN:
+                        continue
                     if f == "photo" and (o.get("seat") or " ")[0] != m["seat"][0]:
                         continue  # photos are kept by house and member (photos.py finds the new house's next run)
                     if o.get(f) and not m[f]:
