@@ -39,7 +39,11 @@ def counter_tag(code, crawlers=None):
     return ("<script>(function(){var n=navigator,u=n.userAgent||'';"
             "var bot=n.webdriver||!(screen&&screen.width)||/HeadlessChrome|Lighthouse|PhantomJS|bot\\b|crawl|spider|slurp/i.test(u);"
             f"var M='{main}',C='{crawl}',g=window.goatcounter={{no_onload:true,endpoint:M}},q=[],real=null,who='';"
-            "function send(e,v){if(!e)return;g.endpoint=e;try{real(v);}catch(x){}}"
+            # (Each count a third of a second after the last (2026-12-24): a state page sends four at once, the page, visit/
+            # first, watchlist/... and unique/..., and the last didn't arrive: Dec 22 had 9 visit/first and 10 unique/dwm,
+            # Dec 24 2 and none, though every first visit is new for the month too.)
+            "var at=0;function send(e,v){if(!e)return;var d=Math.max(0,at-Date.now());at=Date.now()+d+350;"
+            "setTimeout(function(){g.endpoint=e;try{real(v);}catch(x){}},d);}"
             "function flush(){if(!real||!who)return;var e=who==='p'?M:C;send(e,undefined);while(q.length)send(e,q.shift());}"
             "g.count=function(v){if(real&&who)send(who==='p'?M:C,v);else q.push(v);};"
             # (Desktop Linux counts on a click, key, touch or wheel, not a mouse move alone (2026-12-18, the owner): a scraper
@@ -47,7 +51,7 @@ def counter_tag(code, crawlers=None):
             "var lin=/Linux/.test(u)&&!/Android/.test(u);"
             "var ev=lin?['pointerdown','touchstart','keydown','wheel']:['pointerdown','pointermove','touchstart','keydown','wheel'];"
             "function person(){if(who==='p'||bot)return;ev.forEach(function(k){removeEventListener(k,person,true);});"
-            "var was=who;who='p';if(was==='c')q=[];flush();seen();}"
+            "var was=who;who='p';if(was==='c')q=[];seen();flush();}"
             # (2026-12-18, the owner: "I want to know unique visitors".) Once per browser each day, week (from Monday) and
             # month, on any page: unique/day, unique/week, unique/month, so a week's unique/week events are its different
             # visitors (tools/readership.py). abt:seen holds the last day, week and month sent; nothing about the person.
