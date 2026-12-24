@@ -172,7 +172,9 @@ async function nationalPages() {
   try {
     await page.goto(BASE + "your-bills/", { waitUntil: "networkidle2" });
     await page.evaluate(() => localStorage.setItem("abt:issuefollows", JSON.stringify({ immigration: { name: "Immigration", st: "", since: "2026-12-01", seen: "2026-12-01" } })));
+    // (A new #hash alone doesn't load the page again, so the follow just saved wouldn't be read: reload.)
     await page.goto(BASE + "your-bills/#issues", { waitUntil: "networkidle2" });
+    await page.reload({ waitUntil: "networkidle2" });
     await sleep(2500);
     const got = await page.evaluate(async () => {
       const rules = await fetch("/rules/by-issue.json").then((r) => r.json()).catch(() => null);
