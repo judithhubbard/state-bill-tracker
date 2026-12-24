@@ -1267,19 +1267,20 @@ def incoming_page(x, house, session, opens, listed, slug):
 :root {{ --bg: #f5f7f8; --fg: #132a2e; --muted: #46575c; --link: #00777e; --chip: #eaf0f2; color-scheme: light; }}
 @media (prefers-color-scheme: dark) {{ :root {{ --bg: #0f1515; --fg: #e4eded; --muted: #a2b3b5; --link: #4cc3be; --chip: #1d2829; color-scheme: dark; }} }}
 body {{ margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; padding: 40px 16px; }}
-main {{ max-width: 560px; margin: 0 auto; }} h1 {{ font-size: 26px; line-height: 1.25; margin: 0 0 6px; }}
+main {{ max-width: 560px; margin: 0 auto; }} h1 {{ font-size: 30px; line-height: 1.2; margin: 0 0 6px; }}
 p {{ margin: 0 0 12px; }} .muted {{ color: var(--muted); }} a {{ color: var(--link); font-weight: 600; overflow-wrap: anywhere; }}
 .who {{ display: flex; gap: 16px; align-items: center; margin: 20px 0 12px; }} .who > div:last-child {{ min-width: 0; }} .who p {{ margin: 0; }}
 .ph {{ width: 96px; height: 120px; border-radius: 4px; overflow: hidden; flex: none; background: var(--chip); }}
 .ph img {{ display: block; width: 100%; height: 100%; object-fit: cover; }}
-.site {{ display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; margin: 0 0 18px; }} .site a {{ font-weight: 500; }}
+.site {{ display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; font: 600 13px/1.2 system-ui, sans-serif; margin: 0 0 16px; }}
+.site span {{ display: flex; flex-wrap: wrap; gap: 4px 16px; }} .site a {{ text-decoration: none; }} .site a:hover, .site a:focus-visible {{ text-decoration: underline; }}
 .mast {{ border-bottom: 1px solid color-mix(in srgb, var(--muted) 30%, transparent); padding-bottom: 12px; }}
-.mast .name {{ font-size: 22px; font-weight: 800; margin: 0; }} .mast .name a {{ color: var(--fg); text-decoration: none; }}
+.mast .name {{ font-size: 24px; line-height: 1.1; font-weight: 800; letter-spacing: -.01em; margin: 0; }} .mast .name a {{ color: var(--fg); text-decoration: none; }}
 .follow {{ font: 600 15px system-ui, sans-serif; padding: 7px 16px; border-radius: 8px; border: 1px solid var(--link); background: none; color: var(--link); cursor: pointer; }}
 .follow[aria-pressed="true"] {{ background: var(--link); color: var(--bg); }}
 </style></head><body><main class="incoming">
 <!-- (The site's header, as a state page's: 2026-12-23, the owner asked where it was.) -->
-<nav class="site" aria-label="Site"><a href="../../">&larr; State Bill Tracker</a><a href="../../your-bills/">Your bills</a><a href="../../your-legislators/">Your legislators</a><a href="../../about/">About</a></nav>
+<nav class="site" aria-label="Site"><a href="../../">&larr; State Bill Tracker</a><span><a href="../../your-bills/">Your bills</a><a href="../../your-legislators/">Your legislators</a><a href="../../about/">About</a></span></nav>
 <header class="mast"><p class="name"><a href="../">{P.SITE_NAME}</a></p></header>
 <div class="who">{photo}<div>
 <h1>{html_escape(title)}</h1>

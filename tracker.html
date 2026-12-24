@@ -102,6 +102,7 @@ html.embed body { padding: 0; background: var(--sheet); }
   background: var(--sheet); border-top: 1px solid var(--rule); border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
   color: var(--ink); font-size: 14.5px; line-height: 1.5; max-width: 78ch; }
 .issuectx b { font-weight: 700; }
+.iwhy { margin: 3px 0 2px; font-size: 14px; color: var(--ink-2); } .iwhy b { font-weight: 600; color: var(--ink); }
 .issuectx .ic-more { font-size: 13.5px; }
 /* A large bill's main parts in "What it does" (whatItDoesHtml()). */
 .mainparts { margin-bottom: 10px; }
@@ -652,6 +653,9 @@ table.oc th { vertical-align: bottom; }
 .legs-scroll { margin-top: 8px; max-height: min(65vh, 560px); overflow-y: auto; }
 .legtab { width: 100%; border-collapse: collapse; table-layout: fixed; overflow-wrap: anywhere; }
 .legtab .lt-district { width: 32%; }
+/* (A district with its area under it, "District 7" over "Downtown to Magnolia, including ...": the area's column gets the
+   room the names don't need, 2026-12-24, the owner: a wide gap after the names, then the areas squeezed at the side.) */
+.legtab:has(.lt-area) .lt-district { width: 50%; }
 .legtab th { position: sticky; top: 0; background: var(--sheet); text-align: left; font-weight: 600; border-bottom: 1px solid var(--rule); padding: 0; }
 .legtab th button { appearance: none; background: none; border: 0; font: inherit; font-size: 12.5px; color: var(--ink-2); cursor: pointer; padding: 4px 6px; width: 100%; text-align: inherit; }
 .legtab th[aria-sort="ascending"] button, .legtab th[aria-sort="descending"] button { color: var(--ink); }
@@ -666,7 +670,7 @@ table.oc th { vertical-align: bottom; }
   .legtab .lt-party { width: 3.3em; }
   .legtab .lt-bills, .legtab .lt-laws { width: 3.2em; }
 }
-.legtab .legrole { display: block; font-size: 12px; color: var(--ink-2); }
+.legtab .legrole { display: block; font-size: 12px; color: var(--ink-2); } .legtab .lt-area { display: block; font-size: 13px; color: var(--ink-2); }
 .mast-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 24px; }
 .mast .sessions { margin-top: 0; }
 /* (Where the site links sit at the top right out of the flow, the session buttons start below them: five or more
@@ -903,6 +907,18 @@ main { display: grid; gap: 16px; min-width: 0; }
 .net text { font: 600 9px var(--body); font-size: calc(10px / var(--k, 1)); fill: var(--ink); text-anchor: middle; pointer-events: none; opacity: 0; }
 .net svg.focus circle:not(.on), .net svg.focus rect:not(.on), .net svg.focus line:not(.on) { opacity: .15; }
 .net svg.focus text.on { opacity: 1; }
+/* (A council of 9 or 51 drawn as unnamed dots said nothing, 2026-12-24, the owner on Seattle's: with 30 or fewer, every
+   name shows.) */
+.net svg.few text { opacity: 1; font-size: calc(14px / var(--k, 1)); }
+.smallwrap { overflow-x: auto; }
+.smalltab { width: auto; align-self: flex-start; justify-self: start; border-collapse: collapse; font-size: 14px; margin: 6px 0 4px; }
+.smalltab th { text-align: left; font-weight: 600; font-size: 12.5px; color: var(--ink-2); padding: 4px 10px 4px 0; border-bottom: 1px solid var(--rule); vertical-align: bottom; }
+.smalltab td { padding: 5px 16px 5px 0; border-bottom: 1px solid var(--rule); }
+.smalltab .n { text-align: right; font-variant-numeric: tabular-nums; }
+.whotab td.cell { text-align: center; padding: 5px 4px; min-width: 2.2em; background: color-mix(in srgb, var(--navy) calc(var(--a, 0) * 100%), transparent); }
+.whotab th.tcol { text-align: center; padding: 4px 4px; width: 2.6em; }
+.whotab th:first-child, .whotab td:first-child { position: sticky; left: 0; z-index: 1; background: var(--paper); padding-right: 10px; }
+.whotab th.tcol span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; display: inline-block; }
 .net svg.focus line.on { stroke-opacity: .9; }
 .vtrack .tick.p, .key .k-tick.p { background: var(--ink); }
 .mcols { display: grid; gap: 2px; height: 46px; align-items: end; }
@@ -2664,6 +2680,17 @@ function syncViewHash() {
   const v = viewParams(), want = v ? `#v&${v}` : "";
   if (h !== want) try { history.replaceState(null, "", location.pathname + location.search + want); } catch (e) {}
 }
+// Another session's page with this view's filters that mean the same there: the issue, topics, words searched, party and
+// order (2026-12-24, the owner: picking another year on Seattle's page dropped the issue). Not stages, committees or a
+// legislator, which belong to one session. Only on the Bills list, and only to this state's own pages.
+const SAME_IN_ANY = ["issue", "topics", "q", "party", "sort"];
+function withView(href) {
+  if (!ROOT || $("view-bills").hidden || /#/.test(href)) return href;
+  const all = new URLSearchParams(viewParams()), p = new URLSearchParams();
+  for (const k of SAME_IN_ANY) if (all.has(k)) p.set(k, all.get(k));
+  const v = p.toString().replace(/%2C/g, ",");
+  return v ? `${href}#v&${v}` : href;
+}
 function clearHash() { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
 
 // A link to one bill (#S4574) shows just that bill, with no other filters (their chips would only confuse). The
@@ -2741,6 +2768,15 @@ function issueBox(b) {
   // (The sentence in short, with "more" for the whole of it in place: 2026-11-25, the owner.)
   return `<p class="issuectx"><b>On ${esc(x.short)}:</b> <span class="ic-s">${esc(s)}</span>${s === full ? ""
     : `<span class="ic-f" hidden>${esc(full)}</span> <button type="button" class="linkish ic-more" aria-expanded="false">more</button>`}</p>`;
+}
+// Why a bill is on the issue filtered by, where its title doesn't say (2026-12-24, the owner: Seattle's CB 121181, a library
+// levy, listed under Earthquakes with nothing to say why; the reason, "a seismic retrofit of one Library facility", was
+// at the end of its full title, folded away): the passage the issue matched (the issues file's tenth item), under the
+// row's title.
+function issueWhy(b) {
+  const w = state.issue && ISSUE_WHY.get(`${state.issue}|${baseNum(b.nums[0])}`);
+  // (Whole: issues.py's excerpt(), about 240 characters cut around the match, as the issue pages show it.)
+  return w ? `<div class="iwhy"><b>On ${esc(issueName(state.issue))}:</b> ${esc(w)}</div>` : "";
 }
 // A section's sentence in short: whole up to n characters, else cut at a word with "…" (issues.py's short_line(), the
 // bill-link Function's cut(): the same rule).
@@ -2877,7 +2913,22 @@ function termTest(typed, term) {
   }
   if (/^[A-Z]{2,5}$/.test(typed)) { const re = new RegExp(`\\b${term}\\b`); return (hay) => re.test(hay); }
   if (/^[a-z]{1,3}$/i.test(typed)) { const re = new RegExp(`\\b${term}`); return (hay) => re.test(hay); }
+  // A word with an ending finds the word's other forms (2026-12-24, the owner: "floods" and "flooding" found none of the
+  // bills "flood" did): its stem at the start of a word, so "floods", "flooding" and "flood" all find "flood",
+  // "flooded", "floodplains"; "counties" finds "county". (Not words with fewer than four letters left, "news", nor "-ss"
+  // words, "access".)
+  const st = stemOf(term);
+  if (st) { const re = new RegExp(`\\b${st}`); return (hay) => re.test(hay); }
   return (hay) => hay.includes(term);
+}
+function stemOf(w) {
+  if (!/^[a-z]+$/.test(w) || /ss$/.test(w)) return "";
+  if (/ies$/.test(w) && w.length >= 6) return `${w.slice(0, -3)}(?:y|ie)`;
+  if (/ing$/.test(w) && w.length >= 7) return w.slice(0, -3);
+  if (/ed$/.test(w) && w.length >= 6) return w.slice(0, -2);
+  if (/(?:s|x|z|ch|sh)es$/.test(w) && w.length >= 6) return w.slice(0, -2);  // ("buses" isn't "bus": business)
+  if (/s$/.test(w) && w.length >= 5) return w.slice(0, -1);
+  return "";
 }
 const queryMatches = ({ groups, not }, hay) => !not.some((t) => t(hay)) && (!groups.length || groups.some((g) => g.every((t) => t(hay))));
 // Short forms people search by, for the long forms bill titles spell out ("industrial development agency" is found by
@@ -3803,6 +3854,9 @@ function renderLegs() {
     ${DATA.current && LEGS.length ? `<p class="muted legs-more">Who works with whom: <button type="button" class="linkish" data-gostat="statNet">Partners</button> · <button type="button" class="linkish" data-gostat="statWho">Topics</button>, in Statistics</p>` : ""}`;
   legRows();
 }
+// A district's name with its area in parentheses, "District 7 (Downtown to Magnolia, including Queen Anne, ...)", as the
+// name and the area under it, smaller (2026-12-24, the owner: Seattle's long areas made the table awkward).
+const distCell = (d) => { const m = /^(.+?) \((.{12,})\)$/.exec(d); return m ? `${esc(m[1])}<span class="lt-area">${esc(m[2])}</span>` : esc(d); };
 // The rows alone, so typing in the box keeps its place.
 function legRows() {
   const k = LEGS_OPEN, body = $("legsRows");
@@ -3820,7 +3874,7 @@ function legRows() {
     .sort(LEG_SORTS[LEGS_VIEW.by]);
   body.innerHTML = rows.map(({ L, n, law, party, dist }) => `<tr>${NOPARTY ? "" : `<td class="lt-party">${party ? `<abbr class="bp-pty bp-${party}" title="${esc(L.party)}">${party}</abbr>` : ""}</td>`}
     <td class="lt-name">${ROOT && L.slug ? `<a href="${esc(ROOT + L.slug)}/">${esc(L.name)}</a>` : esc(L.name)}${L === leadL ? `<span class="legrole">${esc(lead.role)}</span>` : ""}</td>
-    <td class="lt-district">${esc(dist)}</td><td class="lt-bills">${num(n)}</td><td class="lt-laws">${num(law)}</td></tr>`).join("")
+    <td class="lt-district">${distCell(dist)}</td><td class="lt-bills">${num(n)}</td><td class="lt-laws">${num(law)}</td></tr>`).join("")
     || `<tr><td colspan="${NOPARTY ? 4 : 5}" class="muted">No one by that name.</td></tr>`;
 }
 
@@ -7698,8 +7752,13 @@ function whoSvg(anchor) {
   const label = (t) => {
     const A = anchor[t], c = Math.cos(A.a), sn = Math.sin(A.a);
     const x = cx + (R + 16) * c, y = cy + (R + 16) * sn;
-    const at = Math.abs(c) < 0.25 ? "middle" : c > 0 ? "start" : "end";
-    const short = WHO_SHORT[t] || DATA.topics[t], abbr = WHO_ABBR[t] || short;
+    // (Centered only right at the top or bottom: two topics either side of the bottom, both centered, wrote over each
+    // other, "TransportatioPublic safety and courts" on Seattle's page, 2026-12-24. And the short name where the full one
+    // would run past the picture's edge: "Environment and energ".)
+    const at = Math.abs(c) < 0.1 ? "middle" : c > 0 ? "start" : "end";
+    const abbr = WHO_ABBR[t] || WHO_SHORT[t] || DATA.topics[t], full = WHO_SHORT[t] || DATA.topics[t];
+    const wide = full.length * 8.4, room = at === "start" ? WHO_W - x : at === "end" ? x : Math.min(x, WHO_W - x) * 2;
+    const short = wide > room - 4 ? abbr : full;
     return `<g class="tlab${selTopic === t ? " on" : ""}${selLeg && (selLeg.share[t] || 0) >= 0.04 ? " hit" : ""}" data-whot="${t}"><circle cx="${A.x.toFixed(1)}" cy="${A.y.toFixed(1)}" r="9"/><text x="${x.toFixed(1)}" y="${(y + (sn > 0.6 ? 10 : sn < -0.6 ? -4 : 4)).toFixed(1)}" text-anchor="${at}"><tspan class="full">${esc(short)}</tspan><tspan class="abbr">${esc(abbr)}</tspan><title>${esc(DATA.topics[t])}. Drag to move it.</title></text></g>`;
   };
   const dots = nodes.map((x) => {
@@ -7732,10 +7791,37 @@ function whoPanel() {
   }
   return "";
 }
+function smallWhoHtml() {
+  const byName = new Map(LEGS.map((L) => [`${L.house}:${L.apiName}`, L]));
+  const topics = Object.keys(DATA.topics).filter((t) => t !== "const");
+  const per = new Map(), used = new Map();
+  for (const b of BILLS) {
+    if (b.shell || WR.special(b)) continue;
+    const seen = new Set();
+    for (const v of b.vers) {
+      const L = byName.get(`${v.p[0]}:${v.sponsor}`);
+      if (!L || seen.has(L.id)) continue;
+      seen.add(L.id);
+      const x = per.get(L.id) || per.set(L.id, { L, n: 0, t: {} }).get(L.id);
+      x.n++;
+      for (const t of b.topics) if (topics.includes(t)) { x.t[t] = (x.t[t] || 0) + 1; used.set(t, (used.get(t) || 0) + 1); }
+    }
+  }
+  const cols = topics.filter((t) => used.get(t)).sort((a, b) => used.get(b) - used.get(a));
+  const rows = [...per.values()].sort((a, b) => b.n - a.n || lastName(a.L.label).localeCompare(lastName(b.L.label)));
+  const top = Math.max(1, ...rows.flatMap((x) => Object.values(x.t)));
+  if (!rows.length) return "";
+  return `<h2>Who works on what</h2><p>Each member's bills this session by topic (a bill on two topics counts in both).</p>
+    <div class="smallwrap"><table class="smalltab whotab"><thead><tr><th>Member</th><th class="n">Bills</th>${cols.map((t) => `<th class="n tcol" title="${esc(DATA.topics[t])}"><span>${esc(WHO_ABBR[t] || WHO_SHORT[t] || DATA.topics[t])}</span></th>`).join("")}</tr></thead><tbody>${
+    rows.map((x) => `<tr><td>${esc(x.L.name || x.L.label)}</td><td class="n">${num(x.n)}</td>${cols.map((t) => { const c = x.t[t] || 0;
+      return `<td class="n cell"${c ? ` style="--a:${(0.1 + 0.32 * c / top).toFixed(2)}"` : ""}>${c ? num(c) : ""}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="note">${span(DATA.session)} session${DATA.current ? " so far" : ""}, bills each member sponsors (not co-sponsors).</p>`;
+}
 function renderWho() {
   if (waitParts(["stats"], "statWho", renderWho)) return;
   const box = $("statWho");
   if (!DATA.current || !LEGS.length) { box.innerHTML = ""; return; }
+  if (smallBody()) { box.innerHTML = smallWhoHtml(); return; }
   if (!WHO || WHO.house !== whoHouse) WHO = whoData();
   const anchor = whoLayout(WHO.order);
   const names = WHO.nodes.map((x) => x.L.label).sort((a, b) => lastName(a).localeCompare(lastName(b)));
@@ -7924,8 +8010,42 @@ function savedNet(v) {
   const nodes = v.nodes.map(([id, label, party, n]) => ({ id, n, party, L: { id, label, house: id[0], name: label.replace(/^(Sen|Asm)\. /, "") } }));
   return { nodes, links: v.links.map(([source, target, count, kind]) => ({ source, target, count, kind })) };
 }
+// A small body (a city council, DC's: 15 members or fewer) gets plain tables in place of the pictures (2026-12-24, the
+// owner, of Seattle's: "They communicate nothing": nine dots and one line, nine dots near topic names): who co-sponsored
+// with whom, and each member's bills by topic.
+const SMALL_BODY = 15;
+const smallBody = () => LEGS.length > 0 && LEGS.length <= SMALL_BODY;
+function smallNetHtml() {
+  const byName = new Map(LEGS.map((L) => [`${L.house}:${L.apiName}`, L]));
+  const pair = new Map();
+  let bills = 0, withCo = 0;
+  for (const b of BILLS) {
+    if (b.shell || WR.special(b)) continue;
+    let counted = false, co = false;
+    for (const v of b.vers) {
+      const s = byName.get(`${v.p[0]}:${v.sponsor}`);
+      if (!s) continue;
+      if (!counted) { bills++; counted = true; }
+      for (const c of v.cosponsors) {
+        const cL = byName.get(`${v.p[0]}:${c}`);
+        if (!cL || cL === s) continue;
+        co = true;
+        const k = [s.id, cL.id].sort().join("|"), x = pair.get(k) || pair.set(k, { a: s, z: cL, n: 0, laws: 0 }).get(k);
+        x.n++; if (b.stage === 5) x.laws++;
+      }
+    }
+    if (co) withCo++;
+  }
+  const rows = [...pair.values()].sort((p, q) => q.n - p.n || lastName(p.a.label).localeCompare(lastName(q.a.label)));
+  const lead = !withCo ? `None of this session's ${num(bills)} bills had a co-sponsor: each was carried by one member.`
+    : `${num(withCo)} of this session's ${num(bills)} bills had a co-sponsor; the rest were carried by one member.`;
+  return `<h2>Who works with whom</h2><p>${lead}</p>${rows.length ? `<table class="smalltab"><thead><tr><th>Sponsor and co-sponsor</th><th class="n">Bills together</th><th class="n">Became law</th></tr></thead><tbody>${
+    rows.slice(0, 12).map((x) => `<tr><td>${esc(x.a.name || x.a.label)} and ${esc(x.z.name || x.z.label)}</td><td class="n">${num(x.n)}</td><td class="n">${num(x.laws)}</td></tr>`).join("")}</tbody></table>${rows.length > 12 ? `<p class="muted">And ${num(rows.length - 12)} more pairs, with fewer bills together.</p>` : ""}` : ""}
+    <p class="note">${span(DATA.session)} session${DATA.current ? " so far" : ""}. Members named together as sponsor and co-sponsor of a bill.</p>`;
+}
 function renderNet() {
   const box = $("statNet");
+  if (smallBody()) { if (waitParts(["stats", "cos"], "statNet", renderNet)) return; box.innerHTML = smallNetHtml(); return; }
   const live = DATA.current && LEGS.length && netPeriod === "now";
   // (Drawn live from the co-sponsors; the build's networks come in the net part.)
   if (waitParts(live ? ["stats", "net", "cos"] : ["stats", "net"], "statNet", renderNet)) return;
@@ -7985,7 +8105,7 @@ function drawNet({ nodes, links }) {
     return `<circle data-id="${x.id}" class="${cls}" cx="${x.x.toFixed(1)}" cy="${x.y.toFixed(1)}" r="${r(x).toFixed(1)}">${t}</circle>`;
   };
   el.innerHTML = `<div class="netzoom"><button type="button" data-zoom="1.6" aria-label="Zoom in">+</button><button type="button" data-zoom="0.625" aria-label="Zoom out">−</button><button type="button" data-zoom="0" aria-label="Reset zoom">Reset</button></div>
-    <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(`Co-sponsorship network: ${num(nodes.length)} legislators, ${num(links.length)} ties between them`)}"><g class="vp">
+    <svg${nodes.length <= 30 ? ' class="few"' : ""} viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(`Co-sponsorship network: ${num(nodes.length)} legislators, ${num(links.length)} ties between them`)}"><g class="vp">
     <g class="links">${links.map((l) => `<line class="${l.kind === "x" ? "x" : ""}" data-a="${l.source.id}" data-b="${l.target.id}" x1="${l.source.x.toFixed(1)}" y1="${l.source.y.toFixed(1)}" x2="${l.target.x.toFixed(1)}" y2="${l.target.y.toFixed(1)}" stroke-width="${(0.5 + 2.5 * Math.min(1, l.share)).toFixed(2)}"></line>`).join("")}</g>
     <g class="nodes">${nodes.map(shape).join("")}</g>
     <g class="labels">${nodes.map((x) => `<text data-id="${x.id}" x="${x.x.toFixed(1)}" y="${(x.y - r(x) - 3).toFixed(1)}">${esc(last(x))}</text>`).join("")}</g></g></svg>`;
@@ -9465,7 +9585,7 @@ function billRow(b) {
           <div class="nums"><span${numOver ? ' class="spghost" aria-hidden="true"' : ""}>${esc(first)}</span>${numOver ? `<span class="vhid">${esc(first)}</span>` : ""}${second ? `<span class="other">${esc(second)}</span>` : ""}<span class="starspace" aria-hidden="true">${starSpace(b)}</span></div>
           <div class="main">
             <div class="title">${esc(b.title)}${newsTags(b)}</div>${laterNote(b, false)}
-            <div class="meta">${pageRole(b)}${over ? sponsorsLine(b).replace('<span class="spline">', '<span class="spline spghost" aria-hidden="true">') : sponsorsLine(b)}</div>
+            <div class="meta">${pageRole(b)}${over ? sponsorsLine(b).replace('<span class="spline">', '<span class="spline spghost" aria-hidden="true">') : sponsorsLine(b)}</div>${issueWhy(b)}
             ${one ? `<div class="tags">${one}</div>` : ""}
           </div>
           <div class="status bstat">${track(b)}${statusText(b)}</div>
@@ -11135,7 +11255,10 @@ function whatBox(body) {
   // (The summary's own "Read the rest" fold is opened up: "Read more" here shows all of it in one click.)
   // (Not a summary in parts: its list shows a line a part, the rest folded, digestHtml().)
   const inner = body.replace(/<h4>[^<]*<\/h4>/, "").replace(/<details class="memo"><summary>Read the rest<\/summary>([\s\S]*?)<\/details>/, "$1"),
-    long = !inner.includes('class="dg-list"') && inner.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").length > 330;
+    // (Nor the bill's full title, where that's all there is (Seattle, Montana): the row shows it cut, and opening the
+    // bill is how to read it whole, not a second click on "Read more": 2026-12-24, the owner.)
+    long = !inner.includes('class="dg-list"') && !inner.includes("From the bill’s full title") && !inner.includes("From the bill's full title")
+      && inner.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").length > 330;
   return `<section class="whatbox"><h4 class="wb-h">What it does</h4><div class="wb-body${long ? " clamp" : ""}">${inner}</div>`
     + (long ? `<button type="button" class="linkish wb-more" aria-expanded="false">Read more</button>` : "") + `</section>`;
 }
@@ -11617,7 +11740,7 @@ function showView(v, push = true) {
 // ---- Issues (the front page's national issues, issues.py): which of this session's bills match each. The state's
 // data/issues_<session>.json (build_data.py's write_issues()) and the site's issues/summary.json (names and groups),
 // fetched the first time the Issue menu is used or an address names an issue. Public site only.
-let ISSUE_BILLS = null, ISSUE_META = null, ISSUE_LOADING = null;
+let ISSUE_BILLS = null, ISSUE_META = null, ISSUE_LOADING = null, ISSUE_WHY = new Map();
 const issueName = (id) => ISSUE_META?.issues.find((i) => i.id === id)?.name || id;
 const siteTopUrl = () => new URL("../", ROOT).href;
 function loadIssues() {
@@ -11631,6 +11754,8 @@ function loadIssues() {
       for (const id of row[0] || []) {
         const set = by.get(id) || by.set(id, new Set()).get(id);
         for (const n of [row[2], ...(row[10] || [])]) set.add(baseNum(n));
+        // (The passage that put it on the issue, where its title doesn't say: issueWhy().)
+        if (row[9]?.[id]) ISSUE_WHY.set(`${id}|${baseNum(row[2])}`, row[9][id]);
       }
     }
     ISSUE_BILLS = by; ISSUE_META = meta;
@@ -11707,7 +11832,12 @@ function wire() {
   document.addEventListener("change", (e) => {
     const m = e.target.closest?.(".sessmenu"), o = m?.selectedOptions[0];
     if (!o?.value) return;
-    if (o.hasAttribute("data-ext")) { window.open(o.value, "_blank", "noopener"); m.value = ""; } else location.href = o.value;
+    if (o.hasAttribute("data-ext")) { window.open(o.value, "_blank", "noopener"); m.value = ""; } else location.href = withView(o.value);
+  });
+  // A session button: the filters that mean the same in any session go along (withView()).
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest?.("#sessions a, #personSessions a");
+    if (a && !a.target && !a.href.includes("#")) a.href = withView(a.href);
   });
   // A bill pointed at, touched or reached with the keyboard: its shard starts downloading before it's opened.
   const pre = (e) => { const el = e.target.closest?.(".bill[data-idx], .wcard[data-idx]"); if (el && SPLIT) prefetchBill(BILLS[+el.dataset.idx]); };

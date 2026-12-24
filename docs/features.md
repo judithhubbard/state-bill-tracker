@@ -2605,3 +2605,23 @@ page (fiRules() in yourbills.html, from /rules/by-issue.json, written by issues_
 "N new" badge for rules opened since the person last followed that link (rulesSeen on the follow in abt:issuefollows;
 the rules open when the issue is first shown there count as seen). New rules count in the Issues tab's dot and the
 issue's line in the column (fiFresh()). Bill emails don't cover followed issues yet.
+
+## Small councils, search words and issue filters (the owner, 2026-12-24)
+
+- **A small body's Statistics are tables, not pictures** (tracker.html's `smallBody()`, 15 members or fewer: Seattle, DC).
+  Seattle's Partners network was nine dots and one line (almost every bill has one sponsor) and its Topics ring nine
+  dots near topic names: "They communicate nothing." Partners there is a sentence ("9 of this session's 125 bills had a
+  co-sponsor") and the twelve strongest sponsor-and-co-sponsor pairs; Topics is a table of each member's bills by topic,
+  shaded by count. Larger bodies keep the pictures. A new place: look at Partners and Topics and ask whether they say
+  anything; if not, it's a small-body case or a new rule, not a label fix.
+- **Members table:** a district with its area ("District 7 (Downtown to Magnolia, ...)") shows the area on a second line,
+  and that column gets half the table (`.legtab:has(.lt-area)`).
+- **Search word endings** (`stemOf()`): "floods" and "flooding" find what "flood" does ("flood", "flooded",
+  "floodplains"); "counties" finds "county". Not when fewer than four letters would be left ("news", "buses"), nor "-ss"
+  words.
+- **Why a bill is on the issue filtered by:** each row shows the passage that put it there ("On Earthquakes: ... a seismic
+  retrofit of one Library facility"), from the issues file (issues.py's `excerpt()`), under the sponsor (`issueWhy()`).
+- **Another session keeps the view** (`withView()`): the issue, topics, words searched, party and order go along when a
+  session button is clicked; stages, committees and a legislator don't (they belong to one session).
+- **"What it does" that is only the full title** (Seattle, Montana) isn't folded behind "Read more": opening the bill is
+  how to read the title whole.
