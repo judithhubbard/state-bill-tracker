@@ -16,7 +16,11 @@ import re, sys
 s = open('tracker.html').read()
 open(sys.argv[1], 'w').write(max(re.findall(r'<script>(.*?)</script>', s, re.S), key=len))
 " "$TMP/main.js"
-node --check "$TMP/main.js" && for f in states/*/profile.js; do node --check "$f"; done && echo "Scripts parse."
+# (Each its own command, so set -e stops on a failure: inside an && chain it didn't, and a duplicate `const andList`
+# broke every page while the click test passed, 2026-12-23.)
+node --check "$TMP/main.js" || { echo "FAIL: the page's main script doesn't parse (above)"; exit 1; }
+for f in states/*/profile.js; do node --check "$f" || { echo "FAIL: $f doesn't parse"; exit 1; }; done
+echo "Scripts parse."
 
 # The short forms ("IDA" for "industrial development agency", 2026-12-15) are listed twice: the bill pages' titles
 # (lists_pages/bill_worker.js), the state search (tracker.html) and the front page's (lists_pages/status.js). They must
