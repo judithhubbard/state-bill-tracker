@@ -156,6 +156,7 @@ html.embed body { padding: 0; background: var(--sheet); }
 .sharetop + .whatbox .wb-h, .sharetop + .wcwhat .wb-h { min-height: 28px; margin-bottom: 0; }
 /* (No "What it does": the road starts below it.) */
 .sharetop + .next { padding-right: 0; margin-top: 30px; }
+.sharetop + .chapam { padding-right: 12px; margin-top: 38px; }  /* (the signing memo, first in the panel: signingMemo()) */
 .sharetop + .wcwhat:empty { height: 21px; }
 .sharetop + .nudge { padding-right: 30px; }  /* (its 78ch stops short of "Share" on a wide screen) */
 @media (max-width: 960px) { .sharetop + .nudge { padding-right: 134px; } .sharetop + .nudge > .nudge-x { right: 104px; } }
@@ -177,7 +178,7 @@ html.embed body { padding: 0; background: var(--sheet); }
 .ta2-go { white-space: nowrap; min-width: 104px; }
 /* A follow-up (taGroups()'s "fu"): what happened since you acted, on a soft gold ground, first; "Draft ›",
    "Done" and "Not now" on its right (under it on a phone). */
-.ta2-fu { margin: 4px 0 16px; }
+.ta2-fu { margin: 4px 0 16px; } .ta2 .ta2-fu + .ta2-box { margin-top: 14px; }
 /* "More people to ask (N) ›": the committee members' rows, folded (taList()). */
 .ta2-more { list-style: none; border-top: 1px solid var(--rule); padding: 10px 0; }
 .ta2-more .linkish { font-size: 14.5px; font-weight: 600; text-decoration: none; }
@@ -651,6 +652,17 @@ table.oc th { vertical-align: bottom; }
 .cityline { margin: 10px 0 0; }
 .legs-head .gov-ph { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; background: var(--chip); flex: none; }
 .legs-scroll { margin-top: 8px; max-height: min(65vh, 560px); overflow-y: auto; }
+.legs-body { display: flex; gap: 18px; align-items: flex-start; } .legs-body .legs-scroll { flex: 1; min-width: 0; }
+.distmap svg { display: block; width: 100%; height: auto; }
+.legs-body .distmap { flex: 0 0 220px; margin-top: 12px; position: sticky; top: 0; }
+.distmap path { fill: var(--sheet); stroke: var(--ink-2); stroke-width: .8; vector-effect: non-scaling-stroke; cursor: pointer; }
+.distmap path.on { fill: var(--navy); }
+.distmap path.hl { fill: color-mix(in srgb, var(--navy) 55%, var(--sheet)); }
+.distmap text { font: 700 20px var(--body); fill: var(--ink); text-anchor: middle; pointer-events: none; }
+.legtab tr.hl td { background: color-mix(in srgb, var(--navy) 12%, transparent); }
+.pc-map { margin-top: 14px; max-width: 200px; } .pc-map path { cursor: default; }
+@media (max-width: 640px) { .legs-body { flex-direction: column; gap: 4px; } .legs-body .distmap { flex: none; width: 100%; position: static; } .legs-body .distmap svg { max-height: 200px; }
+  .legs-body .legtab:has(.lt-area) .lt-district { width: 38%; } }
 .legtab { width: 100%; border-collapse: collapse; table-layout: fixed; overflow-wrap: anywhere; }
 .legtab .lt-district { width: 32%; }
 /* (A district with its area under it, "District 7" over "Downtown to Magnolia, including ...": the area's column gets the
@@ -2560,6 +2572,7 @@ function vetoTop(b) {
   return `<details class="pfold vetobox"><summary><span class="pfn">${title}</span><span class="pfh"> · ${from}</span></summary>`
     + `<div class="pfb">${lead ? `<p class="vb-lead">${lead}</p>` : ""}${quote}${foot}</div></details>`;
 }
+// (At the top of the opened bill, under its title, above "What it does": 2026-12-24, the owner on A11560.)
 function signingMemo(b) {
   // (Signed with a memo whose text isn't out yet: the history says "APPROVAL MEMO.110" days before the Senate's data has
   // the text. 2026-12-24, the owner: A11560, signed Dec 23, showed nothing of its memo.)
@@ -3850,9 +3863,24 @@ function renderLegs() {
   box.innerHTML = `<div class="legs-head"><h2>${esc(HOUSE[k])}</h2><span class="muted">${num(here.length)} members${split.length ? `: ${split.join(", ")}` : ""}</span>
       <input type="search" id="legsQ" placeholder="Name or district" aria-label="Find a member by name or district" autocomplete="off">${close}</div>
     ${lead && !leadL ? `<p class="muted">${esc(lead.role)}: ${esc(lead.name)}</p>` : ""}
-    <div class="legs-scroll"><table class="legtab"><thead><tr>${NOPARTY ? "" : th("party", "Party")}${th("name", "Name")}${th("district", k === "S" && STATE.townRegions ? esc(STATE.regionWord || "State") : "District")}${th("bills", "Bills", "Bills they sponsor this session")}${th("laws", "Laws", "Their bills that became law this session")}</tr></thead><tbody id="legsRows"></tbody></table></div>
+    ${STATE.distMap && ROOT ? `<div class="legs-body"><div class="distmap" id="legsMap" hidden></div>` : ""}<div class="legs-scroll"><table class="legtab"><thead><tr>${NOPARTY ? "" : th("party", "Party")}${th("name", "Name")}${th("district", k === "S" && STATE.townRegions ? esc(STATE.regionWord || "State") : "District")}${th("bills", "Bills", "Bills they sponsor this session")}${th("laws", "Laws", "Their bills that became law this session")}</tr></thead><tbody id="legsRows"></tbody></table></div>
+    ${STATE.distMap && ROOT ? `</div>` : ""}
     ${DATA.current && LEGS.length ? `<p class="muted legs-more">Who works with whom: <button type="button" class="linkish" data-gostat="statNet">Partners</button> · <button type="button" class="linkish" data-gostat="statWho">Topics</button>, in Statistics</p>` : ""}`;
   legRows();
+  if (STATE.distMap && ROOT) loadDistMap().then((m) => { const el = $("legsMap"); if (!m || !el) return; el.innerHTML = distSvg(m, null, `${HOUSE[k]} districts`); el.hidden = false; });
+}
+// A city's districts as a map (tools/district_maps.py's data/district_map.json: {w, h, d: {number: path}, c: {number:
+// [x, y]}}), beside the members table, each district lit with its member's row (wire(): pointing at either), and on a
+// member's page with theirs filled (2026-12-24, the owner: "Is there a map?"). Numbers on the districts where there are
+// few enough to read (Seattle's 7); New York City's 51 and Chicago's 50 say theirs on pointing.
+let DIST_MAP_P = null;
+const loadDistMap = () => (DIST_MAP_P ||= fetch(new URL("data/district_map.json", ROOT)).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+function distSvg(m, on, label) {
+  const few = Object.keys(m.d).length <= 12, all = on === "all";
+  const name = (k) => DNAME(LOW, k) || `District ${k}`;
+  return `<svg viewBox="-4 -4 ${m.w + 8} ${m.h + 8}" role="img" aria-label="${esc(label)}">${Object.entries(m.d).map(([k, d]) =>
+    `<path data-dist="${esc(k)}" d="${d}"${all || String(on) === k ? ' class="on"' : ""}><title>${esc(String(name(k)).replace(/ \(.*\)$/, ""))}</title></path>`).join("")}${
+    few ? Object.entries(m.c).map(([k, [x, y]]) => `<text x="${x}" y="${y}" dy=".35em">${esc(k)}</text>`).join("") : ""}</svg>`;
 }
 // A district's name with its area in parentheses, "District 7 (Downtown to Magnolia, including Queen Anne, ...)", as the
 // name and the area under it, smaller (2026-12-24, the owner: Seattle's long areas made the table awkward).
@@ -3872,7 +3900,7 @@ function legRows() {
     return { L, n, law, party: legParty(L), dist: String(DNAME(L.house, L.district) || DNUM(L.house, L.district)) };
   }).filter(({ L, dist }) => !q || L.name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(q) || dist.toLowerCase() === q || dist.toLowerCase().startsWith(q + " ") || dist.toLowerCase().startsWith(q + "'"))
     .sort(LEG_SORTS[LEGS_VIEW.by]);
-  body.innerHTML = rows.map(({ L, n, law, party, dist }) => `<tr>${NOPARTY ? "" : `<td class="lt-party">${party ? `<abbr class="bp-pty bp-${party}" title="${esc(L.party)}">${party}</abbr>` : ""}</td>`}
+  body.innerHTML = rows.map(({ L, n, law, party, dist }) => `<tr${STATE.distMap ? ` data-dist="${esc(String(L.district))}"` : ""}>${NOPARTY ? "" : `<td class="lt-party">${party ? `<abbr class="bp-pty bp-${party}" title="${esc(L.party)}">${party}</abbr>` : ""}</td>`}
     <td class="lt-name">${ROOT && L.slug ? `<a href="${esc(ROOT + L.slug)}/">${esc(L.name)}</a>` : esc(L.name)}${L === leadL ? `<span class="legrole">${esc(lead.role)}</span>` : ""}</td>
     <td class="lt-district">${distCell(dist)}</td><td class="lt-bills">${num(n)}</td><td class="lt-laws">${num(law)}</td></tr>`).join("")
     || `<tr><td colspan="${NOPARTY ? 4 : 5}" class="muted">No one by that name.</td></tr>`;
@@ -6325,7 +6353,9 @@ function taGroups(b, stance) {
   const base = { k: "fu", fu: f, label: f.line, people: ps };
   if (f.glad && (gov || ps.some((p) => p.info.email || p.info.form || p.info.url))) {
     const [thank, thankWhen] = fuThank(b, f, ps, gov, stance === "oppose");
-    return [{ ...base, kind: "thanks", gov, desc: "Say thank you?", thank, thankWhen }, ...out];
+    // (The governor thanked here, not again in the "Thank lawmakers" box below: 2026-12-24, the owner, A11560: "a double
+    // thank for governor".)
+    return [{ ...base, kind: "thanks", gov, desc: "Say thank you?", thank, thankWhen }, ...(gov ? out.filter((g) => g.k !== "thx:gov") : out)];
   }
   // (A bill that died: the sponsor's row asking to reintroduce it, when there is one, before anyone else's.)
   const asking = (g) => (g.people?.length || g.gov) && !["thanks", "note", "where", "testify"].includes(g.kind);
@@ -11621,7 +11651,7 @@ function fillDetail(el) {
   }
   // ("Nearly the same as S4113, S4216" is Similar bills' first line and its summary, not a box of its own.)
   const tw = folded ? "" : twinLine(b), near = /^<p class="wtwin">Nearly the same as/.test(tw);
-  const html = `${inCard ? "" : copyLinks(b)}${inCard || EMBED ? "" : followNudge(b)}${laterNote(b, true)}${slot ? "" : wb}${sisterLine(b)}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${refiledLine(b)}${nsF}
+  const html = `${inCard ? "" : copyLinks(b)}${inCard || EMBED ? "" : followNudge(b)}${laterNote(b, true)}${signingMemo(b)}${slot ? "" : wb}${sisterLine(b)}${inCard ? "" : issueBox(b)}${inCard ? "" : linkSideLine(b)}${refiledLine(b)}${nsF}
     ${fiscalNote(b)}
     ${fin ? pfold(b.stage === 5 ? "Bills that became law inside it" : "Bills now part of it", fin.hint, fin.html) : ""}
     ${pfold("History", histHint(hist, b), hearingTerm(hist + checkedSlot(b) + `<div class="allacts"><h5 class="aa-h">Every action</h5><div class="versions">${b.vers.map((v) => verBlock(v, b).replace('<details class="acts">', '<details class="acts" open>')).join("")}</div></div>`))}
@@ -11629,7 +11659,7 @@ function fillDetail(el) {
     ${lawsFold(b)}
     ${pfold("Who sponsors it", sponsHint(b), spons + panelTags(b, folded))}
     ${chapterAmendment(b)}
-    ${signingMemo(b)}${vetoMemo(b)}${inCard && !el.closest(".wcard")?.querySelector(".next .vetobox, .next .vb-pocket") ? vetoTop(b) : ""}
+    ${vetoMemo(b)}${inCard && !el.closest(".wcard")?.querySelector(".next .vetobox, .next .vb-pocket") ? vetoTop(b) : ""}
     ${near ? "" : tw}
     ${pfold("This bill in other sessions", [...new Set(b.hist.map((e) => e[0]))].sort().map(span).join(", "), lineage(b))}
     ${pfold("Similar bills", simHint(b), near ? tw.replace('class="wtwin"', 'class="wtwin in"') + sim : sim)}
@@ -12605,6 +12635,18 @@ function wire() {
     if (e.target.closest("[data-legsclose]")) { const k = LEGS_OPEN; LEGS_OPEN = ""; renderLegs(); document.querySelector(`#power [data-legs="${k}"]`)?.focus(); }
   });
   $("legsBox").addEventListener("input", (e) => { if (e.target.id === "legsQ") { LEGS_VIEW.q = e.target.value; countOnce("legislators/filter"); legRows(); } });
+  // The district map beside the members (distSvg()): pointing at a district lights its member's row, and a row its
+  // district; a district clicked shows its member alone (clicked again, everyone).
+  const distHl = (k) => { for (const el of $("legsBox").querySelectorAll("[data-dist]")) el.classList.toggle("hl", k != null && el.dataset.dist === k); };
+  $("legsBox").addEventListener("mouseover", (e) => { const x = e.target.closest?.("[data-dist]"); distHl(x ? x.dataset.dist : null); });
+  $("legsBox").addEventListener("mouseleave", () => distHl(null));
+  $("legsBox").addEventListener("click", (e) => {
+    const x = e.target.closest?.("#legsMap path[data-dist]");
+    if (!x) return;
+    const q = $("legsQ"), want = String(DNAME(LOW, x.dataset.dist) || `District ${x.dataset.dist}`).replace(/ \(.*\)$/, "");
+    q.value = q.value === want ? "" : want;
+    LEGS_VIEW.q = q.value; legRows(); distHl(x.dataset.dist);
+  });
   $("legsBox").addEventListener("keydown", (e) => { if (e.key === "Escape" && LEGS_OPEN) { const k = LEGS_OPEN; LEGS_OPEN = ""; renderLegs(); document.querySelector(`#power [data-legs="${k}"]`)?.focus(); } });
   document.addEventListener("change", (e) => { const p = e.target.closest("[data-reppick]"); if (p && p.value) pickReps(p.dataset.reppick, p.value); });
   for (const id of ["statTabs"]) $(id).addEventListener("click", (e) => { const b = e.target.closest("[data-sec]"); if (b) showStatSec(b.dataset.sec); });
@@ -13858,9 +13900,18 @@ function renderPerson(L, past) {
       <p class="pc-cap">${esc(span(DATA.session))}</p>
       ${tiles}
       ${reach.length ? `<div class="pc-reach"><p class="pc-cap">Contact</p>${reach.join("")}</div>` : ""}
+      ${STATE.distMap && ROOT && !past ? `<div class="distmap pc-map" id="pcMap" hidden></div>` : ""}
     </aside>`;
   $("person").hidden = false;
   pcMistake(L.label);
+  // (Their district filled; a citywide seat, the whole city.)
+  if (STATE.distMap && ROOT && !past) loadDistMap().then((m) => {
+    const el = $("pcMap");
+    if (!m || !el) return;
+    const k = String(L.district), on = m.d[k] ? k : "all";
+    el.innerHTML = `<p class="pc-cap">${on === "all" ? "Citywide" : esc(String(DNAME(L.house, L.district) || `District ${k}`).replace(/ \(.*\)$/, ""))}</p>${distSvg(m, on, `${L.name}'s district`)}`;
+    el.hidden = false;
+  });
 }
 // The card's parts, shared by a legislator's and the governor's (renderPerson(), renderGovCard()).
 function pcPhoto(name, image, by) {

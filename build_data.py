@@ -3711,6 +3711,12 @@ def write_seats(session, legs):
     os.makedirs(os.path.join(GITHUB, "data"), exist_ok=True)
     with open(os.path.join(GITHUB, "data", "seats.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    # A city's district map (tools/district_maps.py, states/<city>/district_map.json), read by the members box and the
+    # members' pages (tracker.html's distMap(); 2026-12-24, the owner).
+    dm = os.path.join(HERE, "states", STATE, "district_map.json")
+    if os.path.exists(dm):
+        import shutil
+        shutil.copyfile(dm, os.path.join(GITHUB, "data", "district_map.json"))
 
 
 def write_members(session, inputs, legs):

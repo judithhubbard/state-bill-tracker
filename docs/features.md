@@ -2625,3 +2625,10 @@ issue's line in the column (fiFresh()). Bill emails don't cover followed issues 
   session button is clicked; stages, committees and a legislator don't (they belong to one session).
 - **"What it does" that is only the full title** (Seattle, Montana) isn't folded behind "Read more": opening the bill is
   how to read the title whole.
+- **District maps for the cities** (tools/district_maps.py → states/<city>/district_map.json → data/district_map.json;
+  tracker.html's `distSvg()`): beside the members table (pointing at a row lights its district and the reverse; a
+  district clicked shows its member alone) and on each member's page (their district filled; citywide seats the whole
+  city). Outlines from the cities' open data, simplified; made once, again after a redistricting. `distMap: true` in the
+  city's profile.js turns it on.
+- **The signing memo first:** "Signed with an approval memo" / "Signed with changes to come" opens the bill's panel, under
+  its title (signingMemo()). A governor thanked by the follow-up prompt isn't offered again in "Thank lawmakers".

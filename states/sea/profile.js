@@ -8,6 +8,8 @@
 // Bill Becomes a Law"; City Charter, Art. IV, sec. 12).
 const STATE = {
   code: "sea",
+  // The districts drawn beside the members table and on members' pages (data/district_map.json: tools/district_maps.py).
+  distMap: true,
   name: "Seattle",
   // "How a bill becomes law in Seattle".
   inName: "Seattle",

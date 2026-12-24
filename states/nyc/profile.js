@@ -7,6 +7,8 @@
 // sec. 37(b)); two-thirds of all the members (34 of 51) can override a veto within 30 days (sec. 37(b)).
 const STATE = {
   code: "nyc",
+  // The districts drawn beside the members table and on members' pages (data/district_map.json: tools/district_maps.py).
+  distMap: true,
   name: "New York City",
   // "How a bill becomes law in New York City".
   inName: "New York City",
