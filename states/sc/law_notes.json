@@ -44,5 +44,26 @@
   "note": "S. 1024 (Horry County precincts; House reapportionment) signed June 17, 2022 (bill page read). Settlement stipulation not separately confirmed; only the House lines were redrawn.",
   "recheck": "quarterly",
   "issue": "redistricting"
+ },
+ "2023:S39": {
+  "status": "partly struck down",
+  "since": "2024-09-11",
+  "words": "Its private-school tuition payments struck down by the state Supreme Court, Sep 2024",
+  "source": "https://scdailygazette.com/2024/09/11/sc-supreme-court-strikes-down-private-school-voucher-program/",
+  "source_name": "SC Daily Gazette",
+  "checked": "2026-12-24",
+  "note": "Eidson v. SC Dept. of Education, Sep 11, 2024, 3-2: the Education Scholarship Trust Fund's payments for private-school tuition violate the state constitution's ban on public money for private schools; other uses stand. Confirmed by two reports (Live 5, SC Daily Gazette) in the Dec 23 sweep's two passes.",
+  "recheck": "quarterly",
+  "issue": "education"
+ },
+ "2023:S474": {
+  "status": "upheld",
+  "since": "2023-08-23",
+  "words": "Upheld by the state Supreme Court, Aug 2023",
+  "source": "https://thedailyrecord.com/2023/08/23/south-carolinas-new-all-male-supreme-court-upholds-strict-6-week-abortion-ban/",
+  "source_name": "Associated Press (via The Daily Record)",
+  "checked": "2026-12-24",
+  "note": "The Fetal Heartbeat and Protection from Abortion Act upheld 4-1 on Aug 23, 2023; in May 2025 the court read 'fetal heartbeat' as cardiac activity at about six weeks (the narrower reading the challengers opposed). Both passes of the Dec 23 sweep confirmed.",
+  "recheck": "quarterly"
  }
 }

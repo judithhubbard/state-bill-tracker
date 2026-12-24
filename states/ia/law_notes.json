@@ -31,5 +31,17 @@
   "note": "Read the opinion: Iowa Migrant Movement for Justice v. Bird, No. 24-2263, filed Oct 23, 2025, affirms the preliminary injunction against Senate File 2340 (modified in part). Supreme Court docket 26-49 (supremecourt.gov): Iowa's petition filed July 2, 2026; on Oct 19, 2026 the Court invited the Solicitor General's views; still pending.",
   "recheck": "monthly",
   "issue": "immigration"
+ },
+ "2025:SF383": {
+  "status": "partly blocked",
+  "since": "2025-07-21",
+  "words": "Parts blocked for the employers that sued, Jul 2025 (state appealing)",
+  "source": "https://www.duanemorris.com/alerts/iowa_asks_eighth_circuit_unblock_pharmacy_benefit_manager_reform_law_provisions_0226.html",
+  "source_name": "Duane Morris (law firm alert)",
+  "checked": "2026-12-24",
+  "note": "Pharmacy benefit manager law: Judge Stephanie Rose enjoined parts (ERISA and First Amendment grounds) for the plaintiffs only on Jul 21, 2025 (Iowa Capital Dispatch); Iowa appealed to the 8th Circuit (brief Feb 13, 2026; argued), no decision found. Two more suits (Wellmark; OptumRx) pending.",
+  "recheck": "monthly",
+  "issue": "health",
+  "waiting_for": "the 8th Circuit's decision"
  }
 }

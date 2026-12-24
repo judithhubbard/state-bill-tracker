@@ -174,5 +174,17 @@
   "note": "NBC News 2025-11-04: 11th Circuit 2-1 (Luck, Lagoa; Wilson dissenting) found no standing on the purchase limits, rejected preemption and discrimination claims on registration, and cleared the way for enforcement.",
   "recheck": "monthly",
   "issue": "other"
+ },
+ "2021:SB7072": {
+  "status": "partly blocked",
+  "since": "2021-06-30",
+  "words": "Parts blocked by a federal judge since Jun 2021; headed to trial",
+  "source": "https://www.legalnewsline.com/florida-record/judge-orders-fight-over-fla-social-media-law-to-go-to-trial/article_ad2dc81e-9cdd-43be-97d3-f2d7fbfe2ad0.html",
+  "source_name": "Legal Newsline",
+  "checked": "2026-12-24",
+  "note": "NetChoice v. Moody/Uthmeier: preliminary injunction Jun 30, 2021, narrowed by the 11th Circuit; the Supreme Court vacated and remanded on Jul 1, 2024 (Moody v. NetChoice). On remand Judge Hinkle denied summary judgment (Jun 18, 2026) and set trial; a reported settlement permanently blocking six provisions for 49 companies awaited his approval (one source, not relied on).",
+  "recheck": "monthly",
+  "issue": "speech",
+  "waiting_for": "the trial or the settlement's approval"
  }
 }

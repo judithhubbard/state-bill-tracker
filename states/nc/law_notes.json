@@ -75,5 +75,17 @@
   "note": "Three-judge court unanimously denied PI Nov 26, 2025. Gallop v. Hirsch pending (E.D.N.C.; 4th Cir. No. 26-2792) per Loyola. (Key corrected to S249, North Carolina's numbering, 2026-12-23.)",
   "recheck": "monthly",
   "issue": "redistricting"
+ },
+ "2023:S382": {
+  "status": "upheld",
+  "since": "2026-09-16",
+  "words": "Elections board shift to the State Auditor upheld on appeal, Sep 2026 (governor appealing)",
+  "source": "https://www.wunc.org/politics/2026-09-16/nc-court-of-appeals-rules-against-stein-in-elections-board-lawsuit",
+  "source_name": "WUNC",
+  "checked": "2026-12-24",
+  "note": "S382 (SL 2024-57) moved State Board of Elections appointments from the governor to the auditor. A three-judge panel struck that part in Apr 2025 (stayed); the Court of Appeals reversed 2-1 on Sep 16, 2026 (WUNC, NC Newsline, Carolina Journal). Stein petitioned the NC Supreme Court for review (Oct 2026); not yet decided as of the check.",
+  "recheck": "monthly",
+  "issue": "elections",
+  "waiting_for": "the NC Supreme Court on Stein's petition"
  }
 }

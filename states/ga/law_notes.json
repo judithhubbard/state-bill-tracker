@@ -64,5 +64,28 @@
   "note": "As above (congressional map).",
   "recheck": "quarterly",
   "issue": "redistricting"
+ },
+ "2023:SB472": {
+  "status": "blocked",
+  "since": "2024-06-30",
+  "words": "Its online-marketplace rules blocked by a federal judge since Jun 2024 (state appealing)",
+  "source": "https://www.courthousenews.com/georgia-defends-e-commerce-stolen-goods-law-at-11th-circuit/",
+  "source_name": "Courthouse News Service",
+  "checked": "2026-12-24",
+  "note": "NetChoice v. Carr: Judge Grimberg enjoined the online-marketplace provisions of the Combating Organized Retail Crime Act (Act 564) on Jun 30, 2024 as likely preempted by the federal INFORM Consumers Act (AJC, The Center Square); the 11th Circuit heard Georgia's appeal Oct 8, 2025 (No. 24-12273), no decision found.",
+  "recheck": "monthly",
+  "issue": "other",
+  "waiting_for": "the 11th Circuit's decision"
+ },
+ "2019:HB481": {
+  "status": "challenged",
+  "since": "2025-02-20",
+  "words": "In effect; a ruling against it set aside Feb 2025, case back in the trial court",
+  "source": "https://statecourtreport.org/case-tracker/sistersong-v-georgia",
+  "source_name": "State Court Report",
+  "checked": "2026-12-24",
+  "note": "SisterSong v. State: a Fulton County judge struck the six-week ban on Sep 30, 2024; the Georgia Supreme Court stayed that Oct 7, 2024, then on Feb 20, 2025 vacated it and sent the case back to decide the plaintiffs' standing (State Court Report; Center for Reproductive Rights). No later ruling found.",
+  "recheck": "quarterly",
+  "waiting_for": "the trial court on remand"
  }
 }

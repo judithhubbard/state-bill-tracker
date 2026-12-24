@@ -340,5 +340,16 @@
   "note": "Patterson v. Padilla (S257302), 2019-11-21: California Supreme Court struck the presidential tax-return requirement for the primary ballot.",
   "recheck": "quarterly",
   "issue": "elections"
+ },
+ "2019:AB51": {
+  "status": "blocked",
+  "since": "2024-01-01",
+  "words": "Permanently blocked for arbitration agreements under federal law, Jan 2024",
+  "source": "https://blogs.duanemorris.com/classactiondefense/2024/01/04/permanent-injunction-issued-precluding-enforcement-of-californias-ban-on-mandatory-arbitration-agreements/",
+  "source_name": "Duane Morris (law firm blog)",
+  "checked": "2026-12-24",
+  "note": "Chamber of Commerce v. Bonta: the Ninth Circuit held AB 51 preempted by the Federal Arbitration Act (Feb 15, 2023, 62 F.4th 473); the district court then entered a stipulated permanent injunction (E.D. Cal. 2:19-cv-02456), dated Jan 1, 2024, as to FAA-covered agreements, and the case was dismissed (Duane Morris, Mayer Brown/Law360, National Law Review).",
+  "recheck": "quarterly",
+  "issue": "labor"
  }
 }

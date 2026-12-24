@@ -1,0 +1,14 @@
+{
+ "2019:SB421": {
+  "status": "partly struck down",
+  "since": "2025-08-26",
+  "words": "Its mail-ballot date rule struck down by a federal appeals court, Aug 2025 (Supreme Court asked to review)",
+  "source": "https://penncapital-star.com/campaigns-elections/federal-appeals-court-rules-pa-mail-in-ballot-dating-requirement-is-unconstitutional/",
+  "source_name": "Pennsylvania Capital-Star",
+  "checked": "2026-12-24",
+  "note": "Eakin v. Adams County: the 3rd Circuit held the handwritten envelope-date requirement unconstitutional (Aug 26, 2025). Act 77 (SB421) created no-excuse mail-in voting and the mail-in ballot's date rule (25 P.S. 3150.16; the absentee one is older). The RNC and Pennsylvania petitioned the Supreme Court (Nos. 25-962, 25-967); the Solicitor General's brief was filed Dec 2, 2026; no decision on review yet.",
+  "recheck": "monthly",
+  "issue": "elections",
+  "waiting_for": "the Supreme Court on the petitions"
+ }
+}
