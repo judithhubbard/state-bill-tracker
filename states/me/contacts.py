@@ -83,7 +83,13 @@ def build(session):
         h, d = L.person_house(p), L.district_of(p)
         if h and d:
             by_seat.setdefault(f"{h}:{d}", []).append(p)
-    now = session >= P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
+    today = datetime.now(ZoneInfo(P.TIMEZONE)).date()
+    # (Finished once the next Legislature is sworn in, the first Wednesday of December (balance.py), though its years run
+    # to the end of the next: Open States' list is then the next Legislature's. 2026-12-24: contacts_2025.json had become
+    # the 133rd's 185 members, 81 of them in none of 2025-26's records.)
+    import balance
+    nxt = P.session_of(today.year + 1)
+    now = session >= P.session_of(today.year) and not (nxt > session and balance.in_office_from("me", nxt) <= today)
     people = {}
     # (A finished Legislature: its own members, from the bill records' people, so its roll calls tie to seats. Open
     # States' list is who sits now, and matched only 137 of 2023-24's 186 seats, 2026-12-18.)
@@ -107,6 +113,17 @@ def build(session):
             if x and last(x["name"]) == last(o["name"]):
                 x["email"] = x["email"] or o.get("email") or None
                 x["url"] = x["url"] or next((u for u in (o.get("links") or "").split(";") if "legislature.maine.gov" in u), None)
+    if not now:
+        # (Members still sitting: their phone, email, page and photo from the next Legislature's file, the Legislature's
+        # own lists, when it's the same person in the same seat; Open States' session files give no phones.)
+        from states import seated
+        nextp = seated.load_people(os.path.join(P.DATA, f"contacts_{nxt}.json")) if nxt > session else {}
+        for sid, x in people.items():
+            o = nextp.get(sid)
+            if o and last(o.get("name") or "") == last(x["name"]):
+                for k in ("phone", "phones", "email", "url", "image", "office"):
+                    if not x.get(k) and o.get(k):
+                        x[k] = o[k]
     for o in (open_states() if now else ()):
         if not (o.get("current_district") or "").isdigit():
             continue
