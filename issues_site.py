@@ -2503,6 +2503,15 @@ def rule_fate(r):
 
 
 def rules_link(iid, one=None):
+    # (The National Popular Vote compact's own page: "The compact: 222 of 270 electoral votes ›", npv_page.py.)
+    if iid == "popularvote":
+        # (The table read here, not npv_page.py: the page is build_site.sh's own step, so a change to it rebuilds no state.)
+        try:
+            d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "states", "npv", "compact.json"), encoding="utf-8"))
+            have = sum(d["ev2020"][j["st"]] for j in d["joined"])
+            return f'<span class="rel rlink"><a href="{"../" if one else ""}compact/">The compact: {have} of 270 electoral votes &rsaquo;</a></span>'
+        except (OSError, ValueError, KeyError):
+            return ""
     n = len(rules_for(iid))
     if not n:
         return ""
@@ -2664,7 +2673,7 @@ def write_all_rules(site):
   if (!box) return;
   const cards = [...document.querySelectorAll(".rcard")];
   const go = () => {{
-    const ws = box.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const ws = box.value.toLowerCase().trim().split(/\\s+/).filter(Boolean);
     let open = 0, shut = 0;
     for (const c of cards) {{
       const ok = ws.every((w) => c.textContent.toLowerCase().includes(w));

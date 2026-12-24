@@ -2582,3 +2582,15 @@ checkedSlot()'s "Checked 1 hour ago · nothing new since Dec 4" (or what's behin
 bills sources; the header's "updated ..." gets updatedTip(). A profile's checkLag says a known lag (New York's governor's
 actions). Still to come (notes/todo.md): the Data status page, the Watchlist's one line, the multi-source states' own
 marks.
+
+## The National Popular Vote compact's page (the owner, 2026-12-17; approved 2026-12-23)
+
+/issues/popularvote/compact/ (npv_page.py, its own step in build_site.sh after issues_site.py, so a change to it rebuilds
+no state), linked from the issue page ("The compact: 222 of 270 electoral votes ›", issues_site.py's rules_link()).
+From states/npv/compact.json: each joining checked 2026-12-23 against the state's official pages (session law, bill
+page or code), electoral votes for the 2000, 2010 and 2020 censuses, Colorado's 2020 referendum. Parts: one neutral
+paragraph; the count; a step chart (each year's joinings labeled, placed where they overlap nothing; hidden on phones);
+538 squares, 27 a row so the tenth row ends at 270; this session's bills from the issue's records, one line a state
+(numbers, the furthest one's progress marks and short status, the title in the tip), "To join" and "To leave it" in
+two boxes (the owner: the titles made a wall of text); the states that have joined, newest first (the owner), each with
+its law linked. A new joining: add it to compact.json with its official source.

@@ -1,0 +1,268 @@
+{
+ "_about": "The National Popular Vote compact page (/issues/popularvote/compact/, npv_page.py; the owner, 2026-12-17). Hand-entered, each joining checked against its session law (source: the official page read). ev: electoral votes when it joined (the apportionment then in force); Checked 2026-12-23 against each state's official pages (session laws, bill pages, codes); Rhode Island's official laws say 'enacted' (no signature named), DC's date is the Mayor's signature (in effect Dec 7, 2010 after Congress's review).",
+ "ev2000": {
+  "MD": 10,
+  "NJ": 15,
+  "IL": 21,
+  "HI": 4,
+  "WA": 11,
+  "MA": 12,
+  "DC": 3,
+  "VT": 3
+ },
+ "ev2010": {
+  "MD": 10,
+  "NJ": 14,
+  "IL": 20,
+  "HI": 4,
+  "WA": 12,
+  "MA": 11,
+  "DC": 3,
+  "VT": 3,
+  "CA": 55,
+  "RI": 4,
+  "NY": 29,
+  "CT": 7,
+  "CO": 9,
+  "DE": 3,
+  "NM": 5,
+  "OR": 7
+ },
+ "ev2020": {
+  "AL": 9,
+  "AK": 3,
+  "AZ": 11,
+  "AR": 6,
+  "CA": 54,
+  "CO": 10,
+  "CT": 7,
+  "DE": 3,
+  "DC": 3,
+  "FL": 30,
+  "GA": 16,
+  "HI": 4,
+  "ID": 4,
+  "IL": 19,
+  "IN": 11,
+  "IA": 6,
+  "KS": 6,
+  "KY": 8,
+  "LA": 8,
+  "ME": 4,
+  "MD": 10,
+  "MA": 11,
+  "MI": 15,
+  "MN": 10,
+  "MS": 6,
+  "MO": 10,
+  "MT": 4,
+  "NE": 5,
+  "NV": 6,
+  "NH": 4,
+  "NJ": 14,
+  "NM": 5,
+  "NY": 28,
+  "NC": 16,
+  "ND": 3,
+  "OH": 17,
+  "OK": 7,
+  "OR": 8,
+  "PA": 19,
+  "RI": 4,
+  "SC": 9,
+  "SD": 3,
+  "TN": 11,
+  "TX": 40,
+  "UT": 6,
+  "VT": 3,
+  "VA": 13,
+  "WA": 12,
+  "WV": 4,
+  "WI": 10,
+  "WY": 3
+ },
+ "joined": [
+  {
+   "st": "MD",
+   "date": "2007-04-10",
+   "bill": "HB 148 / SB 634",
+   "how": "signed",
+   "law": "Chapters 43 and 44, Laws of Maryland 2007",
+   "source": "https://mgaleg.maryland.gov/2007RS/billfile/hb0148.htm",
+   "checked": true
+  },
+  {
+   "st": "NJ",
+   "date": "2008-01-13",
+   "bill": "A 4225",
+   "how": "signed",
+   "law": "P.L.2007, c.334",
+   "source": "https://pub.njleg.gov/Bills/2006/PL07/334_.HTM",
+   "checked": true
+  },
+  {
+   "st": "IL",
+   "date": "2008-04-07",
+   "bill": "HB 1685",
+   "how": "signed",
+   "law": "Public Act 95-0714",
+   "source": "https://ftp.ilga.gov/Public%20Acts/95/095-0714.htm",
+   "checked": true
+  },
+  {
+   "st": "HI",
+   "date": "2008-05-01",
+   "bill": "SB 2898",
+   "how": "over a veto",
+   "law": "Act 62, 2008",
+   "source": "https://data.capitol.hawaii.gov/session/archives/measure_indiv_Archives.aspx?billtype=SB&billnumber=2898&year=2008",
+   "checked": true
+  },
+  {
+   "st": "WA",
+   "date": "2009-04-28",
+   "bill": "SB 5599",
+   "how": "signed",
+   "law": "2009 c 264",
+   "source": "https://app.leg.wa.gov/billsummary?BillNumber=5599&Year=2009",
+   "checked": true
+  },
+  {
+   "st": "MA",
+   "date": "2010-08-04",
+   "bill": "H 4156",
+   "how": "signed",
+   "law": "Chapter 229, Acts of 2010",
+   "source": "https://malegislature.gov/Laws/SessionLaws/Acts/2010/Chapter229",
+   "checked": true
+  },
+  {
+   "st": "DC",
+   "date": "2010-10-12",
+   "bill": "B18-0769",
+   "how": "signed",
+   "law": "D.C. Law 18-274 (in effect Dec 7, 2010)",
+   "source": "https://code.dccouncil.gov/us/dc/council/laws/18-274",
+   "checked": true
+  },
+  {
+   "st": "VT",
+   "date": "2011-04-22",
+   "bill": "S.31",
+   "how": "signed",
+   "law": "Act 10 of 2011",
+   "source": "https://legislature.vermont.gov/bill/status/2012/S.31",
+   "checked": true
+  },
+  {
+   "st": "CA",
+   "date": "2011-08-08",
+   "bill": "AB 459",
+   "how": "signed",
+   "law": "Chapter 188, Statutes of 2011",
+   "source": "https://downloads.leginfo.legislature.ca.gov/pubinfo_2011.zip",
+   "checked": true
+  },
+  {
+   "st": "RI",
+   "date": "2013-07-11",
+   "bill": "S 346 / H 5575",
+   "how": "enacted",
+   "law": "Public Laws 2013, chapters 182 and 229",
+   "source": "https://webserver.rilegislature.gov/PublicLaws/law13/law13182.htm",
+   "checked": true
+  },
+  {
+   "st": "NY",
+   "date": "2014-04-15",
+   "bill": "S 3149 / A 4422",
+   "how": "signed",
+   "law": "Chapter 19, Laws of 2014",
+   "source": "https://www.nysenate.gov/legislation/bills/2013/S3149",
+   "checked": true
+  },
+  {
+   "st": "CT",
+   "date": "2018-05-24",
+   "bill": "HB 5421",
+   "how": "signed",
+   "law": "Public Act 18-9",
+   "source": "https://www.cga.ct.gov/asp/cgabillstatus/cgabillstatus.asp?selBillType=Bill&which_year=2018&bill_num=5421",
+   "checked": true
+  },
+  {
+   "st": "CO",
+   "date": "2019-03-15",
+   "bill": "SB 19-042",
+   "how": "signed",
+   "law": "Chapter 32, Session Laws 2019",
+   "source": "https://leg.colorado.gov/bills/sb19-042",
+   "checked": true
+  },
+  {
+   "st": "DE",
+   "date": "2019-03-28",
+   "bill": "SB 22",
+   "how": "signed",
+   "law": "82 Del. Laws c. 7",
+   "source": "https://legis.delaware.gov/BillDetail/47150",
+   "checked": true
+  },
+  {
+   "st": "NM",
+   "date": "2019-04-03",
+   "bill": "HB 55",
+   "how": "signed",
+   "law": "Chapter 199, Laws 2019",
+   "source": "https://www.nmlegis.gov/Legislation/Legislation?chamber=H&legType=B&legNo=55&year=19",
+   "checked": true
+  },
+  {
+   "st": "OR",
+   "date": "2019-06-12",
+   "bill": "SB 870",
+   "how": "signed",
+   "law": "Oregon Laws 2019, chapter 356",
+   "source": "https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2019orLaw0356.pdf",
+   "checked": true
+  },
+  {
+   "st": "MN",
+   "date": "2023-05-24",
+   "bill": "HF 1830",
+   "how": "signed",
+   "law": "Laws 2023, chapter 62",
+   "source": "https://www.revisor.mn.gov/bills/bill.php?b=House&f=HF1830&ssn=0&y=2023",
+   "checked": true
+  },
+  {
+   "st": "ME",
+   "date": "2024-04-16",
+   "bill": "LD 1578",
+   "how": "without signature",
+   "law": "Public Law 2023, chapter 628",
+   "source": "https://legislature.maine.gov/LawMakerWeb/summary.asp?LD=1578&SessionID=15",
+   "checked": true
+  },
+  {
+   "st": "VA",
+   "date": "2026-04-13",
+   "bill": "HB 965 / SB 322",
+   "how": "signed",
+   "law": "Acts 2026, chapters 715 and 716",
+   "source": "https://law.lis.virginia.gov/vacode/title24.2/chapter2/",
+   "checked": true
+  }
+ ],
+ "votes": [
+  {
+   "st": "CO",
+   "date": "2020-11-03",
+   "what": "Proposition 113, a referendum on its 2019 law",
+   "yes": 52.3,
+   "result": "kept",
+   "source": "https://www.sos.state.co.us/pubs/elections/Results/Abstract/2020/general/ballotLanguage.html",
+   "checked": true
+  }
+ ]
+}

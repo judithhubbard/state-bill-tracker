@@ -90,6 +90,8 @@ done
 echo "rebuilt:${REBUILT:- none}"
 # The national issue pages (/issues/), from each built state's data/issues_<session>.json; issues/summary.json feeds the front page.
 python3 issues_site.py "$OUT" || echo "issue pages: BUILD FAILED"
+# (The National Popular Vote compact's own page, /issues/popularvote/compact/: npv_page.py, 2026-12-23.)
+python3 npv_page.py "$OUT" || echo "the compact page: BUILD FAILED"
 # How the states compare (/compare/), from each built state's data/compare.json; compare/summary.json feeds the front page.
 python3 compare_site.py "$OUT" || echo "compare page: BUILD FAILED"
 # How a bill becomes law in each state (/how/), linking each built state's own How page (/<st>/how/).
