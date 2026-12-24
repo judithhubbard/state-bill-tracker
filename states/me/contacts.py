@@ -164,12 +164,17 @@ def official():
     # before its href), then cells whose data-order is the district. The link is taken by district: the export's legal
     # names ("H. Landry") don't always match the list's spelling. The 60 House members new in December lost their pages
     # for a day when the name-keyed reading above stopped matching.
-    by_district = {}
+    by_district, photo = {}, {}
     for row in listing.split("<tr")[1:]:
         link = re.search(r'href="(/house/MemberProfiles/Details/\d+)"', row)
         orders = re.findall(r'<td[^>]*data-order="(\d+)"', row)
         if link and orders:
             by_district.setdefault(int(orders[0]), link.group(1))
+        # (Each row's photo, 2026-12-24: the list shows one for every member; the last session's file, from Open States
+        # since December 17, lacked five, and the contacts audit saw them lost. "_NoPhotoHolder" is the list's blank.)
+        img = re.search(r'<img src="(/house/Repository/MemberProfiles/[^"]+)"', row)
+        if img and orders and "NoPhotoHolder" not in img.group(1):
+            photo.setdefault(int(orders[0]), "https://legislature.maine.gov" + img.group(1))
     for r in rows:
         if not (r.get("District") or "").strip().isdigit():
             continue
@@ -181,7 +186,7 @@ def official():
             "phones": [["Phone", tel]] if tel else [], "position": L.text(r.get("Position")) or None,
             # (Every member's office is the State House: said here, not carried from the last session's file, which has
             # none since its people come from Open States' files: 89 members "lost" it on 2026-12-24.)
-            "office": OFFICE,
+            "office": OFFICE, "image": photo.get(int(r["District"])),
             "url": f"https://legislature.maine.gov{page}" if page else None}
     if len(seats) < 145:
         print(f"House members: only {len(seats)} read; not used")

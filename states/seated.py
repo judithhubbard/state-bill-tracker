@@ -161,7 +161,7 @@ def merge(seats, before):
             p = {"name": s["name"], "key": name_key(s["name"]), "id": s.get("id") or None, "party": party,
                  "email": s.get("email") or None, "form": None, "phone": phone,
                  "phones": s.get("phones") or ([["Office", phone]] if phone else []), "url": s.get("url") or None,
-                 "image": None, "office": s.get("office") or None, "position": s.get("position") or None,
+                 "image": s.get("image") or None, "office": s.get("office") or None, "position": s.get("position") or None,
                  "places": s.get("places") or "", "dataName": s.get("dataName") or s["name"]}
         people[sid] = p
     for p in people.values():
