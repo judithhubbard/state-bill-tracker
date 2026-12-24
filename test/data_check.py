@@ -11,7 +11,7 @@ from datetime import date, timedelta
 
 HERE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, HERE)
-STATES = [s for s in ("ak", "al", "ar", "az", "ca", "co", "ct", "dc", "de", "ga", "hi", "ia", "id", "il", "in", "ks", "ky", "la", "ma", "md", "me", "mi", "mn", "mo", "ms", "mt", "nc", "nd", "ne", "nh", "nj", "nm", "nv", "oh", "ok", "or", "pa", "ri", "sc", "sd", "tn", "tx", "ut", "va", "vt", "wa", "wi", "wv", "wy", "us") if os.path.isdir(os.path.join(HERE, "data", s))
+STATES = [s for s in ("ak", "al", "ar", "az", "ca", "co", "ct", "dc", "de", "ga", "hi", "ia", "id", "il", "in", "ks", "ky", "la", "ma", "md", "me", "mi", "mn", "mo", "ms", "mt", "nc", "nd", "ne", "nh", "nj", "nm", "nv", "oh", "ok", "or", "pa", "ri", "sc", "sd", "tn", "tx", "ut", "va", "vt", "wa", "wi", "wv", "wy", "us", "nyc", "chi", "sea") if os.path.isdir(os.path.join(HERE, "data", s))
           and not os.path.exists(os.path.join(HERE, "data", s, "incomplete"))] + \
     (["ny"] if glob.glob(os.path.join(HERE, "data", "bills_*.json*")) else [])  # New York's data is in data/ itself
 fails = []
@@ -621,6 +621,7 @@ def check(state):
             say(state, "LOOK",
                 f"{s}: {len(dots)} of {len(recs)} titles end in a period in the source, e.g. {dots[:3]}")
     check_twins(state, loaded)
+    check_legistar_links(state, loaded)
     check_stalled_pairs(state, loaded)
     check_stalled_panels(state, loaded)
     check_governor_days(state, loaded)
@@ -2529,6 +2530,16 @@ def check_twins(state, loaded):
         twice = sorted(n for n, c in count.items() if c > 1)
         if twice:
             say(state, "FAIL", f"{s}: {len(twice)} bill numbers in two records, e.g. {twice[:6]}")
+
+
+def check_legistar_links(state, loaded):
+    """A Legistar bill page's address isn't the API's MatterId (LegislationDetail.aspx?ID=<MatterId> answers "Invalid
+    parameters!"): the links go through gateway.aspx?M=L&ID=<MatterId>, which forwards to the page. New York City's and
+    Seattle's every main link was dead until 2026-12-24 (docs/data-traps.md)."""
+    for s, recs in loaded.items():
+        bad = [r["nums"][0] for r in recs for v in r.get("vers") or [] if re.search(r"legistar[^\s\"]*/LegislationDetail\.aspx\?ID=", v.get("link") or "")]
+        if bad:
+            say(state, "FAIL", f"{s}: {len(bad)} bills link LegislationDetail.aspx?ID= on Legistar (the API's id isn't the page's), e.g. {bad[:4]}")
 
 
 def check_stalled_pairs(state, loaded):

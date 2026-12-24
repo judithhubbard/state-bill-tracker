@@ -1324,3 +1324,10 @@ Moved from CLAUDE.md (2026-12-02), word for word. `python3 test/data_check.py` r
   number and title alone: that hid new bills reusing them (Texas's prefiled SJR 6 and 8 of 2027, constitutional
   amendments filed again, Connecticut's reserved numbers). Check: issues_site.py's main() prints `issues: LOOK` for any
   bill left in two sessions with the same number, title and last news.
+
+## Legistar's bill pages aren't at the API's id (2026-12-24)
+
+New York City's and Seattle's bills linked `LegislationDetail.aspx?ID=<MatterId>&GUID=<MatterGuid>`, which answers only
+"Invalid parameters!": the web page's ID (7927451) isn't the API's MatterId (78213). The owner found it by clicking one.
+`gateway.aspx?M=L&ID=<MatterId>` forwards to the right page (states/nyc/convert.py, states/sea/convert.py). Check:
+data_check.py's `check_legistar_links()`.

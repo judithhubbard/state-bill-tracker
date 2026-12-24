@@ -316,7 +316,9 @@ def record(session, m, d):
     days = [x for x, _, _, _ in steps if x]
     intro = (m.get("MatterIntroDate") or "")[:10]
     votes.sort(key=lambda v: v[3])
-    link = f"https://seattle.legistar.com/LegislationDetail.aspx?ID={m['MatterId']}&GUID={m.get('MatterGuid') or ''}"
+    # (Legistar's forwarding address: the API's MatterId isn't the web page's ID, so LegislationDetail.aspx?ID=<MatterId>
+    # answered "Invalid parameters!" for every bill; gateway.aspx?M=L&ID=<MatterId> sends to the bill's page. 2026-12-24.)
+    link = f"https://seattle.legistar.com/gateway.aspx?M=L&ID={m['MatterId']}"
     return {
         "nums": [n], "base": [n], "prev": set(),
         "title": title, "summary": full_title(m), "act": "", "lawCode": f"Ordinance {int(lm.group(1))}" if lm else "", "law": None, "laws": [],
