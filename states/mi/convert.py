@@ -638,6 +638,17 @@ def earlier(session, digest, sponsor):
     return set()
 
 
+def _amendment_file(session, bill):
+    """Whether "HJRA" is a joint resolution the records keep (its file, <house>/<year>-HJR-A.xml, amends the state
+    constitution)."""
+    for f in glob.glob(os.path.join(session_dir(session), "*", f"*-{bill[:3]}-{bill[3:]}.xml")):
+        try:
+            return kept(ET.parse(f).getroot())
+        except (OSError, ET.ParseError):
+            return False
+    return False
+
+
 def agendas(session):
     """Bills on upcoming committee meetings (fetch.py's agendas.json, from the Legislature's meeting pages), today or later."""
     today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
@@ -647,6 +658,8 @@ def agendas(session):
         return {}
     out = {}
     for bill, meets in got.items():
+        if "JR" in bill and not _amendment_file(session, bill):
+            continue  # (a joint resolution that isn't a record: not amending the state constitution)
         keep = [m for m in meets if m[1][:10] >= today]
         if keep:
             out[bill] = keep

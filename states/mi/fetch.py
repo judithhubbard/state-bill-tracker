@@ -67,6 +67,15 @@ def agenda_bills(page, session):
     words = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", part)))
     for kind, num in re.findall(r"\b(H|S|House|Senate)\.? ?B(?:\.|ill)? ?(?:No\.? ?)?0*(\d{1,4})\b", words):
         out.append(f"{kind[0]}B{int(num)}")
+    # Joint resolutions, lettered ("HJR A", "H.J.R. AA", "House Joint Resolution B"; links ObjectName=2025-HJR-A or
+    # docTypes=House Joint Resolution&...&number=A), kept as "HJRA" like the records (2026-12-24: left out before).
+    for kind, let in re.findall(r'ObjectName=\d{4}-?(?:\d{4})?-?([HS])JR-([A-Z]{1,2})\b', part):
+        out.append(f"{kind}JR{let}")
+    for kind, s, let in re.findall(r'docTypes=(House|Senate)(?:%20|\+| )Joint(?:%20|\+| )Resolution&(?:amp;)?sessions=([\d-]+)&(?:amp;)?number=([A-Z]{1,2})\b', part):
+        if s == session:
+            out.append(f"{kind[0]}JR{let}")
+    for kind, let in re.findall(r"\b(H|S|House|Senate)\.? ?J(?:\.|oint)? ?R(?:\.|esolution)? ?(?:No\.? ?)?([A-Z]{1,2})\b(?![a-z])", words):
+        out.append(f"{kind[0]}JR{let}")
     return list(dict.fromkeys(out))
 
 
