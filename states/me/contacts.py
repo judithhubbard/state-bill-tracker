@@ -179,6 +179,9 @@ def official():
         seats[f"H:{int(r['District'])}"] = {
             "name": name, "party": L.text(r.get("Party")), "email": L.text(r.get("Email")) or None, "phone": tel,
             "phones": [["Phone", tel]] if tel else [], "position": L.text(r.get("Position")) or None,
+            # (Every member's office is the State House: said here, not carried from the last session's file, which has
+            # none since its people come from Open States' files: 89 members "lost" it on 2026-12-24.)
+            "office": OFFICE,
             "url": f"https://legislature.maine.gov{page}" if page else None}
     if len(seats) < 145:
         print(f"House members: only {len(seats)} read; not used")
@@ -297,13 +300,14 @@ def sitting(session):
                    and int(m.group(1)) < session)
     before = seated.load_people(os.path.join(P.DATA, f"contacts_{older[-1]}.json")) if older else {}
     people = seated.merge(seats, before)
-    # The same member's page, email and phones from this file's last copy, where today's lists lost them (a list's
-    # redesign on 2026-12-17 dropped the new members' pages for a run): a field once read isn't lost to one bad read.
+    # The same member's page, email, phones and photo from this file's last copy, where today's lists lost them (a list's
+    # redesign on 2026-12-17 dropped the new members' pages for a run; the last session's file, from Open States since
+    # December 17, lacks some photos): a field once read isn't lost to one bad read.
     last = seated.load_people(os.path.join(P.DATA, f"contacts_{session}.json"))
     for sid, p in people.items():
         o = last.get(sid)
         if o and o.get("key") == p.get("key"):
-            for k in ("url", "email", "phone", "phones"):
+            for k in ("url", "email", "phone", "phones", "image"):
                 if not p.get(k) and o.get(k):
                     p[k] = o[k]
     folder = folders().get(session)
