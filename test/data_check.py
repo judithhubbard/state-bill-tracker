@@ -1810,6 +1810,20 @@ def check(state):
             say(state, "FAIL" if len(rep) > 0.01 * len(stmts) else "LOOK",
                 f"{s}: {len(rep)} of {len(stmts)} \"What it does\" texts say a paragraph twice, e.g. {rep[:5]}")
 
+    # (2026-12-24) A bill's own page (build_data.py's seo_record()) says only its enacting title, "A BILL FOR AN ACT to amend
+    # the Indiana Code concerning utilities." / "AN ACT relating to correctional facilities.", when that's the summary and
+    # the legislature gives no statement: seo_record() takes the statement when there is one (Indiana's digests, 3,968 of
+    # 4,000 pages said only the title). LOOK over 20% of a session's bills: a second source for what they do is worth a look.
+    enacting = re.compile(r"(?is)^(?:a bill for )?an act\b[^.]{0,220}\.?$")  # (build_data.py's ENACTING_ONLY)
+    for s, recs in loaded.items():
+        path = os.path.join(P.DATA, f"texts_{s}.json")
+        T = json.load(open(path)) if os.path.exists(path) else {}
+        bare = [r["nums"][0] for r in recs if enacting.match((r.get("summary") or "").strip())
+                and not any((T.get(x) or {}).get("statement") for x in r["nums"])]
+        if recs and len(bare) > 0.2 * len(recs):
+            say(state, "LOOK", f"{s}: {len(bare)} of {len(recs)} bill pages say only the enacting title (\"An act relating to ...\"), "
+                               f"with no statement of what the bill does, e.g. {bare[:4]}")
+
     # Laws whose "What it does" describes a placeholder: the summary of the bill as filed, when an amendment rewrote it
     # (Illinois's shell bills: "Makes a technical change"; California's spot bills).
     for s, recs in loaded.items():

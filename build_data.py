@@ -3311,6 +3311,10 @@ def status_inputs(session, recs, agenda_of=None, later_of=None, texts=None, into
     return {"rows": rows, "alias": alias, "seo": seo}
 
 
+# A summary that says no more than the bill's enacting title (seo_record()).
+ENACTING_ONLY = re.compile(r"(?is)^(?:a bill for )?an act\b[^.]{0,220}\.?$")
+
+
 def seo_record(r, text=None):
     """What a bill's own page (/<st>/bill/<number>: lists_pages/bill_worker.js, 2026-11-28) shows besides its status row:
     [its title when the row's is cut (over 140 characters), "What it does" (its first paragraphs, up to about 900
@@ -3321,6 +3325,12 @@ def seo_record(r, text=None):
     lower = getattr(P, "LOWER_NAME", "Assembly")
     one = lower in ("Legislature", "Council")
     summ = re.sub(r"<[^>]+>", " ", r.get("summary") or (text[0] if text and isinstance(text[0], str) else "")).lstrip("\x01")
+    # (A summary that is only the enacting title, "A BILL FOR AN ACT to amend the Indiana Code concerning utilities.",
+    # gives way to the legislature's own statement when there is one: Indiana's digest. 2026-12-24: 3,968 of Indiana's
+    # 4,000 bill pages said only that.)
+    stmt = text[0] if text and isinstance(text[0], str) else ""
+    if stmt.strip() and ENACTING_ONLY.match(summ.strip()):
+        summ = re.sub(r"<[^>]+>", " ", stmt).lstrip("\x01")
     paras = [re.sub(r"[ \t]+", " ", x).strip() for x in summ.split("\n") if x.strip()]
     used, out = 0, []
     for x in paras:

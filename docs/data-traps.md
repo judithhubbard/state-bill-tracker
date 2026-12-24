@@ -1331,3 +1331,13 @@ New York City's and Seattle's bills linked `LegislationDetail.aspx?ID=<MatterId>
 "Invalid parameters!": the web page's ID (7927451) isn't the API's MatterId (78213). The owner found it by clicking one.
 `gateway.aspx?M=L&ID=<MatterId>` forwards to the right page (states/nyc/convert.py, states/sea/convert.py). Check:
 data_check.py's `check_legistar_links()`.
+
+## Bill pages that say only "An act relating to ..." (2026-12-24)
+
+A bill's own page (the one search engines read, build_data.py's `seo_record()`) took "What it does" from the record's
+summary first. Where the summary is the bill's enacting title, "A BILL FOR AN ACT to amend the Indiana Code concerning
+utilities." or "AN ACT relating to correctional facilities.", that was all the page said, though the bill's panel shows the
+legislature's statement under it: 3,968 of Indiana's 4,000 bill pages, about 31,000 in 14 states (Tennessee, Kentucky,
+Indiana, Mississippi, Vermont, South Dakota, Montana, Delaware, Pennsylvania ...). `seo_record()` now takes the statement
+when the summary is only the enacting title (`ENACTING_ONLY`). Check: data_check.py LOOKs when over 20% of a session's
+bills have only the enacting title and no statement (a second source is worth a look).
