@@ -328,3 +328,8 @@ Bills that became law inside them: Maine's records don't say (no line, no summar
   2026-11-01: 33 lines on one bill, LD 1223 of 2025-26 (no history at all in LegiScan's copy). Open States' "Signed by
   Governor" lines (969 bills) aren't added: laws.py already gives the signing from the law's page (`forget()` drops
   decode_bill()'s kept lines when the history changes).
+
+**Senators' own phones gone (2026-12-25).** The 133rd Legislature's Senate district pages, and both caucuses' sites
+(mainesenate.org, mesenategop.com), list only the caucus offices' lines (Democrats 287-1515, Republicans 287-1505) for
+seven senators whose own numbers (some personal cells) they listed until 2026-12-18. The owner accepted the caucus lines
+(contacts_accept=me): numbers a legislature takes down aren't restored from old copies.
