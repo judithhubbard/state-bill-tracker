@@ -1231,15 +1231,15 @@ def build(folder, st, src, check=lambda url: None, roster=None, fallback=None):
             own = own or listed
             if own and st in FILL and url and not ballotpedia(url) and check(url) in ("ok", "big"):
                 own = None
-            # (New Hampshire's own files name the picture, so a server that doesn't answer GitHub is taken at its word; a
-            # page whose photo doesn't load shows initials.)
-            if own and check(own) in (("ok", "big", "net") if st == "nh" else ("ok", "big")):
+            # (The legislature's own address for the member's picture is taken at its word when its server doesn't answer
+            # GitHub ("net"): New Hampshire's first, every state's since 2026-12-25, when Wisconsin's server gave no answer
+            # for five members' files that load in a browser. A page whose photo doesn't load shows initials.)
+            if own and check(own) in ("ok", "big", "net"):
                 if own.startswith(API_PHOTOS) and url and check(url) != "bad":
                     fallback[f"{seat[0]}|{p['key']}"] = url
                 url = own
             elif own and not url:
-                # (Why a member is left without the legislature's own photo, in the log: Wisconsin's four, 2026-12-25,
-                # whose files answer here but not, it seems, on GitHub.)
+                # (Why a member is left without the legislature's own photo, in the log: 2026-12-25.)
                 print(f"{st}: {p.get('name')}'s photo {own} left out: {check(own)!r}")
             if url and check(url) != "bad":
                 out[f"{seat[0]}|{p['key']}"] = url
