@@ -7,9 +7,11 @@ read once a day, one a second, kept in data/mke/members/): the members page, htt
 (each district's member, head shot and page), and each district's page (/commoncouncil/council-members/district<N>: the
 office phone, marked with a phone icon; the fax beside it is left out). Seats are "F:1" to "F:15" (seats.py).
 
-Emails: the district pages hide each address behind Cloudflare's email protection (the "[email protected]" links), which
-this site doesn't decode without the owner's yes (as Nevada's, 2026-12-07: CLAUDE.md); so a member's email is Legistar's
-(PersonEmail, else the office record's), which about half the members have.
+Emails: the district pages hide each address behind Cloudflare's email protection (the "[email protected]" links). They
+are decoded on these district pages only (the owner's yes, 2026-12-25, as Nevada's of 2026-12-07: CLAUDE.md), and only an
+address at milwaukee.gov naming the member (surname's first five letters or the first name: "rjbauma", "Marina") is
+kept; without one, Legistar's (PersonEmail, else the office record's), else the district office's ("aide1"). Other
+aides', the web help desk's and others' are left out.
 Usage: python3 states/mke/contacts.py
 """
 import html, json, os, re, sys, time, unicodedata, urllib.request
@@ -74,12 +76,49 @@ def members_page():
     return out
 
 
+CF_CODE = re.compile(r'(?:/cdn-cgi/l/email-protection#|data-cfemail=")([0-9a-fA-F]+)')
+
+
+def cf_emails(page):
+    """The milwaukee.gov addresses a page hides with Cloudflare's email protection (the hex's first byte is the key, each
+    byte after it XOR the key one character): only on the district pages, by the owner's yes of 2026-12-25."""
+    out = []
+    for code in CF_CODE.findall(page):
+        try:
+            b = bytes.fromhex(code)
+            addr = "".join(chr(x ^ b[0]) for x in b[1:]).split("?")[0].strip()
+        except (ValueError, IndexError):
+            continue
+        if re.fullmatch(r"[A-Za-z0-9._-]+@milwaukee\.gov", addr) and addr.lower() not in [a.lower() for a in out]:
+            out.append(addr)
+    return out
+
+
+def own_email(addrs, name):
+    """The address naming the member: its local part holds the surname's first five letters or the whole first name."""
+    words = [fold(w) for w in re.findall(r"[^\W\d_]+", name) if len(w) > 1 and fold(w) not in ("jr", "sr", "ii", "iii", "iv")]
+    if not words:
+        return None
+    first, last = words[0], words[-1]
+    for a in addrs:
+        local = fold(a.split("@")[0])
+        if last[:5] in local or (len(first) > 3 and first in local):
+            return a
+    return None
+
+
+def office_email(addrs, d):
+    """The district office's own address ("aide1@milwaukee.gov"), for a member whose page gives no address of their own."""
+    return next((a for a in addrs if a.lower().split("@")[0] == f"aide{d}"), None)
+
+
 def district_page(d):
-    """{phone, title} from a district's page: the number beside the phone icon (fa-mobile; the fax has fa-fax)."""
+    """{phone, emails} from a district's page: the number beside the phone icon (fa-mobile; the fax has fa-fax), and the
+    addresses hidden by Cloudflare (cf_emails)."""
     page = get(f"{SITE}/commoncouncil/council-members/district{d}", os.path.join(FOLDER, f"district{d}.html"),
                lambda p: "Committee Assignments" in p or "fa-mobile" in p)
     phone = re.search(r'(?s)fa-mobile"[^>]*>(?:(?![0-9]{3}[-. ][0-9]{3}[-. ][0-9]{4}).){0,200}?([0-9]{3})[-. ]([0-9]{3})[-. ]([0-9]{4})', page)
-    return {"phone": f"({phone.group(1)}) {phone.group(2)}-{phone.group(3)}" if phone else None}
+    return {"phone": f"({phone.group(1)}) {phone.group(2)}-{phone.group(3)}" if phone else None, "emails": cf_emails(page)}
 
 
 def load(name, default):
@@ -125,7 +164,9 @@ def main():
                 pg = None
             name = (pg or {}).get("name") or C.people().get(pid) or C.clean(rec.get("OfficeRecordFullName"))
             phone = extra.get(seat, {}).get("phone") if pg else None
-            email = C.clean(p.get("PersonEmail")) or C.clean(rec.get("OfficeRecordEmail")) or None
+            email = (own_email(extra.get(seat, {}).get("emails") or [], name) if pg else None) \
+                or C.clean(p.get("PersonEmail")) or C.clean(rec.get("OfficeRecordEmail")) \
+                or (office_email(extra.get(seat, {}).get("emails") or [], seat) if pg else None) or None
             people[f"{H}:{seat}"] = {
                 "name": name, "key": name_key(name), "id": pid, "party": None,
                 "email": email, "form": None,

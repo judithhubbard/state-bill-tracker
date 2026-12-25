@@ -24,8 +24,8 @@ restore step (.github/actions/restore-data/action.yml) are already in, as Seattl
   disallows /api/ (Crawl-delay 10): one request was made to /api/3/action/package_search before the whole robots.txt
   was read (2026-12-25, a mistake; nothing from it is used); the dataset page /dataset/neighborhoods then answered 403,
   so data.milwaukee.gov isn't read at all, and there's no neighborhoods file (district_towns.json, optional, is left out).
-  Members' emails on the district pages are hidden by Cloudflare's email protection: not decoded (Nevada's decoding was
-  the owner's yes for Nevada only; ask before doing it here). The Wisconsin LTSB's ward and district services answer
+  Members' emails on the district pages are hidden by Cloudflare's email protection: decoded there only, by the owner's
+  yes of 2026-12-25 (contacts.py's `cf_emails()`; CLAUDE.md's exceptions). The Wisconsin LTSB's ward and district services answer
   404 (gone).
 
 ## What it holds
@@ -126,8 +126,8 @@ Every file agrees with its status. Of the 134 open, one is recommended by its co
 
 ## Open
 
-- Emails: 8 of 15 members (Legistar's PersonEmail and office records). Missing: Pratt, Westmoreland, Taylor, Jackson,
-  Moore, Burgelis, Brower; their pages' addresses are behind Cloudflare's email protection (ask the owner, as Nevada's).
+- Emails: 15 of 15 (2026-12-25): 13 from the district pages' own addresses (decoded), Chambers's from Legistar, and
+  Pratt's page gives only her district office's (aide1@milwaukee.gov), used for her.
   Their pages and City Hall phones are there.
 - No neighborhoods for districts (data.milwaukee.gov refused).
 - The Mayor's photo: tools/governor_photos.py's MAYORS has no Milwaukee entry (Wikidata's "Mayor of Milwaukee" item,

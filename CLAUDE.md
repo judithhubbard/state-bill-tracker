@@ -58,7 +58,8 @@ here; add a line here only for a new standing rule. Keep this file under about 2
   one request a second, maxlag, a User-Agent naming statebilltracker.org, no email; governors' and missing legislators'
   photos), NCSL's party tables (2026-11-29, read once; not leave for other sites: ask each time) and DC's committee reports
   the LIMS API links under lims.dccouncil.gov/downloads/ (2026-12-02; states/dc/NOTES.md) and Nevada's member pages'
-  Cloudflare-obfuscated emails (2026-12-07, decoded, nothing else; states/nv/NOTES.md).
+  Cloudflare-obfuscated emails (2026-12-07, decoded, nothing else; states/nv/NOTES.md) and Milwaukee's district pages' (2026-12-25;
+  states/mke/contacts.py).
 - **LegiScan datasets** are downloaded only by GitHub Actions, never from the owner's computer, and only through
   legiscan.py's `may_take()` (records in states/legiscan_taken/; three suspensions for re-downloads: states/LEGISCAN.md). Don't bulk-download from
   nyassembly.gov on the owner's computer either (`fetch_assembly_votes.py`, `fetch_agendas.py`).
