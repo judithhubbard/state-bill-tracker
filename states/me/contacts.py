@@ -19,7 +19,6 @@
 Usage: python3 states/me/contacts.py [session]
 """
 import csv, json, os, re, sys, time, urllib.request
-from collections import Counter
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -327,25 +326,14 @@ def sitting(session):
     # redesign on 2026-12-17 dropped the new members' pages for a run; the last session's file, from Open States since
     # December 17, lacks some photos): a field once read isn't lost to one bad read.
     last = seated.load_people(os.path.join(P.DATA, f"contacts_{session}.json"))
-    # (A number five or more members share is a message or caucus line: a member's own number from the last copy comes
-    # first, the shared line after it; 2026-12-25, when seven members' lists gave only the shared line.)
-    count = Counter(p.get("phone") for p in people.values() if p.get("phone"))
-    shared = lambda tel: bool(tel) and count[tel] >= 5
+    # (No member's own number is brought back from an earlier copy when the page gives only a caucus line: the Senate took
+    # seven senators' own numbers down in December 2026 and the owner accepted the caucus lines, 2026-12-25; NOTES.md.)
     for sid, p in people.items():
         o = last.get(sid)
         if o and o.get("key") == p.get("key"):
             for k in ("url", "email", "phone", "phones", "image"):
                 if not p.get(k) and o.get(k):
                     p[k] = o[k]
-    for sid, p in people.items():
-        if not shared(p.get("phone")):
-            continue
-        # (This file's last copy, else the last session's file, the same member in the same seat.)
-        own = next((o["phone"] for o in (last.get(sid), before.get(sid)) if o and o.get("phone") and not shared(o["phone"]) and o["phone"] not in CAUCUS
-                    and (name_key(o.get("name") or "").split() or [""])[-1] == (name_key(p.get("name") or "").split() or ["-"])[-1]), None)
-        if own:
-            p["phones"] = [["Phone", own]] + [x for x in p.get("phones") or [] if x[1] != own]
-            p["phone"] = own
     folder = folders().get(session)
     ppl = L.people(folder) if folder else {}
     known = {str(p.get("people_id")) for p in ppl.values()}
