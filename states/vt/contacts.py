@@ -148,6 +148,8 @@ def build(session):
         for x in (earlier.get("people") or {}).values():
             if x.get("id"):
                 before_id[str(x["id"])] = x
+    print(f"vt contacts: contacts_{session - 2}.json ids {earlier.get('ids')!r}, {len(before_id)} members by PersonID, "
+          f"{sum(1 for m in members if str(m['id']) in before_id)} of {len(members)} matched")
     last_file = L.read_json(os.path.join(P.DATA, f"contacts_{session}.json"), {}) or {}
     for sid, x in (last_file.get("people") or {}).items():
         before[(sid[0], last(x.get("name") or ""), (x.get("key") or " ")[0])] = x
