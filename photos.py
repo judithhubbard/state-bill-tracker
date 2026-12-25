@@ -1237,6 +1237,10 @@ def build(folder, st, src, check=lambda url: None, roster=None, fallback=None):
                 if own.startswith(API_PHOTOS) and url and check(url) != "bad":
                     fallback[f"{seat[0]}|{p['key']}"] = url
                 url = own
+            elif own and not url:
+                # (Why a member is left without the legislature's own photo, in the log: Wisconsin's four, 2026-12-25,
+                # whose files answer here but not, it seems, on GitHub.)
+                print(f"{st}: {p.get('name')}'s photo {own} left out: {check(own)!r}")
             if url and check(url) != "bad":
                 out[f"{seat[0]}|{p['key']}"] = url
     return out
