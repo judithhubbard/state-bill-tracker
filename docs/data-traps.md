@@ -1349,3 +1349,11 @@ history, so 24 bills showed steps dated after today, and the API names the commi
 "None" (the string), which went onto agendas as a committee. Now a hearing still to come goes only on the agenda, and a
 "None" committee is taken from the room (`hearing_committee()`, states/nd/NOTES.md). Checks: data_check.py's
 future-dated history lines and agenda entry format (both caught it in the publish checks).
+
+## A roster page that loads but lists no one (2026-12-25)
+
+New Hampshire's Senate roster added "?v=76e9856" after each photo's address; nh_senate()'s pattern, ending ".jpg'",
+found no one, and rosters() kept nothing (no error, so not the last copy): all 24 senators' photos went (20 lost, the
+contacts audit). Now a roster function that finds no one raises, so the last copy's seats stay and the log says why, and
+the pattern allows a query after the address. Check: the contacts audit's "lost photo" lines.
+
