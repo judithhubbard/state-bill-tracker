@@ -154,7 +154,9 @@ def build(session):
     for sid, x in (last_file.get("people") or {}).items():
         before[(sid[0], last(x.get("name") or ""), (x.get("key") or " ")[0])] = x
         if x.get("id") and last_file.get("ids") == "legislature":
-            before_id[str(x["id"])] = x  # (the same member by PersonID: familiar())
+            # (the same member by PersonID: familiar()); this file's blanks don't hide the earlier file's email or phone
+            was = before_id.get(str(x["id"])) or {}
+            before_id[str(x["id"])] = {**was, **{k: v for k, v in x.items() if v not in (None, "", [])}}
         # (and by surname alone where it's the only one: "Rey Garofano" is "Golrang \"Rey\" Garofano" in the list)
         k = (sid[0], last(x.get("name") or ""), "")
         before[k] = None if k in before else x
