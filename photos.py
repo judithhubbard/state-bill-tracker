@@ -703,11 +703,19 @@ def member_pages(folder, st, missing, seconds=PAGE_SECONDS):
     except (OSError, ValueError):
         seen = {}
     until, out, changed, failed = time.time() + seconds, {}, False, 0
+    # (A page whose address changed only by its term's year, Vermont's /people/single/2026/<id> now /2028/<id>: the photo
+    # found on the earlier term's page, until that answer is a month old; 2026-12-25, when a new biennium's addresses had
+    # all 76 found photos waiting to be asked again, three a run.)
+    term = lambda u: re.sub(r"/(?:19|20)\d\d/", "/~/", u)
+    earlier = {}
+    for u, v in seen.items():
+        if v[1].startswith("http") and term(u) != u and v[0] > earlier.get(term(u), [0])[0]:
+            earlier[term(u)] = v
     for seat, p in sorted(missing):
         url = page_of(seat, p) if page_of else p.get("url")
         if not url:
             continue
-        old = seen.get(url)
+        old = seen.get(url) or earlier.get(term(url))
         if not old or time.time() - old[0] > {"": 2 * WEEK, "failed": 2 * DAY}.get(old[1], MONTH):
             # (Three failures in a row: the host isn't answering; the rest wait.)
             if time.time() + crawl_delay(url) < until and failed < 3 and robots(url) is not None and allowed(url):
@@ -1212,7 +1220,12 @@ def build(folder, st, src, check=lambda url: None, roster=None, fallback=None):
             own = PATTERNS[st](seat, p, session, folder) if st in PATTERNS and newest else None
             listed = (roster or {}).get(seat) if newest else None
             if isinstance(listed, list):  # ([url, name]: only for the member of that name)
+                if st == "nh" and seat[0] == "S":  # (2026-12-25: 20 senators lost the roster's photos; why, in the log)
+                    print(f"nh photo {seat}: roster {listed[1]!r} for {p.get('name')!r}, same {same_person(p, [listed[1]])}, "
+                          f"check {check(listed[0])!r}, contacts {os.path.basename(path)}")
                 listed = listed[0] if listed[1] and same_person(p, [listed[1]]) else None
+            elif st == "nh" and seat[0] == "S" and newest:
+                print(f"nh photo {seat}: no roster entry ({len(roster or {})} in the roster) for {p.get('name')!r}")
             # (Where the API's portrait isn't there yet, the caucus's photo until it is.)
             if own and listed and own.startswith(API_PHOTOS) and not url:
                 url = listed
