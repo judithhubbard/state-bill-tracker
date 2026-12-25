@@ -605,7 +605,7 @@ def nyc_council(get_, folder=None):
 
 
 # Rosters from files the state's own download keeps (no request here): read every run.
-LOCAL_ROSTERS = {"de": [de_caucuses], "nyc": [nyc_council], "chi": [nyc_council], "sea": [nyc_council]}  # (Chicago's contacts.py writes "headshot" the same way: the Clerk's photos)
+LOCAL_ROSTERS = {"de": [de_caucuses], "nyc": [nyc_council], "chi": [nyc_council], "sea": [nyc_council], "mke": [nyc_council]}  # (Chicago's contacts.py writes "headshot" the same way: the Clerk's photos)
 
 
 def rosters(folder, st, force=False):
@@ -884,7 +884,7 @@ def congress_ids():
     return sorted(t["path"][:-4] for t in tree(sha) if t["path"].endswith(".jpg"))
 
 
-NO_SOURCE = {"nyc", "chi", "sea"}  # places Open States doesn't cover: only their own photos (a roster)
+NO_SOURCE = {"nyc", "chi", "sea", "mke"}  # places Open States doesn't cover: only their own photos (a roster)
 
 
 def source(folder, st, force=False):

@@ -28,7 +28,7 @@ from collections import defaultdict
 
 HERE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 CITIES = {"sea": ("districts.geojson", "C_DISTRICT", "C"), "nyc": ("districts.geojson", "coundist", "I"),
-          "chi": ("wards.geojson", "ward", "O"), "dc": ("wards.geojson", "WARD", "B")}
+          "chi": ("wards.geojson", "ward", "O"), "mke": ("districts.geojson", "DISTRICT", "F"), "dc": ("wards.geojson", "WARD", "B")}
 BOX = 600       # the longer side, in the map's units
 TOL = 0.9       # simplification, in those units (about a pixel at full size)
 MIN_AREA = 12   # pieces smaller than this (islets) are left out, unless a district has nothing bigger

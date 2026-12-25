@@ -28,7 +28,7 @@ RULE = {
     "oh": ("3/5", "elected"), "nc": ("3/5", "present"), "ri": ("3/5", "present"),
     # (The cities, 2026-12-22: two-thirds of all the members, New York City's 34 of 51 within 30 days of the veto, Charter
     # sec. 37(b), profile.js's overrideDays; Chicago's 34 of 50 at any later meeting, 65 ILCS 20/21-16.)
-    "nyc": ("2/3", "elected"), "chi": ("2/3", "elected"), "sea": ("2/3", "elected"),
+    "nyc": ("2/3", "elected"), "chi": ("2/3", "elected"), "sea": ("2/3", "elected"), "mke": ("2/3", "elected"),
 }
 # Where a veto after the session can still be overridden at the next regular session (so a later session's floor votes
 # count as a chance): Florida, Indiana, Maryland, Nevada (their profiles' tips and NOTES).

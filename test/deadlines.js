@@ -329,6 +329,13 @@ const CASES = {
       [2026, "2026-11-13", "2026-11-23", "CB 121276: submitted November 13 (signed the same day)"],
     ],
   },
+  mke: {
+    rule: "Milwaukee City Charter s. 4-23: every act passed by the Common Council, \"within 5 days after its passage, shall be certified by the city clerk, and presented to the mayor for approval\"; the Mayor returns a vetoed one \"within 7 days, Saturdays, Sundays and holidays to be excluded\", and one not returned in that time \"shall take effect in the same manner as if the mayor had signed it.\" The records have no presentment day, so the profile counts from the Council's vote: 5 days, then 7 weekdays (holidays not counted out: a day or two early around one). Cases are files' own records (Legistar, read 2026-12-25).",
+    cases: [
+      [2024, "2026-11-06", "2026-11-20", "File 260700 (the 2027 salary ordinance): passed November 6, signed November 17"],
+      [2024, "2026-11-04", "2026-11-18", "a Wednesday vote: 5 days to the Monday, then 7 weekdays"],
+    ],
+  },
   chi: {
     rule: "65 ILCS 20/21-16 (the Revised Cities and Villages Act of 1941): the Mayor returns a vetoed ordinance with objections to the Council, which may pass it again by two-thirds of the alderpersons elected (34 of 50). No count of days from delivery: an ordinance not vetoed stands once the Council's next meeting passes without a veto read (states/chi/convert.py's veto_window_closed()), so the profile's govDeadline gives none.",
     cases: [

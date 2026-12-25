@@ -204,6 +204,15 @@ data/dc/*
 data/nyc/*
 !data/nyc/district_towns.json
 !data/nyc/district_names.json
+data/chi/*
+!data/chi/district_towns.json
+!data/chi/district_names.json
+data/sea/*
+!data/sea/district_towns.json
+!data/sea/district_names.json
+# Milwaukee (states/mke/fetch.py, contacts.py; data/mke/geo: the City's district shapefile and the Census blocks, read
+# once by states/mke/districts.py, whose table is in states/mke/profile.js).
+data/mke/*
 
 # Working notes: their own private repository since 2026-12-21 (github.com/judithhubbard/state-bill-tracker-notes)
 notes/

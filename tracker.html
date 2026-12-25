@@ -2876,7 +2876,7 @@ function soloAddress(b) {
 function soloTitle() {
   const de = document.documentElement, b = ONE != null ? BILLS[ONE] : null;
   if (!ROOT || !b || !b.title || !de.classList.contains("solo") || de.hasAttribute("data-bill-page")) return;
-  document.title = `${STATE.code === "us" ? "U.S." : STATE.code === "chi" ? "Chicago" : STATE.code === "sea" ? "Seattle" : STATE.code.toUpperCase()} ${SN(b.nums[0])} (${span(DATA.session)}): ${String(b.title).slice(0, 90)}`;
+  document.title = `${STATE.code === "us" ? "U.S." : STATE.code === "chi" ? "Chicago" : STATE.code === "sea" ? "Seattle" : STATE.code === "mke" ? "Milwaukee" : STATE.code.toUpperCase()} ${SN(b.nums[0])} (${span(DATA.session)}): ${String(b.title).slice(0, 90)}`;
 }
 // (The bill's own address, /ny/bill/S7421, is served with html.solo already set, so the page doesn't change shape when the
 // script starts: lists_pages/bill_worker.js. So the guard is the "See all" line, not the class.)

@@ -2275,7 +2275,7 @@ function chartRow(st, name, n, l, sp, pv) {{
 let LAST_CHART = null;
 function drawChart(by, usBy, pv) {{
   LAST_CHART = [by, usBy, pv];
-  const CITY = {{ dc: "Washington, D.C.", nyc: "New York City", chi: "Chicago", sea: "Seattle" }};
+  const CITY = {{ dc: "Washington, D.C.", nyc: "New York City", chi: "Chicago", sea: "Seattle", mke: "Milwaukee" }};
   const name = (st) => tiles.querySelector(`a[data-st="${{st}}"]`)?.dataset.name || CITY[st] || st.toUpperCase();
   const order = (a, b) => (CSORT === "laws" ? b[1][1] - a[1][1] || b[1][0] - a[1][0] : b[1][0] - a[1][0] || b[1][1] - a[1][1]) || name(a[0]).localeCompare(name(b[0]));
   const rows = Object.entries(by).filter(([, [n, l]]) => n || l).sort(order);

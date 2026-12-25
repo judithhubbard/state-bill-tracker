@@ -11,7 +11,7 @@ from datetime import date, timedelta
 
 HERE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, HERE)
-STATES = [s for s in ("ak", "al", "ar", "az", "ca", "co", "ct", "dc", "de", "ga", "hi", "ia", "id", "il", "in", "ks", "ky", "la", "ma", "md", "me", "mi", "mn", "mo", "ms", "mt", "nc", "nd", "ne", "nh", "nj", "nm", "nv", "oh", "ok", "or", "pa", "ri", "sc", "sd", "tn", "tx", "ut", "va", "vt", "wa", "wi", "wv", "wy", "us", "nyc", "chi", "sea") if os.path.isdir(os.path.join(HERE, "data", s))
+STATES = [s for s in ("ak", "al", "ar", "az", "ca", "co", "ct", "dc", "de", "ga", "hi", "ia", "id", "il", "in", "ks", "ky", "la", "ma", "md", "me", "mi", "mn", "mo", "ms", "mt", "nc", "nd", "ne", "nh", "nj", "nm", "nv", "oh", "ok", "or", "pa", "ri", "sc", "sd", "tn", "tx", "ut", "va", "vt", "wa", "wi", "wv", "wy", "us", "nyc", "chi", "sea", "mke") if os.path.isdir(os.path.join(HERE, "data", s))
           and not os.path.exists(os.path.join(HERE, "data", s, "incomplete"))] + \
     (["ny"] if glob.glob(os.path.join(HERE, "data", "bills_*.json*")) else [])  # New York's data is in data/ itself
 fails = []
@@ -1156,9 +1156,11 @@ def check(state):
         # session. (Carried-over bills reach back a year or two; laws are signed and vetoes taken up a year after.)
         years = getattr(P, "YEARS", 2)
         # (P.LATE_LINES: lines that really come years later, Seattle's Clerk retiring bills left open for years.)
+        # (A four-year term's files carry into the next (Milwaukee's, YEARS = 5): a file of the term's first months
+        # reaches back four years.)
         late = getattr(P, "LATE_LINES", None)
         stray = [r["nums"][0] for r in recs for v in r["vers"] for d, t in v["actions"]
-                 if d and re.match(r"\d{4}", str(d)) and not s - 3 <= int(str(d)[:4]) <= s + years + 1
+                 if d and re.match(r"\d{4}", str(d)) and not s - max(3, years - 1) <= int(str(d)[:4]) <= s + years + 1
                  and not (late and re.match(late, t))]
         if stray:
             say(state, "FAIL" if len(set(stray)) > 0.005 * len(recs) else "LOOK",

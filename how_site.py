@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import site_meta  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CITIES = ("nyc", "chi", "sea", "dc")  # (as the front page groups them: build_site.sh's "cities")
+CITIES = ("nyc", "chi", "sea", "mke", "dc")  # (as the front page groups them: build_site.sh's "cities")
 
 LAUNCHED = os.environ.get("LAUNCHED", "0") == "1"
 

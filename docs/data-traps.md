@@ -1357,3 +1357,14 @@ found no one, and rosters() kept nothing (no error, so not the last copy): all 2
 contacts audit). Now a roster function that finds no one raises, so the last copy's seats stay and the log says why, and
 the pattern allows a query after the address. Check: the contacts audit's "lost photo" lines.
 
+
+## A Legistar vote flagged "Pass" that failed (2026-12-25)
+
+Milwaukee's File 211024 (a charter ordinance on the Council's special counsel): the override vote of 2021-12-14, 8-7, has
+`MatterHistoryPassedFlagName` "Pass" beside its own text "This motion FAILED by the following vote", and 10 of 15 were
+needed. Read as the flag, the veto was overridden and the ordinance law. states/mke/convert.py now takes the text's
+"PREVAILED"/"FAILED" over the flag, and an override counts only with two-thirds of the members in office on the roll call.
+The same file family also has a stray copy of the Council's "PASSED" row with no body (File 211137, 2021-11-23), now
+skipped, and a "PUBLISHED" row before passage (a notice, not the act in effect). Check: data_check.py's override checks
+(states/vote_result.py: "override votes shown carried or failed against their count", "override lines whose own count
+says the opposite of their words"), which caught it; they run on every place.

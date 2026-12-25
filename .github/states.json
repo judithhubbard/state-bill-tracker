@@ -544,6 +544,17 @@
    "minutes": 45,
    "run": "python3 states/sea/fetch.py && python3 states/sea/contacts.py",
    "note": "The Seattle City Council's Legistar Web API (states/legistar.py, states/sea/fetch.py; no key, one request a second as statebilltracker.org): the council bills of each two-year Council period in the window, each bill's histories, sponsors and member votes when it changed, members and upcoming meetings. A run stops a few minutes before its limit and the next resumes; until every bill has been read once, data/sea/incomplete keeps Seattle out of the build (the first copy, about 5,000 requests, takes a few runs). contacts.py builds the members from those records and the Council's members page (seattle.gov/council/members, once a day); the districts' neighborhoods (data/sea/district_towns.json) were made once by states/sea/districts.py and are in git."
+  },
+  {
+   "name": "Milwaukee",
+   "code": "mke",
+   "key": "mke-data-v1",
+   "paths": [
+    "data/mke"
+   ],
+   "minutes": 45,
+   "run": "python3 states/mke/fetch.py && python3 states/mke/contacts.py",
+   "note": "The Milwaukee Common Council's Legistar Web API (states/legistar.py, states/mke/fetch.py; no key, one request a second as statebilltracker.org): the ordinances and charter ordinances of each four-year Council term in the window (routine traffic, parking and salary-amendment ordinances listed but not read), each file's histories, sponsors and member votes when it changed, the earlier term's files still open, members and upcoming meetings. A run stops a few minutes before its limit and the next resumes; until every file has been read once, data/mke/incomplete keeps Milwaukee out of the build (the first copy, about 4,000 requests, takes a few runs). contacts.py builds the members from those records and the Council's pages on city.milwaukee.gov (once a day); the district table for Find by address is in states/mke/profile.js (made once by states/mke/districts.py)."
   }
  ]
 }

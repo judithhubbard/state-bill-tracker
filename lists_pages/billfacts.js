@@ -795,7 +795,7 @@ const BillFacts = (() => {
     const sp = specialOf(st, n);
     if (sp) return `${sp.n} (${sp.w})`;
     const s = String(n || "").replace(/^([A-Z]+)(\d)/, "$1 $2");
-    return st === "me" ? s.replace(/^[HS]LD /, "LD ") : st === "vt" ? s.replace(/^SPR /, "PR ") : st === "nyc" ? s.replace(/^INT /, "Int ") : st === "chi" ? String(n || "").replace(/^O(\d{4})(\d+)$/, "O$1-$2") : s;
+    return st === "me" ? s.replace(/^[HS]LD /, "LD ") : st === "vt" ? s.replace(/^SPR /, "PR ") : st === "nyc" ? s.replace(/^INT /, "Int ") : st === "mke" ? s.replace(/^F /, "File ") : st === "chi" ? String(n || "").replace(/^O(\d{4})(\d+)$/, "O$1-$2") : s;
   };
   // ---- The step's odds as a sentence, in one copy (2026-12-08, the owner: the open bill's "Next:" block and the closed
   // rows of /list/ and Your bills say the same). From the session's statistics (build_data.py's insights(): I = {steps,
