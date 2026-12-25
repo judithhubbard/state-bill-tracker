@@ -148,6 +148,12 @@ def build(session):
         for x in (earlier.get("people") or {}).values():
             if x.get("id"):
                 before_id[str(x["id"])] = x
+    # (A member who changed houses gets a new PersonID: Burrows and Priestley, House to Senate in 2027. The previous General
+    # Assembly's file then gives theirs by the same full name, in either house, where only one member has it.)
+    moved = {}
+    for x in (earlier.get("people") or {}).values():
+        k = name_key(x.get("name") or "")
+        moved[k] = None if k in moved else x
     print(f"vt contacts: contacts_{session - 2}.json ids {earlier.get('ids')!r}, {len(before_id)} members by PersonID, "
           f"{sum(1 for m in members if str(m['id']) in before_id)} of {len(members)} matched")
     last_file = L.read_json(os.path.join(P.DATA, f"contacts_{session}.json"), {}) or {}
@@ -173,7 +179,8 @@ def build(session):
     for h, d, m in rows:
         k = seen[(h, d)] = seen.get((h, d), -1) + 1
         sid = f"{h}:{d}{'abcdefgh'[k]}"
-        prev = before_id.get(str(m["id"])) or before.get((h, last(m["name"]), name_key(m["name"])[:1])) or before.get((h, last(m["name"]), "")) or {}
+        prev = before_id.get(str(m["id"])) or before.get((h, last(m["name"]), name_key(m["name"])[:1])) or before.get((h, last(m["name"]), "")) \
+            or moved.get(name_key(m["name"])) or {}
         tel = phone(m.get("phone")) or prev.get("phone")
         first = re.sub(r'^"|"$', "", m["first"].split()[0]) if m["first"] else ""
         lid = ls.get((h, last(m["last"]), first[:1].lower())) or ls.get((h, last(m["last"]), ""))
