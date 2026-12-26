@@ -3808,7 +3808,7 @@ function renderMyReps() {
   const d = countyDistricts(HOME);
   const opts = (h) => {
     const inCounty = new Map((d?.[h] || []).map(([x, pct]) => [x, pct]));
-    const one = (L) => `<option value="${L.district}"${reps.some((r) => r.house === h && lastName(L.name) === r.last) ? " selected" : ""}>District ${L.district}: ${esc(L.name)}${inCounty.size > 1 ? ` (${inCounty.get(L.district)}% of the county)` : ""}</option>`;
+    const one = (L) => `<option value="${L.district}"${reps.some((r) => r.house === h && lastName(L.name) === r.last) ? " selected" : ""}>${esc(distLabel(h, L.district))}: ${esc(L.name)}${inCounty.size > 1 ? ` (${inCounty.get(L.district)}% of the county)` : ""}</option>`;
     const all = LEGS.filter((L) => L.house === h);
     const here = all.filter((L) => inCounty.has(L.district)).sort((a, b) => inCounty.get(b.district) - inCounty.get(a.district));
     const rest = all.filter((L) => !inCounty.has(L.district)).sort((a, b) => a.district - b.district);
@@ -3933,7 +3933,7 @@ function distBox(m, on) {
 }
 function distSvg(m, on, label, h) {
   const few = Object.keys(m.d).length <= 12, all = on === "all", box = on && !all ? distBox(m, on) : null;
-  const name = (k) => (k[0] === "_" ? `District ${k.slice(1).toUpperCase()}` : DNAME(h, k) || `District ${k}`);
+  const name = (k) => (k[0] === "_" ? `District ${k.slice(1).toUpperCase()}` : distLabel(h, k));
   return `<svg viewBox="${box ? box.map((v) => v.toFixed(1)).join(" ") : `-4 -4 ${m.w + 8} ${m.h + 8}`}"${box ? ' class="zoom"' : ""} role="img" aria-label="${esc(label)}">${Object.entries(m.d).map(([k, d]) =>
     `<path data-dist="${esc(k)}" d="${d}"${all || String(on) === k ? ' class="on"' : ""}><title>${esc(String(name(k)).replace(/ \(.*\)$/, ""))}</title></path>`).join("")}${
     few ? Object.entries(m.c).map(([k, [x, y]]) => `<text x="${x}" y="${y}" dy=".35em">${esc(k)}</text>`).join("") : ""}</svg>`;
@@ -12813,7 +12813,7 @@ function wire() {
     const x = e.target.closest?.("#legsMap path[data-dist]");
     if (!x) return;
     if (x.dataset.dist[0] === "_") return;  // (a vacant seat's district)
-    const q = $("legsQ"), want = String(DNAME(LEGS_OPEN, x.dataset.dist) || `District ${x.dataset.dist}`).replace(/ \(.*\)$/, "");
+    const q = $("legsQ"), want = String(distLabel(LEGS_OPEN, x.dataset.dist)).replace(/ \(.*\)$/, "");
     q.value = q.value === want ? "" : want;
     LEGS_VIEW.q = q.value; legRows(); distHl(x.dataset.dist);
   });
@@ -14090,7 +14090,7 @@ function renderPerson(L, past) {
     if (!m || !el) return;
     const k = String(L.district), on = m.d[k] ? k : STATE.city || /at-large|citywide/i.test(DNAME(L.house, k) || "") ? "all" : "";
     if (!on) return;
-    el.innerHTML = `<p class="pc-cap">${on === "all" ? "Citywide" : esc(String(DNAME(L.house, L.district) || `District ${k}`).replace(/ \(.*\)$/, ""))}</p>${distSvg(m, on, `${L.name}'s district`, L.house)}`;
+    el.innerHTML = `<p class="pc-cap">${on === "all" ? "Citywide" : esc(String(distLabel(L.house, L.district)).replace(/ \(.*\)$/, ""))}</p>${distSvg(m, on, `${L.name}'s district`, L.house)}`;
     el.hidden = false;
   });
 }
