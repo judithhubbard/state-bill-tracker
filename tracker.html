@@ -3742,7 +3742,7 @@ function drawWhereSum() {
   if (lostWhere()) homeWhere();
   if (!$("whereSum")) return;
   const reps = PRESET?.who ? [] : votePeople(), vac = DATA.current ? vacantReps().map(esc) : [];
-  $("whereSum").innerHTML = reps.length || vac.length ? `Your ${repsWord(reps.length + vac.length)}${DATA.current ? "" : ` in ${esc(span(DATA.session))}`}: ${andList(reps.map(repA).concat(vac))}${electLine(reps)}` : `Find your ${REPS_WORD}`;
+  $("whereSum").innerHTML = reps.length || vac.length ? `Your ${repsWord(reps.length + vac.length)}${DATA.current ? "" : ` in ${esc(span(DATA.session))}`}: ${andList(reps.map((L) => repA(L, dupTitle(L.house))).concat(vac))}${electLine(reps)}` : `Find your ${REPS_WORD}`;
 }
 // Members-elect, between the election and the next session's first day (data/seats.json's "e": build_data.py's
 // write_seats()): " · From Jan 6, 2027: Sen.-elect Jane Doe" for each of the visitor's seats that changes hands, in the
@@ -4353,7 +4353,7 @@ function repsLine() {
   if (!reps.length) return `<p class="yourreps"><label>Your ${REPS_WORD}: ${picker}</label></p>`;
   const place = town ? townName(town) : c?.region || (!DATA.towns && HOME ? placeName(HOME) : "");
   // (Each name links to their page, as sponsors and the header's names do: 2026-12-13, the owner.)
-  const named = reps.map((r) => legA(LEGS.find((L) => L.house === r.house && L.name === r.name), `${TITLE[r.house]} ${r.name}`));
+  const named = reps.map((r) => legA(LEGS.find((L) => L.house === r.house && L.name === r.name), `${dupTitle(r.house) ? "" : TITLE[r.house] + " "}${r.name}`));
   return `<p class="yourreps">Your ${repsWord(named.length + vacantReps().length)}: ${named.concat(vacantReps().map(esc)).join(", ")}${place ? ` (${esc(place)})` : ""}`
     + `<span class="repacts"> · <button type="button" class="linkish" data-repchange>change</button> · <button type="button" class="linkish" data-repclear>clear</button></span><span class="reppick" hidden> ${picker}</span></p>`;
 }
@@ -8711,8 +8711,11 @@ function renderOutcomes() {
 const legA = (L, text) => (L && ROOT && L.slug ? `<a href="${esc(ROOT + L.slug)}/">${esc(text)}</a>` : esc(text));
 // One of the visitor's legislators ("Sen. Lea Webb") as a link: today's members to their page; an earlier session's to
 // this page with only their bills (?who=, as a member's page links its earlier sessions).
-function repA(L) {
-  const n = `${L.title || TITLE[L.house] || ""} ${L.name}`.trim();
+// (After "Your Council Member:", the name alone: a city council's title is its members' word, "Your Council Member:
+// Council Member Christopher Marte"; 2026-12-26.)
+const dupTitle = (h) => !!TITLE[h] && TITLE[h] === MEMBER[h];
+function repA(L, bare = false) {
+  const n = `${bare ? "" : L.title || TITLE[L.house] || ""} ${L.name}`.trim();
   if (DATA.current) return legA(L, n);
   return `<a href="${esc(`${location.pathname}?who=${encodeURIComponent(L.name)}&h=${L.house}${L.slug ? `&slug=${encodeURIComponent(L.slug)}` : ""}`)}">${esc(n)}</a>`;
 }
