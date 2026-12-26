@@ -281,7 +281,16 @@ def main():
     # (2026-12-14: scrapers took the day to 75% between two daily checks. The limit is per UTC day: today's count so far,
     # plus the last hour's rate to midnight, says where the day is heading; past PROJECT, the run fails and emails.)
     now = datetime.now(timezone.utc)
-    today, hour = runs(ask(since=now.replace(hour=0, minute=0, second=0, microsecond=0))), runs(ask(hours=1))
+    td = ask(since=now.replace(hour=0, minute=0, second=0, microsecond=0))
+    today, hour = runs(td), runs(ask(hours=1))
+    # (Today's count by script, to set beside the dashboard's "Requests today": 2026-12-25 the watch read 9,110 where the
+    # dashboard said 5,119.)
+    try:
+        acc = td["data"]["viewer"]["accounts"][0]
+        summary("Today by script: " + ", ".join(f"{(g.get('dimensions') or {}).get('scriptName')} ({k}) {int((g.get('sum') or {}).get('requests') or 0):,}"
+                                               f" ({int((g.get('sum') or {}).get('errors') or 0):,} errors)" for k in ("pages", "workers") for g in acc.get(k) or []))
+    except (TypeError, KeyError, IndexError):
+        pass
     if today is not None and hour is not None:
         left = 24 - now.hour - now.minute / 60
         heading = int(today + hour * left)
