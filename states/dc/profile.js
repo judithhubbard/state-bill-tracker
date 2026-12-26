@@ -7,6 +7,8 @@
 // signature) and its status says Congress is reviewing it (`lawText`) until its law number is recorded.
 const STATE = {
   code: "dc",
+  // Every bill is local (a city's): Statistics' box leaves out "bills about one place", not "local bills".
+  allLocal: true,
   name: "District of Columbia",
   // "How a bill becomes law in the District of Columbia".
   inName: "the District of Columbia",

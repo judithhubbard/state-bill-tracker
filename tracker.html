@@ -8836,7 +8836,7 @@ function renderPersonStats(L) {
     <h3 class="sub">Their bills this session</h3>
     ${peer ? `<p class="key"><span><i class="k-appr"></i>${last}</span><span><i class="k-tick p"></i>${typical}</span></p>` : ""}
     <div class="vlist">${path}</div>
-    <p class="note">Bill counts; percentages are shares of the bills each sponsors.${peer ? ` “Typical” is the median of the ${peer.members} ${typical.replace("Typical ", "").replace(" in the", "s in the")}.` : ""} Laws include local and naming bills.</p>
+    <p class="note">Bill counts; percentages are shares of the bills each sponsors.${peer ? ` “Typical” is the median of the ${peer.members} ${typical.replace("Typical ", "").replace(" in the", "s in the")}.` : ""} Laws include ${STATE.city || STATE.allLocal ? "bills about one place" : "local"} and naming bills.</p>
     ${hist.length > 1 ? `<h3 class="sub">By session</h3>
     <div class="tablewrap"><table class="oc st"><thead><tr><th>Session</th>${UNI ? "" : "<th>House</th>"}<th>Bills sponsored</th><th>${PASSED_BOTH}</th><th>Became law</th></tr></thead><tbody>${histRows}</tbody></table></div>
     <p class="note">In parentheses: the typical member of ${NOPARTY ? (UNI ? `the ${HOUSE[L.house]}` : "their house") : UNI ? "their party" : "their party in that house"} that session.</p>` : ""}
@@ -14353,8 +14353,9 @@ let STATS_SET = false;
 function setupStats() {
   if (STATS_SET) return;
   STATS_SET = true;
-  // (A city's bills are all local: there the box leaves out "bills about one place", 2026-12-21.)
-  const gen = STATE.city && document.querySelector(".statgen .term");
+  // (A city's bills are all local: there the box leaves out "bills about one place", 2026-12-21. So are the District's,
+  // STATE.allLocal: "Leave out local bills", 2026-12-26.)
+  const gen = (STATE.city || STATE.allLocal) && document.querySelector(".statgen .term");
   if (gen) {
     const tip = "Bills about one street, property, business, person or group, and street namings. They pass far more often than other bills, so leaving them out gives truer odds for most bills.";
     gen.textContent = "bills about one place";
