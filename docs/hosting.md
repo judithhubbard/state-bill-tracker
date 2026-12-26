@@ -394,6 +394,13 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   An hour later the day still headed for ~82,000: ColoCrossing (HostPapa, AS36352, a hosting company: 1,100 requests an
   hour from 41 addresses) and China Mobile Zhejiang (AS56041, 113 from 10) took their place; both added the same evening
   (`... 9808 4134 36352 56041}`).
+- **GTT and Hetzner challenged (2026-12-25, the owner):** the day heading for ~101,000 at 8 p.m. Eastern, yet the networks
+  named on other pages made only a few hundred of 4,200 runs an hour. The watch now counts every request by kind (bill
+  pages 15,600 an hour, everything else ~1,500) and names bill pages' readers by network and browser name: a scraper posing
+  as Windows and Mac Chrome and Safari, GTT Communications (ASN 3257, a backbone renting proxy addresses: 2,800 bill pages
+  from 1,060 addresses) and one Hetzner server (ASN 24940, 488), with 26,000 Early Hints probes on bill pages, the likely
+  runs (their own reads get the free stored copy). Both added to the "Shock Hosting scraper" rule: `ip.src.asnum in
+  {395092 40676 55990 136907 132203 45090 45102 9808 4134 36352 56041 3257 24940}`, Managed Challenge.
 - **Desktop Linux not counted as people (2026-12-19):** a scraper calling itself Chrome 159 on Linux, from about 150
   rented home and proxy addresses (Cox, AT&T, Charter, Datacamp, HostRoyale), began clicking and scrolling and made
   77% of the people counter's day (GoatCounter's Systems: Linux 421 of 548). site_meta.counter_tag() now sends every
