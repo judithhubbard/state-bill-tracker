@@ -184,15 +184,21 @@ def paths():
 
 
 PAGES = []
+# Bill pages by browser name: the crawlers named in "Stored bill pages" get the built page, a Function run each.
+BILLAGENTS = """query($zone: String!, $since: Time!, $until: Time!) {
+  viewer { zones(filter: {zoneTag: $zone}) {
+    httpRequestsAdaptiveGroups(limit: 8, orderBy: [count_DESC], filter: {datetime_geq: $since, datetime_lt: $until,
+      clientRequestPath_like: "%/bill/%"}) {
+      count dimensions { userAgent } } } } }"""
 
 
-def agents():
+def agents(query=None):
     """[(count, user agent), ...] for the last hour's bill pages, or a reason it couldn't read them."""
     token = os.environ.get("CLOUDFLARE_API_TOKEN")
     if not token or not ZONE:
         return "no CLOUDFLARE_ZONE_ID"
     until = datetime.now(timezone.utc).replace(microsecond=0)
-    body = json.dumps({"query": AGENTS, "variables": {"zone": ZONE, "since": (until - timedelta(hours=1)).isoformat(),
+    body = json.dumps({"query": query or AGENTS, "variables": {"zone": ZONE, "since": (until - timedelta(hours=1)).isoformat(),
                                                       "until": until.isoformat()}}).encode()
     req = urllib.request.Request(API, data=body, headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
     try:
@@ -314,6 +320,8 @@ def main():
         ps = paths()
         summary("Every request in the last hour by kind: " + ("; ".join(f"{k} {c:,}" for c, k in ps[:10]) if isinstance(ps, list) else ps)
                 + ("; most-read pages: " + "; ".join(f"{p[:60]} {c:,}" for c, p in PAGES) if PAGES else ""))
+        bags = agents(BILLAGENTS)
+        summary("Bill pages in the last hour by browser name: " + ("; ".join(f"{c:,}: {a[:110]}" for c, a in bags[:8]) if isinstance(bags, list) else bags))
         ags = agents()
         summary("Other pages in the last hour by browser name: " + ("; ".join(f"{c:,}: {a[:110]}" for c, a in ags[:6]) if isinstance(ags, list) else ags))
     # (The 30-minute watch alone, CF_STEPS=1, usage-watch.yml: a publish in the same half hour would email twice.)
