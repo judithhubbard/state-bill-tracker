@@ -262,7 +262,7 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   rules.** tools/uptime.py fetches a state's and each city's bill page as a browser every hour.
 
 - **The usage watch (2026-12-14, the owner):** .github/workflows/usage-watch.yml runs tools/cf_usage.py every 30 minutes
-  and fails (GitHub emails the owner) once a day at each of 25% (before noon UTC), 50% and 75% of the 100,000 runs. Each
+  and fails (GitHub emails the owner) once a day at each of 25% (before noon UTC), 50%, 75% and 90% (since 2026-12-25) of the 100,000 runs. Each
   run's summary and each email name the last hour's top networks on bill pages, leaving out verified crawlers and
   requests already blocked or challenged, and give the "Scraper networks" rule with any network over 15% of the hour
   added (cf_usage.py's RULE: keep it in step with the rule in Cloudflare). The free plan's analytics give visitors'
@@ -374,7 +374,7 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
 - **The usage watch after stored bill pages (2026-12-19):** a scraper ("Chrome 145 on Linux", Shock Hosting, then Ace
   Data Centers ASN 40676 within hours) took the day to 61,000 on session pages while the watch named only the networks
   reading stored bill pages (free) and said nothing past its 50% email. Now its network and browser lists count the
-  other pages (the Function's runs), and a pace heading past 80,000 emails once a day, naming them. The owner's rule
+  other pages (the Function's runs), and a pace heading past 80,000 emails once a day, naming them, and once more if the pace points past 100,000 itself (2026-12-25, the owner: a second surge the same day sent nothing new until the next step). The owner's rule
   "Chrome 145 scraper": `(ip.src.asnum in {395092 40676}) or (http.user_agent contains "Chrome/145.0.0.0" and
   http.user_agent contains "X11; Linux x86_64")`, Managed Challenge: by its browser name, so a new host doesn't help it.
 - **Alibaba Cloud challenged (2026-12-20, the owner):** Alibaba (US) Technology, ASN 45102, about 1,000 of the

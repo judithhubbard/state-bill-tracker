@@ -243,9 +243,12 @@ def main():
                     sent = set(open(mark).read().split())
                 except OSError:
                     sent = set()
-                if f"{day}:heading" not in sent:
+                # (Again, once, when the pace points past the limit itself: a second surge the same day sent nothing new
+                # until the next step, 2026-12-25, the owner.)
+                kind = "heading" if f"{day}:heading" not in sent else "limit" if heading > LIMIT and f"{day}:limit" not in sent else None
+                if kind:
                     with open(mark, "a") as f:
-                        f.write(f"{day}:heading\n")
+                        f.write(f"{day}:{kind}\n")
                     nets, ags = networks(), agents()
                     top = "; ".join(f"{name} (ASN {asn}): {c:,}" for c, asn, name in nets[:4]) if isinstance(nets, list) else nets
                     tops = "; ".join(f"{c:,}: {a[:90]}" for c, a in ags[:3]) if isinstance(ags, list) else ags
@@ -274,10 +277,11 @@ def main():
             sent = set(open(mark).read().split())
         except OSError:
             sent = set()
-        for step in (75000, 50000, 25000):
+        # (90%: past 75% nothing more was sent before bill pages stop at the limit; 2026-12-25, the owner.)
+        for step in (90000, 75000, 50000, 25000):
             if step <= today and f"{day}:{step}" not in sent and (step > 25000 or now.hour < 12):
                 with open(mark, "a") as f:
-                    f.write("".join(f"{day}:{s}\n" for s in (75000, 50000, 25000) if s <= step))
+                    f.write("".join(f"{day}:{s}\n" for s in (90000, 75000, 50000, 25000) if s <= step))
                 nets = networks()
                 top = "; ".join(f"{name} (ASN {asn}): {c:,}" for c, asn, name in nets[:5]) if isinstance(nets, list) else nets
                 new = [asn for c, asn, name in (nets if isinstance(nets, list) else []) if c >= 0.15 * max(hour or 1, 1) and asn]
