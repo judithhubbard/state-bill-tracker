@@ -149,6 +149,18 @@ def all_matters():
             if tw and KIND.get(tw[1]) in ("passed", "failed") and tw[2] and not any(KIND.get(clean(a.get("actionName"))) == "passed" for a in acts(d)):
                 d.setdefault("actions", []).append({"actionDate": f"{tw[2]}T12:00:00+00:00", "actionName": tw[1],
                                                     "actionByName": "City Council", "sort": 999})
+        # (A record the Clerk closed as passed, "90-Final" / "Passed" on finalActionDate, whose actions stop at the
+        # committee's recommendation: the Council's vote on that day, which the record leaves out. The landmark
+        # designation of The Warehouse, O2023-0001746, read "Recommended to Pass" for three years; the Journal of June 21,
+        # 2023 has it passed by roll call. 11 such records in 2023-26 (2026-12-26). Not "Failed to Pass": the two such
+        # records' own actions disagree, one ending "Passed as Substitute".)
+        for m, d in _ALL:
+            final = day_of(d.get("finalActionDate"))
+            if ((d.get("status") or "").startswith("90-Final") and d.get("subStatus") == "Passed" and final
+                    and not any(KIND.get(clean(a.get("actionName"))) == "passed" for a in acts(d))
+                    and all(day_of(a.get("actionDate")) <= final for a in acts(d))):
+                d.setdefault("actions", []).append({"actionDate": f"{final}T12:00:00+00:00", "actionName": "Passed",
+                                                    "actionByName": "City Council", "sort": 999})
     return _ALL
 
 

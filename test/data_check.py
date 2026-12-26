@@ -2479,7 +2479,10 @@ def check_stale_floor(state, P, loaded):
     from datetime import date, timedelta
     s = max(loaded)
     cut = (date.today() - timedelta(days=548)).isoformat()
-    old = [r["nums"][0] for r in loaded[s] if r.get("stage") == 1 and (r.get("last") or "9999") < cut]
+    # (Not one whose status says it failed or died: Chicago's speed-limit ordinance, failed in the Council 2025-02-19.)
+    dead = re.compile(r"fail|died|dead|killed|withdrawn|tabled|vetoed", re.I)
+    old = [r["nums"][0] for r in loaded[s] if r.get("stage") == 1 and (r.get("last") or "9999") < cut
+           and not any(dead.search(v.get("statusDesc") or "") for v in r.get("vers") or [])]
     if old:
         say(state, "LOOK", f"{s}: {len(old)} bills approved by a committee with no step since {cut} (a vote recorded elsewhere?), e.g. {old[:5]}")
 

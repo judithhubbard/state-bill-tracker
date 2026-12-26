@@ -1393,3 +1393,13 @@ tools/stats_check.py's Timing comparison read the laws as `months.all.law`, a na
 Maine's 270), four places differ, each explained in its KNOWN: laws with no date (Nebraska's 21 settled from the
 Clerk's worksheets, Kansas's 6) or dated past the six months after a session (Ohio's 4, Seattle's 5).
 **Check:** stats_check.py, daily; a check that can't find its number should say so, not pass.
+
+## A record closed as passed whose actions stop at the committee (2026-12-26)
+
+Chicago: eLMS closes a record with `status` "90-Final", `subStatus` "Passed" and `finalActionDate` (a Council meeting
+day), yet 11 records of 2023-26 list no Council vote among their actions: their last step is the committee's
+"Recommended to Pass". The landmark designation of The Warehouse (O2023-0001746) read that way for three years; the
+Journal of the Proceedings of June 21, 2023 has it passed by roll call. Now convert.py's all_matters() adds the Council's
+passage on finalActionDate when no passing action is there and none comes after that day. "Failed to Pass" records with
+the same gap aren't touched: the two found contradict their own actions. **Check:** data_check.py's check_stale_floor()
+(LOOK), which found it, now skips bills whose status says they failed.
