@@ -391,14 +391,20 @@ def _load_session(session):
         after = texts_[texts_.index(f"REFERRED TO {first[1].upper()}"):] if first and f"REFERRED TO {first[1].upper()}" in texts_ else []
         left = "REPORTED" in after or any(t.startswith("PASSED") for t in texts_)
         fate = ("passed" if left else "defeated" if "Committee voted it down" in after else "held" if "HELD" in after else "none")
-        sponsors = [b.get("primeSponsor") or b.get("sponsor"), b.get("floorSponsor") or b.get("floorsponsor")]
+        # (The floor sponsor carries the bill in the other house: a floor sponsor, not a co-sponsor (2026-12-25: members'
+        # pages listed senators as a House member's "co-sponsors in the House"; Idaho's "floor" field, sponsor_extra()).
+        fl_id = b.get("floorSponsor") or b.get("floorsponsor")
+        sponsors = [b.get("primeSponsor") or b.get("sponsor"), fl_id]
         sponsors += [c.get("id") if isinstance(c, dict) else c for c in ver.get("coSponsorList") or []]
-        names_ = []
+        names_, floor = [], []
         for i in dict.fromkeys(x for x in sponsors if x):
             sid, person = by_id.get(i, (None, None))
             name = person["name"] if person else names.get(i, i)
             if person and person.get("party"):
                 parties[(sid[0], name)] = person["party"][:1]
+            if i == fl_id and i != sponsors[0]:
+                floor.append((sid[0] if sid else ("S" if p.startswith("H") else "H"), name))
+                continue
             if name not in names_:
                 names_.append(name)
         sponsor, cos = (names_[0] if names_ else "—"), names_[1:]
@@ -473,7 +479,7 @@ def _load_session(session):
                 dates(lambda h, t: t == "VETOED"),
             ],
             "votes": votes, "firstComms": [(first[0], first[1], left)] if first else [],
-            "vers": [{"p": p, "sponsor": sponsor, "district": 0, "cosponsors": cos, "primes": 1, "cosp": len(cos),
+            "vers": [{"p": p, "sponsor": sponsor, "district": 0, "cosponsors": cos, "primes": 1, "cosp": len(cos), "floor": floor,
                       "statusDesc": desc, "committee": comm if place == "committee" and stage in (0, 2) else None,
                       "actions": [[s[0], s[2] if s[2].isupper() or s[2].startswith("Committee") else s[3]] for s in steps],
                       "link": f"https://le.utah.gov/~{SP.code_of(session, session)}/bills/static/{num_padded}.html"}],

@@ -103,6 +103,8 @@ const STATE = {
   dueLabel: () => "Mayor's veto due by the next Council meeting",
 
   passedBothText: "Passed the Council",
+  // (The watchlist's heading for these: the state one said "Passed both houses: deadline" with the end of the term; 2026-12-25.)
+  passedBothHead: "Passed the Council: the Mayor's turn",
   passedBothBy: (session) => STATE.sessionEnds(session),
   passedBothNote: (live) => live ? "The Mayor can still veto it" : "",
   waitingLine: (live) => live ? "Unless the Mayor vetoes it by the Council's next meeting, it takes effect" : "",

@@ -603,6 +603,8 @@ def check(state):
     check_caps(state, P, C, loaded)
     check_name_suffix(state, loaded)
     check_sitting_names(state, P, loaded)
+    check_sponsor_spellings(state, P, loaded)
+    check_stale_floor(state, P, loaded)
     check_specials(state, loaded)
     # A clerk's test entry kept as a bill (Rhode Island's H 9999 of 2023-25 in LegiScan's copy, "JUST A TEST"; 2026-12-02):
     # states/legiscan_convert.py's test_bill() leaves them out.
@@ -2465,6 +2467,50 @@ def check_sitting_names(state, P, loaded):
         if loose:
             say(state, "FAIL", f"{s}: {sum(loose.values())} floor votes by members of its contacts file left as names, not seats "
                                f"(a name written another way?), e.g. {loose.most_common(3)}")
+
+
+def check_stale_floor(state, P, loaded):
+    """Bills of the newest session a committee approved (stage 1, waiting for the floor) with no step for over 18 months: a
+    vote the source recorded somewhere else? Chicago's Clerk renumbered items in June 2023 and put the Council's vote on
+    the new record only: 51 old copies read "Recommended to Pass" for three years, though the Journal has all 51 passed
+    (states/chi/convert.py's all_matters(), 2026-12-25). LOOK: some bills do wait that long."""
+    if not loaded:
+        return
+    from datetime import date, timedelta
+    s = max(loaded)
+    cut = (date.today() - timedelta(days=548)).isoformat()
+    old = [r["nums"][0] for r in loaded[s] if r.get("stage") == 1 and (r.get("last") or "9999") < cut]
+    if old:
+        say(state, "LOOK", f"{s}: {len(old)} bills approved by a committee with no step since {cut} (a vote recorded elsewhere?), e.g. {old[:5]}")
+
+
+def check_sponsor_spellings(state, P, loaded):
+    """A sitting member whose bills this session come under two spellings of their name: the page matches their bills by
+    one (build_data.py's api_names(), the commonest), so the other's are missing from their header, Topics and co-sponsors.
+    Chicago's Clerk made Walter Burnett a second record in 2025, "Walter Burnett Jr." then "Walter R. Burnett": 66 of his
+    112 ordinances counted (2026-12-25). Matched by house and first and last name, suffixes and middle names left out. LOOK:
+    the build now gives each the commonest spelling (build_data.py's one_spelling()); the line says where it does."""
+    if not loaded:
+        return
+    s = max(loaded)
+    path = os.path.join(P.DATA, f"contacts_{s}.json")
+    if not os.path.exists(path):
+        return
+    norm = lambda n: [w for w in re.sub(r"[^a-z]+", " ", unicodedata.normalize("NFKD", n or "").encode(
+        "ascii", "ignore").decode().lower()).split() if w not in ("jr", "sr", "ii", "iii", "iv")]
+    key = lambda n: (lambda w: (w[0], w[-1]) if len(w) > 1 else None)(norm(n))
+    people = json.load(open(path)).get("people") or {}
+    seated = collections.Counter((seat[:1], key(p.get("name"))) for seat, p in people.items() if not p.get("left") and key(p.get("name")))
+    names = collections.defaultdict(collections.Counter)
+    for r in loaded[s]:
+        for v in r.get("vers") or []:
+            nm = v.get("sponsor")
+            if isinstance(nm, str) and v.get("p") and (v["p"][:1], key(nm)) in seated and seated[(v["p"][:1], key(nm))] == 1:
+                names[(v["p"][:1], key(nm))][nm] += 1
+    two = {k: c for k, c in names.items() if len(c) > 1}
+    if two:
+        ex = [dict(c.most_common()) for c in list(two.values())[:3]]
+        say(state, "LOOK", f"{s}: {len(two)} sitting members' bills come under two spellings of their name (the build gives each the commonest: build_data.py's one_spelling()), e.g. {ex}")
 
 
 def check_vacant(state):

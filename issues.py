@@ -379,8 +379,10 @@ ISSUES = [
      # Working with federal immigration enforcement (287(g), detainers, sanctuary policies), state immigration crimes,
      # checks of immigration status (E-Verify), and what a person's status allows: benefits, licenses, in-state tuition.
      # Not noncitizen voting (Voting and elections), refugee services or foreign land ownership.
-     "rules": [# Not "regardless of ... immigration status" in passing, nor a list of protected classes (hate crimes).
-               [r"\bimmigration\b", r"!\b(?:immigration (?:and )?(?:naturalization|attorneys?|lawyers?)|citizenship and immigration services)\b",
+     "rules": [# Not "regardless of ... immigration status" in passing, nor a list of protected classes (hate crimes), nor
+               # the agency named in passing (Delaware's HB 8 of 2025-26, first cousins' marriages: "U.S. Immigration Services
+               # only recognizes marriages ...", 2026-12-25).
+               [r"\bimmigration\b", r"!\b(?:immigration (?:and )?(?:naturalization|attorneys?|lawyers?)|citizenship and immigration services|U\.\s?S\. immigration services)\b",
                 r"!\b(?:regardless|irrespective|without regard)\W+(?:\w+\W+){0,8}?immigration status\b", r"!\b(?:creed|ancestry|sexual orientation)\b",
                 r"!\bthreat\w*\W+(?:\w+\W+){0,4}?immigration status\b"],
                [r"(?-i)\bICE\b", r"!\b(?:engines?|vehicles?|combustion|hockey|rinks?)\b"], [r"\b287 ?\(g\)"],

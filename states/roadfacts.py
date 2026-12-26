@@ -175,9 +175,11 @@ def copy_facts(r, report=None):
 
 
 def second_referral(actions, after):
-    """[day, line] of the bill's first referral to a committee after `after` (its last passage in its own house: so, in
-    the other house), or None."""
-    return next(([d, t] for d, t in after_passage(actions, after) if REFERRED_ANY.search(t)), None) if after else None
+    """[day, line] of the bill's latest referral to a committee after `after` (its last passage in its own house: so, in
+    the other house), or None. (The latest, the committee it's in now: Alaska's HB 17 of 2025-26, referred to "State
+    Affairs, then Finance" and on to Finance after State Affairs' report, read "it never got out of the Senate State
+    Affairs, then Finance Committee"; 2026-12-25.)"""
+    return next(([d, t] for d, t in reversed(after_passage(actions, after)) if REFERRED_ANY.search(t)), None) if after else None
 
 
 def counts(c):

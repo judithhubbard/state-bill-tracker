@@ -750,10 +750,14 @@ def record(session, row, p, sub_rows, seat):
 
     # Sponsors in order: the primary sponsor, then the additional sponsors, then co-sponsors, as full names.
     sp = detail.get("sponsors") or {}
-    names, primes = [], 0
+    names, primes, houses = [], 0, {}
     for group in ("primary", "additional", "cosponsors"):
         for x in sp.get(group) or []:
             n = sponsor_name(session, x, origin if group == "primary" else None)
+            # (Each member's own house, from the list: the page otherwise guesses from today's members; build_data.py's
+            # sponsor_extra(), 2026-12-25.)
+            if n and x.get("house") in ("H", "S"):
+                houses[n] = x["house"]
             if n and n not in names:
                 names.append(n)
                 primes += group == "primary"
@@ -815,7 +819,7 @@ def record(session, row, p, sub_rows, seat):
             dates(lambda s: s[3] == "vetoed"),
         ],
         "votes": votes, "firstComms": [(origin, first_ref, bool(first_released) or bool(passed))] if first_ref else [],
-        "vers": [{"p": p, "sponsor": sponsor, "district": 0, "cosponsors": cos, "primes": max(1, primes), "cosp": len(cos),
+        "vers": [{"p": p, "sponsor": sponsor, "district": 0, "cosponsors": cos, "primes": max(1, primes), "cosp": len(cos), "houses": houses,
                   "statusDesc": desc, "committee": comm_now, "link": f"https://legis.delaware.gov/BillDetail?LegislationId={link_id}" if link_id else "",
                   "sub": text(live_sub.get("LegislationDisplayCode")).split(" w/")[0].split(" -")[0] if live_sub else "",
                   "actions": [[s[0], s[2]] for s in steps]}],

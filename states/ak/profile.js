@@ -52,6 +52,11 @@ const STATE = {
   },
   adjourns: (year) => STATE.dated[year] || STATE.plusDays(STATE.opens(year), 120),
   sessionEnds: (session) => STATE.adjourns(session + 1),
+  // An override needs a session of the same Legislature: none after the second year's, or its last special session's
+  // (specialEnds, from the record: 2026's three ran May 21 to August 25; states/ak/NOTES.md). HB 10 of 2025-26, vetoed
+  // August 31, 2026, offered "override vote next".
+  specialEnds: { 2026: "2026-08-25" },
+  overrideEnds: (session) => [STATE.adjourns(session + 1), STATE.specialEnds[session + 1] || ""].sort().pop(),
   // The governor has 15 days (not counting Sundays) after delivery while the Legislature is in session, and 20 days (Sundays
   // excepted) when it isn't, between sessions too, January before the session opens included (Art. II, sec. 17). Bills
   // are often delivered weeks or months after they pass.

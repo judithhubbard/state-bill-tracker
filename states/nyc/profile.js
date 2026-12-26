@@ -136,6 +136,8 @@ const STATE = {
   dueLabel: () => "Mayor's decision due (30 days)",
 
   passedBothText: "Passed the Council",
+  // (The watchlist's heading for these: the state one said "Passed both houses: deadline" with the end of the term; 2026-12-25.)
+  passedBothHead: "Passed the Council: the Mayor's turn",
   passedBothBy: (session) => STATE.sessionEnds(session),
   passedBothNote: (live) => live ? "Not yet sent to the Mayor" : "Never sent to the Mayor",
   waitingLine: (live) => live ? "Once sent, the Mayor has 30 days to sign or veto" : "",

@@ -205,6 +205,15 @@ def main(args):
             ms = c.all_pages("/matter", filter=f"fileYear eq {y} and {WHICH}", sort="introductionDate desc")
             if y < 2024:
                 ms += [m for m in c.all_pages("/matter", filter=f"fileYear eq {y} and {LEGACY}", sort="introductionDate desc") if kept(m)]
+            if y == 2023:
+                # (The Clerk renumbered items in June 2023 ("O2023-1609" to "O2023-0001684") and recorded the Council's
+                # vote on the new record only. Where the new one is routine (honorary street names, 703 of them) the list
+                # leaves it out, and the old copy kept read "Recommended to Pass": each new routine record's outcome, by
+                # the old number, for convert.py's all_matters(). 2026-12-25.)
+                tw = c.all_pages("/matter", filter=f"fileYear eq {y} and type eq 'Ordinance' and routine eq 'YES' and legacyRecordNumber ne ''")
+                save(os.path.join(ROOT, f"routine_twins_{y}.json"),
+                     {m["legacyRecordNumber"].strip(): [m.get("recordNumber"), m.get("subStatus"), (m.get("finalActionDate") or "")[:10]]
+                      for m in tw if (m.get("legacyRecordNumber") or "").strip()})
         except ElmsError as e:
             print(f"{y}: the list not read ({e}): the last copy kept")
             continue

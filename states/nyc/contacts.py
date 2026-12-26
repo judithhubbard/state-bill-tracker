@@ -67,7 +67,10 @@ def parse(page):
             # (The member's head shot: the Council's own, kept in its GitHub repository NewYorkCityCouncil/districts.)
             img = re.search(r'<img[^>]*src="(https://raw\.githubusercontent\.com/NewYorkCityCouncil/[^"]+)"', row)
             out[int(cells[0])] = {"name": cells[1], "borough": cells[3], "party": PARTY.get(cells[4], cells[4]),
-                                  "places": [p.strip() for p in cells[5].split(",") if p.strip()],
+                                  # (The list's last item comes as "and Bath Beach", "and the Columbia Waterfront": the
+                                  # "and" (and a "the" after it) left out, 2026-12-25.)
+                                  "places": [(lambda q: q[:1].upper() + q[1:])(re.sub(r"^(?:and\s+)?(?:the\s+(?=[A-Z][a-z]+ Waterfront))?(?:parts of\s+)?", "", p.strip(), flags=re.I))
+                                             for p in re.split(r",|\s+and\s+(?=(?:the\s+|parts of\s+)?[A-Z])", cells[5]) if p.strip()],
                                   "image": html.unescape(img.group(1)) if img else None}
     return out
 

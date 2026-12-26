@@ -1368,3 +1368,14 @@ The same file family also has a stray copy of the Council's "PASSED" row with no
 skipped, and a "PUBLISHED" row before passage (a notice, not the act in effect). Check: data_check.py's override checks
 (states/vote_result.py: "override votes shown carried or failed against their count", "override lines whose own count
 says the opposite of their words"), which caught it; they run on every place.
+
+## A record renumbered, its vote on the new copy only (2026-12-25)
+
+Chicago: in June 2023 the City Clerk's eLMS gave
+items new zero-padded numbers ("O2023-1609" became "O2023-0001684"), each new record naming the old in
+`legacyRecordNumber`, and recorded the Council's June 21 vote on the new record only. The old copies stayed "Recommended
+to Pass": 51 ordinances shown as waiting for the Council for three years, though the Journal of the Proceedings of June
+21, 2023 has every one passed 50-0. Eleven new records are routine (honorary street names), so the download's list
+leaves them out. Now convert.py's all_matters() drops a record another names as its legacy number, and carries a
+routine new record's outcome (fetch.py's routine_twins_2023.json) to the old copy. Check: data_check.py's
+check_stale_floor(), on every place: bills a committee approved with no step for 18 months (LOOK).

@@ -594,7 +594,7 @@ def record(session, b, p, amendment, chapters, rolls, by_bill, seat, members):
     # A committee that recommended it pass, then the bill died: "passed"; every committee reports, so none are "held".
     fate = "held" if withdrawn and not passed else "passed" if dopass or passed else "defeated" if first_report == "fail" else "none"
     # Sponsors in order: members ("Jim Jonas"), or a committee ("House Appropriations Committee").
-    names_ = []
+    names_, houses = [], {}
     primes = 0
     for s in b.get("sponsors") or []:
         if s.get("type") == "committee":
@@ -602,6 +602,10 @@ def record(session, b, p, amendment, chapters, rolls, by_bill, seat, members):
             n = n if n.endswith("Committee") else f"{n} Committee"
         else:
             n = person(s.get("name"))
+            # (Each member's own house, from the file: the page otherwise guesses from today's members; build_data.py's
+            # sponsor_extra(), 2026-12-25.)
+            if s.get("chamber") in ("House", "Senate"):
+                houses[n] = "H" if s["chamber"] == "House" else "S"
         if n and n not in names_:
             names_.append(n)
             primes += bool(s.get("primary"))
@@ -649,7 +653,7 @@ def record(session, b, p, amendment, chapters, rolls, by_bill, seat, members):
             dates(lambda s: s[3] == "vetoed"),
         ],
         "votes": votes, "firstComms": [(origin, first_ref, first_report == "pass" or bool(passed))] if first_ref else [],
-        "vers": [{"p": p, "sponsor": sponsor, "district": 0, "cosponsors": cos, "primes": max(1, primes), "cosp": len(cos),
+        "vers": [{"p": p, "sponsor": sponsor, "district": 0, "cosponsors": cos, "primes": max(1, primes), "cosp": len(cos), "houses": houses,
                   "statusDesc": desc, "committee": comm_now, "link": text(b.get("url")),
                   "actions": [[s[0], s[2]] for s in steps]}],
     }

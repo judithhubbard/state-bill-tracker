@@ -828,9 +828,13 @@ def sponsor_extra(v, S):
     [] when a version has none (every other state), so their pages are unchanged."""
     pairs = lambda xs: "|".join(f"{h}:{n}" for h, n in xs) or None
     via, other, floor = v.get("via"), pairs(v.get("with") or []), pairs(v.get("floor") or [])
-    if not (via or other or floor):
+    # ("houses": each sponsor's own house where the source gives it and it isn't the version's, "H:Mike Lefor": the page
+    # otherwise guesses from today's members, and North Dakota's HCR 3003 of 2025-26 listed Reps. Klemin and Lefor under
+    # the Senate with no party, Delaware's HB 10 Sen. Sokola under the House; 2026-12-25.)
+    houses = pairs([(h, n) for n, h in (v.get("houses") or {}).items() if h != v["p"][0]])
+    if not (via or other or floor or houses):
         return []
-    return ([] if v.get("link") else [-1]) + [S(via), S(other), S(floor)]
+    return ([] if v.get("link") else [-1]) + [S(via), S(other), S(floor)] + ([S(houses)] if houses else [])
 
 
 def sponsor_class(r, party_of):
@@ -1377,6 +1381,10 @@ def reached(r):
     """How far a bill ever got this session (not where it is now)."""
     k = r["keyDates"]
     passed_s, passed_a = bool(k[1]), bool(k[2])
+    # (A bill that passed both houses passed each, whatever dates its record kept: Vermont's older records often lack the
+    # House's, so 462 "passed the House" against 1,076 "passed both houses", 2026-12-25. One house (Nebraska's "L"): none.)
+    if r["stage"] >= 3 and LOW != "L":
+        passed_s = passed_a = True
     return {
         "floor": bool(k[0]) or passed_s or passed_a,
         "passS": passed_s,
@@ -1765,6 +1773,27 @@ def insights(loaded, hist, current):
     # passed in its last weeks that the governor or mayor signs or vetoes the next January (New Jersey, Congress, New
     # York City), or up to four months later (Illinois); tracker.html's monthChart() shows the ones holding anything.
     # Bills introduced, first approved by a committee, first passed by each house, became law, vetoed.
+    # The past sessions whose records date each step (2026-12-25: Nebraska's 2015-21 light records have no committee
+    # dates, so Timing averaged 104 committee approvals a session against Odds' 414). A step no record of a session dates,
+    # while a later step is dated, is missing from that session's source, not zero: the average leaves that session out.
+    LATER = {"intro": ("comm", "passS", "passA", "signed"), "comm": ("passS", "passA", "signed"), "passS": ("signed",),
+             "passA": ("signed",), "signed": (), "vetoed": ()}
+
+    def month_dated(sessions):
+        out = {}
+        for s in sessions:
+            dated = set()
+            for r in loaded[s][0]:
+                k = r["keyDates"]
+                for key, d in (("intro", r["first"] or ""), ("comm", k[0]), ("passS", k[1]), ("passA", k[2]),
+                               ("signed", k[5] if r["stage"] == 5 else "")):
+                    if len(d) >= 7:
+                        dated.add(key)
+            for key, later in LATER.items():
+                if key in dated or not any(x in dated for x in later):
+                    out.setdefault(key, []).append(s)
+        return {k: v for k, v in out.items() if len(v) < len(sessions)}
+
     def month_counts(sessions):
         out = {t: {k: [0] * (12 * YEARS + MONTHS_AFTER) for k in ("intro", "comm", "passS", "passA", "signed", "vetoed")}
                for t in topics}
@@ -1856,6 +1885,7 @@ def insights(loaded, hist, current):
         "waiting": waiting,
         "requests": requests,
         "months": month_counts(past),
+        "monthsDated": month_dated(past),
         "monthsNow": month_counts([current]),
         "monthStart": MONTH_START, "monthsAfter": MONTHS_AFTER, "monthsLen": session_months(current),
         "cosponsors": cosp,
@@ -2213,15 +2243,30 @@ def person_history(loaded, current, legs):
                 c[1] += got["both"]
                 c[2] += got["law"]
         groups = defaultdict(list)
+        # (No member with a party, the nonpartisan bodies (Nebraska, the city councils): the typical member of the house;
+        # a party-only median read 0 beside every number, 2026-12-25.)
+        anyp = any(party_of.get(who) for who in counts)
         for who, c in counts.items():
-            if party_of.get(who):
-                groups[(who[0], party_of[who])].append(c)
+            if party_of.get(who) or not anyp:
+                groups[(who[0], party_of.get(who) if anyp else None)].append(c)
         typical = {g: [median([c[i] for c in cs]) for i in range(3)] for g, cs in groups.items()}
+        # (One member under two spellings, Chicago's "Walter Burnett Jr." and "Walter R. Burnett", is one row: a bill both
+        # name counts once. Two rows for one term, 66 and 46 bills, contradicted his page's header; 2026-12-25.)
+        bills = defaultdict(set)
+        for r in recs:
+            got = reached(r)
+            for who in {(v["p"][0], v["sponsor"]) for v in r["vers"] if v["sponsor"]}:
+                seat = match(who[0], who[1], district.get(who))
+                if seat:
+                    bills[(seat, who[0])].add((id(r), got["both"], got["law"]))
+        firsts = {}
         for (house, name), c in counts.items():
             seat = match(house, name, district.get((house, name)))
-            if seat:
-                ty = typical.get((house, party_of.get((house, name))), [0, 0, 0])
-                out[seat].append([s, house] + c + ty)
+            if seat and (seat, house) not in firsts:
+                firsts[(seat, house)] = typical.get((house, party_of.get((house, name)) if anyp else None), [0, 0, 0])
+        for (seat, house), ty in firsts.items():
+            got = bills[(seat, house)]
+            out[seat].append([s, house, len(got), sum(1 for x in got if x[1]), sum(1 for x in got if x[2])] + ty)
     return dict(out)
 
 
@@ -3553,7 +3598,8 @@ body {{ margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 syste
 main {{ max-width: 680px; margin: 0 auto; }} h1 {{ font-size: 26px; line-height: 1.25; margin: 12px 0 8px; }}
 h2 {{ font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 28px 0 6px; padding-top: 12px; border-top: 1px solid var(--rule); }}
 table {{ border-collapse: collapse; }} td {{ padding: 3px 0; vertical-align: baseline; }}
-td:first-child {{ color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; padding-right: 14px; white-space: nowrap; }}
+td:first-child {{ color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; padding-right: 14px; max-width: 22em; }}  /* (wraps: Seattle's "7 (Downtown to Magnolia, including Queen Anne, ...)" squeezed the names into two lines and the page past 1,100px, 2026-12-25) */
+@media (min-width: 481px) {{ td:last-child {{ white-space: nowrap; }} }}
 a {{ color: var(--link); font-weight: 600; }} td span {{ color: var(--muted); font-size: 14px; margin-left: 6px; }} p {{ margin: 0 0 8px; }}
 @media (max-width: 480px) {{ td:first-child {{ white-space: normal; width: 8.5em; }} }}  /* (Congress's longest seats, "Northern Mariana Islands at-large", made the page 388px wide at 375: 2026-12-23) */
 </style></head><body><main>
@@ -4335,6 +4381,32 @@ def second_reports(recs):
     return out
 
 
+def latest_bills(core, session, current, each=25):
+    """The session's latest bills as plain links, in the page itself where it says "Loading N bills…" (the owner,
+    2026-12-24): search engines read every state's page as the same empty frame (Search Console: "Crawled - currently not
+    indexed"), and found no link from it to a bill. Shown while the list loads; the list then takes its place. The bill
+    pages' addresses are the sitemap's (tools/sitemap.py): bill/<number> on the current session's page, else
+    bill/<session>/<number>."""
+    from datetime import date
+    from html import escape, unescape
+    rows = (core.get("status") or {}).get("rows") or []
+    rows = sorted((r for r in rows if r[2][3]), key=lambda r: (r[2][3], r[1]), reverse=True)[:each]
+    if not rows:
+        return ""
+    where = "bill/" if session == current else f"bill/{session}/"
+    out = []
+    for r in rows:
+        num, title, stage, last, act = r[2][:5]
+        title = unescape(title)
+        title = title if len(title) <= 110 else title[:110].rsplit(" ", 1)[0].rstrip(" ,;:") + "…"
+        d = date.fromisoformat(last[:10])
+        act = unescape(act or "")
+        act = act if len(act) <= 90 else act[:90].rsplit(" ", 1)[0].rstrip(" ,;:") + "…"
+        out.append(f'<li><a href="{where}{escape(r[1])}">{escape(num)}</a> {escape(title)}'
+                   f'<span>{d.strftime("%b")} {d.day}{f" · {escape(act)}" if act else ""}</span></li>')
+    return f'<section class="fl-latest"><h2>Latest action</h2><ul>{"".join(out)}</ul></section>'
+
+
 def frame_tabs(page, kind):
     """The tabs as the page will show them once its data is drawn (hydrate() sets the same), so the page's frame, shown
     while the data loads, doesn't change when it arrives. kind: "past", "upcoming", "person" (a legislator's page) or
@@ -4538,6 +4610,46 @@ def one_committee(r):
     return None if len(names) > 1 else r["comm"]
 
 
+def one_spelling(s, recs):
+    """A sitting member whose bills come under two spellings of their name takes the commonest everywhere (sponsor and
+    co-sponsors), so their page, which matches bills by one name (api_names()), counts all of them: Illinois's "Adriane
+    Johnson" 87 and "Adriane L. Johnson" 21, Michigan's "Tonya Myers-Phillips" and "Tonya Myers Phillips", Chicago's
+    Walter Burnett (2026-12-25; test/data_check.py's check_sponsor_spellings()). By the session's own contacts file: a
+    house's member of that first and last name, the only one, middle names and suffixes left out."""
+    path = os.path.join(P.DATA, f"contacts_{s}.json")
+    if not os.path.exists(path):
+        return
+    import unicodedata
+    def key(n):
+        w = [x for x in re.sub(r"[^a-z]+", " ", unicodedata.normalize("NFKD", n or "").encode("ascii", "ignore").decode().lower()).split()
+             if x not in ("jr", "sr", "ii", "iii", "iv")]
+        return (w[0], w[-1]) if len(w) > 1 else None
+    try:
+        people = json.load(open(path)).get("people") or {}
+    except ValueError:
+        return
+    seated = Counter((seat[:1], key(p.get("name"))) for seat, p in people.items() if not p.get("left") and key(p.get("name")))
+    names = defaultdict(Counter)
+    for r in recs:
+        for v in r["vers"]:
+            for nm in [v.get("sponsor"), *(v.get("cosponsors") or [])]:
+                k = (v["p"][:1], key(nm)) if isinstance(nm, str) else None
+                if k and seated.get(k) == 1:
+                    names[k][nm] += 1
+    swap = {(k[0], nm): c.most_common(1)[0][0] for k, c in names.items() if len(c) > 1 for nm in c}
+    if not swap:
+        return
+    for r in recs:
+        for v in r["vers"]:
+            h = v["p"][:1]
+            if v.get("sponsor") and (h, v["sponsor"]) in swap:
+                v["sponsor"] = swap[(h, v["sponsor"])]
+            if v.get("cosponsors"):
+                v["cosponsors"] = list(dict.fromkeys(swap.get((h, x), x) for x in v["cosponsors"]))
+    print(f"   {s}: one spelling for {len({x for x in swap.values()})} members' names, e.g. "
+          f"{sorted({f'{a} -> {b}' for (_, a), b in swap.items() if a != b})[:3]}", file=sys.stderr)
+
+
 def load_session_kept(s, code_key):
     """C.load_session(s), from the cache when s is a finished session whose files are unchanged."""
     global _READS
@@ -4592,6 +4704,8 @@ def compute(prev=None):
     prev = prev or {}
     code_key = _code_key() if CACHE_DIR and GITHUB and os.environ.get("KEEP_SESSIONS") != "off" else None
     loaded = {s: load_session_kept(s, code_key) for s in SESSIONS}
+    for s in loaded:
+        one_spelling(s, loaded[s][0])
     # A veto override's result from its count against the state's rule, in every state (states/vote_result.py,
     # 2026-12-18): Kansas's Senate override of 26-14 (27 needed) and Virginia's House overrides of 50-46 (two-thirds of
     # those present) were shown carried, read from more yeas than nays.
@@ -5574,13 +5688,19 @@ def finish(session, core, current, urls):
         out = os.path.join(GITHUB, "index.html" if session == current else f"{session}.html")
         if session == current:
             meta = page_meta(f"{state_words()} · State Bill Tracker",
-                             f"Follow bills in the {P.LEGISLATURE}: where each one is, who decides next, and what to ask them.")
+                             f"Follow bills in the {P.LEGISLATURE}: where each one is, who sponsored it, who decides next, and what to ask them. Free and nonpartisan.")
         else:
             meta = page_meta(f"{state_words()}, {P.session_label(session)} · State Bill Tracker",
                              (f"Bills prefiled so far for the {P.LEGISLATURE}'s {P.session_label(session)} session." if session > current
-                              else f"Every bill in the {P.LEGISLATURE}'s {P.session_label(session)} session, and where it ended up."),
+                              else f"Every bill in the {P.LEGISLATURE}'s {P.session_label(session)} session, where it ended up and who sponsored it, with the session's statistics."),
                              f"{session}.html")
         html = github_page(template.replace(marker, data_tag("")), preload("") + meta)
+        # (The latest bills where it says "Loading N bills…": latest_bills(), 2026-12-24.)
+        latest_html = latest_bills(core, session, current)
+        if latest_html:
+            m = re.search(r'(<div class="frameload" id="frameLoad">[^<]*)</div>', html)
+            if m:
+                html = html.replace(m.group(0), m.group(1) + latest_html + "</div>", 1)
         if session == current:
             # (On a legislator's or the governor's page the person's name is the page's h1, tracker.html's renderPerson():
             # the site's name in the header is a div styled the same, 2026-11-28.)

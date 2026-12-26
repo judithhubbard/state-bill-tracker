@@ -311,7 +311,9 @@ ul.bills .rowbtn { justify-self: start; font: inherit; font-weight: 600; color: 
 ul.bills .rowbtn::after { content: ""; position: absolute; inset: 0; }
 ul.bills .rowbtn:focus-visible { outline: none; }
 ul.bills .rowbtn:focus-visible::after { outline: 3px solid var(--hover); outline-offset: -3px; }
-ul.bills li:has(> .rowbtn):hover .rowbtn { text-decoration: underline; }
+/* Hovering a row underlines its number (the link over the button's unseen copy), not the state's name, which isn't a link of
+   its own (2026-12-25). */
+ul.bills li:has(> .rowbtn):hover > .numl a { text-decoration: underline; }
 /* The number as a link to the bill's own page (num_button(), 2026-12-09): in the button's grid cell, over its unseen copy;
    only the link takes clicks. */
 ul.bills li > .num, ul.bills li > .numl { grid-row: 1; grid-column: 1; }

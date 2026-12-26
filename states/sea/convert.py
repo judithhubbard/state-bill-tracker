@@ -329,7 +329,9 @@ def record(session, m, d):
         "passedS": stage >= 3, "passedA": stage >= 3, "program": "Mayor" if by_mayor else None,
         "stage": stage, "passedIn": None, "chapter": None,
         "veto": None, "memo": "", "vetoMemo": None, "simText": title, "comm": comm_now,
-        "first": min(days + ([intro] if intro else []), default=f"{session}-01-01"),
+        # (Introduced: the Council's first referral, where there is one, as "Every action" shows it; Legistar's intro date is
+        # the day the bill was filed, a week earlier: CB 121283's history said Aug 11, its actions Aug 18. 2026-12-25.)
+        "first": min([x for x, k, _, _ in steps if k == "refer" and x] or days + ([intro] if intro else []), default=f"{session}-01-01"),
         "last": max(days, default=intro or f"{session}-01-01"),
         "cosp": max(0, len(names) - 1),
         # (Reached the floor: the committee's recommendation, else the Council's vote itself: bills sent straight to the

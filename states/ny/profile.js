@@ -15,6 +15,9 @@ const STATE = {
   publicSite: "https://statebilltracker.org/ny/",
   listsApi: "https://state-lists.lists-worker.workers.dev",
   houses: { S: "Senate", A: "Assembly" },
+  // (A bill passes both houses as two same-as bills, one in each: a member's page says a bill needs its other-house
+  // version, tracker.html's personStats(). Elsewhere one bill goes house to house.)
+  twinNeeded: true,
   // The picture at the top of How (tracker.html's renderHowPic()): how bills move ("twins": the same bill filed in
   // both houses moves in each until both pass the same text; "relay": one bill goes house to house), what a bill the
   // governor doesn't sign does ("law" or "dies" lines, each with an optional ⓘ tip), and who can override a veto.

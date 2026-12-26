@@ -131,6 +131,8 @@ const STATE = {
   dueLabel: () => "Mayor's decision due (10 days, not counting Saturdays, Sundays and holidays)",
 
   passedBothText: "Passed the Council",
+  // (The watchlist's heading for these: the state one said "Passed both houses: deadline" with the end of the term; 2026-12-25.)
+  passedBothHead: "Passed the Council: the Mayor's turn",
   passedBothBy: (session) => `${session + 1}-12-31`,
   passedBothNote: (live) => live ? "Not yet sent to the Mayor" : "Never sent to the Mayor",
   // Under "Not yet sent to the Mayor" in the sidebar (tracker.html's renderPipeline()): the Mayor has 10

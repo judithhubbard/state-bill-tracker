@@ -127,9 +127,28 @@ def all_matters():
         for mid, m in lists().items():
             if (m.get("matterCategory") or "").startswith("JOURNAL CORRECTIONS"):
                 continue
+            # (Nor the Council's own meeting times, "Time fixed for next City Council Meeting ...": 119 in 2019-26, each
+            # listed and counted as an ordinance passed; 2026-12-25, the review of small bodies.)
+            if (m.get("matterCategory") or "").upper() == "CITY COUNCIL | REGULAR MEETINGS":
+                continue
             d = _load(os.path.join(ROOT, "matters", f"{mid}.json"), None)
             if d and number(d.get("recordNumber") or m.get("recordNumber")):
                 _ALL.append((m, d))
+        # (A record another names as its legacyRecordNumber is that one's old copy: the Clerk renumbered items in June
+        # 2023, "O2023-1609" became "O2023-0001684", and recorded the Council's vote only on the new one. The old copies
+        # stayed "Recommended to Pass": 51 shown as waiting for the Council, though the Journal of June 21, 2023 has all
+        # 51 passed 50-0 (2026-12-25, the review of small bodies). Only where the new record is here.)
+        old = {(x.get("legacyRecordNumber") or "").strip() for pair in _ALL for x in pair} - {""}
+        _ALL = [(m, d) for m, d in _ALL if (d.get("recordNumber") or m.get("recordNumber")) not in old]
+        # (A new record the list leaves out as routine, fetch.py's routine_twins_2023.json: its outcome goes on the old
+        # copy, a Council step on the day it was decided, so 11 honorary street names passed June 21, 2023 aren't left
+        # waiting.)
+        twins = _load(os.path.join(ROOT, "routine_twins_2023.json"), {})
+        for m, d in _ALL:
+            tw = twins.get(d.get("recordNumber") or m.get("recordNumber"))
+            if tw and KIND.get(tw[1]) in ("passed", "failed") and tw[2] and not any(KIND.get(clean(a.get("actionName"))) == "passed" for a in acts(d)):
+                d.setdefault("actions", []).append({"actionDate": f"{tw[2]}T12:00:00+00:00", "actionName": tw[1],
+                                                    "actionByName": "City Council", "sort": 999})
     return _ALL
 
 
@@ -180,6 +199,42 @@ def people():
                         seats.append((x["personId"], int(x["ward"]), (x.get("startDate") or "")[:10], (x.get("endDate") or "9999")[:10]))
         _PEOPLE = (persons, seats)
     return _PEOPLE
+
+
+_SAME = None
+
+
+def sponsor_name(s):
+    """A sponsor's name as the member's current record spells it: the Clerk made Walter Burnett a second person record in
+    2025 ("Burnett, Jr., Walter", then "Burnett, Walter R.", the same ward), so his term's ordinances came under two names
+    and his page counted only one spelling's (66 of 112; 2026-12-25). An inactive record takes the active one's name when
+    the ward, first name and last name are the same."""
+    global _SAME
+    if _SAME is None:
+        persons = people()[0]
+        def key(p):
+            w = [x for x in re.sub(r"[^a-z ]", "", person_name(p.get("displayName")).lower()).split() if x not in ("jr", "sr", "ii", "iii", "iv")]
+            return (str(p.get("ward") or ""), w[0] if w else "", w[-1] if w else "")
+        active = defaultdict(list)
+        for p in persons.values():
+            if p.get("isActive") and str(p.get("ward") or "").isdigit():
+                active[key(p)].append(p)
+        _SAME = {}
+        for p in persons.values():
+            a = active.get(key(p)) if not p.get("isActive") and str(p.get("ward") or "").isdigit() else None
+            if a and len(a) == 1:
+                _SAME[person_name(p.get("displayName"))] = person_name(a[0].get("displayName"))
+        # (And a name with no record behind it, O2023-2203's "Jessica Fuentes": the one active member of that first and last
+        # name, "Jessica L. Fuentes".)
+        by_name = defaultdict(list)
+        for (_, f, l), ps in active.items():
+            by_name[(f, l)] += ps
+        _SAME["*"] = {k: person_name(ps[0].get("displayName")) for k, ps in by_name.items() if len(ps) == 1}
+    name = person_name(s)
+    if name in _SAME:
+        return _SAME[name]
+    w = [x for x in re.sub(r"[^a-z ]", "", name.lower()).split() if x not in ("jr", "sr", "ii", "iii", "iv")]
+    return _SAME["*"].get((w[0], w[-1]), name) if len(w) > 1 else name
 
 
 def seat_of(pid, day):
@@ -371,7 +426,11 @@ def record(session, m, d):
 
     sp = d.get("sponsors") or []
     sp = sorted(sp, key=lambda s: (s.get("sponsorType") != "Sponsor"))
-    names = list(dict.fromkeys(person_name(s.get("sponsorName")) for s in sp if s.get("sponsorName")))
+    # (By the person's record where the sponsor has one: the ordinances spell some members two ways, "Jessica Fuentes" and
+    # the record's "Jessica L. Fuentes".)
+    persons = people()[0]
+    names = list(dict.fromkeys(sponsor_name((persons.get(s.get("personId")) or {}).get("displayName") or s.get("sponsorName"))
+                               for s in sp if s.get("sponsorName")))
     by_mayor = bool(sp) and (sp[0].get("personId") in mayors() or str(sp[0].get("office") or "").lower() == "mayor")
     sponsor = names[0] if names else "—"
     district = 0

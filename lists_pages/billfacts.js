@@ -534,6 +534,10 @@ const BillFacts = (() => {
     if (i !== 0 && overrideFailed(t)) return 0.8;
     if (i < 0 && OVERRIDE_TRY.test(t) && !/\bno (?:vote to )?override\b/i.test(t) && !VETO_AUTO.test(t)) return 0.9;
     if (i < 0 && /^vetoed\b/i.test(t)) return 1;
+    // (In plain words, the city councils': Seattle's same-day "Sent to the Mayor" and "Signed by the Mayor" ranked alike,
+    // and a watchlist named the first; 2026-12-25.)
+    if (i < 0 && /^signed (?:into law|by (?:the )?(?:governor|mayor|president of the united states))\b/i.test(t)) return 0;
+    if (i < 0 && /^(?:sent|delivered|submitted|presented) to the (?:governor|mayor|president)\b/i.test(t)) return 2;
     if (i >= 0 && i < ref) return i;
     if (COMM_VOTE.test(t)) return 7;
     if (HEARING.test(t)) return ref - 0.5;
@@ -751,7 +755,9 @@ const BillFacts = (() => {
   // A bill's progress as the five blocks every bill row shows (four in a one-house legislature: no "passed one house"),
   // filled up to its stage, in the colors of its status label (lists_pages/rows.css's .pips). Nebraska is the one
   // legislature with one house (oneHouse(), for the pages that show several states; a state's page reads its profile).
-  const oneHouse = (st) => st === "ne" || st === "dc";
+  // (And the city councils: Seattle's, Chicago's, New York City's and Milwaukee's rows on a watchlist drew five steps
+  // where their own pages draw four; 2026-12-25.)
+  const oneHouse = (st) => ["ne", "dc", "sea", "chi", "nyc", "mke"].includes(st);
   // (more: other classes, "mini" for the compact rows, "over" for a bill out of time. now: the row's status label, and
   // st the state's code, for the hover tip naming the steps: "In committee → ... → Law; now: Passed Senate". The pips
   // stay aria-hidden: the label beside them says the same to a screen reader.)
