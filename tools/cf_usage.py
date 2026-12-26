@@ -329,6 +329,8 @@ def main():
         bn = networks(BILLNETS, bad)
         summary("Bill pages (browsers) in the last hour by network: " + ("; ".join(f"{name} (ASN {asn}): {c:,} from {bad.get(asn, 0):,} addresses" for c, asn, name in bn[:8])
                                                                     if isinstance(bn, list) else bn))
+        fn = agents(BILLAGENTS.replace('clientRequestPath_like: "%/bill/%"}', 'clientRequestPath_like: "%/bill/%", cacheStatus: "dynamic"}'))
+        summary("Bill pages the Function answered (not stored copies) in the last hour by browser name: " + ("; ".join(f"{c:,}: {a[:110]}" for c, a in fn[:8]) if isinstance(fn, list) else fn))
         bags = agents(BILLAGENTS)
         summary("Bill pages in the last hour by browser name: " + ("; ".join(f"{c:,}: {a[:110]}" for c, a in bags[:8]) if isinstance(bags, list) else bags))
         ags = agents()
