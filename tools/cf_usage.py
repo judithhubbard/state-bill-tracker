@@ -139,6 +139,53 @@ ADDRS = {}
 AGENTS = NETS.replace("count dimensions { clientIP }", "count dimensions { userAgent }").replace("limit: 2000", "limit: 8")
 
 
+# The last hour's requests of every kind by address (2026-12-25: the networks named on other pages made a few hundred of
+# 4,000 runs an hour, so which addresses make the runs): all requests, challenged ones and bill pages included.
+PATHS = """query($zone: String!, $since: Time!, $until: Time!) {
+  viewer { zones(filter: {zoneTag: $zone}) {
+    httpRequestsAdaptiveGroups(limit: 5000, orderBy: [count_DESC], filter: {datetime_geq: $since, datetime_lt: $until}) {
+      count dimensions { clientRequestPath securityAction } } } } }"""
+
+
+def paths():
+    """[(count, kind), ...] for the last hour, by kind of address, or a reason it couldn't read them."""
+    import re
+    token = os.environ.get("CLOUDFLARE_API_TOKEN")
+    if not token or not ZONE:
+        return "no CLOUDFLARE_ZONE_ID"
+    until = datetime.now(timezone.utc).replace(microsecond=0)
+    body = json.dumps({"query": PATHS, "variables": {"zone": ZONE, "since": (until - timedelta(hours=1)).isoformat(),
+                                                     "until": until.isoformat()}}).encode()
+    req = urllib.request.Request(API, data=body, headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            d = json.load(r)
+        if d.get("errors"):
+            return "Cloudflare said: " + "; ".join(e.get("message", "") for e in d["errors"])[:300]
+        rows = d["data"]["viewer"]["zones"][0]["httpRequestsAdaptiveGroups"]
+    except Exception as e:
+        return f"couldn't read them ({type(e).__name__})"
+    by, top = {}, {}
+    for g in rows:
+        path, act = g["dimensions"]["clientRequestPath"] or "/", g["dimensions"].get("securityAction") or ""
+        if re.search(r"/bill/", path):
+            kind = "bill pages"
+        elif re.search(r"\.(js|css|json|png|jpg|webp|svg|ico|gz|txt|xml|woff2?)$", path):
+            kind = "files (." + path.rsplit(".", 1)[1] + ")"
+        else:
+            kind = "pages"
+        if act in ("block", "managed_challenge", "challenge", "jschallenge"):
+            kind += " (challenged)"
+        by[kind] = by.get(kind, 0) + g["count"]
+        if kind == "pages":
+            top[path] = top.get(path, 0) + g["count"]
+    PAGES[:] = sorted(((c, p) for p, c in top.items()), reverse=True)[:8]
+    return sorted(((c, k) for k, c in by.items()), reverse=True)
+
+
+PAGES = []
+
+
 def agents():
     """[(count, user agent), ...] for the last hour's bill pages, or a reason it couldn't read them."""
     token = os.environ.get("CLOUDFLARE_API_TOKEN")
@@ -264,6 +311,9 @@ def main():
         nets = networks()
         summary("Other pages (the Function's runs) in the last hour by network: " + ("; ".join(f"{name} (ASN {asn}): {c:,} from {ADDRS.get(asn, 0):,} addresses" for c, asn, name in nets[:6])
                                                               if isinstance(nets, list) else nets))
+        ps = paths()
+        summary("Every request in the last hour by kind: " + ("; ".join(f"{k} {c:,}" for c, k in ps[:10]) if isinstance(ps, list) else ps)
+                + ("; most-read pages: " + "; ".join(f"{p[:60]} {c:,}" for c, p in PAGES) if PAGES else ""))
         ags = agents()
         summary("Other pages in the last hour by browser name: " + ("; ".join(f"{c:,}: {a[:110]}" for c, a in ags[:6]) if isinstance(ags, list) else ags))
     # (The 30-minute watch alone, CF_STEPS=1, usage-watch.yml: a publish in the same half hour would email twice.)
