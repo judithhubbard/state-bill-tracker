@@ -8744,10 +8744,19 @@ function renderPersonStats(L) {
   const val = (o, k) => (k === "law" ? o.laws + o.lawsLocal : o[k] || 0);
   // Bars and the typical member's marker share one scale (bill counts), so 20 vs 5 looks like 4 to 1.
   const scale = Math.max(1, me.sponsored, peer ? peer.sponsored : 0);
+  // (The card's count takes in their shell bills and special sessions' bills, which these numbers leave out, as the
+  // statistics do: Nebraska's Bob Andersen, 37 bills on the card and 36 here; 2026-12-26, said beside the count.)
+  const apartOf = BILLS.filter((b) => (b.shell || WR.special(b)) && sponsoredBy(b, L, false));
+  const apartSmall = (xs) => {
+    const shellsN = xs.filter((b) => b.shell).length, specialN = xs.length - shellsN;
+    const tag = STATE.shellTag || "shell bill";   // (Nebraska's "A bill" keeps its capital)
+    const parts = [shellsN && `${num(shellsN)} ${TERM(tag + (shellsN === 1 ? "" : "s"), SHELL_TIP)}`, specialN && `${billsN(specialN)} from special sessions`].filter(Boolean);
+    return parts.length ? `<small>Not counting ${andList(parts)}</small>` : "";
+  };
   const path = PATH.map(([k, label]) => {
     const n = val(me, k), p = peer ? val(peer, k) : null;
     return vrow(label, "", [[(n / scale) * 100, "a"]],
-      `<b class="big">${num(n)}</b>${k === "sponsored" ? "" : ` (${pctOf(n, me.sponsored)}%)`}${k === "law" && me.lawsLocal ? `<small>${num(me.lawsLocal)} about one place, person or group</small>` : ""}${p != null ? `<small>Typical: ${num(Math.round(p))}${k === "sponsored" ? "" : ` (${pctOf(p, peer.sponsored)}%)`}</small>` : ""}`,
+      `<b class="big">${num(n)}</b>${k === "sponsored" ? apartSmall(apartOf) : ` (${pctOf(n, me.sponsored)}%)`}${k === "law" ? apartSmall(apartOf.filter((b) => b.stage === 5)) : ""}${k === "law" && me.lawsLocal ? `<small>${num(me.lawsLocal)} about one place, person or group</small>` : ""}${p != null ? `<small>Typical: ${num(Math.round(p))}${k === "sponsored" ? "" : ` (${pctOf(p, peer.sponsored)}%)`}</small>` : ""}`,
       p != null ? [[(p / scale) * 100, "p", `Typical: ${num(Math.round(p))}`]] : null);
   }).join("");
 
