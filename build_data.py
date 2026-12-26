@@ -3506,7 +3506,10 @@ def seat_short(leg):
         if s.startswith(c + ", ") or s.startswith(c + " "):
             s = s[len(c) + 1:].lstrip(", ").strip()
             break
-    s = re.sub(r"^District ", "", s)
+    # ("District" kept before a described district, beside citywide seats: Seattle's "District 1 (West Seattle, ...)" read
+    # "1 (West Seattle, ...)" above "Position 8 (citywide)"; 2026-12-26.)
+    if not re.match(r"District \w+ \(", s):
+        s = re.sub(r"^District ", "", s)
     return re.sub(r" district$", "", s)
 
 
