@@ -90,13 +90,18 @@ ZONE = os.environ.get("CLOUDFLARE_ZONE_ID", "")
 RULE = [64249, 212238, 9009, 62874, 30058, 55470, 396356, 27411, 18779, 3257]
 
 
-def networks():
+# Bill pages by network, browsers only (the Early Hints probes left out), as NETS counts other pages.
+BILLNETS = NETS.replace('clientRequestPath_notlike: "%/bill/%", verifiedBotCategory: "",', 'clientRequestPath_like: "%/bill/%", userAgent_notlike: "%early hints%",')
+
+
+def networks(query=None, addrs=None):
     """[(count, asn, name), ...] for the last hour's bill pages, or a reason it couldn't read them."""
+    addrs = ADDRS if addrs is None else addrs
     token = os.environ.get("CLOUDFLARE_API_TOKEN")
     if not token or not ZONE:
         return "no CLOUDFLARE_ZONE_ID"
     until = datetime.now(timezone.utc).replace(microsecond=0)
-    body = json.dumps({"query": NETS, "variables": {"zone": ZONE, "since": (until - timedelta(hours=1)).isoformat(),
+    body = json.dumps({"query": query or NETS, "variables": {"zone": ZONE, "since": (until - timedelta(hours=1)).isoformat(),
                                                     "until": until.isoformat()}}).encode()
     req = urllib.request.Request(API, data=body, headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
     try:
@@ -130,7 +135,7 @@ def networks():
         c[0] += g["count"]
         # (How many addresses each network's requests came from (2026-12-16): a few, and a per-address rate limit
         # stops them; thousands, a scraper renting home connections. Counted only: no address is printed.)
-        ADDRS[asn] = ADDRS.get(asn, 0) + 1
+        addrs[asn] = addrs.get(asn, 0) + 1
     return sorted((tuple(v) for v in by.values()), reverse=True)
 
 
@@ -320,6 +325,10 @@ def main():
         ps = paths()
         summary("Every request in the last hour by kind: " + ("; ".join(f"{k} {c:,}" for c, k in ps[:10]) if isinstance(ps, list) else ps)
                 + ("; most-read pages: " + "; ".join(f"{p[:60]} {c:,}" for c, p in PAGES) if PAGES else ""))
+        bad = {}
+        bn = networks(BILLNETS, bad)
+        summary("Bill pages (browsers) in the last hour by network: " + ("; ".join(f"{name} (ASN {asn}): {c:,} from {bad.get(asn, 0):,} addresses" for c, asn, name in bn[:8])
+                                                                    if isinstance(bn, list) else bn))
         bags = agents(BILLAGENTS)
         summary("Bill pages in the last hour by browser name: " + ("; ".join(f"{c:,}: {a[:110]}" for c, a in bags[:8]) if isinstance(bags, list) else bags))
         ags = agents()
