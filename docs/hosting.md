@@ -401,6 +401,18 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   from 1,060 addresses) and one Hetzner server (ASN 24940, 488), with 26,000 Early Hints probes on bill pages, the likely
   runs (their own reads get the free stored copy). Both added to the "Shock Hosting scraper" rule: `ip.src.asnum in
   {395092 40676 55990 136907 132203 45090 45102 9808 4134 36352 56041 3257 24940}`, Managed Challenge.
+- **What the Function's runs are (2026-12-26, measured):** ten minutes of `wrangler pages deployment tail <deployment id>
+  --project-name statebilltracker --format json` (read-only; run from an empty folder) gave 452 runs, about 2,700 an hour,
+  matching the dashboard: OAI-SearchBot 44% (one bill page every 3 seconds, its Crawl-delay: ~29,000 a day),
+  a scraper posing as browsers 32% (legislators' pages, which have no stored copy, ~850 an hour from 143 addresses),
+  Claude-SearchBot 13% (every 10 seconds), Apple, Yandex, Bing and DuckDuckGo 10%, session and state pages 3%. No Early
+  Hints checks: they don't run the Function, so taking bill addresses out of _routes.json would save nothing. The
+  scraper (tools/cf_profile.py, `gh workflow run usage-watch.yml -f profile=true`): a rotating-proxy service, about 5,000
+  addresses an hour, most making one request (Datacamp, M247, Web2Objects, FDCservers ...), 101 browser names, reading
+  bill pages through the sitemap's addresses, largest states and old sessions first; its bill-page reads cost nothing. The
+  owner's decision: leave it as it is and watch (the crawlers may slow once through the whole site). Ready if it grows:
+  OAI-SearchBot's Crawl-delay 6 (halves it), stored copies of legislators' pages (as bill pages'), Workers Paid ($5).
+  (The night of 2026-12-25 went to ~4,200 an hour; the watch's count matched the dashboard throughout.)
 - **Desktop Linux not counted as people (2026-12-19):** a scraper calling itself Chrome 159 on Linux, from about 150
   rented home and proxy addresses (Cox, AT&T, Charter, Datacamp, HostRoyale), began clicking and scrolling and made
   77% of the people counter's day (GoatCounter's Systems: Linux 421 of 548). site_meta.counter_tag() now sends every
