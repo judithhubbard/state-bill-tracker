@@ -8398,7 +8398,7 @@ function monthChart(I, t) {
     return colRow(label, "", cols, right(vals.reduce((x, y) => x + y, 0)));
   };
   const rows = MONTH_ROWS.map(([k, label]) => row(label, past[k], live ? now[k] : null, "a", "", (s) => `<b class="big">${num(Math.round(s))}</b>${per}`, k)).join("");
-  const STEP = { intro: "introductions", comm: "committee approvals", passS: "Senate votes", passA: "floor votes" };
+  const STEP = { intro: "introductions", comm: "committee approvals", passS: UNI ? "floor votes" : `${HOUSE.S} passages`, passA: UNI ? "floor votes" : `${HOUSE[LOW]} passages` };
   const undated = MONTH_ROWS.filter(([k]) => dated[k]?.length).map(([k]) => `${STEP[k]} counted from ${STATE.sessionLabel(dated[k][0])} ${dated[k].length === 1 ? "only" : "on"}`);
   // The governor's decisions on the same timeline: one row for signed, one for vetoed, each
   // with this session's count as a gold line.

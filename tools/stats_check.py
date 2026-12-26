@@ -27,7 +27,13 @@ AUDIT = os.environ.get("STATS_AUDIT_DIR", os.path.join(ROOT, ".stats-audit"))
 DRY = os.environ.get("STATS_AUDIT_DRY") == "1"
 ACCEPT = set((os.environ.get("STATS_ACCEPT") or "").split())
 TOL_N, TOL_SHARE = 2, 0.005
-KNOWN = {}   # {st: {check name: reason}}
+KNOWN = {   # {st: {check name: reason}}
+    # (Timing places a law by the month it was signed; these laws have no date there, found 2026-12-26.)
+    "ne": {"Timing chart": "21 laws of 2019-21 settled from the Clerk's worksheets, which give no dates"},
+    "ks": {"Timing chart": "6 laws of 2017-21 whose older records give no signing date"},
+    "oh": {"Timing chart": "4 laws of 2017-19 dated more than six months after their session"},
+    "sea": {"Timing chart": "5 bills that became law a year or more after their own Council period"},
+}
 
 
 def get(path):
@@ -85,9 +91,13 @@ def agree(st, d):
     yrs = [y for s in past for y in ((s, s + 1) if cycle and str(s + 1) in oc and s + 1 not in past else (s,))]
     oc_laws = sum(laws_of(oc, y)[2] for y in yrs)
     odds = ((I.get("odds") or {}).get("all") or {}).get("intro") or [0, 0]
-    months = ((I.get("months") or {}).get("all") or {}).get("law")
-    tm = sum(months) if isinstance(months, list) else None
+    # (Timing's laws are "signed", and a law passed over a veto counts there as a veto: added back from the Odds chart's
+    # "overridden". Read as "law" until 2026-12-26, a name the build never wrote, so this comparison never ran.)
+    months = ((I.get("months") or {}).get("all") or {}).get("signed")
+    tm = sum(months) + ((odds_all := (I.get("odds") or {}).get("all") or {}).get("overridden") or [0])[0] if isinstance(months, list) else None
     span = f"{min(yrs)}-{max(yrs)}" if len(yrs) > 1 else str(yrs[0])
+    if tm is None:
+        out.append(("WARN", f"{span}: no Timing laws to compare (insights.months.all.signed missing)"))
     for name, v in (("Odds chart", odds[1]), ("Timing chart", tm)):
         if v is None:
             continue

@@ -1781,20 +1781,25 @@ def insights(loaded, hist, current):
 
     def month_dated(sessions):
         out = {}
+        # (Dated for fewer than half the bills that reached it counts as undated: Vermont's 2015-21 records date the
+        # House's passage for some bills only, so Timing read 92 House passages a session against 247 in the Senate and
+        # Odds' 230; 2026-12-26.)
         for s in sessions:
-            dated = set()
+            dated, got = defaultdict(int), defaultdict(int)
             for r in loaded[s][0]:
-                k = r["keyDates"]
-                for key, d in (("intro", r["first"] or ""), ("comm", k[0]), ("passS", k[1]), ("passA", k[2]),
-                               ("signed", k[5] if r["stage"] == 5 else "")):
-                    if len(d) >= 7:
-                        dated.add(key)
+                k, g = r["keyDates"], reached(r)
+                for key, d, hit in (("intro", r["first"] or "", True), ("comm", k[0], g["floor"]), ("passS", k[1], g["passS"]),
+                                    ("passA", k[2], g["passA"]), ("signed", k[5] if r["stage"] == 5 else "", r["stage"] == 5)):
+                    got[key] += hit
+                    dated[key] += hit and len(d) >= 7
+            ok = {key for key in got if dated[key] and dated[key] * 2 >= got[key]}
             for key, later in LATER.items():
-                if key in dated or not any(x in dated for x in later):
+                if key in ok or not any(x in ok for x in later):
                     out.setdefault(key, []).append(s)
         return {k: v for k, v in out.items() if len(v) < len(sessions)}
 
-    def month_counts(sessions):
+    def month_counts(sessions, dated=None):
+        """dated: month_dated()'s answer; a session it leaves out of a step adds nothing to that step."""
         out = {t: {k: [0] * (12 * YEARS + MONTHS_AFTER) for k in ("intro", "comm", "passS", "passA", "signed", "vetoed")}
                for t in topics}
         for s in sessions:
@@ -1805,7 +1810,7 @@ def insights(loaded, hist, current):
                         # A veto counts as one even when overridden; the override isn't the governor signing it.
                         "signed": k[5] if r["stage"] == 5 and not k[6] else "", "vetoed": k[6] or ""}
                 for key, d in when.items():
-                    if len(d) < 7:
+                    if len(d) < 7 or (dated and key in dated and s not in dated[key]):
                         continue
                     # Bills prefiled in late fall count as introduced when the session opens.
                     m = max(0, (int(d[:4]) - s) * 12 + int(d[5:7]) - MONTH_START)
@@ -1884,7 +1889,7 @@ def insights(loaded, hist, current):
         "shells": shells,
         "waiting": waiting,
         "requests": requests,
-        "months": month_counts(past),
+        "months": month_counts(past, month_dated(past)),
         "monthsDated": month_dated(past),
         "monthsNow": month_counts([current]),
         "monthStart": MONTH_START, "monthsAfter": MONTHS_AFTER, "monthsLen": session_months(current),

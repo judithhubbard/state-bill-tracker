@@ -1379,3 +1379,17 @@ to Pass": 51 ordinances shown as waiting for the Council for three years, though
 leaves them out. Now convert.py's all_matters() drops a record another names as its legacy number, and carries a
 routine new record's outcome (fetch.py's routine_twins_2023.json) to the old copy. Check: data_check.py's
 check_stale_floor(), on every place: bills a committee approved with no step for 18 months (LOOK).
+
+## A step dated for some bills only, and a check that read the wrong name (2026-12-26)
+
+Timing averages each step by month over the past sessions. Nebraska's 2015-21 records date no committee approvals
+(2026-12-25: build_data.py's `month_dated()` leaves a session out of a step it doesn't date); Vermont's 2015-21 records
+date the House's passage for some bills only, so Timing read 92 House passages a session against 247 in the Senate and
+the Odds chart's 230. Now a step dated for fewer than half the bills that reached it counts as undated in that session,
+and `month_counts()` leaves that session out of its totals (Vermont: 249 a session, from 2023-24, said in a note).
+
+tools/stats_check.py's Timing comparison read the laws as `months.all.law`, a name the build never wrote (it's
+`signed`), so it had never run. Read right, with laws passed over a veto added back (Timing counts them as vetoes:
+Maine's 270), four places differ, each explained in its KNOWN: laws with no date (Nebraska's 21 settled from the
+Clerk's worksheets, Kansas's 6) or dated past the six months after a session (Ohio's 4, Seattle's 5).
+**Check:** stats_check.py, daily; a check that can't find its number should say so, not pass.
