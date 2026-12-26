@@ -1029,6 +1029,9 @@ main { display: grid; gap: 16px; min-width: 0; }
 .commtab td { border-bottom: 1px solid var(--rule); padding: 5px 6px; vertical-align: top; }
 .commtab th:not(:first-child), .commtab td:not(:first-child) { text-align: right; white-space: nowrap; }
 .commtab td small { display: block; color: var(--ink-2); font-size: 12px; }
+/* (Headings wrap on phones: one-line "Bills a session" and "Became law" made Vermont's table 369px in 353, past the
+   page's right margin at 385px; 2026-12-26.) */
+@media (max-width: 480px) { .commtab th:not(:first-child) { white-space: normal; vertical-align: bottom; } }
 /* Statistics' topic menu with the "leave out" box beside it (below it when there isn't room). */
 .stattopic { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
 .stattopic[hidden] { display: none; }
@@ -8533,6 +8536,11 @@ function renderStats() {
     name: (a, b) => commLabel(a.k).localeCompare(commLabel(b.k)),
   };
   rows.sort(bySort[commSort] || bySort.bills);
+  // (A committee new this session, with no past to average, after the others with its "now" figures only; one gone since,
+  // "Not this session" (3 bills or more: South Carolina's county delegations left out): Vermont's House split Environment and Energy in 2025, its row had no "now" and the new committees
+  // no row; 2026-12-26.)
+  if (!soFar && DATA.current) for (const [k, [n, out, law]] of Object.entries(cur).filter(([k, x]) => !past[k] && x[0] >= 3).sort((a, b) => b[1][0] - a[1][0]))
+    rows.push({ k, fresh: true, perSession: 0, out: 0, law: 0, outN: 0, lawN: 0, nowN: n, nowOutN: out, nowLawN: law, nowOut: pctOf(out, n), nowLaw: pctOf(law, n) });
   const counts = commMode === "count";
   // Shares run 0-100%; counts run to the busiest committee.
   const scale = counts ? Math.max(1, ...rows.map((r) => Math.max(r.perSession, r.nowN))) : 100;
@@ -8552,7 +8560,7 @@ function renderStats() {
     if (!hr.length) return "";
     const one = (DATA.insights?.pastSessions || []).length === 1;
     return `<div class="house"><h3 class="sub">${title}</h3><table class="commtab"><thead><tr><th>Committee</th><th>${one ? "Bills" : CYCLE() ? "Bills every two years" : "Bills a session"}</th><th>Approved</th><th>Became law</th></tr></thead><tbody>${hr.slice(0, commAll ? hr.length : 8).map((r) =>
-      `<tr><td>${esc(commLabel(r.k).replace(/^[A-Z] · /, ""))}</td><td>${num(r.perSession)}</td><td><b>${r.out}%</b>${r.nowOut != null ? `<small>${r.nowOut}% now</small>` : ""}</td><td><b>${r.law}%</b>${r.nowLaw != null ? `<small>${r.nowLaw}% now</small>` : ""}</td></tr>`).join("")}</tbody></table>
+      `<tr><td>${esc(commLabel(r.k).replace(/^[A-Z] · /, ""))}${r.fresh ? "<small>New this session</small>" : !soFar && DATA.current && r.nowOut == null ? "<small>Not this session</small>" : ""}</td><td>${r.fresh ? "–" : num(r.perSession)}</td><td>${r.fresh ? "–" : `<b>${r.out}%</b>`}${r.nowOut != null ? `<small>${r.nowOut}% now</small>` : ""}</td><td>${r.fresh ? "–" : `<b>${r.law}%</b>`}${r.nowLaw != null ? `<small>${r.nowLaw}% now</small>` : ""}</td></tr>`).join("")}</tbody></table>
       ${hr.length > 8 && !commAll ? `<p class="muted">${hr.length - 8} more</p>` : ""}</div>`;
   };
   $("statComm").innerHTML = `<h2>Committees${ofTopic}</h2>
