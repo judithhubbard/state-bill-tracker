@@ -2402,7 +2402,12 @@ def network_since(loaded, legs):
 SIM_STOP = set("""the a an of to and or for in on by with relates relating certain provides provide requires require establishes
 establish authorizes authorize such any all from that this which shall may be are is as at its their other into under within
 than law laws section sections act state new york department commissioner program programs including include includes
-relation thereto amend amends amending enacts enact chapter""".split())
+relation thereto amend amends amending enacts enact chapter
+addressing address addresses prohibiting prohibit prohibits creating create creates establishing requiring regarding
+concerning providing making makes increasing increase decreasing reducing allowing allow allows permitting""".split())
+# (The title verbs from "addressing" on, 2026-12-26: with no summary to compare, Vermont's "Addressing barriers to
+# blenderized tube feeding" matched "Addressing and preventing chronic absenteeism", and "Prohibiting ... a recount
+# committee" matched "Prohibiting geoengineering".)
 _SECTIONS = re.compile(r"§+\s*([\d\w.\-]+(?:\s*(?:,|&|-)\s*[\d\w.\-]+)*)")
 
 
@@ -2724,11 +2729,15 @@ def similar_bills(recs, k=8, floor=0.35):
         if skip[i]:
             out.append([])
             continue
-        score = defaultdict(float)
+        score, shared = defaultdict(float), Counter()
         for t, x in v.items():
             for j, y in index.get(t, ()):
                 if j != i:
                     score[j] += x * y
+                    shared[j] += 1
+        # (Two words in common at least: one alone decided short titles, "The role and structure of the Agency of
+        # Education" beside "Analyzing benefits cliffs within Vermont's public assistance benefits' structure", 2026-12-26.)
+        score = defaultdict(float, {j: sc for j, sc in score.items() if shared[j] >= 2})
         # The vectors leave out words only one bill uses, which hardly matters in a long text and decides a short one
         # (a title of a few words, no summary of its own): Vermont's PR 3 ("Declaration of Rights; right to collectively
         # bargain") and PR 4 ("... government for the people; equality of rights") scored 90 on "constitutional",
