@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
+    inputs:
+      profile:
+        description: "Also profile the last hour's bill-page readers (tools/cf_profile.py)"
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: write   # (to start the readership page once a day, below)
@@ -52,6 +57,14 @@ jobs:
           CF_STEPS: "1"
           CF_ASN_DB: ip2asn-v4.tsv.gz
         run: python3 tools/cf_usage.py
+      # (Asked for by hand only: who reads bill pages, tools/cf_profile.py; 2026-12-26.)
+      - name: Profile bill-page readers
+        if: ${{ always() && inputs.profile }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
+          CF_ASN_DB: ip2asn-v4.tsv.gz
+        run: python3 tools/cf_profile.py
       - uses: actions/cache/save@v4
         if: ${{ always() && hashFiles('cf_steps.txt') != '' }}
         with:
