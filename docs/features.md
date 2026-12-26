@@ -2614,6 +2614,9 @@ issue's line in the column (fiFresh()). Bill emails don't cover followed issues 
   co-sponsor") and the twelve strongest sponsor-and-co-sponsor pairs; Topics is a table of each member's bills by topic,
   shaded by count. Larger bodies keep the pictures. A new place: look at Partners and Topics and ask whether they say
   anything; if not, it's a small-body case or a new rule, not a label fix.
+  Two later rules use the same table under Partners' menus: a chamber whose picture would be mostly lone dots (fewer
+  lines than half its members), and a nonpartisan body (2026-12-26: Chicago's 50 gray dots in a tangle, Nebraska's),
+  this session only, so the Period menu goes with it.
 - **Members table:** a district with its area ("District 7 (Downtown to Magnolia, ...)") shows the area on a second line,
   and that column gets half the table (`.legtab:has(.lt-area)`).
 - **Search word endings** (`stemOf()`): "floods" and "flooding" find what "flood" does ("flood", "flooded",

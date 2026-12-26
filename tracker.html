@@ -8175,7 +8175,9 @@ function renderNet() {
   const law = netBills === "law";
   const data = live ? netData(netHouse, t, law) : savedNet((saved[netBills] || saved)[netHouse]);
   // (Both houses with members carrying the same bills across them keeps the picture: the table shows only co-sponsors.)
-  const thin = live && data.nodes.length > 0 && data.links.length < data.nodes.length / 2 && !data.links.some((l) => l.kind === "x");
+  // (So does a nonpartisan body's: Chicago's 50 gray dots in a tangle of lines, no party to tell them apart and no names,
+  // said nothing (2026-12-26, the owner's review); Nebraska's the same.)
+  const thin = live && data.nodes.length > 0 && (NOPARTY || data.links.length < data.nodes.length / 2) && !data.links.some((l) => l.kind === "x");
   const names = data.nodes.map((x) => x.L.label).sort((a, b) => lastName(a).localeCompare(lastName(b)));
   const span_ = DATA.current ? (live ? "this session" : `${DATA.sessions[0].session}–${String(lastYear(DATA.session)).slice(2)}, today's members`) : `the ${span(DATA.session)} session`;
   box.innerHTML = `<h2>Who works with whom</h2>
@@ -8191,7 +8193,8 @@ function renderNet() {
       return both ? `Gray lines: one co-sponsors many of the other's ${w}. Gold lines: they carry the same ${w} in the two houses.` : `Lines join members when one co-sponsors many of the other's ${w} (each member's strongest ties, of ${min} or more ${w}).`; })()} Members close together work together often; directions mean nothing. Tap or click a member to highlight them; zoom with the buttons, a pinch, or Ctrl-scroll, and drag to move.</p>`;
   if (thin) {
     // (The table in place of the picture; its key, the picture's notes and Find go with it.)
-    for (const el of [box.querySelector(".key"), $("netSel"), box.querySelector(":scope > .note"), $("netFind")?.closest("label")]) el?.remove();
+    for (const el of [box.querySelector(".key"), $("netSel"), box.querySelector(":scope > .note"), $("netFind")?.closest("label"),
+      NOPARTY && box.querySelector("[data-netperiod]")?.closest("label")]) el?.remove?.();   // (the table is this session's only)
     $("netBox").outerHTML = `<div class="netsmall">${smallNetHtml({ houses: netHouse === "B" ? BOTH : [netHouse], law, t, bare: true })}</div>`;
     return;
   }
