@@ -225,7 +225,10 @@ const WatchRows = (() => {
     // place unseen (its words for screen readers in wr-vh), and the links are laid over the number column from outside
     // the button (wr-nlinks: the state's link, or its badge's place, then the number), line for line. Same tab: it's a
     // page to go to, where the state's How is a side trip; the row itself still opens the bill in place.)
-    const numTxt = numText(x.st, x.full || x.num), billHref = x.found ? x.billHref || opt.billHref?.(x) || "" : "";
+    // (A special session's bill, "HB 1001 (1st special)": the session on a quieter line under the number, as New York's
+    // same-as bill is; on one line it ran into the title, 2026-12-26.)
+    const numFull = numText(x.st, x.full || x.num), spcl = /^(.+?) \((\d+(?:st|nd|rd|th) special)\)$/.exec(numFull);
+    const numTxt = spcl ? spcl[1] : numFull, spclLine = spcl ? `<small class="wr-other">${h(spcl[2])}</small>` : "", billHref = x.found ? x.billHref || opt.billHref?.(x) || "" : "";
     // The sponsors under the title, as the state's Bills list names them, "Anna Kelles (D) / Brian Kavanagh (D)" (x.sp:
     // [[name, party letter, their page here or ""]]; 2026-12-09, the owner: the same line in every row), each name a link to
     // their page: laid over its place from outside the button, as the number is (wr-spov: the title unseen, then the line).
@@ -236,13 +239,13 @@ const WatchRows = (() => {
     const spov = spLinked ? `<span class="wr-spov"><span class="wr-tt wr-ghost" aria-hidden="true">${h(x.title)}</span><span class="wr-sp">${spOf(true)}</span></span>` : "";
     // (Numbers of 12 letters or more, Chicago's O2026-0029650: smaller type, so the number and its link laid over it stay on one line.)
     const longN = numTxt.length >= 12 ? " wr-long" : "";
-    const shown = billHref ? `<span class="wr-n1${longN} wr-ghost" aria-hidden="true">${h(numTxt)}</span><span class="wr-vh">${h(numTxt)} </span>${two}`
-      : `<span class="wr-n1${longN}">${h(numTxt)}</span>${two}`, note = opt.noteOf?.(x);
+    const shown = billHref ? `<span class="wr-n1${longN} wr-ghost" aria-hidden="true">${h(numTxt)}</span><span class="wr-vh">${h(numFull)} </span>${spclLine}${two}`
+      : `<span class="wr-n1${longN}">${h(numTxt)}</span>${spclLine}${two}`, note = opt.noteOf?.(x);
     // A note's web addresses (noteLinks()): shown as links in the note, in its place in the button, and as real links
     // after the button for the keyboard (hidden until focused).
     const nl = note && /https?:\/\//.test(note) ? noteLinks(note) : null;
     const numLinks = !billHref ? "" : `<span class="wr-nlinks">${stLink ? stPlain : st ? st.replace('class="wr-st"', 'class="wr-st wr-ghost" aria-hidden="true"') : ""}`
-      + `<a class="wr-n1${longN} wr-nlink" href="${h(billHref)}" title="${h(`${numTxt} on its own page`)}">${h(numTxt)}<span class="wr-vh"> on its own page</span></a></span>`;
+      + `<a class="wr-n1${longN} wr-nlink" href="${h(billHref)}" title="${h(`${numFull} on its own page`)}">${h(numTxt)}<span class="wr-vh"> on its own page</span></a></span>`;
     // The side, when one is chosen (stars start with none, so a missing tag means none chosen, not "support").
     // (An older list's support with no sign shows only where the list uses sides, opt.stance.) In words, small and quiet
     // under the star and list button (sideWords()); the side is chosen in the opened card.
