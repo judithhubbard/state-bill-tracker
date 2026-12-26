@@ -10190,8 +10190,20 @@ function staleNotice(raw) {
 // none of whose steps marks a bills source of its own (states/sources.py's shown()). Read once a page, current
 // sessions on the public site only; the opened bill's "Checked ..." line and the header's "updated" tip wait for it.
 let CHECKS = null;
-function loadChecks() {
+// (Asked at a visitor's first move, touch, key or wheel, not at load: crawlers that run the script, most of the bill
+// pages' traffic, made each load a run of the lists Worker; its runs went from ~220 an hour to ~575 when this came in on
+// 2026-12-23. 2026-12-26.)
+let CHECKS_WAIT = false;
+function loadChecks(now = false) {
   if (CHECKS || !ROOT || !LISTS_API || !DATA?.current) return;
+  if (!now) {
+    if (CHECKS_WAIT) return;
+    CHECKS_WAIT = true;
+    const kinds = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"];  // (not "scroll": opening #H12 scrolls)
+    const go = () => { kinds.forEach((k) => removeEventListener(k, go, true)); loadChecks(true); };
+    kinds.forEach((k) => addEventListener(k, go, { capture: true, passive: true }));
+    return;
+  }
   CHECKS = {};
   fetch(`${LISTS_API}/checks`).then((r) => (r.ok ? r.json() : null)).then((j) => {
     const got = j?.states?.[STATE.code] || {}, own = {};
