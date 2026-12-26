@@ -930,6 +930,7 @@ main { display: grid; gap: 16px; min-width: 0; }
 .net circle, .net rect { stroke: var(--paper); stroke-width: 1; cursor: pointer; fill: var(--ink-2); }
 .net .dem, .key .k-dem { fill: var(--pty-d-step); background: var(--pty-d-step); }
 .net .rep, .key .k-rep { fill: var(--pty-r-step); background: var(--pty-r-step); }
+.key .k-oth { background: var(--ink-2); }
 .net line.x { stroke: var(--move-2); stroke-opacity: .55; }
 .key .k-cross { background: var(--move-2); height: 3px !important; width: 14px !important; }
 .commctl input[type="search"] { width: 220px; padding: 4px 8px; font-size: 13px; }
@@ -7939,7 +7940,7 @@ function renderWho() {
       <label class="commsort">Find <input type="search" id="whoFind" list="whoNames" placeholder="Type a name" autocomplete="off"></label>
       <datalist id="whoNames">${names.map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
       ${WHO.custom ? `<button type="button" class="act-btn small" data-whoreset>Reset topic order</button>` : ""}</div>
-    <p class="key">${NOPARTY ? "" : `<span><i class="k-dem"></i>Democrat</span><span><i class="k-rep"></i>Republican</span>`}${UNI ? "" : `<span>■ Senate · ● ${HOUSE[LOW]}</span>`}<span>Bigger dots: more bills became law</span><span><i class="k-split"></i>Split between two distant topics</span></p>
+    <p class="key">${NOPARTY ? "" : `<span><i class="k-dem"></i>Democrat</span><span><i class="k-rep"></i>Republican</span>${otherKey(WHO.nodes)}`}${UNI ? "" : `<span>■ Senate · ● ${HOUSE[LOW]}</span>`}<span>Bigger dots: more bills became law</span><span><i class="k-split"></i>Split between two distant topics</span></p>
     <div class="whowrap"><div class="who"><svg id="whoSvg" viewBox="0 0 ${WHO_W} ${WHO_H}" class="${whoSel ? "focus" : ""}" role="img" aria-label="${esc(`${num(WHO.nodes.length)} legislators placed by the topics of their bills`)}">${whoSvg(anchor)}</svg></div>
       <div class="whosel">${whoPanel()}</div></div>
     <p class="note">${span(DATA.session)} session${DATA.current && latestOpen() ? " so far" : ""}, bills each legislator sponsors (not co-sponsors). Bills about one place, person or group count toward each legislator's totals and dot size but not where the dot sits. Legislators with fewer than 5 subject bills are left out. Topics are ordered so that neighbors often share bills; a dot's place depends on that order, which is why you can rearrange it.</p>`;
@@ -8118,6 +8119,9 @@ function netData(sel, t, lawOnly) {
 let netPinned = null;
 let netPeriod = "now";
 let netBills = "all";
+// The key's gray dot, when the picture has members of neither party (Alaska's House independents, gray with no word in
+// the key; 2026-12-26).
+const otherKey = (nodes) => ((nodes || []).some((x) => x.party !== "D" && x.party !== "R") ? `<span><i class="k-oth"></i>Independent or other</span>` : "");
 // A network worked out by the build (past sessions, or since 2017), in the shape drawNet takes.
 function savedNet(v) {
   if (!v) return { nodes: [], links: [] };
@@ -8189,7 +8193,7 @@ function renderNet() {
     <label class="commsort"${UNI ? " hidden" : ""}>Show <select data-nethouse>${[["S", HOUSE.S], [LOW, HOUSE[LOW]], ["B", "Both houses"]].map(([k, l]) => `<option value="${k}"${netHouse === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>
     <label class="commsort">Find <input type="search" id="netFind" list="netNames" placeholder="Type a name" autocomplete="off"></label>
     <datalist id="netNames">${names.map((n) => `<option value="${esc(n)}">`).join("")}</datalist></div>
-    <p class="key">${NOPARTY ? "" : `<span><i class="k-dem"></i>Democrat</span><span><i class="k-rep"></i>Republican</span>`}${both && !UNI ? `<span>■ Senate</span><span>● ${HOUSE[LOW]}</span><span><i class="k-cross"></i>Carry the same ${law ? "laws" : "bills"} in the two houses</span>` : ""}<span>Bigger: more ${law ? "laws" : "bills"} sponsored</span></p>
+    <p class="key">${NOPARTY ? "" : `<span><i class="k-dem"></i>Democrat</span><span><i class="k-rep"></i>Republican</span>${otherKey(data.nodes)}`}${both && !UNI ? `<span>■ Senate</span><span>● ${HOUSE[LOW]}</span><span><i class="k-cross"></i>Carry the same ${law ? "laws" : "bills"} in the two houses</span>` : ""}<span>Bigger: more ${law ? "laws" : "bills"} sponsored</span></p>
     <div class="net" id="netBox"><p class="muted">Loading…</p></div>
     <p class="netsel" id="netSel"></p>
     <p class="note">${inState(live && t !== "all" ? `${esc(TOPICS[t])} ${law ? "laws" : "bills"}` : law ? "Bills that became law" : "All bills")}, ${span_}. ${(() => { const w = law ? "laws" : "bills", min = law && (live || !DATA.current) ? 2 : 3;
