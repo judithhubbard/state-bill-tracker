@@ -8559,6 +8559,8 @@ function renderStats() {
     [[pos(r.perSession), "n"], [pos(r.outN), "a"], [pos(r.lawN), "l"]],
     `<b class="big">${num(r.perSession)}</b> ${r.perSession === 1 ? "bill" : "bills"} · ${num(r.outN)} approved · ${num(r.lawN)} law${r.nowN ? `<small>This session so far: ${num(r.nowN)} bills · ${num(r.nowOutN)} approved · ${num(r.nowLawN)} law</small>` : ""}`,
     null];
+  // (This session's share as a count under 5 bills: "1 of 2 now", not Vermont's "100% now" and "0% now"; 2026-12-26.)
+  const nowSmall = (pct, k, of) => (pct == null ? "" : of < 5 ? `<small>${num(k)} of ${num(of)} now</small>` : `<small>${pct}% now</small>`);
   // One row per committee: bills a session, the share it approved and the share that became law (this session so far,
   // in small type).
   const houseList = (h, title) => {
@@ -8566,7 +8568,7 @@ function renderStats() {
     if (!hr.length) return "";
     const one = (DATA.insights?.pastSessions || []).length === 1;
     return `<div class="house"><h3 class="sub">${title}</h3><table class="commtab"><thead><tr><th>Committee</th><th>${one ? "Bills" : CYCLE() ? "Bills every two years" : "Bills a session"}</th><th>Approved</th><th>Became law</th></tr></thead><tbody>${hr.slice(0, commAll ? hr.length : 8).map((r) =>
-      `<tr><td>${esc(commLabel(r.k).replace(/^[A-Z] · /, ""))}${r.fresh ? "<small>New this session</small>" : !soFar && DATA.current && r.nowOut == null ? "<small>Not this session</small>" : ""}</td><td>${r.fresh ? "–" : num(r.perSession)}</td><td>${r.fresh ? "–" : `<b>${r.out}%</b>`}${r.nowOut != null ? `<small>${r.nowOut}% now</small>` : ""}</td><td>${r.fresh ? "–" : `<b>${r.law}%</b>`}${r.nowLaw != null ? `<small>${r.nowLaw}% now</small>` : ""}</td></tr>`).join("")}</tbody></table>
+      `<tr><td>${esc(commLabel(r.k).replace(/^[A-Z] · /, ""))}${r.fresh ? "<small>New this session</small>" : !soFar && DATA.current && r.nowOut == null ? "<small>Not this session</small>" : ""}</td><td>${r.fresh ? "–" : num(r.perSession)}</td><td>${r.fresh ? "–" : `<b>${r.out}%</b>`}${nowSmall(r.nowOut, r.nowOutN, r.nowN)}</td><td>${r.fresh ? "–" : `<b>${r.law}%</b>`}${nowSmall(r.nowLaw, r.nowLawN, r.nowN)}</td></tr>`).join("")}</tbody></table>
       ${hr.length > 8 && !commAll ? `<p class="muted">${hr.length - 8} more</p>` : ""}</div>`;
   };
   $("statComm").innerHTML = `<h2>Committees${ofTopic}</h2>
