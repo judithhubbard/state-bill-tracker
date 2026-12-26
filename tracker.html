@@ -8630,7 +8630,8 @@ function renderStats() {
   const n20 = cs.length > 5 ? cs[4][0] + cs[5][0] : 0, law20 = n20 ? pctOf(cs[4][2] + cs[5][2], n20) : 0, law0 = cs[0]?.[0] ? pctOf(cs[0][2], cs[0][0]) : 0;
   // (Groups no bill reached are left out, "None" aside: a nine-member council's "40 or more: 0 bills", and the sponsors'
   // party unless two of its groups have bills (the District's "Republicans 0"); 2026-12-25, the review of small bodies.)
-  const csLine = n20 && cs[0][0] && law20 > law0 ? `<p class="takeaway">Bills with more co-sponsors did better: ${law0}% of bills with none became law, and ${law20}% of bills with 20 or more.</p>` : "";
+  // (Ten points apart or more: Nevada's 59% against 61%, with the groups between lower, read "did better"; 2026-12-26.)
+  const csLine = n20 && cs[0][0] && law20 >= law0 + 10 ? `<p class="takeaway">Bills with more co-sponsors did better: ${law0}% of bills with none became law, and ${law20}% of bills with 20 or more.</p>` : "";
   const pRow = (k) => { const known = PARTY.some(([x]) => (pPast[x] || [0])[0] > 0); return (known ? pPast[k] : pNow[k]) || [0, 0, 0]; };
   const [pb, pd, pr] = ["DR", "D", "R"].map(pRow);
   const pLine = pb[0] && pd[0] && pr[0] ? `<p class="takeaway">${pctOf(pb[2], pb[0])}% of bills with sponsors from both parties became law, ${pctOf(pd[2], pd[0])}% of Democrats' bills and ${pctOf(pr[2], pr[0])}% of Republicans' bills.</p>` : "";
