@@ -8022,7 +8022,9 @@ function renderTrends() {
       : x.kind === "spike"
       ? `Peaked at <b>${hi}</b> per 1,000 bills in ${span(S[at])}; <b>${p[p.length - 1]}</b> now.`
       : `<b>${p[p.length - 1]}</b> per 1,000 bills in ${lastS}, up from ${p[0]} in ${first}.`;
-    const times = x.kind === "rise" && p[0] ? Math.round(p[p.length - 1] / p[0]) : 0;
+    // (From the counts the card says when it says them: Delaware's child care read "9×" beside "10 bills this session; 1 in
+    // 2015-16", the share per 1,000 bills behind it; 2026-12-26.)
+    const times = x.kind !== "rise" ? 0 : n ? (n[0] ? Math.round(n[n.length - 1] / n[0]) : 0) : p[0] ? Math.round(p[p.length - 1] / p[0]) : 0;
     return `<div class="tcard"><h3>${esc(x.label)}${times >= 2 ? ` <span class="times">${times}×</span>` : ""}</h3>${spark([p], ["new"])}
       <p>${story}</p>
 
@@ -8036,7 +8038,7 @@ function renderTrends() {
       ${x.note ? `<p class="muted">${esc(x.note)}</p>` : ""}</div>`;
   }).join("");
   box.innerHTML = `<h2>What's changing</h2>
-    <p>${TERM(`${T.subjects.some((x) => x.per[x.per.length - 1] < x.per[0]) ? "Subjects that rose or fell" : "Subjects on the rise"} since ${first}`, `The lines: out of every 1,000 bills introduced each session, how many name the subject in their title${T.titlesOnly ? "" : " or summary"}.${T.kind ? ` Only ${esc(T.kind)} sessions are counted.` : ""}${T.lastDone ? "" : ` ${lastS} is still under way.`} The subjects were found by scanning for the phrases whose share changed most, then checked by hand.`)}</p>
+    <p>${TERM(`${T.subjects.some((x) => x.kind === "spike" || x.per[x.per.length - 1] < x.per[0]) ? "Subjects that rose or fell" : "Subjects on the rise"} since ${first}`, `The lines: out of every 1,000 bills introduced each session, how many name the subject in their title${T.titlesOnly ? "" : " or summary"}.${T.kind ? ` Only ${esc(T.kind)} sessions are counted.` : ""}${T.lastDone ? "" : ` ${lastS} is still under way.`} The subjects were found by scanning for the phrases whose share changed most, then checked by hand.`)}</p>
     <div class="tcards">${cards}</div>
     ${words ? `<h3 class="sub">How the wording changed</h3>
     <p class="muted">The same things in new words. Dotted line: the old wording; solid: the new.</p>
