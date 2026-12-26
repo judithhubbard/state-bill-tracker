@@ -8,6 +8,35 @@ const STATE = {
   abbr: "NH",
   // Steps that aren't news on a watchlist card.
   routine: /^(==\w+== |Minority Committee Report|Speaker Appoints|President Appoints|Conferee Change|Without Objection|Special Order|Pending Motion|Referral Waived|Sen\. \w+ Moved Laid on Table|Enrolled Bill Amendment|ENROLLED)/i,
+  // The docket's lines in plain words (2026-12-26, the review: rows read "Executive Session: 10/23/2026 10:00 am GP 230"):
+  // hearings and work sessions without their times and rooms, votes without journal pages, the shorthand spelled out (MA
+  // motion adopted, VV voice vote, RC roll call, CC consent calendar, AA amendment adopted, OT3rdg ordered to third
+  // reading). "" keeps a line as written (the governor's signature with its dates).
+  actionWords(t, d, acts, short) {
+    const s0 = String(t || "").replace(/\s+/g, " ").trim();
+    let m;
+    if (/^(?:Public )?Hearing:/i.test(s0)) return "Public hearing";
+    if ((m = /^(Full Committee|Subcommittee) Work Session:/i.exec(s0))) return /^Sub/i.test(m[1]) ? "Subcommittee work session" : "Committee work session";
+    if (/^Executive Session:/i.test(s0)) return "Committee meeting to vote on it";
+    // (With the vote, "(Vote 13-3)", or a date; the Clerk's "Recomendation" spelled right.)
+    if ((m = /^Interim Study Report:\s*(.+?)(?:\s*\(Vote (\d+)-(\d+)\))?(?:\s+\d{1,2}\/\d{1,2}\/\d{4}.*)?$/i.exec(s0)))
+      return `Interim study report: ${m[1].toLowerCase().replace(/recomendation/, "recommendation")}${m[2] ? `, ${m[2]}–${m[3]}` : ""}`;
+    if (!/\b[HS][JC] \d|\b(?:VV|RC|DIV|CC|AA)\b|OT3rdg|\(Vote \d/.test(s0) || /^Signed by the Governor/i.test(s0)) return "";
+    const s = s0
+      .replace(/\s*;?\s*\b[HS][JC] \d+(?:\s+P\. ?\d+)?/g, "")
+      .replace(/\s*\((?:In recess|in recess of)[^)]*\)(?:\s*\d{1,2}\/\d{1,2}\/\d{4})?/gi, "")
+      .replace(/\b\d{1,2}\/\d{1,2}\/\d{4}/g, "")
+      .replace(/\(Vote (\d+)-(\d+);\s*(CC|RC|VV)\)/g, (x, a, b, k) => `(committee vote ${a}–${b}${k === "CC" ? ", consent calendar" : ""})`)
+      .replace(/\bVote (\d+)-(\d+)/g, "committee vote $1–$2")
+      .replace(/\bMA,? /g, "").replace(/\bMF,? /g, "motion failed, ")
+      .replace(/\bRC (\d+)-(\d+)/g, "roll call $1–$2").replace(/\bDIV (\d+)-(\d+)/g, "division $1–$2")
+      .replace(/\bVV\b/g, "voice vote").replace(/\bCC\b/g, "consent calendar").replace(/\bRC\b/g, "roll call")
+      .replace(/\bAA,? /g, "adopted, ").replace(/\bAF,? /g, "failed, ").replace(/;?\s*OT3rdg;?/g, ", ordered to third reading")
+      .replace(/\s*===\s*[^=]+?\s*===/g, "")
+      .replace(/^Inexpedient to Legislate[:,]?\s*/i, "Killed (inexpedient to legislate), ")
+      .replace(/\s*[;,]\s*(?=[;,]|$)/g, "").replace(/\s+([;,:])/g, "$1").replace(/\s{2,}/g, " ").replace(/[;,:]\s*$/, "").trim();
+    return s === s0 ? "" : s;
+  },
   publicSite: "https://statebilltracker.org/nh/",
   listsApi: "https://state-lists.lists-worker.workers.dev",
   houses: { S: "Senate", H: "House" },
