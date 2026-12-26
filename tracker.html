@@ -9472,7 +9472,7 @@ function verBlock(v, b) {
   let st = esc(v.statusDesc), where = v.committee ? " · " + commLink(v.committee, v.p[0], commPlain(v.committee)) : "";
   if (b && b.stage <= 2 && !stillAlive(b)) {
     const inComm = v.committee && /committee/i.test(v.statusDesc || "");
-    st = b.vers.length > 1 && inComm && !endedOf(b) ? esc(`Died in the ${commPlain(v.committee)} Committee`) : esc(statusLabel(b));
+    st = b.vers.length > 1 && inComm && !endedOf(b) ? esc(`Died in the ${commWord(commPlain(v.committee))}`) : esc(statusLabel(b));
     where = "";
   }
   // One line: the number (linking to the legislature's page) and where this version is. Its sponsors are in "Who
@@ -9931,7 +9931,7 @@ const meetHead = (m) => MEET_KIND[m.kind] || "On the agenda";
 // adjourns").
 const meetWhen = (m) => fmtMeet(m.when, true) + (m.note && /T00:00(:00)?$/.test(m.when) ? `, ${m.note}` : "");
 // A committee's name with "Committee" after it, unless it starts with the word (the District's "Committee of the Whole").
-const commWord = (n) => (/^Committee\b/.test(n || "") ? n : `${n} Committee`);
+const commWord = (n) => (/\b(?:sub)?committee\b/i.test(n || "") ? n : `${n} Committee`);
 const meetComm = (m) => (/committee\b/i.test(m.committee) ? m.committee : `${m.committee} Committee`);
 // The next committee meeting with this bill on the agenda (current session).
 function nextMeeting(b) { return WatchRules.nextMeeting(b.agenda, DATA.current, b.stage); }

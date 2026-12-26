@@ -19,7 +19,9 @@
 const BillFacts = (() => {
   const commPlain = (n) => (n || "").replace(/ And /g, " and ").replace(/ Committee$/, "");
   // "the Health Committee"; a name that starts with "Committee" as it is ("the Committee of the Whole").
-  const commThe = (n) => (/^Committee\b/.test(n || "") ? `the ${n}` : `the ${commPlain(n)} Committee`);
+  // (A name with "Committee" in it keeps it once: "the Select Committee on Aging", not "... on Aging Committee", 2026-12-26.)
+  const hasComm = (n) => /\b(?:sub)?committee\b/i.test(n || "");
+  const commThe = (n) => { const c = commPlain(n); return hasComm(c) ? `the ${c}` : `the ${c} Committee`; };
   const ymd = (d) => (/^\d{8}$/.test(d || "") ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : d || "");
   // A history line saying a bill's contents went into another (states/part_of.py's LINE, loosely: it's matched only on
   // the day part_of.py found).
@@ -133,7 +135,7 @@ const BillFacts = (() => {
       // (Taken up again after it: S.heldUndone, a committee's vote or its calendar on a later day, in either version.
       // Tennessee's HB 308 of 2025, off notice in February, voted down in committee in April, read "Set aside". 2026-12-11.)
       if (S.heldUndone && acts(b).some(([d, x]) => d > hit[0] && S.heldUndone.test(x || ""))) return null;
-      const where = b.comm ? ` by the ${commPlain(b.comm)} Committee` : "";
+      const where = b.comm ? ` by ${commThe(b.comm)}` : "";
       return { status: `${S.heldLabel}${where}`, when: `${S.heldLabel}${where}, ${fmtDate(hit[0])}.`, tail: S.heldTip || "" };
     }
     // True once the current session is over and its unpassed bills have died with it (Texas between its odd-year
@@ -309,7 +311,7 @@ const BillFacts = (() => {
         .replace(/\bthird reading (Rules) calendar/, "third reading, $1 calendar");
       // The state's shorthand, in plain words.
       const cap = (c) => c.replace(/\b[a-z]/g, (x) => x.toUpperCase()).replace(/ (And|Of|The|For|On)\b/g, (m, w) => ` ${w.toLowerCase()}`);
-      const comm = (c) => (/^rules$/i.test(c) ? "the Rules Committee" : /^calendar$/i.test(c) ? "the floor calendar" : `the ${cap(c)} Committee`);
+      const comm = (c) => (/^rules$/i.test(c) ? "the Rules Committee" : /^calendar$/i.test(c) ? "the floor calendar" : hasComm(c) ? `the ${cap(c)}` : `the ${cap(c)} Committee`);
       const PLAIN = [
         [/^reported (?:referred|and committed) to (.+)$/, (m, c) => `Approved by committee; sent to ${comm(c)}`],
         [/^reported$/, () => "Approved by committee"],
@@ -556,11 +558,11 @@ const BillFacts = (() => {
     if (k <= 2 && f.ended) return f.ended;
     if (k === 0 && f.up) return (T.prefiled?.long || [])[0] || "Prefiled";
     if (k === 0) {
-      const c = f.comm ? ` in the ${commPlain(f.comm)} Committee` : "";
+      const c = f.comm ? ` in ${commThe(f.comm)}` : "";
       if (!f.alive && f.carried) return `Carried over to ${f.carried}${c}`;
       if (f.held === "rules") return f.alive || f.heldVoted ? "Held in the Rules Committee" : "Held in the Rules Committee; never got a floor vote";
       if (f.held) return f.alive ? long(1) : f.heldVoted ? "Approved by committee; no floor vote since" : "Approved by committee; never got a floor vote";
-      if (f.gate) return f.alive ? `Sent back to ${f.comm}` : `Died in the ${f.comm} Committee`;
+      if (f.gate) return f.alive ? `Sent back to ${f.comm}` : `Died in ${commThe(f.comm)}`;
       return `${f.alive ? "In" : "Died in"} ${f.comm ? commThe(f.comm) : "committee"}`;
     }
     if (k === 1) return f.floorDown ? "Voted down on the floor" : long(1);
