@@ -250,7 +250,7 @@ Started 2026-11-22. Shared conventions, the data traps list and the site's code 
   - `PYTHONPATH=. python3 states/dc/convert.py` prints the counts ("committee votes", "reports' votes": reports with no vote read,
     names not matched to one member, votes of another committee or day).
 
-**Hearing video (2026-12-03; notes/hearing-video-survey.md):** LIMS details' committeeHearing[] and committeeMarkup[] videoLink (OCT's page or Granicus), with the committee the bill was referred to.
+**Hearing video (2026-12-03; notes/hearing-video-survey.md):** LIMS details' committeeHearing[] and committeeMarkup[] videoLink (OCT's page or Granicus), with the committee the bill was referred to; for a bill referred to several, the one OCT's page names ("..._Housing_1.html"), else only "Council" (convert.py's video_comm(), 2026-12-26: all the referrals joined read as one committee).
 
 
 ## Speaking up at a hearing (2026-12-03)

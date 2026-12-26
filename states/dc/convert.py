@@ -709,6 +709,24 @@ def load_session(session):
     return _LOADED[session]
 
 
+def video_comm(u, comms):
+    """The committee a recording is of, among those the bill was referred to: OCT's page names it, ".../05_28_25_Housing_1.html"
+    (Housing), "..._Human.html" (Human Services), "..._COW.html". All the referrals joined read as one committee: B26-0164's
+    videos were each "Council Housing and Human Services and Committee of the Whole" (2026-12-26, the review). One referral:
+    that one; no single match: "" (the line says only the Council)."""
+    if len(comms) == 1:
+        return comms[0]
+    m = re.search(r"/\d\d_\d\d_\d\d_([A-Za-z]+)", u)
+    word = (m.group(1) if m else "").lower()
+    if not word:
+        return ""
+    if word in ("cow", "whole"):
+        hit = [c for c in comms if re.search(r"\bwhole\b", c, re.I)]
+    else:
+        hit = [c for c in comms if re.match(rf"(?:committee on )?{re.escape(word)}", c, re.I)]
+    return hit[0] if len(hit) == 1 else ""
+
+
 def videos(session):
     """Recordings of the bill's past public hearings and mark-ups, from its LIMS details (fetch_lims.py's details/<number>.json:
     committeeHearing[] and committeeMarkup[], each a day and the Council's own `videoLink`, the Office of Cable Television's
@@ -733,7 +751,7 @@ def videos(session):
             u, day = (x.get("videoLink") or "").strip(), (x.get(when) or "")[:10]
             if not re.match(r"https?://(?:video\.oct\.dc\.gov|dc\.granicus\.com)/\S+$", u) or not day or day >= today:
                 continue
-            e = [day, f"{HOUSE[H]} {' and '.join(comms)}", re.sub(r"^http:", "https:", u)]
+            e = [day, f"{HOUSE[H]} {video_comm(u, comms)}".strip(), re.sub(r"^http:", "https:", u)]
             if e not in out.setdefault(n, []):
                 out[n].append(e)
     return {k: sorted(v) for k, v in out.items() if v}
