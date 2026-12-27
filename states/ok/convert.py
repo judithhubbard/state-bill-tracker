@@ -226,14 +226,27 @@ class Oklahoma(L.Rules):
         return dict(sorted(out.items()))
 
     def specials(self, session):
-        """The special sessions (LegiScan's own sessions), only from LegiScan's copy."""
-        return super().specials(session) if P.legiscan_on() or session in P.LEGISCAN_KEPT else []
+        """The special sessions: LegiScan's or Open States' own sessions (special_folders())."""
+        return super().specials(session)  # (from special_folders(): each source's)
 
     def bills(self, session, folder):
         # (Open States' lines are merged only into LegiScan's records.)
         from states.ok import openstates_source as OS
         self.openstates = P.legiscan_on() or not os.path.normpath(folder).startswith(os.path.normpath(OS.BASE) + os.sep)
+        if os.path.normpath(folder).startswith(os.path.join(os.path.normpath(OS.BASE), "special") + os.sep):
+            return L.bills(folder)  # (an extraordinary session's own folder: no inline blocks to pick out)
         return super().bills(session, folder)
+
+    def special_folders(self):
+        """LegiScan's special sessions, or with Open States' files the source, LegiScan's for the sessions kept on its
+        copy (LEGISCAN_KEPT) and Open States' (data/ok/openstates/special/) for the others."""
+        if P.legiscan_on():
+            return super().special_folders()
+        from states import openstates_tables as OT
+        from states.ok import openstates_source as OS
+        last_kept = max(P.LEGISCAN_KEPT, default=0) + P.YEARS - 1
+        return [x for x in super().special_folders() if int(x[0].get("year_start") or 0) <= last_kept] + \
+            [x for x in OT.special_folders(OS.BASE) if int(x[0].get("year_start") or 0) > last_kept]
 
     def legiscan_folders(self):
         out = {}

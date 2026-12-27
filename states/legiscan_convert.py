@@ -391,6 +391,12 @@ class Rules:
         two-year Legislature (bills carry over), so it keys that folder by the odd year."""
         return folders(self.data_dir)
 
+    def special_folders(self):
+        """[(session record, folder)] of the special sessions this state's are read from. Default: LegiScan's
+        (`special_folders()`); with Open States' files the source, theirs for the sessions not kept on LegiScan's copy
+        (Tennessee's and Oklahoma's convert.py)."""
+        return special_folders(self.data_dir)
+
     # Special sessions (2026-12-14). legislature_years: how many years a regular session key covers at least (Oklahoma's
     # key is the Legislature's odd year, its folder sometimes only that year's); a special session falls in the session
     # whose key is the latest not after its first year, and within its years.
@@ -407,6 +413,9 @@ class Rules:
     def folder_of(self, session):
         """The folder a session (or special session) is read from."""
         if SP.is_special(session):
+            f = {str(s.get("session_id")): f for s, f in self.special_folders()}.get(session.code)
+            if f:
+                return f
             return os.path.join(self.data_dir, "legiscan", session.code) if session.code.isdigit() else \
                 self.session_folders()[int(session)]
         return self.session_folders()[session]
@@ -427,7 +436,7 @@ class Rules:
         meta = (read_json(os.path.join(self.session_folders()[session], "meta.json"), {}) or {}).get("session") or {}
         end = later[0] - 1 if later else max(int(meta.get("year_end") or session), session + self.legislature_years - 1)
         found = []
-        for s, folder in special_folders(self.data_dir):
+        for s, folder in self.special_folders():
             if session <= int(s.get("year_start") or 0) <= end:
                 found.append((first_day(bills(folder)), int(s.get("year_start") or 0), str(s["session_id"])))
         if self.inline_from:

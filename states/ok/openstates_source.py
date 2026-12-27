@@ -23,6 +23,8 @@ How Open States' records are made into LegiScan's shape (checked against LegiSca
 - roll calls: the motion written as LegiScan writes it, "House: Civil Judiciary Committee: DO PASS", "Senate: THIRD
   READING" (Open States' Senate committee votes name only the committee or only the result: the rest from the bill's
   "Reported Do Pass ... committee" line, desc_of()); yes, no, excused and other as Yea, Nay, Absent and NV;
+- special sessions ("2027S1") from their own files, into data/ok/openstates/special/<identifier>/ (for Legislatures not
+  kept on LegiScan's copy);
 - no staff summaries (LegiScan's supplements; data/ok/summaries.json keeps those read) and no hearing calendar.
 """
 import os, re, sys, time, urllib.error
@@ -60,8 +62,14 @@ def skip(ident, idents):
     return int(ident) % 2 == 1 and str(int(ident) + 1) in idents
 
 
-def folder(key):
-    return os.path.join(BASE, str(key))
+def folder(key, special=None):
+    return os.path.join(BASE, "special", special) if special else os.path.join(BASE, str(key))
+
+
+def special_of(ident):
+    """"2027S1", "2017SS1" (a special session) -> its Legislature's odd year, else None."""
+    m = re.fullmatch(r"(\d{4})S+(\d+)", ident or "")
+    return key_of(m.group(1)) if m else None
 
 
 def number_of(ident):
@@ -104,8 +112,9 @@ def desc_of(v, h, actions):
     return f"{house}: {name}: {res.upper()}"
 
 
-def build(key, tables=None, db=None):
-    """data/ok/openstates/<key>/ from the saved tables. Returns the number of files written."""
+def build(key, tables=None, db=None, special=None):
+    """data/ok/openstates/<key>/ from the saved tables, or a special session's data/ok/openstates/special/2027S1/
+    (special: Open States' identifier; key: its Legislature's). Returns the number of files written."""
     tables = tables or read_json(OT.tables_path(BASE, key))
     if not tables:
         return 0
@@ -118,6 +127,11 @@ def build(key, tables=None, db=None):
                "sine_die": int(bool(end) and end < date.today().isoformat() and end[:4] == str(key + 1)), "prior": 0,
                "special": 0, "session_tag": "Regular Session", "session_title": f"{key}-{key + 1} Regular Session",
                "session_name": f"{leg}th Legislature"}
+    sp_k = int(re.sub(r"^\d{4}S+", "", special)) if special else 0
+    if special:
+        y = int((meta_in.get("start_date") or str(key))[:4])
+        session.update(session_id=f"os{special}", year_start=y, year_end=y, special=1, session_tag="Special Session",
+                       session_title=f"{y} Special Session {sp_k}", session_name=f"{leg}th Legislature, Special Session {sp_k}")
     lo, hi = f"{key - 1}-11-15", f"{key + 1}-11-14"
     sat = OT.sat_in(persons, lo, hi)
     family = {}
@@ -193,7 +207,8 @@ def build(key, tables=None, db=None):
             "passed": 1 if v["result"] == "pass" else 0, "chamber": h, "chamber_id": 0}, members))
     votes_of, vote_files = {}, {}
     for i, (_, roll, members) in enumerate(sorted(rolls, key=lambda x: x[0]), 1):
-        rid = 1_000_000 * (key - 2000) + i  # (an int, ordered by day, as LegiScan's roll_call_id)
+        # (An int, ordered by day, as LegiScan's roll_call_id; a special session's from 900,000 up.)
+        rid = 1_000_000 * (key - 2000) + (900_000 + 10_000 * sp_k if special else 0) + i
         roll = dict(roll, roll_call_id=rid)
         vote_files[rid] = dict(roll, votes=members)
         votes_of.setdefault(roll["bill_id"], []).append(roll)
@@ -249,7 +264,7 @@ def build(key, tables=None, db=None):
                       "committee": [], "referrals": [], "history": hist, "sponsors": sponsors, "sasts": [],
                       "subjects": [], "texts": texts, "votes": votes_of.get(bid, []), "amendments": [], "supplements": [],
                       "calendar": [], "source": "openstates"}
-    return OT.write_folder(folder(key), bills, vote_files, recs, session, meta_in, VERSION)
+    return OT.write_folder(folder(key, special), bills, vote_files, recs, session, meta_in, VERSION)
 
 
 def folders():
@@ -260,9 +275,10 @@ def fetch(minutes=8, kept=True):
     from states import openstates_actions as OSA
     deadline = time.time() + minutes * 60
     OT.fetch_files("ok", BASE, key_of, lambda key: key + 1 >= W.first_year(date.today()) and (not kept or key not in P.LEGISCAN_KEPT),
-                   deadline, skip)
+                   deadline, skip, special_of)
     all_tables = OT.saved_tables(BASE)
-    ids = set().union(*(wanted_ids(t) for t in all_tables.values() if t)) if all_tables else set()
+    specials = OT.saved_specials(BASE)
+    ids = set().union(set(), *(wanted_ids(t) for t in list(all_tables.values()) + list(specials.values()) if t))
     if not os.path.exists(PEOPLE_CSV):
         try:
             body = OSA.get(PEOPLE_URL)
@@ -272,17 +288,22 @@ def fetch(minutes=8, kept=True):
         except (urllib.error.URLError, OSError):
             pass
     db = OT.refresh_people("ok", BASE, PEOPLE_CSV, ids, deadline + 120)
+    build_all(all_tables, specials, db)
+
+
+def build_all(all_tables, specials, db):
     for k, t in all_tables.items():
         if t:
             print(f"ok {k}: folder {folder(k)}: {build(k, t, db)} files written", flush=True)
+    for ident, t in specials.items():
+        if t and special_of(ident) not in P.LEGISCAN_KEPT:
+            print(f"ok {ident}: folder {folder(0, ident)}: {build(special_of(ident), t, db, ident)} files written", flush=True)
 
 
 def main(argv):
     minutes = float(argv[argv.index("--minutes") + 1]) if "--minutes" in argv else 8
     if "--build" in argv:
-        db = OT.people_db(BASE)
-        for k, t in OT.saved_tables(BASE).items():
-            print(f"ok {k}: {build(k, t, db)} files written")
+        build_all(OT.saved_tables(BASE), OT.saved_specials(BASE), OT.people_db(BASE))
         return
     # (--all: the kept Legislatures' files too, for a comparison with LegiScan's copy.)
     fetch(minutes, kept="--all" not in argv)

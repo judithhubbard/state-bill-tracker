@@ -41,8 +41,11 @@ from states import legiscan_convert as L
 from states.tn import profile as P
 
 HOUSE = L.HOUSE
+# (Not an application to Congress: "United States" near the start only when the summary doesn't name Tennessee's
+# Constitution first: "... of the Constitution of Tennessee, to specify that only citizens of the United States may vote".)
 AMENDMENT_SUMMARY = re.compile(r"Proposes (?:an )?(?:amendment|additional language|adding a provision|a constitutional amendment)\b"
-                               r"(?!.{0,200}United States)", re.I)
+                               r"(?!.{0,80}Constitution of the United States)"
+                               r"(?=.{0,160}Constitution of (?:the State of )?Tennessee|(?!.{0,200}United States))", re.I)
 AMENDMENT = re.compile(r"^A RESOLUTION (?:to |proposing |to propose )?(?:propose )?(?:an )?amend\w*\b.{0,200}?Constitution of (?:the State of )?Tennessee", re.I)
 
 
@@ -282,14 +285,27 @@ class Tennessee(L.Rules):
         return dict(sorted(out.items()))
 
     def specials(self, session):
-        """The extraordinary sessions (LegiScan's inline 6001 ... blocks), only while its copy is the source."""
-        return super().specials(session) if P.legiscan_on() or session in P.LEGISCAN_KEPT else []
+        """The extraordinary sessions: LegiScan's inline 6001 ... blocks, or Open States' own sessions (special_folders())."""
+        return super().specials(session)  # (from special_folders(): each source's)
 
     def bills(self, session, folder):
         # (Open States' lines are merged only into LegiScan's records.)
         from states.tn import openstates_source as OS
         self.openstates = P.legiscan_on() or not os.path.normpath(folder).startswith(os.path.normpath(OS.BASE) + os.sep)
+        if os.path.normpath(folder).startswith(os.path.join(os.path.normpath(OS.BASE), "special") + os.sep):
+            return L.bills(folder)  # (an extraordinary session's own folder: no inline blocks to pick out)
         return super().bills(session, folder)
+
+    def special_folders(self):
+        """LegiScan's special sessions, or with Open States' files the source, LegiScan's for the sessions kept on its
+        copy (LEGISCAN_KEPT) and Open States' (data/tn/openstates/special/) for the others."""
+        if P.legiscan_on():
+            return super().special_folders()
+        from states import openstates_tables as OT
+        from states.tn import openstates_source as OS
+        last_kept = max(P.LEGISCAN_KEPT, default=0) + P.YEARS - 1
+        return [x for x in super().special_folders() if int(x[0].get("year_start") or 0) <= last_kept] + \
+            [x for x in OT.special_folders(OS.BASE) if int(x[0].get("year_start") or 0) > last_kept]
 
     def veto_memo(self, session, rec):
         """The governor's letter, copied by hand into states/tn/vetoes_by_hand.json (states/letters.py's by_hand()): every

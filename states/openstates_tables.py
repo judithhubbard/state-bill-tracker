@@ -351,12 +351,13 @@ def lines_file(st, key, tables, session_name):
                               "session": session_name})
 
 
-def fetch_files(st, base, key_of, wanted, deadline, skip=None):
+def fetch_files(st, base, key_of, wanted, deadline, skip=None, special_of=None):
     """Once a day, the jurisdiction's sessions (one API request) and each wanted regular session's CSV file when its name or
     "updated_at" changed: its tables saved (tables_<key>.json.gz) and the history-lines file written. key_of(identifier)
     -> our session key or None; wanted(key) -> bool; skip(identifier, all identifiers) -> bool, a file another one
-    covers (Oklahoma's odd year's, once the even year's holds the whole Legislature). A failed download keeps the last
-    copy."""
+    covers (Oklahoma's odd year's, once the even year's holds the whole Legislature); special_of(identifier) -> the
+    regular session's key a special session belongs to, or None: its file saved as tables_<identifier>.json.gz when
+    wanted(that key), with no history-lines file (saved_specials()). A failed download keeps the last copy."""
     import urllib.parse
     from datetime import date, datetime, timezone
     from states import openstates_actions as OSA
@@ -381,11 +382,18 @@ def fetch_files(st, base, key_of, wanted, deadline, skip=None):
         sessions = []
     idents = {s.get("identifier") for s in sessions}
     for s in sessions:
-        key = key_of(s.get("identifier"))
-        if key is None or not wanted(key) or (s.get("classification") or "primary") != "primary":
-            continue
-        if skip and skip(s.get("identifier"), idents):
-            continue
+        ident = s.get("identifier") or ""
+        sp_of = special_of(ident) if special_of else None
+        if sp_of is not None:
+            if not wanted(sp_of) or not re.fullmatch(r"\w+", ident):
+                continue
+            key = ident  # (a special session: its file named by Open States' identifier)
+        else:
+            key = key_of(ident)
+            if key is None or not wanted(key) or (s.get("classification") or "primary") != "primary":
+                continue
+            if skip and skip(ident, idents):
+                continue
         dl = next((d for d in s.get("downloads") or [] if d.get("data_type") == "csv"), None)
         if not dl:
             continue
@@ -412,12 +420,32 @@ def fetch_files(st, base, key_of, wanted, deadline, skip=None):
         tables["_meta"] = {"file": name, "updated_at": upd, "read": read, "end_date": s.get("end_date") or "",
                            "start_date": s.get("start_date") or ""}
         write_gz(tables_path(base, key), tables)
-        lines_file(st, key, tables, s.get("identifier") or "")
+        if sp_of is None:
+            lines_file(st, key, tables, s.get("identifier") or "")
         files[str(key)] = {"file": name, "updated_at": upd, "read": read}
         print(f"{st} {key}: {name} ({len(data) // 1_000_000} MB), {len(tables['bills'])} records, {len(tables['votes'])} roll calls", flush=True)
     if done and files:
         state["checked"] = today.isoformat()
     write_if_changed(sp, state)
+
+
+def saved_specials(base):
+    """{Open States' identifier: tables} of every saved special session (fetch_files()' special_of)."""
+    keys = sorted(m.group(1) for f in (os.listdir(base) if os.path.isdir(base) else [])
+                  if (m := re.fullmatch(r"tables_(\w*[A-Z]\w*)\.json\.gz", f)))
+    return {k: read_json(tables_path(base, k)) for k in keys}
+
+
+def special_folders(base):
+    """[(session record, folder)] of the special sessions built under base/special/ (as legiscan_convert's
+    special_folders() gives LegiScan's)."""
+    out = []
+    root = os.path.join(base, "special")
+    for name in sorted(os.listdir(root)) if os.path.isdir(root) else []:
+        meta = read_json(os.path.join(root, name, "meta.json"), {}) or {}
+        if meta.get("session") and os.path.isdir(os.path.join(root, name, "bill")) and os.listdir(os.path.join(root, name, "bill")):
+            out.append((meta["session"], os.path.join(root, name)))
+    return out
 
 
 def saved_tables(base):
