@@ -40,10 +40,11 @@ jobs:
           fi
       # (The steps already emailed today, cf_steps.txt: one email per step per UTC day whenever a run first sees it
       # passed; 2026-12-18.)
-      # (Kept a month since 2026-12-26, Workers Paid: the month's emails go once each; the day's lines carry their day.)
+      # (Kept a billing month since 2026-12-26, Workers Paid: the month's emails go once each; the day's lines carry their
+      # day. The month runs from the 27th, cf_usage.py's BILL_DAY: 26 days back names it, Jan 26 -> 2026-12, Jan 27 -> 2027-01.)
       - name: This month's emails already sent
         id: day
-        run: echo "day=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+        run: echo "day=$(date -u -d '-26 days' +%Y-%m)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v4
         with:
           path: cf_steps.txt

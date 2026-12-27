@@ -32,6 +32,8 @@ def reset_et():
 # (Workers Paid, 2026-12-26: MONTH runs included, PRICE dollars a million past it. A day past SURGE, or heading past it at
 # a rate of RATE a day, is a surge worth an email: ordinary days were 50,000-90,000 in December 2026.)
 MONTH, PRICE, SURGE, RATE = 10_000_000, 0.30, 300_000, 200_000
+# (The billing month runs from the 27th, the day of the upgrade: the dashboard's "December 27 - January 27".)
+BILL_DAY = 27
 MONTH_STEPS = (20_000_000, 15_000_000, 10_000_000)
 DAY_STEPS = (1_000_000, 600_000, 300_000)
 API = "https://api.cloudflare.com/client/v4/graphql"
@@ -393,32 +395,34 @@ def ordinal(d):
 
 MONTH_DONE = False
 def month_check(now, sent):
-    """This month's runs (Cloudflare's month: from the 1st, UTC) and where they're heading, in the summary (once a run);
+    """This billing month's runs (from the BILL_DAY, UTC) and where they're heading, in the summary (once a run);
     (key, message) for the first email due this month, or None."""
     global MONTH_DONE
-    start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    start = now.replace(day=BILL_DAY, hour=0, minute=0, second=0, microsecond=0)
+    if start > now:
+        start = (start - timedelta(days=BILL_DAY + 3)).replace(day=BILL_DAY)
     so_far = runs(ask(since=start))
     if so_far is None:
         if not MONTH_DONE:
             summary("This month's runs: not read.")
         MONTH_DONE = True
         return None
-    nxt = (start + timedelta(days=32)).replace(day=1)
+    nxt = (start + timedelta(days=32)).replace(day=BILL_DAY)
     gone = (now - start).total_seconds() / 86400
     days = (nxt - start).days
     heading = int(so_far / max(gone, 0.5) * days)
     cost = lambda n: max(0, n - MONTH) / 1e6 * PRICE
     if not MONTH_DONE:
         cpu = cpu_ms(start)
-        summary(f"This month so far: {so_far:,} runs of the {MONTH:,} included ({so_far * 100 / MONTH:.0f}%); at this month's pace "
-                f"about {heading:,} by month's end" + (f", about ${cost(heading):.2f} past the allowance" if heading > MONTH else "")
-                + (f". Workers' CPU time: {cpu:,} ms of the 30,000,000 included" if cpu is not None else "") + ".")
+        summary(f"This billing month (from {start:%b} {start.day}) so far: {so_far:,} runs of the {MONTH:,} included ({so_far * 100 / MONTH:.0f}%); at this month's pace "
+                f"about {heading:,} by its end" + (f", about ${cost(heading):.2f} past the allowance" if heading > MONTH else "")
+                + (f". CPU time: {cpu:,} ms of the 30,000,000 included" if cpu is not None else "") + ".")
     MONTH_DONE = True
-    mon = now.strftime("%Y-%m")
+    mon = start.strftime("%Y-%m")
     for step in MONTH_STEPS:
         if so_far >= step and f"{mon}:m{step}" not in sent:
             return (f"m{step}", f"Cloudflare runs passed {step:,} this month ({so_far:,} by {et(now)} Eastern, the "
-                                f"{ordinal(now.astimezone(ET).day)}); past the included {MONTH:,} each million costs ${PRICE:.2f}: "
+                                f"{ordinal(now.astimezone(ET).day)}; the month runs from the {ordinal(BILL_DAY)}); past the included {MONTH:,} each million costs ${PRICE:.2f}: "
                                 f"about ${cost(heading):.2f} at this pace by month's end.")
     if heading > MONTH and so_far < MONTH and gone >= 3 and f"{mon}:heading" not in sent:
         return ("heading", f"Cloudflare runs are heading for about {heading:,} this month ({so_far:,} so far), past the "
@@ -428,11 +432,12 @@ def month_check(now, sent):
 
 CPU = """query($account: String!, $since: Time!, $until: Time!) {
   viewer { accounts(filter: {accountTag: $account}) {
-    workersInvocationsAdaptive(limit: 50, filter: {datetime_geq: $since, datetime_lt: $until}) { sum { cpuTimeUs } } } } }"""
+    w: workersInvocationsAdaptive(limit: 50, filter: {datetime_geq: $since, datetime_lt: $until}) { sum { cpuTimeUs } }
+    p: pagesFunctionsInvocationsAdaptiveGroups(limit: 50, filter: {datetime_geq: $since, datetime_lt: $until}) { sum { cpuTimeUs } } } } }"""
 
 
 def cpu_ms(since):
-    """The Workers' CPU milliseconds since then (Workers Paid includes 30 million a month), or None if not read."""
+    """The Workers' and Pages Functions' CPU milliseconds since then (Workers Paid includes 30 million a month), or None if not read."""
     token, account = os.environ.get("CLOUDFLARE_API_TOKEN"), os.environ.get("CLOUDFLARE_ACCOUNT_ID")
     if not token or not account or os.environ.get("CF_USAGE_MOCK"):
         return None
@@ -441,7 +446,8 @@ def cpu_ms(since):
     try:
         with urllib.request.urlopen(urllib.request.Request(API, data=body, headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"}), timeout=30) as r:
             d = json.load(r)
-        return sum(int((g.get("sum") or {}).get("cpuTimeUs") or 0) for g in d["data"]["viewer"]["accounts"][0]["workersInvocationsAdaptive"]) // 1000
+        a = d["data"]["viewer"]["accounts"][0]
+        return sum(int((g.get("sum") or {}).get("cpuTimeUs") or 0) for k in ("w", "p") for g in a.get(k) or []) // 1000
     except Exception:
         return None
 

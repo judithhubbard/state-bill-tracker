@@ -262,7 +262,7 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   rules.** tools/uptime.py fetches a state's and each city's bill page as a browser every hour.
 
 - **Workers Paid (2026-12-26, the owner):** the account moved to Workers Paid ($5 a month): no daily limit; 10 million
-  runs a month included across Workers and Pages Functions, then $0.30 a million; 30 million CPU ms, then $0.02 a million.
+  runs a month included across Workers and Pages Functions, then $0.30 a million (the billing month runs from the 27th: cf_usage.py's BILL_DAY); 30 million CPU ms, then $0.02 a million.
   The owner still wants usage watched: cf_usage.py now gives each run's summary the month so far and its projection
   (and the Workers' CPU time), and emails once a month when the month heads past 10 million, once each at 10, 15 and 20
   million (with the cost past the allowance), and once a day on a surge (today past 300,000, or heading past it at the last
