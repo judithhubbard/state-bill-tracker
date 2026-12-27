@@ -723,8 +723,14 @@ def video_comm(u, comms):
     if word in ("cow", "whole"):
         hit = [c for c in comms if re.search(r"\bwhole\b", c, re.I)]
     else:
-        hit = [c for c in comms if re.match(rf"(?:committee on )?{re.escape(word)}", c, re.I)]
+        word = VIDEO_WORDS.get(word, word)
+        hit = [c for c in comms if re.match(rf"(?:committee on )?{re.escape(word)}", c, re.I)] or \
+            [c for c in comms if re.search(rf"\b{re.escape(word)}", c, re.I)]
     return hit[0] if len(hit) == 1 else ""
+
+
+# OCT's short words for committees (".../10_19_23_PubWorks.html", "..._Biz.html"; 2026-12-27, the checks).
+VIDEO_WORDS = {"pubworks": "public works", "biz": "business", "econ": "economic", "transpo": "transportation", "jud": "judiciary"}
 
 
 def videos(session):

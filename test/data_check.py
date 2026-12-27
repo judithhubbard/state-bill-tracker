@@ -2284,7 +2284,7 @@ def check(state):
             bad = [(k, e) for k, es in vid.items() for e in es
                    if not (isinstance(e, (list, tuple)) and (len(e) == 3 or (len(e) == 4 and e[3] == "audio"))
                            and re.fullmatch(r"\d{4}-\d\d-\d\d", e[0] or "") and e[0] <= today
-                           and re.match(r"(?:(?:Special|Select) )?(?:House|Senate|Assembly|Joint|Legislative|Legislature|Unicameral|Council) \S", e[1] or "")
+                           and re.match(r"(?:(?:Special|Select) )?(?:House|Senate|Assembly|Joint|Legislative|Legislature|Unicameral|Council) \S|Council$", e[1] or "")
                            and re.match(r"https?://\S+$", e[2] or ""))]
             if stray:
                 say(state, "FAIL" if len(stray) > max(2, len(vid) // 50) else "LOOK",
