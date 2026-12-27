@@ -128,6 +128,14 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   Now: the last "An Act relating to" before the clause, "amending <citation>, which relates to X" as "amending the law
   on X", page headers out, a cut opening read to its last complete item; 1,374 of 1,378 have a title (the 4: a
   concurrent resolution and 3 texts with no "An Act"). The texts' openings are kept, so a change re-reads them free.
+  **The House and Senate Journals (2026-12-27):** each journal's "FIRST READING" prints every bill with its long title,
+  so states/ok/journals.py read them all for 2015-2022 (former.okhouse.gov's House journals, no robots.txt;
+  accessible.oksenate.gov's Senate journals, robots.txt allows; one request every 3 seconds; 1,020 files, about 4 hours).
+  Each bill keeps the latest title printed; LegiScan's text titles (above) still win where read. Now 2015 3,871 of 3,962
+  bills have "What it does", 2017 3,754 of 4,442, 2019 4,473 of 5,188, 2021 4,410 of 5,435 (the rest: no reading found,
+  mostly the second year's Senate days). The titles are kept in data/ok/journal_titles.json, **on the owner's computer
+  only** (gitignored, 10 MB): `--what ok` stops without it (rerun `python3 states/ok/journals.py`, which reads only what's
+  missing).
 
 - **Older years left at the governor's desk, settled (2026-11-30):** 2019-20: HB 4160, its line-item veto overridden (the governor's list; oklegislature.gov's robots.txt bars all agents, not read). states/ok/light.py's settle(), kept in states/ok/light_outcomes_<session>.json (states/light_settle.py; states/LIGHT.md).
 - **Senate floor agenda (2026-12-02; states/ok/floor.py, run in the LegiScan job after vetoes.py; convert.py's

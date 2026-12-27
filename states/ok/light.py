@@ -3,6 +3,7 @@ named by their first, odd year), from LegiScan's datasets (states/legiscan_light
 year; both years' datasets are read, and the converter keeps the even year's, which holds the whole Legislature, once it
 is as large (convert.py's session_folders()). The staff summaries (supplements), the governor's veto pages and contacts
 are left out."""
+import os, sys
 from states import legiscan_light as LL
 from states import window as W
 
@@ -15,10 +16,15 @@ def fetch(session, data):
 
 
 def what(session, data=None):
-    """{bill number: its long title} from data/ok/light_texts.json, which legiscan.py's read_old_texts() fills in
-    December 2026 (states/ok/light_texts.py); no queries here. `python3 states/light.py --what ok` adds them."""
-    from states.ok import light_texts as T
-    return T.what(session)
+    """{bill number: its long title}: the House and Senate Journals' (states/ok/journals.py, data/ok/journal_titles.json;
+    every bill, the latest title printed; 2026-12-27), then the enacted or introduced text's where LegiScan read it in
+    December 2026 (states/ok/light_texts.py, data/ok/light_texts.json), which wins. No queries here. `python3
+    states/light.py --what ok` adds them."""
+    from states.ok import journals as J, light_texts as T
+    if not os.path.exists(J.PATH):
+        # (Kept on the owner's computer only: without it this run would drop most of the light years' "What it does".)
+        sys.exit(f"ok: {J.PATH} is missing: run python3 states/ok/journals.py first (states/ok/NOTES.md)")
+    return {**J.what(session), **T.what(session)}
 
 
 # HB 4160 of 2020, which LegiScan leaves at the governor's desk after a line-item veto: the governor's own list of overridden
