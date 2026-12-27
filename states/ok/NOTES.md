@@ -251,3 +251,31 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   match LegiScan's people by last name and the first name's or nickname's letters; a bare name two members shared
   ("Lowe" after Jason Lowe left in 2025) is the one in LegiScan's ten newest House roll calls; "Mr. Speaker" is the
   member no floor roll call names. Unmatched names stay as written ("H?Name"); the data check FAILs above 3.
+
+## Open States as the source (built 2026-12-27; LegiScan's copy still the source until the switch)
+
+The owner's plan of 2026-12-27 to leave LegiScan (its terms bar reselling its data; notes/todo.md, "Before Pro"):
+Oklahoma from Open States' public-domain CSV bulk files (`states/ok/openstates_source.py`, in the LegiScan job, as
+Tennessee's and Rhode Island's; shared parts in states/openstates_tables.py), switched when the 61st Legislature opens
+in February 2027 (profile.py's `SOURCE`; `OK_SOURCE=openstates` for a test build). Finished Legislatures stay on
+LegiScan's copy (`LEGISCAN_KEPT` = 2023, 2025: already downloaded, CC BY, with the staff summaries, and Open States' lines
+merged in).
+
+- **Compared with LegiScan's build of the 60th (2026-12-27):** 5,810 records to 5,809 (HB 9008 only in Open States'),
+  every stage the same; 8,108 of 8,138 roll calls the same (committee, day and tally), the rest votes one copy lacks.
+- **Open States' traps, worked around:** its Senate committee votes name only the result ("Do Pass Amended Cs", 666 of
+  2025-26's) or only the committee ("Judiciary"), and some a piece of the bill's title ("Daniels Public Finance; ...")
+  instead: the rest from the bill's "Reported Do Pass, amended by committee substitute Business and Insurance
+  committee; CR filed" line within a week, else (a failed vote) the committee it was last sent to (`desc_of()`). Its
+  sponsors are the authors only: coauthors from the history's "Coauthored by Representative(s) Archer, Moore" lines,
+  as LegiScan has them (4,517 of LegiScan's 6,016 co-sponsors of 2025-26; the rest LegiScan has from the Legislature's
+  pages, which ask automated readers not to read them). Title-cased small words ("Judiciary And Public Safety") lowered.
+  Open States leaves its sessions' classification blank (read as not regular until 2026-12-27: Oklahoma's lines were
+  never downloaded) and files each year apart, the even year's holding the whole Legislature.
+- **Ids:** an Open States session's seats carry Open States' person ids, from its people file (contacts.py), so the
+  roll calls' voters find them; phones and offices still from LegiScan's people while its copy is here.
+- **Lost at the switch:** the House and Senate staff's bill summaries ("What it does": LegiScan's supplements; the
+  Legislature's own copies are on oklegislature.gov, which asks automated readers not to: ask the owner whether to ask
+  the Legislature); a quarter of co-sponsors; special sessions (Open States keeps them apart, "2027S1": not read yet);
+  LegiScan's hearing calendar (the House's own agendas are unchanged). The House roll calls from the House's own files
+  (house_votes.py) and the laws' chapters from the Secretary of State (sos.py) are unchanged.

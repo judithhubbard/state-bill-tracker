@@ -71,13 +71,21 @@ def room(p):
 
 def build(session):
     from states.ok.convert import RULES
-    folder = RULES.session_folders()[session]
-    ls = L.people(folder)
-    by_seat = {}
-    for p in ls.values():
-        h, d = L.person_house(p), L.district_of(p)
-        if h and d:
-            by_seat.setdefault(f"{h}:{d}", []).append(p)
+    # (Ids from the source the bills are built from, profile.py's SOURCE, so the roll calls' voters find their seats;
+    # phones, offices and biography links from LegiScan's people while its copy of the session is here.)
+    def seats(folder):
+        out = {}
+        for p in L.people(folder).values():
+            h, d = L.person_house(p), L.district_of(p)
+            if h and d:
+                out.setdefault(f"{h}:{d}", []).append(p)
+        return out
+    by_seat = seats(RULES.session_folders()[session])
+    kept = RULES.legiscan_folders().get(session)
+    # (A session built from Open States' files: each seat's id is Open States' own, from its people file, so members
+    # who haven't filed a bill yet have theirs.)
+    ocd = RULES.session_folders()[session] != kept
+    ls_seat = seats(kept) if kept else {}
     now = session >= P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
     # The last session's contacts: a session's LegiScan people come with its first prefiled bills, before most members
     # have a record there (2027's, November 2026: 7 of 146 with a phone), so a member in the same seat keeps the last
@@ -96,24 +104,26 @@ def build(session):
         sid = f"{h}:{int(o['current_district'])}"
         # The same last name, else a shared name word ("Arturo Alonso" is LegiScan's "Arturo Alonso-Sandoval").
         words = lambda n: set(name_key(n).replace("-", " ").split()) - {"jr", "sr", "ii", "iii", "iv"}
-        p = next((x for x in by_seat.get(sid, []) if last(x["name"]) == last(o["name"])), None) or \
-            next((x for x in by_seat.get(sid, []) if len(words(x["name"]) & words(o["name"])) >= 2), None) or {}
-        social = (p.get("bio") or {}).get("social") or {}
+        find = lambda ps: next((x for x in ps if last(x["name"]) == last(o["name"])), None) or \
+            next((x for x in ps if len(words(x["name"]) & words(o["name"])) >= 2), None)
+        p = find(by_seat.get(sid, [])) or {}
+        q = p if p.get("bio") else find(ls_seat.get(sid, [])) or {}
+        social = (q.get("bio") or {}).get("social") or {}
         tel = phone(social.get("capitol_phone"))
         party = o.get("current_party") or {"D": "Democratic", "R": "Republican"}.get(p.get("party"), "")
         people[sid] = {
-            "name": L.text(o["name"]), "key": name_key(o["name"]), "id": str(p.get("people_id") or ""), "party": party,
+            "name": L.text(o["name"]), "key": name_key(o["name"]), "id": (o.get("id") or "") if ocd else str(p.get("people_id") or ""), "party": party,
             "email": o.get("email") or social.get("email") or None, "form": None,
             "phone": tel, "phones": [["Capitol", tel]] if tel else [],
             "url": next((u for u in (o.get("links") or "").split(";") if re.search(r"okhouse\.gov|oksenate\.gov", u)), None)
                    or social.get("biography") or None,
-            "image": None, "office": room(p) if tel else None, "position": None, "places": "",
+            "image": None, "office": room(q) if tel else None, "position": None, "places": "",
             "dataName": L.text(p.get("name") or o["name"]),
         }
         last_copy = before.get(sid) or {}
         if last_copy.get("key") == people[sid]["key"]:
             x = people[sid]
-            x["id"] = x["id"] or last_copy.get("id") or ""
+            x["id"] = x["id"] or ("" if ocd else last_copy.get("id") or "")
             if not x["phone"] and last_copy.get("phone"):
                 x["phone"], x["phones"], x["office"] = last_copy["phone"], last_copy.get("phones") or [], last_copy.get("office")
     leaders = {}

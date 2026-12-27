@@ -351,10 +351,12 @@ def lines_file(st, key, tables, session_name):
                               "session": session_name})
 
 
-def fetch_files(st, base, key_of, wanted, deadline):
+def fetch_files(st, base, key_of, wanted, deadline, skip=None):
     """Once a day, the jurisdiction's sessions (one API request) and each wanted regular session's CSV file when its name or
     "updated_at" changed: its tables saved (tables_<key>.json.gz) and the history-lines file written. key_of(identifier)
-    -> our session key or None; wanted(key) -> bool. A failed download keeps the last copy."""
+    -> our session key or None; wanted(key) -> bool; skip(identifier, all identifiers) -> bool, a file another one
+    covers (Oklahoma's odd year's, once the even year's holds the whole Legislature). A failed download keeps the last
+    copy."""
     import urllib.parse
     from datetime import date, datetime, timezone
     from states import openstates_actions as OSA
@@ -377,9 +379,12 @@ def fetch_files(st, base, key_of, wanted, deadline):
     except (urllib.error.URLError, OSError, ValueError) as e:
         print(f"{st}: Open States' session list didn't answer ({type(e).__name__}); the last copy stays", flush=True)
         sessions = []
+    idents = {s.get("identifier") for s in sessions}
     for s in sessions:
         key = key_of(s.get("identifier"))
         if key is None or not wanted(key) or (s.get("classification") or "primary") != "primary":
+            continue
+        if skip and skip(s.get("identifier"), idents):
             continue
         dl = next((d for d in s.get("downloads") or [] if d.get("data_type") == "csv"), None)
         if not dl:

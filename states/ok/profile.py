@@ -5,6 +5,20 @@ build_data.py reads these as P.<name>, with the same names as states/ny/profile.
 import os, re
 
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "ok"))
+
+# Where the bills come from (the owner's plan of 2026-12-27 to leave LegiScan, states/ok/NOTES.md "Open States as the
+# source"): "legiscan", LegiScan's copy (data/ok/legiscan/, legiscan.py); or "openstates", Open States' public-domain CSV
+# bulk files (states/ok/openstates_source.py, made into LegiScan's folder shape in data/ok/openstates/<year>/). Both are
+# downloaded while they run side by side; OK_SOURCE in the environment overrides it (a test build, the comparison).
+SOURCE = os.environ.get("OK_SOURCE") or "legiscan"
+
+# Finished Legislatures kept on LegiScan's copy whatever SOURCE says (already downloaded, CC BY; convert.py's
+# session_folders()), with Open States' lines merged in: LegiScan's has the staff summaries Open States' files lack.
+LEGISCAN_KEPT = {2023, 2025}
+
+
+def legiscan_on():
+    return SOURCE == "legiscan"
 SITE_DIR = "ok"
 
 STATE_NAME = "Oklahoma"

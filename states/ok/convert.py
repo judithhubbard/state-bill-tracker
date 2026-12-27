@@ -214,7 +214,28 @@ class Oklahoma(L.Rules):
 
     def session_folders(self):
         """{first (odd) year of the Legislature: folder}: the even year's LegiScan session holds the whole Legislature,
-        once it has at least as many bills as the odd year's (before then it's the second year's prefiled bills)."""
+        once it has at least as many bills as the odd year's (before then it's the second year's prefiled bills). With
+        profile.py's SOURCE = "openstates", Open States' (data/ok/openstates/<odd year>/, states/ok/openstates_source.py)
+        but for the Legislatures kept on LegiScan's copy (LEGISCAN_KEPT)."""
+        out = self.legiscan_folders()
+        if P.legiscan_on():
+            return out
+        from states.ok import openstates_source as OS
+        out = {s: f for s, f in out.items() if s in P.LEGISCAN_KEPT}
+        out.update({s: f for s, f in OS.folders().items() if s not in P.LEGISCAN_KEPT})
+        return dict(sorted(out.items()))
+
+    def specials(self, session):
+        """The special sessions (LegiScan's own sessions), only from LegiScan's copy."""
+        return super().specials(session) if P.legiscan_on() or session in P.LEGISCAN_KEPT else []
+
+    def bills(self, session, folder):
+        # (Open States' lines are merged only into LegiScan's records.)
+        from states.ok import openstates_source as OS
+        self.openstates = P.legiscan_on() or not os.path.normpath(folder).startswith(os.path.normpath(OS.BASE) + os.sep)
+        return super().bills(session, folder)
+
+    def legiscan_folders(self):
         out = {}
         size = lambda f: len(glob.glob(os.path.join(f, "bill", "*.json")))
         for year, folder in L.folders(self.data_dir).items():
@@ -488,7 +509,7 @@ class Oklahoma(L.Rules):
         return (b.get("state_link") or b.get("url") or "").replace("http://", "https://")
 
     def seat(self, session, pid, house, name):
-        return _seats(int(session)).get(pid)  # (a special session's: its Legislature's seats)
+        return _seats(int(session)).get(str(pid))  # (a special session's: its Legislature's seats)
 
     def earlier_key(self, b, kind):
         t = L.text(b.get("title"))
@@ -512,7 +533,7 @@ def _seats(session):
         out = {}
         c = L.own_contacts(P.DATA, session, session == max(sessions() or [session]), getattr(P, "YEARS", 2))
         if c:
-            out = {int(p["id"]): sid for sid, p in (c.get("people") or {}).items() if str(p.get("id", "")).isdigit()}
+            out = {str(p["id"]): sid for sid, p in (c.get("people") or {}).items() if p.get("id")}
         _SEATS[session] = out
     return _SEATS[session]
 
