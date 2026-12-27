@@ -270,8 +270,8 @@ jobs:
           echo "::error::The build failed for:$FAILED (they kept their last pages, or were left out). See the Build the site step."
           exit 1
 
-      # How often Cloudflare ran the bill pages' Function and the Workers in the last 24 hours (tools/cf_usage.py): the free
-      # plan allows about 100,000 a day; warns above 30,000, fails above 70,000. Needs "Account Analytics: Read" on the token;
+      # How often Cloudflare ran the Pages Function and the Workers in the last 24 hours and this month (tools/cf_usage.py):
+      # Workers Paid since 2026-12-26, 10 million a month included; the emails are usage-watch.yml's. Needs "Account Analytics: Read" on the token;
       # without it, a note in the summary.
       # (Every run since 2026-12-14: scrapers can fill a day between two daily checks; one small query a run.)
       - name: Check Cloudflare's daily runs

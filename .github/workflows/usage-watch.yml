@@ -1,4 +1,4 @@
-# Cloudflare's daily allowance (100,000 Function runs: bill and legislator pages) every 30 minutes, apart from the
+# Cloudflare's runs (Workers Paid since 2026-12-26: 10 million a month included; until then 100,000 a day) every 30 minutes, apart from the
 # publishes (2026-12-14, the owner: scrapers took a day near the limit between two checks). tools/cf_usage.py fails the
 # run (GitHub emails the owner) when the day is heading past 80,000 at the last hour's rate, naming the biggest new
 # network that stands out, for a narrow rule (docs/hosting.md). Times in its messages are Eastern. One small query a run; nothing else.
@@ -40,9 +40,10 @@ jobs:
           fi
       # (The steps already emailed today, cf_steps.txt: one email per step per UTC day whenever a run first sees it
       # passed; 2026-12-18.)
-      - name: Today's emails already sent
+      # (Kept a month since 2026-12-26, Workers Paid: the month's emails go once each; the day's lines carry their day.)
+      - name: This month's emails already sent
         id: day
-        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+        run: echo "day=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v4
         with:
           path: cf_steps.txt

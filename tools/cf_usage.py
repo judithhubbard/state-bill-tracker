@@ -1,12 +1,14 @@
-"""How many times the account's Workers and Pages Functions ran in the last 24 hours (2026-11-28, the owner's request).
+"""How many times the account's Workers and Pages Functions ran (2026-11-28, the owner's request).
 
-The bill pages (/<st>/bill/<num>) are answered by the Pages project's Function (lists_pages/bill_worker.js). Cloudflare's
-free plan allows about 100,000 runs a day across the account's Workers and Pages Functions together (the state-lists,
-state-cron and state-ga-relay Workers too); past that, those addresses fail until 00:00 UTC. Search engines reading every
-bill page could approach it. This reads the counts from Cloudflare's GraphQL Analytics API and:
-  - writes the day's count to the run's summary;
-  - warns (summary and an annotation) above 30,000;
-  - fails the run (GitHub emails the owner) above 70,000.
+Since 2026-12-26 the account is on Workers Paid: no daily limit; 10 million runs a month included (Workers and Pages
+Functions together), then $0.30 a million, and 30 million CPU milliseconds, then $0.02 a million. The owner still wants
+usage watched. This reads the counts from Cloudflare's GraphQL Analytics API and:
+  - writes the last 24 hours', today's and this month's counts to the run's summary, with the month's projection;
+  - fails the run (GitHub emails the owner) once a month when the month is heading past the included 10 million, and once
+    each when it passes 10, 15 and 20 million (with the cost past the allowance);
+  - fails once a day on a surge: today past 300,000 (about three ordinary days), or heading past it at the last hour's
+    rate, naming the networks and browser names taking the runs.
+(Until 2026-12-26, the free plan: 100,000 a day, past which bill pages failed until 7 p.m. Eastern; steps at 25-90%.)
 It needs CLOUDFLARE_ACCOUNT_ID and a CLOUDFLARE_API_TOKEN with the account permission "Account Analytics: Read". Without
 that permission (or without the secrets) it says so in the summary and passes: it never holds up the site.
 Usage: python3 tools/cf_usage.py   (CF_USAGE_MOCK=file.json reads a saved API answer instead, for testing)
@@ -27,7 +29,11 @@ def et(t):
 def reset_et():
     return datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0).astimezone(ET).strftime("%-I %p").replace("AM", "a.m.").replace("PM", "p.m.")
 
-WARN, FAIL, LIMIT, PROJECT, RATE = 30000, 70000, 100000, 80000, 50000
+# (Workers Paid, 2026-12-26: MONTH runs included, PRICE dollars a million past it. A day past SURGE, or heading past it at
+# a rate of RATE a day, is a surge worth an email: ordinary days were 50,000-90,000 in December 2026.)
+MONTH, PRICE, SURGE, RATE = 10_000_000, 0.30, 300_000, 200_000
+MONTH_STEPS = (20_000_000, 15_000_000, 10_000_000)
+DAY_STEPS = (1_000_000, 600_000, 300_000)
 API = "https://api.cloudflare.com/client/v4/graphql"
 # Pages Functions and Workers are counted in two datasets; each answers per script (the Pages project's Function has a
 # script name of its own). Requests summed over the last 24 hours.
@@ -276,10 +282,10 @@ def main():
     top = ", ".join(f"{s} ({'Pages' if k == 'pages' else 'Worker'}) {n:,}" for k, s, n in sorted(rows, key=lambda x: -x[2])[:5])
     if errors:
         top += f" (partial: {'; '.join(errors)[:200]})"
-    line = f"Cloudflare runs in the last 24 hours: {total:,} of the free plan's {LIMIT:,} a day" + (f": {top}" if top else "")
+    line = f"Cloudflare runs in the last 24 hours: {total:,}" + (f": {top}" if top else "")
     summary(line)
     # (2026-12-14: scrapers took the day to 75% between two daily checks. The limit is per UTC day: today's count so far,
-    # plus the last hour's rate to midnight, says where the day is heading; past PROJECT, the run fails and emails.)
+    # plus the last hour's rate to midnight, says where the day is heading; past SURGE, the run fails and emails.)
     now = datetime.now(timezone.utc)
     td = ask(since=now.replace(hour=0, minute=0, second=0, microsecond=0))
     today, hour = runs(td), runs(ask(hours=1))
@@ -299,7 +305,7 @@ def main():
         # cause dealt with, would fail every run until midnight otherwise.)
         # (The steps below send the emails, once each; this line only reports the pace, as every 30 minutes would
         # otherwise email again and again.)
-        if heading > PROJECT and hour * 24 > RATE:
+        if heading > SURGE and hour * 24 > RATE:
             print(f"::warning::Heading for {heading:,} today at the last hour's rate.")
             # (And once a day, an email: the steps alone said "50%" and nothing while the pace took the day toward 98,000,
             # 2026-12-19. Named: the networks and browser names now taking the runs.)
@@ -312,7 +318,7 @@ def main():
                     sent = set()
                 # (Again, once, when the pace points past the limit itself: a second surge the same day sent nothing new
                 # until the next step, 2026-12-25, the owner.)
-                kind = "heading" if f"{day}:heading" not in sent else "limit" if heading > LIMIT and f"{day}:limit" not in sent else None
+                kind = "heading" if f"{day}:heading" not in sent else None
                 if kind:
                     with open(mark, "a") as f:
                         f.write(f"{day}:{kind}\n")
@@ -320,7 +326,7 @@ def main():
                     top = "; ".join(f"{name} (ASN {asn}): {c:,}" for c, asn, name in nets[:4]) if isinstance(nets, list) else nets
                     tops = "; ".join(f"{c:,}: {a[:90]}" for c, a in ags[:3]) if isinstance(ags, list) else ags
                     print(f"::error::Cloudflare runs are heading for {heading:,} today ({today:,} by {et(now)} Eastern, {hour:,} in the "
-                          f"last hour; the limit is {LIMIT:,}, until {reset_et()} Eastern). Most from: {top}. Browser names: {tops}.")
+                          f"last hour; ordinary days are under 100,000). Most from: {top}. Browser names: {tops}.")
                     return 1
     # Steps of the day's allowance (2026-12-14, the owner: "check before we get to 75%: 25%, 50%"): the first run past
     # each step that day fails once (an email), naming the networks. (25% only before noon UTC: at that pace the day
@@ -355,25 +361,89 @@ def main():
             sent = set(open(mark).read().split())
         except OSError:
             sent = set()
-        # (90%: past 75% nothing more was sent before bill pages stop at the limit; 2026-12-25, the owner.)
-        for step in (90000, 75000, 50000, 25000):
-            if step <= today and f"{day}:{step}" not in sent and (step > 25000 or now.hour < 12):
+        # (The month first: once each, its key the month, as "2026-12:m10000000"; usage-watch.yml keeps the file a month.)
+        mon = now.strftime("%Y-%m")
+        msg = month_check(now, sent)
+        if msg:
+            with open(mark, "a") as f:
+                f.write(f"{mon}:{msg[0]}\n")
+            print(f"::error::{msg[1]}")
+            return 1
+        for step in DAY_STEPS:
+            if step <= today and f"{day}:{step}" not in sent:
                 with open(mark, "a") as f:
-                    f.write("".join(f"{day}:{s}\n" for s in (90000, 75000, 50000, 25000) if s <= step))
+                    f.write("".join(f"{day}:{s}\n" for s in DAY_STEPS if s <= step))
                 nets = networks()
                 top = "; ".join(f"{name} (ASN {asn}): {c:,}" for c, asn, name in nets[:5]) if isinstance(nets, list) else nets
                 new = [asn for c, asn, name in (nets if isinstance(nets, list) else []) if c >= 0.15 * max(hour or 1, 1) and asn]
                 rule = ("(ip.src.asnum in {" + " ".join(str(a) for a in new) + "})") if new else ""
                 summary(f"Other pages in the last hour by network: {top}")
-                print(f"::error::Cloudflare runs passed {step * 100 // LIMIT}% of today's {LIMIT:,} ({today:,} by {et(now)} Eastern; "
+                print(f"::error::Cloudflare runs passed {step:,} today ({today:,} by {et(now)} Eastern; "
                       f"{hour or 0:,} in the last hour). Top networks: {top}."
                       + (f" A network that stands out (look before blocking: a hosting company, not people?): a custom rule {rule}, Managed Challenge, as for Shock Hosting (docs/hosting.md)." if rule else " No new network stands out."))
                 return 1
-    if total > FAIL:
-        print(f"::warning::{line}. Bill pages stop working past {LIMIT:,} until {reset_et()} Eastern.")
-    if total > WARN:
-        print(f"::warning::{line}")
+    if today is not None and not os.environ.get("CF_STEPS"):
+        month_check(now, set())
     return 0
+
+
+def ordinal(d):
+    return f"{d}{'th' if 10 <= d % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(d % 10, 'th')}"
+
+
+MONTH_DONE = False
+def month_check(now, sent):
+    """This month's runs (Cloudflare's month: from the 1st, UTC) and where they're heading, in the summary (once a run);
+    (key, message) for the first email due this month, or None."""
+    global MONTH_DONE
+    start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    so_far = runs(ask(since=start))
+    if so_far is None:
+        if not MONTH_DONE:
+            summary("This month's runs: not read.")
+        MONTH_DONE = True
+        return None
+    nxt = (start + timedelta(days=32)).replace(day=1)
+    gone = (now - start).total_seconds() / 86400
+    days = (nxt - start).days
+    heading = int(so_far / max(gone, 0.5) * days)
+    cost = lambda n: max(0, n - MONTH) / 1e6 * PRICE
+    if not MONTH_DONE:
+        cpu = cpu_ms(start)
+        summary(f"This month so far: {so_far:,} runs of the {MONTH:,} included ({so_far * 100 / MONTH:.0f}%); at this month's pace "
+                f"about {heading:,} by month's end" + (f", about ${cost(heading):.2f} past the allowance" if heading > MONTH else "")
+                + (f". Workers' CPU time: {cpu:,} ms of the 30,000,000 included" if cpu is not None else "") + ".")
+    MONTH_DONE = True
+    mon = now.strftime("%Y-%m")
+    for step in MONTH_STEPS:
+        if so_far >= step and f"{mon}:m{step}" not in sent:
+            return (f"m{step}", f"Cloudflare runs passed {step:,} this month ({so_far:,} by {et(now)} Eastern, the "
+                                f"{ordinal(now.astimezone(ET).day)}); past the included {MONTH:,} each million costs ${PRICE:.2f}: "
+                                f"about ${cost(heading):.2f} at this pace by month's end.")
+    if heading > MONTH and so_far < MONTH and gone >= 3 and f"{mon}:heading" not in sent:
+        return ("heading", f"Cloudflare runs are heading for about {heading:,} this month ({so_far:,} so far), past the "
+                           f"{MONTH:,} included: about ${cost(heading):.2f} extra at this pace.")
+    return None
+
+
+CPU = """query($account: String!, $since: Time!, $until: Time!) {
+  viewer { accounts(filter: {accountTag: $account}) {
+    workersInvocationsAdaptive(limit: 50, filter: {datetime_geq: $since, datetime_lt: $until}) { sum { cpuTimeUs } } } } }"""
+
+
+def cpu_ms(since):
+    """The Workers' CPU milliseconds since then (Workers Paid includes 30 million a month), or None if not read."""
+    token, account = os.environ.get("CLOUDFLARE_API_TOKEN"), os.environ.get("CLOUDFLARE_ACCOUNT_ID")
+    if not token or not account or os.environ.get("CF_USAGE_MOCK"):
+        return None
+    body = json.dumps({"query": CPU, "variables": {"account": account, "since": since.isoformat(),
+                                                   "until": datetime.now(timezone.utc).replace(microsecond=0).isoformat()}}).encode()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(API, data=body, headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"}), timeout=30) as r:
+            d = json.load(r)
+        return sum(int((g.get("sum") or {}).get("cpuTimeUs") or 0) for g in d["data"]["viewer"]["accounts"][0]["workersInvocationsAdaptive"]) // 1000
+    except Exception:
+        return None
 
 
 if __name__ == "__main__":

@@ -261,6 +261,12 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   substring(http.request.uri.path, 1, 4), "/data/billpage/")`. **A new place with a three-letter code goes in both
   rules.** tools/uptime.py fetches a state's and each city's bill page as a browser every hour.
 
+- **Workers Paid (2026-12-26, the owner):** the account moved to Workers Paid ($5 a month): no daily limit; 10 million
+  runs a month included across Workers and Pages Functions, then $0.30 a million; 30 million CPU ms, then $0.02 a million.
+  The owner still wants usage watched: cf_usage.py now gives each run's summary the month so far and its projection
+  (and the Workers' CPU time), and emails once a month when the month heads past 10 million, once each at 10, 15 and 20
+  million (with the cost past the allowance), and once a day on a surge (today past 300,000, or heading past it at the last
+  hour's rate, with the networks and browser names). The steps and limits below are the free plan's, kept for the record.
 - **The usage watch (2026-12-14, the owner):** .github/workflows/usage-watch.yml runs tools/cf_usage.py every 30 minutes
   and fails (GitHub emails the owner) once a day at each of 25% (before noon UTC), 50%, 75% and 90% (since 2026-12-25) of the 100,000 runs. Each
   run's summary and each email name the last hour's top networks on bill pages, leaving out verified crawlers and
