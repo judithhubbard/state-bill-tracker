@@ -3672,8 +3672,10 @@ def bills_by_member(inputs, legs):
     """{member's id: [(number, status row), ...]}, newest action first: the bills each sitting member sponsors."""
     slugs = {f'{l["slug"]}/': l["id"] for l in legs if l.get("slug")}
     cache, out = {}, defaultdict(list)
-    for i, lead, row, *rest in inputs["rows"]:
-        for cell in (rest[-1] or []):
+    for r in inputs["rows"]:
+        lead, row = r[1], r[2]
+        # (The sponsors are the row's twelfth item, sponsor_cells(): not its last, since letter_of() follows, 2026-12-27.)
+        for cell in ((r[11] if len(r) > 11 else None) or []):
             k = tuple(cell)
             if k not in cache:
                 cache[k] = slugs.get(status_sponsors([cell], legs)[0][2])
