@@ -188,7 +188,10 @@ def wanted(s, today):
     # (Not only the last 183 days, 2026-12-14: Tennessee's, Oklahoma's and Maine's 2025-26 sessions ended in the spring
     # and still had bills LegiScan's copy left behind. Every session ending this year or last; a file downloads only when
     # Open States has changed it, so a finished session costs nothing once read.)
-    return s.get("classification", "primary") == "primary" and (not end or int(end[:4]) >= today.year - 1)
+    # (A blank classification is a regular session: Open States leaves Oklahoma's and Maine's blank, and names special
+    # sessions apart, "2023S1", which session_key() leaves out. Read as not primary until 2026-12-27, Oklahoma's files
+    # were never downloaded.)
+    return (s.get("classification") or "primary") == "primary" and (not end or int(end[:4]) >= today.year - 1)
 
 
 def fetch_state(st, deadline):
@@ -215,9 +218,14 @@ def fetch_state(st, deadline):
             return
         files = state.setdefault("files", {})
         done = True
+        idents = {s.get("identifier") for s in sessions}
         for s in sessions:
             key = session_key(st, s.get("identifier"))
             if key is None or not wanted(s, today):
+                continue
+            # (Oklahoma: the even year's file holds the whole Legislature, both years; the odd year's, a part, is read
+            # only while the even year's isn't listed.)
+            if st == "ok" and int(s["identifier"]) % 2 and str(int(s["identifier"]) + 1) in idents:
                 continue
             dl = next((d for d in s.get("downloads") or [] if d.get("data_type") == "csv"), None)
             if not dl:
