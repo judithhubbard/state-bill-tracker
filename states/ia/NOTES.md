@@ -6,7 +6,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   2023-24) makes the first copy of every bill from Open States, and `states/ia/fetch.py` reads legis.iowa.gov's history
   pages (a request every 6 seconds; on GitHub the site's bot check ends each run after about 45 requests, so the official
   record replaces Open States' a few hundred bills a week; never fetch the site from the owner's computer), the
-  Disposition of Bills lists, members, committees, roll-call PDFs and the LSA's explanations; `python3 states/ia/contacts.py`
+  Disposition of Bills lists, the All Bills list, members, committees, roll-call PDFs and the LSA's explanations; `python3 states/ia/contacts.py`
   runs after it (states.json). A page per two-year General Assembly (`YEARS = 2`; 2025 is the 91st): bills carry over from
   the first year's session to the second's, numbers run on (the second year's from HF 2000/SF 2000); laws are chapters of
   each year's Iowa Acts, the second year's numbered from 1001 ("46 of 2025", "1056 of 2026"). `states/ia/convert.py`: a
@@ -202,3 +202,13 @@ read (66 to go, mostly House days of 2023-24); about 75 requests, a few days of 
 joins at the front. The checks (journals.py `checks()`, run by data_check): every roll call adds up to its house (100,
 50; up to 3 fewer for vacancies: the Senate's 49 on HF 2801 of October 2026), few left out, names tied to seats, and
 agreement with Open States where both have the vote.
+
+**The first copy without Open States' API (2026-12-27, for Pro):** the API is for research and civic use only. From the
+92nd General Assembly (2027) on, openstates.py no longer copies a General Assembly (`LAST_API = 2025`); a bill's first
+record comes instead from the Legislature's own All Bills page (/legislation/findLegislation/allbills?ga=91: one
+server-built table of every bill with its title, companion, similar bills and sponsor; fetch.py's `all_bills()`, one
+request a run, data/ia/<year>/all_bills.json) with the Disposition of Bills' last action and date (convert.py's
+`from_list()`, source "list"), until its history page is read. Checked on 2023-24 and 2025-26: every title the same as the
+history pages' (2,501 and 3,048 bills), the lead sponsor the same but for name forms the seat matching already reads ("A.
+MEYER" / "Meyer, A"); 2025-26 built from the lists alone: 2,758 records, 370 laws, as from the pages.
+
