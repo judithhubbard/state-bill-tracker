@@ -202,7 +202,9 @@ Matched 2026-12-18 (data_check's check_law_list(), on the main checkout's LegiSc
 The owner's plan of 2026-12-27 to leave LegiScan (its terms bar reselling its data; notes/todo.md, "Before Pro"):
 Rhode Island from Open States' public-domain CSV bulk files plus the General Assembly's own roll calls, run side by side
 with LegiScan's copy and switched when the 2027 session opens (profile.py's `SOURCE`, `RI_SOURCE=openstates` for a test
-build). The LegiScan job runs both: `states/ri/openstates_source.py` (once a day, data/ri/openstates/<year>/ in LegiScan's
+build). Finished sessions stay on LegiScan's copy (`LEGISCAN_KEPT` = 2023-26: already downloaded, CC BY, whole, with
+its committee roll calls and Open States' lines merged in), so the switch changes the 2027 session on. The LegiScan job
+runs both: `states/ri/openstates_source.py` (once a day, data/ri/openstates/<year>/ in LegiScan's
 folder shape, as Maine's; it also writes the history-lines file states/openstates_actions.py used to write for Rhode
 Island) and `states/ri/rollcalls.py` (data/ri/rollcalls.json, 10 minutes a run; its first copy of 2023-26 takes about
 three days of runs). The shared table and people reading is states/openstates_tables.py (Maine's too).
