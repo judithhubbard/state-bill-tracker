@@ -709,6 +709,13 @@ async function personPage(request, env, url, st, slug, tail) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // (Pages' own address sends what the Function answers to the site's: ClaudeBot and GPTBot read bill pages there,
+    // where the stored copies and crawler rules (statebilltracker.org's zone) don't apply, so each was a run of this
+    // Function: 513,000 in a day, 2026-12-27. Only that address: preview deployments' (<hash>.statebilltracker.pages.dev)
+    // still answer; files the Function doesn't take (data, scripts) are served there as before.)
+    if (url.hostname === "statebilltracker.pages.dev") {
+      return new Response(null, { status: 301, headers: { location: `https://statebilltracker.org${url.pathname}${url.search}`, "cache-control": "public, max-age=86400" } });
+    }
     const fm = FEED.exec(url.pathname);
     if (fm) return NAMES[fm[2]] ? stateFeed(env, url, fm[1], fm[2]) : env.ASSETS.fetch(request);
     if (url.pathname === "/sitemap-lists.xml" && LISTS) return listsSitemap();

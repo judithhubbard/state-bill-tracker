@@ -261,6 +261,11 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   substring(http.request.uri.path, 1, 4), "/data/billpage/")`. **A new place with a three-letter code goes in both
   rules.** tools/uptime.py fetches a state's and each city's bill page as a browser every hour.
 
+- **statebilltracker.pages.dev redirects (2026-12-27):** the Function sends any request on Pages' own address to the same
+  path on statebilltracker.org (301), first thing in lists_pages/bill_worker.js's fetch(). ClaudeBot and GPTBot were reading
+  bill pages there, where the zone's stored-copy rules and crawler rules don't apply: 513,000 Function runs in a day,
+  invisible in the zone's analytics (found with `wrangler pages deployment tail <id>`). Only that host: preview deployments
+  still answer, and static files (data, scripts) are still served there for the tools that read them.
 - **Workers Paid (2026-12-26, the owner):** the account moved to Workers Paid ($5 a month): no daily limit; 10 million
   runs a month included across Workers and Pages Functions, then $0.30 a million (the billing month runs from the 27th: cf_usage.py's BILL_DAY); 30 million CPU ms, then $0.02 a million.
   The owner still wants usage watched: cf_usage.py now gives each run's summary the month so far and its projection
