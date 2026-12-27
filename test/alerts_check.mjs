@@ -272,6 +272,27 @@ ok((await call("/emails/signup", { email: "ann@example.com", bills: [] }, { ip: 
   ok(sent.length === 1, "one note a day");
   ok(db.prepare("SELECT n FROM hits WHERE k = ?").get(`short${today}:people`)?.n === 1, "kept for the readership page");
 }
+// The executive's letter posted after the veto (2026-12-27, the owner): news once, the morning it first shows; not when it
+// comes with the veto itself, and not the first morning a bill is read.
+{
+  db.exec("DELETE FROM people; DELETE FROM bills; DELETE FROM lists; DELETE FROM steps; DELETE FROM hits; DELETE FROM info; DELETE FROM states");
+  db.prepare("INSERT INTO people (id, email, created, often, last_sent, stars) VALUES ('p2', 'ann@example.com', 0, 'd', 0, 1)").run();
+  for (const b of ["S9", "S10"]) db.prepare("INSERT INTO bills (person, bill, since) VALUES ('p2', ?, 0)").run(`ny:2025:${b}`);
+  const L = "The governor’s veto letter is posted";
+  files = { ny: { 2025: { p: "./", bills: { S9: { n: "S9", t: "Nine", m: [["veto", iso(t0 + 40 * D), "The governor vetoed it"]] }, S10: { n: "S10", t: "Ten", m: [], x: ["gov", "x"] } } } } };
+  await run(45);
+  sent = [];
+  files.ny[2025].bills.S9.v = L;
+  await run(46);
+  const e = sent[0] || { subject: "", text: "" };
+  ok(sent.length === 1 && e.subject === "NY S 9 has its veto letter" && e.text.includes(`${L},`), `the letter's email: ${e.subject} | ${e.text.slice(0, 200)}`);
+  await run(47);
+  ok(sent.length === 1, "the letter is told once");
+  files.ny[2025].bills.S10 = { n: "S10", t: "Ten", m: [["veto", iso(t0 + 48 * D), "The governor vetoed it"]], v: L };
+  await run(48);
+  const f = sent[1] || { subject: "", text: "" };
+  ok(sent.length === 2 && /vetoed/.test(f.subject) && !f.text.includes(L), `a letter with the veto is the veto's email: ${f.subject}`);
+}
 fs.rmSync(tmp, { recursive: true });
 console.log(bad ? `alerts_check: ${bad} FAILED` : "alerts_check: OK");
 process.exit(bad ? 1 : 0);

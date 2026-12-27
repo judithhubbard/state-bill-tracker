@@ -3320,6 +3320,14 @@ def follow_targets(session, recs):
     return out
 
 
+def letter_of(r):
+    """The executive's letter on the record, for the bill emails (write_moves()): "veto" (its veto letter: vetoed, or
+    passed over the veto), "sign" (a signing memo: New York's approval memos) or ""."""
+    if r.get("vetoMemo") and (r["stage"] == 6 or (r["stage"] == 5 and (r.get("keyDates") or [""] * 7)[6:7] != [""])):
+        return "veto"
+    return "sign" if r["stage"] == 5 and r.get("memo") else ""
+
+
 def status_inputs(session, recs, agenda_of=None, later_of=None, texts=None, into_of=None, party_of=None):
     """What write_status() reads from a session's records: {"rows": [[record index, number, its row's first seven
     columns, the day it went to the governor, its committee meetings ([[when, committee]], all of them: write_status()
@@ -3345,7 +3353,7 @@ def status_inputs(session, recs, agenda_of=None, later_of=None, texts=None, into
         rows.append([i, lead, [r["nums"][0], r["title"][:140], r["stage"], r["last"] or "", (acts[-1][1] if acts else "")[:120],
                                r["comm"] or "", "const" if "const" in (r["topics"] or []) else ""], deliv, meets, flags, later,
                      r["nums"][1] if len(r["nums"]) > 1 else "", into_of.get(i, ""), differ_words(r), sponsor_class(r, party_of or {}),
-                     sponsor_cells(r, party_of or {})])
+                     sponsor_cells(r, party_of or {}), letter_of(r)])
         for n in r["nums"][1:]:
             alias[base(n)] = lead
         # (Minnesota's special-session bills were "HFS16" until 2026-12-10, now "HFXA16" (states/special.py): the old
@@ -3442,10 +3450,16 @@ def write_moves(session, inputs, page, labels, keep=True):
     for n, lead in inputs["alias"].items():
         other[lead].append(n)
     bills, ended, end_day = {}, [], ""
-    for i, lead, row, deliv, meets, *_ in inputs["rows"]:
+    # (A bill signed or vetoed in the last 120 days that has the executive's letter stays in the file, "v", so the emails
+    # can say when the letter is posted, weeks later in some states; 2026-12-27, the owner. Words: "The governor's veto
+    # letter is posted".)
+    recent = (date.today() - timedelta(days=120)).isoformat()
+    words = {"veto": f"The {GOV_SLUG}’s veto letter is posted", "sign": f"The {GOV_SLUG}’s signing memo is posted"}
+    for i, lead, row, deliv, meets, *rest in inputs["rows"]:
         mv = labels[i][5] if len(labels[i]) > 5 and labels[i][5] else [[], None, ""]
         ahead = [m for m in meets if m[0][:10] >= today]
-        if not mv[0] and not ahead:
+        letter = rest[7] if len(rest) > 7 and (row[3] or "") >= recent else ""
+        if not mv[0] and not ahead and not letter:
             continue
         # (A bill whose only step is dying with its session, "ended", is only a number in "e": [day, "S1 S2 A5786 ..."],
         # its other numbers too: when a session ends, most of its bills die at once, and their titles would make the file
@@ -3461,7 +3475,7 @@ def write_moves(session, inputs, page, labels, keep=True):
         full = ((inputs.get("seo") or {}).get(lead) or [""])[0] or row[1]
         bills[lead] = {"n": row[0], "t": html.unescape(full), "m": mv[0],
                        **({"a": ahead} if ahead else {}), **({"x": mv[1]} if mv[1] else {}), **({"d": mv[2]} if mv[2] else {}),
-                       **({"o": other[lead]} if other.get(lead) else {})}
+                       **({"o": other[lead]} if other.get(lead) else {}), **({"v": words[letter]} if letter else {})}
     path = os.path.join(GITHUB, "data", "moves.json")
     try:
         out = json.load(open(path))

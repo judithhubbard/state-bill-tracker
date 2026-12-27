@@ -367,7 +367,15 @@ async function readState(env, st, today, now) {
     const fresh = had[key] && !(had[key].o || []).length && (x.o || []).length;
     for (const [kind, day, words] of x.m) (fresh && day < isoDay(now - 2 * DAY) ? old : steps).push([`${key}|${kind}|${TERMINAL[kind] ? "" : day}${kind === "pass" ? words : ""}`, key, kind, day, words]);
     for (const [when, comm] of x.a || []) steps.push([`${key}|agenda|${comm}|${when.slice(0, 10)}`, key, "agenda", when.slice(0, 10), comm]);
-    infos.push([key, JSON.stringify({ o: x.o || [], n: x.n, t: x.t, x: x.x || null, d: x.d || "", a: x.a || [], u: `${SITE}/${st}/bill/${ses.p === "./" ? "" : `${s}/`}${num}` })]);
+    // (The executive's letter, "v" (build_data.py's write_moves(): "The governor’s veto letter is posted"), news when it
+    // wasn't there the morning before; 2026-12-27, the owner. Not when it came with the signing or veto itself, the same
+    // email's news already (taken in as seen), nor for a bill not read before, nor one read before "v" was kept (no "v" at
+    // all: the first morning would have told of every letter already posted).)
+    if (x.v && had[key] && had[key].v === "") {
+      const with_ = x.m.some(([kind, day]) => (kind === "law" || kind === "veto") && day >= isoDay(now - 2 * DAY));
+      (with_ ? old : steps).push([`${key}|memo|`, key, "memo", today, x.v]);
+    }
+    infos.push([key, JSON.stringify({ o: x.o || [], v: x.v || "", n: x.n, t: x.t, x: x.x || null, d: x.d || "", a: x.a || [], u: `${SITE}/${st}/bill/${ses.p === "./" ? "" : `${s}/`}${num}` })]);
   }
   const put = (list, seen) => env.DB.prepare("INSERT OR IGNORE INTO steps (key, bill, kind, day, words, seen) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]'), json_extract(value, '$[3]'), json_extract(value, '$[4]'), ?2 FROM json_each(?1)").bind(JSON.stringify(list), seen);
   // (Many meetings gone at once is more likely a failed agenda download than cancelations: none are said, and they're looked

@@ -52,8 +52,8 @@ const date = (d, long) => new Date(`${d.slice(0, 10)}T12:00:00Z`).toLocaleDateSt
 const clock = (w) => { const m = /T(\d\d):(\d\d)/.exec(w || ""); if (!m || m[1] + m[2] === "0000") return ""; const h = +m[1]; return ` at ${h % 12 || 12}${m[2] === "00" ? "" : `:${m[2]}`} ${h < 12 ? "a.m." : "p.m."}`; };
 const committee = (c) => (/\bfloor\b|committee|calendar/i.test(c) ? c : `${c} Committee`);
 // Which step is the biggest news (the smallest number), for the subject and a bill's order.
-const RANK = { law: 0, veto: 1, override: 2, voters: 3, gov: 4, pass: 5, fail: 6, agree: 7, died: 8, ended: 8, agenda: 9, moved: 9, off: 9, comm: 10, amend: 11 };
-const rank = (s) => RANK[s.kind] ?? 12;
+const RANK = { law: 0, veto: 1, override: 2, voters: 3, gov: 4, pass: 5, fail: 6, agree: 7, died: 8, ended: 8, agenda: 9, moved: 9, off: 9, comm: 10, amend: 11, memo: 12 };
+const rank = (s) => RANK[s.kind] ?? 13;
 const NAMES = { us: "Congress", dc: "DC" };
 const spaced = (n) => n.replace(/^([A-Z]+)(\d)/, "$1 $2");
 // (As the site writes it, lists_pages/billfacts.js's numText(): Maine's "HLD307" is LD 307, Vermont's "SPR3" PR 3, and a
@@ -76,6 +76,7 @@ function sentence(s, b) {
     const where = /floor/i.test(c) ? `${c} calendar` : `${committee(c)} agenda`;
     return s.kind === "moved" ? `It’s now on the ${where} for ${date(s.day, true)}${m ? clock(m[0]) : ""}, not ${date(was)}.` : `It’s no longer on the ${where} for ${date(s.day, true)}.`;
   }
+  // (The executive's letter posted after the signing or veto: "The governor’s veto letter is posted, Dec 29."; 2026-12-27.)
   if (s.kind !== "agenda") return `${s.words.replace(/[.…]+$/, "").replace(/^Approved with changes$/, "Approved by committee with changes")}, ${date(s.day)}.`;
   const m = (b.a || []).find(([w, c]) => c === s.words && w.slice(0, 10) === s.day);
   const when = `${date(s.day, true)}${m ? clock(m[0]) : ""}`;
@@ -84,7 +85,8 @@ function sentence(s, b) {
 }
 const SUBJECT = { law: "became law", veto: "was vetoed", gov: "is on the governor’s desk", voters: "was decided by the voters", fail: "failed a vote", agree: "has a new final version", died: "died",
   agenda: "has a date", moved: "has a new date", off: "is no longer on an agenda", ended: "died when the session ended", comm: "had a committee vote", amend: "was changed", override: "had a veto override vote" };
-const about = (s) => (s.kind === "pass" ? mid(s.words) : s.kind === "gov" && /president|mayor/i.test(s.words) ? `went to ${/president/i.test(s.words) ? "the president" : "the mayor"}` : s.kind === "override" && /fail/i.test(s.words) ? "had a veto override fail" : SUBJECT[s.kind] || "moved");
+const about = (s) => (s.kind === "pass" ? mid(s.words) : s.kind === "gov" && /president|mayor/i.test(s.words) ? `went to ${/president/i.test(s.words) ? "the president" : "the mayor"}` : s.kind === "override" && /fail/i.test(s.words) ? "had a veto override fail"
+  : s.kind === "memo" ? (/veto/.test(s.words) ? "has its veto letter" : "has its signing memo") : SUBJECT[s.kind] || "moved");
 // The one thing to do, on the bill's page: none once the bill is decided.
 function action(b) {
   const meet = (b.a || []).find(([w, c]) => !/floor/i.test(c));
@@ -110,7 +112,7 @@ export function alertMail(to, bills, key, today, added = [], who = {}) {
     // (The whole title, but for the few that run on past 400 characters: ended at a whole word.)
     if (b.t.length > 400) b.t = `${b.t.slice(0, 400).replace(/\s+\S*$/, "").replace(/[,;:]$/, "")}…`;
     b.steps.sort((x, y) => rank(x) - rank(y) || y.day.localeCompare(x.day));
-    b.over = b.steps.some((s) => ["law", "veto", "died", "ended", "voters"].includes(s.kind)) && !(b.x && b.x[0]);
+    b.over = b.steps.some((s) => ["law", "veto", "died", "ended", "voters", "memo"].includes(s.kind)) && !(b.x && b.x[0]);
     b.act = b.over ? "" : action(b);
     if (b.st === "us") b.act = b.act.replace("the governor", "the president").replace("your legislator", "your member of Congress");
     if (b.st === "dc") b.act = b.act.replace("the governor", "the mayor").replace("your legislator", "your councilmember");
