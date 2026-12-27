@@ -34,7 +34,8 @@ DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 TODAY = date.today()
 YEAR = TODAY.year
-FIRST = (YEAR if YEAR % 2 else YEAR - 1) - 2  # the first year of the General Assembly before this one
+FIRST = (YEAR if YEAR % 2 else YEAR - 1) - 2
+LAST_API = 2025  # the last General Assembly (its first year) copied from the Open States API  # the first year of the General Assembly before this one
 DELAY = 6.0
 DAILY_MAX = int(os.environ.get("OPENSTATES_IA_DAILY") or 100)
 INCLUDE = ["sponsorships", "actions", "votes", "versions", "abstracts", "sources", "related_bills"]
@@ -188,6 +189,11 @@ def main():
     stopped = ""
     try:
         for first in (YEAR if YEAR % 2 else YEAR - 1, FIRST):  # this General Assembly first
+            # (From the 92nd General Assembly, 2027, the first copy comes from the Legislature's All Bills and
+            # Disposition of Bills lists (fetch.py's all_bills(), 2026-12-27): no Open States API, which is for
+            # research and civic use only, so nothing in a paid tier rests on it.)
+            if first > LAST_API:
+                continue
             session(first)
     except Stop as e:
         stopped = str(e)

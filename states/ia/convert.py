@@ -132,8 +132,10 @@ def sessions():
     out = []
     for f in sorted(os.listdir(P.DATA)) if os.path.isdir(P.DATA) else []:
         # A General Assembly of this year or later counts from its first bills (prefiled ones); an older one from 500.
+        # (Since 2026-12-27 also from the All Bills list alone: a new General Assembly's first copy, fetch.py's all_bills().)
         if re.fullmatch(r"\d{4}", f) and int(f) % 2 and len(glob.glob(os.path.join(P.DATA, f, "openstates", "*.json"))
-                                                              + glob.glob(os.path.join(P.DATA, f, "bills", "*.html"))) \
+                                                              + glob.glob(os.path.join(P.DATA, f, "bills", "*.html"))
+                                                              + list((load(os.path.join(P.DATA, f, "all_bills.json"), {}) or {}).get("bills") or [])) \
                 > (0 if int(f) >= datetime.now().year else 500):
             out.append(int(f))
     _CACHE["sessions"] = out
@@ -283,6 +285,31 @@ def from_openstates(session, k):
             "source": "openstates", "votes": d.get("votes") or [], "subject": d.get("subject") or []}
 
 
+def from_list(session, k):
+    """A bill's first record from the Legislature's own lists, before its history page is read (states/ia/fetch.py's
+    all_bills(), 2026-12-27): the All Bills page's title and sponsor, and the Disposition of Bills' last action as its
+    one line. Replaces the Open States API's first copy from the 92nd General Assembly (2027) on."""
+    ab = (_all_bills(session).get(k)) or {}
+    li = listing(session).get(k) or {}
+    if not ab.get("title"):
+        return None
+    line = re.sub(r"\s*\b([HS])\.J\. [\d/]+\.?$", "", li.get("last") or "").rstrip()
+    jm = re.search(r"\b([HS])\.J\. [\d/]+\.?$", li.get("last") or "")
+    if line and not line.endswith("."):
+        line += "."
+    acts = [(li.get("date") or "", jm.group(1) if jm else "", line)] if line and li.get("date") else []
+    sponsors = split_names(re.sub(r"^By\s+", "", ab.get("sponsor") or ""))
+    return {"key": k, "title": tidy(ab["title"]), "sponsors": sponsors, "actions": acts, "chapter": None,
+            "source": "list", "votes": [], "subject": []}
+
+
+def _all_bills(session):
+    k = (session, "all_bills")
+    if k not in _CACHE:
+        _CACHE[k] = (load(os.path.join(folder(session), "all_bills.json"), {}) or {}).get("bills") or {}
+    return _CACHE[k]
+
+
 def section(session, k, prefer="page"):
     """A bill's history in one shape: its page section when there is one (with Open States' roll calls and sponsors kept
     alongside), else its Open States record."""
@@ -300,7 +327,7 @@ def section(session, k, prefer="page"):
                 pg["chapter"] = o["chapter"]
             if not pg["title"] and o:
                 pg["title"] = o["title"]
-        _CACHE[ck] = pg or o
+        _CACHE[ck] = pg or o or (from_list(session, k) if prefer == "page" else None)
     return _CACHE[ck]
 
 
@@ -1465,7 +1492,8 @@ def checks(session):
             "chapters missing": gaps, "chapters twice": dup, "enrolled lists": enrolled,
             "stuck at 3-4": sorted(r["nums"][0] for r in recs if r["stage"] in (3, 4) and "const" not in r["topics"]),
             "stages": dict(sorted(Counter(r["stage"] for r in recs).items())), "records": len(recs),
-            "from pages": sum(r["source"] == "page" for r in recs), "from Open States": sum(r["source"] == "openstates" for r in recs)}
+            "from pages": sum(r["source"] == "page" for r in recs), "from Open States": sum(r["source"] == "openstates" for r in recs),
+            "from the lists only": sum(r["source"] == "list" for r in recs)}
 
 
 def compare(session):

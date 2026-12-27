@@ -307,6 +307,50 @@ def read_lists(ga, folder, state):
     return True
 
 
+def all_bills(ga, folder, state):
+    """The General Assembly's "All Bills" page (/legislation/findLegislation/allbills?ga=92: one server-built table of
+    every bill, study bill and resolution with its title, companion, similar bills and sponsor) into all_bills.json:
+    {"ga": 92, "bills": {"HF100": {"title": ..., "sponsor": "MEGGERS", "companion": "SF2508", "similar": "..."}}}. With
+    the Disposition of Bills (last action and date), a bill's first record before its history page is read
+    (states/ia/convert.py's from_list()): since 2026-12-27, so the first copy needs no Open States API (Pro). One request,
+    every run for the current General Assembly, weekly for a finished one. False when unreadable (the last copy stays)."""
+    path = os.path.join(folder, "all_bills.json")
+    if os.path.exists(path) and ga < ga_of(YEAR) and not stale(state.get("all_bills")):
+        return True
+    if out_of_time():
+        return False
+    page = request(f"{SITE}/legislation/findLegislation/allbills?ga={ga}", f"{ga} all bills", "Bill Title")
+    if page is None:
+        return False
+    table = next((m.group(0) for m in re.finditer(r"<table\b.*?</table>", page, re.S) if "Bill Title" in m.group(0)), "")
+    if not table:
+        print(f"{ga} all bills: no table; kept the last copy", flush=True)
+        return False
+    heads = [text(h).lower() for h in re.findall(r"<th\b[^>]*>(.*?)</th>", table, re.S)]
+    col = lambda name: next((i for i, h in enumerate(heads) if h == name), None)
+    ib, it, ic, isim, isp = col("bill"), col("bill title"), col("companion"), col("similar"), col("sponsor")
+    bills = {}
+    for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>", table, re.S):
+        cells = re.findall(r"<td\b[^>]*>(.*?)</td>", row, re.S)
+        if ib is None or it is None or len(cells) <= max(ib, it):
+            continue
+        k = key_of(text(cells[ib]))
+        if not re.fullmatch(r"[A-Z]+\d+", k):
+            continue
+        get = lambda i: text(cells[i]) if i is not None and i < len(cells) else ""
+        bills[k] = {"title": get(it), "sponsor": get(isp), "companion": key_of(get(ic)) if get(ic) else "",
+                    "similar": get(isim)}
+    if not bills:
+        print(f"{ga} all bills: no rows read (columns {heads}); kept the last copy", flush=True)
+        return False
+    os.makedirs(os.path.join(folder, "lists"), exist_ok=True)
+    save_text(table, os.path.join(folder, "lists", "all_bills.html"))
+    save({"ga": ga, "bills": bills}, path)
+    state["all_bills"] = TODAY.isoformat()
+    print(f"{ga} all bills: {len(bills)} with titles", flush=True)
+    return True
+
+
 def history_part(page):
     """The history section of a bill history page."""
     a = page.find('<section class="grid_12 alpha omega">')
@@ -930,6 +974,7 @@ def main():
             os.makedirs(folder, exist_ok=True)
             if read_lists(ga, folder, state):
                 listed.append(ga)
+                all_bills(ga, folder, state)
                 save(state, os.path.join(folder, "state.json"))
             elif not exists and not os.listdir(folder):
                 os.rmdir(folder)  # a General Assembly not listed yet leaves nothing behind
