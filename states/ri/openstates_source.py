@@ -63,7 +63,7 @@ CSV_URL = "https://data.openstates.org/csv/latest/"
 PEOPLE_CSV = os.path.join(P.DATA, "openstates_people.csv")
 PEOPLE_URL = "https://data.openstates.org/people/current/ri.csv"
 # Bumped when the shape made here changes: every folder is made again from the saved tables.
-VERSION = 4
+VERSION = 6
 
 
 def key_of(ident):
@@ -217,7 +217,7 @@ def build(key, tables=None, db=None):
     family = {}
     for pid, hs in sat.items():
         p = persons[pid]
-        fam = (p.get("family") or (clean(p.get("name")).split() or [""])[-1]).lower()
+        fam = re.sub(r"[^a-z]", "", (p.get("family") or (clean(p.get("name")).split() or [""])[-1]).lower())
         for h in hs:
             family.setdefault((h, fam), set()).add(pid)
     name_ids = {}
@@ -232,7 +232,12 @@ def build(key, tables=None, db=None):
         if len(ids) == 1:
             return next(iter(ids))
         fam = re.sub(r",?\s+(?:Jr|Sr|II|III|IV)\.?$", "", clean(name)).split(",")[0].strip().lower()
-        fam = fam.split()[-1] if fam else ""
+        # (Letters only, the whole family name first: the reports' "Shallcross Smith" is Open States' "Shallcross-Smith".)
+        whole = re.sub(r"[^a-z]", "", fam)
+        if any(family.get((x, whole)) for x in ([h] if h else ["H", "S"])):
+            fam = whole
+        else:
+            fam = re.sub(r"[^a-z]", "", fam.split()[-1]) if fam else ""
         hits = set().union(*(family.get((x, fam), set()) for x in ([h] if h else ["H", "S"])))
         return next(iter(hits)) if len(hits) == 1 else None
     recs = {}
@@ -273,7 +278,9 @@ def build(key, tables=None, db=None):
         # (The house from who voted: Open States files some of the House's votes on Senate bills under the Senate, S 1145
         # of 2025's 60-0 on 2025-06-20; else from the organization; a roll call of more than 38 is the House's.)
         seats = collections.Counter(h for _, _, pid in v["people"] if pid and len(sat.get(pid) or ()) == 1 for h in sat[pid])
-        h = seats.most_common(1)[0][0] if seats else ("H" if sum(v["counts"].values()) > 38 else house_of_vote.get(v["org"]))
+        # (More than the Senate's 38 is the House whatever the ids say: two of the House's 75 on H 7220 of 2024-06-05 carry
+        # senators' ids, 178 such roll calls of 2024.)
+        h = "H" if sum(v["counts"].values()) > 38 else (seats.most_common(1)[0][0] if seats else house_of_vote.get(v["org"]))
         if v["bill"] not in number or not h:
             continue
         members = []

@@ -236,12 +236,15 @@ def merge(key, rolls, bid_of, hist_of, sat, persons, match, person, db=None):
             continue
         members = []
         for v, name in r["votes"]:
+            if name.lower() == "vacant":  # (an empty seat, listed "NV Vacant")
+                continue
             pid = presiding.get(name.lower()) or match(name, h) or f"ri:{h}:{name}"
             person(pid, h, name)
             members.append({"people_id": pid, "vote_id": {"Y": 1, "N": 2}.get(v, 3),
                             "vote_text": {"Y": "Yea", "N": "Nay"}.get(v, "NV")})
-        roll = {"date": r["date"], "desc": desc_of(r), "yea": r["yea"], "nay": r["nay"], "nv": r["nv"] + r["recused"],
-                "absent": 0, "total": r["yea"] + r["nay"] + r["nv"] + r["recused"], "passed": int(r["yea"] > r["nay"]),
+        vac = sum(1 for _, name in r["votes"] if name.lower() == "vacant")
+        roll = {"date": r["date"], "desc": desc_of(r), "yea": r["yea"], "nay": r["nay"], "nv": r["nv"] + r["recused"] - vac,
+                "absent": 0, "total": r["yea"] + r["nay"] + r["nv"] + r["recused"] - vac, "passed": int(r["yea"] > r["nay"]),
                 "chamber": h, "chamber_id": 0, "official": f"{SITE}{FOLDER[h]}/votereport.asp?id={k[1:]}"}
         for bid in dict.fromkeys(targets):
             out.append(((r["date"], h, r["seq"], k), dict(roll, bill_id=bid), members))
