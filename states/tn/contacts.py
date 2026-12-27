@@ -66,13 +66,19 @@ def phone(x):
 
 
 def build(session):
-    folder = L.folders(P.DATA)[session]
-    ls = L.people(folder)
-    by_seat = {}
-    for p in ls.values():
-        h, d = L.person_house(p), L.district_of(p)
-        if h and d:
-            by_seat.setdefault(f"{h}:{d}", []).append(p)
+    from states.tn.convert import RULES
+    # (Ids from the source the bills are built from, profile.py's SOURCE, so the roll calls' voters find their seats;
+    # phones, offices and biography links from LegiScan's people while its copy of the session is here.)
+    def seats(folder):
+        out = {}
+        for p in L.people(folder).values():
+            h, d = L.person_house(p), L.district_of(p)
+            if h and d:
+                out.setdefault(f"{h}:{d}", []).append(p)
+        return out
+    by_seat = seats(RULES.session_folders()[session])
+    kept = L.folders(P.DATA).get(session)
+    ls_seat = seats(kept) if kept else {}
     now = session >= P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
     # The last session's contacts: a General Assembly's LegiScan people come with its first bills, before most members
     # have a record there (the 115th's, November 2026: 22 of 131 with a phone), so a member in the same seat keeps the
@@ -90,7 +96,8 @@ def build(session):
         h = "S" if o["current_chamber"] == "upper" else "H"
         sid = f"{h}:{int(o['current_district'])}"
         p = next((x for x in by_seat.get(sid, []) if last(x["name"]) == last(o["name"])), None) or {}
-        social = (p.get("bio") or {}).get("social") or {}
+        q = p if p.get("bio") else next((x for x in ls_seat.get(sid, []) if last(x["name"]) == last(o["name"])), None) or {}
+        social = (q.get("bio") or {}).get("social") or {}
         tel = phone(social.get("capitol_phone"))
         party = o.get("current_party") or {"D": "Democratic", "R": "Republican"}.get(p.get("party"), "")
         people[sid] = {
@@ -183,7 +190,8 @@ def main(session):
     if session % 2 and elected(session) and balance.in_office_from("tn", session) <= date.today() \
             and stale(session) and sitting(session) is not None:
         return  # a General Assembly's members in office while Open States still names the last one's
-    if session not in L.folders(P.DATA):
+    from states.tn.convert import RULES
+    if session not in RULES.session_folders():
         return
     out = build(session)
     if len(out["people"]) < 120:
@@ -192,7 +200,7 @@ def main(session):
     json.dump(out, open(path, "w"), indent=1, ensure_ascii=False)
     ppl = out["people"].values()
     print(f"{path}: {len(out['people'])} legislators ({sum(1 for p in ppl if p['email'])} with email, "
-          f"{sum(1 for p in ppl if p['phone'])} with a phone, {sum(1 for p in ppl if p['id'])} matched to LegiScan), "
+          f"{sum(1 for p in ppl if p['phone'])} with a phone, {sum(1 for p in ppl if p['id'])} matched to the roll calls' people), "
           f"leaders {sorted(out['leaders'])}")
 
 
@@ -202,7 +210,8 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         main(int(sys.argv[1]))
     else:
-        have = sorted(L.folders(P.DATA))
+        from states.tn.convert import RULES as _R
+        have = sorted(_R.session_folders())
         now = [s for s in have if s <= datetime.now().year]
         # (and a General Assembly elected in November, in office before LegiScan has its session: sitting())
         seated_now = [y + 1 for y in range(2026, datetime.now().year + 1) if os.path.exists(ELECTED.format(y))]

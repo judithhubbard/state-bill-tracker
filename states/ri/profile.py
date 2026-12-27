@@ -29,6 +29,11 @@ TITLES = {"S": "Sen.", "H": "Rep."}
 SOURCE = os.environ.get("RI_SOURCE") or "legiscan"
 
 
+# Finished sessions kept on LegiScan's copy whatever SOURCE says (already downloaded, CC BY; convert.py's
+# session_folders()), with Open States' lines merged in: they're whole there, with the committee roll calls Open States' files lack.
+LEGISCAN_KEPT = {2023, 2024, 2025, 2026}
+
+
 def legiscan_on():
     return SOURCE == "legiscan"
 

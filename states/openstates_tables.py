@@ -5,7 +5,8 @@ dict, and who each Open States person id is.
 
 - tables_of() / tables_from_zip(): {"bills": {ocd-bill id: {identifier, title, abstract, classification, subject, org,
   session, actions [[order, date, org class, description, classifications]], sponsors [[name, person id, primary,
-  classification]], versions [[note, classification, date, [urls]]]}}, "votes": {ocd-vote id: {identifier, motion, date,
+  classification]], versions [[note, classification, date, [urls]]], related [[identifier, relation type]] where the file
+  has them}}, "votes": {ocd-vote id: {identifier, motion, date,
   result, org, bill, counts {option: n}, people [[option, name, person id]]}}}. An action's or vote's org is its
   organization's classification ("lower", "upper", "executive"; a committee's is its parent's, else "legislature").
 - people.json in the state's openstates folder: {"_meta": {"listing", "listed"}, "people": {id: {name, given, family,
@@ -90,6 +91,10 @@ def tables_of(opener):
         b = bills.get(a["bill_id"])
         if b is not None and a.get("abstract") and not b.get("abstract"):
             b["abstract"] = a["abstract"]
+    for r in rows("_bill_related_bills.csv"):
+        b = bills.get(r["bill_id"])
+        if b is not None:
+            b.setdefault("related", []).append([r.get("identifier") or "", r.get("relation_type") or ""])
     for a in rows("_bill_actions.csv"):
         b = bills.get(a["bill_id"])
         if b is not None:
@@ -242,3 +247,176 @@ def refresh_people(st, base, people_csv, wanted, deadline):
         print(f"{st} people: {n} read from the Open States people repository; {len([i for i in missing if i not in persons])} still unknown", flush=True)
     write_if_changed(os.path.join(base, "people.json"), db)
     return db
+
+
+# ---------------------------------------------------------------- LegiScan-shaped folders (Rhode Island, Tennessee)
+
+PARTY = {"Democratic": "D", "Republican": "R", "Independent": "I", "Green": "G", "Libertarian": "L"}
+
+
+def clean(t):
+    return re.sub(r"\s+", " ", (t or "").replace("\xa0", " ")).strip()
+
+
+def person_record(pid, p, lo, hi, house_hint):
+    """LegiScan's person shape for one Open States person in the legislature sitting from day lo to day hi: the seat
+    held then (the house voted in first, where the files give two), the party then."""
+    roles = [r for r in p.get("roles") or [] if r.get("type") in ("lower", "upper")]
+    within = [r for r in roles if (r.get("start_date") or "0000") <= hi and (r.get("end_date") or "9999") >= lo]
+    voted = {"H": "lower", "S": "upper"}.get(house_hint)
+    within.sort(key=lambda r: (r.get("type") == voted, r.get("start_date") or ""))
+    role = (within[-1:] or [r for r in roles if r.get("type") == voted][-1:] or roles[-1:] or [{}])[0]
+    house = {"lower": "H", "upper": "S"}.get(role.get("type")) or house_hint or ""
+    d = role.get("district") or ""
+    district = f"{house}D-{int(d):03d}" if d.isdigit() and house else ""
+    parties = [x for x in p.get("party") or [] if (x.get("start_date") or "0000") <= hi and (x.get("end_date") or "9999") >= lo] or (p.get("party") or [])[-1:]
+    party = PARTY.get((parties[-1] if parties else {}).get("name") or "", "")
+    name = clean(p.get("name"))
+    first, last = p.get("given") or "", p.get("family") or ""
+    if not last and name:
+        last = name.split()[-1]
+    if not first and name:
+        first = name.split()[0]
+    return {"people_id": pid, "name": name, "first_name": first, "middle_name": "", "last_name": last, "suffix": "",
+            "nickname": "", "party": party, "role": {"H": "Rep", "S": "Sen"}.get(house, ""), "district": district}
+
+
+def sat_in(persons, lo, hi):
+    """{person id: {"H", "S"}}: the houses each person held a seat in between days lo and hi."""
+    return {pid: {{"lower": "H", "upper": "S"}[r["type"]] for r in p.get("roles") or [] if r.get("type") in ("lower", "upper")
+                  and (r.get("start_date") or "0000") <= hi and (r.get("end_date") or "9999") >= lo} for pid, p in persons.items()}
+
+
+def write_folder(out_dir, bills, vote_files, recs, session, meta_in, version):
+    """The LegiScan-shaped folder (meta.json, bill/<number>.json, vote/<id>.json, people/<id>.json), each file written only
+    when it changed, files no longer made removed. Returns the number of files written or removed."""
+    from datetime import datetime
+    n = 0
+    os.makedirs(out_dir, exist_ok=True)
+    for kind, items in (("bill", {k: {"bill": v} for k, v in bills.items()}),
+                        ("vote", {str(k): {"roll_call": v} for k, v in vote_files.items()}),
+                        ("people", {re.sub(r"[^\w.-]", "_", pid.replace("ocd-person/", "")): {"person": p} for pid, p in recs.items()})):
+        d = os.path.join(out_dir, kind)
+        os.makedirs(d, exist_ok=True)
+        keep = set()
+        for name, obj in items.items():
+            keep.add(f"{name}.json")
+            n += write_if_changed(os.path.join(d, f"{name}.json"), obj)
+        for f in os.listdir(d):
+            if f.endswith(".json") and f not in keep:
+                os.remove(os.path.join(d, f))
+                n += 1
+    upd = meta_in.get("updated_at") or ""
+    try:
+        t = datetime.fromisoformat(upd.replace("Z", "+00:00")).timestamp() if upd else 0
+    except ValueError:
+        t = 0
+    meta = {"session": session, "source": "openstates", "file": meta_in.get("file") or "", "updated_at": upd,
+            "dataset_date": upd[:10], "masterlist_time": t, "bills": {}, "version": version}
+    return n + write_if_changed(os.path.join(out_dir, "meta.json"), meta)
+
+
+def folders(base):
+    """{session: folder} of the built sessions under base, as legiscan_convert.folders() gives LegiScan's: at least 100
+    bills, or any for a session starting this year or later."""
+    from datetime import date
+    out = {}
+    this_year = date.today().year
+    if not os.path.isdir(base):
+        return out
+    for name in os.listdir(base):
+        f = os.path.join(base, name)
+        if not (name.isdigit() and os.path.exists(os.path.join(f, "meta.json"))):
+            continue
+        n = len(os.listdir(os.path.join(f, "bill"))) if os.path.isdir(os.path.join(f, "bill")) else 0
+        if n >= (1 if int(name) >= this_year else 100):
+            out[int(name)] = f
+    return dict(sorted(out.items()))
+
+
+def tables_path(base, key):
+    return os.path.join(base, f"tables_{key}.json.gz")
+
+
+def lines_file(st, key, tables, session_name):
+    """data/<st>/openstates/<key>.json.gz in states/openstates_actions.py's shape (its merge() reads it while LegiScan's
+    copy is the source)."""
+    from states import openstates_actions as OSA
+    bills = {}
+    for b in tables["bills"].values():
+        bills[OSA.norm(st, b["identifier"])] = [[day[:10], {"lower": "H", "upper": "S", "executive": "G"}.get(org, ""), desc, ",".join(cls)]
+                                                for _, day, org, desc, cls in b["actions"]]
+    m = tables.get("_meta") or {}
+    OSA.save(st, key, bills, {"file": m.get("file") or "", "updated_at": m.get("updated_at") or "", "read": m.get("read") or "",
+                              "session": session_name})
+
+
+def fetch_files(st, base, key_of, wanted, deadline):
+    """Once a day, the jurisdiction's sessions (one API request) and each wanted regular session's CSV file when its name or
+    "updated_at" changed: its tables saved (tables_<key>.json.gz) and the history-lines file written. key_of(identifier)
+    -> our session key or None; wanted(key) -> bool. A failed download keeps the last copy."""
+    import urllib.parse
+    from datetime import date, datetime, timezone
+    from states import openstates_actions as OSA
+    today = date.today()
+    sp = os.path.join(base, "source_state.json")
+    state = read_json(sp, {}) or {}
+    files = state.setdefault("files", {})
+    tries = state.get("tries") or {}
+    if state.get("checked") == today.isoformat() or (tries.get("day") == today.isoformat() and tries.get("n", 0) >= 3):
+        print(f"{st}: Open States checked today already", flush=True)
+        return
+    if not OSA.api_key():
+        print(f"{st}: no Open States API key (OPENSTATES_API_KEY): the last copy stays", flush=True)
+        return
+    state["tries"] = {"day": today.isoformat(), "n": (tries.get("n", 0) if tries.get("day") == today.isoformat() else 0) + 1}
+    done = False
+    try:
+        sessions = OSA.sessions_of(st)
+        done = True
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        print(f"{st}: Open States' session list didn't answer ({type(e).__name__}); the last copy stays", flush=True)
+        sessions = []
+    for s in sessions:
+        key = key_of(s.get("identifier"))
+        if key is None or not wanted(key) or (s.get("classification") or "primary") != "primary":
+            continue
+        dl = next((d for d in s.get("downloads") or [] if d.get("data_type") == "csv"), None)
+        if not dl:
+            continue
+        name, upd = dl["url"].rsplit("/", 1)[-1], dl.get("updated_at") or ""
+        have = files.get(str(key)) or {}
+        if have.get("file") == name and have.get("updated_at") == upd and os.path.exists(tables_path(base, key)):
+            print(f"{st} {key}: {name} unchanged", flush=True)
+            continue
+        if time.time() > deadline:
+            print(f"{st} {key}: out of time; next run", flush=True)
+            done = False
+            break
+        try:
+            data = OSA.get("https://data.openstates.org/csv/latest/" + urllib.parse.quote(name), timeout=600)
+            tables = tables_from_zip(data)
+        except (urllib.error.URLError, OSError, ValueError, zipfile.BadZipFile) as e:
+            print(f"{st} {key}: {name} didn't download ({type(e).__name__}); the last copy stays", flush=True)
+            done = False
+            continue
+        if not tables["bills"]:
+            print(f"{st} {key}: {name} has no bills; the last copy stays", flush=True)
+            continue
+        read = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        tables["_meta"] = {"file": name, "updated_at": upd, "read": read, "end_date": s.get("end_date") or "",
+                           "start_date": s.get("start_date") or ""}
+        write_gz(tables_path(base, key), tables)
+        lines_file(st, key, tables, s.get("identifier") or "")
+        files[str(key)] = {"file": name, "updated_at": upd, "read": read}
+        print(f"{st} {key}: {name} ({len(data) // 1_000_000} MB), {len(tables['bills'])} records, {len(tables['votes'])} roll calls", flush=True)
+    if done and files:
+        state["checked"] = today.isoformat()
+    write_if_changed(sp, state)
+
+
+def saved_tables(base):
+    """{key: tables} of every saved session."""
+    keys = sorted(int(m.group(1)) for f in (os.listdir(base) if os.path.isdir(base) else [])
+                  if (m := re.fullmatch(r"tables_(\d+)\.json\.gz", f)))
+    return {k: read_json(tables_path(base, k)) for k in keys}

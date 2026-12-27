@@ -41,6 +41,8 @@ from states import legiscan_convert as L
 from states.tn import profile as P
 
 HOUSE = L.HOUSE
+AMENDMENT_SUMMARY = re.compile(r"Proposes (?:an )?(?:amendment|additional language|adding a provision|a constitutional amendment)\b"
+                               r"(?!.{0,200}United States)", re.I)
 AMENDMENT = re.compile(r"^A RESOLUTION (?:to |proposing |to propose )?(?:propose )?(?:an )?amend\w*\b.{0,200}?Constitution of (?:the State of )?Tennessee", re.I)
 
 
@@ -269,6 +271,26 @@ class Tennessee(L.Rules):
     gates = {"Calendar", "Calendar and Rules"}
     inline_from = 6000  # extraordinary sessions' bills: 6001, 7001 ... (one block a session)
 
+    def session_folders(self):
+        """{session: folder}: LegiScan's (data/tn/legiscan/) or, with profile.py's SOURCE = "openstates", Open States'
+        (data/tn/openstates/<year>/, states/tn/openstates_source.py)."""
+        if P.legiscan_on():
+            return L.folders(P.DATA)
+        from states.tn import openstates_source as OS
+        out = dict(OS.folders())
+        out.update({s: f for s, f in L.folders(P.DATA).items() if s in P.LEGISCAN_KEPT})
+        return dict(sorted(out.items()))
+
+    def specials(self, session):
+        """The extraordinary sessions (LegiScan's inline 6001 ... blocks), only while its copy is the source."""
+        return super().specials(session) if P.legiscan_on() or session in P.LEGISCAN_KEPT else []
+
+    def bills(self, session, folder):
+        # (Open States' lines are merged only into LegiScan's records.)
+        from states.tn import openstates_source as OS
+        self.openstates = P.legiscan_on() or not os.path.normpath(folder).startswith(os.path.normpath(OS.BASE) + os.sep)
+        return super().bills(session, folder)
+
     def veto_memo(self, session, rec):
         """The governor's letter, copied by hand into states/tn/vetoes_by_hand.json (states/letters.py's by_hand()): every
         official host bars programs (notes/vetoes-by-hand.md)."""
@@ -284,6 +306,10 @@ class Tennessee(L.Rules):
         if m.group(1) in ("HB", "SB"):
             return "bill"
         if m.group(1) in ("HJR", "SJR") and AMENDMENT.search(L.text(b.get("title"))) and not re.search(r"United States", L.text(b.get("title"))[:120]):
+            return "amendment"
+        # (No caption: Open States' records have none for a resolution LegiScan's copy lacks; the summary says it:
+        # "Proposes an amendment to Article I, Section 35 of the Constitution of Tennessee to ...".)
+        if m.group(1) in ("HJR", "SJR") and not L.text(b.get("title")) and AMENDMENT_SUMMARY.match(summary_text(b)):
             return "amendment"
         return None
 
@@ -329,7 +355,7 @@ class Tennessee(L.Rules):
         same = {}
         for n, b in by_num.items():
             if "JR" in n:
-                same.setdefault(L.text(b.get("title")).lower(), []).append(n)
+                same.setdefault((L.text(b.get("title")) or summary_text(b)).lower(), []).append(n)
         for ns in same.values():
             for o in ns[1:]:
                 if {x[0] for x in ns} == {"H", "S"}:
@@ -379,7 +405,7 @@ class Tennessee(L.Rules):
         return b.get("state_link") or b.get("url") or ""
 
     def seat(self, session, pid, house, name):
-        return _seats(int(session)).get(pid)  # (a special session's: its General Assembly's seats)
+        return _seats(int(session)).get(str(pid))  # (a special session's: its General Assembly's seats)
 
     def earlier_key(self, b, kind):
         d = re.sub(r"^As (?:introduced|enacted|amended)[^,]*,\s*", "", summary_text(b)).lower()
@@ -398,13 +424,13 @@ def _seats(session):
         out = {}
         c = L.own_contacts(P.DATA, session, session == max(sessions() or [session]), getattr(P, "YEARS", 2))
         if c:
-            out = {int(p["id"]): sid for sid, p in (c.get("people") or {}).items() if str(p.get("id", "")).isdigit()}
+            out = {str(p["id"]): sid for sid, p in (c.get("people") or {}).items() if p.get("id")}
         _SEATS[session] = out
     return _SEATS[session]
 
 
 def sessions():
-    return list(L.folders(P.DATA))
+    return list(RULES.session_folders())
 
 
 def load_session(session):

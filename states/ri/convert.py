@@ -266,15 +266,18 @@ class RhodeIsland(L.Rules):
         if P.legiscan_on():
             return L.folders(P.DATA)
         from states.ri import openstates_source as OS
-        return OS.folders()
+        out = dict(OS.folders())
+        out.update({s: f for s, f in L.folders(P.DATA).items() if s in P.LEGISCAN_KEPT})
+        return dict(sorted(out.items()))
 
     def specials(self, session):
         """LegiScan's special sessions, only while its copy is the source (Open States' aren't downloaded yet)."""
-        return super().specials(session) if P.legiscan_on() else []
+        return super().specials(session) if P.legiscan_on() or session in P.LEGISCAN_KEPT else []
 
     def bills(self, session, folder):
         # (Open States' lines are merged only into LegiScan's records.)
-        self.openstates = P.legiscan_on()
+        from states.ri import openstates_source as OS
+        self.openstates = P.legiscan_on() or not os.path.normpath(folder).startswith(os.path.normpath(OS.BASE) + os.sep)
         bs = super().bills(session, folder)
         if not L.SP.is_special(session):
             law_lines(session, bs)

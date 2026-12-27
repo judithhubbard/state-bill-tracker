@@ -173,3 +173,28 @@ what the histories show, and the calendar is the general appropriations bill's o
 - **Open States' lines (2026-12-14, states/LEGISCAN.md "Open States as a second source"):** history lines LegiScan's copy
   lacks or has late come from Open States' bulk file (data/tn/openstates/; the 114th General Assembly is 2025, the 115th
   2027). On the copy of 2026-08-02 none were needed. Cosponsors, votes and the calendar stay LegiScan's.
+
+## Open States as the source (built 2026-12-27; LegiScan's copy still the source until the switch)
+
+The owner's plan of 2026-12-27 to leave LegiScan (its terms bar reselling its data; notes/todo.md, "Before Pro"):
+Tennessee from Open States' public-domain CSV bulk files (`states/tn/openstates_source.py`, in the LegiScan job, as
+Rhode Island's and Maine's; shared parts in states/openstates_tables.py), switched when the 115th General Assembly opens
+in January 2027 (profile.py's `SOURCE`; `TN_SOURCE=openstates` for a test build). Finished General Assemblies stay on
+LegiScan's copy (`LEGISCAN_KEPT` = 2023, 2025: already downloaded, CC BY, with Open States' lines merged in).
+
+- **Compared with LegiScan's build of the 114th (2026-12-27):** every regular bill's stage the same (the 11 more laws in
+  LegiScan's count are the extraordinary sessions'); committees the same but for one record; 8,054 roll calls the same,
+  about 250 differ by one vote, and where they do Open States' tally is the official one (HB 22's "Passed H., as am.,
+  Ayes 60, Nays 30, PNV 2": Open States 60-30, LegiScan 60-29). Summaries: 8,995 of 9,092 the same.
+- **Shaping:** Open States' title is "<subject> - <summary> -": the summary is LegiScan's description, the subject its one
+  subject (Open States' subject list splits it at the commas). Each day's lines come in the reverse of LegiScan's order
+  (7,710 of 9,092 records): reversed, as convert.py's rules expect. Companions from the file's related bills. Roll calls
+  only within the General Assembly's two years and with voters or counts (the file hangs earlier General Assemblies'
+  votes of the same number on some bills, and empty entries for a calendar placement).
+- **Open States' traps:** its 113th file has SB 1 and HB 1 overwritten by the 115th's prefiled bills of the same number
+  (the 2023 law on minors' medical care shown as just filed): one reason finished sessions stay on LegiScan's copy.
+- **Lost at the switch:** co-sponsors (Open States has the prime sponsor only; capitol.tn.gov bars all robots but named
+  search engines); captions ("AN ACT to amend ... relative to ...", kept from LegiScan's copy where it has the bill:
+  convert.py's title comes from the summary, the constitutional amendments are found from it, `AMENDMENT_SUMMARY`);
+  LegiScan's hearing times (the history's "Placed on s/c cal ... for 3/18/2026" lines still give the days); extraordinary
+  sessions (Open States keeps them as their own sessions; not read yet: a 115th extraordinary session would be missing).

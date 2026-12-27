@@ -22,6 +22,22 @@ LOWER = "H"
 LOWER_NAME = "House"
 TITLES = {"S": "Sen.", "H": "Rep."}
 
+# Where the bills come from (the owner's plan of 2026-12-27 to leave LegiScan, states/tn/NOTES.md "Open States as the
+# source"): "legiscan", LegiScan's copy (data/tn/legiscan/, legiscan.py); or "openstates", Open States' public-domain CSV
+# bulk files (states/tn/openstates_source.py, made into LegiScan's folder shape in data/tn/openstates/<year>/). Both are
+# downloaded while they run side by side; TN_SOURCE in the environment overrides it (a test build, the comparison).
+SOURCE = os.environ.get("TN_SOURCE") or "legiscan"
+
+
+# Finished sessions kept on LegiScan's copy whatever SOURCE says (already downloaded, CC BY; convert.py's
+# session_folders()), with Open States' lines merged in: Open States' 2023-24 file has wrong records (SB 1 and HB 1 overwritten by the
+# 115th's prefiled bills of the same number), and LegiScan's has the co-sponsors Open States' files lack.
+LEGISCAN_KEPT = {2023, 2025}
+
+
+def legiscan_on():
+    return SOURCE == "legiscan"
+
 
 def session_of(year):
     return year if year % 2 else year - 1
