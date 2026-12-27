@@ -4412,12 +4412,13 @@ def second_reports(recs):
     return out
 
 
-def latest_bills(core, session, current, each=25):
+def latest_bills(core, session, current, each=25, labels=None):
     """The session's latest bills as plain links, in the page itself where it says "Loading N bills…" (the owner,
     2026-12-24): search engines read every state's page as the same empty frame (Search Console: "Crawled - currently not
     indexed"), and found no link from it to a bill. Shown while the list loads; the list then takes its place. The bill
     pages' addresses are the sitemap's (tools/sitemap.py): bill/<number> on the current session's page, else
-    bill/<session>/<number>."""
+    bill/<session>/<number>. Each line's status is the list's own words (labels: bill_labels()), "Passed both houses", not the legislature's last action ("PRESENTED TO GOVERNOR 12/22/2026 12:14 PM": Michigan's,
+    2026-12-27)."""
     from datetime import date
     from html import escape, unescape
     rows = (core.get("status") or {}).get("rows") or []
@@ -4431,7 +4432,9 @@ def latest_bills(core, session, current, each=25):
         title = unescape(title)
         title = title if len(title) <= 110 else title[:110].rsplit(" ", 1)[0].rstrip(" ,;:") + "…"
         d = date.fromisoformat(last[:10])
-        act = unescape(act or "")
+        lab = labels[r[0]] if labels and r[0] < len(labels) and labels[r[0]] else None
+        act = unescape(lab[0] if lab and lab[0] else (act or ""))
+        act = re.sub(r"<[^>]+>", "", act)
         act = act if len(act) <= 90 else act[:90].rsplit(" ", 1)[0].rstrip(" ,;:") + "…"
         out.append(f'<li><a href="{where}{escape(r[1])}">{escape(num)}</a> {escape(title)}'
                    f'<span>{d.strftime("%b")} {d.day}{f" · {escape(act)}" if act else ""}</span></li>')
@@ -5727,7 +5730,7 @@ def finish(session, core, current, urls):
                              f"{session}.html")
         html = github_page(template.replace(marker, data_tag("")), preload("") + meta)
         # (The latest bills where it says "Loading N bills…": latest_bills(), 2026-12-24.)
-        latest_html = latest_bills(core, session, current)
+        latest_html = latest_bills(core, session, current, labels=locals().get("labels"))
         if latest_html:
             m = re.search(r'(<div class="frameload" id="frameLoad">[^<]*)</div>', html)
             if m:
