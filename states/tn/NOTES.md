@@ -196,5 +196,11 @@ LegiScan's copy (`LEGISCAN_KEPT` = 2023, 2025: already downloaded, CC BY, with O
 - **Lost at the switch:** co-sponsors (Open States has the prime sponsor only; capitol.tn.gov bars all robots but named
   search engines); captions ("AN ACT to amend ... relative to ...", kept from LegiScan's copy where it has the bill:
   convert.py's title comes from the summary, the constitutional amendments are found from it, `AMENDMENT_SUMMARY`);
-  LegiScan's hearing times (the history's "Placed on s/c cal ... for 3/18/2026" lines still give the days); extraordinary
-  sessions (Open States keeps them as their own sessions; not read yet: a 115th extraordinary session would be missing).
+  LegiScan's hearing times (the history's "Placed on s/c cal ... for 3/18/2026" lines still give the days).
+- **Extraordinary sessions (2026-12-27):** Open States files each as its own session ("114S1"): its file is saved
+  (tables_114S1.json.gz) and built into data/tn/openstates/special/114S1/ with LegiScan's special-session meta, for
+  General Assemblies not kept on LegiScan's copy; convert.py's `special_folders()` takes each source's. Checked on the
+  114th's two (built as a test, then removed): every record's stage and roll calls the same as LegiScan's, and one
+  more record (HJR 7009's summary adds a Voting Rights Act exception the other three congressional-district
+  resolutions lack; LegiScan's captions are the same). The constitutional amendments found from a summary
+  (`AMENDMENT_SUMMARY`) no longer miss one naming "the United States" after Tennessee's Constitution (six of 2025-26's).

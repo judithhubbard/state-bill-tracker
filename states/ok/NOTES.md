@@ -284,6 +284,10 @@ merged in).
   roll calls' voters find them; phones and offices still from LegiScan's people while its copy is here.
 - **Lost at the switch:** the House and Senate staff's bill summaries ("What it does": LegiScan's supplements; the
   Legislature's own copies are on oklegislature.gov, which asks automated readers not to: ask the owner whether to ask
-  the Legislature); a quarter of co-sponsors; special sessions (Open States keeps them apart, "2027S1": not read yet);
+  the Legislature); a quarter of co-sponsors;
   LegiScan's hearing calendar (the House's own agendas are unchanged). The House roll calls from the House's own files
   (house_votes.py) and the laws' chapters from the Secretary of State (sos.py) are unchanged.
+- **Special sessions (2026-12-27):** Open States files each as its own session ("2024S4"): saved and built into
+  data/ok/openstates/special/<identifier>/ for Legislatures not kept on LegiScan's copy (convert.py's
+  `special_folders()`). Checked on the 59th's three (2023S1, 2024S3, 2024S4; built as a test, then removed): all 114
+  records the same as LegiScan's (stage, title, committee, dates, chapter, roll calls).
