@@ -713,6 +713,12 @@ export default {
     // where the stored copies and crawler rules (statebilltracker.org's zone) don't apply, so each was a run of this
     // Function: 513,000 in a day, 2026-12-27. Only that address: preview deployments' (<hash>.statebilltracker.pages.dev)
     // still answer; files the Function doesn't take (data, scripts) are served there as before.)
+    // (And its robots.txt asks every crawler to stay off: the redirect alone still cost a run for each request, 46,000 an
+    // hour the morning after; ClaudeBot and GPTBot obey robots.txt. Elsewhere the file itself.)
+    if (url.pathname === "/robots.txt") {
+      if (url.hostname.endsWith(".pages.dev")) return new Response("User-agent: *\nDisallow: /\n", { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
+      return env.ASSETS.fetch(request);
+    }
     if (url.hostname === "statebilltracker.pages.dev") {
       return new Response(null, { status: 301, headers: { location: `https://statebilltracker.org${url.pathname}${url.search}`, "cache-control": "public, max-age=86400" } });
     }
