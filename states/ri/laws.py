@@ -119,7 +119,8 @@ def governor_bills(year):
     """{bill number: whether LegiScan's copy reached the governor} for the year's regular session, or None when it isn't
     downloaded."""
     from states import legiscan_convert as L
-    folder = L.folders(P.DATA).get(year)
+    from states.ri.convert import RULES
+    folder = RULES.session_folders().get(year)
     if not folder:
         return None
     return {L.number(b.get("bill_number") or ""): any(GOVERNOR.search(L.text(a.get("action"))) for a in b.get("history") or [])

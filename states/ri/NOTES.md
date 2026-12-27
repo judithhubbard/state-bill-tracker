@@ -196,3 +196,42 @@ Matched 2026-12-18 (data_check's check_law_list(), on the main checkout's LegiSc
   224 no date, 220 dated 2026 and linked to chapter 230's page, 235 dated 2026, 191 dated 2024, local act 9 dated 2024;
   2026 chapter 378 "H2632Aaa" is S 2632, 152 "S3832" is S 2832, 75 "H8230" is S 2994, 84 (the budget) no date, 389 dated
   2027, 14 dated 2016, local act 9 "H8505" is H 8507, local act 20 dated 2025.
+
+## Open States as the source (built 2026-12-27; LegiScan's copy still the source until the switch)
+
+The owner's plan of 2026-12-27 to leave LegiScan (its terms bar reselling its data; notes/todo.md, "Before Pro"):
+Rhode Island from Open States' public-domain CSV bulk files plus the General Assembly's own roll calls, run side by side
+with LegiScan's copy and switched when the 2027 session opens (profile.py's `SOURCE`, `RI_SOURCE=openstates` for a test
+build). The LegiScan job runs both: `states/ri/openstates_source.py` (once a day, data/ri/openstates/<year>/ in LegiScan's
+folder shape, as Maine's; it also writes the history-lines file states/openstates_actions.py used to write for Rhode
+Island) and `states/ri/rollcalls.py` (data/ri/rollcalls.json, 10 minutes a run; its first copy of 2023-26 takes about
+three days of runs). The shared table and people reading is states/openstates_tables.py (Maine's too).
+
+- **Compared with LegiScan's build, 2023-26 (2026-12-27, the same data_check):** bills the same but for 1-2 a year (H 4942
+  of 2026, a stray number in LegiScan's copy; S 3561 of 2026, filed late, only in Open States'). Stages the same but for
+  2-3 records a year, each from companions joined differently. Titles and descriptions as LegiScan writes them for 99%
+  of records (the rest: spacing, a summary Open States has newer; 2023-24's files have no abstracts, the summary is in the
+  title's brackets). Histories line for line the same, with the General Assembly's own wording; the governor's lines filed
+  under the house of origin as LegiScan does. Sponsors: the same people (Open States lists them reversed, all marked
+  primary: reversed here, the first primary). Hearings: made from the "Scheduled for hearing" lines (Open States has no
+  Rhode Island events), so agendas come from the same lines.
+- **Companions joined by the summary (2026-12-27, both sources):** the General Assembly sometimes words a pair's
+  headings differently ("WATER AND NAVIGATION" / "WATERS AND NAVIGATION", H 5087 / S 60 of 2023): pairs are now found by
+  the summary, and among bills whose summary three or more share, by the whole description. 3-6 more pairs a year in
+  LegiScan's build, each checked (the assault weapons ban, just-cause evictions, ...).
+- **Open States' traps:** (1) a bill turned into a resolution by a substitute is two records under one number ("HB 5502"
+  with the lines up to "Proposed Substitute", "HR 5502" with all of them; 4-7 a year): the record with more lines is kept,
+  with both records' roll calls. (2) Some House votes on Senate bills are filed under the Senate (S 1145 of 2025's 60-0):
+  the house is taken from who voted. (3) Floor roll calls are incomplete: about a fifth of 2026's are missing, and 2024's
+  House votes have impossible tallies (more votes than seats, data_check). (4) No committee roll calls at all.
+- **Floor roll calls from the General Assembly (states/ri/rollcalls.py):** webserver.rilegislature.gov has no robots.txt.
+  Each house's index lists its session days; each day's list (votes.asp) gives the reports; each report the caption
+  (bill number, motion), the tally and every member's vote. On each day read whole these replace Open States' roll calls
+  (`merge()`). The consent calendar is one roll call for every bill on it and its report names none: tied to the bills the
+  histories place on that day's consent calendar and pass that day. Presiding officers are listed by title ("Mr.
+  Speaker", "Madam President").
+- **Lost at the switch:** Senate committee roll calls (only on status.rilegislature.gov, robots-barred; in the pending
+  data request); LegiScan's hearing times (its calendar's times were mostly 00:00 anyway). **Members:** contacts.py takes
+  ids from the source the bills are built from; phones still from LegiScan's kept people (Open States' list has only
+  the chambers' main lines, 401-222-3580 for many); a member new in 2027 has no phone until the members' own pages on
+  www.rilegislature.gov (allowed by its robots.txt) are read.

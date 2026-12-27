@@ -240,8 +240,13 @@ def place_act(heading, plain):
     return any(re.match(r"(?:(?:THE )?(?:TOWN|CITY) OF )?(?:" + "|".join(re.escape(t.upper()) for t in P.TOWN_NAMES) + r")\b", s) for s in segs[1:])
 
 
-def same_text(b):
-    return re.sub(r"\W+", " ", L.text(b.get("description")).lower()).strip()
+def same_text(b, whole=False):
+    """What companions share: the General Assembly's summary (the heading's wording can differ between the two: H 5087
+    "WATER AND NAVIGATION -- ...", S 60 "WATERS AND NAVIGATION -- ..." of 2023), else (or with whole) the whole
+    description."""
+    plain = "" if whole else parts(b)[1]
+    t = plain if len(plain.split()) >= 4 else L.text(b.get("description"))
+    return re.sub(r"\W+", " ", t.lower()).strip()
 
 
 _EXPLAINED = None
@@ -255,7 +260,21 @@ class RhodeIsland(L.Rules):
     gates = set()
     votes_by_version = True
 
+    def session_folders(self):
+        """{session: folder}: LegiScan's (data/ri/legiscan/) or, with profile.py's SOURCE = "openstates", Open States'
+        (data/ri/openstates/<year>/, states/ri/openstates_source.py)."""
+        if P.legiscan_on():
+            return L.folders(P.DATA)
+        from states.ri import openstates_source as OS
+        return OS.folders()
+
+    def specials(self, session):
+        """LegiScan's special sessions, only while its copy is the source (Open States' aren't downloaded yet)."""
+        return super().specials(session) if P.legiscan_on() else []
+
     def bills(self, session, folder):
+        # (Open States' lines are merged only into LegiScan's records.)
+        self.openstates = P.legiscan_on()
         bs = super().bills(session, folder)
         if not L.SP.is_special(session):
             law_lines(session, bs)
@@ -314,14 +333,17 @@ class RhodeIsland(L.Rules):
         return not re.search(r"Amendment|Article|Committee", desc or "")
 
     def group(self, by_num):
-        same = {}
-        for n, b in by_num.items():
-            same.setdefault(same_text(b), []).append(n)
+        # (By the summary, then, among bills whose summary three or more share, by the whole description.)
         out, done = [], set()
-        for ns in same.values():
-            if len(ns) == 2 and {x[0] for x in ns} == {"H", "S"} and len(same_text(by_num[ns[0]]).split()) >= 4:
-                out.append(sorted(ns))
-                done.update(ns)
+        for whole in (False, True):
+            same = {}
+            for n, b in by_num.items():
+                if n not in done:
+                    same.setdefault(same_text(b, whole), []).append(n)
+            for ns in same.values():
+                if len(ns) == 2 and {x[0] for x in ns} == {"H", "S"} and len(same_text(by_num[ns[0]], whole).split()) >= 4:
+                    out.append(sorted(ns))
+                    done.update(ns)
         out += [[n] for n in by_num if n not in done]
         return out
 
@@ -381,7 +403,7 @@ class RhodeIsland(L.Rules):
         return b.get("url") or ""
 
     def seat(self, session, pid, house, name):
-        return _seats(int(session)).get(pid)  # (a special session's: its year's seats)
+        return _seats(int(session)).get(str(pid))  # (a special session's: its year's seats)
 
     def earlier_key(self, b, kind):
         heading, plain = parts(b)
@@ -401,13 +423,13 @@ def _seats(session):
         out = {}
         c = L.own_contacts(P.DATA, session, session == max(sessions() or [session]), getattr(P, "YEARS", 2))
         if c:
-            out = {int(p["id"]): sid for sid, p in (c.get("people") or {}).items() if str(p.get("id", "")).isdigit()}
+            out = {str(p["id"]): sid for sid, p in (c.get("people") or {}).items() if p.get("id")}
         _SEATS[session] = out
     return _SEATS[session]
 
 
 def sessions():
-    return list(L.folders(P.DATA))
+    return list(RULES.session_folders())
 
 
 def load_session(session):

@@ -22,6 +22,16 @@ LOWER = "H"
 LOWER_NAME = "House"
 TITLES = {"S": "Sen.", "H": "Rep."}
 
+# Where the bills come from (the owner's plan of 2026-12-27 to leave LegiScan, states/ri/NOTES.md "Open States as the
+# source"): "legiscan", LegiScan's copy (data/ri/legiscan/, legiscan.py); or "openstates", Open States' public-domain CSV
+# bulk files (states/ri/openstates_source.py, made into LegiScan's folder shape in data/ri/openstates/<year>/). Both are
+# downloaded while they run side by side; RI_SOURCE in the environment overrides it (a test build, the comparison).
+SOURCE = os.environ.get("RI_SOURCE") or "legiscan"
+
+
+def legiscan_on():
+    return SOURCE == "legiscan"
+
 
 def session_of(year):
     return year
