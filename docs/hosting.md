@@ -377,7 +377,7 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   Yesterday, and Last 7 days / Last 30 days once they differ from the whole period (`spans()`); `page()` builds each
   from the same reading (`window()` keeps each path's days in the span) and the browser keeps the choice
   (localStorage `readership:span`). What GoatCounter gives only for the whole period (where visits came from and
-  started, Visits from Google) shows under the whole period only; Search Console and the email counts keep their own.
+  started) shows under the whole period only (the Visits from Google tile gave way to Picked a side, 2026-12-28, the owner); Search Console and the email counts keep their own.
 - **Readership page sections (2026-12-19, the owner):** Watchlists (browsers coming back with starred bills, from
   watchlist/<st>/<size>; what people do on Watchlist tabs and Your bills; the copy link), On a state's page (tabs, filters,
   Find your legislators, explained words, Statistics and How sections) and Legislators' and the governor's pages (bills

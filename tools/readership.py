@@ -720,10 +720,8 @@ def build(gp, cr, gs, em, now, span=None):
           table("Searched for, found nothing", wrows, ["Times"]) if wrows else ""]
     if any(ft):
         fb += f"<div class=two>{''.join(x for x in ft if x)}</div>"
-    # (Where visits came from is read for the whole period only: in a shorter span the tile would mislead.)
-    if whole:
-        glance.insert(1, ("Visits from Google", sum((gp["landed"].get("Google search") or {}).values()),
-                          f"{period}; other searches and AI chats in Who came", "who-came"))
+    # (The "Visits from Google" tile is gone, 2026-12-28, the owner: not very helpful; "Picked a side" took its place, below.
+    # Google's visits stay in Who came.)
     glance.append(("Bills opened", n_open, period, "did-they-find-something"))
     # (Legislator and governor pages, 2026-12-21, the owner: they had become a large part of the visits.)
     glance.append(("Legislator pages", sum(r["count"] for r, _ in kinds.get("Legislator and governor pages", [])),
@@ -765,6 +763,10 @@ def build(gp, cr, gs, em, now, span=None):
         contacted = sum(both[d] if d in both else max(sent_d.get(d, 0), did_d.get(d, 0)) for d in days)
     else:
         contacted = max(sent_n["Copied or sent it"], sent_n["Said “I did this”"])
+    # (Picked a side, 2026-12-28, the owner: more useful than visits from Google.)
+    side_bills = sum(1 for b in acted if acted[b].get("side"))
+    glance.append(("Picked a side", sent_n["Picked a side"],
+                   f"{unit.lower()} who chose support or oppose, on {plural(side_bills, 'bill')}", "did-they-act"))
     glance.append(("Contacted a lawmaker", contacted,
                    f'{unit.lower()} sent a message or said they did ({sent_n["Copied or sent it"]:,} sent, {sent_n["Said “I did this”"]:,} said they did); {plural(clicks, "contact link")} clicked',
                    "did-they-act"))
