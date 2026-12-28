@@ -43,11 +43,24 @@ design (legiscan.py, the budget, states/legiscan_convert.py, still the converter
   `lead_from_cosponsors = False`) and one or more cosponsors of about 420.** Topics and earlier-session links that
   differ follow from titles.
   Freshness: Open States rebuilds Maine's file about once a day (its scraper runs every two hours), so the site is up to
-  a day behind, except roll calls, read from the Legislature's PDFs the same evening ("Floor roll calls from the Legislature's PDFs"); Open
+  a day behind, except roll calls, read from the Legislature's PDFs the same evening ("Floor roll calls from the Legislature's PDFs"),
+  the committee's lines and the governor's action ("Same-day committee steps and signings", below); Open
   States has no calendars for Maine (committee meetings: "Committee meetings from the Legislature's calendar"). The fallback: `SOURCE` in profile.py
   ("legiscan", or ME_SOURCE=legiscan): LegiScan's 2023-26 copy in data/me/legiscan (kept, never deleted) and legiscan.py's
   download of 2027 on into data/legiscan/me/ (states/LEGISCAN.md); openstates_actions.py's merge then adds Open States'
   lines as before. In the fallback the Maine job's scripts see only data/me (2023-26); the build sees both.
+
+- **Same-day committee steps and signings (2026-12-27, the owner: Pro's alerts within hours).** The bill page's
+  "Committee Docket" (display_ps.asp, allowed) has the joint committee's lines exactly as Open States' file writes them a
+  day later ("Work Session Held", "Voted: OTP-AM", "Reported Out: OTP-AM"; 8 bills of 2025-26 compared, every line the
+  same). states/me/docket.py reads the pages of bills on a work session of the last three days (meetings.json) once the
+  meeting is two hours old, and again every 12 hours until a line of that day shows; and bills voted out but not yet
+  reported, daily; data/me/docket_<session>.json. openstates_source.py's build() adds each line the file lacks
+  (`docket.merge()`). laws.py reads the sitting Legislature's bills enacted by both houses every 4 hours until the page
+  names the governor's action (`desk_lacking()`, at most 120 a run). **Not same-day:** the floor's lines without a roll
+  call (passed to be engrossed, enacted under the hammer): the bill page's "Chamber Status" is LawMakerWeb, barred by
+  robots.txt, and the House's Legislative Record is posted days later. The House's Advance Calendar (/house/HouseActivities/
+  HouseCalendar) may list the last day's floor actions: look at it once the 133rd meets (January 5, 2027; notes/todo.md).
 
 - **Maine (built 2026-11-08 from LegiScan):** `states/me/convert.py` (the `Maine` rules), `contacts.py` (run after
   legiscan.py), `towns.py` (run once). A page is a two-year Legislature (the 132nd is 2025-26; `YEARS = 2`): LD numbers

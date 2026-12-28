@@ -45,6 +45,8 @@ states/me/NOTES.md, "Open States as the source"):
 - roll calls Open States' file doesn't have yet (it's up to a day behind): states/me/rollcalls.py reads them from the
   Legislature's PDFs the same evening, and build() adds them (`rollcalls.merge()`), each with its history line, until
   Open States' copy has the same roll call;
+- the committee's lines Open States' file doesn't have yet: states/me/docket.py reads them from the bill pages the same
+  day, and build() adds them (`docket.merge()`), until Open States' copy has the same line;
 - no calendars (Open States has no hearings for Maine: committee meetings come from the Legislature's own calendar,
   states/me/meetings.py, since 2026-12-18), no LegiScan statuses (the stage comes from the history, as before).
 """
@@ -456,6 +458,12 @@ def build(key, tables=None, db=None, sine_die=None):
     added = RC.merge(key, bills, vote_files, (by_num, by_tally), roster, speaker, person)
     if added:
         print(f"me {key}: {added} roll calls from the Legislature's PDFs that Open States' file doesn't have yet", flush=True)
+    # The committee's lines the bill pages gave that Open States' file doesn't have yet (states/me/docket.py, read the
+    # same day; the file's copy is the only one once it has the line).
+    from states.me import docket as DK
+    added = DK.merge(key, bills)
+    if added:
+        print(f"me {key}: {added} committee lines from the bill pages that Open States' file doesn't have yet", flush=True)
     n = 0
     os.makedirs(out_dir, exist_ok=True)
     for kind, items in (("bill", {k: {"bill": v} for k, v in bills.items()}),

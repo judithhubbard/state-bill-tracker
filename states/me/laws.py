@@ -12,7 +12,8 @@ RESLV a resolve; each series numbered from 1 through a Legislature).
 robots.txt (checked 2026-11-19) bars only the search pages and LawMakerWeb, with no crawl delay; pages are read one at a
 time, at least 1.5 seconds apart, and only for laws (bills enacted by both houses with chaptered text, as convert.py
 reads them) whose page hasn't given both facts yet; a page missing one is read again at most once a day. After the first
-copy that's a handful a day. Then, once each, the pages of
+copy that's a handful a day. First, though, the sitting Legislature's bills enacted by both houses whose page hasn't
+named the governor's action, every 4 hours (`desk_lacking()`, 2026-12-27: the signing the same day). Then, once each, the pages of
 bills whose outcome LegiScan's record could be missing (`others_lacking()`: a finished Legislature's bills that reached the
 floor and aren't laws or vetoes here, and records with no history), which convert.py's page_lines() reads. A run stops after --minutes (default 8, so the LegiScan job stays in the quick lane), and
 on any refusal (403, 429, 503), three failed requests (502s, timeouts) or ten slow answers in a row (over 10 s; after a slow answer it
@@ -22,7 +23,8 @@ waits as long again) it stops and keeps what it has: the next run goes on from t
 Usage: python3 states/me/laws.py [--minutes 8]
 """
 import argparse, html, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
-from datetime import date
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 HERE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 if HERE not in sys.path:
@@ -158,6 +160,32 @@ def laws_lacking(cache, today):
     return out
 
 
+def desk_lacking(cache, now):
+    """(session, LD number) for the sitting Legislature's bills enacted by both houses whose page hasn't named the
+    governor's action yet, read again at most every 4 hours (2026-12-27, the owner: Pro's alerts within hours; Open
+    States' file, rebuilt about once a day, has the signing a day late). Oldest read first; at most 120 a run."""
+    from states.me import convert as C
+    session = P.session_of(now.year)
+    folder = C.RULES.session_folders().get(session)
+    if not folder:
+        return []
+    out = []
+    for b in L.bills(folder):
+        if C.RULES.include(b) != "bill":
+            continue
+        ld = L.number(b["bill_number"])[2:]
+        x = cache.get(str(session), {}).get(ld)
+        if done(x) or (x and (x.get("gov") or x.get("chapter"))):
+            continue
+        at = (x or {}).get("checked_at") or ""
+        if at and now - datetime.fromisoformat(at) < timedelta(hours=4):
+            continue
+        kinds = {k for line in C.decode_bill(b, "bill", {}) for _, k, _, _ in line}
+        if "enrolled" in kinds and not kinds & {"veto", "chapter", "signed", "nosign"}:
+            out.append((at, session, ld))
+    return [(s_, ld) for _, s_, ld in sorted(out)][:120]
+
+
 def others_lacking(cache, today):
     """(session, LD number) for the bills whose page could show an outcome LegiScan's record lacks (convert.py's
     page_lines(): LegiScan's 2015-22 histories missed laws' enactments, vetoes and whole records; 2026-11-29): in a
@@ -230,11 +258,14 @@ def main():
     stop = time.time() + a.minutes * 60
     today = date.today().isoformat()
     cache = read()
-    todo = laws_lacking(cache, today)
+    now = datetime.now(ZoneInfo(P.TIMEZONE))
+    desk = desk_lacking(cache, now)
+    todo = [x for x in laws_lacking(cache, today) if x not in set(desk)]
     others = others_lacking(cache, today)
-    titles = [x for x in titles_lacking(cache, today) if x not in set(todo) | set(others)]
-    print(f"me laws: {len(todo)} law pages to read, then {len(others)} others, then {len(titles)} for titles", file=sys.stderr)
-    todo += others
+    titles = [x for x in titles_lacking(cache, today) if x not in set(todo) | set(others) | set(desk)]
+    print(f"me laws: {len(desk)} pages of bills at the governor's desk, {len(todo)} law pages to read, then {len(others)} "
+          f"others, then {len(titles)} for titles", file=sys.stderr)
+    todo = desk + todo + others
     others = set(others)
     titles_only = set(titles)
     todo += titles
@@ -267,6 +298,7 @@ def main():
         n += 1
         x = parse(page)
         x["checked"] = today
+        x["checked_at"] = datetime.now(ZoneInfo(P.TIMEZONE)).isoformat(timespec="seconds")
         old = cache.setdefault(str(session), {}).get(ld)
         if (session, ld) in titles_only and old:
             # (Read for its title: the facts read before stay, the Law Library's among them.)
