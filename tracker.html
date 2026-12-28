@@ -10492,6 +10492,22 @@ function countVisit() {
     try { const ds = JSON.parse(localStorage.getItem("abt:visitdays") || "[]"); localStorage.setItem("abt:visitdays", JSON.stringify([...ds.filter((x) => x !== today), today].slice(-10))); } catch (e) {}
     countUse(site || before ? "visit/returning" : "visit/first");
   }
+  // (Watchlists this week, 2026-12-28, the owner: once a browser a week (Monday, Eastern, as unique/ is), the size of its
+  // whole watchlist, every state and year: watchlists/week/<size>. Only the number of bills is sent.)
+  if (window.top === window.self) {
+    try {
+      let d = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      if (!/^\d{4}-\d\d-\d\d$/.test(d)) d = today;
+      const o = new Date(d + "T12:00:00Z"); o.setUTCDate(o.getUTCDate() - (o.getUTCDay() + 6) % 7);
+      const wk = o.toISOString().slice(0, 10);
+      if (localStorage.getItem("abt:wlweek") !== wk) {
+        let n = 0;
+        for (const k of Object.keys(localStorage)) if (/^abt:[a-z]{2,3}:watch$/.test(k)) { try { n += Object.keys(JSON.parse(localStorage.getItem(k) || "{}")).length; } catch (e) {} }
+        localStorage.setItem("abt:wlweek", wk);
+        countUse(`watchlists/week/${n === 0 ? "none" : n <= 5 ? "1-5 bills" : n <= 20 ? "6-20 bills" : "21+ bills"}`);
+      }
+    } catch (e) {}
+  }
   if (last === today) return;
   // (Not from a bill's card inside another page, an issue page or a list: the readership page counts this as the
   // state's visitors, 2026-12-20; the state's own page, opened later that day, counts it then.)

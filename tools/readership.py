@@ -140,7 +140,7 @@ def gc_flows():
         if not nxt:
             evs = [p.lstrip("/") for _, ev, p in xs if ev]
             nxt = ("Stayed and opened a bill there" if any(e.startswith("opened/") for e in evs) else
-                   "Stayed and used the page" if any(not e.startswith(("unique/", "visit/", "watchlist/")) for e in evs) else "Left")
+                   "Stayed and used the page" if any(not e.startswith(("unique/", "visit/", "watchlist/", "watchlists/")) for e in evs) else "Left")
         o = out.setdefault(first, {"n": 0, "next": {}})
         o["n"] += 1
         o["next"][nxt] = o["next"].get(nxt, 0) + 1
@@ -767,6 +767,24 @@ def build(gp, cr, gs, em, now, span=None):
     side_bills = sum(1 for b in acted if acted[b].get("side"))
     glance.append(("Picked a side", sent_n["Picked a side"],
                    f"{unit.lower()} who chose support or oppose, on {plural(side_bills, 'bill')}", "did-they-act"))
+    # (Watchlists, 2026-12-28, the owner: each browser once a week with its whole watchlist's size, every state and year,
+    # watchlists/week/<size> from tracker.html's countVisit(). Until those began, the daily per-state counts, which count a
+    # browser again each day and each state.)
+    wl = collections.Counter()
+    for k, r in ev.items():
+        m = re.fullmatch(r"watchlists/week/(none|1-5 bills|6-20 bills|21\+ bills)", k)
+        if m:
+            wl[m.group(1)] += sum(n for d, n in (r.get("days") or {}).items() if d >= week_from.isoformat())
+    wl_note = "this week, each browser once"
+    if not any(wl.values()):
+        for k, r in ev.items():
+            m = re.fullmatch(r"watchlist/[a-z]{2,3}/(none|1-5 bills|6-20 bills|21\+ bills)", k)
+            if m:
+                wl[m.group(1)] += r["count"]
+        wl_note = "state-page visits with starred bills, once a browser a day for each state"
+    if whole:
+        glance.append(("Watchlists", sum(n for s, n in wl.items() if s != "none"),
+                       f"{wl_note}: 1–5 bills {wl['1-5 bills']:,}, 6–20 {wl['6-20 bills']:,}, 21+ {wl['21+ bills']:,}", "features-used"))
     glance.append(("Contacted a lawmaker", contacted,
                    f'{unit.lower()} sent a message or said they did ({sent_n["Copied or sent it"]:,} sent, {sent_n["Said “I did this”"]:,} said they did); {plural(clicks, "contact link")} clicked',
                    "did-they-act"))
