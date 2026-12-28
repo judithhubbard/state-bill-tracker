@@ -87,7 +87,12 @@ def same(a, b):
 
 
 def session_now():
-    return P.session_of(datetime.now(TZ).year)
+    """The sitting Legislature's first year: the newest with saved records, up to next year (the new Legislature
+    convenes in early December after the election: the 133rd's work sessions of December 2026 are 2027's)."""
+    year = datetime.now(TZ).year
+    base = os.path.join(P.DATA, "openstates")
+    keys = [int(k) for k in (os.listdir(base) if os.path.isdir(base) else []) if k.isdigit() and int(k) <= year + 1]
+    return max(keys + [P.session_of(year)])
 
 
 def wanted(session, d, now, history):

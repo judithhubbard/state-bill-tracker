@@ -165,7 +165,8 @@ def desk_lacking(cache, now):
     governor's action yet, read again at most every 4 hours (2026-12-27, the owner: Pro's alerts within hours; Open
     States' file, rebuilt about once a day, has the signing a day late). Oldest read first; at most 120 a run."""
     from states.me import convert as C
-    session = P.session_of(now.year)
+    from states.me import docket as DK
+    session = DK.session_now()
     folder = C.RULES.session_folders().get(session)
     if not folder:
         return []
