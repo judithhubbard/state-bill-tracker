@@ -202,7 +202,7 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   to slow down (Crawl-delay; build_site.sh) and tells DataForSeoBot (links for marketers) to stay out, the owner's choice. It kept coming (19 requests a minute four hours
   later), so the owner added a Cloudflare custom rule the same evening (Security rules: "Block DataForSEO", User Agent
   contains DataForSeoBot, Block): blocked there, it never reaches the Function or counts. Cloudflare's preview: 189,000
-  of its requests in four days, 38% of the site's traffic over 30 days. If they don't: a rate-limiting rule in Cloudflare, or Workers Paid.
+  of its requests in four days, 38% of the site's traffic over 30 days. If they don't: a rate-limiting rule in Cloudflare, or Workers Paid (taken 2026-12-26).
 - **Scrapers posing as browsers (2026-12-14):** 75% warning again at 16:09 UTC. An 80-second tail: 134 requests, about 60%
   Chrome-on-Mac agents with no referrer from hosting and proxy networks, 14% KeenableBot (an AI search crawler), 22%
   Meta's link previews (kept), 5% Claude-SearchBot. The owner added two custom rules (Security rules): "Scraper networks",
@@ -211,7 +211,7 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   DataForSEO block rule (`... or (http.user_agent contains "KeenableBot")`). Next sample: 17 in 80 seconds. Not used:
   Bot Fight Mode (can't be skipped for the site's own checks from GitHub or for link-preview fetchers) and "Block AI
   bots" (AI search engines cite the site). New networks: tail the deployment (`wrangler pages deployment tail <id>
-  --format json`, the request's `cf.asn`) and add them to the list; or Workers Paid ($5 a month).
+  --format json`, the request's `cf.asn`) and add them to the list; or Workers Paid ($5 a month; taken 2026-12-26).
 - **"Old Chrome scraper" (2026-12-16, the owner, about 11:55 UTC):** a scraper sending one exact old browser name from
   many networks drove about 6,500 Function runs an hour. Custom rule (Security rules), Managed Challenge:
   `(http.user_agent contains "Chrome/145.0.0.0" and http.request.uri.path contains "/bill/") or (http.user_agent contains
@@ -356,7 +356,7 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   (`or (http.user_agent contains "ExaSearchBot" and not http.request.uri.path contains "/bill/")`); within the hour it was
   gone from a 90-second tail. robots.txt tells SemrushBot, AhrefsBot, MJ12bot, DotBot and BLEXBot (marketers' link tools)
   to stay out. Next on top: OAI-SearchBot (OpenAI's search, verified, Microsoft's network), about 7,000 built bill pages an
-  hour going through Congress's Senate bills in order: a crawler the site wants, so left alone; Workers Paid ($5 a month)
+  hour going through Congress's Senate bills in order: a crawler the site wants, so left alone; Workers Paid ($5 a month, taken 2026-12-26)
   is the answer if the search crawlers themselves fill the day.
   OAI-SearchBot then given Crawl-delay: 3 (the owner: slowed some, not to Claude's 10; not ready for Workers Paid): at most
   28,800 a day if OpenAI obeys it (it doesn't say whether it does), against about 21,000 for everything else on a day
@@ -422,7 +422,7 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   addresses an hour, most making one request (Datacamp, M247, Web2Objects, FDCservers ...), 101 browser names, reading
   bill pages through the sitemap's addresses, largest states and old sessions first; its bill-page reads cost nothing. The
   owner's decision: leave it as it is and watch (the crawlers may slow once through the whole site). Ready if it grows:
-  OAI-SearchBot's Crawl-delay 6 (halves it), stored copies of legislators' pages (as bill pages'), Workers Paid ($5).
+  OAI-SearchBot's Crawl-delay 6 (halves it), stored copies of legislators' pages (as bill pages'), Workers Paid ($5; taken 2026-12-26).
   (The night of 2026-12-25 went to ~4,200 an hour; the watch's count matched the dashboard throughout.)
 - **Desktop Linux not counted as people (2026-12-19):** a scraper calling itself Chrome 159 on Linux, from about 150
   rented home and proxy addresses (Cox, AT&T, Charter, Datacamp, HostRoyale), began clicking and scrolling and made
