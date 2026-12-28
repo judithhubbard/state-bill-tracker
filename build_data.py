@@ -1330,6 +1330,21 @@ def incoming_pages(session):
     return {x["page"]: incoming_page(x, h, then, opens, listed, x["page"]) for h, x in rows}
 
 
+def next_legs(session, current):
+    """The members a later session's sponsors link to (2026-12-28, the owner: 2027's prefiled bills named their sponsors
+    without links): that session's own roster (next_session.member_lists(): returning members' pages, members-elect's
+    pages, incoming_pages()), else today's members. [{"house", "name", "slug"}], as legislators() gives them."""
+    now = legislators(current)
+    try:
+        lists = next_session.member_lists(STATE, P, session, now, False) or {}
+    except Exception as e:
+        print(f"   LOOK: {session}'s sponsors linked to today's members: no roster ({type(e).__name__}: {e})")
+        lists = {}
+    out = [{"house": h, "name": x["name"], "slug": (x.get("href") or x.get("page") or "").rstrip("/")}
+           for h, xs in lists.items() for x in xs if x.get("name") and (x.get("href") or x.get("page"))]
+    return out or now
+
+
 def kept_pages(legs, session):
     """{slug: html}: the address of every member who had a page at the end of 2026 (states/members_2026.json) and no
     longer has that one: "No longer in office" with their bills and their successor (2026-12-11, the owner: "what will
@@ -5538,7 +5553,7 @@ def finish(session, core, current, urls):
         labels = bill_labels(session, core["labels"], prof_js, facts, core.get("oddsIn"))
         write_issues(session, core["issues"], urls.get(str(session)) or "./", current, labels)
         write_status(session, core["status"], urls.get(str(session)) or "./", session >= current, facts, labels, current,
-                     core.get("legislators") if session == current else None)
+                     core.get("legislators") if session == current else next_legs(session, current) if session > current else None)
         # (Each sitting member's bills in a live session, for following a legislator: write_members().)
         if session >= current:
             write_members(session, core["status"], core.get("legislators") or [])

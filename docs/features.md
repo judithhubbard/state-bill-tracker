@@ -2365,7 +2365,8 @@ in one people.json, which the Pages Function reads.
 the script. Now in plain HTML: /<st>/legislators/ (build_data.py's `legislators_page()`: every member by chamber and
 seat, and the governor; "Members of Congress", "Council members"), linked from every state page's footer
 ("Legislators · How laws are made · About"); each sponsor's name on a bill page links their page (bill_worker.js's
-`billParts()`, from the status row's sponsors). The How tab is also a page, /<st>/how/ (`how_page()`: the tab's steps
+`billParts()`, from the status row's sponsors). Next year's prefiled bills link to that session's roster (build_data.py's `next_legs()`: returning members'
+pages and members-elect's; 2026-12-28, the owner: 2027's sponsors had no links). The How tab is also a page, /<st>/how/ (`how_page()`: the tab's steps
 and "How to have an impact", the same text), and /how/ (how_site.py) lists every place's; the front page's footer links
 /how/ and /compare/.
 

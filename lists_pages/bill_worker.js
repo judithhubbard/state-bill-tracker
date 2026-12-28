@@ -393,8 +393,9 @@ function billParts({ st, name, bill, det }) {
   // page: None detected", and left them "Discovered - currently not indexed".)
   const pages = new Map((Array.isArray(bill.row[17]) ? bill.row[17] : []).filter((x) => Array.isArray(x) && x[2]).map((x) => [x[0], x[2]]));
   const sponsName = (p) => (pages.get(p) && /^[a-z0-9-]+\/$/.test(pages.get(p)) ? `<a href="/${st}/${pages.get(p)}">${esc(p)}</a>` : esc(p));
-  const sponsLine = spons.length
-    ? `${spons.map(sponsName).join(", ")}${cos > 0 ? `, with ${commas(cos)} co-sponsor${cos === 1 ? "" : "s"}` : ""}.` : "";
+  // (No second period after a name ending in one, "John Zaccaro Jr.": 2026-12-28.)
+  const sponsBody = spons.length ? `${spons.map(sponsName).join(", ")}${cos > 0 ? `, with ${commas(cos)} co-sponsor${cos === 1 ? "" : "s"}` : ""}` : "";
+  const sponsLine = sponsBody && sponsBody + (/\.(<\/a>)?$/.test(sponsBody) ? "" : ".");
   // (The heading names the bill as the page's title does: "New York S9408 (2025–26) · also A11144B".)
   const n = naming(st, name, bill, det);
   const top = `<p class="where"><a href="/${st}/" style="color: inherit; text-decoration: none">${esc(placeOf(st, name))}</a></p>
