@@ -23,6 +23,7 @@ UA = "statebilltracker.org"
 N_BILLS = int(os.environ.get("BILLS", "4"))
 N_MEMBERS = int(os.environ.get("MEMBERS", "3"))
 GAP = 2.0
+GROUPED = {"refuses programs", "its certificate chain is incomplete (browsers fill it in)", "no answer to GitHub's computers"}
 NOT_FOUND = re.compile(r"(?:^|[/_-])(?:404|not-?found|page-?not-?found|error)(?:[/._-]|$)", re.I)
 
 
@@ -111,16 +112,20 @@ def check(url, host):
             if e.code in (404, 410):
                 return "FAIL", f"HTTP {e.code}"
             if e.code in (401, 403, 429):
-                return "LOOK", f"HTTP {e.code} (refuses programs?)"
+                return "LOOK", "refuses programs"
             if e.code >= 500 and attempt == 1:
                 time.sleep(10)
                 continue
             return "LOOK", f"HTTP {e.code}"
         except Exception as e:
+            if "CERTIFICATE_VERIFY_FAILED" in str(getattr(e, "reason", e)):
+                # (Illinois's servers leave out the intermediate certificate; browsers fetch it, so visitors' links work:
+                # states/il/fetch.py.)
+                return "LOOK", "its certificate chain is incomplete (browsers fill it in)"
             if attempt == 1:
                 time.sleep(10)
                 continue
-            return "LOOK", f"no answer ({type(e).__name__})"
+            return "LOOK", "no answer to GitHub's computers"
     return "LOOK", "no answer"
 
 
@@ -161,11 +166,11 @@ def main(only):
           + ", ".join(f"{n} {k}" for k, n in sorted(count.items())))
     lines, blocked = [], collections.Counter()
     for st, kind, label, url, v, note in sorted(results, key=lambda r: (r[4] != "FAIL", r[0], r[1])):
-        if v == "LOOK" and "refuses programs" in note:
-            blocked[urllib.parse.urlparse(url).netloc] += 1  # (one line a site, not one a link: the same every week)
+        if v == "LOOK" and note in GROUPED:
+            blocked[(urllib.parse.urlparse(url).netloc, note)] += 1  # (one line a site, not one a link: the same every week)
         elif v in ("FAIL", "LOOK"):
             lines.append((v, f"{st} {kind} ({label}): {note}: {url}"))
-    lines += [("LOOK", f"{h} refuses programs: {n} link{'s' if n > 1 else ''} not checked") for h, n in sorted(blocked.items())]
+    lines += [("LOOK", f"{h}: {why}; {n} link{'s' if n > 1 else ''} not checked") for (h, why), n in sorted(blocked.items())]
     for v, m in lines:
         print(f"{v} {m}")
     summary = os.environ.get("GITHUB_STEP_SUMMARY")

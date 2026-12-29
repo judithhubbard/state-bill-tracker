@@ -93,8 +93,9 @@ def build(session):
                 phones.append([label, ph])
         if now:
             phones.append(MESSAGES)
-        url = next((u for u in (o.get("links") or "").split(";") if "legmt.gov/legislators/" in u), None) or \
-            (f"https://legislators.legmt.gov/#/legislator/{mid}" if not C.archive(session) else None)
+        # (The Legislature's member site for every current member: Open States' www.legmt.gov/legislators/<id> addresses
+        # now forward to that site's front page, found by the links check 2026-12-29.)
+        url = f"https://legislators.legmt.gov/#/legislator/{mid}" if not C.archive(session) else None
         people[m["seat"]] = {
             "name": m["name"], "key": name_key(m["name"]), "id": mid, "party": PARTY.get(m["party"], m["party"] or None),
             "email": m["email"] or (o.get("email") or None), "form": None,

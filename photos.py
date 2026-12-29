@@ -1208,7 +1208,7 @@ def build(folder, st, src, check=lambda url: None, roster=None, fallback=None):
         used, strict = set(), numbered(people, recs)
         session = int(re.search(r"(\d{4})", os.path.basename(path)).group(1))
         for seat, p in sorted(people.items()):
-            if p.get("image"):
+            if p.get("image") and not dead_own(folder, check, p["image"]):
                 continue
             i = match(seat, p, recs, used, seat[0] in strict)
             url = None
@@ -1246,6 +1246,28 @@ def build(folder, st, src, check=lambda url: None, roster=None, fallback=None):
     return out
 
 
+_DEAD = {}   # {folder: {url}}: contacts' own photos that answered 404 or a web page this run (dead_own())
+
+
+def dead_own(folder, check, url):
+    """Whether a member's photo from the state's own files is gone (2026-12-29, the links check: Ohio's and Montana's
+    answered 404, and a contacts photo was never asked, so it also kept the other sources from being tried). Only an
+    address actually asked that answered 404 or a web page: one robots.txt bars is never asked, and a heavy photo is still
+    a photo."""
+    if not url or not allowed(url) or url.startswith(API_PHOTOS):
+        return False
+    if check(url) == "bad" and check.size(url) <= BIG:
+        _DEAD.setdefault(folder, set()).add(url)
+        return True
+    return False
+
+
+def own_image(folder, p):
+    """The member's photo from the state's own files, unless it's gone (photos.json's "dead")."""
+    u = p.get("image")
+    return None if u and (u in _DEAD.get(folder, ()) or u in _read(folder).get("dead", [])) else u
+
+
 def refresh(folder, force=False):
     began = time.time()
     st = os.path.basename(os.path.normpath(folder))
@@ -1268,7 +1290,7 @@ def refresh(folder, force=False):
         people = json.load(open(contacts_files(folder)[-1])).get("people", {})
         # (A Ballotpedia photo counts as missing (2026-12-19, the owner): its non-commercial terms don't suit a paid
         # tier, so the member's own page is tried for an official one first.)
-        more = member_pages(folder, st, [(seat, p) for seat, p in people.items() if not p.get("image")
+        more = member_pages(folder, st, [(seat, p) for seat, p in people.items() if not own_image(folder, p)
                                          and not_official(images.get(f"{seat[0]}|{p.get('key')}"))])
         if more:
             images = build(folder, st, src, check, {**roster, **more}, fallback)
@@ -1310,6 +1332,9 @@ def refresh(folder, force=False):
     path = os.path.join(folder, "photos.json")
     out = {"source": "unitedstates/images" if st == "us" else "Open States people", "fetched": src.get("fetched"),
            "images": dict(sorted(images.items()))}
+    if _DEAD.get(folder):
+        out["dead"] = sorted(_DEAD[folder])
+        print(f"{st}: {len(_DEAD[folder])} photos from the state's own files gone (404 or a web page); others tried instead")
     if names:
         out["small"] = dict(sorted(names.items()))
     if coming:
@@ -1825,7 +1850,7 @@ def add_wikidata(folder, st, images, budget=WD_SECONDS):
         session = int(re.search(r"(\d{4})", os.path.basename(path)).group(1))
         for seat, p in sorted(json.load(open(path)).get("people", {}).items()):
             k = f"{seat[0]}|{p.get('key')}"
-            if p.get("image") or not not_official(images.get(k)) or k in seen or not p.get("key"):
+            if own_image(folder, p) or not not_official(images.get(k)) or k in seen or not p.get("key"):
                 continue
             seen.add(k)
             wanted.append((seat, p, session))
@@ -2063,7 +2088,7 @@ def small_copies(folder):
 def image_of(folder, seat, p, local=None):
     """A member's photo: their contacts' own, else photos.json's. local(name): the site's address for a shrunk copy
     (without it, as in the Claude copies, the original's address)."""
-    url = p.get("image") or load(folder).get(f"{seat[0]}|{p.get('key')}")
+    url = own_image(folder, p) or load(folder).get(f"{seat[0]}|{p.get('key')}")
     name = _read(folder).get("small", {}).get(url)
     return local(name) if local and name and name in small_copies(folder) else url
 
