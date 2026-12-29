@@ -13,6 +13,7 @@ its ftp.html; robots.txt allows everything): the same tables with mixed-case nam
 converter reads. Their formats differ (dates "02/15/23", padded bill numbers, "Last, First" member names, other summary
 labels); states/va/convert.py and texts.py read both.
 """
+import json
 import os, re, sys, time, urllib.error, urllib.request
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -35,14 +36,30 @@ LEGACY_FILES = {"History.csv": "HISTORY.CSV", "Vote.csv": "VOTE.CSV", "Members.c
                 "Fiscalimpactstatements.csv": "FiscalImpactStatements.csv", "Bills.csv": "BILLS.CSV"}
 
 
+def _tags(path):
+    """The ETag each file of a folder last came with (.etags.json beside them)."""
+    try:
+        return json.load(open(os.path.join(os.path.dirname(path), ".etags.json")))
+    except (OSError, ValueError):
+        return {}
+
+
 def get(url, path):
+    # (Asked with the ETag it last came with, so an unchanged file answers 304 and isn't downloaded again: DLAS's terms
+    # for the CSV files ask to limit downloads to how often they change, hourly, HISTORY.CSV nightly. 2026-12-29.)
+    tags, name = _tags(path), os.path.basename(path)
     for attempt in range(4):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "statebilltracker.org data fetch"})
+            headers = {"User-Agent": "statebilltracker.org data fetch"}
+            if tags.get(name) and os.path.exists(path):
+                headers["If-None-Match"] = tags[name]
+            req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=120) as r:
-                body = r.read()
+                body, tag = r.read(), r.headers.get("ETag")
             break
         except urllib.error.HTTPError as e:
+            if e.code == 304:
+                return True
             if e.code == 404:
                 return False
             print(f"  retry {attempt + 1}: {url}: {e}", file=sys.stderr)
@@ -54,6 +71,10 @@ def get(url, path):
     with open(path + ".tmp", "wb") as f:
         f.write(body)
     os.replace(path + ".tmp", path)
+    if tag:
+        tags[name] = tag
+        with open(os.path.join(os.path.dirname(path), ".etags.json"), "w") as f:
+            json.dump(tags, f)
     return True
 
 
