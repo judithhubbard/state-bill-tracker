@@ -44,7 +44,9 @@ TZ = ZoneInfo("America/New_York")
 TOP_PAGES_FOR_REFS = 120  # pages whose own referrers are read (one request each, a second apart)
 NAMES = E.NAMES
 esc = E.esc
-STEP_NAMES = {"side": "Side", "box": "Box", "write": "Message", "sent": "Sent", "did": "Did it"}
+# ("Sent" was the click that hands the draft to their own email program, or copies it: the site can't see whether it
+# went. "Said they did": they answered yes to "Did you send it?", or "I did this", or logged an action. 2026-12-29.)
+STEP_NAMES = {"side": "Side", "box": "Box", "write": "Message", "sent": "Emailed or copied", "did": "Said they did"}
 
 
 # ---------- reading ----------
@@ -641,7 +643,8 @@ def build(gp, cr, gs, em, now, span=None):
     for r in pages:
         m = re.match(r"^/by/([^/]+)/([^/]+)", r["path"])
         if m:
-            lists.setdefault("by:" + m.group(1) + "/" + m.group(2), [0, 0])[0] += r["count"]
+            # (The same list as its /list/<code> address and its openings, when the Worker names its code.)
+            lists.setdefault(E.by_slug(m.group(1), m.group(2)) or "by:" + m.group(1) + "/" + m.group(2), [0, 0])[0] += r["count"]
 
     def list_name(slug):
         if slug.startswith("by:"):
@@ -786,7 +789,7 @@ def build(gp, cr, gs, em, now, span=None):
         glance.append(("Watchlists", sum(n for s, n in wl.items() if s != "none"),
                        f"{wl_note}: 1–5 bills {wl['1-5 bills']:,}, 6–20 {wl['6-20 bills']:,}, 21+ {wl['21+ bills']:,}", "features-used"))
     glance.append(("Contacted a lawmaker", contacted,
-                   f'{unit.lower()} sent a message or said they did ({sent_n["Copied or sent it"]:,} sent, {sent_n["Said “I did this”"]:,} said they did); {plural(clicks, "contact link")} clicked',
+                   f'{unit.lower()} sent a message or said they did ({sent_n["Copied or sent it"]:,} took the draft to their email or copied it, {sent_n["Said “I did this”"]:,} said they did); {plural(clicks, "contact link")} clicked',
                    "did-they-act"))
     parts.append(section("Did they act", ab,
                          ("Each person once a day for each step (from " + short(p_from) + "). " if p_from else

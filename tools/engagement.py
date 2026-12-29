@@ -115,6 +115,19 @@ def list_title(slug):
         return ""
 
 
+@functools.lru_cache(None)
+def by_slug(group, short):
+    """A group's list's random code, from the Worker's public GET /by/<group>/<short>; "" when it can't be read
+    (2026-12-29: so the readership page counts a list's visits at its group address with its openings)."""
+    try:
+        req = urllib.request.Request(LISTS_API.replace("/lists/", f"/by/{group}/{short}"),
+                                     headers={"User-Agent": "statebilltracker-admin"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return (json.load(r).get("slug") or "").strip()
+    except Exception:
+        return ""
+
+
 def referrers(days, tok):
     start, end = G.span(days)
     d = G.get(f"stats/toprefs?start={start}&end={end}&limit=100", tok)
