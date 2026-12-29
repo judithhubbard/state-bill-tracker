@@ -6,11 +6,17 @@ Usage: python3 tools/indexnow.py SITE_DIR RECORD.json
 
 - Bill pages (/<st>/bill/<number>, as tools/sitemap.py lists them) whose last step is from the last 3 days and wasn't
   sent before with that date, and the state's main page when any of its bills changed.
+- Legislators' and other people's pages (each state's data/people.json, which the Pages Function serves) whose content
+  changed since last sent: a filed bill, a bill moving, a new committee (2026-12-29, the owner: Bing had found Berfield's
+  page on December 15, when it was sent once, and never crawled it; bill pages, sent at each change, were). The record's
+  "people" keeps each page's fingerprint; the first run after this sends every one (the resend, now that pages link them).
+  Pages marked noindex ("Which legislator?") aren't sent.
 - Once (when the record has no "pages"): every page of sitemap-1.xml (front page, states, legislators, issues).
 The record (in deploy_log/, kept in its Actions cache) remembers what was sent, for 10 days, so a page goes once per
 change, not once per publish. The key is the file static/<KEY>.txt, served at the site's root (build_site.sh copies
 static/), as IndexNow asks: it isn't a secret. At most 10,000 addresses a request; a failure only shows in the log.
 """
+import hashlib
 import json
 import os
 import re
@@ -52,6 +58,27 @@ def changed(site, sent, today):
     return out
 
 
+def people_changed(site, prints):
+    """{url: fingerprint} of the person pages whose content isn't the one last sent (prints: the record's "people")."""
+    out = {}
+    for st in sorted(os.listdir(site)):
+        try:
+            data = json.load(open(os.path.join(site, st, "data", "people.json")))
+        except (OSError, ValueError):
+            continue
+        pages = {**{k: v for k, v in (data.get("m") or {}).items()}, **{k: v for k, v in (data.get("x") or {}).items()}}
+        for slug, v in pages.items():
+            if not re.fullmatch(r"[a-z0-9-]+", slug):
+                continue
+            if isinstance(v, str) and re.search(r'<meta name="robots" content="noindex', v):
+                continue
+            url = f"{BASE}{st}/{slug}/"
+            fp = hashlib.sha256(json.dumps(v, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+            if prints.get(url) != fp:
+                out[url] = fp
+    return out
+
+
 def post(urls):
     body = json.dumps({"host": "statebilltracker.org", "key": KEY, "keyLocation": f"{BASE}{KEY}.txt",
                        "urlList": urls}).encode()
@@ -69,7 +96,9 @@ def main(site, record_path):
         record = {}
     sent = {u: d for u, d in record.get("sent", {}).items() if d >= (today - timedelta(days=KEEP)).isoformat()}
     todo = changed(site, sent, today)
-    urls = list(todo)
+    prints = record.get("people") or {}
+    people = people_changed(site, prints)
+    urls = list(todo) + [u for u in people if u not in todo]
     if not record.get("pages"):
         try:
             urls += [u for u in re.findall(r"<loc>([^<]+)</loc>", open(os.path.join(site, "sitemap-1.xml")).read())
@@ -89,12 +118,15 @@ def main(site, record_path):
         for u in part:
             if u in todo:
                 sent[u] = todo[u]
+            if u in people:
+                prints[u] = people[u]
     if ok == len(urls):
         record["pages"] = record.get("pages") or today.isoformat()
     record["sent"] = sent
+    record["people"] = prints
     os.makedirs(os.path.dirname(os.path.abspath(record_path)), exist_ok=True)
     json.dump(record, open(record_path, "w"))
-    print(f"IndexNow: {len(todo)} changed pages, {ok} of {len(urls)} sent")
+    print(f"IndexNow: {len(todo)} changed bill and state pages, {len(people)} changed person pages, {ok} of {len(urls)} sent")
 
 
 if __name__ == "__main__":

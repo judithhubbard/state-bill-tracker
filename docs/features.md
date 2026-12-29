@@ -2396,6 +2396,14 @@ after every place is built) writes /<st>/bills/ (the sessions, newest first) and
 number linked to its own page, its title and where it stands; 2,000 to a page, then /2/, /3/ ...), at the sitemap's
 addresses. Every state page's footer links it: "Legislators · All bills · How laws are made · About".
 
+**Bing and IndexNow (2026-12-14; person pages 2026-12-29, the owner):** after each upload tools/indexnow.py tells Bing and
+the other IndexNow engines (Google doesn't use it) which pages changed: bill pages whose last step is from the last 3 days,
+the state page when any of its bills did, and (from 2026-12-29) every person page whose content changed since it was last
+sent (a fingerprint of its entry in the state's data/people.json, in the record's "people"; noindex pages left out). Bing's
+URL Inspection showed /fl/berfield/ "Discovered but not crawled" since December 15, when every page was sent once, while
+bill pages, sent at each change, were crawled and cited by Bing's AI. The first run after the change resent every person
+page (about 10,000).
+
 **Where a legislator represents (2026-12-13, the owner: "Ithaca legislators" should find them, no page per county):** a
 line under the seat on a member's card (tracker.html's `renderPerson()`, `.pplaces`, current members only), in the words for
 search engines and at the end of the page's description: "Represents Ithaca, Cortland and Dryden, in Tompkins and Cortland
