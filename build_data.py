@@ -3683,6 +3683,49 @@ def person_words(leg, inputs, legs, session, each=5):
     return "".join(out)
 
 
+def governor_words(name, party, since, inputs, session, each=8):
+    """The words about the governor in their page itself, shown while it loads and read by search engines, as members'
+    pages have (person_words()): 2026-12-29, the owner; Bing found the page nearly empty ("Loading 1,606 bills..."). The
+    bills on their desk now, and how many became law or were vetoed since they took office in this session, with the
+    latest of each. "Became law", not "Signed": the records don't all say a signature (CLAUDE.md)."""
+    from html import escape, unescape
+    party = {"D": "Democratic", "R": "Republican", "I": "Independent"}.get(party, party or "")
+    rows = [(lead, row, flags) for _, lead, row, _d, _m, flags, *_ in (inputs or {}).get("rows", [])]
+    rows = [(lead, row) for lead, row, flags in rows if "v" not in (flags or "")]  # (not those sent to the voters instead)
+    desk = sorted([(lead, row) for lead, row in rows if row[2] == 4], key=lambda x: x[1][3] or "", reverse=True)
+    done = sorted([(lead, row) for lead, row in rows if row[2] in (5, 6) and (row[3] or "") >= (since or "")],
+                  key=lambda x: x[1][3] or "", reverse=True)
+    laws, vetoes = sum(1 for _, r in done if r[2] == 5), sum(1 for _, r in done if r[2] == 6)
+    label = P.session_label(session)
+
+    def items(xs):
+        # (No dates: a bill's latest step is often not the decision: Florida's laws' is July 1, the day they take effect.)
+        out = []
+        for lead, row in xs[:each]:
+            title = unescape(row[1])
+            title = title if len(title) <= 100 else title[:100].rsplit(" ", 1)[0].rstrip(" ,;:") + "…"
+            out.append(f'<li><a href="../bill/{session}/{lead}">{escape(row[0])}</a> {escape(title)}</li>')
+        return "<ul>" + "".join(out) + "</ul>"
+
+    out = [f"<h1>{escape(name)}</h1>"]
+    if party:
+        out.append(f"<p>{escape(party)}</p>")
+    tally = [f"{len(desk):,} bill{'s' if len(desk) != 1 else ''} waiting for a decision"] if desk else []
+    if laws or vetoes:
+        tally.append(f"{laws:,} became law and {vetoes:,} {'was' if vetoes == 1 else 'were'} vetoed")
+    if tally:
+        out.append(f"<p>In the {escape(label)} session: {escape('; '.join(tally))}.</p>")
+    if desk:
+        out.append("<h2>Waiting for a decision</h2>" + items(desk))
+    # (Laws and vetoes apart: a veto's last step, the message read in the house, often comes weeks later and would fill a
+    # single list sorted by it.)
+    if laws:
+        out.append("<h2>Became law</h2>" + items([x for x in done if x[1][2] == 5]))
+    if vetoes:
+        out.append("<h2>Vetoed</h2>" + items([x for x in done if x[1][2] == 6]))
+    return "".join(out)
+
+
 def bills_by_member(inputs, legs):
     """{member's id: [(number, status row), ...]}, newest action first: the bills each sitting member sponsors."""
     slugs = {f'{l["slug"]}/': l["id"] for l in legs if l.get("slug")}
@@ -5808,6 +5851,14 @@ def finish(session, core, current, urls):
                 facts = json.load(open(os.path.join(HERE, "states", "legislatures.json")))["states"].get(STATE) or {"governor": ["", ""]}
                 gov_name = f'{GOV_SLUG.capitalize()} {governors.facts_governor(facts)[0]}'.strip()
                 page = frame_tabs(with_nav(person_template, "../"), "gov").replace(marker, data_tag("../", ' data-base="../"'))
+                # (Its words where the page says "Loading", as members' pages have: governor_words(), 2026-12-29.)
+                g_facts = governors.facts_governor(facts)
+                g_since = (facts.get("governorNext") or [None, None, None])[2] if (facts.get("governorNext") or [None])[0] == g_facts[0] else governors.in_office(P)[1]
+                g_load = re.search(r'<div class="frameload" id="frameLoad">[^<]*</div>', page)
+                if g_load and core.get("status"):
+                    page = page.replace(g_load.group(0), '<div class="frameload" id="frameLoad"><article class="pw">'
+                                        + governor_words(gov_name, g_facts[1] if len(g_facts) > 1 else "", g_since, core["status"], session)
+                                        + "</article></div>", 1)
                 page = page.replace(f"<title>{P.SITE_NAME}</title>",
                                     f'<title>{html_escape(gov_name)} · {P.SITE_NAME}</title>\n<meta name="abt-preset" content="{{&quot;gov&quot;: true}}">', 1)
                 os.makedirs(os.path.join(GITHUB, GOV_SLUG), exist_ok=True)
