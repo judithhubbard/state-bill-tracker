@@ -54,6 +54,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (house.vga.virginia.gov: robots.txt allows all) has committee meetings, agendas and the minutes after the day, no floor
   calendar; vga.virginia.gov's "Meeting Calendars & Schedules" page links the LIS calendar. Asking the Clerks (House Clerk's
   Office, Senate Clerk's Office) for a public file, or a key whose terms fit, is the owner's call.
+  **2026-12-29:** the LIS API's registration page now says only personal use is authorized (no commercial license), and
+  that the CSV files may be used commercially, including for a public, searchable site (attribution and links to
+  lis.virginia.gov requested; downloads limited to how often the files change, hourly, HISTORY.CSV nightly; the original
+  files not redistributed). So no API key; floor calendars stay "likely" days. fetch.py asks with each file's ETag, so an
+  unchanged file answers 304.
 
 - **Likely floor votes (2026-11-22):** the LIS files have no floor calendar (the API that has one needs a key we don't
   use yet), so `likely_votes()` in convert.py guesses the day from HISTORY.CSV: a bill whose last line in its house is
