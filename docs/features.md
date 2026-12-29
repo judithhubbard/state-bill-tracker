@@ -2402,7 +2402,9 @@ the state page when any of its bills did, and (from 2026-12-29) every person pag
 sent (a fingerprint of its entry in the state's data/people.json, in the record's "people"; noindex pages left out). Bing's
 URL Inspection showed /fl/berfield/ "Discovered but not crawled" since December 15, when every page was sent once, while
 bill pages, sent at each change, were crawled and cited by Bing's AI. The first run after the change resent every person
-page (about 10,000).
+page (about 10,000). Likewise every other page of sitemap-1.xml that's a file (issue pages, "All bills" lists, legislators
+lists, governors', session and How pages) when its visible text changes (`visible()`: no scripts, tags or "updated ..."
+time, so code file names and the time alone don't count; the record's "files").
 
 **Where a legislator represents (2026-12-13, the owner: "Ithaca legislators" should find them, no page per county):** a
 line under the seat on a member's card (tracker.html's `renderPerson()`, `.pplaces`, current members only), in the words for
