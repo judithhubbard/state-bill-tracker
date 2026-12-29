@@ -81,7 +81,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   (states/az/contacts.py: its member pages ask two minutes between requests), Hawaii's member pages, the New York
   Assembly's headshots, Michigan's Senate caucus pages (photos.py `PAGES`). 146 were left that day; each state's photo
   step prints "Ballotpedia photos left". Still open: New Hampshire's new House (the Legislature's pages show "no photo"),
-  West Virginia's and Alabama's new members (their legislatures haven't posted photos yet), Montana (its member site's
+  West Virginia's and Alabama's new members (not posted yet; Alabama's are looked for at its usual address, photos.py `al_photo()`, since its member list comes from the refused /graphql), Montana (its member site's
   API has a photo field, call not found), Ohio, Oklahoma, Maine, Nevada, Tennessee (robots.txt), the NY Senate (refuses programs).
 - **Wikidata and Commons (the owner's decision, 2026-11-22):** query.wikidata.org's robots.txt disallows /sparql and
   commons.wikimedia.org's /w/ (the API), but Wikimedia's User-Agent policy and API rules welcome identified programs; the

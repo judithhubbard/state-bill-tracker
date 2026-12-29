@@ -195,7 +195,21 @@ def ga_photo(seat, p, session, folder):
             if m and len(words) > 1 else None)
 
 
+def al_photo(seat, p, session, folder):
+    """Alabama's photo address, alaleg.gov/files/pdf/<house|senate>/members/<Surname>_<district>.png, as its members'
+    records gave it (2026-12-29: the member list comes from /graphql, refused since 2026-12-02, so members seated in
+    November have no record; a new member's photo is found here once the Legislature posts it; 404 until then)."""
+    d = re.search(r"\d+", seat)
+    words = [w for w in re.sub(r"\([^)]*\)", " ", p.get("name") or "").replace(",", " ").split()
+             if w.rstrip(".").lower() not in ("jr", "sr", "ii", "iii", "iv")]
+    if not d or not words:
+        return None
+    last = re.sub(r"[^A-Za-z-]", "", words[-1])
+    return f"https://alaleg.gov/files/pdf/{'senate' if seat[0] == 'S' else 'house'}/members/{last}_{int(d.group(0))}.png"
+
+
 PATTERNS = {
+    "al": al_photo,
     "ga": ga_photo,
     # Alaska's, North Carolina's and Massachusetts's: the addresses their member pages show.
     "ak": member_code(r"akleg\.gov/.*code=([A-Z]{3})$", "https://akleg.gov/images/legislators/450x600/{}.jpg"),
