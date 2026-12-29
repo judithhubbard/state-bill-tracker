@@ -14,7 +14,7 @@
 // (Signing up again with an address already signed up sends a sign-in email instead of a confirming one.)
 // A bill is "ny:2025:S120". Opening a link alone changes nothing (mail scanners open links): each page has a button, or
 // POSTs from its script.
-import { confirmMail, alertMail, newSubscriberMail, shortMail, page, esc } from "./mail.js";
+import { confirmMail, alertMail, newSubscriberMail, shortMail, capMail, page, esc } from "./mail.js";
 
 const SITE = "https://statebilltracker.org";
 const DAY = 864e5;
@@ -209,7 +209,18 @@ async function handle(req, env) {
     // stranger can't add bills to someone's list.)
     // (At most 40 sign-up and sign-in emails a day in all: Resend's free plan sends 100 a day, these included, so a run
     // of made-up sign-ups could otherwise use the day up and stop the morning's bill emails. 2026-12-29.)
-    if (await over(env, "signups", 40, 24)) return json({ error: "Too many sign-ups today. Please try again tomorrow." }, 429);
+    // (Each turned away is counted, short<day>:signups, for the readership page; the first one of the day sends the site's
+    // inbox a note, so the owner can weigh a paid plan against made-up sign-ups: 2026-12-29, the owner.)
+    if (await over(env, "signups", 40, 24)) {
+      const today = isoDay(now);
+      await tally(env, `short${today}:signups`, 1, now).run();
+      if (!(await over(env, "signupnote", 1, 24))) {
+        const asked = (await env.DB.prepare("SELECT n FROM hits WHERE k = ?").bind(`mail${today}`).first())?.n || 0;
+        const joined = (await env.DB.prepare("SELECT COUNT(*) n FROM people WHERE created >= ?").bind(now - DAY).first())?.n || 0;
+        await send(env, [capMail(asked, joined)]).catch(() => {});
+      }
+      return json({ error: "Too many sign-ups today. Please try again tomorrow." }, 429);
+    }
     const again = !!(await env.DB.prepare("SELECT 1 x FROM people WHERE email = ?").bind(email).first());
     const t = random(20);
     await env.DB.prepare("INSERT INTO asks (hash, email, bills, expires) VALUES (?, ?, ?, ?)").bind(await sha(t), email, JSON.stringify({ bills, lists, stars: !lists.length, again, members: lists.length ? [] : memberList(b.members) }), now + 7 * DAY).run();

@@ -903,11 +903,12 @@ def build(gp, cr, gs, em, now, span=None):
                 d, what = k[5:].split(":", 1)
                 shortd.setdefault(d, []).append((what, n))
         WHAT = {"people": "people with news got no email", "states": "states' news not taken in",
-                "lists": "followed lists not read", "legislators": "followed legislators not read"}
+                "lists": "followed lists not read", "legislators": "followed legislators not read",
+                "signups": "sign-ups turned away (the cap of 40 sign-up emails a day)"}
         if shortd:
-            eb += ('<p class=warn><b>Mornings that ran out of room:</b> ' + "; ".join(
+            eb += ('<p class=warn><b>Days that ran out of room:</b> ' + "; ".join(
                 f'{short(d)}: ' + ", ".join(f'{n:,} {WHAT.get(w, w)}' for w, n in sorted(v)) for d, v in sorted(shortd.items())[-7:])
-                + '. Raising the daily cap means a paid email plan.</p>')
+                + '. Raising the daily cap means a paid email plan; sign-ups turned away are real people only if most of that day’s confirm.</p>')
         else:
             eb += '<p>No morning has run out of room: every list and legislator followed was read, and everyone with news got their email.</p>'
         sd = [d for d in span_days if d >= min(list(sent) + list(conf) + [tday])]

@@ -293,6 +293,22 @@ ok((await call("/emails/signup", { email: "ann@example.com", bills: [] }, { ip: 
   const f = sent[1] || { subject: "", text: "" };
   ok(sent.length === 2 && /vetoed/.test(f.subject) && !f.text.includes(L), `a letter with the veto is the veto's email: ${f.subject}`);
 }
+// The cap on sign-up emails (40 a day in all): past it, people are asked to try tomorrow, and the site's inbox gets
+// one note that day (2026-12-29).
+{
+  env.ALLOW = "*"; sent.length = 0;
+  // (One IPv6 network counts as one address: 10 a day from it, whichever of its addresses they come from.)
+  const v6 = [];
+  for (let i = 0; i < 12; i++) v6.push((await call("/emails/signup", { email: `q${i}@example.com`, bills: [] }, { ip: `2001:db8:1:2:${i}::1` })).status);
+  ok(v6.filter((c) => c === 200).length === 10 && v6.slice(10).every((c) => c === 429), `an IPv6 network counted as one address (${v6.join(" ")})`);
+  sent.length = 0;
+  const codes = [];
+  for (let i = 0; i < 45; i++) codes.push((await call("/emails/signup", { email: `p${i}@example.com`, bills: [] }, { ip: `9.9.9.${i}` })).status);
+  const notes = sent.filter((m) => /reached today's cap/.test(m.subject)), asks = sent.filter((m) => /Confirm your bill emails/.test(m.subject));
+  ok(notes.length === 1 && notes[0].to[0] === "statebilltracker@gmail.com", `one note to the inbox when the cap is reached (${notes.length})`);
+  ok(asks.length <= 40 && codes.filter((c) => c === 429).length === 45 - asks.length, `sign-ups past the cap turned away (${asks.length} sent)`);
+  env.ALLOW = "ann@example.com";
+}
 fs.rmSync(tmp, { recursive: true });
 console.log(bad ? `alerts_check: ${bad} FAILED` : "alerts_check: OK");
 process.exit(bad ? 1 : 0);

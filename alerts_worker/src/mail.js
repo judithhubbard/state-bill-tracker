@@ -38,6 +38,14 @@ export function shortMail(s, sent, cap) {
     html: shell(`<p style="margin:0 0 12px">${esc(say)}</p>${lines.map((l) => `<p style="margin:0 0 8px">${esc(l)}</p>`).join("")}`),
     text: `${say}\n\n${lines.join("\n")}\n` };
 }
+// To the site's own inbox the first time in a day the sign-up emails reach their cap (index.js's signup, 2026-12-29):
+// what to weigh. Many confirmed means real people (a paid plan); few means made-up addresses (leave the cap).
+export function capMail(asked, joined) {
+  const say = `Sign-ups reached today's cap of 40 sign-up and sign-in emails (${asked} sent today, ${joined} confirmed so far). Anyone else signing up today is asked to try tomorrow.`;
+  const weigh = "If most of them confirm, these are real people and it may be time for Resend's paid plan; if few do, they're probably made-up addresses and the cap is doing its job. The readership page shows how many were turned away.";
+  return { from: FROM, to: [REPLY], subject: "Bill emails: sign-ups reached today's cap",
+    html: shell(`<p style="margin:0 0 12px">${esc(say)}</p><p style="margin:0">${esc(weigh)}</p>`), text: `${say}\n\n${weigh}\n` };
+}
 export function confirmMail(to, n, url, again = false) {
   const ask = again ? (n < 0 ? "You asked for emails about a list, on a browser where you hadn’t signed in." : `You asked to sign in on another browser${n > 0 ? ` and add ${n === 1 ? "the bill" : `the ${n} bills`} on its watchlist to your emails` : ""}.`)
     : n < 0 ? "You asked for an email when a bill on a list moves." : n ? `You asked for an email when ${n === 1 ? "the bill on your watchlist moves" : `one of the ${n} bills on your watchlist moves`}.` : "You asked for an email when a bill on your watchlist moves.";
