@@ -7,9 +7,13 @@
   Senate in 2026 show as senators already): convert.members() takes the house from the roll calls and P.SEAT_FIX. Seat
   ids "S:41", "H:82"; a seat held by two members in the session goes to the one serving now. 2023's archive has names,
   parties, districts and committees, but no emails.
-- Phones: the API's are empty. The members' own numbers come from Open States' public-domain file
-  (data.openstates.org/people/current/mt.csv; about a third list one), matched by the API's member id in its links (the
-  last copy when the download fails), and every member gets the Legislature's session message line, (406) 444-4800
+- Photos and phones: the API's phones are empty. Both come first from the Legislature's own member list, the one its
+  member site (legislators.legmt.gov) reads: www.legmt.gov/wp-json/legmt/v1/people/legislators, one request a run
+  (robots.txt bars nothing; its crawl delay is 10 s), matched by its "lawsId", the API's member id (2026-12-29: every
+  current member has a photo there and 121 of 150 a phone; Open States' copies of the photos answered 404). Then Open
+  States' public-domain file (data.openstates.org/people/current/mt.csv; about a third list a phone), matched by the API's
+  member id in its links. Each keeps its last copy when a download fails. Every member also gets the Legislature's
+  session message line, (406) 444-4800
   (staff take messages for legislators while the Legislature meets; from the Legislature's and advocacy groups' guides,
   not checked by the owner).
 - Leaders: the member list's positions, for the current Legislature only.
@@ -25,6 +29,7 @@ from states.mt import convert as C
 from states.mt import profile as P
 
 PEOPLE = "https://data.openstates.org/people/current/mt.csv"
+LEGMT = "https://www.legmt.gov/wp-json/legmt/v1/people/legislators"
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 MESSAGES = ["Capitol (session message line)", "(406) 444-4800"]
 PARTY = {"R": "Republican", "D": "Democratic", "I": "Independent", "L": "Libertarian"}
@@ -64,6 +69,26 @@ def open_states():
     return out
 
 
+def legislature():
+    """The Legislature's own member list (its member site's), by the API's member id ("lawsId"); the last copy when the
+    download fails."""
+    path = os.path.join(P.DATA, "legmt_people.json")
+    body = get(LEGMT)
+    try:
+        rows = json.loads(body)["content"]
+        if len(rows) < 100:
+            raise ValueError(f"only {len(rows)} members")
+        with open(path, "wb") as f:
+            f.write(body)
+    except (TypeError, ValueError, KeyError) as e:
+        print(f"  the Legislature's member list: {e}; the last copy kept", flush=True)
+        try:
+            rows = json.load(open(path))["content"]
+        except (OSError, ValueError, KeyError):
+            rows = []
+    return {r["lawsId"]: r for r in rows if r.get("lawsId")}
+
+
 def phone(x):
     d = re.sub(r"\D", "", x or "")
     if len(d) == 11 and d[0] == "1":
@@ -76,6 +101,7 @@ def build(session):
     now = session >= P.session_of(today.year)  # positions are named for the current Legislature only
     ms = C.members(session)
     os_by = open_states() if not C.archive(session) else {}
+    lm_by = legislature() if not C.archive(session) else {}
     people, sid_of = {}, {}
     for mid, m in ms.items():
         if not m["seat"] or not m["current"]:
@@ -86,13 +112,18 @@ def build(session):
         if o and (o.get("current_district") or "").isdigit() and \
                 ("S" if o.get("current_chamber") == "upper" else "H", int(o["current_district"])) != (m["house"], m["district"]):
             print(f"  {m['name']}: seat {m['seat']} here, {o.get('current_chamber')} {o.get('current_district')} at Open States", flush=True)
+        w = lm_by.get(mid) or {}
+        if w and name_key(f"{w.get('firstName')} {w.get('lastName')}").split()[-1:] != name_key(m["name"]).split()[-1:]:
+            print(f"  {m['name']}: member {mid} is {w.get('firstName')} {w.get('lastName')} in the Legislature's list; not used", flush=True)
+            w = {}
+        pic = ((w.get("photo") or {}).get("sizes") or {}).get("lowres") or (w.get("photo") or {}).get("url")
         phones = []
-        for label, key in (("Phone", "district_voice"), ("Capitol", "capitol_voice")):
-            ph = phone(o.get(key))
+        for label, ph in (("Phone", w.get("phoneNumber")), ("Phone", o.get("district_voice")), ("Capitol", o.get("capitol_voice"))):
+            ph = phone(ph)
             if ph and ph not in [x[1] for x in phones]:
                 phones.append([label, ph])
         if now:
-            phones.append(MESSAGES)
+            phones = [x for x in phones if x[1] != MESSAGES[1]] + [MESSAGES]  # (Open States' "Capitol" is often the same line)
         # (The Legislature's member site for every current member: Open States' www.legmt.gov/legislators/<id> addresses
         # now forward to that site's front page, found by the links check 2026-12-29.)
         url = f"https://legislators.legmt.gov/#/legislator/{mid}" if not C.archive(session) else None
@@ -100,7 +131,7 @@ def build(session):
             "name": m["name"], "key": name_key(m["name"]), "id": mid, "party": PARTY.get(m["party"], m["party"] or None),
             "email": m["email"] or (o.get("email") or None), "form": None,
             "phone": phones[0][1] if phones else None, "phones": phones,
-            "url": url, "image": o.get("image") or None, "office": "State Capitol, Helena" if now else None,
+            "url": url, "image": pic or o.get("image") or None, "office": "State Capitol, Helena" if now else None,
             "position": (POSITIONS.get(m["position"], m["position"]) if now and m["position"] else None),
             "places": "", "dataName": m["name"],
         }

@@ -44,7 +44,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   the same prime sponsor with 60% of the title's words; never laws or appropriations. Bill links: the Bill Explorer,
   bills.legmt.gov/#/laws/bill/<session id>/<LC number> (2025) and /#/bill/20231/<LC number> (the archive; read from the
   site's own script, not checked in a browser). Contacts: emails from the member list; phones from Open States (about a
-  third) plus the session message line (406) 444-4800 for all (not checked by the owner); committees with chairs and vice
+  third; the Legislature's own list first since 2026-12-29, below) plus the session message line (406) 444-4800 for all (not checked by the owner); committees with chairs and vice
   chairs. Leaders: Speaker Brandon Ler, Senate President Matt Regier (`LEADERS`); the 70th Legislature organizes in January
   2027. The governor's phone and contact page are from gov.mt.gov/contact (checked by program 2026-11-09, not by the owner).
   Places (`towns.py`, run once): cities, towns, Census-designated places and counties, separate Senate (50) and House
@@ -166,3 +166,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   on again that day isn't its vote (HB 174 of 2025: "be concurred in" 8-0, amended, "as amended" 4-4, then tabled; the
   8-0 read "Approved by"): the last one stands, and a carried motion "to_table" is "Tabled by the ... Committee · 8–0"
   (vote[7] "H").
+- **Photos and phones from the Legislature's member list (2026-12-29).** Open States' photo addresses
+  (www.legmt.gov/wp-content/uploads/.../<n>-400x500.jpg) began answering 404, so photos.py dropped 29 members' photos.
+  contacts.py now reads the list the Legislature's member site (legislators.legmt.gov) reads,
+  www.legmt.gov/wp-json/legmt/v1/people/legislators: one request a run (robots.txt bars nothing; crawl delay 10 s;
+  copy kept in data/mt/legmt_people.json), matched by its "lawsId" (the API's member id) with a last-name check. Every
+  current member has a photo there (photo.sizes.lowres, 400×500), and 121 of 150 a phone, so own phones went from 54 to
+  139 of 150. Open States' photo and phones are the fallback. The session message line no longer repeats when Open States
+  lists (406) 444-4800 as "Capitol".

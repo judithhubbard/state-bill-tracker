@@ -201,3 +201,12 @@ Assembly that needed it).
 - Read here against the API's texts (16 bills with changes, 79 texts; every word of them matched a second reading by
   Python's HTML parser): wholly rewritten SB 106, HB 479 (its re-reported version, from four sections to 50); trivial SB 223, HB
   127; HB 43, 82, 102, 129, 186, 251, 292, 303, 378, 459, 692, SB 280; and HB 13, 95, 464 with none.
+- **Photos and member pages from the Legislature's directories (2026-12-29).** Eleven members' photos from Open States
+  (www.legislature.ohio.gov/assets/people/<slug>/headshots/...) answered 404 because the slugs had changed
+  ("brian-e-lampton" is now "brian-lampton"), so photos.py dropped them, and their member pages answered an error page.
+  fetch.py's `directory()` now reads www.legislature.ohio.gov/members/house-directory and /senate-directory (two pages a
+  run; robots.txt allows everything) into data/oh/directory.json: each card's member page, name, district and photo.
+  contacts.py takes the photo and page address from it by seat, when the last name matches (Open States' as the
+  fallback), and member_pages() reads the directory's page addresses. On 2026-12-29: 131 members, 129 with a photo (the
+  two new members show a stand-in picture, left out); every 2025 member then had a photo, and the 13 Ballotpedia photos
+  were gone. Only 3 page addresses changed against Open States' (Lampton, Caleb Stidham, Sean M. Hutson).

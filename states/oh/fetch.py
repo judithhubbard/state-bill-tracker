@@ -15,7 +15,9 @@ away; the House's and Senate's answer the project's agent since, below).
   Senate floor calendars dated today or later (floor_calendars(): two index requests a run, a PDF when one is new).
 - Legislators' emails aren't in the API: Open States' public-domain file (data.openstates.org, copied from the
   official sites), decided 2026-10-31. Their office phones and addresses: each member's page on ohiohouse.gov or
-  ohiosenate.gov (`member_pages()`, approved by the owner 2026-11-22), each read once a week at most.
+  ohiosenate.gov (`member_pages()`, approved by the owner 2026-11-22), each read once a week at most. Their photos and
+  those pages' addresses: the House and Senate directories on www.legislature.ohio.gov (`directory()`, two pages a run,
+  2026-12-29).
 - The Legislative Service Commission's bill analyses on www.legislature.ohio.gov, for "What it does"
   (states/oh/analyses.py; a bounded number each run).
 - The governor's veto messages, the "Veto Message" PDFs on vetoed bills' documents pages, read once by OCR
@@ -26,7 +28,7 @@ away; the House's and Senate's answer the project's agent since, below).
   (states/oh/version_diffs.py; at most 8 minutes a run).
 Usage: python3 states/oh/fetch.py [first_year]   (default 2021)
 """
-import json, os, re, subprocess, sys, time, urllib.request
+import html, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -337,6 +339,39 @@ def people():
         open(os.path.join(P.DATA, "openstates_people.csv"), "wb").write(body)
 
 
+DIRECTORY = os.path.join(P.DATA, "directory.json")
+SITE = "https://www.legislature.ohio.gov"
+
+
+def directory():
+    """The House's and Senate's member directories on www.legislature.ohio.gov (members/house-directory and
+    members/senate-directory; robots.txt allows everything), as {"H:70": {"name", "url", "image"}}: each member's page and
+    photo, two requests a run. (2026-12-29: Open States' photo and page addresses for 11 members had moved, from
+    "brian-e-lampton" to "brian-lampton", and answered 404 and an error page.) The last copy stands when either fails."""
+    out = {}
+    for h, page, least in (("H", "house-directory", 80), ("S", "senate-directory", 25)):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f"{SITE}/members/{page}", headers={"User-Agent": AGENT}), timeout=60) as r:
+                body = r.read().decode("utf-8", "replace")
+        except Exception as e:
+            print(f"directory: {page}: {e}; the last copy stands")
+            return
+        n = 0
+        for card in body.split('class="media-container')[1:]:
+            a = re.search(r'href="(https?://[^"]+/members/[a-z0-9-]+)/?"\s+aria-label="([^"]+)"', card)
+            d = re.search(r"District (\d+)", card)
+            img = re.search(r"background-image:url\(['\"]?(/assets/people/[^)'\"]+)", card)  # (not a stand-in picture)
+            if a and d:
+                out[f"{h}:{int(d.group(1))}"] = {"name": html.unescape(a.group(2)), "url": re.sub(r"^https?://(?:www\.)?", "https://www.", a.group(1)),
+                                                 "image": urllib.parse.urljoin(SITE + "/", img.group(1)) if img else None}
+                n += 1
+        if n < least:
+            print(f"directory: {page}: only {n} members read; the last copy stands")
+            return
+    save(DIRECTORY, out)
+    print(f"directory: {len(out)} members, {sum(1 for v in out.values() if v['image'])} with a photo")
+
+
 PAGES = os.path.join(P.DATA, "member_pages.json")
 PAGES_PER_RUN, PAGE_GAP, PAGE_DAYS = 50, 3, 7
 
@@ -380,7 +415,10 @@ def member_pages():
         pages = json.load(open(PAGES))
     except (OSError, ValueError):
         pages = {}
-    urls = {u for u in map(page_of, rows) if u}
+    try:  # (the directory's addresses, else Open States')
+        urls = {v["url"] for v in json.load(open(DIRECTORY)).values()}
+    except (OSError, ValueError):
+        urls = {u for u in map(page_of, rows) if u}
     due = sorted((u for u in urls if (pages.get(u) or {}).get("read", "") <= str(TODAY - timedelta(days=PAGE_DAYS))),
                  key=lambda u: (pages.get(u) or {}).get("read", ""))[:PAGES_PER_RUN]
     got = 0
@@ -422,6 +460,7 @@ def main():
     agendas(CURRENT)
     floor_calendars(CURRENT)
     people()
+    directory()
     member_pages()
     try:  # the Legislative Service Commission's analyses, for "What it does" (bounded each run; never fails the run)
         from states.oh import analyses

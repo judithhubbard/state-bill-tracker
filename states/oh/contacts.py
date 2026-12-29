@@ -7,7 +7,9 @@
   2026-10-31, when the House's and Senate's sites turned automated requests away); matched by house, district and last
   name. It has no phone numbers.
 - Office phones and addresses: each member's own page on ohiohouse.gov or ohiosenate.gov (data/oh/member_pages.json,
-  read by fetch.py's member_pages(); approved by the owner 2026-11-22). Usage: python3 states/oh/contacts.py [session]
+  read by fetch.py's member_pages(); approved by the owner 2026-11-22).
+- Photos and the pages' addresses: the Legislature's House and Senate directories (data/oh/directory.json, from fetch.py's
+  directory(), 2026-12-29), by seat when the last name matches; Open States' as the fallback. Usage: python3 states/oh/contacts.py [session]
 """
 import csv, json, os, re, sys
 from datetime import datetime
@@ -42,6 +44,10 @@ def build(session):
         pages = json.load(open(os.path.join(P.DATA, "member_pages.json")))
     except (OSError, ValueError):
         pages = {}
+    try:
+        dirs = json.load(open(os.path.join(P.DATA, "directory.json")))
+    except (OSError, ValueError):
+        dirs = {}
     os_by = {("S" if r["current_chamber"] == "upper" else "H", int(r["current_district"] or 0)): r for r in rows}
     people, by_lpid = {}, {}
     for m in legs:
@@ -57,14 +63,17 @@ def build(session):
         same = lambda x: name_key(x.replace("\u2010", "-").replace("\u2011", "-")).split()[-1:]
         if o and same(o["family_name"]) != same(last or name):
             o = None
-        page = page_of(o) if o else None
+        d = dirs.get(sid) or {}
+        if d and same(d["name"]) != same(last or name):
+            d = {}
+        page = d.get("url") or (page_of(o) if o else None)
         info = pages.get(page) or {}
         phones = [["Columbus", n] for n in info.get("phones", [])]
         people[sid] = {
             "name": name, "key": name_key(name), "id": m.get("lpid"), "party": PARTY.get(m.get("party"), ""),
             "email": (o or {}).get("email") or None, "form": None,
             "phone": phones[0][1] if phones else None, "phones": phones,
-            "url": page, "image": (o or {}).get("image") or None, "office": info.get("office", ""),
+            "url": page, "image": d.get("image") or (o or {}).get("image") or None, "office": info.get("office", ""),
             "position": None, "places": "", "dataName": last or name,
         }
         by_lpid[m.get("lpid")] = name
