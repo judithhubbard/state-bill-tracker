@@ -1173,7 +1173,10 @@ def next_page(session, current, template):
     tabs = ('<nav class="views" aria-label="Page sections">\n    <a class="view-tab" href="" aria-current="page">Bills</a>\n'
             '    <a class="view-tab" href="./#watch">★ Watchlist</a>\n'
             f'    <a class="view-tab view-tab-end" href="./#how">{long_how}</a>\n  </nav>\n  ')
-    page = page[:a] + "</header>\n  " + tabs + main + page[b:]
+    # (The party line under the title, as the current session's page has it, with the new seats: 2026-12-29, the owner.)
+    line = next_session.header_line(STATE, getattr(P, "LOWER_NAME", "Assembly"))
+    row = f'<div class="hdrrow"><p class="power" id="power">{line}</p></div>\n  ' if line else ""
+    page = page[:a] + row + "</header>\n  " + tabs + main + page[b:]
     c = page.index("<script", page.index("</footer>"))
     page = page[:c] + ("<script>document.querySelectorAll('.sessmenu').forEach((m) => m.addEventListener('change', (e) => { if (e.target.value) location.href = e.target.value; }));\n" + next_session.SCRIPT + "</script>\n"
                        "</body>\n</html>\n")

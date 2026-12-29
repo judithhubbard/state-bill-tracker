@@ -406,6 +406,20 @@ STYLE = """a.view-tab { display: flex; align-items: center; text-decoration: non
 }"""
 
 
+def header_line(state, lower_name):
+    """The party line under a 2027 page's title, as the current session's page has it ("Senate D 35–5 veto-proof ·
+    House D 138–21 veto-proof · Governor D"), with the new legislature's seats (2026-12-29, the owner)."""
+    bal = balances(state)
+    if not bal:
+        return ""
+    after = bal["after"]
+    parts = [balance.chamber_html(name_of(c, lower_name), ch) for c, ch in sorted(after["chambers"].items(), key=lambda x: x[0] != "S")]
+    exe = balance.table()[state].get("executive", "Governor")
+    new = after["governor"]
+    parts.append(f'<span class="bp-ch" title="{exe} {html.escape(new[0])}">{exe} {balance.badge(new[1])}</span>')
+    return " · ".join(p for p in parts if p)
+
+
 def power_line(state, lower_name):
     """The party line on a page of prefiled 2027 bills: "In 2027: Senate D 20–10 (was R 17–13) · ..."."""
     bal = balances(state)
