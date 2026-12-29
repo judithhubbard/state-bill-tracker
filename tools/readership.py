@@ -349,6 +349,15 @@ def bars(series, cap=None, cap_label="", unit="visits"):
     return f'<div class=bars role="img" aria-label="{esc(unit)} a day">{line}{"".join(cols)}</div>'
 
 
+def weekly(series, unit):
+    """Daily (day, n, ...) as one bar a week (Monday to Sunday): the week's average a day, rounded."""
+    weeks = collections.OrderedDict()
+    for x in series:
+        d = datetime.fromisoformat(x[0]).date()
+        weeks.setdefault((d - timedelta(days=d.weekday())).isoformat(), []).append(x[1])
+    return [(w, round(sum(v) / len(v)), f"Week of {short(w)}: {sum(v) / len(v):,.1f} {unit} a day") for w, v in weeks.items()]
+
+
 def table(head, rows, cols, empty="None yet"):
     """rows: [(label_html, n, ...)]; cols: the number columns' heads."""
     out = [f'<div class=tw><table><thead><tr><th>{esc(head)}</th>' + "".join(f"<th class=n>{esc(c)}</th>" for c in cols)
@@ -494,8 +503,14 @@ def build(gp, cr, gs, em, now, span=None):
                f"{pd.get(d, 0):,} page visits") for d in span_days]
     # (Page visits a day beside it, 2026-12-21, the owner asked for one like it.)
     visits_day = [(d, pd.get(d, 0), f"{short(d)}: {pd.get(d, 0):,} page visits, {uday.get(d, 0):,} visitors") for d in span_days]
-    body += ('<div class=two><div><h3>Visitors a day</h3>' + bars(people, unit="visitors") + '</div>'
-             + '<div><h3>Page visits a day</h3>' + bars(visits_day, unit="page visits") + '</div></div>')
+    # (One above the other, day under day, 2026-12-29, the owner. Past six weeks, a bar a week, each the week's daily
+    # average, so the bars stay wide enough to read at phone width.)
+    head = "a day"
+    if len(span_days) > 42:
+        people, visits_day = weekly(people, "visitors"), weekly(visits_day, "page visits")
+        head = "a day, averaged by week"
+    body += (f'<div class=stack><h3>Visitors {head}</h3>' + bars(people, unit="visitors")
+             + f'<h3>Page visits {head}</h3>' + bars(visits_day, unit="page visits") + '</div>')
     # Where they came from (each page's referrers) and where they are (US states, page visits only).
     rrows = []
     for lab, got in sorted(gp["landed"].items(), key=lambda x: -sum(x[1].values()))[:14]:
@@ -1072,6 +1087,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .n .sub{white-space:normal;min-width:16em}td:first-child,th:first-child{min-width:7.5em}
 .dim{color:var(--mute)}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.stack{margin-bottom:16px}.stack .bars{--plot:80px}.stack .col{flex:1 1 0}.stack h3+.bars{margin-bottom:14px}
 .bars{--plot:110px;position:relative;display:flex;gap:2px;align-items:stretch;margin:4px 0 8px;border-bottom:0}
 .col{flex:0 1 56px;min-width:0;display:flex;flex-direction:column}
 .plot{height:var(--plot);display:flex;align-items:flex-end;border-bottom:1px solid var(--grid);padding-top:16px;box-sizing:content-box}
