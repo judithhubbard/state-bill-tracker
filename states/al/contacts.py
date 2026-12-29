@@ -35,6 +35,15 @@ def phone(p):
     return f"({d[:3]}) {d[3:6]}-{d[6:]}" if len(d) == 10 else None
 
 
+def photo(m):
+    """The member's official photo from the API's imageUrl (2026-12-29: unused before, so Open States' Ballotpedia photos
+    showed instead), at the address it forwards to (alison.legislature.state.al.us -> alaleg.gov); none for "Vacant"."""
+    u = (m.get("imageUrl") or "").strip()
+    if not re.match(r"https?://", u) or re.search(r"(?i)vacant", u):
+        return None
+    return re.sub(r"^https?://alison\.legislature\.state\.al\.us/", "https://alaleg.gov/", u)
+
+
 def person(m, h, district, latest):
     phones = []
     for label, ph in (("Montgomery office", phone(m.get("phone"))), ("District office", phone(m.get("districtPhone")))):
@@ -52,7 +61,7 @@ def person(m, h, district, latest):
         "email": next((e.strip() for e in (m.get("email"), m.get("districtEmail"))
                        if e and re.fullmatch(r"\S+@\S+\.\w+", e.strip())), None), "form": None,
         "phone": phones[0][1] if phones else None, "phones": phones, "url": LIST_URL[h],
-        "image": None, "office": office, "position": (title or None) if latest else None,
+        "image": photo(m) if latest else None, "office": office, "position": (title or None) if latest else None,
         "places": (m.get("counties") or "") if latest else "", "dataName": m.get("last") or m["name"].split()[-1],
     }
 
