@@ -55,6 +55,25 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   morning; accept an intended change with `-f stats_accept=<st>`). Its first run: all 53 places agree. `test/place_names.py`
   (check.sh) fails when a place the site builds is missing from the name lists that decide whether its addresses work
   (New York City's bill and member pages answered 404 from its launch to 2026-12-22, tools/bill_worker.py lacking it).
+- **Five more checks (2026-12-29, the owner's yes, after "these checks seem very useful"):**
+  - *Session openings* (`tools/session_watch.py`, daily in publish.yml): a session that has convened must be the place's
+    main page within 3 days (counted from January 1 for one that convenes in December, as the main page follows the
+    calendar year: California's December 7). Fails otherwise; notes a session whose first day isn't known, or that opens
+    within 21 days and isn't on the site yet. `WATCH_TODAY=2027-01-15` tries another day. Replaces the January list by hand.
+  - *Who's in office daily in January* (office-check.yml): daily from January 1 to February 15, weekly otherwise.
+  - *Links to other sites* (`tools/links_check.py`, links-check.yml, Tuesdays): a sample changing weekly of each place's
+    legislature bill pages (the bill page's sameAs) and members' official pages, contact forms and photos (the list part's
+    legislators); robots.txt and Crawl-delay obeyed, hosts in parallel. A 404 or a link landing on a front page or a
+    not-found page fails; a site refusing programs, an incomplete certificate chain (Illinois: browsers complete it) or no
+    answer to GitHub's computers (Georgia, Texas) is one note a site. Its first run (492 links) found Montana's member pages
+    moved to legislators.legmt.gov and dead photos in Ohio and Montana; photos.py now replaces a contacts photo that answers
+    404 or a web page from the other sources (`dead_own()`, photos.json's "dead").
+  - *The shared lists' backup read back* (monthly-checks.yml, the 1st): the newest backup downloaded, decrypted and compared
+    with the live lists (`tools/lists_backup.py verify`: every list and invite code unchanged since must match exactly, and
+    restore's files hold every key). Counts only.
+  - *Domains and email records* (`tools/domains_check.py`, monthly-checks.yml): fails within 60 days of a domain's expiry
+    (statebilltracker.org and .com, albanybilltracker.org) or when Resend's DKIM key or the bounce subdomain's SPF or MX is
+    missing; notes a missing DMARC record.
 - **Wikidata and Commons (the owner's decision, 2026-11-22):** query.wikidata.org's robots.txt disallows /sparql and
   commons.wikimedia.org's /w/ (the API), but Wikimedia's User-Agent policy and API rules welcome identified programs; the
   owner chose to use them, gently (one request a second, maxlag, a User-Agent naming statebilltracker.org, no email), for
