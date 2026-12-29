@@ -408,6 +408,12 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: python3 tools/prune_caches.py contacts-audit- "contacts-audit-${{ github.run_id }}"
 
+      # A session that has convened is the place's main page within 3 days (tools/session_watch.py; 2026-12-29, the
+      # owner's yes): the January openings, watched instead of checked by hand.
+      - name: Watch new sessions open
+        if: ${{ always() }}
+        run: python3 tools/session_watch.py
+
       # The statistics on the LIVE site against themselves (tools/stats_check.py; 2026-12-22, the owner's yes): the past
       # sessions' laws the same in Outcomes by session, the Odds and Timing charts and /compare/, and each finished
       # session's numbers the same as yesterday's (snapshots in .stats-audit/, an Actions cache, as the contacts audit's;

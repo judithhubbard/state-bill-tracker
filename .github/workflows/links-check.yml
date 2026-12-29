@@ -1,0 +1,22 @@
+# Weekly: the links the site shows to other sites (legislatures' bill pages, members' official pages, contact forms and
+# photos), a sample that changes each week (tools/links_check.py; 2026-12-29, the owner's yes). A dead link fails the run,
+# so GitHub emails the owner; a site refusing programs is a note, never worked around. Reads only the live site's own
+# files and the linked pages, obeying each site's robots.txt and Crawl-delay.
+# Run by hand: gh workflow run links-check.yml
+name: Check links to other sites
+on:
+  schedule:
+    - cron: "25 15 * * 2"                           # Tuesdays
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python3 tools/links_check.py
