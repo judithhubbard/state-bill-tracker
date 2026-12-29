@@ -494,6 +494,9 @@ def agendas(session):
     "2027-01-06T09:00:00", "hearing"]]}. A committee meeting is a hearing; the Common Council's meeting a vote."""
     if session != max(sessions() or [0]):
         return {}
+    # (Only the term's records, the ordinances on the site: agendas also carry resolutions, appointments, communications
+    # and old files being placed on file in a batch; data_check failed on 13 of 14 such numbers, 2026-12-28.)
+    mine = {n for r in load_session(session)[0] for n in r["nums"]}
     out = defaultdict(list)
     for e in _load(os.path.join(ROOT, "events.json"), []):
         if e.get("EventAgendaStatusName") == "Deferred" or "cancel" in (e.get("EventAgendaStatusName") or "").lower():
@@ -507,7 +510,7 @@ def agendas(session):
         for i in e.get("_items") or []:
             n = number(i.get("EventItemMatterFile"))
             e_ = [f"Council {comm}" if comm else "Council floor", when, what]
-            if n and e_ not in out[n]:
+            if n and n in mine and e_ not in out[n]:
                 out[n].append(e_)
     return dict(out)
 

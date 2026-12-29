@@ -97,6 +97,10 @@ def run(states):
         g = governors.facts_governor(facts[st])
         if st == "dc":
             w = words(clean(page(["Mayor of the District of Columbia"], CACHE)))
+        elif facts[st].get("executive") == "Mayor":
+            # (A city's mayor in its own article, not the governors' list: 2026-12-28, Chicago's, Milwaukee's and Seattle's
+            # mayors failed the run as New York City's had.)
+            w = words(clean(page([f"Mayor of {name}"], CACHE)))
         elif st == "us":
             w = words(clean(page(["President of the United States"], CACHE)))
         else:

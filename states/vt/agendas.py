@@ -75,7 +75,7 @@ def committee(name):
     return f"{m.group(1)} {m.group(2)}" if m else n
 
 
-DAY = re.compile(r"^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), ([A-Z][a-z]+ \d{1,2}, \d{4})$")
+DAY_LINE = re.compile(r"^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), ([A-Z][a-z]+ \d{1,2}, \d{4})$")
 
 
 def page_facts(body):
@@ -94,7 +94,7 @@ def page_facts(body):
     upd = next((re.sub(r"^Last Updated\s*", "", x) for x in body_lines if x.startswith("Last Updated")), None)
     items, at, day = [], "", ""
     for x in body_lines:
-        d = DAY.match(x)
+        d = DAY_LINE.match(x)
         if d:
             try:
                 day, at = datetime.strptime(d.group(1), "%B %d, %Y").date().isoformat(), ""

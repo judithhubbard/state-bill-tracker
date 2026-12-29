@@ -255,4 +255,16 @@ def default_session():
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else default_session())
+    if len(sys.argv) > 1:
+        main(int(sys.argv[1]))
+    else:
+        # (The sitting General Assembly too, until the next one convenes: from 2026-12-24 only 2027's file was written, once
+        # its list was posted, and the 2025 file the pages read until January went stale; check_site failed 2026-12-28.)
+        newest = default_session()
+        sitting = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
+        for s in sorted({newest, sitting}):
+            if s == newest or (M.raw(str(s + 1), "House") and M.raw(str(s + 1), "Senate")):
+                try:
+                    main(s)
+                except SystemExit as e:
+                    print(f"vt contacts {s}: {e}", file=sys.stderr)
