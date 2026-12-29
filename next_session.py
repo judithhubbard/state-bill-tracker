@@ -325,19 +325,29 @@ def page_main(state, P, session, current, opens, today, legs=()):
         b, a = reg["before"], reg["after"]
         registered = (f"Counting senators by the party they’re registered with, there will be {a['R']} Republicans (down from {b['R']}), "
                       f"{a['D']} Democrats (up from {b['D']}) and {a['I']} independent.")
-    out = [f'<main id="main" class="nx">\n  <section aria-labelledby="nxh">\n    <h2 id="nxh">Balance of power in {years}</h2>']
-    if lead:
-        out.append(f"    <p>{lead.strip()}</p>")
-    out.append(f'    <table class="nx-t{"" if before else " nx-one"}">{head}<tbody>{"".join(rows)}</tbody></table>')
+    # (2026-12-29, the owner: "pretty unwelcoming". What happens next and what a visitor can do come first; the members
+    # beside them; the balance of power in a sentence, its table folded, on the side.)
+    power = [f'  <section aria-labelledby="nxh" class="nx-side">\n    <h2 id="nxh">Balance of power</h2>']
     what = meaning(state, after, lower)
     if what:
         # (Each part on its own line, its opening words in bold: "To override a veto:".)
         for line in re.split(r" (?=To override a veto: )", what):
-            out.append("    <p>" + re.sub(r"^((?:Divided government|Split legislature|To override a veto):)", r"<b>\1</b>", html.escape(line, quote=False)) + "</p>")
+            power.append("    <p>" + re.sub(r"^((?:Divided government|Split legislature|To override a veto):)", r"<b>\1</b>", html.escape(line, quote=False)) + "</p>")
+    if not before:
+        power.append(f"    <p>{P.STATE_NAME} didn’t elect legislators in 2026, so the balance of power stays the same. The next "
+                     f"legislative election is {NEXT_ELECTION[state]}.</p>")
     if reg:
-        out.append(f"    <p>{registered}</p>")
-    if note:
-        out.append(f'    <p class="nx-note">{note}</p>')
+        power.append(f"    <p>{registered}</p>")
+    power.append(f'    <details class="nx-seats"><summary>{"Seats before and after the election" if before else "Seats"}</summary>'
+                 f'<table class="nx-t{"" if before else " nx-one"}">{head}<tbody>{"".join(rows)}</tbody></table>'
+                 + (f'<p class="nx-note">{note}</p>' if note else "") + "</details>")
+    power.append("  </section>\n")
+    lead = f"The {label} session {'opens' if opens > today else 'opened'} {day_text(opens)}." if opens else f"The {label} session is next."
+    out = [f'<main id="main" class="nx">\n  <div class="nx-grid"><div>\n  <section aria-labelledby="nxn" class="nx-next">\n'
+           f'    <h2 id="nxn">{html.escape(lead)}</h2>\n'
+           f'    <p>No {years} bills yet. They’ll appear here as lawmakers file them, and you can follow them from the first day.</p>\n'
+           f'    <p class="nx-acts"><a class="nx-btn" href="/your-legislators/?st={state}">Find your legislators</a>'
+           f'<a class="nx-btn" href="/issues/">Follow an issue</a><a href="./">See {years_of(current)} bills</a></p>\n  </section>\n']
     try:
         lists = member_lists(state, P, session, legs, not before)
     except Exception as e:  # (A list it can't make leaves the page without one, rather than the state without a build.)
@@ -348,8 +358,7 @@ def page_main(state, P, session, current, opens, today, legs=()):
         src = (json.load(f).get(state) or {}).get("source")
     if members and src and not os.path.exists(os.path.join(P.DATA, f"contacts_{session}.json")):
         members = members.replace("  </section>\n", f'    <p class="nx-note nx-src">Members from <a href="{html.escape(src[1])}">{html.escape(src[0])}</a>.</p>\n  </section>\n', 1)
-    out.append(f'  </section>\n{members}  <section aria-labelledby="nxb">\n    <h2 id="nxb">Bills</h2>\n    <p>No {years} bills yet. They appear here once '
-               f'lawmakers file them. <a href="./">See {years_of(current)} bills</a></p>\n  </section>\n  </main>')
+    out.append(f'{members}  </div>\n' + "\n".join(power) + '  </div>\n  </main>')
     return "\n".join(out)
 
 
@@ -359,6 +368,17 @@ STYLE = """a.view-tab { display: flex; align-items: center; text-decoration: non
 .nx p { margin: 0 0 10px; max-width: 62ch; }
 .nx a { color: var(--navy); white-space: nowrap; }
 .nx .nx-note { color: var(--ink-2); font-size: 13px; }
+.nx-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 26px 48px; align-items: start; }
+.nx-grid > div { display: grid; gap: 26px; }
+.nx-next h2 { font-size: 24px; margin-bottom: 8px; }
+.nx-acts { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 14px; }
+.nx a.nx-btn { display: inline-block; padding: 9px 16px; border-radius: 8px; background: var(--navy); color: var(--paper, #fff); font-weight: 600; text-decoration: none; }
+.nx a.nx-btn + a.nx-btn { background: transparent; color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--navy); }
+.nx-side { border-left: 1px solid var(--rule); padding-left: 24px; }
+.nx-side h2 { font-size: 17px; }
+.nx-side p { font-size: 15px; }
+.nx-seats summary { cursor: pointer; color: var(--navy); font-size: 14px; padding: 4px 0; }
+@media (max-width: 860px) { .nx-grid { grid-template-columns: 1fr; } .nx-side { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 18px; } }
 .nx-q { width: 100%; max-width: 320px; }
 .nx-d { max-width: 720px; border-top: 1px solid var(--rule); }
 .nx .nx-src { margin-top: 10px; }

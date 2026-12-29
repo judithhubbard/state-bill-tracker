@@ -113,7 +113,12 @@ async function draw() {
   DATA = await YourLegs.load();
   const box = $("yl"), st = DATA.st;
   $("ylLede").hidden = !!st;  // (shown until a place is chosen: what a first visit, and a search engine, reads)
-  if (!st) { box.innerHTML = finder("", null); return; }
+  // (A link from a state's page, ?st=ma, opens with that state chosen, not saved until a county or address is: 2026-12-29.)
+  if (!st) {
+    const q = new URLSearchParams(location.search).get("st") || "", qs = NAMES[q] && q !== "us" ? q : "";
+    box.innerHTML = finder(qs, qs ? await YourLegs.seatsOf(qs) : null);
+    return;
+  }
   box.innerHTML = `<p class="yl-where">${esc(DATA.place)} <span aria-hidden="true">·</span> <button type="button" class="linkish" id="ylChange" aria-expanded="${OPEN}">change</button></p>`
     + (OPEN ? finder(st, DATA.seats) : "")
     + DATA.groups.map((g) => `<section class="yl-g"><h2>${esc(g.label)}</h2>${g.cards.length ? `<ul class="yl-cards">${g.cards.map(card).join("")}</ul>` : ""}${g.note ? `<p class="yl-note">${esc(g.note)}</p>` : ""}</section>`).join("")

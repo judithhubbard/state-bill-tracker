@@ -2307,6 +2307,14 @@ links the other with its status (`sister`, sisterLine()), and `simOwn` on a reco
 "became law as" the other). What the map does is told from the resolution's own stated rules (convert.py's `REDRAWN`,
 read by hand), never as "gerrymandering" in the site's own voice.
 
+**2027 pages reworked (2026-12-29, the owner: "pretty unwelcoming", and "think about how links into and out of the page
+should work"):** what happens next comes first ("The 2027–28 session opens January 6." No bills yet, they'll appear as
+filed), with *Find your legislators* (/your-legislators/?st=<st>, which opens with that state chosen and saves nothing until
+a county or address is picked), *Follow an issue* (/issues/) and a link to the current session's bills; then the members;
+the balance of power on the side (below on a phone) as its sentence, the seats table folded under "Seats before and after
+the election". The way in: the year buttons, and now a line in the current session's notice, "The 2027–28 session is next:
+see who's in it ›" (tracker.html, from the data's `emptyNext`).
+
 **2027 pages: the balance of power before there are bills (2026-12-10, the owner: "people can see changes in the balance
 of power, even though no bills will be there yet").** A state with no 2027 bills yet gets a light page at /<st>/2027
 (one file, no bill app), reached from its year buttons and the phone's session menu, never the main page: each house's

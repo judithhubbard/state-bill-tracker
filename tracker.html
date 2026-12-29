@@ -14236,7 +14236,9 @@ function hydrate(raw) {
     // (Bills of a special session, for three weeks after its last step.)
     const spec = raw.current ? BILLS.filter((b) => WR.special(b) === "live") : [], ks = [...new Set(spec.map((b) => BillFacts.specialOf(STATE.code, b.nums[0]).w))];
     const specLine = spec.length ? `Lawmakers have been called back into special session; its bills are marked “${ks.join("” or “")}.”` : "";
-    const parts = [staleNotice(raw), sessionNotice(raw), specLine].filter(Boolean);
+    // (The next session before it has bills: a way to its page from here, 2026-12-29, the owner: links into that page.)
+    const nextLine = raw.current && raw.emptyNext ? `The ${span(raw.emptyNext)} session is next: <a href="${esc(`${BASE}${raw.emptyNext}.html`)}">see who’s in it ›</a>` : "";
+    const parts = [staleNotice(raw), sessionNotice(raw), specLine, nextLine].filter(Boolean);
     $("notice").innerHTML = shortNotice(parts);
     $("notice").hidden = !parts.length;
   }
