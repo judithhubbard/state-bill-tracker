@@ -198,12 +198,18 @@ async function handle(req, env) {
   if (path === "/emails/signup" && post) {
     const b = await req.json().catch(() => ({})), email = String(b.email || "").trim().toLowerCase(), bills = billList(b.bills), lists = slugList(b.lists);
     if (email.length > 200 || !EMAIL.test(email)) return json({ error: "That doesn’t look like an email address." }, 400);
-    const ip = await sha(`${env.LINK_SECRET}${req.headers.get("CF-Connecting-IP") || ""}`), who = await sha(`${env.LINK_SECRET}${email}`);
+    // (An IPv6 address counted by its network, the first four groups: one person holds millions of addresses in it.
+    // 2026-12-29, the security review.)
+    const addr = req.headers.get("CF-Connecting-IP") || "", net = addr.includes(":") ? addr.split(":").slice(0, 4).join(":") : addr;
+    const ip = await sha(`${env.LINK_SECRET}${net}`), who = await sha(`${env.LINK_SECRET}${email}`);
     if (await over(env, `i${ip}`, 10, 24) || await over(env, `e${who}`, 3, 24)) return json({ error: "Too many tries today. Please try again tomorrow." }, 429);
     // (An address that bounced or called an email spam gets nothing again; the answer is the same.)
     if (!allowed(env, email) || await env.DB.prepare("SELECT 1 x FROM blocked WHERE who = ?").bind(who).first()) return json({ ok: true });
     // (An address already signed up, from another browser: a sign-in email. Its click joins this browser's stars, so a
     // stranger can't add bills to someone's list.)
+    // (At most 40 sign-up and sign-in emails a day in all: Resend's free plan sends 100 a day, these included, so a run
+    // of made-up sign-ups could otherwise use the day up and stop the morning's bill emails. 2026-12-29.)
+    if (await over(env, "signups", 40, 24)) return json({ error: "Too many sign-ups today. Please try again tomorrow." }, 429);
     const again = !!(await env.DB.prepare("SELECT 1 x FROM people WHERE email = ?").bind(email).first());
     const t = random(20);
     await env.DB.prepare("INSERT INTO asks (hash, email, bills, expires) VALUES (?, ?, ?, ?)").bind(await sha(t), email, JSON.stringify({ bills, lists, stars: !lists.length, again, members: lists.length ? [] : memberList(b.members) }), now + 7 * DAY).run();
