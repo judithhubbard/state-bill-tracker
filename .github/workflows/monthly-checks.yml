@@ -1,0 +1,47 @@
+# Monthly checks of what would otherwise fail silently (2026-12-29, the owner's yes). A failure emails the owner.
+#  - backup: the newest shared-lists backup (lists-backup.yml) downloaded, decrypted and read back as a restore would,
+#    against the live lists (tools/lists_backup.py verify; counts only, the copy deleted at the end).
+#  - domains: the three domains' registrations and the bill emails' DNS records (tools/domains_check.py).
+# Run by hand: gh workflow run monthly-checks.yml
+# Secrets: LISTS_ADMIN_TOKEN, LISTS_BACKUP_KEY.
+name: Monthly checks
+on:
+  schedule:
+    - cron: "10 14 1 * *"                           # the 1st of each month
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read back the newest backup
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LISTS_ADMIN_TOKEN: ${{ secrets.LISTS_ADMIN_TOKEN }}
+          LISTS_BACKUP_KEY: ${{ secrets.LISTS_BACKUP_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$LISTS_ADMIN_TOKEN" ] || [ -z "$LISTS_BACKUP_KEY" ]; then echo "::error::LISTS_ADMIN_TOKEN or LISTS_BACKUP_KEY secret missing"; exit 1; fi
+          umask 077
+          id=$(gh run list --workflow lists-backup.yml --status success -L 1 --json databaseId -q '.[0].databaseId')
+          if [ -z "$id" ]; then echo "::error::no successful backup run"; exit 1; fi
+          made=$(gh run view "$id" --json createdAt -q .createdAt)
+          echo "Backup from run $id ($made)"
+          if [ $(( $(date -u +%s) - $(date -u -d "$made" +%s) )) -gt $(( 3 * 86400 )) ]; then echo "::error::the newest backup is more than 3 days old ($made)"; exit 1; fi
+          d="$RUNNER_TEMP/backup"; mkdir -p "$d"
+          gh run download "$id" -n "shared-lists-$id" -D "$d"
+          printf '%s' "$LISTS_BACKUP_KEY" > "$RUNNER_TEMP/key.txt"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$d/lists.json.enc" -out "$d/lists.json" -pass "file:$RUNNER_TEMP/key.txt"
+          rm -f "$RUNNER_TEMP/key.txt"
+          python3 tools/lists_backup.py verify "$d/lists.json"
+          rm -rf "$d"
+  domains:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tools/domains_check.py

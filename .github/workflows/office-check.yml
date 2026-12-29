@@ -1,11 +1,12 @@
 # Once a week: who's in office, against Wikipedia's lists of each house's members, its leaders and the governors
 # (tools/office_check.py; 2026-12-11, the owner). It changes nothing: a difference fails the run, so GitHub emails the
 # owner, until it's checked against an official source and fixed, or put in states/office_known.json.
-# Run by hand: gh workflow run office-check.yml
+# Daily from January 1 to February 15 (2026-12-29, the owner: new governors, leaders and members all take office then),
+# weekly on Mondays otherwise. Run by hand: gh workflow run office-check.yml
 name: Check who is in office
 on:
   schedule:
-    - cron: "40 13 * * 1"                           # Mondays
+    - cron: "40 13 * * *"                           # daily; the first step skips all but Mondays outside Jan 1-Feb 15
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,8 +15,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - name: Today's turn?
+        id: turn
+        run: |
+          md=$(date -u +%m%d); dow=$(date -u +%u)
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "$dow" = 1 ] || { [ "$md" -ge 0101 ] && [ "$md" -le 0215 ]; }; then
+            echo "go=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "Not today: weekly (Mondays) outside January 1 to February 15"
+          fi
+      - if: steps.turn.outputs.go
+        uses: actions/checkout@v7
+      - if: steps.turn.outputs.go
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: python3 tools/office_check.py
+      - if: steps.turn.outputs.go
+        run: python3 tools/office_check.py
