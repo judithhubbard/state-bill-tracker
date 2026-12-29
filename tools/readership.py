@@ -770,26 +770,16 @@ def build(gp, cr, gs, em, now, span=None):
     side_bills = sum(1 for b in acted if acted[b].get("side"))
     glance.append(("Picked a side", sent_n["Picked a side"],
                    f"{unit.lower()} who chose support or oppose, on {plural(side_bills, 'bill')}", "did-they-act"))
-    # (Watchlists, 2026-12-28, the owner: each browser once a week with its whole watchlist's size, every state and year,
-    # watchlists/week/<size> from tracker.html's countVisit(). Until those began, the daily per-state counts, which count a
-    # browser again each day and each state.)
-    wl = collections.Counter()
-    for k, r in ev.items():
-        m = re.fullmatch(r"watchlists/week/(none|1-5 bills|6-20 bills|21\+ bills)", k)
-        if m:
-            wl[m.group(1)] += sum(n for d, n in (r.get("days") or {}).items() if d >= week_from.isoformat())
-    wl_note = "this week, each browser once"
-    if not any(wl.values()):
-        for k, r in ev.items():
-            m = re.fullmatch(r"watchlist/[a-z]{2,3}/(none|1-5 bills|6-20 bills|21\+ bills)", k)
-            if m:
-                wl[m.group(1)] += r["count"]
-        wl_note = "state-page visits with starred bills, once a browser a day for each state"
-    if whole:
-        glance.append(("Watchlists", sum(n for s, n in wl.items() if s != "none"),
-                       f"{wl_note}: 1–5 bills {wl['1-5 bills']:,}, 6–20 {wl['6-20 bills']:,}, 21+ {wl['21+ bills']:,}", "features-used"))
+    # (Saved something, 2026-12-29, the owner: in place of a Watchlists tile, which counted only browsers coming back with
+    # stars and read 0 while people did star bills and follow people. Each star or follow once; bills starred on an issue
+    # page are already among the stars.)
+    saves = [("starred", sum(starred.values()), "bill"), ("followed", sum(pfollow.values()), "person"),
+             ("followed", sum(lfollow.values()), "list"), ("followed", sum(ifollow.values()), "issue")]
+    said = [f"{verb} {n:,} {noun if n == 1 else 'people' if noun == 'person' else noun + 's'}" for verb, n, noun in saves if n]
+    glance.append(("Saved something", sum(n for _, n, _ in saves),
+                   "; ".join(said) or "starred a bill, or followed a person, list or issue", "features-used"))
     glance.append(("Contacted a lawmaker", contacted,
-                   f'{unit.lower()} sent a message or said they did ({sent_n["Copied or sent it"]:,} took the draft to their email or copied it, {sent_n["Said “I did this”"]:,} said they did); {plural(clicks, "contact link")} clicked',
+                   f'{unit.lower()}: {sent_n["Copied or sent it"]:,} emailed or copied a message, {sent_n["Said “I did this”"]:,} said they did; {plural(clicks, "contact link")} clicked',
                    "did-they-act"))
     parts.append(section("Did they act", ab,
                          ("Each person once a day for each step (from " + short(p_from) + "). " if p_from else
@@ -986,6 +976,10 @@ def build(gp, cr, gs, em, now, span=None):
     foot = (f"Before {short(first.isoformat())}, counted in other ways (and until Dec 14 with crawlers): "
             f"{gp['before']:,} page visits from Nov 21, left out above. From GoatCounter (two counters: people and crawlers), Google Search Console and "
             f"the email Worker’s own counts. Counts only: nothing here names a person.")
+    # (Two rows of four, 2026-12-29, the owner: who came and what they found, then what they did.)
+    order = ["Visitors this week", "Visitors", "Bills opened", "Legislator pages", "Email subscribers",
+             "Picked a side", "Saved something", "Contacted a lawmaker", "Contribute clicks"]
+    glance.sort(key=lambda t: order.index(t[0]) if t[0] in order else len(order))
     parts.insert(0, '<div class="tiles glance">' + "".join(
         f'<a class=tile href="#{h}"><div class=lab>{esc(lab)}</div><div class=big>{n:,}</div><div class=note>{esc(note)}</div></a>'
         for lab, n, note, h in glance) + "</div>")
@@ -1055,7 +1049,7 @@ p{margin:0 0 12px}
 .note{color:var(--mute);font-size:13px;margin:0 0 12px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:8px 0 4px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-a.tile{color:inherit;text-decoration:none}a.tile:hover{border-color:var(--link,#4a7fc1)}.glance{margin:4px 0 28px;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px}
+a.tile{color:inherit;text-decoration:none}a.tile:hover{border-color:var(--link,#4a7fc1)}.glance{margin:4px 0 28px;grid-template-columns:repeat(4,1fr);gap:10px}@media (max-width:560px){.glance{grid-template-columns:repeat(2,1fr)}}
 /* (The headline tiles' labels all two lines tall, so the numbers line up: "Bills opened" fits on one, 2026-12-21, the owner.) */
 .glance .lab{line-height:1.35;min-height:2.7em}
 .warn{background:#fff4e0;border-left:4px solid #e08a00;padding:8px 12px;border-radius:4px}
