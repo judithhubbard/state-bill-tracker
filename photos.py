@@ -1208,7 +1208,10 @@ def build(folder, st, src, check=lambda url: None, roster=None, fallback=None):
         used, strict = set(), numbered(people, recs)
         session = int(re.search(r"(\d{4})", os.path.basename(path)).group(1))
         for seat, p in sorted(people.items()):
-            if p.get("image") and not dead_own(folder, check, p["image"]):
+            # (A Ballotpedia photo in the state's own files, from Open States' records, is looked past too: 2026-12-29, 146
+            # members kept one that way, uncounted. It stays only when nothing official turns up, below.)
+            bp = p.get("image") if ballotpedia(p.get("image") or "") else None
+            if p.get("image") and not bp and not dead_own(folder, check, p["image"]):
                 continue
             i = match(seat, p, recs, used, seat[0] in strict)
             url = None
@@ -1241,7 +1244,10 @@ def build(folder, st, src, check=lambda url: None, roster=None, fallback=None):
             elif own and not url:
                 # (Why a member is left without the legislature's own photo, in the log: 2026-12-25.)
                 print(f"{st}: {p.get('name')}'s photo {own} left out: {check(own)!r}")
-            if url and check(url) != "bad":
+            url = url if url and check(url) != "bad" else None
+            if bp and (not url or ballotpedia(url)):
+                url = bp
+            if url:
                 out[f"{seat[0]}|{p['key']}"] = url
     return out
 
@@ -1263,8 +1269,10 @@ def dead_own(folder, check, url):
 
 
 def own_image(folder, p):
-    """The member's photo from the state's own files, unless it's gone (photos.json's "dead")."""
+    """The member's photo from the state's own files, unless it's gone (photos.json's "dead") or Ballotpedia's."""
     u = p.get("image")
+    if u and ballotpedia(u):
+        return None  # (not official: build() keeps it in photos.json only when nothing better was found)
     return None if u and (u in _DEAD.get(folder, ()) or u in _read(folder).get("dead", [])) else u
 
 
@@ -1961,7 +1969,7 @@ def incoming_members(folder, st):
     for path in files:
         if year_of(path) > year:
             for seat, p in sorted(json.load(open(path)).get("people", {}).items()):
-                if not p.get("image"):
+                if not_official(p.get("image")):
                     add(seat[0], p.get("name") or "", p.get("key"), STATE_NAMES.get(st, ""))
     try:
         with open(os.path.join(HERE, "states", "elected_members_2026.json"), encoding="utf-8") as f:
