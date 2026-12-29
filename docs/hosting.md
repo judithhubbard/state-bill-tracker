@@ -441,3 +441,13 @@ SBT_TODAY is set. For a January check: a branch whose download.yml step sets `SB
 (never datasets from a branch), then `gh workflow run download.yml --ref <branch> -f states=<every code but legiscan>`.
 Branch runs start no publish and send no source times. The first (2026-12-23) found Colorado's and Alaska's contacts
 crashing before a session opens and Utah's agenda reader running out the clock; all else moved to 2027 cleanly.
+
+**Security review (2026-12-29, three reviews: the Workers, the pages, the repository and workflows).** Fixed: the action
+log is checked as it's read (tracker.html `loadLog()`: number ids, dates, text), since /welcome/ny/ and /copy/ save
+settings a link hands them; pages may be framed only by the site's own (`frame-ancestors 'self'` in _headers and
+bill_worker.js's `FRAME`) and HSTS; the admin key kept for the tab only (sessionStorage); at most 40 sign-up and sign-in
+emails a day in all, IPv6 counted by network; pinned pip packages; cf-hosts' input through `env:`; update.yml (the NY
+copy's leftover, with write and Pages rights) removed. No keys found anywhere in git history. Left open, in
+notes/todo.md: each state's download job gets every secret; no branch protection on main; the group-list view counter
+writes to KV on each browser read; the readership cookie is a fixed hash of the password; a stranger's sign-up to an
+address already subscribed carries their bills into its sign-in email; GoatCounter's script without an integrity check.

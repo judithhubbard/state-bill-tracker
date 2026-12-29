@@ -20,4 +20,5 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
-        run: python3 tools/cf_hosts.py "${{ inputs.days }}"
+          DAYS: ${{ inputs.days }}
+        run: python3 tools/cf_hosts.py "$DAYS"
