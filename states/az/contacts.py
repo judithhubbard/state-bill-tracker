@@ -184,6 +184,34 @@ def roster_links():
     return out
 
 
+def roster_photos():
+    """Name key -> the member's official portrait, from the same rosters ("Member Portrait Icon", azleg.gov/alisImages/
+    MemberPhotos/57leg/House/BLISS.jpg): 2026-12-29, when six members showed Open States' Ballotpedia photos and the
+    member pages ask programs to wait two minutes between requests."""
+    out = {}
+    for h in "HS":
+        try:
+            page = open(os.path.join(P.DATA, "azleg", f"roster_{h}.html"), encoding="utf-8").read()
+        except OSError:
+            continue
+        for name, src in re.findall(r'class="roster-tooltip">([^<]+)<(?:(?!</a>).)*?<img src="(https://www\.azleg\.gov/alisImages/MemberPhotos/[^"]+\.jpe?g)"', page, re.S):
+            out[(h, name_key(name))] = src
+            last = (h, "last:" + name_key(name).split()[-1])
+            out[last] = None if last in out else src  # (by surname too, when only one member of the house has it)
+    return out
+
+
+def photo_of(photos, h, *names):
+    """The roster portrait for the first of the names found, by full name, else by a surname unique in the house."""
+    for n in names:
+        if n and photos.get((h, name_key(n))):
+            return photos[(h, name_key(n))]
+    for n in names:
+        if n and name_key(n) and photos.get((h, "last:" + name_key(n).split()[-1])):
+            return photos[(h, "last:" + name_key(n).split()[-1])]
+    return None
+
+
 def plain(full):
     """The service's full name as people use it: a quoted nickname is the first name ("Denise “Mitzi” Epstein" ->
     "Mitzi Epstein", 'Timothy "Tim" Dunn' -> "Tim Dunn")."""
@@ -215,7 +243,7 @@ def from_service(session, today):
         rows = list(csv.DictReader(open(os.path.join(P.DATA, "openstates_people.csv"), encoding="utf-8")))
     except OSError:
         rows = []
-    links = roster_links()
+    links, photos = roster_links(), roster_photos()
     rooms = roster()
     by = defaultdict(list)
     for m in got:
@@ -243,7 +271,7 @@ def from_service(session, today):
             "email": email if re.fullmatch(r"[a-z0-9._+-]+@azleg\.gov", email) else ((old or {}).get("email") or (row or {}).get("email") or None),
             "form": None, "phone": ph or None, "phones": [["Phoenix", ph]] if ph else [],
             "url": links.get((h, name_key(name))) or links.get((h, name_key(m.get("Full_Name")))) or (old or {}).get("url") or None,
-            "image": (old or {}).get("image") or None, "office": room,
+            "image": photo_of(photos, h, name, m.get("Full_Name")) or (old or {}).get("image") or None, "office": room,
             "position": next((role for k, role in POSTS if m.get(k) == "1"), None),
             "places": f"District {d}", "dataName": name, "_vacant": (m.get("Vacant") or "")[:10]})
     people, notes = {}, []
@@ -282,7 +310,7 @@ def from_openstates():
                 "name": r["name"], "key": name_key(r["name"]), "id": r["id"],
                 "party": {"Democratic": "Democratic", "Republican": "Republican"}.get(r["current_party"], r["current_party"]),
                 "email": r.get("email") or None, "form": None, "phone": ph or None, "phones": [["Phoenix", ph]] if ph else [],
-                "url": links[0] if links else None, "image": r.get("image") or None, "office": room, "position": None,
+                "url": links[0] if links else None, "image": photo_of(roster_photos(), h, r["name"]) or r.get("image") or None, "office": room, "position": None,
                 "places": f"District {d}", "dataName": r["name"],
             }
     return people

@@ -74,6 +74,15 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   - *Domains and email records* (`tools/domains_check.py`, monthly-checks.yml): fails within 60 days of a domain's expiry
     (statebilltracker.org and .com, albanybilltracker.org) or when Resend's DKIM key or the bounce subdomain's SPF or MX is
     missing; notes a missing DMARC record.
+- **Moving off Ballotpedia's photos (Pro launch condition, the owner, 2026-12-29):** Ballotpedia allows its photos only in
+  "non-commercial settings", so none may be left when Pro launches. A Ballotpedia photo in a state's own member files
+  (Open States' records carry them) is now looked past like one photos.py found: official photos, member pages and
+  Wikidata first. New sources the same day: Alabama's API `imageUrl` (states/al/contacts.py), Arizona's roster portraits
+  (states/az/contacts.py: its member pages ask two minutes between requests), Hawaii's member pages, the New York
+  Assembly's headshots, Michigan's Senate caucus pages (photos.py `PAGES`). 146 were left that day; each state's photo
+  step prints "Ballotpedia photos left". Still open: New Hampshire's new House (the Legislature's pages show "no photo"),
+  West Virginia's and Alabama's new members (their legislatures haven't posted photos yet), Montana (its member site's
+  API has a photo field, call not found), Ohio, Oklahoma, Maine, Nevada, Tennessee (robots.txt), the NY Senate (refuses programs).
 - **Wikidata and Commons (the owner's decision, 2026-11-22):** query.wikidata.org's robots.txt disallows /sparql and
   commons.wikimedia.org's /w/ (the API), but Wikimedia's User-Agent policy and API rules welcome identified programs; the
   owner chose to use them, gently (one request a second, maxlag, a User-Agent naming statebilltracker.org, no email), for

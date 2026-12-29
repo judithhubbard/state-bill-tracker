@@ -664,9 +664,9 @@ PAGES = {
     "tx": (None, r"/members/d\d+/img/"),
     "vt": (None, r"/Documents/Legislators/"),
     "co": (co_page, r"static\.wixstatic\.com/media/"),
-    # (2026-12-29, for members whose only photo was Ballotpedia's: the legislatures' own on their member pages; Michigan's
+    # (2026-12-29, for members whose only photo was Ballotpedia's: Hawaii's own on its member pages (Arizona's, whose pages
+    # ask for two minutes between requests, come from its roster in states/az/contacts.py); Michigan's
     # Senate Democrats' caucus pages, as Indiana's caucus roster is used; New York's Assembly members' headshots.)
-    "az": (None, r"azleg\.gov/alisImages/MemberPhotos/"),
     "hi": (None, r"/memberfiles/repsenphotos/"),
     "mi": (lambda seat, p: p.get("url") if "senatedems.com/" in (p.get("url") or "") else None,
            r"senatedems\.com/[a-z-]+/wp-content/uploads/.*(?i:headshot)"),
