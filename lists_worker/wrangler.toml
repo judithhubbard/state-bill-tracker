@@ -19,6 +19,7 @@ routes = [
   { pattern = "statebilltracker.org/admin/export*", zone_name = "statebilltracker.org" },
   { pattern = "statebilltracker.org/admin/by-backfill*", zone_name = "statebilltracker.org" },
   { pattern = "statebilltracker.org/admin/readership*", zone_name = "statebilltracker.org" },
+  { pattern = "statebilltracker.org/admin/feedback*", zone_name = "statebilltracker.org" },
 ]
 
 # Published watchlists and the invite codes that may create them.

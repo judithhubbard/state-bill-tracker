@@ -707,8 +707,20 @@ async function personPage(request, env, url, st, slug, tail) {
   return new Response(request.method === "HEAD" ? null : withBeacon(html, url.hostname), { headers });
 }
 
+// Pages this Function writes may be framed only by the site's own pages (embed.js's frames), as _headers says for the
+// files (2026-12-29, the security review: a hostile page framing a list's editor to trick a click).
+const FRAME = "frame-ancestors 'self'";
 export default {
   async fetch(request, env) {
+    const res = await answer(request, env);
+    if (!(res.headers.get("content-type") || "").startsWith("text/html") || res.headers.has("content-security-policy")) return res;
+    const out = new Response(res.body, res);
+    out.headers.set("content-security-policy", FRAME);
+    return out;
+  },
+};
+async function answer(request, env) {
+  {
     const url = new URL(request.url);
     // (Pages' own address sends what the Function answers to the site's: ClaudeBot and GPTBot read bill pages there,
     // where the stored copies and crawler rules (statebilltracker.org's zone) don't apply, so each was a run of this
@@ -794,5 +806,5 @@ export default {
     if (bill) await cache.put(key, res.clone()).catch(() => {});
     if (bill) res.headers.set("cache-control", CACHE);
     return res;
-  },
-};
+  }
+}

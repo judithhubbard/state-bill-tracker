@@ -294,6 +294,10 @@ open(sys.argv[1], "w").write(page)' "$OUT/feedback/index.html"
 # Everything else is checked on each visit.
 printf '/:state/data/v/*\n  Cache-Control: public, max-age=31536000, immutable\n' > "$OUT/_headers"
 printf '/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n' >> "$OUT/_headers"
+# Every page may be framed only by the site's own pages (embed.js's frames), and browsers keep to https (2026-12-29, the
+# security review: a hostile page framing a list's editor to trick a click). The Function's pages set the same
+# (lists_pages/bill_worker.js's FRAME).
+printf "/*\n  Content-Security-Policy: frame-ancestors 'self'\n  Strict-Transport-Security: max-age=31536000\n" >> "$OUT/_headers"
 # Each issue's feed (issues_site.py's feeds(), 2026-12-01): checked on each read, as RSS. (A state's feed for an issue,
 # /issues/<id>/<st>.xml, is the Function's, with its own headers.)
 printf '/issues/:id/feed.xml\n  Cache-Control: public, max-age=0, must-revalidate\n  Content-Type: application/rss+xml; charset=utf-8\n  Access-Control-Allow-Origin: *\n' >> "$OUT/_headers"

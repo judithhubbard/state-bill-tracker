@@ -831,7 +831,8 @@ a { color: var(--navy); }
 const SITE = "https://statebilltracker.org/";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 let KEY = "";
-try { KEY = localStorage.getItem("adminKey") || ""; } catch (e) {}
+// (Kept for this tab only, and the old saved copy removed: any script on the site could read localStorage. 2026-12-29.)
+try { KEY = sessionStorage.getItem("adminKey") || ""; localStorage.removeItem("adminKey"); } catch (e) {}
 const msg = (t) => { document.getElementById("msg").textContent = t; };
 async function call(method, path, body) {
   const r = await fetch(path, { method, headers: { Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
@@ -864,16 +865,16 @@ async function load() {
 }
 document.getElementById("login").addEventListener("submit", (e) => {
   e.preventDefault(); KEY = document.getElementById("key").value.trim();
-  try { localStorage.setItem("adminKey", KEY); } catch (err) {}
+  try { sessionStorage.setItem("adminKey", KEY); } catch (err) {}
   load().catch((err) => { if (err.message !== "401") msg(err.message); });
 });
-document.getElementById("logout").addEventListener("click", () => { try { localStorage.removeItem("adminKey"); } catch (e) {} KEY = ""; showLogin("Forgotten on this computer."); });
+document.getElementById("logout").addEventListener("click", () => { try { localStorage.removeItem("adminKey"); sessionStorage.removeItem("adminKey"); } catch (e) {} KEY = ""; showLogin("Forgotten on this computer."); });
 document.getElementById("newcode").addEventListener("submit", async (e) => {
   e.preventDefault(); const g = document.getElementById("group").value.trim(); if (!g) return;
   try { const r = await call("POST", "/admin/codes", { group: g }); document.getElementById("group").value = ""; await load(); msg("Code for " + r.group + ": " + r.code + ". Send it to them; they enter it when they share their list."); } catch (err) { if (err.message !== "401") msg(err.message); }
 });
 document.addEventListener("click", async (e) => {
-  const b = e.target.closest("button[data-hide], button[data-del], button[data-revoke]");
+  const b = e.target.closest("button[data-hide], button[data-del], button[data-revoke], button[data-fbread], button[data-fbdel]");
   if (!b) return;
   try {
     if (b.dataset.fbread) await call("PUT", "/admin/feedback", { read: [b.dataset.fbread] });

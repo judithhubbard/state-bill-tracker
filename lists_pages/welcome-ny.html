@@ -89,7 +89,7 @@ a { color: var(--navy); }
         var list = Array.isArray(a[k]) ? a[k] : (a[k] = []);
         var ids = {};
         list.forEach(function (e) { if (e) ids[e.id] = 1; });
-        b[k].forEach(function (e) { if (e && !ids[e.id]) { list.push(e); ids[e.id] = 1; } });
+        b[k].forEach(function (e) { if (e && typeof e.id === "number" && isFinite(e.id) && !ids[e.id]) { list.push(e); ids[e.id] = 1; } });
       });
       return JSON.stringify(a);
     }

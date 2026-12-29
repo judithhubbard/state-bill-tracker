@@ -7117,7 +7117,7 @@ const TA_HOWS = [["Email", "Emailed"], ["Phone call", "Called"], ["Meeting", "Me
 function taDidBox(b, g, st) {
   if (st.noted?.k === g.k) {
     const verb = { Email: "Emailed", "Phone call": "Called", Meeting: "Met with" }[st.noted.how] || "Contacted";
-    return `<p class="ta-noted">✓ Noted: ${esc(verb)} ${esc(st.noted.who)} today <span class="wlsep">·</span> <button type="button" class="linkish" data-ta-undo="${st.noted.id}" data-idx="${b.idx}">Undo</button></p>`;
+    return `<p class="ta-noted">✓ Noted: ${esc(verb)} ${esc(st.noted.who)} today <span class="wlsep">·</span> <button type="button" class="linkish" data-ta-undo="${esc(st.noted.id)}" data-idx="${b.idx}">Undo</button></p>`;
   }
   if (st.did !== g.k) return "";
   return `<div class="ta-how"><span>What did you do?</span>${TA_HOWS.map(([v, l]) => `<button type="button" class="act-btn small" data-ta-how="${v}" data-ta-k="${esc(g.k)}" data-idx="${b.idx}">${l}</button>`).join("")}<button type="button" class="linkish" data-ta-did="${esc(g.k)}" data-idx="${b.idx}">Cancel</button></div>`;
@@ -10778,7 +10778,19 @@ const sharedStance = (b) => { for (const n of b.nums) if (SHARED.has(baseNum(n))
 const LOG_STORE = STORE + "log";
 let LOG = {}; // "2025:S1234" -> [{ id, d: "2026-10-22", who, how, note }]
 const HOWS = ["Email", "Phone call", "Letter", "Meeting", "Testimony", "Social media", "Other"];
-function loadLog() { try { LOG = JSON.parse(localStorage.getItem(LOG_STORE) || "{}"); } catch (e) { LOG = {}; } }
+// (Only entries this page could have written: a number id, text fields as text. Saved settings can arrive from a link,
+// /welcome/ny/ or /copy/, so the log is checked as it is read: 2026-12-29, the security review.)
+function loadLog() {
+  let raw; try { raw = JSON.parse(localStorage.getItem(LOG_STORE) || "{}"); } catch (e) { raw = {}; }
+  LOG = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return;
+  for (const [k, list] of Object.entries(raw)) {
+    if (!Array.isArray(list)) continue;
+    const ok = list.filter((e) => e && typeof e === "object" && Number.isFinite(e.id) && typeof e.d === "string" && /^\d{4}-\d\d-\d\d/.test(e.d)
+      && ["how", "who", "note", "msg"].every((f) => e[f] == null || typeof e[f] === "string"));
+    if (ok.length) LOG[k] = ok;
+  }
+}
 function saveLog() { try { localStorage.setItem(LOG_STORE, JSON.stringify(LOG)); } catch (e) {} }
 const logOf = (b) => keysOf(b).flatMap((k) => LOG[k] || []).sort((x, y) => y.d.localeCompare(x.d) || y.id - x.id);
 function addLog(b, entry) { const k = billKey(b); (LOG[k] ||= []).push({ id: Date.now(), ...entry }); if (entry.msg) capMsgs(); saveLog(); }
@@ -10794,10 +10806,10 @@ function capMsgs() {
 // del: the × that deletes it (the watchlist's card; its handler is there).
 function logLine(e, del) {
   // (A line just deleted with its ×: "Deleted · Undo", 2026-12-09; LOG_GONE.)
-  if (e.gone) return `<li class="gone"><time>${fmtDate(e.d)}</time> <span class="muted">${esc(e.how)} · deleted</span> <button class="linkish" type="button" data-relog="${e.id}">Undo</button></li>`;
-  const msg = e.msg ? ` <button class="linkish lm-btn" type="button" data-logmsg="${e.id}" aria-expanded="false">Show message</button>` : e.msgGone ? ' <span class="muted">(message no longer kept)</span>' : "";
-  return `<li><time>${fmtDate(e.d)}</time> <b>${esc(e.how)}</b> · ${esc(e.who)}${e.note ? ` · <span class="note">${esc(e.note)}</span>` : ""}${msg}${del ? ` <button class="x" type="button" data-unlog="${e.id}" title="Delete this entry">×</button>` : ""}`
-    + `${msg && e.msg ? `<div class="logmsg" data-logmsgbox="${e.id}" hidden><p class="lm-h">The message as you wrote it here</p><pre>${esc(e.msg)}</pre></div>` : ""}</li>`;
+  if (e.gone) return `<li class="gone"><time>${fmtDate(e.d)}</time> <span class="muted">${esc(e.how)} · deleted</span> <button class="linkish" type="button" data-relog="${esc(e.id)}">Undo</button></li>`;
+  const msg = e.msg ? ` <button class="linkish lm-btn" type="button" data-logmsg="${esc(e.id)}" aria-expanded="false">Show message</button>` : e.msgGone ? ' <span class="muted">(message no longer kept)</span>' : "";
+  return `<li><time>${fmtDate(e.d)}</time> <b>${esc(e.how)}</b> · ${esc(e.who)}${e.note ? ` · <span class="note">${esc(e.note)}</span>` : ""}${msg}${del ? ` <button class="x" type="button" data-unlog="${esc(e.id)}" title="Delete this entry">×</button>` : ""}`
+    + `${msg && e.msg ? `<div class="logmsg" data-logmsgbox="${esc(e.id)}" hidden><p class="lm-h">The message as you wrote it here</p><pre>${esc(e.msg)}</pre></div>` : ""}</li>`;
 }
 // A bill's own actions, folded, just under whom to write to: "Your actions (2)".
 // (On someone else's list too: it's the visitor's own log, 2026-12-05.)
@@ -11298,7 +11310,7 @@ function actionRecord(list) {
   const n = rows.filter((r) => !r.e.gone).length;
   return `<details class="actrec"${n < rows.length ? " open" : ""}><summary>Your actions (${num(n)})</summary>
     <div class="tablewrap"><table class="logtable"><thead><tr><th>Date</th><th>Bill</th><th>How</th><th>Who</th><th>Note</th><th></th></tr></thead><tbody>
-    ${rows.map(({ b, e }) => `<tr><td>${fmtDate(e.d)}</td><td><span class="bn">${esc(SN(b.nums[0]))}</span> ${esc(b.title.length > 60 ? b.title.slice(0, 57) + "…" : b.title)}</td><td>${esc(e.how)}</td><td>${esc(e.who)}</td><td>${esc(e.note || "")}</td><td>${e.gone ? `<span class="muted">Deleted</span> <button class="linkish" type="button" data-relog="${e.id}">Undo</button>` : `<button class="x" type="button" data-unlog="${e.id}" title="Delete this entry">×</button>`}</td></tr>`).join("")}
+    ${rows.map(({ b, e }) => `<tr><td>${fmtDate(e.d)}</td><td><span class="bn">${esc(SN(b.nums[0]))}</span> ${esc(b.title.length > 60 ? b.title.slice(0, 57) + "…" : b.title)}</td><td>${esc(e.how)}</td><td>${esc(e.who)}</td><td>${esc(e.note || "")}</td><td>${e.gone ? `<span class="muted">Deleted</span> <button class="linkish" type="button" data-relog="${esc(e.id)}">Undo</button>` : `<button class="x" type="button" data-unlog="${esc(e.id)}" title="Delete this entry">×</button>`}</td></tr>`).join("")}
     </tbody></table></div></details>`;
 }
 
