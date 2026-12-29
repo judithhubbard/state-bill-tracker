@@ -401,6 +401,8 @@ opened (`later()`, `STALE`, `showView()`).
 - **A 404 on a data file.** Files in `data/v/` are named by content and replaced on each build; a page open across a
   deploy re-reads its own HTML for the new names once (`rename()`). Repeated 404s mean the page and its files came from
   different builds, or `_headers` cached an old page. Status pieces fall back to `status_<session>.json`.
+  `test/site_check.js` makes such a 404 (or a page timing out) a LOOK when a publish's upload finished in the ten
+  minutes before it (`deploysBetween()`, 2026-12-29).
 - **Phone layout overflows.** Check `document.documentElement.scrollWidth` with a bill open in a 375px frame; shared class
   names (`.key`, `.more`, `.num`) are the usual cause. `test/site_check.js` reports these per state.
 - **Wrong governor or leader.** `governors.in_office()` reads `P.GOVERNORS` by date; never the list's last entry.

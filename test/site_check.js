@@ -62,7 +62,7 @@ const CHROME = process.env.CHROME || [
 
 // ---- the report ----
 const fails = [], looks = [];
-const FAIL = (group, msg) => fails.push([group, msg]);
+const FAIL = (group, msg) => fails.push([group, msg, Date.now()]);  // (when: raced() compares it with deploys)
 const LOOK = (group, msg) => looks.push([group, msg]);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const t0 = Date.now();
@@ -93,14 +93,32 @@ function zoned(stamp, tz) {
 
 // ---- the quick lane, as download.yml's plan job decides it: the longest of each state's last three finished
 // download jobs is 30 minutes or less ----
+function ghRepo() {
+  let repo = process.env.GITHUB_REPOSITORY;
+  if (!repo) try { repo = execFileSync("git", ["-C", REPO, "remote", "get-url", "origin"], { encoding: "utf8" }).trim().replace(/^.*github\.com[:/]/, "").replace(/\.git$/, ""); } catch (e) {}
+  return repo;
+}
+const api = (p) => JSON.parse(execFileSync("gh", ["api", p], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
+// When publish.yml's uploads went live between two times (ms): its "Put it on Cloudflare Pages" steps that finished then.
+function deploysBetween(from, to) {
+  const repo = ghRepo(), when = [];
+  for (const r of api(`repos/${repo}/actions/workflows/publish.yml/runs?per_page=10`).workflow_runs) {
+    if (Date.parse(r.updated_at) < from) continue;
+    for (const j of api(`repos/${repo}/actions/runs/${r.id}/jobs?per_page=100`).jobs)
+      for (const st of j.steps || [])
+        if (st.name === "Put it on Cloudflare Pages" && st.conclusion === "success" && st.completed_at) {
+          const t = Date.parse(st.completed_at);
+          if (t >= from && t <= to) when.push(t);
+        }
+  }
+  return when.sort();
+}
 function quickLane() {
   if (arg("quick") != null) return { codes: new Set(arg("quick").split(",").filter(Boolean)), note: "given" };
   const states = JSON.parse(fs.readFileSync(path.join(REPO, ".github", "states.json"), "utf8")).states;
   const codesOf = {};
   for (const s of states) codesOf[s.name] = s.paths.map((p) => p.replace(/^data\//, "")).filter((c) => c !== "legiscan");
-  let repo = process.env.GITHUB_REPOSITORY;
-  if (!repo) try { repo = execFileSync("git", ["-C", REPO, "remote", "get-url", "origin"], { encoding: "utf8" }).trim().replace(/^.*github\.com[:/]/, "").replace(/\.git$/, ""); } catch (e) {}
-  const api = (p) => JSON.parse(execFileSync("gh", ["api", p], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
+  const repo = ghRepo();
   try {
     const runs = api(`repos/${repo}/actions/workflows/download.yml/runs?status=completed&per_page=8`).workflow_runs;
     const times = {};
@@ -663,6 +681,24 @@ async function stateKeyboard(page, url, where) {
       (e.pairs ? Object.entries(e.pairs).sort((a, b) => b[1].n - a[1].n).map(([pair, c]) => `\n          ${pair}: ${c.n}, e.g. ${c.el}`).join("")
         : e.examples.map((x) => `\n          e.g. ${x}`).join(""));
     (IMPACT[e.impact] >= 3 ? FAIL : LOOK)("Accessibility (axe-core)", line);
+  }
+
+  // A publish that goes live while the check runs replaces the data files (data/v/, named by their contents), so a page
+  // loaded just before it asks for files that are gone; a visitor's page then re-reads its own page for the new names
+  // (tracker.html's rename()), but the check has already seen the 404, and a page loading across the switch can time
+  // out. Those are a LOOK when an upload finished in the ten minutes before (2026-12-29: one finished at 19:01:04 UTC,
+  // a minute into the check: three 404s and a search link's timeout, all fine on a second run).
+  const racy = ([g, m]) => /HTTP 404: \S*\/data\/v\//.test(m) || (g === "Checker" && /timeout|net::ERR_/i.test(m));
+  if (fails.some(racy)) {
+    let ups = null;
+    try { ups = deploysBetween(t0 - 10 * 60000, Date.now()); }
+    catch (e) { LOOK("Checker", `couldn't read publish.yml's uploads with gh (${String(e.message).split("\n")[0]}), to tell a publish during the check from a missing file`); }
+    for (const f of fails.filter(racy)) {
+      const up = (ups || []).filter((t) => t <= f[2] && t >= f[2] - 10 * 60000).pop();
+      if (!up) continue;
+      fails.splice(fails.indexOf(f), 1);
+      LOOK(f[0], `${f[1]} (a publish went live at ${new Date(up).toISOString().slice(11, 19)} UTC, during the check, and replaced files that pages loaded just before it then asked for)`);
+    }
   }
 
   const order = ["Pages load", "Freshness", "Bill counts", "Script errors", "Front page", "National pages", "Search", "Tabs", "Bills", "Phone width",
