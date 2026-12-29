@@ -664,6 +664,14 @@ PAGES = {
     "tx": (None, r"/members/d\d+/img/"),
     "vt": (None, r"/Documents/Legislators/"),
     "co": (co_page, r"static\.wixstatic\.com/media/"),
+    # (2026-12-29, for members whose only photo was Ballotpedia's: the legislatures' own on their member pages; Michigan's
+    # Senate Democrats' caucus pages, as Indiana's caucus roster is used; New York's Assembly members' headshots.)
+    "az": (None, r"azleg\.gov/alisImages/MemberPhotos/"),
+    "hi": (None, r"/memberfiles/repsenphotos/"),
+    "mi": (lambda seat, p: p.get("url") if "senatedems.com/" in (p.get("url") or "") else None,
+           r"senatedems\.com/[a-z-]+/wp-content/uploads/.*(?i:headshot)"),
+    "ny": (lambda seat, p: p.get("url") if "nyassembly.gov/mem/" in (p.get("url") or "") else None,
+           r"nyassembly\.gov/write/upload/member_files/\d+/headshot/"),
 }
 PAGE_SECONDS = 100
 # Pictures that aren't of the member.
@@ -1990,7 +1998,19 @@ def refresh_incoming_only(folder, st, began):
     except Exception as e:
         print(f"{st}: members-elect's photos not looked for ({str(e)[:120]})")
         return
-    out = {"source": "Wikidata", "images": {}}
+    # (Members whose photo in the state's own files is Ballotpedia's: the Assembly's own headshot (PAGES), else that
+    # photo still, 2026-12-29; the Senate's site refuses programs.)
+    images = {}
+    try:
+        people = json.load(open(contacts_files(folder)[-1])).get("people", {})
+        bp = [(seat, p) for seat, p in people.items() if ballotpedia(p.get("image") or "")]
+        found = member_pages(folder, st, bp, 60) if bp else {}
+        for seat, p in bp:
+            images[f"{seat[0]}|{p.get('key')}"] = (found.get(seat) or [p["image"]])[0]
+    except Exception as e:
+        print(f"{st}: Ballotpedia photos not looked past ({str(e)[:120]})")
+    out = {"source": "Wikidata", "images": dict(sorted(images.items()))}
+    print(f"{st}: Ballotpedia photos left: {sum(1 for u in images.values() if ballotpedia(u))}")
     if coming:
         out["incoming"] = dict(sorted(coming.items()))
     if credits:
