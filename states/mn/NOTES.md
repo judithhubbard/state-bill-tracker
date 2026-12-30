@@ -245,3 +245,8 @@ supplemental budgets (March 18, 2024; March 17, 2026).
   First Special Session; 2026 May 4, May 11, May 17). `sameSession`: the next Legislature's budget isn't asked about.
 - **Not done:** MMB's fiscal notes (not looked into; house.mn.gov's robots.txt bars /Fiscal2/); which bills' money went into an
   omnibus bill beyond the summaries' citations; the 2027 session will be the first live check (January-May 2027).
+
+- **Senate photos from the Senate's list (2026-12-30):** contacts.py takes each senator's photo from www.mnsenate.gov/api/members
+  (`mem_bio_pic`, "35Abeler.jpg" under www.mnsenate.gov/graphics/, the files Open States linked; about 500 KB each, just
+  under photos.py's HEAVY): 67 of 67. The House's list has no photo field; Open States' links (memberimgls94/<district>.gif)
+  stay for the House.

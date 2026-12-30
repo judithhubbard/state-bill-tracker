@@ -82,3 +82,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   29-2-0-0-0", are read as "vote on the conference report" (they weren't, so SF 88 seemed to reach the governor after
   the Senate refused the House's changes).
   Veto overrides read their result from the record's line ("House failed to override the veto, 36-21": states/vote_result.py).
+
+- **Photos from the API (2026-12-30):** contacts.py takes each member's photo from the Legislative Service Office's own
+  record (`legPhoto`, "LegislatorSummary/Photos/68th-AllemandBill.jpg" on wyoleg.gov): 93 of 93, the same files Open
+  States linked, now without it.

@@ -50,7 +50,10 @@ def person(m, house, latest):
         "form": HOUSE_FORM.format(m["id"]) if house == "H" and not (m.get("email") or "").strip() and m.get("id") else None,
         "phone": ph, "phones": [["St. Paul office", ph]] if ph else [],
         "url": (HOUSE_PAGE if house == "H" else SENATE_PAGE).format(m.get("id") if house == "H" else m.get("mem_id")),
-        "image": None, "office": office or None,
+        # (The Senate's list names each senator's photo file, "35Abeler.jpg", under www.mnsenate.gov/graphics/, the address
+        # Open States links: 2026-12-30. The House's list has none; Open States' (memberimgls94/<district>.gif) stays.)
+        "image": f"https://www.mnsenate.gov/graphics/{m['mem_bio_pic']}" if house == "S" and m.get("mem_bio_pic") else None,
+        "office": office or None,
         "position": (title if title and not re.match(r"(Majority|Minority) Member$", title) else None) if latest else None,
         "places": "", "dataName": name,
     }
