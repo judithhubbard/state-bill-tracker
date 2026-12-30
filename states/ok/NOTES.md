@@ -210,7 +210,9 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   state_hash.py leaves out of the build's key); a failure or a file that doesn't look like the list keeps the
   last copy. Its robots.txt is Cloudflare's managed file: "User-agent: * / Content-Signal: search=yes,ai-train=no,
   use=reference / Allow: /", AI crawlers barred by name, then the site's own closing "User-agent: * / Disallow: /"
-  (the two "*" groups merge under RFC 9309 and the Allow wins; the owner approved reading it). convert.py's
+  (the two "*" groups merge under RFC 9309 and the Allow wins; the owner approved reading it; the daily download was
+  then held back until the owner decided; on 2026-12-30 the closing Disallow was gone, and sos.py is back in the run,
+  the owner's "ok, go ahead"). convert.py's
   `settle_lines()` (a shared hook run after Open States' lines, states/legiscan_convert.py) adds to each law "Filed with
   the Secretary of State as Chapter 160, O.S.L. 2025" on the day the office got it (the record's `chapter`), and, where
   neither LegiScan's nor Open States' copy has the governor's action, the file's: signed (its date), without signature,

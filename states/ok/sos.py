@@ -30,6 +30,8 @@ robots.txt (Cloudflare's managed file, read 2026-12-18): "User-agent: * ... Allo
 search=yes,ai-train=no,use=reference" and a list of AI crawlers barred by name, then a closing "User-agent: * /
 Disallow: /" (the site's own file after Cloudflare's lines; under RFC 9309 the two groups for "*" merge and the Allow
 wins). The owner approved reading the file (2026-12-18); nothing here trains anything.
+Read again 2026-12-30: the closing "Disallow: /" is gone (Cloudflare's "User-agent: * / Allow: /" alone), and the
+daily download is back in the LegiScan job's run (the owner's "ok, go ahead").
 
 Read at most once a day, and only when it changed (the server gives an ETag and Last-Modified: a 304 costs nothing),
 into data/ok/sos/legislation.json (the ETag, Last-Modified and the last try in data/ok/sos/file_times.json, which
