@@ -410,11 +410,17 @@ def month_check(now, sent):
     nxt = (start + timedelta(days=32)).replace(day=BILL_DAY)
     gone = (now - start).total_seconds() / 86400
     days = (nxt - start).days
-    heading = int(so_far / max(gone, 0.5) * days)
+    # Where the month is heading: the runs so far plus the last three days' pace for the days left (2026-12-29: the
+    # month's own average kept one bad day in it for weeks; the 27th's 586,520 runs, bots reading the pages.dev address,
+    # made a 7-million forecast out of days of 51,000-65,000).
+    since = max(start, now - timedelta(days=3))
+    recent = runs(ask(since=since)) if since > start else so_far
+    pace = (recent if recent is not None else so_far) / max((now - since).total_seconds() / 86400, 0.5)
+    heading = int(so_far + pace * max(days - gone, 0))
     cost = lambda n: max(0, n - MONTH) / 1e6 * PRICE
     if not MONTH_DONE:
         cpu = cpu_ms(start)
-        summary(f"This billing month (from {start:%b} {start.day}) so far: {so_far:,} runs of the {MONTH:,} included ({so_far * 100 / MONTH:.0f}%); at this month's pace "
+        summary(f"This billing month (from {start:%b} {start.day}) so far: {so_far:,} runs of the {MONTH:,} included ({so_far * 100 / MONTH:.0f}%); at the last three days' pace "
                 f"about {heading:,} by its end" + (f", about ${cost(heading):.2f} past the allowance" if heading > MONTH else "")
                 + (f". CPU time: {cpu:,} ms of the 30,000,000 included" if cpu is not None else "") + ".")
     MONTH_DONE = True
