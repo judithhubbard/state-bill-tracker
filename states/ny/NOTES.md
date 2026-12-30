@@ -172,6 +172,16 @@ line is the act clause's legal wording, not a plain summary; the hearings' testi
 States has no page link or email for gets the Assembly member list's (matched by district and last name: Brook-Krasny,
 Cashman, Valdez had no link). Still missing: a phone for John McDonald and Gabriella Romero (Open States has none; their
 nyassembly.gov pages, which aren't read for contacts, list their offices).
+**The Assembly's own member list first (2026-12-30):** nyassembly.gov/mem/ (one page, read with the committees) gives
+every member's page, email, district offices with phones (Albany's left out, as before) and headshot; fetch_contacts.py
+`assembly_roster()` reads it, and these replace Open States' for each Assembly seat (matched by district and last
+name; a member Open States doesn't have yet takes the list's entry, party unknown until it does). Open States keeps
+only the Assembly's parties, and the whole Senate (the Open Legislation API has emails for 16 of 62 senators, most at
+the old senate.state.ny.us; nysenate.gov refuses scripts). Compared on 2026-12-30: 150 members (the list's old reader
+missed Kwani O'Pharrow, whose page address has an apostrophe; Open States had her email as opharrk@); 40 emails and pages
+differ, nearly all in capitals or a closing slash; O'Pharrow's photo was Ballotpedia's of Byron McCray, and 23 more
+photos came from news, town and campaign sites: all 150 are now the Assembly's headshots (250 pixels where offered).
+McDonald's and Romero's pages list no phone either.
 
 ## 2015-16 as light history (2026-12-01)
 

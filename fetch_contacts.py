@@ -8,9 +8,11 @@ addresses, are read from nyassembly.gov. Senators' pages on nysenate.gov can't b
 by a script, so their addresses come from SENATE_SLUGS below (checked October 2026), with a
 name-based guess for anyone not listed.
 
-Email addresses and official page links for every current legislator come from Open States'
-people repository on GitHub (openstates_people.py), keyed by house and district; district
-office phones come from the Open States person files, which list every office.
+Assembly members' emails, pages and district offices' phones come from the Assembly's own member
+list (nyassembly.gov/mem/, one page; 2026-12-30), Open States only filling a gap. Senators' emails,
+pages and phones, and both houses' parties, come from Open States' people repository on GitHub
+(openstates_people.py), keyed by house and district: the Senate's Open Legislation API has emails
+for 16 of 62 senators, most at the old senate.state.ny.us, and nysenate.gov can't be read by a script.
 
 If a source can't be reached, the previous contacts file is kept as is.
 
@@ -25,7 +27,7 @@ import openstates_people as OP
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Set in main(), so build_data.py can import the name helpers without an API key.
 SESSION = KEY = OUT = None
-UA = "Mozilla/5.0 (compatible; AlbanyBillTracker/1.0; +https://albanybilltracker.org/)"
+UA = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 
 # nysenate.gov page addresses, keyed by first + last name (see name_key).
 SENATE_SLUGS = {
@@ -137,21 +139,44 @@ def assembly():
         time.sleep(0.5)
     if len(committees) < 20:
         raise RuntimeError(f"only {len(committees)} Assembly committees found; page layout may have changed")
-    roster = get("https://nyassembly.gov/mem/")
-    members = {}
-    for block in roster.split('class="mem-name"')[1:]:
-        m = re.search(r'href="/mem/([A-Za-z0-9.-]+)">\s*([^<]+?)\s*<span>District (\d+)', block)
-        if not m:
-            continue
-        email = re.search(r'mailto:([^"]+)"', block[:1500])
-        members[name_key(html.unescape(m.group(2)))] = {
-            "url": f"https://nyassembly.gov/mem/{m.group(1)}",
-            "district": int(m.group(3)),
-            "email": email.group(1) if email else None,
-        }
+    members = assembly_roster(get("https://nyassembly.gov/mem/"))
     if len(members) < 100:
         raise RuntimeError(f"only {len(members)} Assembly members found; page layout may have changed")
     return committees, members
+
+
+def assembly_roster(roster):
+    """The Assembly's member list (nyassembly.gov/mem/): {name key: {name, url, district, email, phones, image}}, one
+    <section class="mem-item"> each: the headshot, the name and district, the email, the offices."""
+    members = {}
+    for block in roster.split('<section class="mem-item"')[1:]:
+        block = block.split("</section>")[0]
+        # (Names with an apostrophe: "/mem/Kwani-B-O'Pharrow".)
+        m = re.search(r'href="/mem/([A-Za-z0-9.\'’-]+)">\s*([^<]+?)\s*<span>District (\d+)', block)
+        if not m:
+            continue
+        email = re.search(r'mailto:([^"]+)"', block)
+        pic = re.search(r'<img src="(/write/upload/member_files/\d+/headshot/[^"]+)"', block)
+        big = re.search(r'(/write/upload/member_files/\d+/headshot/\d+_250\.jpg[^\s"]*)', block)
+        image = "https://nyassembly.gov" + (big or pic).group(1) if (big or pic) else None
+        # Each office: address lines, then its phone (and a fax): "2633 Webster Avenue<br/>1st Floor<br/>Bronx, NY 10458<br/>
+        # 718-933-2204"; the Albany office (the Legislative Office Building or the Capitol) last.
+        phones = []
+        for div in re.findall(r'<div class="full-addr[^"]*">(.*?)</div>', block, re.S):
+            lines = [html.unescape(re.sub(r"<[^>]+>", "", ln)).strip() for ln in re.split(r"<br\s*/?>", div)]
+            phone = next((ln for ln in lines if re.fullmatch(r"\(?\d{3}\)?[ -]?\d{3}-\d{4}", ln)), None)
+            city = next((c.group(1).strip() for c in (re.match(r"(.+?),\s*NY\b", ln) for ln in lines) if c), "")
+            if phone and city != "Albany":
+                phones.append([city, phone])
+        members[name_key(html.unescape(m.group(2)))] = {
+            "name": html.unescape(m.group(2)).strip(),
+            "url": f"https://nyassembly.gov/mem/{m.group(1)}",
+            "district": int(m.group(3)),
+            "email": email.group(1).strip().lower() if email else None,
+            "phones": phones,
+            "image": html.unescape(image) if image else None,
+        }
+    return members
 
 
 def district_offices():
@@ -277,14 +302,21 @@ def main():
         out["assemblyCommittees"] = old.get("assemblyCommittees", {})
         out["assemblyMembers"] = old.get("assemblyMembers", {})
         keep("Assembly committees")
-    # Open States has no link (or email) for a few members (Brook-Krasny, Cashman, Valdez on 2026-11-30): the Assembly's own
-    # member list gives both, matched by district and last name.
+    # The Assembly's own member list first (2026-12-30): its page, email and district offices' phones, matched by district
+    # and last name; Open States' only where the list has none. A member Open States doesn't have yet (or has another in
+    # that seat) takes the list's entry, party unknown until Open States catches up.
     by_seat = {f"A:{m['district']}": (k, m) for k, m in out["assemblyMembers"].items() if m.get("district")}
-    for seat, p in out["people"].items():
-        k, m = by_seat.get(seat, (None, None))
-        if m and k.split()[-1:] == (p.get("key") or "").split()[-1:]:
-            p["url"] = p.get("url") or m.get("url")
-            p["email"] = p.get("email") or m.get("email")
+    for seat, (k, m) in by_seat.items():
+        p = out["people"].get(seat)
+        if not p or k.split()[-1:] != (p.get("key") or "").split()[-1:]:
+            p = out["people"][seat] = {"name": m.get("name") or k.title(), "key": k, "email": None, "phone": None,
+                                       "phones": [], "url": None, "party": None, "image": None}
+        p["url"] = m.get("url") or p.get("url")
+        p["email"] = m.get("email") or p.get("email")
+        p["image"] = m.get("image") or p.get("image")  # (the Assembly's own headshot: Open States' for A:11 was Ballotpedia's of someone else)
+        if m.get("phones"):
+            p["phones"] = m["phones"]
+            p["phone"] = m["phones"][0][1]
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
         json.dump(out, f, indent=1, sort_keys=True)
