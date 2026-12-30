@@ -744,6 +744,10 @@ def build(gp, cr, gs, em, now, span=None):
     # (Legislator and governor pages, 2026-12-21, the owner: they had become a large part of the visits.)
     glance.append(("Legislator pages", sum(r["count"] for r, _ in kinds.get("Legislator and governor pages", [])),
                    f"views {period}, governors’ too", "what-they-came-for"))
+    # (Issue pages, 2026-12-30, the owner: "put issues page visits on the top".)
+    n_issue_follow = sum(ifollow.values())
+    glance.append(("Issue pages", sum(r["count"] for r, _ in kinds.get("Issues", [])),
+                   f"views {period}" + (f"; {plural(n_issue_follow, 'follow')}" if n_issue_follow else ""), "what-they-came-for"))
     parts.append(section("Did they find something", fb,
                          f"{plural(n_open, 'bill')} opened in all. A part counts once for each bill it was opened in."))
 
@@ -1006,13 +1010,17 @@ def build(gp, cr, gs, em, now, span=None):
     foot = (f"Before {short(first.isoformat())}, counted in other ways (and until Dec 14 with crawlers): "
             f"{gp['before']:,} page visits from Nov 21, left out above. From GoatCounter (two counters: people and crawlers), Google Search Console and "
             f"the email Worker’s own counts. Counts only: nothing here names a person.")
-    # (Two rows of four, 2026-12-29, the owner: who came and what they found, then what they did.)
-    order = ["Visitors this week", "Visitors", "Bills opened", "Legislator pages", "Email subscribers",
-             "Picked a side", "Saved something", "Contacted a lawmaker", "Contribute clicks"]
+    # (Two rows, 2026-12-29, the owner: who came and what they found, then what they did. Issue pages joined the first,
+    # 2026-12-30, and Email subscribers moved to the second, a thing people do: four and five, each row the full width,
+    # on a 60-column grid, so no tile is left alone on a row.)
+    seen_row = ["Visitors this week", "Visitors", "Bills opened", "Legislator pages", "Issue pages"]
+    did_row = ["Email subscribers", "Picked a side", "Saved something", "Contacted a lawmaker", "Contribute clicks"]
+    order = seen_row + did_row
     glance.sort(key=lambda t: order.index(t[0]) if t[0] in order else len(order))
+    rows = [[t for t in glance if t[0] in seen_row], [t for t in glance if t[0] not in seen_row]]
     parts.insert(0, '<div class="tiles glance">' + "".join(
-        f'<a class=tile href="#{h}"><div class=lab>{esc(lab)}</div><div class=big>{n:,}</div><div class=note>{esc(note)}</div></a>'
-        for lab, n, note, h in glance) + "</div>")
+        f'<a class=tile style="grid-column:span {60 // len(row)}" href="#{h}"><div class=lab>{esc(lab)}</div><div class=big>{n:,}</div><div class=note>{esc(note)}</div></a>'
+        for row in rows for lab, n, note, h in row) + "</div>")
     return lede, "\n".join(parts), foot
 
 
@@ -1079,7 +1087,7 @@ p{margin:0 0 12px}
 .note{color:var(--mute);font-size:13px;margin:0 0 12px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:8px 0 4px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-a.tile{color:inherit;text-decoration:none}a.tile:hover{border-color:var(--link,#4a7fc1)}.glance{margin:4px 0 28px;grid-template-columns:repeat(4,1fr);gap:10px}@media (max-width:560px){.glance{grid-template-columns:repeat(2,1fr)}}
+a.tile{color:inherit;text-decoration:none}a.tile:hover{border-color:var(--link,#4a7fc1)}.glance{margin:4px 0 28px;grid-template-columns:repeat(60,1fr);gap:10px}@media (max-width:560px){.glance{grid-template-columns:repeat(2,1fr)}.glance .tile{grid-column:auto!important}.glance .tile:last-child:nth-child(odd){grid-column:1/-1!important}}
 /* (The headline tiles' labels all two lines tall, so the numbers line up: "Bills opened" fits on one, 2026-12-21, the owner.) */
 .glance .lab{line-height:1.35;min-height:2.7em}
 .warn{background:#fff4e0;border-left:4px solid #e08a00;padding:8px 12px;border-radius:4px}
