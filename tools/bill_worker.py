@@ -34,6 +34,7 @@ def main(out):
     # The lists Worker, for shared lists' own addresses (/list/<slug>) and their previews.
     api = os.environ.get("LISTS_API", "https://state-lists.lists-worker.workers.dev").rstrip("/")
     src = src.replace("const LISTS = __LISTS__;", f"const LISTS = {json.dumps(api)};", 1)
+    src = src.replace("const COUNTER = __COUNTER__;", f"const COUNTER = {json.dumps(site_meta.counter())};", 1)
     assert "= __" not in src, "bill_worker.js: a placeholder wasn't filled in"
     open(os.path.join(out, "_worker.js"), "w", encoding="utf-8").write(src)
     with open(os.path.join(out, "_routes.json"), "w") as f:

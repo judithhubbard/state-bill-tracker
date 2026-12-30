@@ -232,6 +232,60 @@ async function nationalPages() {
   }
 }
 
+// Each kind of page counts its visit under its own address (the counting audit, 2026-12-30: another session's bill was
+// counted as its session's page, and the bills index, How and legislators-list pages, /how/ and /feedback/ sent no count).
+// GoatCounter's requests are answered here and never reach it. The last page view sent is the one compared: a bill's
+// stored page may count itself before it sends the visitor on.
+const COUNTED = [
+  ["The front page", "", "/"],
+  ["A state's page", "va/", "/va/"],
+  ["Another session's page", "va/2025", "/va/2025"],
+  ["Another session's bill", "ny/bill/2023/S1000", "/ny/bill/2023/S1000"],
+  ["The governor's page", "ny/governor/", "/ny/governor/"],
+  ["Every legislator", "va/legislators/", "/va/legislators/"],
+  ["Every bill", "va/bills/", "/va/bills/"],
+  ["A state's How laws are made", "va/how/", "/va/how/"],
+  ["How laws are made", "how/", "/how/"],
+  ["A state's issues", "va/issues/", "/va/issues/"],
+  ["Issues", "issues/", "/issues/"],
+  ["An issue page", "issues/popularvote/", "/issues/popularvote/"],
+  ["The rules page", "rules/", "/rules/"],
+  ["Compare", "compare/", "/compare/"],
+  ["Your bills", "your-bills/", "/your-bills/"],
+  ["Your legislators", "your-legislators/", "/your-legislators/"],
+  ["Feedback", "feedback/", "/feedback/"],
+  ["About", "about/", "/about/"],
+];
+async function countedPages() {
+  const errors = [];
+  for (const [name, rel, want] of COUNTED) {
+    const page = await newPage(errors), views = [];
+    let lastAt = 0;
+    try {
+      await page.setRequestInterception(true);
+      page.on("request", (r) => {
+        if (!/\.goatcounter\.com\/count/.test(r.url())) return r.continue();
+        const q = new URL(r.url()).searchParams;
+        if (q.get("e") !== "true") { views.push(q.get("p") || ""); lastAt = Date.now(); }
+        r.respond({ status: 204, body: "" });
+      });
+      // (Not networkidle2: with requests intercepted nothing is cached, and a state's page passed 30 seconds.)
+      await page.goto(BASE + rel, { waitUntil: "domcontentloaded", timeout: 60000 });
+      // (Until no page view has come for 5 seconds: a bill's stored page counts itself, then sends the visitor on.)
+      const t0 = Date.now();
+      while (Date.now() - t0 < 25000 && !(views.length && Date.now() - lastAt > 5000)) await sleep(500);
+      const got = views[views.length - 1];
+      if (!views.length) FAIL("Visit counts", `${name} (/${rel}): no visit counted (no counter on the page?)`);
+      else if (got !== want) FAIL("Visit counts", `${name} (/${rel}): counted as ${got}, not ${want} (the page's canonical address?)`);
+    } catch (e) {
+      FAIL("Visit counts", `${name} (/${rel}): ${String(e.message || e).split("\n")[0]}`);
+    } finally {
+      errors.length = 0;   // (script errors: the national pages' own check)
+      await page.close().catch(() => {});
+    }
+  }
+}
+
 // ---- the browser ----
 let browser;
 async function newPage(errors) {
@@ -676,7 +730,7 @@ async function stateKeyboard(page, url, where) {
   const { states } = await frontPage();
   log(`front page: ${states.length} states; quick lane (${quick.note}): ${[...quick.codes].sort().join(" ") || "none"}`);
   await searchLinks(ONLY ? states.filter((s) => ONLY.includes(s)) : states);
-  if (!flag("no-national")) { log("the national pages"); await nationalPages(); }
+  if (!flag("no-national")) { log("the national pages"); await nationalPages(); log("visit counts"); await countedPages(); }
   // A different starting state each day, so if time runs short, a different set goes without axe.
   const listed = ONLY ? states.filter((s) => ONLY.includes(s)) : states;
   const day = Math.floor(Date.now() / 86400000);

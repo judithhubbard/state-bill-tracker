@@ -23,6 +23,9 @@ const NAMES = __NAMES__;
 const BUILD = __BUILD__;
 // The lists Worker's address (state-lists), for shared lists' previews (listPage()).
 const LISTS = __LISTS__;
+// The visit counter's tag (site_meta.counter(); "" before launch), for the pages made here from nothing: a group's lists,
+// /by/<group>, sent no count until 2026-12-30 (the counting audit).
+const COUNTER = __COUNTER__;
 // (Nebraska's amendments, LR5CA, and Michigan's lettered joint resolutions, HJRA, too: tracker.html's HASH_NUM.)
 // ---- The shared part: from here to its end (below), also the stored bill page's script (tools/bill_worker.py), which
 // runs it in the browser with a stand-in for env.ASSETS. So nothing here may use what only a Worker has. ----
@@ -614,7 +617,7 @@ async function groupPage(env, url, g) {
       + `<p class="meta">${commas(l.bills)} bill${l.bills === 1 ? "" : "s"}${l.updated ? ` · updated ${esc(fmtDay(l.updated))}` : ""}</p></li>`;
   }).join("\n");
   const html = `${head({ title: `${title} · State Bill Tracker`, desc, url: `${ROOT}by/${g}`, image: "", name: group })
-    .replace("</style>", `${GROUP_STYLE}</style>`)}
+    .replace("</style>", `${GROUP_STYLE}</style>`).replace("</head>", `${COUNTER}</head>`)}
 <p class="where">Shared lists</p>
 <h1>${esc(title)}</h1>
 <ul class="lists">

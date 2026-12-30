@@ -61,6 +61,14 @@ jobs:
           else
             node test/site_check.js
           fi
+      # The visit counts against the readership page: steps sent and shown nowhere, pages it can't name, a bill counted
+      # under another page's address, visitors' script errors (tools/count_check.py; LOOK lines only, the counting audit,
+      # 2026-12-30). Each kind of page counting itself under its own address is test/site_check.js's "Visit counts".
+      - name: Check the visit counts
+        if: always()
+        env:
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+        run: python3 tools/count_check.py 7
       - name: Keep the counts for tomorrow
         if: always()
         uses: actions/cache/save@v4

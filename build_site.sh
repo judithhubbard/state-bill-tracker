@@ -287,6 +287,8 @@ mkdir -p "$OUT/feedback" && LISTS_API="${LISTS_API:-https://state-lists.lists-wo
 import ast, json, os, re, sys
 names = ast.literal_eval(re.search(r"NAMES = (\{.*?\})", open("tools/bill_worker.py").read(), re.S).group(1))
 page = open("lists_pages/feedback.html").read().replace("LISTS_API_URL", os.environ["LISTS_API"]).replace("PLACES_JSON", json.dumps(names))
+import site_meta  # (the visit counter: none until 2026-12-30, the counting audit)
+page = page.replace("</head>", site_meta.counter() + "</head>", 1)
 open(sys.argv[1], "w").write(page)' "$OUT/feedback/index.html"
 # Each state's bill data (data/v/<session>.<hash>.<part>.json.gz, gzipped: the list, rows, stats ... parts and the bills' shards,
 # build_data.py's split_payload()) is named by its contents, so a browser can keep it for good; a new build gives the page

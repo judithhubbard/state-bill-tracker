@@ -40,7 +40,7 @@ def main(out):
 <title>{title} · State Bill Tracker</title>
 {robots}<meta name="description" content="{site_meta.attr(desc)}">
 {site_meta.tags(f"{title} · State Bill Tracker", desc, site_meta.root() + "how/")}
-<style>
+{site_meta.counter()}<style>
 :root {{ --bg: #f5f7f8; --fg: #132a2e; --muted: #46575c; --link: #00777e; --rule: #dde4e7; color-scheme: light; }}
 @media (prefers-color-scheme: dark) {{ :root {{ --bg: #0f1515; --fg: #e4eded; --muted: #a2b3b5; --link: #4cc3be; --rule: #2b3739; color-scheme: dark; }} }}
 body {{ margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 32px max(16px, env(safe-area-inset-left, 0px)); }}

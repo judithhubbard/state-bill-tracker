@@ -2577,8 +2577,21 @@ button. Phones keep the single session menu. build_data.py's sessions_nav() and 
   readership page "opened only once").** A bill of another session than the main one (/nh/bill/2027/SB129) is sent on to
   its session's page (/nh/2027#SB129&share), which kept that page's canonical address, so GoatCounter counted the visit
   as /nh/2027's, under the last such bill's title (count.js counts a page under its canonical address). soloAddress()
-  now sets the canonical to the bill's own address too. The readership page's "Opened most" counts a bill's visits at its
-  own address with its openings in lists (before, only the openings).
+  now sets the canonical to the bill's own address too. The readership page's "Times opened" (tools/readership.py) and the
+  weekly page's "Opened most" (tools/engagement.py) count a bill's visits at its own address with its openings in lists
+  (before, only the openings).
+- **The counting audit (2026-12-30, the owner: "Is there any kind of audit you should be doing across the site?").** Each
+  kind of page loaded with GoatCounter's requests caught, and each event name of the last 30 days put through the
+  readership page's build() alone. Found and fixed: the bills index (/<st>/bills/), a state's How page (/<st>/how/), its
+  legislators list (/<st>/legislators/), /how/, /feedback/ and a group's lists (/by/<group>, the Worker's groupPage())
+  sent no count at all (built without the counter: site_meta.counter() now, the counter alone for plain pages); the
+  readership page's "Found their legislators" counted the box opened from a bill (where/from a bill), "Copied a bill's
+  link" missed links copied with a side, and /by/ pages were "Other"; and about 40 steps were sent and shown nowhere (the
+  front page's map, search and year, the issue pages', the rules' Comment and More, shared lists', the prompts with how
+  often each was shown): "Features used" lines now. Left off on purpose, each with its reason: tools/count_check.py's
+  SILENT. Kept checked daily: test/site_check.js's "Visit counts" (each kind of page counts itself under its own address)
+  and tools/count_check.py in site-check.yml (LOOK lines: a step shown nowhere, a page page_kind() can't name, a bill's
+  title on another page's address, visitors' script errors; no counts printed, the log being public).
 
 **Issue counts on a bill (2026-12-19, the owner):** the "Issue:" line at the bottom of an opened bill gives each issue's
 size, "Artificial intelligence · 887 bills in 46 states ›", from issues/counts.json (issues_site.py, the year the issue

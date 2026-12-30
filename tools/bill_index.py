@@ -16,6 +16,9 @@ import re
 import sys
 from html import escape, unescape
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import site_meta  # noqa: E402
+
 OUT = sys.argv[1]
 PER = 2000
 SITE_NAME = "State Bill Tracker"
@@ -34,7 +37,7 @@ def page(title, desc, body, up, back):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} · {SITE_NAME}</title>
 <meta name="description" content="{escape(desc)}">
-<style>
+{site_meta.counter()}<style>
 {STYLE}
 </style></head><body><main>
 <a href="{up}">&larr; {escape(back)}</a>

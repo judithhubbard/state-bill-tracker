@@ -3588,7 +3588,7 @@ def how_page(template):
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} · State Bill Tracker</title>
-{ROBOTS_META.strip()}{page_meta(f"{title} · State Bill Tracker", desc, "how/")}
+{ROBOTS_META.strip()}{page_meta(f"{title} · State Bill Tracker", desc, "how/")}{analytics_tags()}
 <style>
 :root {{ --bg: #f5f7f8; --fg: #132a2e; --muted: #46575c; --link: #00777e; --rule: #dde4e7; color-scheme: light; }}
 @media (prefers-color-scheme: dark) {{ :root {{ --bg: #0f1515; --fg: #e4eded; --muted: #a2b3b5; --link: #4cc3be; --rule: #2b3739; color-scheme: dark; }} }}
@@ -3639,7 +3639,7 @@ def legislators_page(legs, gov_name):
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} · {P.SITE_NAME}</title>
-{ROBOTS_META.strip()}{page_meta(f"{title} · State Bill Tracker", desc, "legislators/")}
+{ROBOTS_META.strip()}{page_meta(f"{title} · State Bill Tracker", desc, "legislators/")}{analytics_tags()}
 <style>
 :root {{ --bg: #f5f7f8; --fg: #132a2e; --muted: #46575c; --link: #00777e; --rule: #dde4e7; color-scheme: light; }}
 @media (prefers-color-scheme: dark) {{ :root {{ --bg: #0f1515; --fg: #e4eded; --muted: #a2b3b5; --link: #4cc3be; --rule: #2b3739; color-scheme: dark; }} }}

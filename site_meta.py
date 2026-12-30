@@ -112,6 +112,13 @@ def yours_tag():
     return "<script>" + "\n".join(l for l in src.split("\n") if not l.lstrip().startswith("//")) + "</script>\n"
 
 
+def counter(code=None):
+    """The visit counter's tag alone, once launched, for plain pages with no header (the bills index, the How pages): those
+    built 2026-12-21 had none, so their visits weren't counted (the counting audit, 2026-12-30)."""
+    code = GOATCOUNTER if code is None else code
+    return counter_tag(code) if launched() and code else ""
+
+
 def analytics(code=None):
     """The visit counter's tag, once launched ("" before: the preview isn't counted), and the header's Your bills count."""
     code = GOATCOUNTER if code is None else code

@@ -566,13 +566,23 @@ def build(gp, cr, gs, em, now, span=None):
         m = re.match(r"^opened/([a-z]{2,3})/(.+)$", k)
         if m and m.group(1) in NAMES:
             opened[(m.group(1), m.group(2))] = opened.get((m.group(1), m.group(2)), 0) + since_p(r)
+    # (And each visit to a bill's own address, /nh/bill/SB129 or another session's /nh/bill/2027/SB129: until 2026-12-30
+    # only openings in a list counted, so a bill people reached from a link or a search read "opened once", the owner on NH
+    # SB129. The list's event names no session, so the two sessions' SB129 are one row, linked to the address seen.)
+    bill_at = {}
+    for r in pages:
+        m = re.match(r"^/([a-z]{2,3})/bill/(?:\d{4}/)?([^/]+?)/?$", r["path"])
+        if m and m.group(1) in NAMES:
+            opened[(m.group(1), m.group(2))] = opened.get((m.group(1), m.group(2)), 0) + since_p(r)
+            bill_at.setdefault((m.group(1), m.group(2)), r["path"])
     acted = {b: s for b, s in acted.items() if any(s.values())}
 
     def bill_label(st, n):
-        t = clean_title(titles.get(f"/{st}/bill/{n}", "")) or live_title(st, n)
+        at = bill_at.get((st, n), f"/{st}/bill/{n}")
+        t = clean_title(titles.get(at, "")) or live_title(st, n)
         t = re.sub(r"^.*?\(\d{4}(?:[–-]\d{2,4})?\):\s*", "", t)   # ("New York S8544 (2025–26): Excludes ...")
         lab = f"{st.upper()} {n}"
-        return link(f"/{st}/bill/{n}", lab) + (f'<div class=sub>{esc(cut(t))}</div>' if t and t != lab else "")
+        return link(at, lab) + (f'<div class=sub>{esc(cut(t))}</div>' if t and t != lab else "")
 
     kinds = {}
     for r in pages:
@@ -677,7 +687,7 @@ def build(gp, cr, gs, em, now, span=None):
     parts.append(section("What they came for", f'<p class=today><b>Front page:</b> {plural(front, "visit")}.</p>'
                          f"<div class=two>{''.join(x for x in tables if x)}</div>",
                          f"State: any of its pages (bills, legislators). Visitors: each "
-                         f"browser once a day for each state. Page visits: each visit once, however many times it reloads. “Times opened” counts a bill opened in any list."))
+                         f"browser once a day for each state. Page visits: each visit once, however many times it reloads. “Times opened”: a bill opened in any list, or at its own link."))
 
     # Where they went next (gc_flows()): a row for each kind of first page, a column for each outcome (2026-12-20, the
     # owner: "could be better presented").
@@ -812,7 +822,7 @@ def build(gp, cr, gs, em, now, span=None):
     # ---- 5. Features used ----
     # One table of everything else, most used first; features nobody used yet are named in one line.
     TAB = {"bills": "Bills tab", "watch": "Watchlist tab", "stats": "Statistics tab", "how": "How laws are made tab",
-           "person": "A person’s page", "act": "Weigh in tab"}
+           "person": "A person’s page", "act": "Coming up tab (a person’s page)"}
     feats = [
         ("Switched to the Watchlist tab", lambda k: k.startswith("move/") and k.endswith("→ watch")),
         ("Switched to the Bills tab", lambda k: k.startswith("move/") and k.endswith("→ bills")),
@@ -823,9 +833,10 @@ def build(gp, cr, gs, em, now, span=None):
         ("Filtered by topic or issue", lambda k: k.startswith("filter/")),
         ("Read an explained word", lambda k: k.startswith("tip/")),
         ("Opened the legislators list", lambda k: k == "legislators/opened"),
-        ("Opened “Find your legislators”", lambda k: k == "where/opened"),
-        ("Found their legislators", lambda k: (k.startswith("where/") and k not in ("where/opened", "where/cleared"))
-         or k in ("lookup/found", "lookup/here-found", "your-legislators/found")),
+        # (where/from a bill is the box opened from a bill's panel, not a find: "Found their legislators" counted it until
+        # 2026-12-30; no other where/ event is sent.)
+        ("Opened “Find your legislators”", lambda k: k in ("where/opened", "where/from a bill")),
+        ("Found their legislators", lambda k: k in ("lookup/found", "lookup/here-found", "your-legislators/found")),
         ("Looked up an address and found no one", lambda k: k in ("lookup/not-found", "lookup/here-not-found", "your-legislators/not-found")),
         ("Chose a county", lambda k: k.startswith(("county-in/", "county/"))),
         ("Opened a bill on a Watchlist tab", lambda k: k == "watchlist/opened a bill"),
@@ -847,15 +858,62 @@ def build(gp, cr, gs, em, now, span=None):
         ("Searched a person’s bills", lambda k: k == "governor/searched"),
         ("Unfollowed someone", lambda k: k.endswith("/unfollowed")),
         ("Called, emailed or wrote a lawmaker (from a contact link)", lambda k: k.startswith("contact/")),
-        ("Copied a bill’s link", lambda k: k == "bill-link-copied"),
+        ("Copied a bill’s link", lambda k: k in ("bill-link-copied", "bill-link-copied/side")),
         ("Added a calendar date", lambda k: k.startswith("calendar/")),
         ("Opened a “What changed” comparison", lambda k: k.startswith("vdiff/")),
         ("Clicked the front page’s issues line", lambda k: k.startswith("home/issues line/")),
+        # (Sent but shown nowhere until 2026-12-30, the counting audit: the front page's, the issue pages', the rules',
+        # shared lists' and Your bills' own steps, and the prompts.)
+        ("Front page: went to a state from the map", lambda k: k.startswith("home/to a state/map")),
+        ("Front page: went to a state from the list or search", lambda k: k.startswith("home/to a state/") and not k.startswith("home/to a state/map")),
+        ("Front page: colored the map by an issue", lambda k: k.startswith("home/topic/") and k not in ("home/topic/party control", "home/topic/searched all bills")),
+        ("Front page: picked a year", lambda k: k.startswith("home/year/")),
+        ("Front page: switched the map to a chart", lambda k: k == "home/view/chart" or k.startswith("home/chart/")),
+        ("Front page: filtered by party", lambda k: k.startswith("home/party filter/")),
+        ("Front page search: opened a bill", lambda k: k == "home/search/opened a bill"),
+        ("Front page search: opened a legislator", lambda k: k == "home/search/opened a legislator"),
+        ("Front page search: narrowed the results", lambda k: k.startswith(("home/search/earlier sessions", "home/search/only ", "home/search/level ", "home/search/issue/"))),
+        ("Front page search: showed the results on the map", lambda k: k == "home/search/shown on the map"),
+        ("Issue page: opened a bill", lambda k: k in ("issue/bill opened", "issue/older bill opened")),
+        ("Issue page: chose a state", lambda k: k in ("issue/state chosen", "issue/state chosen on the map", "issue/my state chosen") or k.startswith("issue/to a state/")),
+        ("Issue page: switched to all years or laws", lambda k: k.startswith("issue/view/") and k not in ("issue/view/chart", "issue/view/map")),
+        ("Issue page: filtered its bills", lambda k: k.startswith(("issue/year/", "issue/outcome/", "issue/party filter/", "issue/topic/")) or k == "issue/places changed"),
+        ("Issue page: searched its bills", lambda k: k == "issue/words searched"),
+        ("Issue page: opened its table", lambda k: k == "issue/table opened"),
+        ("Issue page: jumped to a group", lambda k: k == "issue/jumped to a group"),
+        ("Issue page: opened or copied its feed", lambda k: k.startswith("issue/feed ")),
+        ("Rules: opened “Comment”", lambda k: k.startswith("rules/comment/")),
+        ("Rules: opened “More”", lambda k: k.startswith("rules/more/")),
+        ("Rules: said they commented", lambda k: k.startswith("rules/commented/")),
+        ("Shared list: opened a bill", lambda k: k == "list/opened a bill"),
+        ("Shared list: jumped to a section", lambda k: k.startswith("list/jumped to a")),
+        ("Shared list: sorted by state", lambda k: k == "list/sorted by state"),
+        ("Shared list: opened every bill", lambda k: k == "list/expanded all"),
+        ("Shared list: wrote about several bills at once", lambda k: k == "list/wrote to my legislators about several"),
+        ("Your bills: opened an issue", lambda k: k in ("your-bills/opened an issue", "your-bills/jumped to an issue")),
+        ("Your bills: jumped to a section", lambda k: k.startswith("your-bills/jumped to a ")),
+        ("Starred every bill shown", lambda k: k == "starred-all"),
+        ("Removed a bill from a Watchlist tab", lambda k: k == "watchlist/removed"),
+        ("Downloaded a list of bills", lambda k: k == "download"),
+        ("Opened a person’s page from a tab", lambda k: k.startswith("move/") and k.endswith("→ person")),
+        ("Switched to a person’s Coming up tab", lambda k: k.startswith("move/") and k.endswith("→ act")),
+        ("Governor’s page: switched between signed, vetoed and waiting", lambda k: k.startswith("governor/") and k not in ("governor/searched", "governor/followed")),
+        ("Opened the legislators’ seating chart", lambda k: k == "legislators/desk"),
+        ("Sorted or filtered the legislators list", lambda k: k.startswith("legislators/sort/") or k == "legislators/filter"),
+        # (A prompt's use, with how often it was shown: nudge/<which>/shown.)
+        ("Starred a bill from “Email me when it moves”", lambda k: k == "nudge/act/starred", lambda k: k == "nudge/act/shown"),
+        ("Clicked “Write now” on a decision coming up", lambda k: k.startswith("nudge/near/clicked/"), lambda k: k.startswith("nudge/near/shown/")),
+        ("Shared a bill from “Multiply your impact”", lambda k: k == "nudge/share/clicked", lambda k: k == "nudge/share/shown"),
+        ("Closed a prompt for good", lambda k: k.startswith("nudge/") and k.endswith("/dismissed")),
     ]
     frows, unused = [], []
-    for lab, test in feats:
+    for lab, test, *shown in feats:
         n = sum(r["count"] for k, r in ev.items() if test(k))
-        (frows if n else unused).append((esc(lab), n))
+        seen = sum(r["count"] for k, r in ev.items() if shown and shown[0](k))
+        if n:
+            frows.append((esc(lab) + (f'<div class=sub>The prompt was shown {plural(seen, "time")}</div>' if seen else ""), n))
+        else:
+            unused.append((esc(lab), n))
     frows.sort(key=lambda x: -x[1])
     sizes = collections.Counter()
     for k, r in ev.items():

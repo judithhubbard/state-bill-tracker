@@ -164,15 +164,21 @@ def page_kind(p):
             return "State pages", f"{NAMES[st]}, every bill", p
         if rest == "/how":
             return "State pages", f"{NAMES[st]}, How laws are made", p
+        if rest == "/legislators":
+            return "Legislator and governor pages", f"{NAMES[st]}: every legislator", p
         return "Legislator and governor pages", f"{NAMES[st]}: {rest[1:]}", p
     if p.startswith("/issues"):
         return "Issues", ("All issues" if p.rstrip("/") == "/issues" else "Issue: " + p.split("/")[2]), p
     if p.startswith("/list"):
         return "Shared lists", ("A shared list (which one isn’t kept)" if p.rstrip("/") == "/list" else "List " + p.split("/")[2]), p
+    # (A group's lists, /by/<group>, and a list's short address, /by/<group>/<short>: "Other" until 2026-12-30.)
+    if p.startswith("/by/"):
+        return "Shared lists", "Lists by " + p.split("/")[2] if p.rstrip("/").count("/") == 2 else "List " + "/".join(p.split("/")[2:4]), p
     if p.startswith("/welcome"):
         return "Other", "Welcome from the old Albany site", p
     named = {"/about": "About", "/your-bills": "Your bills", "/compare": "Compare states",
-             "/your-legislators": "Your legislators", "/lists/edit": "List editor", "/emails/settings": "Email settings"}
+             "/your-legislators": "Your legislators", "/lists/edit": "List editor", "/emails/settings": "Email settings",
+             "/how": "How laws are made, every state", "/feedback": "Feedback", "/rules": "Rules open for comment"}
     return "Other", named.get(p.rstrip("/"), p), p
 
 
