@@ -4,10 +4,13 @@
 - Members, parties, districts, offices and phones: the General Assembly's member feeds
   (https://www.palegis.us/{house,senate}/rss/session/members); committees and chairs: its committee assignment feeds
   (.../rss/committee/assignments). Seat ids "S:12", "H:19"; "id" is the member id the roll calls use.
-- Emails and links to each member's own site: Open States' public-domain file (data.openstates.org), since the feeds
-  have no emails and the Senate's pages build them with a script meant to stop collection (decided 2026-10-31, as for
-  Ohio); matched by house and district.
-- Contact forms for members with no email there: the members lists' "Contact Member" links (contact_links()).
+- Emails: House Democrats' from their caucus's own member pages (caucus_email(), 2026-12-30). Everyone else gets a
+  contact form: the feeds have no emails, the Senate's pages build them with a script meant to stop collection, the
+  House Republicans' pages are forms, and Open States' copy (the source from 2026-10-31 to 12-30) is the only other
+  one, which the caucus pages contradicted (pharkins@pahouse.net, the page RepHarkins@pahouse.net). The owner's rule
+  of 2026-12-30: an address the legislature gives, or two copies agree on (seated.agreed()).
+- Contact forms: the members lists' "Contact Member" links (contact_links()), else the member's own site from Open
+  States' links.
 Each committee has a majority and a minority chair; "chair" is the majority party's. Usage: python3 states/pa/contacts.py
 """
 import csv, html, io, json, os, re, sys, time, urllib.request
@@ -72,6 +75,31 @@ def contact_links():
     return out
 
 
+CAUCUS_PAGES = os.path.join(P.DATA, "caucus_pages.json")
+_budget = {"until": None}
+
+
+def caucus_email(d, name, pages, seconds=300):
+    """A House Democrat's address from the caucus's own page for the district, www.pahouse.com/<district>/ (robots.txt
+    bars only /App_code/ and the like): the page's mailto, "RepHarkins@pahouse.net", not the caucus's own
+    Pahouse@Pahouse.net, on a page naming the member. Read when the kept copy is a month old or names someone else, at
+    most `seconds` of reading a run (about 2 s a page; kept in data/pa/caucus_pages.json, so the 100 or so fill over a
+    run or two). None when the page gives none."""
+    from datetime import date
+    last = (name_key(name).split() or [""])[-1]
+    got = pages.get(str(d)) or {}
+    if not got or got.get("read", 0) < date.today().toordinal() - 30 or got.get("last") != last:
+        if _budget["until"] is None:
+            _budget["until"] = time.time() + seconds
+        if time.time() < _budget["until"]:
+            body = (get(f"https://www.pahouse.com/{d}/") or b"").decode("utf-8", "replace")
+            if body:
+                found = [m for m in re.findall(r'mailto:([A-Za-z0-9._%+-]+@pahouse\.net)', body, re.I) if m.lower() != "pahouse@pahouse.net"]
+                ok = last and last.split("-")[0] in body.lower()
+                got = pages[str(d)] = {"read": date.today().toordinal(), "last": last, "email": found[0] if found and ok else None}
+    return got.get("email") if got.get("last") == last else None
+
+
 def build(session):
     body = OP.download("pa")  # (Open States' people repository on GitHub, not data.openstates.org: openstates_people.py, 2026-12-29)
     if body:
@@ -83,6 +111,10 @@ def build(session):
     os_by = {("S" if r["current_chamber"] == "upper" else "H", int(r["current_district"] or 0)): r for r in rows if r["current_district"].isdigit()}
     people, majority = {}, {}
     contact = contact_links()
+    try:
+        pages = json.load(open(CAUCUS_PAGES, encoding="utf-8"))
+    except (OSError, ValueError):
+        pages = {}
     for h, house in (("S", "senate"), ("H", "house")):
         parties = []
         for it in feed(f"/{house}/rss/session/members"):
@@ -97,22 +129,26 @@ def build(session):
             offices = [("Harrisburg", phone(f("CapitolAddress_Phone")))] + [
                 (re.sub(r",.*", "", f(f"District_{i}_CityStateZip")), phone(f(f"District_{i}_Phone"))) for i in (1, 2, 3)]
             offices = [o_ for o_ in offices if o_[1]]
-            # When Open States has no email (3 of 253 on 2026-11-30; the 29 members elected in 2026 until it lists them):
+            # A House Democrat's address from the caucus's page (caucus_email()); everyone else, and a page without one:
             # the members list's "Contact Member" page (contact_links()), else the member's own site from Open States
             # (their caucus's: senatorpittman.com, repwallen.com), whose contact page is a form.
             links = [u for u in [contact.get((h, d))] + ((o or {}).get("links") or "").split(";")
                      if u and not re.search(r"palegis|legis\.state\.pa\.us", u)]
+            email = caucus_email(d, name, pages) if h == "H" and "pahouse.com/" in (contact.get((h, d)) or "") else None
             parties.append(f("Party"))
             people[f"{h}:{d}"] = {
                 "name": name, "key": name_key(name), "id": int(mid.group(1)) if mid else None,
-                "party": PARTY.get(f("Party"), f("Party")), "email": (o or {}).get("email") or None,
-                "form": None if (o or {}).get("email") else (links[0] if links else None),
+                "party": PARTY.get(f("Party"), f("Party")), "email": email,
+                "form": None if email else (links[0] if links else None),
                 "phone": offices[0][1] if offices else None, "phones": [list(x) for x in dict.fromkeys(offices)],
                 "url": it.findtext("link"), "image": f("ImageSrc") or None,
                 "office": f"{f('CapitolAddress_Street1')}, Harrisburg".strip(", "), "position": None,
                 "places": f("County"), "dataName": name,
             }
         majority[h] = max(set(parties), key=parties.count) if parties else ""
+    if pages:
+        os.makedirs(P.DATA, exist_ok=True)
+        json.dump(pages, open(CAUCUS_PAGES, "w", encoding="utf-8"), indent=0, sort_keys=True)
     by_id = {p["id"]: (sid, p) for sid, p in people.items()}
     comms = {"S": {}, "H": {}}
     for h, house in (("S", "senate"), ("H", "house")):

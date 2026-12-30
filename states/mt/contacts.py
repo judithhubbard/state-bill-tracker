@@ -129,7 +129,8 @@ def build(session):
         url = f"https://legislators.legmt.gov/#/legislator/{mid}" if not C.archive(session) else None
         people[m["seat"]] = {
             "name": m["name"], "key": name_key(m["name"]), "id": mid, "party": PARTY.get(m["party"], m["party"] or None),
-            "email": m["email"] or (o.get("email") or None), "form": None,
+            # (the owner's rule, 2026-12-30: an address the legislature gives, or two copies agree on; Open States' alone isn't shown)
+            "email": m["email"] or None, "form": None,
             "phone": phones[0][1] if phones else None, "phones": phones,
             "url": url, "image": pic or o.get("image") or None, "office": "State Capitol, Helena" if now else None,
             "position": (POSITIONS.get(m["position"], m["position"]) if now and m["position"] else None),

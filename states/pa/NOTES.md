@@ -15,7 +15,13 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Joint resolutions proposing constitutional amendments are bills here (HB/SB) and never go to the governor
   (`STATE.amendments`, topic "const"). Earlier sessions linked by the memo's "(Former HB 1934)", else the same official
   title and prime sponsor. Legislators (`contacts.py`): the member and committee feeds (phones, offices; majority chairs);
-  emails from Open States (owner's decision 2026-10-31: the Senate's pages hide them behind an anti-collection script).
+  emails from Open States (owner's decision 2026-10-31: the Senate's pages hide them behind an anti-collection script)
+  until 2026-12-30, when the owner's rule (docs/features.md, "Which emails are shown") replaced them: House Democrats'
+  from their caucus's own page for the district (www.pahouse.com/<district>/, its mailto, contacts.py's caucus_email(),
+  monthly, at most 5 minutes a run, kept in data/pa/caucus_pages.json): the first 71 pages read gave 47 addresses, 9 of
+  them different from Open States' (RepHarkins@pahouse.net, Open States pharkins@; RepAmen@, Open States repbrown@);
+  24 pages print none (Merski's). Everyone else gets their "Contact Member" page or own site: House Republicans' pages
+  are forms, and the Senate's addresses sit behind the script (decoding them would need the owner's yes).
   A member Open States has no email for gets their own site as the contact form (Open States' links: senatorpittman.com,
   repwallen.com, repverobish.com on 2026-11-30). palegis.us's member pages answered 403 to a plain request. Rep. Tom
   Jones (98) has no phone in the member feed.

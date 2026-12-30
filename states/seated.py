@@ -24,6 +24,37 @@ CARRY = ("email", "phone", "phones", "office", "url", "image", "form")
 SHARED = re.compile(r"switchboard|message|main line|caucus|toll.?free", re.I)  # (tools/contacts_audit.py's shared lines)
 
 
+def agreed(*emails):
+    """An email address that two independent copies (Open States', LegiScan's) give alike, else None. The rule (the owner,
+    2026-12-30): an address shown is the legislature's own, or two sources agree on it; otherwise the member's contact
+    form or official page. An address that bounces tells someone their message didn't get through: Open States had
+    Ohio's senators' unconfirmed, Indiana's h58 for district 57, and Pennsylvania House Democrats' that their caucus's own
+    pages give differently (pharkins@pahouse.net, the page RepHarkins@pahouse.net)."""
+    seen = set()
+    for e in emails:
+        e = (e or "").strip()
+        if e and e.lower() in seen:
+            return e
+        if e:
+            seen.add(e.lower())
+    return None
+
+
+def legiscan_emails(L, folders, last):
+    """{(seat, last name): address} from LegiScan's people in `folders` (oldest first: the newest copy wins), its
+    "bio.social.email", for agreed()'s second copy. A new General Assembly's LegiScan people come with its first bills,
+    before most members have a full record (Tennessee's 115th, December 2026: 22 of 132), so a returning member in the
+    same seat is matched in an earlier session's. L is states.legiscan_convert; last(name) the state's last-name key."""
+    out = {}
+    for folder in folders:
+        for p in (L.people(folder) if folder else {}).values():
+            h, d = L.person_house(p), L.district_of(p)
+            e = (((p.get("bio") or {}).get("social") or {}).get("email") or "").strip()
+            if h and d and e:
+                out[(f"{h}:{d}", last(p.get("name") or ""))] = e
+    return out
+
+
 def last_word(name):
     words = [w for w in name_key(name).replace("-", " ").split() if w]
     return words[-1] if words else ""

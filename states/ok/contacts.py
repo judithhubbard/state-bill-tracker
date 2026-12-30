@@ -25,6 +25,7 @@ sys.path.insert(0, HERE)
 from fetch_contacts import name_key
 import openstates_people as OP
 from states import legiscan_convert as L
+from states.seated import agreed, legiscan_emails
 from states.ok import profile as P
 
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
@@ -115,7 +116,9 @@ def build(session):
         party = o.get("current_party") or {"D": "Democratic", "R": "Republican"}.get(p.get("party"), "")
         people[sid] = {
             "name": L.text(o["name"]), "key": name_key(o["name"]), "id": (o.get("id") or "") if ocd else str(p.get("people_id") or ""), "party": party,
-            "email": o.get("email") or social.get("email") or None, "form": None,
+            # (Only where Open States' and LegiScan's agree: seated.agreed(), the owner's rule of 2026-12-30. The House's
+            # come from its own pages below; a senator without both gets their Senate page, which has a contact form.)
+            "email": agreed(o.get("email"), social.get("email")), "form": None,
             "phone": tel, "phones": [["Capitol", tel]] if tel else [],
             "url": next((u for u in (o.get("links") or "").split(";") if re.search(r"okhouse\.gov|oksenate\.gov", u)), None)
                    or social.get("biography") or None,
@@ -250,7 +253,8 @@ def senate_members(seconds=90):
     (robots.txt Drupal's stock file; www.oksenate.gov, behind a Sucuri challenge, isn't read): each senator's name,
     district, party and photo; and their own page (/senators/<slug>) for the Capitol phone and room, read when the last
     contacts copy has no phone for that person or a month has passed, 3 s apart, at most `seconds` a run (kept in
-    data/ok/senate_pages.json). Emails: the pages give only a form; the last copy's (Open States') stay.
+    data/ok/senate_pages.json). Emails: the pages give only a form, so sitting() keeps an address only where Open States
+    and LegiScan agree, else links the page.
     {sid: {name, party, phone, phones, office, url, image}} or {} when the list can't be read."""
     from datetime import date
     roster = senate_roster(get(f"{SENATE}/senators"))
@@ -358,13 +362,21 @@ def sitting(session):
             if hit:
                 hit["position"] = role
     people.update(seated.merge(house, {k: v for k, v in {**before, **out["people"]}.items() if k[0] == "H"}))
+    for sid, p in people.items():
+        # (A senator's email only where two copies agree, build()'s seated.agreed(); else their Senate page, which has a
+        # contact form: the last copy's address isn't carried. 2026-12-30: Open States' were the only copy, in two forms,
+        # bergstrom@oksenate.gov and alexandra.seifried@oksenate.gov.)
+        if sid[0] == "S" and not (out["people"].get(sid) or {}).get("email"):
+            p["email"] = None
+        if not p.get("email"):
+            p["form"] = p.get("form") or p.get("url") or None
     leaders = dict((h, v) for h, v in out["leaders"].items() if h == "S")
     for sid, p in people.items():
         if sid[0] == "H" and p.get("position") == "Speaker of the House":
             leaders["H"] = {"name": p["name"], "role": "Speaker of the House"}
     senate = "Open States and LegiScan (Senate)"
     if senate_now:
-        senate = "accessible.oksenate.gov's Senators (Senate; emails from Open States)"
+        senate = "accessible.oksenate.gov's Senators (Senate; emails where Open States and LegiScan agree, else the page's form)"
     elif results and stale({sid: p for sid, p in out["people"].items() if sid[0] == "S"}, results):
         senate = "the 2026 Senate results (Wikipedia and NonDoc; states/ok/elected.py) and Open States (holdover senators)"
     return seated.write(os.path.join(P.DATA, f"contacts_{session}.json"), session, people, P.TIMEZONE, leaders,

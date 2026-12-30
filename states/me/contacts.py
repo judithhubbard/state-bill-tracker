@@ -27,6 +27,7 @@ sys.path.insert(0, HERE)
 from fetch_contacts import name_key
 import openstates_people as OP
 from states import legiscan_convert as L
+from states.seated import agreed
 from states.me import profile as P
 
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
@@ -106,13 +107,20 @@ def build(session):
             "places": "", "dataName": L.text(p.get("name")),
         }
     if not now:
-        # (Members still sitting keep Open States' email and page, when it's the same person in the same seat.)
+        # (Members still sitting keep Open States' email and page, when it's the same person in the same seat: the email
+        # only where LegiScan's agrees, and none for a member Open States no longer lists; the Legislature's own file,
+        # below, gives sitting members theirs.)
+        seen = set()
         for o in open_states():
             h = "S" if o.get("current_chamber") == "upper" else "H"
             x = people.get(f"{h}:{int(o['current_district'])}") if (o.get("current_district") or "").isdigit() else None
             if x and last(x["name"]) == last(o["name"]):
-                x["email"] = x["email"] or o.get("email") or None
+                x["email"] = agreed(x["email"], o.get("email"))  # (seated.agreed(): the owner's rule of 2026-12-30)
+                seen.add(id(x))
                 x["url"] = x["url"] or next((u for u in (o.get("links") or "").split(";") if "legislature.maine.gov" in u), None)
+        for x in people.values():
+            if id(x) not in seen:
+                x["email"] = None
     if not now:
         # (Members still sitting: their phone, email, page and photo from the next Legislature's file, the Legislature's
         # own lists, when it's the same person in the same seat; Open States' session files give no phones.)
@@ -139,7 +147,7 @@ def build(session):
         party = o.get("current_party") or {"D": "Democratic", "R": "Republican"}.get(p.get("party"), "")
         people[sid] = {
             "name": L.text(o["name"]), "key": name_key(o["name"]), "id": str(p.get("people_id") or ""), "party": party,
-            "email": o.get("email") or social.get("email") or None, "form": None,
+            "email": agreed(o.get("email"), social.get("email")), "form": None,
             "phone": tel, "phones": [["Senate caucus office" if tel in CAUCUS else "Phone", tel]] if tel else [],
             "url": next((u for u in (o.get("links") or "").split(";") if "legislature.maine.gov" in u), None)
                    or social.get("biography") or None,

@@ -121,6 +121,10 @@ yet. Record any answer's terms here and in notes/data-requests.md before changin
   the last contacts file through states/seated.py's merge(): returning members keep their LegiScan id, email, Capitol
   phone and office; new members have a name, seat and party only (no allowed source has more). When Open States (or
   LegiScan's 2027 people) list the new General Assembly, `build()` takes over again by itself.
+- **Emails (2026-12-30, the owner's rule: docs/features.md, "Which emails are shown"):** only where Open States' and
+  LegiScan's agree (seated.agreed(); LegiScan's from this session's people or an earlier session's for the same seat and
+  last name, seated.legiscan_emails(), since the 115th's LegiScan people had 22 of 132 records in December): 110 of 132.
+  The 22 members new in November get their capitol.tn.gov page until LegiScan lists them.
 
 - **Voters' results, November 2026 (2026-12-03):** three amendments passed a second time by two-thirds in 2025 (SJR 1
   / HJR 2, no state property tax; SJR 9 / HJR 48, crime victims' rights; SJR 25 / HJR 49, bail; first passed in 2023 as

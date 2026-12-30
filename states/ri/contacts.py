@@ -25,6 +25,7 @@ sys.path.insert(0, HERE)
 from fetch_contacts import name_key
 import openstates_people as OP
 from states import legiscan_convert as L
+from states.seated import agreed, legiscan_emails
 from states.ri import profile as P
 
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
@@ -79,6 +80,9 @@ def build(session):
     kept = L.folders(P.DATA).get(session)
     ls_seat = seats(kept) if kept else {}
     now = session >= P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
+    # (LegiScan's addresses from this session's copy and the earlier ones, for agreed()'s second copy.)
+    every = {**RULES.session_folders(), **{k: v for k, v in L.folders(P.DATA).items() if k not in RULES.session_folders()}}
+    ls_mail = legiscan_emails(L, [every[k] for k in sorted(every) if k <= session], last)
     people = {}
     for o in open_states():
         if not (o.get("current_district") or "").isdigit():
@@ -92,7 +96,9 @@ def build(session):
         party = o.get("current_party") or {"D": "Democratic", "R": "Republican"}.get(p.get("party"), "")
         people[sid] = {
             "name": L.text(o["name"]), "key": name_key(o["name"]), "id": str(p.get("people_id") or ""), "party": party,
-            "email": o.get("email") or social.get("email") or None, "form": None,
+            # (Only where Open States' and LegiScan's agree: seated.agreed(), the owner's rule of 2026-12-30; else the
+            # member's official page, below, where a person can read it.)
+            "email": agreed(o.get("email"), social.get("email") or ls_mail.get((sid, last(o["name"])))), "form": None,
             "phone": tel, "phones": [["Capitol", tel]] if tel else [],
             # (Open States' links can include another member's page: LegiScan's biography link first.)
             "url": social.get("biography") or next((u for u in (o.get("links") or "").split(";")

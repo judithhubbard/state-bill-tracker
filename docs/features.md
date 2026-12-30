@@ -89,6 +89,21 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   list's headshots) and the Oklahoma Senate (its accessible roster); and photos.py's `PAGES_FIRST` asks the member pages
   of every member in Kansas, Kentucky, Oregon, Vermont and the Texas Senate (monthly, those without a photo first), whose
   photos then win over Open States'. Iowa's stay Open States' links (legis.iowa.gov isn't to be read automatically).
+- **Which emails are shown (the owner, 2026-12-30):** an address the legislature itself gives (its feed, file, member
+  page or a caucus's own page), or one that two independent copies agree on (Open States' and LegiScan's, an earlier
+  session's LegiScan record counting for a returning member in the same seat: seated.agreed() and legiscan_emails());
+  otherwise the member's contact form or official page, where a person can read it. The owner: an address that bounces
+  tells someone their message didn't get through, which is discouraging. Open States alone is never enough: on
+  2026-12-30 its addresses were wrong or unconfirmed for Ohio's senators (contact forms now), Indiana's districts 6 and
+  57 (the seat mailbox always), an Oklahoma representative (Alonso-Sandoval; the House's pages now, every member monthly)
+  and nine Pennsylvania House Democrats (their caucus's pages now: RepHarkins@pahouse.net, where Open States had
+  pharkins@). Where things stood that day: Ohio representatives the seat mailbox (the House's own listing); Oklahoma's
+  senators and Pennsylvania's Senate and House Republicans contact forms (Pennsylvania's Senate prints its addresses
+  through an anti-collection script: decoding them would need the owner's yes, as Nevada's and North Carolina's got);
+  Tennessee 110 of 132 where Open States and LegiScan agree, the 22 new members their capitol.tn.gov page until LegiScan
+  lists them (capitol.tn.gov asks programs not to read it; the owner's call with OLIS after Jan 12 could add member
+  pages); Rhode Island 111 of 112 until the Legislature's roster after Jan 5; Arizona, Hawaii, Montana, North Carolina
+  and Nevada official first, with no Open States fallback; Maine's past years only where the two copies agree.
 - **Wikidata and Commons (the owner's decision, 2026-11-22):** query.wikidata.org's robots.txt disallows /sparql and
   commons.wikimedia.org's /w/ (the API), but Wikimedia's User-Agent policy and API rules welcome identified programs; the
   owner chose to use them, gently (one request a second, maxlag, a User-Agent naming statebilltracker.org, no email), for

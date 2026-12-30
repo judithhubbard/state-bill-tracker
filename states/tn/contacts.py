@@ -26,6 +26,7 @@ sys.path.insert(0, HERE)
 from fetch_contacts import name_key
 import openstates_people as OP
 from states import legiscan_convert as L
+from states.seated import agreed, legiscan_emails
 from states.tn import profile as P
 
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
@@ -80,6 +81,9 @@ def build(session):
     kept = L.folders(P.DATA).get(session)
     ls_seat = seats(kept) if kept else {}
     now = session >= P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
+    # (LegiScan's addresses from this session's copy and the earlier ones, for agreed()'s second copy.)
+    every = {**RULES.session_folders(), **{k: v for k, v in L.folders(P.DATA).items() if k not in RULES.session_folders()}}
+    ls_mail = legiscan_emails(L, [every[k] for k in sorted(every) if k <= session], last)
     # The last session's contacts: a General Assembly's LegiScan people come with its first bills, before most members
     # have a record there (the 115th's, November 2026: 22 of 131 with a phone), so a member in the same seat keeps the
     # last copy's id, phones and office until LegiScan has them.
@@ -102,7 +106,9 @@ def build(session):
         party = o.get("current_party") or {"D": "Democratic", "R": "Republican"}.get(p.get("party"), "")
         people[sid] = {
             "name": L.text(o["name"]), "key": name_key(o["name"]), "id": str(p.get("people_id") or ""), "party": party,
-            "email": o.get("email") or social.get("email") or None, "form": None,
+            # (Only where Open States' and LegiScan's agree: seated.agreed(), the owner's rule of 2026-12-30; else the
+            # member's official page, below, where a person can read it.)
+            "email": agreed(o.get("email"), social.get("email") or ls_mail.get((sid, last(o["name"])))), "form": None,
             "phone": tel, "phones": [["Capitol", tel]] if tel else [],
             "url": next((u for u in (o.get("links") or "").split(";") if "capitol.tn.gov" in u), None)
                    or social.get("biography") or None,

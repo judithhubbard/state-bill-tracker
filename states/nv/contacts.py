@@ -91,7 +91,8 @@ def build(session):
                                        f"Las Vegas office, Room {m['las_vegas_office']}" if m.get("las_vegas_office") else "") if x)
         people[sid] = {
             "name": name, "key": name_key(name), "id": sid, "party": m.get("party") or "",
-            "email": m.get("email") or m.get("page_email") or (o or {}).get("email") or None, "form": None,
+            # (the owner's rule, 2026-12-30: an address the legislature gives, or two copies agree on; Open States' alone isn't shown)
+            "email": m.get("email") or m.get("page_email") or None, "form": None,
             "phone": ph, "phones": [["Carson City", ph]] if ph else [],
             "url": SITE + m["page"] if m.get("page") else None,
             "image": None, "office": office or None,

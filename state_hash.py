@@ -68,7 +68,10 @@ def _all(state):
               # (Filed again, build_data.py's refiled_links(), 2026-12-07.)
               "refiled.py",
               # (The 2027 pages and their balance of power, 2026-12-10.)
-              "next_session.py"):
+              "next_session.py",
+              # (Open States' current legislators from its people repository on GitHub, which the contacts scripts and
+              # photos.py import, 2026-12-29.)
+              "openstates_people.py"):
         yield os.path.join(HERE, f), False
     for f in PAGE_CODE:
         yield os.path.join(HERE, f), True

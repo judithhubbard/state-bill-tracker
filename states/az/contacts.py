@@ -268,7 +268,8 @@ def from_service(session, today):
         by[(h, d)].append({
             "name": name, "key": name_key(name), "id": (old or {}).get("id") or (row or {}).get("id") or None,
             "party": {"D": "Democratic", "R": "Republican", "I": "Independent"}.get(m.get("Party"), m.get("Party") or ""),
-            "email": email if re.fullmatch(r"[a-z0-9._+-]+@azleg\.gov", email) else ((old or {}).get("email") or (row or {}).get("email") or None),
+            # (the owner's rule, 2026-12-30: an address the legislature gives, or two copies agree on; Open States' alone isn't shown)
+            "email": email if re.fullmatch(r"[a-z0-9._+-]+@azleg\.gov", email) else ((old or {}).get("email") or None),
             "form": None, "phone": ph or None, "phones": [["Phoenix", ph]] if ph else [],
             "url": links.get((h, name_key(name))) or links.get((h, name_key(m.get("Full_Name")))) or (old or {}).get("url") or None,
             "image": photo_of(photos, h, name, m.get("Full_Name")) or (old or {}).get("image") or None, "office": room,
@@ -309,7 +310,8 @@ def from_openstates():
             people[sid] = {
                 "name": r["name"], "key": name_key(r["name"]), "id": r["id"],
                 "party": {"Democratic": "Democratic", "Republican": "Republican"}.get(r["current_party"], r["current_party"]),
-                "email": r.get("email") or None, "form": None, "phone": ph or None, "phones": [["Phoenix", ph]] if ph else [],
+                # (the owner's rule, 2026-12-30: an address the legislature gives, or two copies agree on; Open States' alone isn't shown)
+                "email": None, "form": None, "phone": ph or None, "phones": [["Phoenix", ph]] if ph else [],
                 "url": links[0] if links else None, "image": photo_of(roster_photos(), h, r["name"]) or r.get("image") or None, "office": room, "position": None,
                 "places": f"District {d}", "dataName": r["name"],
             }

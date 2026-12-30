@@ -64,6 +64,14 @@ EXPLAINED = {
                   "Melissa Litchfield", "Mike Drago", "Patrick Long", "Rosemarie Rung", "Russell Muirhead",
                   "Santosh Salvi", "Sayra DeVito", "Stephanie Payeur", "Thomas Schamberg", "Trinidad Tellez",
                   "Zoe Manos"}}),
+    # The owner's rule of 2026-12-30 (docs/features.md, "Which emails are shown"): an address only where Open States' and
+    # LegiScan's agree; these 22 members new in November had Open States' alone, and get their capitol.tn.gov page until
+    # LegiScan lists them (its 115th's people had 22 of 132 records in December).
+    "tn": ("2027-02-15", "only Open States gave their address; their capitol.tn.gov page until LegiScan lists them (the owner's email rule, 2026-12-30)", {
+        "contact": {"Allie Phillips", "Andrea Bond-Johnson", "Andy Swafford", "Brett Giannini", "Brett Windrow",
+                    "Brian Stewart", "Bryan Goldberg", "Connie Casha", "Gary Stidham", "Jack Stockton", "Jesse Huseth",
+                    "Jessica Means", "Jimmy Matlock", "John Bradley", "Jordan Henderson", "Kenny Cody", "Mark Proctor",
+                    "Matthew Szalaj", "Noah Smith", "Owen Farnsworth", "Perry Keenan", "Telisa Franklin"}}),
 }
 
 

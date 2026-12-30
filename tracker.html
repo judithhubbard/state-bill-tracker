@@ -4487,7 +4487,7 @@ function contactBook(b, canMove = true, oppose = false) {
           : info.url ? `<a href="${esc(info.url)}" target="_blank" rel="noopener">${label}</a>` : label;
         const kind = roleKind(p.roles);
         const reach = [emailHtml(info.email, kind), formHtml(info.form, kind), phonesHtml(info, kind),
-          ourPage && info.url ? `<a href="${esc(info.url)}" target="_blank" rel="noopener">Official page ↗</a>` : ""].filter(Boolean).join(" · ");
+          ourPage && info.url && info.url !== info.form ? `<a href="${esc(info.url)}" target="_blank" rel="noopener">Official page ↗</a>` : ""].filter(Boolean).join(" · ");
         const draft = p.asks.length && (info.email || info.url) ? draftBtn(b, p.house, p.name, p.asks.join("; "), !info.email) + " " : "";
         // Someone with no way to reach them and no decision to make is left out, rather than shown as an empty card.
         if (!reach && !info.url && !p.star) return null;
@@ -10921,7 +10921,7 @@ function reachOf(p) {
   if (p.gov) return GOV_REACH;
   const i = p.info || {}, role = p.role || "legislator";
   return [emailHtml(i.email, role), formHtml(i.form, role), phonesHtml(i, role),
-    i.url && `<a href="${esc(i.url)}" target="_blank" rel="noopener">Official page</a>`].filter(Boolean).join(" · ");
+    i.url && i.url !== i.form && `<a href="${esc(i.url)}" target="_blank" rel="noopener">Official page</a>`].filter(Boolean).join(" · ");
 }
 
 const W_OPEN = new Set();

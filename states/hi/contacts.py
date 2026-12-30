@@ -203,7 +203,8 @@ def official(session):
             elif sid in rows:
                 r = rows[sid]
                 people[sid] = {"name": r["name"], "key": name_key(r["name"]), "id": None,
-                               "party": r.get("current_party") or "", "email": r.get("email") or None, "form": None,
+                               # (the owner's rule, 2026-12-30: an address the legislature gives, or two copies agree on; Open States' alone isn't shown)
+                               "party": r.get("current_party") or "", "email": None, "form": None,
                                "phone": None, "phones": [], "url": None, "image": None, "office": "", "position": None,
                                "places": f"District {i}", "dataName": r.get("family_name") or r["name"].split()[-1]}
                 notes.append(f"{sid}: no serving member on the Legislature's list; {r['name']} from Open States' people file")
@@ -228,7 +229,7 @@ def from_openstates():
         if not p:
             continue
         links = [u for u in (r.get("links") or "").split(";") if u]
-        p["email"] = r.get("email") or None
+        p["email"] = None  # (the owner's rule, 2026-12-30: an address the legislature gives, or two copies agree on; Open States' alone isn't shown)
         p["url"] = next((u for u in links if "memberpage" in u and "year=" not in u), links[0] if links else None)
         # Photos hosted on the Legislature's own site are left out: test pages loading them would be automated requests
         # to a site that turns them away.

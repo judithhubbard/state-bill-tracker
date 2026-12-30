@@ -71,7 +71,8 @@ def build(session):
             # (A degree isn't part of the name: "Grant L. Campbell, MD" made the key "grant md", so his page was /nc/md/
             # and votes matched by last name missed him. dataName keeps the name as the bill data writes it.)
             "name": undegree(m["name"]), "key": name_key(undegree(m["name"])), "id": m["id"], "party": PARTY.get(m.get("party"), m.get("party") or ""),
-            "email": own_email(bio.get("email"), m["name"]) or (o or {}).get("email") or None, "form": None, "phone": ph or None, "phones": [["Raleigh", ph]] if ph else [],
+            # (the owner's rule, 2026-12-30: an address the legislature gives, or two copies agree on; Open States' alone isn't shown)
+            "email": own_email(bio.get("email"), m["name"]) or None, "form": None, "phone": ph or None, "phones": [["Raleigh", ph]] if ph else [],
             "url": f"https://www.ncleg.gov/Members/Biography/{h}/{m['id']}", "image": None, "office": m.get("office") or "",
             "position": None, "places": ", ".join(m.get("counties") or []), "dataName": m["name"],
         }

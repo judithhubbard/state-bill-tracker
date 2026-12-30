@@ -34,6 +34,9 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   haven't been checked by the owner. www.rilegislature.gov's robots.txt ("Updated: August 2026") bars only committee testimony and agenda PDFs,
   but bill status, sponsors and agendas are on status.rilegislature.gov, whose robots.txt bars everything (re-read
   2026-11-24; the short-lived note that the site was open looked only at www): see "Official agendas looked into" below.
+- **Emails (2026-12-30, the owner's rule: docs/features.md, "Which emails are shown"):** only where Open States' and
+  LegiScan's agree (seated.agreed(), seated.legiscan_emails()): 111 of 112 in 2026; Stefano Famiglietti (S:4) gets his
+  page. The Legislature's own roster spreadsheets (after Jan 5) replace both.
 - **Committee agendas (2026-11-22):** from each bill's LegiScan `calendar` (its hearings: date, time, room, description), read with the bill (no queries of their own): `agendas()` calls legiscan_convert.agendas() (states/LEGISCAN.md). Today's and later meetings only. LegiScan's calendar has no cancellations; an entry dropped from a notice goes when the bill is next read, which within the daily getBill allowance can be hours after the change. "Consideration" entries (a committee vote after the hearing) count as meetings. Times are often 00:00 ("Rise of the House/Senate"). Tested against 2026's saved calendars (2,144 bills, all matched).
   The history (2026-11-22): every dated "Scheduled for hearing and/or consideration (04/02/2025)" line of 2024-26 is
   also in the calendar (2,852, 2,909 and 3,221 of them; posted 2-6 days ahead), so the history adds no meetings. But the

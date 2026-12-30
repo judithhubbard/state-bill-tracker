@@ -183,7 +183,7 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   monthly since 2026-12-30, when only new members' had been read: of 77 returning members, 70 had the same address from
   Open States or LegiScan, Arturo Alonso-Sandoval's was arturo.alonso@ (the page: arturo.alonso-sandoval@okhouse.gov),
   and 6 pages print the office's constituent-mail service instead, ok-house-of-representatives-republicans-d-025-johns@
-  app.indigov.com, kept as the House prints it; 3 pages print none and keep the last address): 75 R and 26 D, 25 new, as
+  app.indigov.com, kept as the House prints it; 3 pages print none, and those members get their page, which has a form): 75 R and 26 D, 25 new, as
   the House's own November 17 release and states/elected_2026.json. Returning members keep their LegiScan ids and names
   (states/seated.py). The Senate stays build()'s (Open States and LegiScan): oksenate.gov answers a Sucuri firewall
   page (accessible.oksenate.gov did too on 2026-12-02, but answered its /senators page on 2026-12-18: reading the
