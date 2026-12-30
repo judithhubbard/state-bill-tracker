@@ -16,7 +16,7 @@ Stars: tracker.html, home.html and /your-bills/ send "starred/<st>/<num>" and "u
 baseNum() of the bill's first number) since 2026-11-30.
 
 Usage: python3 tools/goatcounter.py [--days 30] [--min 5]   (prints stars, unstars and net per bill, by state)"""
-import json, os, re, sys, time, urllib.error, urllib.request
+import http.client, json, os, re, sys, time, urllib.error, urllib.request
 from datetime import datetime, timedelta, timezone
 
 SITE = "https://statebilltracker.goatcounter.com/api/v0/"
@@ -64,11 +64,13 @@ def get(query, tok, tries=3, site=None):
                 time.sleep(min(int(e.headers.get("Retry-After") or 0) or 5 * (i + 1), 60))
                 continue
             raise RuntimeError(f"HTTP {e.code} {body or e.reason} ({query.split('?')[0]})") from None
-        except (urllib.error.URLError, TimeoutError) as e:
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException) as e:
+            # (Also a connection dropped before any answer, http.client.RemoteDisconnected: the readership page stopped
+            # on one, 2026-12-30 08:01 UTC, outside the outage handling, which reads "Connection" in the message.)
             if i + 1 < tries:
                 time.sleep(5 * (i + 1))
                 continue
-            raise RuntimeError(str(e)) from None
+            raise RuntimeError(f"Connection: {type(e).__name__}: {e}") from None
 
 
 def span(days, now=None):
