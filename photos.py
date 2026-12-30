@@ -767,7 +767,8 @@ def member_pages(folder, st, missing, seconds=PAGE_SECONDS):
 
 OFFICIAL = re.compile(r"(?:\.gov|\.us)$|leg|senate|house|assembly|capitol|statehouse|gencourt|dems\b|democrats|gop|republicans")
 # (And not campaign sites, whose names can say "senate": overture4scsenate.com.)
-NOT = re.compile(r"gstatic|googleusercontent|townnews|gannett|brightspot|arcpublishing|patch\.com|enview|"
+# (And not LegiStorm, a paid subscription service whose host passes "leg": 11 of its photos were shown, 2026-12-30.)
+NOT = re.compile(r"gstatic|googleusercontent|townnews|gannett|brightspot|arcpublishing|patch\.com|enview|legistorm|"
                  r"(?:for|4)[a-z]{0,3}(?:senate|house|assembly|rep|delegate)|elect|vote")
 HEAVY = 500_000  # bytes: over this a photo is shrunk (shrink()); a few legislatures' are 5-10 MB originals (GA, OK, CT)
 BIG = 40_000_000  # and over this left out (not downloaded)
