@@ -25,7 +25,7 @@ the last (2023-2026 now; 2025-2028 from 2027) is read, into data/hi/<year>/:
 - state.json: whether the first copy is whole ("complete"), the page a first copy or an update stopped at, and the time
   the last whole pass began ("since"); later passes ask only for bills updated since then (updated_since, less six
   hours). A year before this one is read once, then left alone.
-Also data/hi/openstates_people.csv: the current legislators (data.openstates.org's public people file: name, party,
+Also data/hi/openstates_people.csv: the current legislators (Open States' public-domain people data, from its repository on GitHub: name, party,
 district, chamber, emails, capitol and district phones and addresses; not counted against the API quota), and
 data/hi/sessions.json (Open States' session ids, asked for weekly).
 Not read: committees with chairs (not in the people file; Open States' API has a committees endpoint that could be

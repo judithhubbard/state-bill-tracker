@@ -6,7 +6,7 @@ the owner decided (2026-10-31) to use Open States' public-domain data instead; s
 - Each regular session's bills, 20 to a request, with sponsors, actions, votes (member by member) and abstracts, into
   data/az/<year>/bills/<HB2001>.json. A finished session is read once; the current one asks only for bills updated since
   the last run (updated_since).
-- The current legislators (data.openstates.org's public people file, as for Ohio) into data/az/openstates_people.csv.
+- The current legislators (Open States' public-domain people data, from its repository on GitHub: openstates_people.py) into data/az/openstates_people.csv.
 Sessions are one a year ("57th-1st-regular" is 2025). One request every 6 seconds. The free tier allows 250 requests a
 day (20 bills each), so a first copy of three sessions (about 300 requests) takes two days; then a day's changes are a
 few requests.
