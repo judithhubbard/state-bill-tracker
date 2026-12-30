@@ -256,7 +256,8 @@ draw();
 
 
 def page(states):
-    lede = "Bills introduced in each legislature, and how far they got."
+    lede = ("Every state legislature side by side: how many bills each introduced, how many got out of committee and "
+            "passed, and how many became law.")
     data = json.dumps(states, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     # (A heading's explanation is its own words, dotted, inside the sort button: 2026-11-28, the owner: no ⓘ.)
     th = lambda k, label, cls="n", tip="", r="": (f'<th scope="col" class="{cls}" data-k="{k}"><button type="button"'

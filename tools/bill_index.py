@@ -99,7 +99,9 @@ def main():
                         + (f"; {escape(first)} to {escape(last)} here" if len(chunks) > 1 else "")
                         + f'. <a href="{"../" if i > 1 else ""}../">Other sessions</a></p>{nav}<ul>{rows}</ul>{nav}')
                 open(os.path.join(folder, "index.html"), "w", encoding="utf-8").write(
-                    page(title, f"Every {name} bill of {label}, each with where it stands.", body, to_st, name))
+                    page(title, f"All {len(nums):,} {name} bills of {label}"
+                         + (f" ({first} to {last} on this page)" if len(chunks) > 1 else "")
+                         + ", each with its title and where it stands: in committee, passed, signed into law or vetoed.", body, to_st, name))
                 n_pages += 1
                 n_bills += len(part)
         if sess:
@@ -107,7 +109,9 @@ def main():
             os.makedirs(folder, exist_ok=True)
             items = "".join(f'<li><a href="{s}/">{escape(str(label))}</a><span>{n:,} bills</span></li>' for s, label, n in sess)
             open(os.path.join(folder, "index.html"), "w", encoding="utf-8").write(
-                page(f"{name} bills", f"Every {name} bill on {SITE_NAME}, by session.", f"<h1>{escape(name)} bills</h1><ul>{items}</ul>", "../", name))
+                # (Descriptions long enough for search engines: Bing, 2026-12-30, found the 52-character ones too short.)
+                page(f"{name} bills", f"Every {name} bill since {sess[-1][1]}, session by session: {sum(n for _, _, n in sess):,} bills in "
+                     f"{len(sess)} sessions, each with its title and where it stands.", f"<h1>{escape(name)} bills</h1><ul>{items}</ul>", "../", name))
             n_pages += 1
     print(f"bill index: {n_bills:,} bills on {n_pages} pages")
 
