@@ -269,7 +269,7 @@ Moved from CLAUDE.md (2026-12-02), word for word.
 - **Workers Paid (2026-12-26, the owner):** the account moved to Workers Paid ($5 a month): no daily limit; 10 million
   runs a month included across Workers and Pages Functions, then $0.30 a million (the billing month runs from the 27th: cf_usage.py's BILL_DAY); 30 million CPU ms, then $0.02 a million.
   The owner still wants usage watched: cf_usage.py now gives each run's summary the month so far and its projection (the runs so far plus the last
-  three days' pace, since 2026-12-29: the month's own average kept the 27th's 586,520 pages.dev runs in it for weeks)
+  24 hours' pace, since 2026-12-29: the month's own average kept the 27th's 586,520 pages.dev runs in it for weeks)
   (and the Workers' CPU time), and emails once a month when the month heads past 10 million, once each at 10, 15 and 20
   million (with the cost past the allowance), and once a day on a surge (today past 300,000, or heading past it at the last
   hour's rate, with the networks and browser names). The steps and limits below are the free plan's, kept for the record.
