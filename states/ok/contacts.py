@@ -189,6 +189,7 @@ def house_members():
     except Exception:
         before = {}
     week = (date.today().toordinal() - 7)
+    month = (date.today().toordinal() - 30)
     seats = {}
     for slug, m in members.items():
         sid = f"H:{m['district']}"
@@ -196,7 +197,9 @@ def house_members():
         old = before.get(sid) or {}
         new = not (old.get("email") and last(old.get("name", "")) == last(name))
         got = pages.get(slug)
-        if new and (not got or got.get("read", 0) < week):
+        # (Every member's page, for the address the House itself prints: a new member's weekly, the others' monthly.
+        # Before 2026-12-30 only new members' were read, and the others kept Open States' or LegiScan's.)
+        if not got or got.get("read", 0) < (week if new else month):
             md = (next_data(get(f"{HOUSE}/representatives/{slug}")) or {}).get("memberData") or {}
             time.sleep(1)
             if md:
