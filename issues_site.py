@@ -249,6 +249,7 @@ p.lede { color: var(--ink-2); margin: 0 0 20px; font-size: 17px; max-width: 760p
 p.lede .facts { display: block; margin-top: 6px; font-size: 15px; }
 p.lede .rel { display: block; margin-top: 6px; font-size: 14px; }
 p.lede .rel a { color: var(--navy); }
+.lede a.nw { white-space: nowrap; }  /* ("13 federal rules open for comment ›" kept on one line: the owner, 2026-12-30) */
 /* The issue's head (2026-12-04, the owner): the description and This session's bar on the left, a small tile map on
    the right in every view (issueviews.js moves the map there, or under the session bar on a phone). */
 .ihead { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px; align-items: start; }
@@ -2917,7 +2918,7 @@ def main(site):
                         meta=site_meta.tags("Issues across the states · State Bill Tracker", f"{lede} {idx_facts}", site_meta.root() + "issues/") + site_meta.analytics()) + f"""
 <p class="crumbs"><a href="../">State Bill Tracker</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>
 <h1>Issues across the states</h1>
-<p class="lede">{e(lede).replace("the same issue", iterm("the same issue", "Found by words in bills' titles and summaries. Congress is on each issue's page."), 1)}{f' <a href="../rules/">{len(_load_rules()[0])} federal rule{"" if len(_load_rules()[0]) == 1 else "s"} open for comment &rsaquo;</a>' if _load_rules()[0] else ""}</p>
+<p class="lede">{e(lede).replace("the same issue", iterm("the same issue", "Found by words in bills' titles and summaries. Congress is on each issue's page."), 1)}{f' <a class="nw" href="../rules/">{len(_load_rules()[0])} federal rule{"" if len(_load_rules()[0]) == 1 else "s"} open for comment &rsaquo;</a>' if _load_rules()[0] else ""}</p>
 <script>document.documentElement.classList.add("js")</script>
 <div class="itools"><input id="find" type="search" placeholder="Find an issue" aria-label="Find an issue" autocomplete="off"></div>
 <p class="inone" id="none" hidden>No issue by that name.</p>
