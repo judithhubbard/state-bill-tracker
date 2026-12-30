@@ -261,6 +261,54 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   match LegiScan's people by last name and the first name's or nickname's letters; a bare name two members shared
   ("Lowe" after Jason Lowe left in 2025) is the one in LegiScan's ten newest House roll calls; "Mr. Speaker" is the
   member no floor roll call names. Unmatched names stay as written ("H?Name"); the data check FAILs above 3.
+- **The Senate's roll calls and committee votes from the Senate Journal (2026-12-30, the owner's ok of the build order
+  that day).** states/ok/senate_journal.py, in the LegiScan job after floor.py (when 15 minutes are left), reads
+  accessible.oksenate.gov's journal lists (calendar/journals?field_journals_files_date_value=MM/01/YYYY; robots.txt
+  Drupal's stock file; www.oksenate.gov's Sucuri challenge isn't involved) and each journal PDF once, 3 s apart, at most 5
+  minutes a run: this year's and last year's, listed every 4 hours February to May, weekly otherwise, and the window's
+  older years (2023-24) read whole once (about 120 files: two or three runs; the server's own lists of 2024's months
+  answered 504 after a minute on 2026-12-30, so a month whose list fails is left for the next week's try). Kept in
+  data/ok/senate_journal/<year>.json.gz (each day's floor votes and committee reports) and <year>_texts.json.gz (the
+  texts, so a new parser reads them again without a download: VERSION). What the Journal prints: each committee report
+  under its motion ("DO PASS:", "DO PASS, As Amended:"), "HB 3239 − Agriculture and Wildlife", "Ayes: ...", "Nays: ...";
+  each floor vote under its section (THIRD READING; PENDING CONSIDERATION OF HAs, the fourth reading; ... OF JCR, the
+  joint committee's report; PENDING SENATE ACTION – VETO OVERRIDE OF HB 3004), "On the question of passage of the bill
+  and emergency, the vote resulted as follows:" or "Senator X moved that HB 3004 become law notwithstanding the veto ...,
+  which motion was declared adopted upon roll call as follows:", "Aye: ... and Woods.--34.", "Nay:", "Excused:",
+  "Constitutional Privilege:", then the result. Traps: a senator present but not voting is moved to Nay afterwards ("The
+  Chair advised that Senator Hall ... would be shown voting Nay in compliance with Rule 8-31B. The vote thereby resulted
+  as follows: Aye: 41; Nay: 1; Excused: 6."; LegiScan's copy misses these, about 30 votes in 2026); lists, results and
+  the next report often run on with no blank line (split at each label); file names have typos (April 6, 2026's is
+  sj20250406_0.pdf, February 23's sj20060223.pdf, joint sessions' sjJ20260303.pdf: a file named for the list page's
+  month is that year's); a corrected journal is uploaded again under a new name, sometimes months later, and replaces
+  the day's earlier one; votes under "JOURNAL CORRECTION" restate an earlier day's and are left out. Checked on the
+  60th Legislature's 119 journals (2025's 65, 2026's 54; 2026-12-30): every count matching its names and every name a
+  senator; against LegiScan's: 1,360 floor votes and 1,894 committee votes matched (1,345 and 1,884 with the same tally;
+  1,272 and 1,867 with the same names, the rest mostly the Rule 8-31B moves), names added to 67 votes LegiScan has only
+  as a tally, 4 committee reports LegiScan lacks added. LegiScan's own mistakes it corrects: HB 1807's Energy vote of
+  2025-04-17 (LegiScan 9-1; the Journal's six ayes and five nays by name), HB 2516's Veterans and Military Affairs vote
+  (19-4 in the build, its later Appropriations tally; the Journal's 5-3). convert.py's senate_roll_calls()
+  (house_roll_calls()'s merge, chamber_roll_calls(), for the Senate): a Senate vote both have takes the Journal's names
+  and tally; a committee vote matches a report of the same committee (or the same tally) within comm_vote_days; a
+  passage vote or committee report LegiScan lacks is added; LegiScan's with no Journal file stay (69 committee votes and
+  56 floor votes in 2025-26: days the Journal doesn't print them). Report lines can carry a coauthor ("HB 1234 −
+  Education, Coauthored by Senator Hicks"), cut off. data_check prints SENATE_CHECK, and FAILs when more than 3 names match no member. Not read yet: first readings
+  (titles and authors, journals.py reads them for the light history) and the House Journal.
+- **House committee meetings from the House's data service (2026-12-30).** states/ok/house_agendas.py, every run of
+  the LegiScan job after floor.py, asks cms.okhouse.gov/graphql (the Strapi service www.okhouse.gov's calendar draws;
+  robots.txt the stock file, every line commented out; introspection off, so the query is the site's own: events with
+  title, startDatetime in UTC, location, isCancelled and the agenda's items as HTML, each bill a link) for yesterday to
+  45 days ahead, one or two requests, into data/ok/house_agendas.json (written only when it changes). convert.py's
+  house_meetings() puts it on LegiScan's calendar entries (whose House entries are "House <title> Hearing", the same
+  names): a cancelled meeting's entries are taken off (LegiScan's calendar never says cancelled), a listed bill gets the
+  House's time, a bill LegiScan lacks is added. Checked on February to May 2026 (288 meetings, 96 cancelled): every bill
+  on a House agenda was on LegiScan's calendar that day; 15 of LegiScan's entries were for cancelled meetings (9 still
+  ahead on February 2, 4 on March 2); February's first 49 meetings had no items in the service; and the agendas aren't
+  complete: 23 of LegiScan's entries were for a meeting whose agenda didn't list the bill, and 8 of those had the
+  committee's report within 3 days (HB 1782, HB 4141 and others on March 3's Appropriations and Budget agenda of 40
+  bills), so a bill isn't taken off for being unlisted. The Senate's agendas: not found yet (in December the accessible site's
+  committee pages list no meetings, only the weekly schedule; www.oksenate.gov is behind Sucuri's challenge): look again
+  in February, when meetings are posted (notes/todo.md).
 
 ## Open States as the source (built 2026-12-27; the switch cancelled 2026-12-30)
 

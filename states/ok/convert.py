@@ -565,6 +565,7 @@ def load_session(session):
                 r["shell"] = bool(SHELL.match(raw)) and r["stage"] <= 1
             if not L.SP.is_special(s):
                 house_roll_calls(s, recs)
+                senate_roll_calls(s, recs)
         recs, index, fetched = L.load_all(RULES, session, finish)
         older = {s: load_session(s)[0] for s in sessions() if session - 4 <= s < session}
         L.link_earlier(RULES, session, recs, older)
@@ -577,8 +578,10 @@ def agendas(session):
     """Bills on upcoming committee meetings, from LegiScan's calendar of each bill (legiscan_convert.agendas()), and the
     Senate's floor agenda (states/ok/floor.py, data/ok/floor.json: {day: [[section, [bills]]]}): every measure on it is a
     vote set for that day (on May 14, 2026's, 42 of 47 had a Senate step that day; the rest weren't records). The House's
-    agenda (former.okhouse.gov/FloorAgenda/) isn't read: a long list (10% taken up the day listed). states/ok/NOTES.md."""
+    agenda (former.okhouse.gov/FloorAgenda/) isn't read: a long list (10% taken up the day listed). The House's committee
+    meetings from its own data service (house_meetings()). states/ok/NOTES.md."""
     out = L.agendas(RULES, session)
+    house_meetings(out, session)
     from states import floorcal
     since = floorcal.since(P.TIMEZONE)
     try:
@@ -596,6 +599,53 @@ def agendas(session):
     return out
 
 
+def house_meetings(out, session, today=None, meetings=None):
+    """The House's committee meetings (states/ok/house_agendas.py, data/ok/house_agendas.json) on LegiScan's calendar
+    entries (out: bill -> [[committee, "YYYY-MM-DDTHH:MM:00"], ...]), today's and later: a cancelled meeting takes LegiScan's
+    entries for it off (that committee, day and time; any time if the committee has no other meeting that day); a meeting
+    sets its bills' entries to the House's time and adds the bills LegiScan lacks. A bill LegiScan has on a meeting whose
+    agenda doesn't list it stays: on 2026's, 8 of 23 such bills had the committee's report within 3 days (HB 1782 on the
+    March 3 Appropriations and Budget meeting). The committee's name as LegiScan's ("House A&B Finance Subcommittee",
+    "House Joint Appropriations and Budget")."""
+    from states import floorcal
+    if meetings is None:
+        try:
+            meetings = json.load(open(os.path.join(P.DATA, "house_agendas.json")))
+        except (OSError, ValueError):
+            return
+    today = today or date.today().isoformat()
+    folder = RULES.session_folders().get(session)
+    keys = {RULES.shown_number(session, b) for b in L.bills(folder) if RULES.include(b)} if folder else set()
+    mine = [m for m in meetings if m["start"][:10] >= today and int(m["start"][:4]) in (session, session + 1)]
+    for m in mine:
+        m["name"] = RULES.agenda_name(L.hearing_name(f"House {m['title']} Hearing") or f"House {m['title']}")
+    held = {(m["name"], m["start"][:10]) for m in mine if not m["cancelled"]}
+    listed = defaultdict(set)  # (committee, day) -> the bills its meetings' agendas list
+    for m in mine:
+        if not m["cancelled"] and m["bills"]:
+            listed[(m["name"], m["start"][:10])] |= set(m["bills"])
+    for b in list(out):
+        kept = []
+        for e in out[b]:
+            k = (e[0], e[1][:10])
+            gone = any(m["cancelled"] and (m["name"], m["start"][:10]) == k and
+                       (k not in held or f"{m['start']}:00" == e[1]) for m in mine)
+            if not gone and b not in listed.get(k, ()):  # (an agenda's bills are set below, at the House's time)
+                kept.append(e)
+        out[b] = kept
+    for m in mine:
+        if m["cancelled"]:
+            continue
+        for b in m["bills"]:
+            if b in keys:
+                floorcal.add(out, b, [m["name"], f"{m['start']}:00"])
+    for b in list(out):
+        if out[b]:
+            out[b].sort(key=lambda e: e[1])
+        else:
+            del out[b]
+
+
 def parties(session, recs):
     return RULES.parties_.get(session, {})
 
@@ -605,6 +655,8 @@ def parties(session, recs):
 BILL_QUESTION = re.compile(r"^(?:THIRD READING|FOURTH READING|VETO OVERRIDE)\b", re.I)
 HOUSE_DIFFS = []  # (session, bill, kind, day, names that differ) for the report
 HOUSE_CHECK = {}  # session -> counts of what house_roll_calls() did (official_counts() prints them)
+SENATE_DIFFS = []  # the same for senate_roll_calls()
+SENATE_CHECK = {}
 
 
 def _norm(s):
@@ -614,21 +666,21 @@ def _norm(s):
 _LATEST = {}
 
 
-def latest_voters(S):
-    """The people ids in the session's ten newest House roll calls (LegiScan's vote files, by id)."""
-    if S.folder not in _LATEST:
+def latest_voters(S, ch="H"):
+    """The people ids in the session's ten newest roll calls of one house (LegiScan's vote files, by id)."""
+    if (S.folder, ch) not in _LATEST:
         got, n = set(), 0
         ids = sorted((int(os.path.basename(f)[:-5]) for f in glob.glob(os.path.join(S.folder, "vote", "*.json"))
                       if os.path.basename(f)[:-5].isdigit()), reverse=True)
         for rid in ids:
             rc = S.roll_call(rid) or {}
-            if rc.get("chamber") == "H":
+            if rc.get("chamber") == ch:
                 got |= {m.get("people_id") for m in rc.get("votes") or []}
                 n += 1
                 if n >= 10:
                     break
-        _LATEST[S.folder] = got
-    return _LATEST[S.folder]
+        _LATEST[(S.folder, ch)] = got
+    return _LATEST[(S.folder, ch)]
 
 
 def house_names(session, S, files):
@@ -666,6 +718,26 @@ def house_names(session, S, files):
     return {name: S.member(pid, "H") for name, pid in out.items()}
 
 
+def senate_names(session, S, files):
+    """{name as the Senate Journal writes it ("Alvord", "McIntosh"): seat}, from LegiScan's people of the session by
+    last name; of two with one last name, the one still voting in LegiScan's newest Senate roll calls."""
+    senate = {pid: p for pid, p in S.people.items() if L.person_house(p) == "S"}
+    by_last = defaultdict(list)
+    for pid, p in senate.items():
+        by_last[_norm(p.get("last_name"))].append(pid)
+    out = {}
+    for _, _, p in files:
+        for name in p["names"]:
+            if name in out:
+                continue
+            c = by_last.get(_norm(name), [])
+            if len(c) > 1:
+                c = [pid for pid in c if pid in latest_voters(S, "S")] or c
+            if len(c) == 1:
+                out[name] = S.member(c[0], "S")
+    return out
+
+
 def house_roll_calls(session, recs):
     """The House's own roll calls (states/ok/house_votes.py, former.okhouse.gov; 2026-12-18) on the records' votes:
     - a House vote LegiScan has (floor: the same day and a tally within 3; committee: within comm_vote_days of the
@@ -681,16 +753,58 @@ def house_roll_calls(session, recs):
     files = [f for f in HV.votes(leg) if f[0] == "C" or re.search(r"Regular", f[2].get("session") or "")]
     if not files:
         return
-    S = L.Session(RULES, session)
-    names = house_names(session, S, files)
-    by_bill = defaultdict(list)
-    for kind, key, p in files:
-        by_bill[p["bill"]].append((kind, key, p))
     d = HV.load(leg)
     complete = all(d["walked"].get(f"comm{y}") for y in HV.years_of(leg) if y <= date.today().year) and \
         not [k for k in d["listed"] if k not in d["comm"] and k not in d["missing"]]
+    chamber_roll_calls(session, recs, "H", files, complete)
+
+
+def senate_roll_calls(session, recs):
+    """The Senate's floor roll calls and committee votes from the Senate Journal (states/ok/senate_journal.py; 2026-12-30),
+    on the records' votes as house_roll_calls() puts the House's: a Senate vote LegiScan has (floor: the same day and a
+    tally within 3, any question; committee: the report within comm_vote_days of LegiScan's vote, the nearest) takes the
+    Journal's names and tally (the Journal's own count after a Rule 8-31B correction, which LegiScan's copy misses); a
+    passage vote, or a committee report, LegiScan lacks is added. Checked on 2026's 54 journals: 590 of 615 floor votes
+    and 709 of 718 committee reports matched LegiScan's tally, the committee votes' names all the same. Counts in
+    SENATE_CHECK."""
+    from states.ok import senate_journal as SJ
+    files = []
+    for y in (session, session + 1):
+        for day, d in sorted(SJ.votes(y).items()):
+            dd = f"{day[:4]}-{day[4:6]}-{day[6:]}"
+            for i, v in enumerate(d.get("floor") or []):
+                if not v.get("bill"):
+                    continue
+                ns = {n: "Y" for n in v["aye"]}
+                ns.update({n: "N" for n in v["nay"]})
+                ns.update({n: "E" for n in v["excused"] + v["other"]})
+                res = v.get("result") or ""
+                files.append(("F", f"{day}-{i}", {"bill": v["bill"], "date": dd, "names": ns, "motion": v.get("motion") or "",
+                                                  "yea": v["counts"].get("aye", len(v["aye"])), "nay": v["counts"].get("nay", len(v["nay"])),
+                                                  "result": "FAILED" if re.search(r"fail|lost|not", res) else "PASSED" if res else ""}))
+            for i, r in enumerate(d.get("comm") or []):
+                ns = {n: "Y" for n in r["aye"]}
+                ns.update({n: "N" for n in r["nay"]})
+                files.append(("C", f"{day}-c{i}", {"bill": r["bill"], "date": dd, "names": ns, "motion": r["motion"],
+                                                   "yea": len(r["aye"]), "nay": len(r["nay"]), "result": "PASSED",
+                                                   "committee": r["committee"]}))
+    if files:
+        chamber_roll_calls(session, recs, "S", files, False)
+
+
+def chamber_roll_calls(session, recs, ch, files, complete):
+    """house_roll_calls() and senate_roll_calls(): one house's own roll calls, files [(kind "F" or "C", key, {bill, date,
+    yea, nay, names {name: "Y", "N", "E" or "C"}, motion, result, committee})], on the records' votes. complete: every
+    committee vote of the house is read (LegiScan's with none to match are then counted apart)."""
+    S = L.Session(RULES, session)
+    names = house_names(session, S, files) if ch == "H" else senate_names(session, S, files)
+    by_bill = defaultdict(list)
+    for kind, key, p in files:
+        by_bill[p["bill"]].append((kind, key, p))
     check = defaultdict(int)
     unknown = set()
+    DIFFS = HOUSE_DIFFS if ch == "H" else SENATE_DIFFS
+    who = "House" if ch == "H" else "Senate"
 
     def encode(p, kind, comm_name):
         ns = []
@@ -699,9 +813,9 @@ def house_roll_calls(session, recs):
                 seat = names.get(name)
                 if not seat:
                     unknown.add(name)
-                    seat = f"H?{name}"
+                    seat = f"{ch}?{name}"
                 ns.append([seat, "N" if how == "N" else "A"])
-        v = ["H", kind, comm_name, p["date"], p["yea"], p["nay"], ns]
+        v = [ch, kind, comm_name, p["date"], p["yea"], p["nay"], ns]
         won = True if re.match(r"PASSED|ADOPTED|CARRIED", p["result"]) else False if re.search(r"FAIL|LOST", p["result"]) else None
         did = L.committee_did(p["motion"]) if kind == "C" else []
         if did:
@@ -724,7 +838,7 @@ def house_roll_calls(session, recs):
             for a in v.get("actions") or []:
                 acts[str(a[0])[:10]].append(str(a[1]))
         for v in votes:
-            if v[0] != "H" or v[1] not in ("F", "C"):
+            if v[0] != ch or v[1] not in ("F", "C"):
                 out.append(v)
                 continue
             if v[1] == "F":
@@ -732,14 +846,19 @@ def house_roll_calls(session, recs):
                 # tally a day off (HB 1576 of 2025: LegiScan's line "Veto overridden: Ayes: 76 Nays: 12" is dated
                 # 05-30, the House's roll call 05-29).
                 c = [(abs(p["yea"] - v[4]) + abs(p["nay"] - v[5]), key) for kind, key, p in mine
-                     if kind == "F" and key not in used and BILL_QUESTION.match(p["motion"]) and
+                     if kind == "F" and key not in used and (ch == "S" or BILL_QUESTION.match(p["motion"])) and
                      (p["date"] == v[3] or (not v[6] and (p["yea"], p["nay"]) == (v[4], v[5]) and days(p["date"], v[3]) <= 1))]
                 c = [x for x in c if x[0] <= 3]
             else:
+                # (The Senate's: the same committee where both name one, unless the tally is the same: a bill heard by two
+                # committees a few days apart, HB 2516 of 2025, Appropriations 19-4 and Education 5-3. The House files'
+                # names are their headers', not compared with LegiScan's yet.)
                 c = [(days(p["date"], v[3]) * 10 + abs(p["yea"] - v[4]) + abs(p["nay"] - v[5]), key) for kind, key, p in mine
-                     if kind == "C" and key not in used and days(p["date"], v[3]) <= RULES.comm_vote_days]
+                     if kind == "C" and key not in used and days(p["date"], v[3]) <= RULES.comm_vote_days and
+                     (ch == "H" or not v[2] or not p.get("committee") or comm(p["committee"]) == v[2] or
+                      (p["yea"], p["nay"]) == (v[4], v[5]))]
             if not c:
-                check[f"LegiScan {v[1]} votes with no House file" + (" (all read)" if v[1] == "C" and complete else "")] += 1
+                check[f"LegiScan {v[1]} votes with no {who} file" + (" (all read)" if v[1] == "C" and complete else "")] += 1
                 out.append(v)
                 continue
             key = min(c)[1]
@@ -759,8 +878,8 @@ def house_roll_calls(session, recs):
                 check["F names added to a tally-only vote"] += 1
             else:
                 check[f"{v[1]} same names"] += same_names and same_tally
-                if not same_names and len(HOUSE_DIFFS) < 40:
-                    HOUSE_DIFFS.append((session, r["nums"][0], v[1], v[3], v[4:6], new[4:6], sorted(set(map(tuple, v[6])) ^ set(map(tuple, new[6])))))
+                if not same_names and len(DIFFS) < 40:
+                    DIFFS.append((session, r["nums"][0], v[1], v[3], v[4:6], new[4:6], sorted(set(map(tuple, v[6])) ^ set(map(tuple, new[6])))))
             out.append(new)
         for kind, key, p in mine:
             if key in used:
@@ -771,17 +890,17 @@ def house_roll_calls(session, recs):
                 # (Only with a House line that day that gives this tally, or the House's passage: a day with only the
                 # Senate's lines isn't enough.)
                 tl = re.compile(rf"Ayes:?\s*{p['yea']}\W+Nays:?\s*{p['nay']}\b")
-                if not any(tl.search(t) or (t == "PASSED HOUSE" and p["motion"].startswith("THIRD")) for t in acts.get(p["date"], [])):
-                    check["House floor files with no step that day"] += 1
+                if not any(tl.search(t) or (t == f"PASSED {who.upper()}" and p["motion"].startswith("THIRD")) for t in acts.get(p["date"], [])):
+                    check[f"{who} floor files with no step that day"] += 1
                     continue
                 out.append(encode(p, "F", None))
                 check["F added"] += 1
-                HOUSE_DIFFS.append((session, r["nums"][0], "F added", p["date"], p["motion"], p["yea"], p["nay"]))
+                DIFFS.append((session, r["nums"][0], "F added", p["date"], p["motion"], p["yea"], p["nay"]))
             else:
                 cname = comm(p.get("committee") or "") or None
                 out.append(encode(p, "C", cname))
                 check["C added"] += 1
-                HOUSE_DIFFS.append((session, r["nums"][0], "C added", p["date"], cname, p["yea"], p["nay"]))
+                DIFFS.append((session, r["nums"][0], "C added", p["date"], cname, p["yea"], p["nay"]))
         out.sort(key=lambda v: v[3] or "")
         r["votes"] = out
         from states import vote_result
@@ -789,25 +908,12 @@ def house_roll_calls(session, recs):
     check["names not matched to a member"] = len(unknown)
     if unknown:
         check["e.g. " + ", ".join(sorted(unknown)[:5])] = 1
-    HOUSE_CHECK[session] = dict(check)
+    (HOUSE_CHECK if ch == "H" else SENATE_CHECK)[session] = dict(check)
 
 
-def official_counts(session, recs):
-    """test/data_check.py's check against the Secretary of State's file (states/ok/sos.py; 2026-12-18): [(level, line)].
-    Laws and vetoes standing (the regular sessions' bills) against the file's; FAIL when they differ by more than 2 for
-    a Legislature whose second year has ended, else LOOK. And what the file changed or disputes (settle_lines())."""
-    if not SOS.index():
-        return [("LOOK", f"{session}: no copy of the Secretary of State's legislation list (data/ok/sos/legislation.json)")]
-    theirs = SOS.counts(session)
-    bills = [r for r in recs if r.get("_kind") == "bill" and not r.get("xs")]
-    laws = sum(1 for r in bills if r["stage"] == 5)
-    vetoes = sum(1 for r in bills if r["stage"] == 6)
-    chap = sum(1 for r in bills if r["stage"] == 5 and r.get("chapter"))
-    done = date.today().year > session + 1
-    off = abs(laws - theirs["laws"]) + abs(vetoes - theirs["vetoes"])
-    out = [("FAIL" if done and off > 2 else "LOOK",
-            f"{session}: laws {laws} (with a chapter {chap}) and vetoes standing {vetoes}; the Secretary of State's file: "
-            f"{theirs['laws']} laws ({theirs['overrides']} over a veto) and {theirs['vetoes']} vetoes ({theirs['pocket']} pocket)")]
+def roll_call_counts(session):
+    """official_counts()'s lines on the houses' own roll calls (house_roll_calls(), senate_roll_calls())."""
+    out = []
     hc = HOUSE_CHECK.get(session)
     if hc:
         # (The House's own roll calls, states/ok/house_votes.py: how many LegiScan's agree with, what was added or dropped,
@@ -817,6 +923,32 @@ def official_counts(session, recs):
             out.append(("FAIL", f"{session}: {hc['names not matched to a member']} names in the House's roll calls match no member (house_names())"))
     elif session < date.today().year:
         out.append(("LOOK", f"{session}: no House roll calls of its own saved (data/ok/house_votes/{P.legislature(session)}.json.gz)"))
+    sc = SENATE_CHECK.get(session)
+    if sc:
+        # (The Senate Journal's roll calls and committee reports, states/ok/senate_journal.py.)
+        out.append(("LOOK", f"{session}: the Senate Journal's roll calls: " + ", ".join(f"{k} {v}" for k, v in sc.items())))
+        if sc.get("names not matched to a member", 0) > 3:
+            out.append(("FAIL", f"{session}: {sc['names not matched to a member']} names in the Senate Journal match no member (senate_names())"))
+    return out
+
+
+def official_counts(session, recs):
+    """test/data_check.py's check against the Secretary of State's file (states/ok/sos.py; 2026-12-18): [(level, line)].
+    Laws and vetoes standing (the regular sessions' bills) against the file's; FAIL when they differ by more than 2 for
+    a Legislature whose second year has ended, else LOOK. And what the file changed or disputes (settle_lines())."""
+    out = roll_call_counts(session)
+    if not SOS.index():
+        return [("LOOK", f"{session}: no copy of the Secretary of State's legislation list (data/ok/sos/legislation.json)")] + out
+    theirs = SOS.counts(session)
+    bills = [r for r in recs if r.get("_kind") == "bill" and not r.get("xs")]
+    laws = sum(1 for r in bills if r["stage"] == 5)
+    vetoes = sum(1 for r in bills if r["stage"] == 6)
+    chap = sum(1 for r in bills if r["stage"] == 5 and r.get("chapter"))
+    done = date.today().year > session + 1
+    off = abs(laws - theirs["laws"]) + abs(vetoes - theirs["vetoes"])
+    out = [("FAIL" if done and off > 2 else "LOOK",
+            f"{session}: laws {laws} (with a chapter {chap}) and vetoes standing {vetoes}; the Secretary of State's file: "
+            f"{theirs['laws']} laws ({theirs['overrides']} over a veto) and {theirs['vetoes']} vetoes ({theirs['pocket']} pocket)")] + out
     notes = RULES.sos_notes.get(session) or []
     if notes:
         out.append(("LOOK", f"{session}: the Secretary of State's file changed or disputes {len(notes)} records: "
