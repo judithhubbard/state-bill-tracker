@@ -312,6 +312,17 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   is February 5's; February 4's own, the session's referrals, was still at its first address, files/2025-02/), so
   senate_journal.py (VERSION 3) keys each file by the day its heading prints and looks for the named day's own copy in
   that day's month folder. February 18, 2025 isn't posted at all.
+  Measured 2026-12-30 on 2025-26 (House 121 journal days, Senate 118), each kind of LegiScan line found in the journals
+  on the same day or the next: first readings 99%, second readings and referrals 100%, committee reports 99-100%,
+  General Order 99-100%, floor votes 99%, engrossment and enrollment 96-100%, sent to the Governor 98-100%, the
+  Governor's actions 96-97% (the rest come after the session ends, in no journal: the Secretary of State's file),
+  conference reports 93-98%, the other house's amendments 98-99%, author changes 95-99%. Not printed in any journal:
+  the House's referrals to an Appropriations and Budget subcommittee and the subcommittees' recommendations (78-83%; the
+  House's committee vote files, house_votes.py, have the recommendations), and "To Senate" after a veto override. Some
+  steps the House Journal leaves unsaid are derived: "Referred for enrollment" when a bill's own house passes it again
+  after the other house did; the Senate's "Referred to <next committee>" when the first of "X then to Y" reports.
+  Next: the official copy itself, in LegiScan's folder shape (as Maine's official_source.py), with the House's roll
+  call files, the Secretary of State's file for the Governor's actions and laws, and text links built by pattern.
 - **House committee meetings from the House's data service (2026-12-30).** states/ok/house_agendas.py, every run of
   the LegiScan job after floor.py, asks cms.okhouse.gov/graphql (the Strapi service www.okhouse.gov's calendar draws;
   robots.txt the stock file, every line commented out; introspection off, so the query is the site's own: events with
