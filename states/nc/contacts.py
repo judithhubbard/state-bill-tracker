@@ -2,8 +2,9 @@
 """North Carolina's legislators and committees, written as data/nc/contacts_<session>.json in the shape build_data.py reads,
 from data/nc/<session>/members.json and committees.json (states/nc/fetch.py: the General Assembly's member lists and
 biographies, and each committee's page with its chairs). Emails: the General Assembly's pages hide them behind
-Cloudflare's anti-collection script, so they come from Open States' public-domain file (data/nc/openstates_people.csv,
-as for Pennsylvania), matched by chamber and district.
+Cloudflare's email protection; since 2026-12-30 (the owner's "ok, go ahead") the member's own address is decoded from
+the biography page (fetch.py's own_email()), and Open States' public-domain people data (data/nc/openstates_people.csv)
+gives it only where the page's doesn't carry the member's last name, matched by chamber and district.
 
 Seat ids "S:12", "H:96"; "id" is the member id the bills' sponsors use. A committee can have several co-chairs; the first
 listed is "chair". Usage: python3 states/nc/contacts.py [session]
@@ -29,6 +30,14 @@ def undegree(name):
 def phone(p):
     d = re.sub(r"\D", "", p or "")
     return f"({d[:3]}) {d[3:6]}-{d[6:10]}" if len(d) == 10 else ""
+
+
+def own_email(addr, name):
+    """The address from the member's own page (fetch.py's own_email()) when its local part carries the last name
+    ("Brandon.Lofton@ncleg.gov"), else None (Open States' then)."""
+    last = (name_key(undegree(name)).split() or [""])[-1]
+    local = re.sub(r"[^a-z]", "", (addr or "").split("@")[0].lower())
+    return addr if addr and last and re.sub(r"[^a-z]", "", last) in local else None
 
 
 def build(session):
@@ -62,7 +71,7 @@ def build(session):
             # (A degree isn't part of the name: "Grant L. Campbell, MD" made the key "grant md", so his page was /nc/md/
             # and votes matched by last name missed him. dataName keeps the name as the bill data writes it.)
             "name": undegree(m["name"]), "key": name_key(undegree(m["name"])), "id": m["id"], "party": PARTY.get(m.get("party"), m.get("party") or ""),
-            "email": (o or {}).get("email") or None, "form": None, "phone": ph or None, "phones": [["Raleigh", ph]] if ph else [],
+            "email": own_email(bio.get("email"), m["name"]) or (o or {}).get("email") or None, "form": None, "phone": ph or None, "phones": [["Raleigh", ph]] if ph else [],
             "url": f"https://www.ncleg.gov/Members/Biography/{h}/{m['id']}", "image": None, "office": m.get("office") or "",
             "position": None, "places": ", ".join(m.get("counties") or []), "dataName": m["name"],
         }

@@ -402,7 +402,28 @@ def biography(chamber, mid):
     for label, value in re.findall(r'font-weight-bold"><p>([^<]+):</p></div>\s*<div class="col-12[^"]*">(.*?)</div>', body, re.S):
         out[label.strip()[0].lower() + label.strip()[1:].replace(" ", "")] = text(value)  # termsInHouse, occupation, mainPhone
     out["emailHidden"] = "__cf_email__" in body
+    out["email"] = own_email(body)
     return out
+
+
+CF_CODE = re.compile(r'(?:/cdn-cgi/l/email-protection#|data-cfemail=")([0-9a-fA-F]+)')
+
+
+def own_email(body):
+    """The member's @ncleg.gov address, which the page hides with Cloudflare's email protection (the hex's first byte is
+    the key; each byte after it XOR the key is one character): decoded, nothing else (the owner's "ok, go ahead" of
+    2026-12-30, as for Nevada and Milwaukee). Only what comes before "Legislative Assistant:" (the assistant's address
+    follows it); "" when there's none."""
+    cut = body.find("Legislative Assistant:")
+    for code in CF_CODE.findall(body if cut < 0 else body[:cut]):
+        try:
+            b = bytes.fromhex(code)
+            addr = "".join(chr(x ^ b[0]) for x in b[1:]).split("?")[0].strip()
+        except (ValueError, IndexError):
+            continue
+        if re.fullmatch(r"[A-Za-z0-9._'-]+@ncleg\.gov", addr):
+            return addr
+    return ""
 
 
 def members(year, folder, live, seen):
