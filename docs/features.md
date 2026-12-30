@@ -83,6 +83,12 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   step prints "Ballotpedia photos left". Still open: New Hampshire's new House (the Legislature's pages show "no photo"),
   West Virginia's and Alabama's new members (not posted yet; Alabama's are looked for at its usual address, photos.py `al_photo()`, since its member list comes from the refused /graphql), Montana (its member site's
   API has a photo field, call not found), Ohio, Oklahoma, Maine, Nevada, Tennessee (robots.txt), the NY Senate (refuses programs).
+- **Photos from the states' own data first (2026-12-30, the owner's ok of the review's build order):** so a photo no longer
+  depends on Open States' people file: the contacts carry the legislature's own photo in Wyoming (the API's `legPhoto`),
+  the Minnesota Senate (`mem_bio_pic`), Maryland (the member pages fetch.py reads), the New York Assembly (its member
+  list's headshots) and the Oklahoma Senate (its accessible roster); and photos.py's `PAGES_FIRST` asks the member pages
+  of every member in Kansas, Kentucky, Oregon, Vermont and the Texas Senate (monthly, those without a photo first), whose
+  photos then win over Open States'. Iowa's stay Open States' links (legis.iowa.gov isn't to be read automatically).
 - **Wikidata and Commons (the owner's decision, 2026-11-22):** query.wikidata.org's robots.txt disallows /sparql and
   commons.wikimedia.org's /w/ (the API), but Wikimedia's User-Agent policy and API rules welcome identified programs; the
   owner chose to use them, gently (one request a second, maxlag, a User-Agent naming statebilltracker.org, no email), for

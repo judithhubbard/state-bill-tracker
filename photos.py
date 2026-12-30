@@ -690,6 +690,10 @@ PAGES = {
            r"nyassembly\.gov/write/upload/member_files/\d+/headshot/"),
 }
 PAGE_SECONDS = 100
+# States whose members' own pages come first for every member, not only those without an official photo (2026-12-30: so
+# a photo no longer depends on Open States' people file): the house letter it's for, or None for both. Each page is asked
+# at most monthly (photos_pages.json), members without a photo first, within PAGE_SECONDS a run.
+PAGES_FIRST = {"ks": None, "ky": None, "or": None, "vt": None, "tx": "S"}
 # Pictures that aren't of the member.
 PLACEHOLDER = re.compile(r"(?i)no_?-?photo|placeholder|generic|silhouette|/profile\.png|vacan|coming_?-?soon|nopic|unavailable|default\.(?:jpg|png)")
 
@@ -738,7 +742,7 @@ def member_pages(folder, st, missing, seconds=PAGE_SECONDS):
     for u, v in seen.items():
         if v[1].startswith("http") and term(u) != u and v[0] > earlier.get(term(u), [0])[0]:
             earlier[term(u)] = v
-    for seat, p in sorted(missing):
+    for seat, p in missing:  # (in the caller's order: those without a photo first)
         url = page_of(seat, p) if page_of else p.get("url")
         if not url:
             continue
@@ -1326,8 +1330,13 @@ def refresh(folder, force=False):
         people = json.load(open(contacts_files(folder)[-1])).get("people", {})
         # (A Ballotpedia photo counts as missing (2026-12-19, the owner): its non-commercial terms don't suit a paid
         # tier, so the member's own page is tried for an official one first.)
-        more = member_pages(folder, st, [(seat, p) for seat, p in people.items() if not own_image(folder, p)
-                                         and not_official(images.get(f"{seat[0]}|{p.get('key')}"))])
+        # (In PAGES_FIRST's states every member's page, those without an official photo first.)
+        first = PAGES_FIRST.get(st, False)
+        lacking = sorted((seat, p) for seat, p in people.items() if not own_image(folder, p)
+                         and not_official(images.get(f"{seat[0]}|{p.get('key')}")))
+        rest = sorted((seat, p) for seat, p in people.items() if first is not False and (first is None or seat[0] == first)
+                      and not own_image(folder, p) and (seat, p) not in lacking)
+        more = member_pages(folder, st, lacking + rest)
         if more:
             images = build(folder, st, src, check, {**roster, **more}, fallback)
     check.save()
