@@ -150,7 +150,8 @@ def page_kind(p):
         st, rest = m.group(1), (m.group(2) or "").rstrip("/")
         b = re.match(r"^/bill/(.+)$", rest)
         if b:
-            return "Bill pages", f"{NAMES[st]} {b.group(1)}", p
+            y = re.match(r"^(\d{4})/(.+)$", b.group(1))
+            return "Bill pages", f"{NAMES[st]} {y.group(2)} ({y.group(1)})" if y else f"{NAMES[st]} {b.group(1)}", p
         if not rest:
             return "State pages", NAMES[st], p
         if re.match(r"^/\d{4}", rest):
@@ -280,6 +281,11 @@ def build(w, m, now):
                  '<th class=n>30 days</th></tr></thead><tbody>' + "".join(arows) + "</tbody></table></section>")
 
     # Bills and lists opened most
+    # (A bill's count: opened in a list, plus visits to its own address, /nh/bill/SB129 or another session's
+    # /nh/bill/2027/SB129. Until 2026-12-30 only the first: the owner saw GoatCounter's visits to NH SB129 and "opened
+    # only once" here. The list's event has no session, so the two sessions' SB129 are one row, linked to the address seen.)
+    seen_at = {}
+
     def bills(d):
         out = {}
         for p, n in d["ev"].items():
@@ -287,12 +293,13 @@ def build(w, m, now):
             if mm and mm.group(1) in NAMES:
                 out[(mm.group(1), mm.group(2))] = out.get((mm.group(1), mm.group(2)), 0) + n
         for r in d["pages"]:
-            mm = re.match(r"^/([a-z]{2,3})/bill/([^/]+)$", r["path"])
+            mm = re.match(r"^/([a-z]{2,3})/bill/(?:(\d{4})/)?([^/]+)$", r["path"])
             if mm and mm.group(1) in NAMES:
-                k = (mm.group(1), mm.group(2))
-                out.setdefault(k, 0)
+                k = (mm.group(1), mm.group(3))
+                out[k] = out.get(k, 0) + (r.get("count") or 0)
+                seen_at.setdefault(k, r["path"])
         return out
-    brows = [(f'<a href="{esc(f"{SITE}/{st}/bill/{n}")}">{esc(NAMES[st])} {esc(n)}</a>', a, b)
+    brows = [(f'<a href="{esc(SITE + seen_at.get((st, n), f"/{st}/bill/{n}"))}">{esc(NAMES[st])} {esc(n)}</a>', a, b)
              for (st, n), a, b in merged(bills(w), bills(m), 10) if a or b]
 
     def lists(d):

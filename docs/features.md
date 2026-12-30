@@ -2573,6 +2573,12 @@ button. Phones keep the single session menu. build_data.py's sessions_nav() and 
   as "A main part, whole"; the contact box counts itself as act/contact box opened). The readership page's "What people
   read in a bill" shows them, and the links out (read/bill-text, summary, bill-page, fiscal-note…), against the bills
   opened.
+- **A bill's visits counted under its own address (2026-12-30, the owner: GoatCounter showed visits to NH SB129, the
+  readership page "opened only once").** A bill of another session than the main one (/nh/bill/2027/SB129) is sent on to
+  its session's page (/nh/2027#SB129&share), which kept that page's canonical address, so GoatCounter counted the visit
+  as /nh/2027's, under the last such bill's title (count.js counts a page under its canonical address). soloAddress()
+  now sets the canonical to the bill's own address too. The readership page's "Opened most" counts a bill's visits at its
+  own address with its openings in lists (before, only the openings).
 
 **Issue counts on a bill (2026-12-19, the owner):** the "Issue:" line at the bottom of an opened bill gives each issue's
 size, "Artificial intelligence · 887 bills in 46 states ›", from issues/counts.json (issues_site.py, the year the issue

@@ -2879,6 +2879,11 @@ function soloAddress(b) {
     // (A shared "I oppose" link keeps its ?side= through a reload: 2026-12-05.)
     const u = new URL(billLink(b, linkSide(b)));
     history.replaceState(history.state, "", u.pathname + u.search);
+    // (The canonical address too: GoatCounter counts a page under it. Another session's bill, sent on from its own address
+    // to /nh/2027#SB129&share, kept the session page's, so its visit was counted as /nh/2027's, under the last bill's
+    // title: 2026-12-30, the owner, "it says it was opened only once". The main session's bill page has its own already.)
+    const can = document.querySelector('link[rel="canonical"]');
+    if (can && /\/bill\//.test(u.pathname)) can.href = u.origin + u.pathname;
     soloTitle();
   } catch (e) {}
 }
