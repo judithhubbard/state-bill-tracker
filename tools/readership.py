@@ -896,21 +896,35 @@ def build(gp, cr, gs, em, now, span=None):
                 ("Waiting to confirm", em.get("waiting") or 0, "asked in the last 7 days"),
                 ("Alert emails today", sent.get(tday, 0), f'the Worker stops at {em["cap"]} a day'),
             ]) + "</div>"
-        # (The mornings that ran out of room: the Worker's shortfall(), 2026-12-22, also a note to the site's inbox.)
+        # (The mornings whose work wasn't all done: the Worker's shortfall(), 2026-12-22, also a note to the site's inbox.
+        # The last 7 days only. FALSE: tallies known to be wrong, left in the Worker's counts: 2026-12-24's legislator was
+        # followed after that morning's reading closed and was read the next day (commit 02838721).)
+        FALSE = {"2026-12-24:legislators"}
+        week = (today - timedelta(days=6)).isoformat()
         shortd = {}
         for k, n in tal.items():
-            if k.startswith("short") and ":" in k:
+            if k.startswith("short") and ":" in k and k[5:] not in FALSE:
                 d, what = k[5:].split(":", 1)
-                shortd.setdefault(d, []).append((what, n))
-        WHAT = {"people": "people with news got no email", "states": "states' news not taken in",
-                "lists": "followed lists not read", "legislators": "followed legislators not read",
-                "signups": "sign-ups turned away (the cap of 40 sign-up emails a day)"}
+                if d >= week:
+                    shortd.setdefault(d, []).append((what, n))
+        WHAT = {"people": ("person with news got no email", "people with news got no email"),
+                "states": ("state's news wasn't taken in", "states' news wasn't taken in"),
+                "lists": ("followed list wasn't read", "followed lists weren't read"),
+                "legislators": ("followed legislator wasn't read", "followed legislators weren't read"),
+                "signups": ("sign-up turned away", "sign-ups turned away")}
+        say = lambda w, n: f"{n:,} " + (WHAT[w][n != 1] if w in WHAT else w)
         if shortd:
-            eb += ('<p class=warn><b>Days that ran out of room:</b> ' + "; ".join(
-                f'{short(d)}: ' + ", ".join(f'{n:,} {WHAT.get(w, w)}' for w, n in sorted(v)) for d, v in sorted(shortd.items())[-7:])
-                + '. Raising the daily cap means a paid email plan; sign-ups turned away are real people only if most of that day’s confirm.</p>')
+            kinds = {w for v in shortd.values() for w, _ in v}
+            why = ["What wasn't done waited for the next morning."] if kinds - {"signups"} else []
+            if "people" in kinds:
+                why.append(f"Emails stop at {em['cap']} a day; more a day means a paid email plan.")
+            if "signups" in kinds:
+                why.append("Sign-up emails stop at 40 a day. If most of that day’s sign-ups confirmed, the ones turned away were probably real people.")
+            eb += ('<p class=warn><b>Mornings that didn’t get everything done:</b> ' + "; ".join(
+                f'{short(d)}: ' + ", ".join(say(w, n) for w, n in sorted(v)) for d, v in sorted(shortd.items()))
+                + ". " + " ".join(why) + '</p>')
         else:
-            eb += '<p>No morning has run out of room: every list and legislator followed was read, and everyone with news got their email.</p>'
+            eb += '<p>Every morning this week got everything done: each list and legislator followed was read, and everyone with news got their email.</p>'
         sd = [d for d in span_days if d >= min(list(sent) + list(conf) + [tday])]
         most = max([sent.get(d, 0) for d in sd] + [0])
         if len([d for d in sd if d in sent or d in conf]) >= 3:

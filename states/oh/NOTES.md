@@ -211,8 +211,11 @@ Assembly that needed it).
   two new members show a stand-in picture, left out); every 2025 member then had a photo, and the 13 Ballotpedia photos
   were gone. Only 3 page addresses changed against Open States' (Lampton, Caleb Stidham, Sean M. Hutson).
 
-- **Emails (2026-12-30):** still Open States' (130 of its 131 are the seat's mailbox, rep07@ohiohouse.gov and
-  sd08@ohiosenate.gov, padded to two digits; Senate district 3's is reynolds@ohiosenate.gov), with the seat's mailbox as
-  the fallback for a member it lacks. Neither house's site prints emails (contact forms only) and the API has none, so the
-  exceptions can't be checked against an official list. Indiana's the same way (h6@iga.in.gov; Open States has h06 for
-  district 6 and h58 for Wes Bennett in 57, unverified).
+- **Emails (2026-12-30):** representatives' are the seat's mailbox, rep07@ohiohouse.gov (two digits), as the House's
+  own phone listing says ("District email addresses are rep##@ohiohouse.gov where ## = the two digit house district
+  number", Telephone Listing as of Feb. 3, 2026, posted by the Ohio Library Council). Senators' are Open States'
+  (sd08@ohiosenate.gov for 32 of 33, entered by hand in February 2024; district 3's reynolds@ohiosenate.gov): the Senate
+  prints none (contact forms only), and a February 2025 member directory (Contact Pro, posted by the Ohio School Boards
+  Association) gives name-based ones (blessing@ohiosenate.gov), so which form reaches a senator is unconfirmed. None is
+  guessed: a senator Open States lacks gets their page's contact form. Open States' Ohio emails come from neither house's
+  site (its scraper sets none).

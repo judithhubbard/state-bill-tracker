@@ -5,8 +5,8 @@
   legislators.json, committees.json, committee_members.json, from states/oh/fetch.py). Seat ids "S:5", "H:63".
 - Emails and links to each member's page: Open States' public-domain file (data/oh/openstates_people.csv; decided
   2026-10-31, when the House's and Senate's sites turned automated requests away); matched by house, district and last
-  name. It has no phone numbers. A member it lacks gets the seat's mailbox (rep07@ohiohouse.gov, sd08@ohiosenate.gov),
-  the address all but one of its 131 had on 2026-12-30 (the sites print no emails, only contact forms).
+  name. It has no phone numbers. Representatives' emails are the seat's mailbox (rep07@ohiohouse.gov), as the House's
+  phone listing gives them; senators' are Open States' (the Senate prints none), else the member page's contact form.
 - Office phones and addresses: each member's own page on ohiohouse.gov or ohiosenate.gov (data/oh/member_pages.json,
   read by fetch.py's member_pages(); approved by the owner 2026-11-22).
 - Photos and the pages' addresses: the Legislature's House and Senate directories (data/oh/directory.json, from fetch.py's
@@ -72,10 +72,13 @@ def build(session):
         phones = [["Columbus", n] for n in info.get("phones", [])]
         people[sid] = {
             "name": name, "key": name_key(name), "id": m.get("lpid"), "party": PARTY.get(m.get("party"), ""),
-            # (Else the seat's mailbox, rep07@ohiohouse.gov or sd08@ohiosenate.gov: 130 of Open States' 131 addresses on
-            # 2026-12-30, the other a senator's own name; the sites themselves print none, only contact forms.)
-            "email": (o or {}).get("email") or (f"rep{int(m['district']):02d}@ohiohouse.gov" if h == "H" else f"sd{int(m['district']):02d}@ohiosenate.gov"),
-            "form": None,
+            # (A representative's is the seat's mailbox, the House's own phone listing (Feb. 3, 2026): "District email
+            # addresses are rep##@ohiohouse.gov where ## = the two digit house district number". A senator's is Open
+            # States', where it has one (sd08@ohiosenate.gov for 32 of 33 on 2026-12-30, entered by hand in 2024): the
+            # Senate prints none, and a 2025 directory gives name-based ones (blessing@ohiosenate.gov), so none is
+            # guessed; a senator without one gets their page's contact form.)
+            "email": f"rep{int(m['district']):02d}@ohiohouse.gov" if h == "H" else (o or {}).get("email") or None,
+            "form": None if h == "H" or (o or {}).get("email") or not page else f"{page}/contact",
             "phone": phones[0][1] if phones else None, "phones": phones,
             "url": page, "image": d.get("image") or (o or {}).get("image") or None, "office": info.get("office", ""),
             "position": None, "places": "", "dataName": last or name,
