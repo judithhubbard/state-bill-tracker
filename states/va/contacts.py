@@ -107,11 +107,17 @@ def senate(session, lis_names):
     # Each senator's page: committees, first year, the localities in the district.
     index = get(f"{SENATE_SITE}/Senator/index.php")
     pages = {}
+    photos = {}
     for sid in dict.fromkeys(re.findall(r"memberpage\.php\?id=(S\d+)", index)):
-        t = text(get(f"{SENATE_SITE}/Senator/memberpage.php?id={sid}"))
+        raw = get(f"{SENATE_SITE}/Senator/memberpage.php?id={sid}")
+        t = text(raw)
         m = re.search(r"(?:Democrat|Republican|Independent), District (\d+)", t)
         if m:
             pages[int(m.group(1))] = (sid, t)
+            # (The senator's photo, <img src=".../Senator/images/member_photos/Aird13" class="profile_pic">: 2026-12-30.)
+            pic = re.search(r'<img src="([^"]*/member_photos/[^"]+)"\s+class="profile_pic', raw if isinstance(raw, str) else (raw or b"").decode("utf-8", "replace"))
+            if pic:
+                photos[int(m.group(1))] = html.unescape(pic.group(1))
     people, members = {}, {}
     lis_by_last = {name_key(n).split()[-1]: n for i, n in lis_names.items() if i.startswith("S")}
     for r in table[1:]:
@@ -134,7 +140,7 @@ def senate(session, lis_names):
             "party": PARTY.get(col(r, "PARTY")[:1], ""),
             "email": emails.get(name_key(name).split()[-1]),
             "phone": phones[0][1] if phones else None, "phones": phones,
-            "url": f"{SENATE_SITE}/Senator/memberpage.php?id={sid}" if sid else None, "image": None,
+            "url": f"{SENATE_SITE}/Senator/memberpage.php?id={sid}" if sid else None, "image": photos.get(d),
             "office": " ".join(filter(None, [col(r, "ADDRESS1"), col(r, "ADDRESS2"), col(r, "CITY"), col(r, "ZIP")])),
             "position": role.group(1) if role else None, "places": places.group(1).strip() if places else "",
             "_since": int(since.group(1)) if since else None,

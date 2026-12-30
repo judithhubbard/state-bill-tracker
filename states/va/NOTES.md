@@ -271,3 +271,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   Special Session I, has its whole record (law, Chapter 1) in the regular list. Since 2023: 2023 SS I (1 bill, 1 law), 2024
   SS I (May 2024 to October 2025; 16 records, Chapters 1-4: 3 laws, HB 6004 and SB 6012 one record), 2026 SS I (4 tax and
   energy bills of October, in committee); 2025 had none of its own.
+
+- **Senate photos (2026-12-30):** contacts.py keeps each senator's photo from the member page it already reads (`<img
+  src=".../Senator/images/member_photos/Aird13" class="profile_pic">`, 262x269, about 30 KB), so the Senate's no longer
+  come from Open States (which had DLAS' older senatepics for some and Ballotpedia's for 3).
