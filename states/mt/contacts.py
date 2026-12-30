@@ -11,7 +11,7 @@
   member site (legislators.legmt.gov) reads: www.legmt.gov/wp-json/legmt/v1/people/legislators, one request a run
   (robots.txt bars nothing; its crawl delay is 10 s), matched by its "lawsId", the API's member id (2026-12-29: every
   current member has a photo there and 121 of 150 a phone; Open States' copies of the photos answered 404). Then Open
-  States' public-domain file (data.openstates.org/people/current/mt.csv; about a third list a phone), matched by the API's
+  States' public-domain file (the people repository on GitHub, openstates_people.py; about a third list a phone), matched by the API's
   member id in its links. Each keeps its last copy when a download fails. Every member also gets the Legislature's
   session message line, (406) 444-4800
   (staff take messages for legislators while the Legislature meets; from the Legislature's and advocacy groups' guides,
@@ -25,10 +25,10 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from fetch_contacts import committee_key, name_key
+import openstates_people as OP
 from states.mt import convert as C
 from states.mt import profile as P
 
-PEOPLE = "https://data.openstates.org/people/current/mt.csv"
 LEGMT = "https://www.legmt.gov/wp-json/legmt/v1/people/legislators"
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 MESSAGES = ["Capitol (session message line)", "(406) 444-4800"]
@@ -53,7 +53,7 @@ def get(url):
 def open_states():
     """Open States' current members by the Legislature's member id (from their links); the last copy when the download fails."""
     path = os.path.join(P.DATA, "openstates_people.csv")
-    body = get(PEOPLE)
+    body = OP.download("mt")  # (Open States' people repository on GitHub, not data.openstates.org: openstates_people.py, 2026-12-29)
     if body and body.startswith(b"id,"):
         with open(path, "wb") as f:
             f.write(body)

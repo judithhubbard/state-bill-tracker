@@ -35,6 +35,12 @@ download.yml (GitHub, every 2 h)       publish.yml (after each quick-lane downlo
     `states/ia/openstates.py`), sharing the free tier's 250 requests a day (HI stops at 110, IA at 100).
   - `listing_dates.py`: compares FTP/folder listing dates across daylight-saving changes (TX, IL, MI).
   - `states/window.py`: which years every state keeps (`years()`, `first_session()`, `shown()`, `settle()`).
+  - `openstates_people.py`: a state's current legislators from Open States' people repository on GitHub (CC0; a
+    shallow, sparse clone of data/<st>/legislature/, reused for an hour), in data.openstates.org's people CSV columns.
+    Every contacts script, photos.py and fetch_contacts.py read it since 2026-12-29 (Plural: its bulk files' costs are
+    rising and the offering will change); checked against data.openstates.org's file for all 7,364 legislators (same
+    people, names, emails, parties, seats and photos; only a few offices' phones differ, where that file left a
+    Capitol office out).
   - `photos.py` (every job, its own "Add photos" step after the download): legislators' photos where the contacts have
     none, as `data/<st>/photos.json` (Open States' people file, official sites only; Congress: unitedstates/images;
     Louisiana: the Legislature's photos by seat). The source is downloaded again weekly (`photos_source.json`);

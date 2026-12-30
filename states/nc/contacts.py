@@ -14,9 +14,9 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from fetch_contacts import committee_key, name_key
+import openstates_people as OP
 from states.nc import profile as P
 
-PEOPLE = "https://data.openstates.org/people/current/nc.csv"
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 PARTY = {"D": "Democratic", "R": "Republican", "U": "Unaffiliated"}
 
@@ -34,7 +34,9 @@ def phone(p):
 def build(session):
     folder = os.path.join(P.DATA, str(session))
     try:
-        body = urllib.request.urlopen(urllib.request.Request(PEOPLE, headers={"User-Agent": AGENT}), timeout=60).read()
+        body = OP.download("nc")  # (Open States' people repository on GitHub, not data.openstates.org: openstates_people.py, 2026-12-29)
+        if not body:
+            raise ValueError("no copy")
         open(os.path.join(P.DATA, "openstates_people.csv"), "wb").write(body)
     except Exception:
         pass

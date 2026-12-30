@@ -22,12 +22,12 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+import openstates_people as OP
 from listing_dates import same
 from states.il import profile as P
 
 REPO = "https://ftp.ilga.gov"
 # Members' emails and the addresses of their ilga.gov pages (states/il/contacts.py), from Open States.
-PEOPLE = "https://data.openstates.org/people/current/il.csv"
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 INTERMEDIATE = "http://crt.sectigo.com/SectigoPublicServerAuthenticationCAOVR40.crt"
 SYSTEM_CAS = ["/etc/ssl/certs/ca-certificates.crt", "/etc/ssl/cert.pem", "/etc/pki/tls/certs/ca-bundle.crt"]
@@ -259,12 +259,9 @@ def main():
 
 def people():
     """Open States' file of current members; a failed or odd answer keeps the last copy."""
-    try:
-        req = urllib.request.Request(PEOPLE, headers={"User-Agent": AGENT})
-        with urllib.request.urlopen(req, timeout=120) as r:
-            body = r.read()
-    except Exception as e:
-        print(f"{PEOPLE}: {e}; keeping the last copy")
+    body = OP.download("il")  # (Open States' people repository on GitHub, not data.openstates.org: openstates_people.py, 2026-12-29)
+    if not body:
+        print("Open States people: GitHub's copy didn't download; keeping the last copy")
         return
     if body.startswith(b"id,") and body.count(b"\n") > 100:
         path = os.path.join(P.DATA, "openstates_people.csv")

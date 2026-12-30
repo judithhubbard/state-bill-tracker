@@ -2,7 +2,7 @@
 """Tennessee's legislators, written as data/tn/contacts_<session>.json in the shape build_data.py reads.
 
 - Who holds each seat now, with party and email: Open States' public-domain list of current legislators
-  (data.openstates.org/people/current/tn.csv; the last copy when the download fails). LegiScan's people for the session
+  (the people repository on GitHub, openstates_people.py; the last copy when the download fails). LegiScan's people for the session
   (data/tn/legiscan/<id>/people/, CC BY 4.0) include members who left; Open States says who serves now.
 - Ids, phones and offices: LegiScan's person record for the same seat and last name ("id" is LegiScan's people_id, which
   the roll calls use; phones are each member's Capitol line, offices in the Cordell Hull Building). A member LegiScan
@@ -24,10 +24,10 @@ from zoneinfo import ZoneInfo
 HERE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, HERE)
 from fetch_contacts import name_key
+import openstates_people as OP
 from states import legiscan_convert as L
 from states.tn import profile as P
 
-PEOPLE = "https://data.openstates.org/people/current/tn.csv"
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 OFFICE = "Cordell Hull Building, 425 Rep. John Lewis Way N., Nashville"
 
@@ -44,7 +44,7 @@ def get(url):
 
 def open_states():
     path = os.path.join(P.DATA, "openstates_people.csv")
-    body = get(PEOPLE)
+    body = OP.download("tn")  # (Open States' people repository on GitHub, not data.openstates.org: openstates_people.py, 2026-12-29)
     if body and body.startswith(b"id,"):
         os.makedirs(P.DATA, exist_ok=True)
         with open(path, "wb") as f:

@@ -41,12 +41,12 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 from states import window as W
 from states import openstates_tables as OT
+import openstates_people as OP
 from states.openstates_tables import read_json, wanted_ids, clean
 from states.tn import profile as P
 
 BASE = os.path.join(P.DATA, "openstates")
 PEOPLE_CSV = os.path.join(P.DATA, "openstates_people.csv")
-PEOPLE_URL = "https://data.openstates.org/people/current/tn.csv"
 VERSION = 2
 
 
@@ -231,8 +231,8 @@ def fetch(minutes=8):
     ids = set().union(set(), *(wanted_ids(t) for t in list(all_tables.values()) + list(specials.values()) if t))
     if not os.path.exists(PEOPLE_CSV):
         try:
-            body = OSA.get(PEOPLE_URL)
-            if body.startswith(b"id,"):
+            body = OP.download("tn")  # (Open States' people repository on GitHub, not data.openstates.org: openstates_people.py, 2026-12-29)
+            if body and body.startswith(b"id,"):
                 with open(PEOPLE_CSV, "wb") as f:
                     f.write(body)
         except (urllib.error.URLError, OSError):

@@ -3,7 +3,7 @@
 
 A legislator's page shows the photo in their contacts ("image") when the state's own files give one (NJ, CA, TX ...).
 For the rest this fills in a web address from:
-- the states: Open States' people data (public domain), one small file a state, data.openstates.org/people/current/<st>.csv,
+- the states: Open States' people data (public domain), from its people repository on GitHub (openstates_people.py),
   whose `image` is usually the legislature's own photo. Only photos on official sites are kept (`official()`: the
   legislature's, the government's, a caucus's; and Wikimedia Commons): Open States also links news sites' photos, campaign
   sites and Google's image-search thumbnails, which aren't ours to show.
@@ -75,6 +75,8 @@ Usage: python3 photos.py data/<state> ...   (folders that aren't a state's are s
 import csv, glob, hashlib, io, json, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 from collections import Counter
 from datetime import datetime, timezone
+
+import openstates_people as OP
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEEK = 7 * 86400
@@ -891,7 +893,10 @@ def openstates(folder, st):
     if os.path.exists(mine) and time.time() - os.path.getmtime(mine) < WEEK:
         text = open(mine, encoding="utf-8").read()
     else:
-        text = get(f"https://data.openstates.org/people/current/{st}.csv").decode("utf-8")
+        body = OP.download(st)  # (Open States' people repository on GitHub, not data.openstates.org: openstates_people.py, 2026-12-29)
+        if not body:
+            raise RuntimeError("Open States people: GitHub's copy didn't download")
+        text = body.decode("utf-8")
     rows = csv.DictReader(io.StringIO(text))
     return [{"name": r["name"], "given": r["given_name"], "family": r["family_name"], "chamber": r["current_chamber"],
              "district": r["current_district"], "image": r["image"]} for r in rows]

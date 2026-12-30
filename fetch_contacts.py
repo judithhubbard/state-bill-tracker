@@ -8,8 +8,8 @@ addresses, are read from nyassembly.gov. Senators' pages on nysenate.gov can't b
 by a script, so their addresses come from SENATE_SLUGS below (checked October 2026), with a
 name-based guess for anyone not listed.
 
-Email addresses and official page links for every current legislator come from Open States
-(https://data.openstates.org/people/current/ny.csv), keyed by house and district; district
+Email addresses and official page links for every current legislator come from Open States'
+people repository on GitHub (openstates_people.py), keyed by house and district; district
 office phones come from the Open States person files, which list every office.
 
 If a source can't be reached, the previous contacts file is kept as is.
@@ -19,6 +19,8 @@ Usage: python3 fetch_contacts.py [session_year]   (default 2025)
 import csv, html, io, json, os, re, sys, time, unicodedata, urllib.parse, urllib.request
 from datetime import datetime
 from zoneinfo import ZoneInfo
+
+import openstates_people as OP
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Set in main(), so build_data.py can import the name helpers without an API key.
@@ -156,17 +158,10 @@ def district_offices():
     """Every district office with a phone, main office first: {"S:52": [["Binghamton",
     "607-773-8771"], ["Ithaca", "607-878-7025"]]}. From the Open States person files, which
     list all offices (the spreadsheet has only one phone). Empty if they can't be read."""
-    import subprocess, tempfile
-    root = tempfile.mkdtemp()
-    try:
-        subprocess.run(["git", "clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse",
-                        "https://github.com/openstates/people.git", root], check=True, timeout=300)
-        subprocess.run(["git", "-C", root, "sparse-checkout", "set", "data/ny/legislature"], check=True, timeout=300)
-    except Exception as e:
-        print(f"Open States offices: {e}", file=sys.stderr)
+    folder = OP.folder("ny")  # (the copy people() reads too)
+    if not folder:
         return {}
     out = {}
-    folder = os.path.join(root, "data", "ny", "legislature")
     for fn in os.listdir(folder):
         section, item, items, seat, last_key = None, None, {"roles": [], "offices": []}, None, None
         for line in open(os.path.join(folder, fn), encoding="utf-8"):
@@ -200,7 +195,10 @@ def district_offices():
 
 def people():
     """Every current legislator: {"S:52": {...}, "A:125": {...}} from Open States."""
-    text = get("https://data.openstates.org/people/current/ny.csv")
+    body = OP.download("ny")  # (Open States' people repository on GitHub, not data.openstates.org: openstates_people.py, 2026-12-29)
+    if not body:
+        raise RuntimeError("Open States people (ny): GitHub's copy didn't download")
+    text = body.decode("utf-8")
     offices = district_offices()
     out = {}
     for r in csv.DictReader(io.StringIO(text)):

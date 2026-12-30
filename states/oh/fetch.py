@@ -36,9 +36,9 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from states.oh import profile as P
 from states import window as W
+import openstates_people as OP
 
 API = "https://search-prod.lis.state.oh.us/api/v2"
-PEOPLE = "https://data.openstates.org/people/current/oh.csv"
 FIRST = int(sys.argv[1]) if len(sys.argv) > 1 else 2021
 TODAY = datetime.now(ZoneInfo(P.TIMEZONE)).date()
 CURRENT = P.session_of(TODAY.year)
@@ -334,7 +334,7 @@ def floor_calendars(session, since=None, folder=None):
 
 
 def people():
-    body = get(PEOPLE, raw=True)
+    body = OP.download("oh")  # (Open States' people repository on GitHub, not data.openstates.org: openstates_people.py, 2026-12-29)
     if body and body.startswith(b"id,"):
         open(os.path.join(P.DATA, "openstates_people.csv"), "wb").write(body)
 

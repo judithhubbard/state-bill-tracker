@@ -46,10 +46,10 @@ Usage: python3 states/hi/fetch.py
 import json, os, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import date, datetime, timedelta, timezone
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+import openstates_people as OP
 from states import window as W
 
 API = "https://v3.openstates.org"
-PEOPLE = "https://data.openstates.org/people/current/hi.csv"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "hi"))
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 TODAY = date.today()
@@ -230,8 +230,7 @@ def session(year, sid):
 
 def people():
     try:
-        req = urllib.request.Request(PEOPLE, headers={"User-Agent": AGENT})
-        body = urllib.request.urlopen(req, timeout=60).read()
+        body = OP.download("hi") or b""  # (Open States' people repository on GitHub, not data.openstates.org: openstates_people.py, 2026-12-29)
         if b"name" not in body[:200]:
             raise ValueError("not the people file")
         tmp = os.path.join(DATA, "openstates_people.csv.tmp")

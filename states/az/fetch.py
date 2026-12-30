@@ -19,11 +19,11 @@ Usage: python3 states/az/fetch.py
 import json, os, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import date, datetime, timedelta, timezone
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+import openstates_people as OP
 from states import openstates_bulk
 from states.az import summaries as S
 
 API = "https://v3.openstates.org"
-PEOPLE = "https://data.openstates.org/people/current/az.csv"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "az"))
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 YEAR = date.today().year
@@ -183,7 +183,9 @@ def main():
     except Exception as e:
         print(f"az summaries: file names not listed ({type(e).__name__}: {e})", flush=True)
     try:
-        body = urllib.request.urlopen(urllib.request.Request(PEOPLE, headers={"User-Agent": AGENT}), timeout=60).read()
+        body = OP.download("az")  # (Open States' people repository on GitHub, not data.openstates.org: openstates_people.py, 2026-12-29)
+        if not body:
+            raise ValueError("GitHub's copy didn't download")
         open(os.path.join(DATA, "openstates_people.csv"), "wb").write(body)
     except Exception as e:
         print(f"people: {e}; kept the last copy")

@@ -17,10 +17,10 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from fetch_contacts import committee_key, name_key
+import openstates_people as OP
 from states.pa import profile as P
 
 SITE = "https://www.palegis.us"
-PEOPLE = "https://data.openstates.org/people/current/pa.csv"
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 NS = "{https://www.legis.state.pa.us/RSS}"
 PARTY = {"D": "Democratic", "R": "Republican", "I": "Independent"}
@@ -73,7 +73,7 @@ def contact_links():
 
 
 def build(session):
-    body = get(PEOPLE)
+    body = OP.download("pa")  # (Open States' people repository on GitHub, not data.openstates.org: openstates_people.py, 2026-12-29)
     if body:
         open(os.path.join(P.DATA, "openstates_people.csv"), "wb").write(body)
     try:

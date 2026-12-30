@@ -17,11 +17,11 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from fetch_contacts import committee_key, name_key
+import openstates_people as OP
 
 P = importlib.import_module("states.in.profile")  # "in" is a Python keyword
 C = importlib.import_module("states.in.convert")
 
-PEOPLE = "https://data.openstates.org/people/current/in.csv"
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 PHONES = {("H", "R"): [["Caucus office", "(800) 382-9841"]], ("H", "D"): [["Caucus office", "(800) 382-9842"]],
           ("S", "R"): [["Senate", "(317) 232-9400"], ["Toll-free", "(800) 382-9467"]],
@@ -41,7 +41,7 @@ def get(url):
 def open_states():
     """Open States' current members, (house, district) -> row; the last copy when the download fails."""
     path = os.path.join(P.DATA, "openstates_people.csv")
-    body = get(PEOPLE)
+    body = OP.download("in")  # (Open States' people repository on GitHub, not data.openstates.org: openstates_people.py, 2026-12-29)
     if body and body.startswith(b"id,"):
         with open(path, "wb") as f:
             f.write(body)

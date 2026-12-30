@@ -27,9 +27,11 @@ Usage: python3 states/ia/openstates.py
 """
 import json, os, time, urllib.error, urllib.parse, urllib.request
 from datetime import date, datetime, timedelta, timezone
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+import openstates_people as OP
 
 API = "https://v3.openstates.org"
-PEOPLE = "https://data.openstates.org/people/current/ia.csv"
 DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "ia"))
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 TODAY = date.today()
@@ -169,8 +171,7 @@ def session(first):
 
 def people():
     try:
-        req = urllib.request.Request(PEOPLE, headers={"User-Agent": AGENT})
-        body = urllib.request.urlopen(req, timeout=60).read()
+        body = OP.download("ia") or b""  # (Open States' people repository on GitHub, not data.openstates.org: openstates_people.py, 2026-12-29)
         if b"name" not in body[:200]:
             raise ValueError("not the people file")
         tmp = os.path.join(DATA, "openstates_people.csv.tmp")

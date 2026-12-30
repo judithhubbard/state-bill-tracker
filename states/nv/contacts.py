@@ -11,7 +11,7 @@ From what states/nv/fetch.py downloads:
   organizes.
 - Emails: the Legislature's own, from the member list or page (members.json "email", "page_email"; hidden there by
   Cloudflare's email obfuscation, which fetch.py decodes by the owner's decision of 2026-12-07); else Open States'
-  public-domain file (data.openstates.org/people/current/nv.csv, saved as data/nv/openstates_people.csv), matched by
+  public-domain file (the people repository on GitHub, openstates_people.py, saved as data/nv/openstates_people.csv), matched by
   house and district when the last name agrees, so a seat Open States hasn't updated after an election gets none.
 Leaders (P.LEADERS) are named for the current session only.
 Usage: python3 states/nv/contacts.py [session]   (default: every session downloaded)
@@ -22,10 +22,10 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from fetch_contacts import committee_key, name_key
+import openstates_people as OP
 from states.nv import convert as C
 from states.nv import profile as P
 
-PEOPLE = "https://data.openstates.org/people/current/nv.csv"
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 SITE = "https://www.leg.state.nv.us"
 GONE = re.compile(r"\b(?:Resigned|Died|Deceased|Expelled|Removed)\b", re.I)
@@ -49,7 +49,7 @@ def open_states():
     if _OS:
         return _OS[0]
     path = os.path.join(P.DATA, "openstates_people.csv")
-    body = get(PEOPLE)
+    body = OP.download("nv")  # (Open States' people repository on GitHub, not data.openstates.org: openstates_people.py, 2026-12-29)
     if body and body.startswith(b"id,"):
         with open(path, "wb") as f:
             f.write(body)

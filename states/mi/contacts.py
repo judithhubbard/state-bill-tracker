@@ -16,11 +16,11 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from fetch_contacts import committee_key, name_key
+import openstates_people as OP
 from states.mi import profile as P
 
 SERVICE = "https://legislature.mi.gov/litwebservices/litwebservices.asmx"
 NS = "http://www.legislature.mi.gov/LITWebServices/"
-PEOPLE = "https://data.openstates.org/people/current/mi.csv"
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 
 
@@ -117,7 +117,9 @@ def build(session):
     info = call("GetLegislatorInformation")
     sites = {(x["Chamber"][:1], int(x["District"])): text(x.get("Website")) for x in call("GetLegislatorInformationBySession", f"<Session>{session}-{session + 1}</Session>")}
     try:
-        body = urllib.request.urlopen(urllib.request.Request(PEOPLE, headers={"User-Agent": AGENT}), timeout=60).read()
+        body = OP.download("mi")  # (Open States' people repository on GitHub, not data.openstates.org: openstates_people.py, 2026-12-29)
+        if not body:
+            raise ValueError("no copy")
         open(os.path.join(P.DATA, "openstates_people.csv"), "wb").write(body)
     except Exception:
         pass

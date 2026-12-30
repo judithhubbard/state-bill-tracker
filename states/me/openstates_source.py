@@ -63,7 +63,6 @@ BASE = os.path.join(P.DATA, "openstates")
 CSV_URL = "https://data.openstates.org/csv/latest/"
 AGENT = "statebilltracker.org (a free, nonpartisan bill tracker; contact via statebilltracker.org)"
 PEOPLE_CSV = os.path.join(P.DATA, "openstates_people.csv")
-PEOPLE_URL = "https://data.openstates.org/people/current/me.csv"
 # Bumped when the shape made here changes: every folder is made again from the saved tables.
 VERSION = 1
 
@@ -87,6 +86,7 @@ def tables_path(key):
 
 from states.openstates_tables import read_json, write_gz, write_if_changed, tables_of, tables_from_zip, parse_yaml, github_get, wanted_ids  # noqa: F401
 from states import openstates_tables as OT
+import openstates_people as OP
 
 
 # ---------------------------------------------------------------- the bulk file's tables
@@ -616,8 +616,8 @@ def fetch(minutes=8):
     ids = set().union(*(wanted_ids(t) for t in all_tables.values() if t)) if all_tables else set()
     if not os.path.exists(PEOPLE_CSV):
         try:
-            body = OSA.get(PEOPLE_URL)
-            if body.startswith(b"id,"):
+            body = OP.download("me")  # (Open States' people repository on GitHub, not data.openstates.org: openstates_people.py, 2026-12-29)
+            if body and body.startswith(b"id,"):
                 with open(PEOPLE_CSV, "wb") as f:
                     f.write(body)
         except (urllib.error.URLError, OSError):
