@@ -44,7 +44,13 @@ def counter_tag(code, crawlers=None):
             # Dec 24 2 and none, though every first visit is new for the month too.)
             "var at=0;function send(e,v){if(!e)return;var d=Math.max(0,at-Date.now());at=Date.now()+d+350;"
             "setTimeout(function(){g.endpoint=e;try{real(v);}catch(x){}},d);}"
-            "function flush(){if(!real||!who)return;var e=who==='p'?M:C;send(e,undefined);while(q.length)send(e,q.shift());}"
+            # (A bill opened from its own address arrives as #SB129&share, and the page shows it at that address, with its
+            # canonical, which GoatCounter counts the page under, a moment later (tracker.html's soloAddress()): the page
+            # view waits for that, up to 8 seconds, else a quick visitor or a test browser counted the session's page,
+            # /nh/2027 for NH SB129, the counting audit, 2026-12-30. One wait at a time.)
+            "var T0=Date.now(),pend=0;"
+            "function flush(){if(!real||!who)return;if(/[#&]share(&|$)/.test(location.hash)&&Date.now()-T0<8000){if(!pend)pend=setTimeout(function(){pend=0;flush();},250);return;}"
+            "var e=who==='p'?M:C;send(e,undefined);while(q.length)send(e,q.shift());}"
             "g.count=function(v){if(real&&who)send(who==='p'?M:C,v);else q.push(v);};"
             # (Desktop Linux counts on a click, key, touch or wheel, not a mouse move alone (2026-12-18, the owner): a scraper
             # calling itself Chrome 159 on Linux, from rented home connections, moves the mouse and was counted.)

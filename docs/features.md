@@ -2577,7 +2577,9 @@ button. Phones keep the single session menu. build_data.py's sessions_nav() and 
   readership page "opened only once").** A bill of another session than the main one (/nh/bill/2027/SB129) is sent on to
   its session's page (/nh/2027#SB129&share), which kept that page's canonical address, so GoatCounter counted the visit
   as /nh/2027's, under the last such bill's title (count.js counts a page under its canonical address). soloAddress()
-  now sets the canonical to the bill's own address too. The readership page's "Times opened" (tools/readership.py) and the
+  now sets the canonical to the bill's own address too, and the counter (site_meta.counter_tag()) holds the page view while
+  the address still has "&share", up to 8 seconds, so a visitor who moves the mouse at once, or a test browser, isn't
+  counted before the bill is shown at its address. The readership page's "Times opened" (tools/readership.py) and the
   weekly page's "Opened most" (tools/engagement.py) count a bill's visits at its own address with its openings in lists
   (before, only the openings).
 - **The counting audit (2026-12-30, the owner: "Is there any kind of audit you should be doing across the site?").** Each
