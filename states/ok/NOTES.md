@@ -302,6 +302,16 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   56 floor votes in 2025-26: days the Journal doesn't print them). Report lines can carry a coauthor ("HB 1234 −
   Education, Coauthored by Senator Hicks"), cut off. data_check prints SENATE_CHECK, and FAILs when more than 3 names match no member. Not read yet: first readings
   (titles and authors, journals.py reads them for the light history) and the House Journal.
+- **The official history from the two journals (2026-12-30, being built).** The aim is a copy of every bill's history
+  from the House and Senate Journals in the words LegiScan's copy uses (it copies the Legislature's own history), so the
+  site can leave LegiScan. states/ok/house_journal.py keeps the House Journal's texts (former.okhouse.gov/Journals/
+  HJ<year>/<year> HLeg Day<n>.pdf, numbered from 1 each year; no robots.txt; data/ok/house_journal/<year>_texts.json.gz;
+  in the LegiScan job after senate_journal.py, 5 minutes a run); states/ok/journal_history.py reads both journals into
+  steps and `--compare 2025` measures them against LegiScan's lines by kind, on the days whose journal is kept. A trap
+  found on the way: **a Senate Journal file can carry another day's journal** (sj20250204.pdf, uploaded September 2025,
+  is February 5's; February 4's own, the session's referrals, was still at its first address, files/2025-02/), so
+  senate_journal.py (VERSION 3) keys each file by the day its heading prints and looks for the named day's own copy in
+  that day's month folder. February 18, 2025 isn't posted at all.
 - **House committee meetings from the House's data service (2026-12-30).** states/ok/house_agendas.py, every run of
   the LegiScan job after floor.py, asks cms.okhouse.gov/graphql (the Strapi service www.okhouse.gov's calendar draws;
   robots.txt the stock file, every line commented out; introspection off, so the query is the site's own: events with

@@ -48,7 +48,17 @@ LIST = "https://accessible.oksenate.gov/calendar/journals?field_journals_files_d
 PAUSE = 3.0
 LIST_EVERY = 4 * 3600      # in session (February to May)
 LIST_OUT = 7 * 86400       # out of it
-VERSION = 2                # a new parse() reads every kept file again
+VERSION = 3                # a new parse() reads every kept file again
+MONTHS = {m: i for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July", "August",
+                                      "September", "October", "November", "December"], 1)}
+
+
+def heading_day(text):
+    """The day a journal prints at its head ("Third Legislative Day, Tuesday, February 4, 2025" -> "20250204"), or None.
+    A file's name can be another day's: on 2026-12-30, sj20250204.pdf (uploaded September 2025) was February 5's
+    journal; February 4's own was still at its first address, under the 2025-02 folder."""
+    m = re.search(r"Legislative Day, \w+day, (\w+) (\d{1,2}), (\d{4})", text[:3000])
+    return f"{m.group(3)}{MONTHS[m.group(1)]:02d}{int(m.group(2)):02d}" if m and m.group(1) in MONTHS else None
 
 
 class Blocked(Exception):
@@ -344,9 +354,13 @@ def run(years, minutes=6):
         d = load(year)
         texts = load_texts(year)
         if d.get("version") != VERSION:
-            # (A new parse(): every kept text read again, no download.)
+            # (A new parse(): every kept text read again, no download; each under the day it prints.)
+            # (A day's own file wins over another day's file that turned out to be the same day's journal.)
+            texts = {heading_day(t["text"]) or day: t for day, t in sorted(texts.items(), key=lambda x: heading_day(x[1]["text"]) == x[0])}
             days = {day: dict(parse(t["text"]), url=t["url"]) for day, t in texts.items()}
-            d = {"days": days, "listed": d.get("listed") or 0, "bad": d.get("bad") or {}, "version": VERSION}
+            d = {"days": days, "listed": d.get("listed") or 0, "bad": d.get("bad") or {}, "version": VERSION,
+                 "alias": d.get("alias") or {}}
+            save_texts(year, texts)
             save(year, d)
             print(f"ok senate journal {year}: {len(days)} kept texts read again", flush=True)
         session = 2 <= today.month <= 5 and year == today.year
@@ -361,8 +375,9 @@ def run(years, minutes=6):
             latest[day] = url
         n = 0
         try:
+            alias = d.setdefault("alias", {})
             for day, url in sorted(latest.items()):
-                if (d["days"].get(day) or {}).get("url") == url or url in d["bad"]:
+                if (d["days"].get(day) or {}).get("url") == url or url in d["bad"] or url in alias:
                     continue
                 if time.time() > deadline:
                     print(f"ok senate journal {year}: out of time; the rest next run", flush=True)
@@ -372,6 +387,23 @@ def run(years, minutes=6):
                     d["bad"][url] = "missing"
                     continue
                 text = text_of(pdf)
+                real = heading_day(text) or day
+                if real != day:
+                    # (Another day's journal under this day's name: kept as the day it prints, unless that day's own file
+                    # is read; this day's own copy looked for at its first address, the day's own month folder.)
+                    alias[url] = real
+                    print(f"ok senate journal {day}: the file is {real}'s journal", flush=True)
+                    if real not in d["days"]:
+                        d["days"][real], texts[real] = dict(parse(text), url=url), {"url": url, "text": text}
+                    first = f"https://accessible.oksenate.gov/sites/default/files/{day[:4]}-{day[4:6]}/sj{day}.pdf"
+                    if first == url or first in d["bad"]:
+                        continue
+                    pdf = get(first)
+                    text = text_of(pdf) if pdf else ""
+                    if not pdf or heading_day(text) != day:
+                        d["bad"][first] = "missing" if not pdf else f"{heading_day(text)}'s journal"
+                        continue
+                    url = first
                 got = parse(text)
                 d["days"][day] = dict(got, url=url)
                 texts[day] = {"url": url, "text": text}
