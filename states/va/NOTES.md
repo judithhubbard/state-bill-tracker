@@ -199,6 +199,11 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   ("Different conference report agreed to by each chamber (failed)": it died in conference, our stage 2); the reader now
   leaves a stage with both flags to the history. Once LIS updates HISTORY.CSV again its lines win (only actions after
   its newest line are added), so nothing needs undoing.
+- **Continued bills that died before the next session (2026-12-30):** LIS's file for a new year lists last year's
+  continued bills too; 2027's had all 443 of 2026's, every one "Left in" committee on 2026-11-17 (`Failed` "Y"), beside
+  118 bills prefiled for 2027. `_load_session()` leaves out a carried-over bill that failed with every step before the
+  session's year (`DIED_BEFORE`): 2027's page went from 537 bills to 106 (HB/SB), and 2026's page keeps them with their
+  outcome. A continued bill still alive when the session opens stays. docs/data-traps.md has the check.
 - **Veto explanations (2026-12-02, the to-do's "Governor's veto reasons"):** `states/va/vetoes.py` (run by fetch.py after
   the texts) writes data/va/vetoes_<session>.json ({bill: {text, source}}); convert.py's `veto_memos()` puts each on the
   record with a veto (a merged twin takes the first of its numbers that has one), shown as "Why the governor vetoed it".

@@ -1403,3 +1403,14 @@ Journal of the Proceedings of June 21, 2023 has it passed by roll call. Now conv
 passage on finalActionDate when no passing action is there and none comes after that day. "Failed to Pass" records with
 the same gap aren't touched: the two found contradict their own actions. **Check:** data_check.py's check_stale_floor()
 (LOOK), which found it, now skips bills whose status says they failed.
+
+## Last year's dead bills shown as the new session's prefiled bills (2026-12-30)
+
+Virginia: LIS's 2027 BILLS.CSV lists every bill 2026's committees continued to 2027 ("Continued from last session",
+`Carried_over` "Y"), and on 2026-11-17 the committees left all 443 of them in committee (`Failed` "Y", "Left in Finance
+and Appropriations"). The 2027 page showed them beside the 118 bills really prefiled for 2027, 79% of its list, under
+"prefiled bills" (the owner asked about HB 591, "Data centers; policy of the Commonwealth"). 2026's BILLS.CSV has the same
+last action, so 2026's page already had their whole story. Now convert.py's `_load_session()` leaves out a carried-over
+bill that failed with every step before the session's year (`DIED_BEFORE`). **Check:** data_check.py, for a session not
+yet finished: a bill introduced before July of the year before, every step before the session's year, its last a death
+("Left in", died, failed, tabled, stricken, indefinitely, inexpedient), FAILs above 5 (it found 407 in Virginia's 2027).

@@ -184,6 +184,7 @@ LAST_ACTIONS = (("Last_house_action", "Last_house_action_date", "H"), ("Last_sen
                 ("Last_conference_action", "Last_conference_action_date", ""),
                 ("Last_governor_action", "Last_governor_action_date", ""))
 NEWER = defaultdict(Counter)  # session -> {kind of line: bills it was added to}, for the checks and the notes
+DIED_BEFORE = {}  # session -> carried-over bills left out because they died before it opened (_load_session())
 
 
 def newer_lines(b, last):
@@ -418,6 +419,23 @@ def _load_session(session):
     comms = {r["COM_COMNO"]: (r["CHAMBER"], r["COM_NAME"]) for r in rows(session, "Committees.csv")}
     names = {r["MBR_MBRNO"]: member_name(r["MBR_NAME"]) for r in rows(session, "Members.csv")}
     bills = {num(r["Bill_id"]): r for r in rows(session, "BILLS.CSV") if r["Bill_id"][:2] in ("HB", "SB") or is_amendment(r)}
+    # A bill carried over from last year that died before this session opened is left out: last year's record has the
+    # whole story (its BILLS.CSV gives the same last action). 2026-12-30, the owner asked whether HB 591 ("Data centers;
+    # policy of the Commonwealth") was really prefiled: 2027's file listed the 443 bills 2026's committees had continued,
+    # every one "Left in" its committee on 2026-11-17 (Failed "Y"), beside 118 bills prefiled for 2027.
+    if not SP.is_special(session):
+        opens = f"{int(session)}-01-01"
+        def died_before(r):
+            if (r.get("Carried_over") or "").upper() != "Y" or (r.get("Failed") or "").upper() != "Y":
+                return False
+            days = [iso(r.get(day)) for col, day, _ in LAST_ACTIONS
+                    if (r.get(col) or "").strip() and not re.match(r"Continued from last session$", (r.get(col) or "").strip(), re.I)]
+            days = [d for d in days if d]
+            return bool(days) and max(days) < opens
+        gone = [p for p, r in bills.items() if died_before(r)]
+        for p in gone:
+            del bills[p]
+        DIED_BEFORE[session] = len(gone)
     summaries = {}
     for r in rows(session, "Summaries.csv"):
         if num(r["SUM_BILNO"])[1:2] == "J":

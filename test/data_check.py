@@ -1218,6 +1218,21 @@ def check(state):
             odd = [n for n in before if n not in expected]
             if odd:
                 say(state, "LOOK", f"{s}: {len(odd)} bills whose whole history comes before the session (left over from an earlier one?), e.g. {odd[:4]}")
+        else:
+            # A session still to come or under way showing a bill that died before it began: Virginia's 2027 page listed the
+            # 443 bills 2026's committees had continued and then "Left in" committee on 2026-11-17 (the owner asked about
+            # HB 591, 2026-12-30). Last year's record has them; this year's shouldn't (states/va/convert.py, DIED_BEFORE).
+            # (Introduced in an earlier session, every step before this one's year, the last a death: "Left in", died,
+            # failed, tabled, stricken, indefinitely postponed, inexpedient to legislate. A bill prefiled for this session
+            # starts after July of the year before; one carried over and still alive has no death.)
+            DEATH = re.compile(r"^Left in\b|\bdied\b|\bfailed\b|\btabled\b|\bstricken\b|indefinitely|inexpedient", re.I)
+            def _steps(r):
+                return sorted((str(d), t) for v in r["vers"] for d, t in v["actions"] if d)
+            gone = [r["nums"][0] for r in recs for st_ in [_steps(r)] if st_ and st_[0][0] < f"{s - 1}-07-01"
+                    and st_[-1][0] < f"{s}-01-01" and DEATH.search(st_[-1][1])]
+            if gone:
+                say(state, "FAIL" if len(gone) > 5 else "LOOK",
+                    f"{s}: {len(gone)} bills that died before the session began are shown in it (carried over and left in committee?), e.g. {gone[:4]}")
         after = [r["nums"][0] for r in recs for v in r["vers"] for i, (d, t) in enumerate(v["actions"])
                  if t == "DELIVERED TO GOVERNOR" and any(d2 == d and re.match(r"PASSED|PLACED ON FLOOR|REFERRED", t2) for d2, t2 in v["actions"][i + 1:])]
         if after:
