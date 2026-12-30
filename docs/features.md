@@ -2086,7 +2086,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   "Add to your watchlist" / "On your watchlist" like every other star. **Issues and Topics on the bill:** at the bottom of
   every opened bill, after the folds (History, Who sponsors it, Similar bills) and just above "+ Log an action · Copy link
   to share", the same place whether or not the bill has a "What it does" (`topicLine()` in `fillDetail()`; until
-  2026-12-09 at the foot of "What it does", the owner moved them after a mock), "Issues: Earthquakes · Data privacy" (each to /issues/<id>/#<st>; public
+  2026-12-09 at the foot of "What it does", the owner moved them after a mock), "Issues: Earthquakes · Data privacy" (each to the state's own page, /issues/<id>/<st>/, its count "· 896 bills in 50 states ›" to every state's, since 2026-12-30: the "#<st>" the national page never read; public
   site only; "(one part)" for an issue it's on through one section; in an issue page's frame that issue first, "(this
   page)", not a link; a large bill whose main parts name their issues lists only "Other issues") and "Topics: Labor ·
   Housing" (each to the state's Bills list with that topic, `#v&topics=labor`, handled in place on the state's page). The
@@ -2676,6 +2676,18 @@ page (fiRules() in yourbills.html, from /rules/by-issue.json, written by issues_
 "N new" badge for rules opened since the person last followed that link (rulesSeen on the follow in abt:issuefollows;
 the rules open when the issue is first shown there count as seen). New rules count in the Issues tab's dot and the
 issue's line in the column (fiFresh()). Bill emails don't cover followed issues yet.
+
+## From a state's bills to its issue page (the owner, 2026-12-30)
+
+The owner couldn't find the way from Virginia's bills, filtered to Data centers, to Virginia's page on the issue: the one
+link, "This issue in every state ›", went to the national page with "#va" after it, which that page never read (it
+showed the state last used, New Jersey for her), and a bill's "Issues:" line did the same. Now the Issue menu's line
+reads "Issue page: Virginia · every state" (`syncIssue()`; shown once the menu's data is in; the national page alone for
+an issue with no bills in the session), a bill's issue name goes to the state's page and its count to the national one,
+and the national page sends an old "#va" link to va/ (where the state has a page). On the national page the Cities list
+(Chicago, New York City, Seattle, Milwaukee: `CITY_STATE` in issues_site.py, which a new city needs) shows every city,
+or only the chosen state's; the footer says "States' bills for one city or county are left out", since the cities' own
+bills are listed. The state pages are in the sitemap with their own titles ("Virginia bills on data centers").
 
 ## Small councils, search words and issue filters (the owner, 2026-12-24)
 

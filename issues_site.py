@@ -2071,7 +2071,7 @@ fetch("list.html").then((r) => (r.ok ? r.text() : Promise.reject(r.status))).the
 </div>
 {city_blocks(iid, cities, span) if cities and not one else ""}
 {others}
-<footer>Bills are found by the words in their titles and summaries, so a few are missed and a few are only partly about the issue. {"Bills for one city or county are under &ldquo;One place&rdquo;." if iid in issues.PLACES else "Bills for one city or county are left out."} Open a bill for its status, votes and who to contact. &middot; <a href="/about/">About</a> &middot; <a href="{site_meta.SUPPORT}">Support this site</a></footer>
+<footer>Bills are found by the words in their titles and summaries, so a few are missed and a few are only partly about the issue. {"States&rsquo; bills for one city or county are under &ldquo;One place&rdquo;." if iid in issues.PLACES else "States&rsquo; bills for one city or county are left out."} Open a bill for its status, votes and who to contact. &middot; <a href="/about/">About</a> &middot; <a href="{site_meta.SUPPORT}">Support this site</a></footer>
 </main>
 {late}
 // Both menus filter the bills, and the map, the counts line and the table follow them (counted from the list's own
@@ -2079,6 +2079,13 @@ fetch("list.html").then((r) => (r.ok ? r.text() : Promise.reject(r.status))).the
 // hides states' lists. Congress's list (section.fed) is filtered too, and counted on its own line.
 // (All years shows every year or one: YSEL, "all" or the year; lists_pages/issueyear.js sets these.)
 let UPCOMING = {"true" if upcoming else "false"}, YIN = "{yin.lower()}", YSEL = "all";
+// An old link to one state on this page (/issues/<id>/#va, the state pages' link until 2026-12-30, which this page never
+// read: the owner found "#va" in the address and another state shown): that state's own page, where it has one (its
+// map tile links there; a state with no bills on the issue links to "#bills").
+if (!document.getElementById("ifollow")?.dataset.st) {{
+  const m = /^#([a-z]{{2}})$/.exec(location.hash), a = m && document.querySelector(`.tiles a[data-st="${{m[1]}}"]`);
+  if (a && /^[a-z]{{2}}[/]$/.test(a.getAttribute("href") || "")) location.replace(a.href);
+}}
 // The topic chosen (a chip: "f:<topic>", or ""; lists_pages/issueviews.js sets it).
 let TOPIC = "";
 const step = (n) => (n >= 15 ? 3 : n >= 5 ? 2 : n ? 1 : 0);
@@ -2195,6 +2202,10 @@ function apply() {{
     td[0].textContent = n; td[1].textContent = l; td[2].textContent = mv;
     tr.classList.toggle("hidden", !n && !l);
   }}
+  // (The cities: every one, or the chosen state's; none, and the heading goes too.)
+  let cn = 0;
+  for (const c of document.querySelectorAll("section.city")) {{ const on = !q || c.dataset.in === q; c.classList.toggle("hidden", !on); cn += on; }}
+  document.getElementById("citybox")?.classList.toggle("hidden", !cn);
   if (showing) showState(showing);
   if (typeof IV !== "undefined") IV?.draw();
 }}
@@ -2706,6 +2717,11 @@ def write_all_rules(site):
 FOLLOW_CSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "issuefollow.css")).read()
 
 
+# Each city's state, for the cities' list on an issue's page: with a state chosen, only its cities show (2026-12-30, the
+# owner: Chicago, New York City and Seattle under New Jersey's bills). A new city goes here too (KeyError otherwise).
+CITY_STATE = {"chi": "il", "mke": "wi", "nyc": "ny", "sea": "wa"}
+
+
 def city_blocks(iid, cities, span):
     """The cities' bills on the issue (2026-12-21, the owner): a list of their own after the states', every year, never
     in the states' map, counts, table or filters (section.city, not section.st, which the page's scripts count). Each
@@ -2718,13 +2734,13 @@ def city_blocks(iid, cities, span):
         if not n:
             continue
         name = cities[st]["name"]
-        secs.append(f'<section class="city" data-name="{e(name.lower())}"><h3 id="{st}"><a href="../../{st}/">{e(name)}</a> '
+        secs.append(f'<section class="city" data-name="{e(name.lower())}" data-in="{CITY_STATE[st]}"><h3 id="{st}"><a href="../../{st}/">{e(name)}</a> '
                     f'<span class="note">({n} bill{"" if n == 1 else "s"}{f", {laws} became law" if laws else ""})</span></h3>'
                     f'<ul class="bills">{bill_items(iid, st, mine)}</ul></section>')
     if not secs:
         return ""
-    return ('<h2 id="cities">Cities</h2><p class="note">City councils&rsquo; bills on this issue, every year we have. '
-            'Not in the states&rsquo; counts, map or filters above.</p>' + "".join(secs))
+    return ('<div id="citybox"><h2 id="cities">Cities</h2><p class="note">City councils&rsquo; bills on this issue, every year we have. '
+            'Not in the states&rsquo; counts or map above.</p>' + "".join(secs) + "</div>")
 
 
 def by_entry(v, light=False):

@@ -1023,7 +1023,7 @@ main { display: grid; gap: 16px; min-width: 0; }
 .statsview .note { color: var(--ink-2); font-size: 13px; }
 .gnext { display: block; margin-top: 4px; font-size: 13px; color: var(--ink-2); }
 .issuefield select { width: 100%; max-width: 100%; }
-.issuefield .issuelink { display: inline-block; margin-top: 6px; font-size: 13px; }
+.issuefield .issuelink { margin: 6px 0 0; font-size: 13px; color: var(--ink-2); }
 /* Statistics' committees: one row per committee. */
 .commtab { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .commtab th { text-align: left; font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--rule); padding: 4px 6px; }
@@ -2034,7 +2034,7 @@ html.embed #notice { display: none !important; }
         <div class="group issuefield" id="issueField" hidden>
           <label class="group-h" for="issueSel">Issue</label>
           <select id="issueSel"><option value="">Any issue</option><option value="" disabled>Loading issues…</option></select>
-          <a class="issuelink" id="issueLink" hidden>This issue in every state ›</a>
+          <p class="issuelink" id="issueLink" hidden>Issue page: <a id="issueHere"></a> · <a id="issueAll">every state</a></p>
         </div>
         <div class="group issuefield" id="topicField">
           <label class="group-h" for="topicSel">Topic</label>
@@ -11510,14 +11510,16 @@ function whatBox(body) {
 // at this state; inside an issue's page, that issue first and not a link. A large bill whose main parts already name their
 // issues lists only the others. Topics: the 14 shared ones, each linked to this state's Bills list with that topic.
 let ISSUE_COUNTS = null, ISSUE_COUNTS_ASKED = false;
-const issueCount = (k) => { const n = ISSUE_COUNTS?.n?.[k]; return n ? ` · ${num(n[0])} bills in ${num(n[1])} states ›` : ""; };
+const issueCount = (k) => { const n = ISSUE_COUNTS?.n?.[k]; return n ? `${num(n[0])} bills in ${num(n[1])} states ›` : ""; };
+// (The count, a link to every state's page: the issue's name goes to this state's own, 2026-12-30.)
+const issueCountHtml = (k, top) => { const t = issueCount(k); return t ? ` · <a href="${esc(`${top}issues/${k}/`)}">${esc(t)}</a>` : ""; };
 function issueCounts(top) {
   if (ISSUE_COUNTS_ASKED) return;
   ISSUE_COUNTS_ASKED = true;
   fetch(`${top}issues/counts.json`, { priority: "low" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
     if (!d?.n) return;
     ISSUE_COUNTS = d;
-    for (const s of document.querySelectorAll("[data-isn]")) s.textContent = issueCount(s.dataset.isn);
+    for (const s of document.querySelectorAll("[data-isn]")) s.innerHTML = issueCountHtml(s.dataset.isn, top);
   }).catch(() => {});
 }
 function topicLine(b) {
@@ -11533,7 +11535,7 @@ function topicLine(b) {
   // (A city's bills aren't on the national issue pages, which are the states': its own list with that issue, 2026-12-20.)
   const iss = ids.map(([k, part]) => (k === here ? `${esc(names[k])} (this page)`
     : STATE.city ? `<a href="${esc(viewHref(`issue=${k}`))}" data-issuelink="${esc(k)}">${esc(names[k])}</a>${part ? " (one part)" : ""}`
-    : `<a href="${esc(`${top}issues/${k}/#${STATE.code}`)}">${esc(names[k])}<span class="isn" data-isn="${esc(k)}">${issueCount(k)}</span></a>${part ? " (one part)" : ""}`));
+    : `<a href="${esc(`${top}issues/${k}/${STATE.code}/`)}">${esc(names[k])}</a>${part ? " (one part)" : ""}<span class="isn" data-isn="${esc(k)}">${issueCountHtml(k, top)}</span>`));
   if (ids.length && top && !ISSUE_COUNTS && !STATE.city) issueCounts(top);
   const tops = (b.topics || []).filter((t) => TOPICS[t]).map((t) => `<a href="${esc(viewHref(`topics=${t}`))}" data-topiclink="${esc(t)}">${esc(TOPICS[t])}</a>`);
   const line = (head, xs) => (xs.length ? `<span class="wbt"><b>${head}:</b> ${xs.join(' <span class="sep" aria-hidden="true">·</span> ')}</span>` : "");
@@ -12020,9 +12022,22 @@ function syncIssue() {
   $("issueField").hidden = false;
   if (state.issue && !ISSUE_BILLS) loadIssues().then(() => { syncIssue(); render(); });
   if ($("issueSel").value !== (state.issue || "") && ISSUE_META) $("issueSel").value = state.issue || "";
+  // The issue's page for this state, /issues/<id>/<st>/, and for every state (2026-12-30, the owner: one link to the
+  // national page with "#va" after it, which that page didn't read, so Virginia's own page was out of reach). A state's
+  // page exists while it has bills on the issue (issues_site.py), as an issue in this menu does; one named by the
+  // address with none here gets the national page alone.
   const link = $("issueLink");
-  link.hidden = !state.issue || !!STATE.city;  // (a city's bills aren't on the national issue pages)
-  if (state.issue) link.href = `${siteTopUrl()}issues/${encodeURIComponent(state.issue)}/#${STATE.code}`;
+  link.hidden = !state.issue || !!STATE.city || !ISSUE_BILLS;  // (a city's bills aren't on the national issue pages; shown once the menu's data is in)
+  if (state.issue && ISSUE_BILLS) {
+    const all = `${siteTopUrl()}issues/${encodeURIComponent(state.issue)}/`, here = ISSUE_BILLS?.get(state.issue)?.size;
+    $("issueHere").textContent = STATE.name;
+    $("issueHere").href = `${all}${STATE.code}/`;
+    $("issueHere").hidden = !here;
+    link.firstChild.textContent = here ? "Issue page: " : "";
+    $("issueAll").previousSibling.textContent = here ? " · " : "";
+    $("issueAll").textContent = here ? "every state" : "This issue in every state ›";
+    $("issueAll").href = all;
+  }
 }
 function syncControls() {
   syncIssue();
