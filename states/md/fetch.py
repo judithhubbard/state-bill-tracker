@@ -123,10 +123,12 @@ def member(code, house):
     comms = re.search(r"\| Committee Assignment\(s\) \| (.+?) \| Annapolis Info", t)
     phone = re.search(r"Annapolis Info .*?Phone (\d{3}-\d{3}-\d{4})", t)
     email = next((e for e in re.findall(r"mailto:([\w.+-]+@(?:senate|house)\.maryland\.gov)", page) if ".Ind@" not in e), None)
+    # (The member's portrait: <img class="rounded details-page-image-padding" src="/2027RS/images/attar02.jpg">, 2026-12-30.)
+    pic = re.search(r'<img class="rounded[^"]*" src="(/\d{4}RS/images/[^"]+\.(?:jpg|jpeg|png))"', page, re.I)
     return {"code": code, "house": house, "name": m.group(2).strip(), "district": field("District"), "county": field("County"),
             "party": field("Party"), "committees": [c.strip() for c in comms.group(1).split("|")] if comms else [],
             "phone": phone.group(1) if phone else "", "email": email,
-            "url": f"{SITE}/mgawebsite/Members/Details/{code}"}
+            "url": f"{SITE}/mgawebsite/Members/Details/{code}", "image": SITE + pic.group(1) if pic else None}
 
 
 def members():

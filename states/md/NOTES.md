@@ -257,3 +257,7 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   (it doesn't now; load() would leave them out of it). Their roll calls are numbered on with the year's under the year's
   address (House 1730-1756), so roll_calls()'s files already have them; the walk goes on for a month after a special session.
   states/md/ballot_results.json's key is the number on the page ("2026:HBXA2100"). Committee votes aren't read.
+
+- **Photos from the member pages (2026-12-30):** fetch.py's `member()` keeps each page's portrait ("/2027RS/images/attar02.jpg"
+  on mgaleg.maryland.gov, the files Open States links, year folders and all); contacts.py uses it. The pages are read once a
+  day already, so no requests are added.

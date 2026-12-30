@@ -44,7 +44,7 @@ def build(session):
             people[sid] = {
                 "name": m["name"], "key": name_key(m["name"]), "id": m["code"], "party": PARTY.get(m["party"], m["party"]),
                 "email": m.get("email"), "form": None, "phone": phone or None, "phones": [["Annapolis", phone]] if phone else [],
-                "url": m["url"], "image": None, "office": "", "position": None,
+                "url": m["url"], "image": m.get("image") or None, "office": "", "position": None,
                 "places": f"District {m['district']} ({m['county']})" if h == "H" else m["county"], "dataName": data_name,
             }
             for c in m.get("committees") or []:
