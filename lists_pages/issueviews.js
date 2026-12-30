@@ -123,16 +123,17 @@ const IV = (() => {
   }
 
   // The column and the phone's menu, from the groups drawn in main (two or more).
-  function sideNav(box, main) {
+  function sideNav(box, main, label = "This session") {
     const secs = $$(":scope > .vgrp", main).map((s) => [s.id, s.querySelector("h2").firstChild.textContent.trim().replace(/ (?:this session|for next session)$/, ""), s.querySelector("h2 small")?.textContent || ""]);
     if (secs.length < 2) { box.append(main); return; }
     const lay = document.createElement("div");
     lay.className = "vlay";
-    lay.innerHTML = `<nav class="vcol" aria-label="This session's groups"><p class="yl-sh">This session</p><div class="yl-secl">${secs.map(([id, t, c]) => `<button type="button" class="yl-sec" data-jump="${id}"><span class="yl-st">${esc(t)}</span><span class="yl-sn">${esc(c)}</span></button>`).join("")}</div></nav>`;
+    lay.innerHTML = `<nav class="vcol" aria-label="${esc(label)}"><p class="yl-sh">${esc(label)}</p><div class="yl-secl">${secs.map(([id, t, c]) => `<button type="button" class="yl-sec" data-jump="${id}"><span class="yl-st">${esc(t)}</span><span class="yl-sn">${esc(c)}</span></button>`).join("")}</div></nav>`;
     const sel = document.createElement("select");
     sel.className = "secsel vjump";
-    sel.setAttribute("aria-label", "Jump to a group");
-    sel.innerHTML = `<option value="">Jump to a group\u2026</option>${secs.map(([id, t, c]) => `<option value="${id}">${esc(t)} (${esc(c)})</option>`).join("")}`;
+    const to = label === "Years" ? "Jump to a year" : "Jump to a group";
+    sel.setAttribute("aria-label", to);
+    sel.innerHTML = `<option value="">${to}\u2026</option>${secs.map(([id, t, c]) => `<option value="${id}">${esc(t)} (${esc(c)})</option>`).join("")}`;
     main.prepend(sel);
     lay.append(main);
     box.append(lay);
@@ -149,12 +150,34 @@ const IV = (() => {
   }
   // The group in view, marked in the column; the column just under the bar.
   function spy() {
-    const col = $(".vcol");
+    const col = $(".iview:not([hidden]) .vcol");
     if (!col) return;
     col.style.top = `${bar.offsetHeight + 12}px`;
     let at = "";
-    for (const s of $$("#v-session .vgrp")) if (s.getBoundingClientRect().top <= bar.offsetHeight + 40) at = s.id;
+    for (const s of $$(".iview:not([hidden]) .vgrp")) if (s.getBoundingClientRect().top <= bar.offsetHeight + 40) at = s.id;
     for (const b of $$(".yl-sec", col)) { const on = b.dataset.jump === at; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }
+  }
+  // A state's own page, All years and Laws passed (2026-12-30, the owner: All years lost This session's column and summary,
+  // and the page reflowed): the bills by year, newest first (a law by the year it became law, a bill by the year it was
+  // introduced), each year a group in the column, as This session's groups are.
+  function byYears(box, lis, pre, what, yearOf) {
+    box.innerHTML = "";
+    const main = document.createElement("div");
+    main.className = "vmain";
+    if (!lis.length) { main.innerHTML = `<p class="vnone">No ${what} ${filtered() ? "match these choices" : "on this issue yet"}.</p>`; box.append(main); return; }
+    const by = new Map();
+    for (const li of lis) { const y = yearOf(li) || "?"; if (!by.has(y)) by.set(y, []); by.get(y).push(li); }
+    const rank = (li) => (li.dataset.stage === "5" ? 9 : +li.dataset.stage);
+    for (const y of [...by.keys()].sort((a, b) => b.localeCompare(a))) {
+      const these = by.get(y).sort((a, b) => rank(b) - rank(a) || date(b).localeCompare(date(a)));
+      const sec = document.createElement("section");
+      sec.className = "vgrp";
+      sec.id = `vy-${pre}-${y}`;
+      sec.innerHTML = `<h2>${esc(y)} <small>${these.length}</small></h2>`;
+      sec.append(list(these, `${pre}${y}`, false));
+      main.append(sec);
+    }
+    sideNav(box, main, "Years");
   }
   function laws(box, lis, me) {
     box.innerHTML = "";
@@ -238,9 +261,23 @@ const IV = (() => {
       + `<div class="sbar" role="img" aria-label="${SUMK.map(([g, w]) => `${k(g)} ${w}`).join(", ")}">${SUMK.filter(([g]) => k(g)).map(([g, w]) => `<span data-g="${g}" class="k-${g}" style="flex-grow:${k(g)}" title="${k(g).toLocaleString()} ${w}"></span>`).join("")}</div>`
       + `<p class="skey">${SUMK.filter(([g]) => k(g)).map(([g, w]) => `<a href="#" data-g="${g}"><i class="k-${g}"></i><b>${k(g).toLocaleString()}</b> ${w}${g === "l" && inside ? ` <span class="inl">(${inside} inside another bill)</span>` : ""}</a>`).join("")}</p>`;
   }
+  // All years on a state's page: how its bills ended, as one bar ("Since 2015: 26 bills in Virginia"), like This session's.
+  const SUMA = [["l", "became law"], ["v", "sent to the voters"], ["m", "still moving"], ["t", "vetoed"], ["x", "didn\u2019t become law"]];
+  function summaryAll(lis) {
+    let box = $("#isum");
+    if (!box) { box = document.createElement("div"); box.id = "isum"; box.className = "isum"; $(".lede").after(box); }
+    box.hidden = !lis.length;
+    if (box.hidden) return;
+    const g = (li) => (li.dataset.stage === "5" ? "l" : li.dataset.stage === "6" ? "t" : li.dataset.g === "v" ? "v" : li.dataset.g && "dmwp".includes(li.dataset.g) ? "m" : "x");
+    const k = (c) => lis.filter((li) => g(li) === c).length;
+    const yr = typeof YSEL !== "undefined" && YSEL !== "all" ? `In ${YSEL}` : `Since ${$("#yearSel option[value]:last-child")?.textContent || "2015"}`;
+    box.innerHTML = `<p class="sh">${esc(yr)}: <b>${pl(lis.length, "bill")}</b> ${where(lis)}</p>`
+      + `<div class="sbar" role="img" aria-label="${SUMA.map(([c, w]) => `${k(c)} ${w}`).join(", ")}">${SUMA.filter(([c]) => k(c)).map(([c, w]) => `<span class="k-${c}" style="flex-grow:${k(c)};cursor:default" title="${k(c).toLocaleString()} ${w}"></span>`).join("")}</div>`
+      + `<p class="skey">${SUMA.filter(([c]) => k(c)).map(([c, w]) => `<span><i class="k-${c}"></i><b>${k(c).toLocaleString()}</b> ${w}</span>`).join("")}</p>`;
+  }
   function sentence(me) {
     if (!facts) return;
-    if (VIEW !== "session" && $("#isum")) $("#isum").hidden = true;
+    if (VIEW !== "session" && !(VIEW === "all" && ONE) && $("#isum")) $("#isum").hidden = true;
     if (VIEW === "session") {
       const lis = rows().filter((li) => li.dataset.g && passes(li)), k = (g) => lis.filter((li) => li.dataset.g === g).length;
       const one = $("#stsel").value;
@@ -251,7 +288,10 @@ const IV = (() => {
     } else if (VIEW === "laws") {
       const lis = rows().filter((li) => li.dataset.stage === "5" && passes(li));
       facts.textContent = lis.length ? `Since ${$("#yearSel option[value]:last-child")?.textContent || "2015"}, ${pl(lis.length, "law")} ${where(lis)}, newest first.` : "No laws yet.";
-    } else facts.textContent = "";  // (All years: the panel beside the map says it; the page's own sentence stays for link previews.)
+    } else {
+      facts.textContent = "";  // (All years: the panel beside the map says it; the page's own sentence stays for link previews.)
+      if (ONE) summaryAll(rows().filter((li) => passes(li)));  // (a state's page has no map: the bar says it)
+    }
   }
   // All years with one state chosen: that state's bills by the year each was introduced, beside the map (instead of the
   // country's counts), laws in green (2026-12-04, the owner).
@@ -283,12 +323,20 @@ const IV = (() => {
     }
     $("#v-session").hidden = VIEW !== "session";
     $("#v-laws").hidden = VIEW !== "laws";
-    $("#v-all").hidden = VIEW !== "all";
+    // (A state's page: All years drawn by year in its own box, the page's list kept as the rows' source, hidden.)
+    let yv = $("#v-years");
+    if (ONE && !yv) { yv = document.createElement("div"); yv.id = "v-years"; yv.className = "iview"; $("#v-all").before(yv); }
+    $("#v-all").hidden = VIEW !== "all" || !!ONE;
+    if (yv) yv.hidden = VIEW !== "all";
     $(".yrw").hidden = VIEW !== "all";
     const me = mine();
     if (VIEW === "session") session($("#v-session"), rows().filter((li) => li.dataset.g && passes(li)), me);
-    if (VIEW === "laws") laws($("#v-laws"), rows().filter((li) => li.dataset.stage === "5" && passes(li)), me);
-    if (VIEW === "all") oneState();
+    if (VIEW === "laws") {
+      const ls = rows().filter((li) => li.dataset.stage === "5" && passes(li));
+      if (ONE) byYears($("#v-laws"), ls, "l", "laws", (li) => (li.dataset.d || "").slice(0, 4)); else laws($("#v-laws"), ls, me);
+    }
+    if (VIEW === "all" && ONE) byYears(yv, rows().filter((li) => passes(li)), "a", "bills", (li) => li.dataset.y || (li.dataset.d || "").slice(0, 4));
+    else if (VIEW === "all") oneState();
     else { const pn = $("#panel"), vo = $("#vone"); if (pn) pn.hidden = true; if (vo) vo.hidden = true; }
     chips();
     sentence(me);
@@ -376,7 +424,7 @@ const IV = (() => {
   document.addEventListener("click", (e) => { const b = e.target.closest(".vcol [data-jump]"); if (b) jump(b.dataset.jump); });
   document.addEventListener("change", (e) => { if (e.target.matches(".vjump") && e.target.value) { const id = e.target.value; e.target.value = ""; jump(id); } });
   let SPY = 0;
-  addEventListener("scroll", () => { if (!SPY && VIEW === "session") SPY = requestAnimationFrame(() => { SPY = 0; spy(); }); }, { passive: true });
+  addEventListener("scroll", () => { if (!SPY && $(".iview:not([hidden]) .vcol")) SPY = requestAnimationFrame(() => { SPY = 0; spy(); }); }, { passive: true });
   // The bar's Follow: the button beside the title (lists_pages/issuefollow.js), shown here once the title is out of view.
   $(".ibfol").addEventListener("click", () => $("#ifollow button.fb")?.click());
   const stuck = () => bar.classList.toggle("stuck", bar.getBoundingClientRect().top <= 0.5 && scrollY > 40);

@@ -406,7 +406,7 @@ ul.bills li.emb .lite p.lnote { margin: 0; font-size: 13px; color: var(--ink-2);
 .isum .k-x { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink-2) 14%, transparent) 0 4px, color-mix(in srgb, var(--ink-2) 26%, transparent) 4px 6px); }
 .isum .skey .inl { opacity: .8; }
 .isum .skey { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 7px 0 0; font-size: 14px; color: var(--ink-2); }
-.isum .skey a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.isum .skey a, .isum .skey > span { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 .isum .skey a:hover { color: var(--ink); text-decoration: underline; }
 .isum .skey i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; }
 .isum .skey b { color: var(--ink); font-weight: 700; }

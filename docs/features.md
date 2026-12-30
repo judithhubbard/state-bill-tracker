@@ -2689,6 +2689,13 @@ and the national page sends an old "#va" link to va/ (where the state has a page
 or only the chosen state's; the footer says "States' bills for one city or county are left out", since the cities' own
 bills are listed. The state pages are in the sitemap with their own titles ("Virginia bills on data centers").
 
+On a state's issue page, All years lost This session's summary bar and column and the page reflowed (the owner, the same
+day). Now All years and Laws passed there list the bills by year, newest first (a law by the year it became law, a bill
+by the year it was introduced), with a Years column (a "Jump to a year" menu on a phone), and All years has a bar of how
+they ended: "Since 2015: 26 bills in Virginia", became law, sent to the voters, still moving, vetoed, didn't become law
+(issueviews.js's `byYears()` and `summaryAll()`; the page's own list stays, hidden, as the rows' source and for readers
+without scripts). The national page's views are as they were (the map is its summary).
+
 ## Small councils, search words and issue filters (the owner, 2026-12-24)
 
 - **A small body's Statistics are tables, not pictures** (tracker.html's `smallBody()`, 15 members or fewer: Seattle, DC).
