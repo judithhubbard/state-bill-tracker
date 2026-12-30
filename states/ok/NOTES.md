@@ -102,7 +102,15 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
 - **Photos (2026-11-22):** the House's own from its roster page (www.okhouse.gov/representatives, no robots.txt): the
   page data lists every member's district and portrait; the 400x500 "small" size is used (about 35 KB). The Senate's site
   (oksenate.gov) answers its pages with a script challenge (Sucuri), so its roster isn't read; Open States' links to its
-  photo files (/sites/default/files/, allowed) still load and are copied small.
+  photo files (/sites/default/files/, allowed) still load and are copied small. **Since 2026-12-30 the Senate's own
+  roster** from its accessible site (accessible.oksenate.gov/senators, the same Drupal files, no challenge): contacts.py
+  `senate_members()` reads each senator's name, district, party (the photo's "r"/"d" mark) and photo every run (one
+  request), and their page (/senators/<slug>) for the Capitol phone and room when the last copy lacks one or a month
+  has passed (3 s apart, at most 90 s a run; data/ok/senate_pages.json). It replaces Open States' Senate (and the
+  hand-made elected_2026.json) for the sitting Legislature; emails stay Open States' (the pages give a form). On
+  2026-12-30: 48 senators (R 40, D 8), the 2026 winners in seats 17, 18, 24, 26, 32, 34 and 38 (24 was empty in the local
+  copy); the 4 to 7 senators whose only photo was Ballotpedia's (Reinhardt, Wingard, McIntosh, Sacchieri, Mann, Nice,
+  Grellner) now have the Senate's.
 - **Prefiled bills (2026-11-23).** LegiScan gives each prefiled bill its "First Reading" and "Authored by" lines on the day
   the session opens (HB 1001 of 2027, filed November 4, 2026: "2027-02-01 First Reading"). The shared reader
   (legiscan_convert.py's `bills()`) leaves out lines dated after today; until then the bill has no history and settle()
