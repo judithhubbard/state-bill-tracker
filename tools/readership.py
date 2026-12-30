@@ -1150,7 +1150,15 @@ def main(a):
             sys.exit("no GOATCOUNTER_TOKEN (or ~/.goatcounter_token)")
         now = datetime.now(timezone.utc)
         end = now.strftime("%Y-%m-%dT%H:%M:%SZ")
-        gp = gc_people(tok, end)
+        try:
+            gp = gc_people(tok, end)
+        except RuntimeError as e:
+            # GoatCounter not answering (2026-12-30: its server reset every connection for hours): exit 75, and the
+            # workflow keeps the last page, failing only when none has been sent for six hours.
+            if re.search(r"urlopen error|timed out|Connection|HTTP 5\d\d", str(e)):
+                print(f"GoatCounter can't be reached: {e}", file=sys.stderr)
+                sys.exit(75)
+            raise
         gp["flows"] = gc_flows()
         cr = gc_crawlers(end)
         gs = gsc(now.astimezone(TZ).date() - timedelta(days=1))

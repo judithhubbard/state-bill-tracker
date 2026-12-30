@@ -305,6 +305,9 @@ The notes below are ny-bill-tracker's, copied as they were. They describe the co
   in KV (`readership:page`, left out of the lists backup's export) and shows it at
   https://statebilltracker.org/admin/readership/ only after the password (the Worker's READERSHIP_PASSWORD secret; a
   30-day cookie holding the password's hash, ten wrong tries an hour from one address). Never on the Pages site.
+  When GoatCounter can't be reached (2026-12-30: its server reset every connection, and each hourly run failed and
+  emailed the owner), readership.py exits 75 and the run keeps the last page with a warning; it fails only once the page
+  on the Worker is six hours old (the "GoatCounter down" step, from this workflow's runs).
   Going live:
   1. The owner sets the password: from lists_worker/, `npx -y wrangler@4.152.0 secret put READERSHIP_PASSWORD`.
   2. `gh secret set GOATCOUNTER_CRAWLERS_TOKEN < ~/.goatcounter_crawlers_token` (GOATCOUNTER_TOKEN and

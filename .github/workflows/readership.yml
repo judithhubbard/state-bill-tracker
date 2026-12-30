@@ -12,6 +12,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read   # (GoatCounter down: when the page was last sent, from this workflow's runs)
 concurrency:
   group: readership
   cancel-in-progress: false
@@ -24,7 +25,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: Build the page and send it to the Worker
+      - name: Build the page
+        id: build
         env:
           GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
           GOATCOUNTER_CRAWLERS_TOKEN: ${{ secrets.GOATCOUNTER_CRAWLERS_TOKEN }}
@@ -32,14 +34,45 @@ jobs:
           GSC_SERVICE_ACCOUNT: ${{ secrets.GSC_SERVICE_ACCOUNT }}
           ALERTS_STATS_KEY: ${{ secrets.ALERTS_STATS_KEY }}
           LISTS_ADMIN_TOKEN: ${{ secrets.LISTS_ADMIN_TOKEN }}
+        # (Exit 75: GoatCounter can't be reached; the last page stays: "GoatCounter down" below.)
+        run: |
+          set -uo pipefail
+          umask 077
+          code=0
+          python3 tools/readership.py "$RUNNER_TEMP/readership.html" || code=$?
+          if [ "$code" = 75 ]; then echo "down=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          exit "$code"
+      - name: Send the page to the Worker
+        if: steps.build.outputs.down != '1'
+        env:
+          LISTS_ADMIN_TOKEN: ${{ secrets.LISTS_ADMIN_TOKEN }}
         run: |
           set -euo pipefail
           if [ -z "$LISTS_ADMIN_TOKEN" ]; then echo "::error::LISTS_ADMIN_TOKEN secret missing"; exit 1; fi
           umask 077
-          python3 tools/readership.py "$RUNNER_TEMP/readership.html"
           printf 'Authorization: Bearer %s\n' "$LISTS_ADMIN_TOKEN" > "$RUNNER_TEMP/auth.txt"
           curl -sS --fail-with-body -X PUT -H @"$RUNNER_TEMP/auth.txt" -H "Content-Type: text/html; charset=utf-8" \
             -A "statebilltracker.org" --data-binary @"$RUNNER_TEMP/readership.html" \
             https://statebilltracker.org/admin/readership
           echo
           rm -f "$RUNNER_TEMP/auth.txt" "$RUNNER_TEMP/readership.html"
+      # GoatCounter not answering (2026-12-30: its server reset every connection for hours, and each hourly run failed and
+      # emailed the owner): a warning while the page on the Worker is under six hours old, a failure after. When it was
+      # last sent: the newest successful run whose send step ran (its old name included).
+      - name: GoatCounter down
+        if: steps.build.outputs.down == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          last=""
+          for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/readership.yml/runs?status=success&per_page=30" --jq '.workflow_runs[].id'); do
+            last=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" --jq '[.jobs[].steps[] | select((.name == "Send the page to the Worker" or .name == "Build the page and send it to the Worker") and .conclusion == "success") | .completed_at][0] // empty')
+            [ -n "$last" ] && break
+          done
+          hours=$(( ($(date +%s) - $(date -d "${last:-1970-01-01T00:00:00Z}" +%s)) / 3600 ))
+          if [ "$hours" -ge 6 ]; then
+            echo "::error::GoatCounter can't be reached, and the readership page was last sent ${last:-before the last 30 runs} ($hours hours ago)"
+            exit 1
+          fi
+          echo "::warning::GoatCounter can't be reached; the readership page sent $last ($hours hours ago) stays"
