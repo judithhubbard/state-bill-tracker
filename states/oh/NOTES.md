@@ -210,3 +210,9 @@ Assembly that needed it).
   fallback), and member_pages() reads the directory's page addresses. On 2026-12-29: 131 members, 129 with a photo (the
   two new members show a stand-in picture, left out); every 2025 member then had a photo, and the 13 Ballotpedia photos
   were gone. Only 3 page addresses changed against Open States' (Lampton, Caleb Stidham, Sean M. Hutson).
+
+- **Emails (2026-12-30):** still Open States' (130 of its 131 are the seat's mailbox, rep07@ohiohouse.gov and
+  sd08@ohiosenate.gov, padded to two digits; Senate district 3's is reynolds@ohiosenate.gov), with the seat's mailbox as
+  the fallback for a member it lacks. Neither house's site prints emails (contact forms only) and the API has none, so the
+  exceptions can't be checked against an official list. Indiana's the same way (h6@iga.in.gov; Open States has h06 for
+  district 6 and h58 for Wes Bennett in 57, unverified).

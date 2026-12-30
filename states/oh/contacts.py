@@ -5,7 +5,8 @@
   legislators.json, committees.json, committee_members.json, from states/oh/fetch.py). Seat ids "S:5", "H:63".
 - Emails and links to each member's page: Open States' public-domain file (data/oh/openstates_people.csv; decided
   2026-10-31, when the House's and Senate's sites turned automated requests away); matched by house, district and last
-  name. It has no phone numbers.
+  name. It has no phone numbers. A member it lacks gets the seat's mailbox (rep07@ohiohouse.gov, sd08@ohiosenate.gov),
+  the address all but one of its 131 had on 2026-12-30 (the sites print no emails, only contact forms).
 - Office phones and addresses: each member's own page on ohiohouse.gov or ohiosenate.gov (data/oh/member_pages.json,
   read by fetch.py's member_pages(); approved by the owner 2026-11-22).
 - Photos and the pages' addresses: the Legislature's House and Senate directories (data/oh/directory.json, from fetch.py's
@@ -71,7 +72,10 @@ def build(session):
         phones = [["Columbus", n] for n in info.get("phones", [])]
         people[sid] = {
             "name": name, "key": name_key(name), "id": m.get("lpid"), "party": PARTY.get(m.get("party"), ""),
-            "email": (o or {}).get("email") or None, "form": None,
+            # (Else the seat's mailbox, rep07@ohiohouse.gov or sd08@ohiosenate.gov: 130 of Open States' 131 addresses on
+            # 2026-12-30, the other a senator's own name; the sites themselves print none, only contact forms.)
+            "email": (o or {}).get("email") or (f"rep{int(m['district']):02d}@ohiohouse.gov" if h == "H" else f"sd{int(m['district']):02d}@ohiosenate.gov"),
+            "form": None,
             "phone": phones[0][1] if phones else None, "phones": phones,
             "url": page, "image": d.get("image") or (o or {}).get("image") or None, "office": info.get("office", ""),
             "position": None, "places": "", "dataName": last or name,
