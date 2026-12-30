@@ -479,7 +479,10 @@ def build(gp, cr, gs, em, now, span=None):
         uday[d] = max(uday.get(d, 0), k)
     back_wk = sum(n for d, n in back_days.items() if d >= week_from.isoformat())
     if whole:
-        glance.append(("Visitors this week", in_period("week", week_from), f"each browser once, since {short(week_from.isoformat())}", "who-came"))
+        # (The headline's visitors are the chosen range's, not this week's, 2026-12-30, the owner. GoatCounter counts a
+        # browser once a month at most, so a range over two months adds the months up.)
+        one_month = (first.year, first.month) == (today.year, today.month)
+        glance.append(("Visitors", in_period("month", first), "each browser once" if one_month else "each browser once a month, added up", "who-came"))
         tiles = [("Visitors this month", in_period("month", max(today.replace(day=1), first)), "each browser once"),
                  ("Came back this week", back_wk, "visitors seen earlier this month, once a day"),
                  ("Page visits", visits, "a person reading three pages is three")]
@@ -1010,17 +1013,13 @@ def build(gp, cr, gs, em, now, span=None):
     foot = (f"Before {short(first.isoformat())}, counted in other ways (and until Dec 14 with crawlers): "
             f"{gp['before']:,} page visits from Nov 21, left out above. From GoatCounter (two counters: people and crawlers), Google Search Console and "
             f"the email Worker’s own counts. Counts only: nothing here names a person.")
-    # (Two rows, 2026-12-29, the owner: who came and what they found, then what they did. Issue pages joined the first,
-    # 2026-12-30, and Email subscribers moved to the second, a thing people do: four and five, each row the full width,
-    # on a 60-column grid, so no tile is left alone on a row.)
-    seen_row = ["Visitors this week", "Visitors", "Bills opened", "Legislator pages", "Issue pages"]
-    did_row = ["Email subscribers", "Picked a side", "Saved something", "Contacted a lawmaker", "Contribute clicks"]
-    order = seen_row + did_row
+    # (Two rows of five, 2026-12-30, the owner: who came and what they found, then what they did; Issue pages added.)
+    order = ["Visitors", "Bills opened", "Legislator pages", "Issue pages", "Email subscribers",
+             "Picked a side", "Saved something", "Contacted a lawmaker", "Contribute clicks"]
     glance.sort(key=lambda t: order.index(t[0]) if t[0] in order else len(order))
-    rows = [[t for t in glance if t[0] in seen_row], [t for t in glance if t[0] not in seen_row]]
     parts.insert(0, '<div class="tiles glance">' + "".join(
-        f'<a class=tile style="grid-column:span {60 // len(row)}" href="#{h}"><div class=lab>{esc(lab)}</div><div class=big>{n:,}</div><div class=note>{esc(note)}</div></a>'
-        for row in rows for lab, n, note, h in row) + "</div>")
+        f'<a class=tile href="#{h}"><div class=lab>{esc(lab)}</div><div class=big>{n:,}</div><div class=note>{esc(note)}</div></a>'
+        for lab, n, note, h in glance) + "</div>")
     return lede, "\n".join(parts), foot
 
 
@@ -1087,7 +1086,7 @@ p{margin:0 0 12px}
 .note{color:var(--mute);font-size:13px;margin:0 0 12px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:8px 0 4px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-a.tile{color:inherit;text-decoration:none}a.tile:hover{border-color:var(--link,#4a7fc1)}.glance{margin:4px 0 28px;grid-template-columns:repeat(60,1fr);gap:10px}@media (max-width:560px){.glance{grid-template-columns:repeat(2,1fr)}.glance .tile{grid-column:auto!important}.glance .tile:last-child:nth-child(odd){grid-column:1/-1!important}}
+a.tile{color:inherit;text-decoration:none}a.tile:hover{border-color:var(--link,#4a7fc1)}.glance{margin:4px 0 28px;grid-template-columns:repeat(5,1fr);gap:10px}@media (max-width:560px){.glance{grid-template-columns:repeat(2,1fr)}.glance .tile:last-child:nth-child(odd){grid-column:1/-1}}
 /* (The headline tiles' labels all two lines tall, so the numbers line up: "Bills opened" fits on one, 2026-12-21, the owner.) */
 .glance .lab{line-height:1.35;min-height:2.7em}
 .warn{background:#fff4e0;border-left:4px solid #e08a00;padding:8px 12px;border-radius:4px}
