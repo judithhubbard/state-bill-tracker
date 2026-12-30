@@ -108,7 +108,7 @@ def events(text, ch, day):
 
     def add(bill, kind, action, pos, **kw):
         out.append(dict(bill=bill, ch=kw.pop("at", ch), date=kw.pop("on", day), kind=kind, action=action,
-                        section=section_at(heads, pos), **kw))
+                        section=section_at(heads, pos), pos=pos, **kw))
 
     # First reading: "SB 1187 − By Jett." / "HB 1161 − By Adams of the House and Coleman of the Senate." then the title.
     # (A House bill's first reading in the Senate comes under the House's message transmitting it; a shell bill's title
@@ -229,12 +229,18 @@ def events(text, ch, day):
         listed = bills_in(" ".join(x.group(1) for x in re.finditer(BILLS, msg)))
         # ("Announcing the passage of and returning engrossed measures, as amended: HBs 1022, 1084, 1166, Coauthored by
         # Senators Murdock, Bullard and Sacchieri, 1257, ...": each number, and the author change printed after it.)
-        lm = re.search(r"\b(HB|SB|HJR|SJR)s?\s+(\d.*)$", msg)
+        # (A list can go on to another kind: "HBs 1017, Coauthored by ... and 1052, and HCR 1009, Coauthored by ...".)
+        lm = re.search(r"\b" + KIND + r"s?\s+\d.*$", msg)
         if msg.startswith("Announcing") and lm:
-            listed = []
-            for x in re.finditer(r"(\d{1,4})((?:(?!\b\d{1,4}\b).)*)", lm.group(2)):
-                listed.append(lm.group(1) + x.group(1))
-                note = re.sub(r"^[,\s]+|[,.\s]+(?:and)?\s*$", "", x.group(2))
+            listed, kind = [], None
+            for x in re.finditer(r"\b(" + KIND + r")s?\b|\b(\d{1,4})\b((?:(?!\b\d{1,4}\b|\b" + KIND + r"s?\b).)*)", lm.group(0)):
+                if x.group(1):
+                    kind = x.group(1)
+                    continue
+                if kind not in ("HB", "SB", "HJR", "SJR"):
+                    continue
+                listed.append(kind + x.group(2))
+                note = re.sub(r"^[,\s]+|[,.\s]+(?:and)?\s*$", "", x.group(3))
                 if re.match(r"(?:Co)?[Aa]uthored|Remove", note):
                     for part in re.split(r";\s*", note):
                         add(listed[-1], "authors", part, pos)
@@ -249,7 +255,7 @@ def events(text, ch, day):
                 continue
             for b in listed:
                 if then.group(1):
-                    add(b, "returned", f"Signed, returned to {then.group(2)}", pos)
+                    add(b, "returned", f"Signed, returned to {then.group(2)}" if ch == "H" else f"Enrolled measure signed, returned to {then.group(2)}", pos)
                 elif then.group(3):
                     add(b, "enrollment", "Referred for enrollment", pos)
                 else:
@@ -314,6 +320,8 @@ def events(text, ch, day):
     if ch == "S":
         for v in SJ.parse(text)["floor"]:
             q = v.get("question") or ""
+            if "notwithstanding" in q.lower():
+                continue  # (read below, with the House's)
             res = v.get("result") or ""
             c = v.get("counts") or {}
             kind = "passed" if res in ("passed", "was adopted", "were adopted", "carried") else "failed"
@@ -331,6 +339,21 @@ def events(text, ch, day):
             add(m.group(1) + m.group(2), "passed" if m.group(6) == "passed" else "failed",
                 f"{m.group(3).capitalize()} Reading, {what} {m.group(6)}: Ayes: {ay.group(1) if ay else '?'} Nays: {na.group(1) if na else 0}",
                 m.start(), reading=m.group(3))
+    # Veto overrides: "Senator Weaver moved that HB 1137 become law notwithstanding the veto of the Governor, which motion
+    # was declared adopted upon roll call as follows:"; the House: "Representative Kannady moved that HB 2769 become law
+    # notwithstanding the veto of the Governor. The roll was ordered called and resulted as follows:". Without a result
+    # printed, two-thirds of the members (68 of 101, 32 of 48) decide it.
+    for m in re.finditer(r"moved\s+that\s+(?:Enrolled\s+)?" + B + r"\s+become\s+law\s+notwithstanding\s+the\s+(?:veto|objections?)\s+of\s+the\s+Governor"
+                         r"(?:,\s+which\s+motion\s+was\s+(?:declared\s+)?(adopted|lost|failed))?.{0,120}?as\s+follows:(.{0,3500}?)(?:\n\s*\n(?=\s*(?:In accordance|The |Representative|Senator|[A-Z]{5,}))|\Z)", t, re.S):
+        ay = re.search(r"Aye:.*?--\s*(\d+)\.", m.group(4), re.S)
+        na = re.search(r"Nay:.*?--\s*(\d+)\.", m.group(4), re.S)
+        if not ay:
+            continue
+        ayes, nays = int(ay.group(1)), int(na.group(1)) if na else 0
+        res = m.group(3) or re.search(r"(?:motion|measure)\s+(?:was\s+)?(?:declared\s+)?(adopted|failed|lost)", t[m.end():m.end() + 300])
+        res = res if isinstance(res, str) or res is None else res.group(1)
+        won = res == "adopted" if res else ayes >= (68 if ch == "H" else 32)
+        add(m.group(1) + m.group(2), "override", f"Veto {'overridden' if won else 'sustained'}: Ayes: {ayes} Nays: {nays}", m.start())
     # Conference and the other house's amendments.
     for m in re.finditer(r"moved\s+adoption\s+of\s+the\s+(Joint|Conference)\s+Committee\s+Report\s+on\s+" + B + r",?\s+which\s+motion\s+was\s+declared\s+adopted", t):
         add(m.group(2) + m.group(3), "conference", f"{'JCR' if m.group(1) == 'Joint' else 'CCR'} adopted", m.start())
@@ -364,6 +387,7 @@ KINDS = [
     ("enrolled", r"^Enrolled(?:, signed,)? to "),
     ("governor_sent", r"^Sent to Governor"),
     ("governor", r"^(?:Approved by Governor|Vetoed|Becomes law without)"),
+    ("override", r"^Veto (?:overridden|sustained)"),
     ("conference", r"^(?:\d+ )?(?:CCR|JCR) (?:adopted|submitted)"),
 ]
 
@@ -408,13 +432,27 @@ def next_committees(ev):
     Education Committee then to Appropriations Committee", then "Reported Do Pass Education committee; CR filed":
     LegiScan's "Referred to Appropriations"), added to a bill's events."""
     key = lambda c: re.sub(r"\s+(?:Committee|committee)$", "", (c or "").strip()).lower()
-    queue, out = [], []
+    split = lambda cs: [key(c) for c in re.split(r"\s+then to\s+|\s+and\s+(?=Appropriations)", " then to ".join(cs))]
+    queue, out, reported = [], [], set()
     for e in sorted(ev, key=lambda e: e["date"]):
         if e["ch"] != "S":
             continue
+        new = split(e.get("committees") or [])
+        if e["kind"] == "reassigned" and not e.get("derived") and new and set(new) <= reported:
+            # ("SB 1192 – Withdrawn from Public Safety and Appropriations and referred to Public Safety", after Public
+            # Safety reported: the bill skips Appropriations for the floor, LegiScan's "Withdrawn from Appropriations
+            # committee" and "Placed on General Order".)
+            w = re.match(r"Withdrawn from (.+?);", e["action"])
+            rest = [c for c in split([w.group(1)]) if c not in reported] if w else []
+            e["kind"], e["action"] = "withdrawn", f"Withdrawn from {' and '.join(c.title() for c in rest) or 'the committee'} committee"
+            out.append(dict(e, kind="placed", action="Placed on General Order", derived=True))
+            queue = []
+            continue
         if e["kind"] in ("referred", "reassigned") and e.get("committees"):
-            queue = [key(c) for c in re.split(r"\s+then to\s+|\s+and\s+(?=Appropriations)", " then to ".join(e["committees"]))]
-        elif e["kind"] == "report" and queue and key(e.get("committee")) == queue[0]:
+            queue = new
+        elif e["kind"] == "report":
+            reported.add(key(e.get("committee")))
+        if e["kind"] == "report" and queue and key(e.get("committee")) == queue[0]:
             queue = queue[1:]
             if queue:
                 out.append(dict(e, kind="reassigned", action=f"Referred to {queue[0].title()}", derived=True))

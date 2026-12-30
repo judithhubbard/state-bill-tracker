@@ -63,7 +63,11 @@ HOUSE = L.HOUSE
 # "Constitution; Vote of the People; ...". Not "Joint Resolution; Article V United States Constitution; Congress; term
 # limits; application" (an application to Congress) or "calling a Constitutional Convention".
 AMENDMENT = re.compile(r"^(?:Joint resolution;\s*)?(?:Constitutional amendment|(?:the )?Oklahoma Constitution|Constitution)\b"
-                       r"|\bconstitutional amendment\b", re.I)
+                       r"|\bconstitutional amendment\b"
+                       # (The journals' long title, states/ok/official_source.py: "A Joint Resolution directing the Secretary
+                       # of State to refer to the people for their approval or rejection a proposed new Section 5 to Article
+                       # XIII-A of the Constitution of the State of Oklahoma; ...".)
+                       r"|\brefer to the people for their approval or rejection\b.{0,250}?\b(?:Constitution of the State of Oklahoma|Oklahoma Constitution)", re.I)
 # (2026-12-02: nor "Oklahoma Constitution; Article V Constitutional Conventions; procedures; filing.", HJR 1017 of 2023,
 # procedures for Oklahoma's delegates to a convention under Article V of the U.S. Constitution: it went to the governor
 # and was filed with the Secretary of State, never on a ballot, and was shown as an amendment going to the voters.)

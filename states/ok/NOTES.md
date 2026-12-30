@@ -321,8 +321,21 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   House's committee vote files, house_votes.py, have the recommendations), and "To Senate" after a veto override. Some
   steps the House Journal leaves unsaid are derived: "Referred for enrollment" when a bill's own house passes it again
   after the other house did; the Senate's "Referred to <next committee>" when the first of "X then to Y" reports.
-  Next: the official copy itself, in LegiScan's folder shape (as Maine's official_source.py), with the House's roll
-  call files, the Secretary of State's file for the Governor's actions and laws, and text links built by pattern.
+  **The official copy (states/ok/official_source.py, 2026-12-30):** the journals' steps, each bill's authors and long
+  title from its first reading, made into Open States' table shape and built by openstates_source.build() into
+  data/ok/official/<odd year>/ (LegiScan's folder shape); the roll calls come from convert.py's house_roll_calls() and
+  senate_roll_calls(), the Governor's actions after the session from the Secretary of State's file (settle_lines()).
+  Built every LegiScan job from the kept texts; the site still reads LegiScan's (SOURCE "legiscan"; finished
+  Legislatures stay on LegiScan's copy anyway, LEGISCAN_KEPT, so this matters from the 61st, February 2027).
+  `--compare 2025`: 5,758 of the 5,805 bills both copies hold have the same stage (99.2%); 36 of the 47 others are
+  Governor's actions after the session, which the Secretary of State's file (only on GitHub) supplies. Fixed on the way:
+  constitutional amendments are recognized by the long title too ("refer to the people for their approval or rejection
+  a proposed amendment ... of the Oklahoma Constitution", convert.py's AMENDMENT; it also catches HJR 1067 of 2025,
+  whose short title doesn't say so); veto overrides in both journals; the Senate's "Withdrawn from X and Appropriations
+  and referred to X" after X reported, which sends the bill to the floor. Gaps left: a bill rewritten in committee keeps
+  its first-reading title until the other house reads it (HJR 1076 of 2025, a placeholder turned amendment); the
+  Appropriations subcommittees' steps; texts' links; staff summaries; prefiled bills before the first day; sponsors
+  matched by family name only.
 - **House committee meetings from the House's data service (2026-12-30).** states/ok/house_agendas.py, every run of
   the LegiScan job after floor.py, asks cms.okhouse.gov/graphql (the Strapi service www.okhouse.gov's calendar draws;
   robots.txt the stock file, every line commented out; introspection off, so the query is the site's own: events with
