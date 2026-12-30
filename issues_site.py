@@ -264,25 +264,49 @@ h1 .h1st { color: var(--ink-2); font-weight: 700; }
 h1 .h1x { font: 600 14px/1 var(--body); color: var(--navy); background: none; border: 0; padding: 0 0 0 10px; text-decoration: underline; cursor: pointer; vertical-align: middle; }
 .note { color: var(--ink-2); font-size: 14px; }
 .note abbr { text-decoration: none; cursor: help; }
-/* The issues index (2026-12-03, the owner's choice, "option 4"): each group a soft tinted tile (three across on a wide
-   screen, one on a phone), its name a heading, its issues plain links. An issue's counts this year show quietly on
-   hover or keyboard focus as a small card just above the name, like the site's tips (over the row above, never the
-   name; nothing moves). A touch just opens the page. */
-.itools { display: none; margin: 0 0 24px; }
-.js .itools { display: block; }
-.itools input { font: inherit; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink);
-  width: 280px; max-width: 100%; }
-.groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px; }
-.groups section { --tint: color-mix(in srgb, var(--navy) 6%, var(--sheet)); background: var(--tint); border-radius: 14px; padding: 18px 20px 14px; min-width: 0; }
-.groups h2 { font: 700 20px/1.2 var(--display); letter-spacing: 0; text-transform: none; color: var(--ink); margin: 0 0 8px; }
+/* The issues index and each place's issues (/issues/ and /<st>/issues/, 2026-12-30, the owner; the tiles since 2026-12-03,
+   "option 4"): a place menu, a year picker and Find an issue over the issues by group, each group a soft tinted tile (two
+   across, one on a phone), each issue a row of aligned numbers: its bills that year, the states with any (the index
+   only) and the laws; the issues with none that year on a quiet line under the tile. */
+.stools { display: none; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 0 0 24px; }
+.js .stools { display: flex; }
+.stools input { font: inherit; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink);
+  width: 240px; max-width: 100%; }
+.place { position: relative; display: inline-block; }
+.place select { font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px;
+  padding: 6px 30px 6px 12px; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.place::after { content: ""; position: absolute; right: 12px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border: solid var(--ink-2);
+  border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none; }
+.place select:focus-visible { outline: 3px solid var(--hover); outline-offset: 1px; }
+.yrs { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; font-size: 14px; max-width: 100%; }
+.yrs button { font: inherit; color: var(--ink-2); background: var(--sheet); border: 0; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+.yrs button + button { border-left: 1px solid var(--rule); }
+.yrs button[aria-pressed="true"] { background: var(--navy); color: var(--sheet); font-weight: 600; }
+.yrs button:focus-visible { outline: 3px solid var(--hover); outline-offset: -3px; }
+.groups { column-count: 2; column-gap: 20px; }
+.groups section { --tint: color-mix(in srgb, var(--navy) 6%, var(--sheet)); background: var(--tint); border-radius: 14px; break-inside: avoid;
+  margin: 0 0 20px; padding: 18px 22px 16px; min-width: 0; }
+.groups .th, .ilist a { display: grid; grid-template-columns: minmax(0, 1fr) 3.6em 3.2em; align-items: baseline; column-gap: 8px; }
+.groups.nat .th, .groups.nat .ilist a { grid-template-columns: minmax(0, 1fr) 3.6em 3.4em 3.2em; }
+.groups .th { margin: 0 0 6px; }
+.groups h2 { font: 700 20px/1.2 var(--display); letter-spacing: 0; text-transform: none; color: var(--ink); margin: 0; }
+.groups .th span { font: 600 12px/1 var(--body); color: var(--ink-2); text-align: right; letter-spacing: .02em; }
 .ilist { list-style: none; margin: 0; padding: 0; }
-.ilist a { position: relative; display: block; padding: 4px 0; color: var(--navy); text-decoration: none; font-size: 16px; line-height: 1.4; }
+.ilist a { padding: 5px 0; border-top: 1px solid color-mix(in srgb, var(--rule) 70%, transparent); color: var(--navy); text-decoration: none;
+  font-size: 16px; line-height: 1.4; }
+.ilist li:first-child a { border-top: 0; }
 .ilist a:hover .n { text-decoration: underline; }
-.ilist .c { display: none; position: absolute; z-index: 40; left: -8px; bottom: calc(100% - 2px); width: max-content; max-width: min(300px, 80vw);
-  padding: 4px 9px; border-radius: 6px; background: var(--sheet); color: var(--ink-2); border: 1px solid var(--rule); box-shadow: 0 4px 12px rgba(0,0,0,.12);
-  font: 400 12.5px/1.4 var(--body); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
-@media (hover: hover) { .ilist a:hover .c { display: block; } }
-.ilist a:focus-visible .c { display: block; }
+.ilist .b, .ilist .s, .ilist .l { text-align: right; font-variant-numeric: tabular-nums; font-size: 15px; }
+.ilist .b { color: var(--ink); }
+.ilist .s { color: var(--ink-2); }
+.ilist .l { color: var(--law-ink); font-weight: 600; }
+.ilist .l.z { color: var(--rule); font-weight: 400; }
+.quiet { margin: 10px 0 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+.quiet a { color: var(--ink-2); }
+.quiet a:not([hidden]) ~ a:not([hidden])::before { content: "·"; display: inline-block; margin: 0 .45em; }
+@media (max-width: 760px) { .groups { column-count: 1; } .groups section { padding: 16px 16px 14px; } }
+@media (max-width: 560px) { .yrs { flex-wrap: nowrap; } .yrs button { padding: 6px 9px; } .yrs .pf { display: none; }
+  .groups.nat .th, .groups.nat .ilist a { grid-template-columns: minmax(0, 1fr) 3.6em 3.2em; } .groups .s { display: none; } }
 .inone { color: var(--ink-2); margin: 0 0 24px; }
 .tablewrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; font-size: 15px; }
@@ -2012,13 +2036,16 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
     # (The issue's feed, for browsers and feed readers that look for one in the page: feeds().)
     meta += (f'<link rel="alternate" type="application/rss+xml" title="{e(issue["name"])}: new bills in state legislatures" '
              f'href="{e(site_meta.root())}issues/{iid}/{one + ".xml" if one else "feed.xml"}">\n')
-    crumbs = (f'<p class="crumbs"><a href="{up}">State Bill Tracker</a> / <a href="../../">Issues</a> / <a href="../">{e(issue["name"])}</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>' if one
+    # (A state's page: Issues / Virginia, the state's issues, /va/issues/: 2026-12-30, the owner. The issue in every state
+    # is the foot's "All states".)
+    crumbs = (f'<p class="crumbs"><a href="{up}">State Bill Tracker</a> / <a href="../../">Issues</a> / <a href="{up}{one}/issues/">{e(place)}</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>' if one
               else f'<p class="crumbs"><a href="{up}">State Bill Tracker</a> / <a href="../">Issues</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>')
     others = ""
     if one:
         # The other places with bills on the issue, each its own page.
         rest = sorted((st for st in (all_names or {}) if st != one and st in (one_with or ())), key=lambda s: (s == "us", all_names[s]))
-        others = (f'<p class="note others" style="margin:28px 0 8px;line-height:1.7"><a href="../">&larr; All states</a>' + (" &middot; Other places: " + " &middot; ".join(
+        others = (f'<p class="note others" style="margin:28px 0 8px;line-height:1.7"><a href="../">&larr; {e(issue["name"])} in every state</a>'
+                  + f' &middot; <a href="{up}{one}/issues/">{e(place)}&rsquo;s other issues</a>' + (" &middot; Other places: " + " &middot; ".join(
             f'<a href="../{st}/">{e(all_names[st])}</a>' for st in rest) if rest else "") + "</p>")
     # (The list of every bill by state comes in list.html, then the scripts run: lazy.)
     late = '<script type="text/plain" class="ilate">' if lazy else "<script>"
@@ -2556,6 +2583,13 @@ RULES_CSS = """
 .rfind { margin: 0 0 18px; } .rfind input { width: min(420px, 100%); font: inherit; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink); }
 .rcard .ron { grid-column: 1 / -1; font-size: 13.5px; color: var(--ink-2); margin-top: 8px; } .rcard .ron a { color: var(--navy); }
 .rsrc { color: var(--ink-2); font-size: 13.5px; margin: 12px 0 0; max-width: 860px; }
+.rcard .rmorebtn { font: inherit; background: none; border: 0; padding: 0; color: var(--navy); cursor: pointer; }
+.rcard .rmorebtn::after { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 0 3px 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.rcard .rmorebtn[aria-expanded="true"]::after { transform: rotate(-135deg); margin-bottom: 0; }
+.rcard .rmore { grid-column: 1 / -1; margin: 12px 0 0; padding: 12px 14px; border-radius: 8px; background: color-mix(in srgb, var(--navy) 5%, var(--sheet)); font-size: 15px; line-height: 1.5; }
+.rcard .rmore p { margin: 0; max-width: 72ch; } .rcard .rmore p + p { margin-top: 8px; }
+.rcard .rmore .rk { display: block; font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--ink-2); margin-bottom: 2px; }
+.rcard .rmore .rwhen { color: var(--ink-2); font-size: 14px; } .rcard .rmore a { color: var(--navy); }
 @media (max-width: 560px) { .rcard { grid-template-columns: 1fr; } .rcard .due { grid-column: 1; grid-row: auto; justify-self: start; } }
 """
 
@@ -2575,10 +2609,22 @@ RULES_JS = """<script>
   }
   const cards = [...document.querySelectorAll(".rcard[data-doc]")];
   cards.forEach(draw);
+  const count = (path, title) => { try { window.goatcounter?.count?.({ path, title, event: true }); } catch (e) {} };
   document.addEventListener("click", (e) => {
     const li = e.target.closest(".rcard[data-doc]");
     if (!li) return;
     const o = read(), k = li.dataset.doc;
+    const more = e.target.closest(".rmorebtn");
+    if (more) {
+      const open = more.getAttribute("aria-expanded") !== "true", box = document.getElementById(more.getAttribute("aria-controls"));
+      more.setAttribute("aria-expanded", String(open));
+      more.textContent = open ? "Less" : "More";
+      if (box) box.hidden = !open;
+      if (open) count(`rules/more/${k}`, "Opened a rule's More");
+      return;
+    }
+    // (Who goes on to comment: the form is on regulations.gov, so the click is all the site sees. 2026-12-30.)
+    if (e.target.closest(".cbtn")) count(`rules/comment/${k}`, "Went to comment on a rule");
     if (e.target.closest("[data-did]")) {
       (o[k] ||= []).push({ id: Date.now(), d: day(), how: "Comment", who: li.dataset.who, title: li.dataset.title, due: li.dataset.due, href: location.pathname });
       write(o); draw(li);
@@ -2602,7 +2648,29 @@ def rule_on(r, up):
     return ('<span class="ron">On ' + " &middot; ".join(f'<a href="{up}issues/{i}/rules/">{e(_ISSUE_NAMES[i])}</a>' for i in r.get("issues", []) if i in _ISSUE_NAMES) + "</span>")
 
 
+def rule_more(r, closed=False):
+    """A rule's More (2026-12-30, the owner: "ways to allow users to expand these to see more"): the agency's own summary,
+    when it was proposed and how long comments were open, and the full notice. ("" when there's nothing more to say.)"""
+    if not (r.get("summary") or r.get("published")):
+        return "", ""
+    from datetime import date
+    when = ""
+    if r.get("published"):
+        when = f'Proposed {day(r["published"])}'
+        if r.get("due"):
+            n = (date.fromisoformat(r["due"]) - date.fromisoformat(r["published"])).days
+            when += f' &middot; {n} days for comments' if n > 0 else ""
+    url = r.get("url") or ""
+    box = (f'<div class="rmore" id="rm-{e(r["doc"])}" hidden>'
+           + (f'<p><span class="rk">The agency&rsquo;s summary</span>{e(r["summary"])}</p>' if r.get("summary") else "")
+           + (f'<p class="rwhen">{when}' + (f' &middot; <a href="{e(url)}">The full {"notice" if closed else "proposal"} &rsaquo;</a>' if url else "") + "</p>" if when or url else "")
+           + "</div>")
+    btn = f'<button type="button" class="rmorebtn" aria-expanded="false" aria-controls="rm-{e(r["doc"])}">More</button>'
+    return btn, box
+
+
 def rule_card(r, closed=False, on=""):
+    more, box = rule_more(r, closed)
     if closed:
         said, url = rule_fate(r)
         word = {"final": "How the agency answered comments", "withdrawn": "The notice"}.get(r.get("out") or "", "Read it")
@@ -2611,7 +2679,7 @@ def rule_card(r, closed=False, on=""):
         return (f'<li class="rcard closed" data-doc="{e(r["doc"])}" data-closed="1">'
                 f'<span class="ag">{e(r.get("agency") or "")}</span><span class="due shut">Comments closed {e(day(r["due"]))}</span>'
                 f'<span class="t"><a href="{e(r.get("url") or "")}">{e(r["title"])}</a></span>{why}'
-                f'<span class="ract"><span class="fate">{fate}</span><span class="rdidbox"></span></span>{on}</li>')
+                f'<span class="ract"><span class="fate">{fate}</span><span class="rdidbox"></span>{more}</span>{box}{on}</li>')
     due = day(r["due"]).rsplit(",", 1)[0] if r.get("due") else ""
     comment = f'https://www.regulations.gov/commenton/{r["regdoc"]}' if r.get("regdoc") else r["url"]
     n = r.get("comments")
@@ -2621,7 +2689,7 @@ def rule_card(r, closed=False, on=""):
             f'<span class="ag">{e(r["agency"])}</span><span class="due">Comments due {e(due)}</span>'
             f'<span class="t"><a href="{e(r["url"])}">{e(r["title"])}</a></span><span class="why">{e(r.get("line") or "")}</span>'
             f'<span class="ract"><a class="cbtn" href="{e(comment)}">Comment &rsaquo;</a><span class="rdidbox"></span>'
-            f'{f"<span class=cn>{seen}</span>" if seen else ""}</span>{on}</li>')
+            f'{f"<span class=cn>{seen}</span>" if seen else ""}{more}</span>{box}{on}</li>')
 
 
 def write_rules(site, issue):
@@ -2772,6 +2840,196 @@ def panel_row(iid, st, f, b):
             stage_text(b), int(is_part(iid, b))] + ([1] if f.get("light") else [])
 
 
+# The issues index (/issues/) and each place's issues (/<st>/issues/, "Virginia bills by issue"; 2026-12-30, the owner):
+# a place menu, a year picker (the years most states have in full, each a place met in, and All years) and the issues by
+# group, each with its bills and laws that year (the index: and the states with any), linked to the issue's page at that
+# year. The year the page opens on is drawn here, for search engines and readers without scripts; BY_ISSUE_JS redraws
+# the same for another year (#2025, #all). An issue with none that year is on a quiet line under its group.
+def by_issue_data(summary, st, name, years, thin_years, default, opened, pages_of):
+    shown = [y for y in years if y not in thin_years]
+    if st:
+        ys = [str(y) for y in shown if st in opened.get(str(y), ()) or any((s["y"].get(str(y), {}).get("by", {}).get(st) or [0, 0])[:2] != [0, 0] for s in summary)]
+        met = [int(y) for y, sts in opened.items() if y != "all" and st in sts]
+        first = min(met) if met else (int(ys[0]) if ys else default)
+    else:
+        ys, first = [str(y) for y in shown], years[0]
+    past = [y for y in ys if int(y) <= default]
+    start = str(default) if str(default) in ys else (past[-1] if past else (ys[0] if ys else "all"))
+    ys.append("all")
+    # (The sentence names issues in full, lowercased but for names like PFAS and Medicaid's: "voting and elections (58)".)
+    low = lambda x: x["name"] if x["name"][1:2].isupper() or x["id"] in ("medicaidwork", "popularvote") else x["name"][:1].lower() + x["name"][1:]
+    order = {g: k for k, g in enumerate(issues.GROUPS)}
+    items = []
+    for x in sorted(summary, key=lambda x: (order.get(x["group"], len(order)), x["name"].lower())):
+        c = {}
+        for y in ys:
+            v = x["y"].get(y) or {}
+            if st:
+                b = (v.get("by", {}).get(st) or [0, 0])[:2]
+                if b != [0, 0]:
+                    c[y] = b
+            elif v.get("bills") or v.get("laws"):
+                c[y] = [v.get("bills", 0), v.get("laws", 0), v.get("states", 0)]
+        items.append({"id": x["id"], "name": x["name"], "g": x["group"] if x["group"] in order else "Other", "s": low(x),
+                      "q": f'{x["name"]} {SHORT.get(x["id"], "")}'.lower(), "p": 1 if not st or st in pages_of.get(x["id"], ()) else 0, "c": c})
+    bills = "bills in Congress" if st == "us" else f"{name} bills"
+    return {"st": st, "name": name, "bills": bills, "years": ys, "start": start, "now": str(default), "first": first,
+            "groups": [g for g in [*issues.GROUPS, "Other"] if any(i["g"] == g for i in items)], "issues": items}
+
+
+def by_issue_href(d, i, y):
+    return (f'/issues/{i["id"]}/{d["st"]}/' if d["st"] and i["p"] else f'/issues/{i["id"]}/') + ("#all" if y == "all" else f"#all-{y}")
+
+
+def by_issue_tiles(d, y):
+    """The groups' tiles for year y (BY_ISSUE_JS's tiles() draws the same)."""
+    out, yr, nat = [], "any year" if y == "all" else y, not d["st"]
+    for g in d["groups"]:
+        xs = [i for i in d["issues"] if i["g"] == g]
+        has = [i for i in xs if y in i["c"]]
+        none = [i for i in xs if y not in i["c"]]
+        def row(i):
+            b, l, *n = i["c"][y]
+            return (f'<li data-q="{e(i["q"])}"><a href="{by_issue_href(d, i, y)}"><span class="n">{e(i["name"])}</span><span class="b">{b:,}</span>'
+                    + (f'<span class="s">{n[0]}</span>' if nat else "") + f'<span class="l{"" if l else " z"}">{f"{l:,}" if l else "&ndash;"}</span></a></li>')
+        out.append(f'<section><div class="th"><h2>{e(g)}</h2><span class="b">Bills</span>{"<span class=s>States</span>" if nat else ""}<span class="l">Laws</span></div>'
+                   + (f'<ul class="ilist">{"".join(row(i) for i in has)}</ul>' if has else "")
+                   + (f'<p class="quiet">None in {yr}: ' + "".join(f'<a href="{by_issue_href(d, i, y)}" data-q="{e(i["q"])}">{e(i["name"])}</a>' for i in none) + "</p>" if none else "")
+                   + "</section>")
+    return "".join(out)
+
+
+def by_issue_sentence(d, y):
+    """A place's sentence for year y: its three issues with the most bills and two with the most laws (BY_ISSUE_JS's
+    sentence() says the same)."""
+    c = lambda i, k: i["c"].get(y, [0, 0])[k]
+    top = lambda k, m: sorted([i for i in d["issues"] if c(i, k)], key=lambda i: (-c(i, k), i["name"].lower()))[:m]
+    def named(xs, k):
+        w = [f'{i["s"]} ({c(i, k):,})' for i in xs]
+        return ", ".join(w[:-1]) + " and " + w[-1] if len(w) > 1 else w[0]
+    bs, ls = top(0, 3), top(1, 2)
+    if not bs:
+        return f'No {d["bills"]} on these issues {"yet" if y == "all" else "in " + y}.'
+    when = (f'Since {d["first"]}, the most {d["bills"]} were on' if y == "all" else f'Of the {d["bills"]} prefiled for {y}, the most are on' if int(y) > int(d["now"])
+            else f'In {y}, the most {d["bills"]} were on' if int(y) < int(d["now"]) else f'In {y}, the most {d["bills"]} are on')
+    return f"{when} {named(bs, 0)}." + (f" The most became law on {named(ls, 1)}." if ls else "")
+
+
+def by_issue_body(d, names):
+    """The place menu, year picker and Find box, then the tiles."""
+    order = sorted([k for k in names if k != "us"], key=lambda k: names[k]) + (["us"] if "us" in names else [])
+    menu = ('<label class="place"><select id="place" aria-label="State" autocomplete="off">'
+            + f'<option value=""{"" if d["st"] else " selected"}>Every state</option>'
+            + "".join(f'<option value="{k}"{" selected" if k == d["st"] else ""}>{e(names[k])}</option>' for k in order) + "</select></label>")
+    label = lambda y: "All years" if y == "all" else f'{y}<span class="pf"> (prefiled)</span>' if int(y) > int(d["now"]) else y
+    btns = "".join(f'<button type="button" data-y="{y}" aria-pressed="{str(y == d["start"]).lower()}">{label(y)}</button>' for y in d["years"])
+    return (f'<script>document.documentElement.classList.add("js")</script>\n'
+            f'<div class="stools">{menu}<div class="yrs" role="group" aria-label="Year">{btns}</div>'
+            '<input id="find" type="search" placeholder="Find an issue" aria-label="Find an issue" autocomplete="off"></div>\n'
+            '<p class="inone" id="none" hidden>No issue by that name.</p>\n'
+            f'<div class="groups{"" if d["st"] else " nat"}" id="sg">{by_issue_tiles(d, d["start"])}</div>')
+
+
+def by_issue_script(d):
+    return ('<script id="sdata" type="application/json">' + json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+            + "</script>\n" + BY_ISSUE_JS)
+
+
+def by_issue_page(d, names):
+    st, name = d["st"], d["name"]
+    h1 = "Bills in Congress by issue" if st == "us" else f"{name} bills by issue"
+    said = by_issue_sentence(d, d["start"])
+    desc = f'{said} Each issue&rsquo;s bills and laws, year by year since {d["first"]}.'.replace("&rsquo;", "\u2019")
+    meta = site_meta.tags(f"{h1} · State Bill Tracker", desc, site_meta.root() + f"{st}/issues/", image=site_meta.root() + f"cards/{st}.png",
+                          alt=f"{name} · State Bill Tracker") + site_meta.analytics()
+    return HEAD.format(title=e(f"{h1} · State Bill Tracker"), desc=e(desc), css=css(), meta=meta) + f"""
+<p class="crumbs"><a href="/">State Bill Tracker</a> / <a href="/issues/">Issues</a> / <a href="/{st}/">{e(name)}</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>
+<h1>{e(h1)}</h1>
+<p class="lede" id="slede">{e(said)}</p>
+{by_issue_body(d, names)}
+<footer><a href="/about/">About</a> &middot; <a href="{site_meta.SUPPORT}">Support this site</a></footer>
+</main>
+{by_issue_script(d)}
+</body>
+</html>
+"""
+
+
+BY_ISSUE_JS = """<script>
+// The place menu, the year picker and Find an issue (issues_site.py's by_issue_page(): the page as built shows the year it
+// opens on; tiles() and sentence() draw the same as by_issue_tiles() and by_issue_sentence() for another).
+(() => {
+  const D = JSON.parse(document.getElementById("sdata").textContent);
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const n = (x) => x.toLocaleString("en-US");
+  const and = (w) => (w.length > 1 ? w.slice(0, -1).join(", ") + " and " + w[w.length - 1] : w[0] || "");
+  const href = (i, y) => (D.st && i.p ? `/issues/${i.id}/${D.st}/` : `/issues/${i.id}/`) + (y === "all" ? "#all" : `#all-${y}`);
+  function tiles(y) {
+    const yr = y === "all" ? "any year" : y;
+    return D.groups.map((g) => {
+      const xs = D.issues.filter((i) => i.g === g), has = xs.filter((i) => i.c[y]), none = xs.filter((i) => !i.c[y]);
+      const row = (i) => {
+        const [b, l, s] = i.c[y];
+        return `<li data-q="${esc(i.q)}"><a href="${href(i, y)}"><span class="n">${esc(i.name)}</span><span class="b">${n(b)}</span>`
+          + (D.st ? "" : `<span class="s">${s}</span>`) + `<span class="l${l ? "" : " z"}">${l ? n(l) : "&ndash;"}</span></a></li>`;
+      };
+      return `<section><div class="th"><h2>${esc(g)}</h2><span class="b">Bills</span>${D.st ? "" : "<span class=s>States</span>"}<span class="l">Laws</span></div>`
+        + (has.length ? `<ul class="ilist">${has.map(row).join("")}</ul>` : "")
+        + (none.length ? `<p class="quiet">None in ${yr}: ` + none.map((i) => `<a href="${href(i, y)}" data-q="${esc(i.q)}">${esc(i.name)}</a>`).join("") + "</p>" : "")
+        + "</section>";
+    }).join("");
+  }
+  function sentence(y) {
+    const c = (i, k) => (i.c[y] || [0, 0])[k];
+    const top = (k, m) => D.issues.filter((i) => c(i, k)).sort((a, b) => c(b, k) - c(a, k) || a.name.toLowerCase().localeCompare(b.name.toLowerCase())).slice(0, m);
+    const named = (xs, k) => and(xs.map((i) => `${esc(i.s)} (${n(c(i, k))})`));
+    const bs = top(0, 3), ls = top(1, 2);
+    if (!bs.length) return `No ${esc(D.bills)} on these issues ${y === "all" ? "yet" : "in " + y}.`;
+    const when = y === "all" ? `Since ${D.first}, the most ${esc(D.bills)} were on` : +y > +D.now ? `Of the ${esc(D.bills)} prefiled for ${y}, the most are on`
+      : +y < +D.now ? `In ${y}, the most ${esc(D.bills)} were on` : `In ${y}, the most ${esc(D.bills)} are on`;
+    return `${when} ${named(bs, 0)}.` + (ls.length ? ` The most became law on ${named(ls, 1)}.` : "");
+  }
+  // Find an issue: the rows and quiet names holding every word typed; a group with none left is hidden.
+  function narrow() {
+    const words = $("find").value.toLowerCase().trim().split(/ +/).filter(Boolean);
+    let any = false;
+    for (const sec of document.querySelectorAll("#sg section")) {
+      let shown = 0;
+      for (const el of sec.querySelectorAll("[data-q]")) {
+        const ok = words.every((w) => el.dataset.q.includes(w));
+        (el.closest("li") || el).hidden = !ok;
+        shown += ok;
+      }
+      const q = sec.querySelector(".quiet");
+      if (q) q.hidden = !q.querySelector("a:not([hidden])");
+      sec.hidden = !shown;
+      any ||= shown > 0;
+    }
+    $("none").hidden = any;
+  }
+  function draw(y) {
+    $("sg").innerHTML = tiles(y);
+    if (D.st) $("slede").innerHTML = sentence(y);
+    for (const b of document.querySelectorAll(".yrs button")) b.setAttribute("aria-pressed", String(b.dataset.y === y));
+    narrow();
+  }
+  const pick = () => { const h = location.hash.slice(1); return D.years.includes(h) ? h : D.start; };
+  document.querySelector(".yrs").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-y]");
+    if (!b) return;
+    history.replaceState(null, "", b.dataset.y === D.start ? location.pathname + location.search : "#" + b.dataset.y);
+    draw(b.dataset.y);
+  });
+  $("place").addEventListener("change", (e) => { location.href = (e.target.value ? `/${e.target.value}/issues/` : "/issues/") + location.hash; });
+  $("find").addEventListener("input", narrow);
+  addEventListener("hashchange", () => draw(pick()));
+  // (A year in the address, or a browser that keeps the box's text after Back.)
+  if (pick() !== D.start) draw(pick()); else if ($("find").value) narrow();
+})();
+</script>"""
+
+
 def main(site):
     from datetime import date
     states, congress, cities = load(site), load(site, congress=True), load(site, cities=True)
@@ -2806,7 +3064,7 @@ def main(site):
     # The states with fewer years than that ("All years": the panel's note and each tile's tip).
     spans = year_spans(states, years, default)
     os.makedirs(os.path.join(site, "issues"), exist_ok=True)
-    summary, opened, thin_y, feed_n, state_pages, rules_n = [], {}, {}, 0, 0, 0
+    summary, opened, thin_y, feed_n, state_pages, rules_n, pages_of = [], {}, {}, 0, 0, 0, {}
     # The legislatures that met each year but whose data for it isn't on the site (the front page's map marks them "no
     # data", apart from "no session").
     nodata = {str(y): sorted(no_data(states, y)) for y in years if y <= default}
@@ -2866,6 +3124,7 @@ def main(site):
             os.makedirs(os.path.join(site, "issues", iid, st), exist_ok=True)
             open(os.path.join(site, "issues", iid, st, "index.html"), "w", encoding="utf-8").write(spage)
         state_pages += len(with_bills)
+        pages_of[iid] = with_bills
         if us_by:
             info["by"]["us"] = by_entry(us_by["us"], True)
             info["far"].update(far_of(us_by))
@@ -2893,18 +3152,10 @@ def main(site):
         summary.append({"id": iid, "name": issue["name"], "group": issue.get("group", ""),
                         "short": SHORT.get(iid, issue["name"]), "miss": miss_words(iid), "y": {k: v for k, v in per_year.items() if k == "all" or int(k) not in thin_years}})
         thin_y[iid] = {k: v for k, v in per_year.items() if k != "all" and int(k) in thin_years}
-    # The issues by group (issues.GROUPS), as in the front page's menu: each issue's name, linked to this year (#all-2026), with
-    # its counts this year (shown on hover or focus; this calendar year, plainly: on January 1 it's the new year).
-    plural = lambda n, w: f'{n:,} {w}{"" if n == 1 else "s"}'
-    def row(s):
-        y = s["y"].get(str(default)) or {"bills": 0, "laws": 0}
-        q = f'{s["name"]} {SHORT.get(s["id"], "")}'.lower()
-        return (f'<li data-q="{e(q)}"><a href="{s["id"]}/#all-{default}"><span class="n">{e(s["name"])}</span>'
-                f'<span class="c">{default}: {plural(y["bills"], "bill")} · {plural(y["laws"], "law")}</span></a></li>')
-    # Alphabetical within each group.
-    abc = sorted(summary, key=lambda s: s["name"].lower())
-    named = [(g, [s for s in abc if s["group"] == g]) for g in issues.GROUPS] + [("Other", [s for s in abc if s["group"] not in issues.GROUPS])]
-    cards = "".join(f'<section><h2>{e(g)}</h2><ul class="ilist">{"".join(row(s) for s in ss)}</ul></section>' for g, ss in named if ss)
+    # The issues by group (issues.GROUPS), each with its counts in a year picked (by_issue_page(); the national index's
+    # names only, with this year's counts on hover, 2026-12-03 to 2026-12-30).
+    all_names = {**{st: d["name"] for st, d in states.items()}, **({"us": "Congress"} if congress else {})}
+    nat = by_issue_data(summary, None, "", years, thin_years, default, opened, pages_of)
     lede = "Bills on the same issue in every state, and which ones became law."
     # (A sentence of counts for search engines only, 2026-11-28; off the page since 2026-12-03, the owner: "terrible".)
     top_b = sorted(summary, key=lambda s: -s["y"][str(default)]["bills"])[:3]
@@ -2919,40 +3170,20 @@ def main(site):
 <p class="crumbs"><a href="../">State Bill Tracker</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>
 <h1>Issues across the states</h1>
 <p class="lede">{e(lede).replace("the same issue", iterm("the same issue", "Found by words in bills' titles and summaries. Congress is on each issue's page."), 1)}{f' <a class="nw" href="../rules/">{len(_load_rules()[0])} federal rule{"" if len(_load_rules()[0]) == 1 else "s"} open for comment &rsaquo;</a>' if _load_rules()[0] else ""}</p>
-<script>document.documentElement.classList.add("js")</script>
-<div class="itools"><input id="find" type="search" placeholder="Find an issue" aria-label="Find an issue" autocomplete="off"></div>
-<p class="inone" id="none" hidden>No issue by that name.</p>
-<div class="groups">{cards}</div>
+{by_issue_body(nat, all_names)}
 <footer><a href="/about/">About</a> &middot; <a href="{site_meta.SUPPORT}">Support this site</a></footer>
 </main>
-<script>
-(() => {{
-  const find = document.getElementById("find");
-  // Find an issue: the rows whose names hold every word typed; groups left empty are hidden.
-  const narrow = () => {{
-    const words = find.value.toLowerCase().trim().split(/ +/).filter(Boolean);
-    let any = false;
-    for (const sec of document.querySelectorAll(".groups section")) {{
-      let shown = 0;
-      for (const li of sec.querySelectorAll("li")) {{
-        const ok = words.every((w) => li.dataset.q.includes(w));
-        li.hidden = !ok;
-        shown += ok;
-      }}
-      sec.hidden = !shown;
-      any ||= shown > 0;
-    }}
-    document.getElementById("none").hidden = any;
-  }};
-  find.addEventListener("input", narrow);
-  // (A browser that keeps the box's text after Back.)
-  if (find.value) narrow();
-}})();
-</script>
+{by_issue_script(nat)}
 </body>
 </html>
 """
     open(os.path.join(site, "issues", "index.html"), "w", encoding="utf-8").write(index)
+    # Each place's issues, /<st>/issues/ ("Virginia bills by issue": 2026-12-30, the owner), beside its bills' index.
+    places = [st for st in all_names if os.path.isdir(os.path.join(site, st))]
+    for st in places:
+        d = by_issue_data(summary, st, all_names[st], years, thin_years, default, opened, pages_of)
+        os.makedirs(os.path.join(site, st, "issues"), exist_ok=True)
+        open(os.path.join(site, st, "issues", "index.html"), "w", encoding="utf-8").write(by_issue_page(d, all_names))
     write_all_rules(site)
     json.dump({"years": years, "thin": thin_years, "cover": cover, "lightst": lightst, "spans": spans, "states": len(states),
                "default": default, "open": opened, "nodata": nodata, "groups": issues.GROUPS, "issues": summary},
@@ -2965,7 +3196,7 @@ def main(site):
               open(os.path.join(site, "issues", "counts.json"), "w"), separators=(",", ":"))
     print("issues:", ", ".join(f"{s['name']} {s['y'][str(default)]['bills']}" for s in summary), "; years", years,
           "; fewer states and titles only:", ", ".join(f"{y} ({cover[str(y)][0]} states, {cover[str(y)][1]} light)" for y in thin_years),
-          f"; {len(spans)} states with fewer years; {state_pages} state pages; feeds: {len(summary)} national, {feed_n} issue-state pairs with bills (made on request); {rules_n} rules open for comment on issue pages")
+          f"; {len(spans)} states with fewer years; {state_pages} state pages; {len(places)} places' issues pages; feeds: {len(summary)} national, {feed_n} issue-state pairs with bills (made on request); {rules_n} rules open for comment on issue pages")
 
 
 if __name__ == "__main__":

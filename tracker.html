@@ -12027,8 +12027,15 @@ function syncIssue() {
   // page exists while it has bills on the issue (issues_site.py), as an issue in this menu does; one named by the
   // address with none here gets the national page alone.
   const link = $("issueLink");
-  link.hidden = !state.issue || !!STATE.city || !ISSUE_BILLS;  // (a city's bills aren't on the national issue pages; shown once the menu's data is in)
-  if (state.issue && ISSUE_BILLS) {
+  link.hidden = !!STATE.city || (!!state.issue && !ISSUE_BILLS);  // (a city's bills aren't on the national issue pages; shown once the menu's data is in)
+  if (!state.issue) {
+    // (No issue picked: the state's issues, /va/issues/, "Virginia bills by issue": 2026-12-30, the owner.)
+    $("issueHere").hidden = true;
+    link.firstChild.textContent = "";
+    $("issueAll").previousSibling.textContent = "";
+    $("issueAll").textContent = `${STATE.name} by issue \u203a`;
+    $("issueAll").href = `${siteTopUrl()}${STATE.code}/issues/`;
+  } else if (ISSUE_BILLS) {
     const all = `${siteTopUrl()}issues/${encodeURIComponent(state.issue)}/`, here = ISSUE_BILLS?.get(state.issue)?.size;
     $("issueHere").textContent = STATE.name;
     $("issueHere").href = `${all}${STATE.code}/`;

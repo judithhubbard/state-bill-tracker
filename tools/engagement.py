@@ -155,6 +155,14 @@ def page_kind(p):
             return "State pages", NAMES[st], p
         if re.match(r"^/\d{4}", rest):
             return "State pages", f"{NAMES[st]}, {rest[1:5]}", p
+        # (A place's issues, /va/issues/, an issue page; its bills' index and How laws are made, its own pages: until
+        # 2026-12-30 all three were counted as legislators' pages.)
+        if rest == "/issues":
+            return "Issues", f"{NAMES[st]} by issue", p
+        if rest == "/bills" or rest.startswith("/bills/"):
+            return "State pages", f"{NAMES[st]}, every bill", p
+        if rest == "/how":
+            return "State pages", f"{NAMES[st]}, How laws are made", p
         return "Legislator and governor pages", f"{NAMES[st]}: {rest[1:]}", p
     if p.startswith("/issues"):
         return "Issues", ("All issues" if p.rstrip("/") == "/issues" else "Issue: " + p.split("/")[2]), p

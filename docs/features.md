@@ -502,7 +502,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   party, for the stripes) and the recent years; the thin years one at a time are in issues/summary-early.json (about 35 KB
   gzipped), fetched when one is chosen. Each issue's bills.json is {state: [rows]}, each bill once with the years it counts
   in and its law's year (`panel_row()`), fetched when the panel needs it (a state pointed at, the party menu, or starred
-  bills in this browser). The issues index (2026-12-03, the owner's choice, "option 4"): each group a soft tinted tile with its name as a heading (three across, one on a phone), its issues plain links to this year's page, no counts on the page; an issue's counts this year ("2026: 216 bills · 20 laws") show on hover or keyboard focus in a small tip card just above its name, over the row above, never the name, so nothing moves; a touch just opens the page. "Find an issue" narrows the names and hides empty tiles. No year row for now ("All years" may return when older years are added, notes/todo.md 10a). The front page's controls (2026-11-15, the owner's
+  bills in this browser). The issues index (since 2026-12-30: "Issues by year and place" below; before, 2026-12-03, the owner's choice, "option 4"): each group a soft tinted tile with its name as a heading (three across, one on a phone), its issues plain links to this year's page, no counts on the page; an issue's counts this year ("2026: 216 bills · 20 laws") show on hover or keyboard focus in a small tip card just above its name, over the row above, never the name, so nothing moves; a touch just opens the page. "Find an issue" narrows the names and hides empty tiles. No year row for now ("All years" may return when older years are added, notes/todo.md 10a). The front page's controls (2026-11-15, the owner's
   choices): the year menu first (for party control, this year is now, next year the reported 2026 election results, and
   earlier years states/party_history.json's, 2015-2025: NCSL's yearly partisan composition tables, one near each year's
   March 1, cross-checked with Ballotpedia's trifecta table (1,615 of 1,617 agree); coalitions shown by who ran the chamber;
@@ -2676,6 +2676,33 @@ page (fiRules() in yourbills.html, from /rules/by-issue.json, written by issues_
 "N new" badge for rules opened since the person last followed that link (rulesSeen on the follow in abt:issuefollows;
 the rules open when the issue is first shown there count as seen). New rules count in the Issues tab's dot and the
 issue's line in the column (fiFresh()). Bill emails don't cover followed issues yet.
+
+## Issues by year and place: /issues/ and /<st>/issues/ (the owner, 2026-12-30)
+
+"Issues pages for states could be a big draw": each place (every state, D.C. and Congress) has its own page of issues,
+/<st>/issues/, "Virginia bills by issue", beside its /<st>/bills/ index, and the national index, /issues/, became the
+same page for every state. Both: a place menu ("Every state", then each place, Congress last) that opens the other page
+keeping the year; a year picker (the years most states have in full, each a place met in, then "2027 (prefiled)" while
+next year's bills are only prefiled, and All years; #2025 or #all in the address); Find an issue (the rows and the quiet
+names). The issues by group, two tiles across (one on a phone), each issue a row of aligned numbers: Bills (alive that
+year, as on the issue pages), States with any (the index only; dropped on a phone) and Laws (a light dash for none); the
+issues with none that year on a quiet line under the tile ("None in 2026: Wildfire · Volcanoes"). Each row opens the
+issue's page for that place at that year (#all-2026, so the list matches the count; an issue the place never had a bill
+on opens the national page). A place's page opens with a sentence of its top issues, in full names: "In 2026, the most
+Virginia bills are on voting and elections (58), firearms (50) and rent and tenants (43). The most became law on voting
+and elections (26) and firearms (24)." (the index keeps its own sentence: the owner found a counts sentence there
+"terrible" on 2026-12-03). The page as built shows the year it opens on, for search engines; the script draws another
+year the same way (issues_site.py's `by_issue_data()`, `by_issue_tiles()`, `by_issue_sentence()` and `BY_ISSUE_JS`'s
+tiles() and sentence(), which must match: the browser test compares them). Ways in: the place menu on /issues/; a state's
+issue page's crumbs ("State Bill Tracker / Issues / Virginia", and at its foot "Virginia's other issues"; the issue in
+every state is the foot's first link); the state's bills page, under the Issue menu when no issue is picked ("Virginia by
+issue ›", tracker.html's syncIssue()); the sitemap.
+
+On a state's issue page, All years and Laws passed list the bills by year (below). The rules pages' cards have a More
+(the same day, the owner: "ways to allow users to expand these to see more"): the agency's own summary, when the rule
+was proposed and how many days comments are open, and the full proposal (`rule_more()`). GoatCounter counts "Comment ›"
+clicks as rules/comment/<doc> and More as rules/more/<doc> (the comment form is on regulations.gov, so the click is all
+the site sees), beside "I did this" (rules/commented/<doc>).
 
 ## From a state's bills to its issue page (the owner, 2026-12-30)
 

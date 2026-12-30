@@ -151,9 +151,10 @@ function quickLane() {
 // (its Issues tab drawn, with that issue's row).
 const NATIONAL = [
   ["Issues", "issues/", "a[href*='#all-']", 40],
+  ["A state's issues", "va/issues/", "#sg li", 20],
   ["An issue page", "issues/popularvote/", "#ifollow button", 1],
   ["The compact page", "issues/popularvote/compact/", ".jl li", 15],
-  ["The rules page", "rules/", ".rcard", 1],
+  ["The rules page", "rules/", ".rcard .rmorebtn", 1],
   ["An issue's rules page", "issues/immigration/rules/", "h1", 1],
   ["Compare", "compare/", "#rows > *", 10],
   ["How laws are made", "how/", "a[href$='/how/']", 40],
@@ -184,6 +185,28 @@ async function nationalPages() {
       await page.close().catch(() => {});
     }
     await sleep(1000);
+  }
+  // The issues pages' tiles as built (the year they open on, for search engines: issues_site.py's by_issue_tiles()) and as
+  // the script draws that year again (BY_ISSUE_JS's tiles()) must be the same, and another year must draw.
+  for (const rel of ["issues/", "va/issues/"]) {
+    const pg = await newPage(errors);
+    try {
+      await pg.goto(BASE + rel, { waitUntil: "networkidle2" });
+      const got = await pg.evaluate(() => {
+        const built = document.getElementById("sg").innerHTML, on = document.querySelector('.yrs [aria-pressed="true"]');
+        on.click();
+        const again = document.getElementById("sg").innerHTML;
+        document.querySelector('.yrs [data-y="all"]').click();
+        return { same: built === again, all: document.querySelectorAll("#sg li").length, hash: location.hash };
+      });
+      if (!got.same) FAIL("National pages", `/${rel}: the tiles the script draws differ from the page as built (by_issue_tiles() and BY_ISSUE_JS's tiles())`);
+      if (got.all < 20 || got.hash !== "#all") FAIL("National pages", `/${rel}: All years drew ${got.all} issues (address ${got.hash})`);
+    } catch (e) {
+      FAIL("National pages", `/${rel}, the year picker: ${String(e.message || e).split("\n")[0]}`);
+    } finally {
+      report("Script errors", `/${rel} (the year picker)`, errors);
+      await pg.close().catch(() => {});
+    }
   }
   // Your bills with an issue followed: the Issues tab, its row, and its rules line when it has rules open.
   const page = await newPage(errors);
