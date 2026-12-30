@@ -260,7 +260,9 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   ("Lowe" after Jason Lowe left in 2025) is the one in LegiScan's ten newest House roll calls; "Mr. Speaker" is the
   member no floor roll call names. Unmatched names stay as written ("H?Name"); the data check FAILs above 3.
 
-## Open States as the source (built 2026-12-27; LegiScan's copy still the source until the switch)
+## Open States as the source (built 2026-12-27; the switch cancelled 2026-12-30)
+
+**Cancelled 2026-12-30 (the owner):** LegiScan stays the source. Plural (Open States) wrote 2026-12-29 that commercial use means a paid subscription and that its bulk files will change for cost, so the switch gained nothing for Pro. The side-by-side build left the LegiScan job's run; the code below and its last build are kept, ready if LegiScan's copy ever fails. What follows is the plan as built.
 
 The owner's plan of 2026-12-27 to leave LegiScan (its terms bar reselling its data; notes/todo.md, "Before Pro"):
 Oklahoma from Open States' public-domain CSV bulk files (`states/ok/openstates_source.py`, in the LegiScan job, as

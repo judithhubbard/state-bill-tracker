@@ -197,7 +197,9 @@ Matched 2026-12-18 (data_check's check_law_list(), on the main checkout's LegiSc
   2026 chapter 378 "H2632Aaa" is S 2632, 152 "S3832" is S 2832, 75 "H8230" is S 2994, 84 (the budget) no date, 389 dated
   2027, 14 dated 2016, local act 9 "H8505" is H 8507, local act 20 dated 2025.
 
-## Open States as the source (built 2026-12-27; LegiScan's copy still the source until the switch)
+## Open States as the source (built 2026-12-27; the switch cancelled 2026-12-30)
+
+**Cancelled 2026-12-30 (the owner):** LegiScan stays the source. Plural (Open States) wrote 2026-12-29 that commercial use means a paid subscription and that its bulk files will change for cost, so the switch gained nothing for Pro. The side-by-side build left the LegiScan job's run; the code below and its last build are kept, ready if LegiScan's copy ever fails. What follows is the plan as built.
 
 The owner's plan of 2026-12-27 to leave LegiScan (its terms bar reselling its data; notes/todo.md, "Before Pro"):
 Rhode Island from Open States' public-domain CSV bulk files plus the General Assembly's own roll calls, run side by side

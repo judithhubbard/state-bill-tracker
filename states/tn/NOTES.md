@@ -174,7 +174,9 @@ what the histories show, and the calendar is the general appropriations bill's o
   lacks or has late come from Open States' bulk file (data/tn/openstates/; the 114th General Assembly is 2025, the 115th
   2027). On the copy of 2026-08-02 none were needed. Cosponsors, votes and the calendar stay LegiScan's.
 
-## Open States as the source (built 2026-12-27; LegiScan's copy still the source until the switch)
+## Open States as the source (built 2026-12-27; the switch cancelled 2026-12-30)
+
+**Cancelled 2026-12-30 (the owner):** LegiScan stays the source. Plural (Open States) wrote 2026-12-29 that commercial use means a paid subscription and that its bulk files will change for cost, so the switch gained nothing for Pro. The side-by-side build left the LegiScan job's run; the code below and its last build are kept, ready if LegiScan's copy ever fails. What follows is the plan as built.
 
 The owner's plan of 2026-12-27 to leave LegiScan (its terms bar reselling its data; notes/todo.md, "Before Pro"):
 Tennessee from Open States' public-domain CSV bulk files (`states/tn/openstates_source.py`, in the LegiScan job, as
