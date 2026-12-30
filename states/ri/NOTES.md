@@ -85,6 +85,30 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   The full sessions (2023-26) could take the same explanations instead of LegiScan's one-line description (todo).
 
 
+## A second look at the official sites (2026-12-30)
+robots.txt re-read: status.rilegislature.gov still "User-agent: * / Disallow: /"; www.rilegislature.gov (Updated: August
+2026) bars only testimony and agenda PDFs; votes.rilegislature.gov and webserver.rilegislature.gov have none. Allowed and
+not counted in the 2026-11-24 survey:
+- **The House and Senate Journals** (www.rilegislature.gov/journals/, one PDF a session day, a SharePoint library a year:
+  "/journals/housejournals/2026 House Journals/03-05-2026.pdf"), posted 2-5 days after the day (Last-Modified: Jan 6 on
+  Jan 8, Mar 5 on Mar 10, May 5 on May 7, 2026). Each prints the day's introductions with their committee ("03/06/2026
+  Introduced, referred to House Corporations"), committee reports (passage, transfer to another committee, indefinite
+  postponement), floor passage with the roll call, and the measures sent to the governor. Not in them: hearings and
+  agendas, "held for further study", committee votes.
+- **Each session's bill-text index** (webserver.rilegislature.gov/BillText26/HouseText26/HouseText26.html, the Senate's
+  likewise): every bill and version as PDF and HTML (2026 House: 1,642 bills and 158 later versions, A/aa/Aaa/B). Each
+  text names its sponsors, the day introduced and the committee.
+So the bill record could be built officially (texts and index, journals, votes.rilegislature.gov's roll calls, Law
+Revision's lists), a few days behind LegiScan on floor steps, without hearings, agendas or committee holds, which only
+status.rilegislature.gov has.
+**A public-records request** is the formal route to the rest: the General Assembly takes requests under the Access to
+Public Records Act (its guidelines, www.rilegislature.gov/SiteAssets/PublicRecordsRequest.pdf: the JCLS Executive
+Director, publicinfo@rilegislature.gov, 401-222-6533, on its form; 10 business days to answer, 20 more for good cause;
+first hour free, then $15 an hour). R.I. Gen. Laws 38-2-2(1) covers "any executive, legislative, judicial ... body",
+38-2-2(4) "computer stored data", 38-2-3(h) data in electronic form unless unduly burdensome, and 38-2-3(j): "No public
+records shall be withheld based on the purpose for which the records are sought." The 2026-11-30 email asked permission
+and started no clock.
+
 ## Data access request (2026-11-30)
 The owner emailed publicinfo@rilegislature.gov (for Nicholas Budano, Legislative Data Systems; rilegislature.gov has no
 contact page) asking to read status.rilegislature.gov's bill status and committee agendas (barred by robots.txt). No answer
