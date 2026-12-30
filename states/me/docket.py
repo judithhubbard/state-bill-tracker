@@ -90,8 +90,8 @@ def session_now():
     """The sitting Legislature's first year: the newest with saved records, up to next year (the new Legislature
     convenes in early December after the election: the 133rd's work sessions of December 2026 are 2027's)."""
     year = datetime.now(TZ).year
-    base = os.path.join(P.DATA, "openstates")
-    keys = [int(k) for k in (os.listdir(base) if os.path.isdir(base) else []) if k.isdigit() and int(k) <= year + 1]
+    keys = [int(k) for base in (os.path.join(P.DATA, "openstates"), os.path.join(P.DATA, "official"))
+            for k in (os.listdir(base) if os.path.isdir(base) else []) if k.isdigit() and int(k) <= year + 1]
     return max(keys + [P.session_of(year)])
 
 
@@ -138,10 +138,12 @@ def wanted(session, d, now, history):
 
 
 def committee_lines(session):
-    """{ld: [(date, text), ...]}: the committee's lines in the session's saved records (Open States' tables as
-    openstates_source.py built them) and in this file."""
+    """{ld: [(date, text), ...]}: the committee's lines in the session's saved records (the Legislature's own services'
+    as official_source.py built them, else Open States' tables as openstates_source.py built them) and in this file."""
     out = {}
-    folder = os.path.join(P.DATA, "openstates", str(session), "bill")
+    folder = os.path.join(P.DATA, "official", str(session), "bill")
+    if P.SOURCE != "official" or not os.path.isdir(folder):
+        folder = os.path.join(P.DATA, "openstates", str(session), "bill")
     if os.path.isdir(folder):
         for f in os.listdir(folder):
             m = re.fullmatch(r"LD(\d+)\.json", f)

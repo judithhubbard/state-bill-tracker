@@ -2,8 +2,9 @@
 
 Moved from CLAUDE.md (2026-11-19). Each state's own notes: states/tn, ok, me, ri, vt/NOTES.md, and the District of Columbia's (a LegiScan state 2026-11-22 to 2026-11-30, now from the Council's own LIMS API; its last LegiScan copy is the fallback: its periods counted as running until June 30 after they end, and a finished period's master list was read once: `AFTER_END`, `catch_up()` in legiscan.py), states/dc/NOTES.md.
 
-- **Maine left on 2026-12-17 (the owner's decision):** its bills come from Open States' public-domain bulk files in its
-  own job (states/me/openstates_source.py; states/me/NOTES.md, "Open States as the source"). Its LegiScan copy of 2023-26
+- **Maine left on 2026-12-17 (the owner's decision):** its bills came from Open States' public-domain bulk files in its
+  own job (states/me/openstates_source.py; states/me/NOTES.md, "Open States as the source"), and since 2026-12-30 from
+  the Legislature's own data services (states/me/official_source.py, profile.py's `SOURCE = "official"`). Its LegiScan copy of 2023-26
   (data/me/legiscan) is kept, never deleted, as the fallback: states/me/profile.py's `SOURCE = "legiscan"` (or
   ME_SOURCE) puts "me" back in legiscan.py's run by itself (`SWITCHED`, as Alabama's), from 2027 into
   data/legiscan/me/<session_id>/ (`OWN_FOLDER`, `FROM_YEAR`); the converter then reads both folders. Its queries (about 13

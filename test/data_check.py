@@ -2121,6 +2121,25 @@ def check(state):
     # keeps showing meetings that may have been cancelled since; a roll call's member not matched to a person (a name
     # written a new way, a new member) shows as a made-up "me:H:Name" voter with no seat.
     if state == "me" and loaded:
+        # The bills from the Legislature's own services (states/me/official_source.py, since 2026-12-30): a sitting
+        # Legislature's copy not read for two days (the services changed or stopped answering) is a stale record.
+        try:
+            from states.me import profile as MEP, official_source as MOF
+            if MEP.SOURCE == "official":
+                for k in MOF.keys():
+                    raw = MOF.read_json(MOF.raw_path(k)) or {}
+                    m_ = raw.get("_meta") or {}
+                    if not raw:
+                        say(state, "FAIL", f"{k}: never downloaded from the Legislature's services (states/me/official_source.py): Open States' old copy is shown")
+                        continue
+                    chk = (m_.get("checked") or "")[:10]
+                    if not MOF.sine_die(k) and chk < (date.today() - timedelta(days=2)).isoformat():
+                        say(state, "FAIL", f"{k}: the Legislature's services last read {chk or 'never'}: the records are stale")
+                    say(state, "LOOK", f"{k}: from the Legislature's services (read {m_.get('checked', '?')}, whole {(m_.get('full') or '?')[:10]}): "
+                                       f"{sum(1 for it in (raw.get('items') or {}).values() if it.get('LDNum'))} LDs, "
+                                       f"{len(raw.get('rollcalls') or {})} roll calls")
+        except Exception as e:
+            say(state, "FAIL", f"the Legislature's services' check failed: {e!r}")
         mp = os.path.join(P.DATA, "meetings.json")
         if os.path.exists(mp):
             try:
@@ -2137,6 +2156,10 @@ def check(state):
         try:
             from states.me import openstates_source as MOS
             folders_ = MOS.folders()
+            from states.me import profile as MEP
+            if MEP.SOURCE == "official":
+                from states.me import official_source as MOF
+                folders_.update(MOF.folders())
         except Exception:
             folders_ = {}
         for s, f in sorted(folders_.items()):

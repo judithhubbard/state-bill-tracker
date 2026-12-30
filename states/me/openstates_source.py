@@ -257,15 +257,17 @@ def history(b):
     return out
 
 
-def build(key, tables=None, db=None, sine_die=None):
-    """data/me/openstates/<key>/ from the saved tables. Returns the number of files written."""
+def build(key, tables=None, db=None, sine_die=None, out_dir=None, official=False):
+    """data/me/openstates/<key>/ from the saved tables. Returns the number of files written. official: the tables
+    states/me/official_source.py made from the Legislature's own services, written to out_dir (sponsors already in the
+    Legislature's order, titles as the Legislature writes them, its bill page as the address)."""
     tables = tables or read_json(tables_path(key))
     if not tables:
         return 0
     db = db if db is not None else people_db()
     persons = db.get("people") or {}
     leg = legislature(key)
-    out_dir = folder(key)
+    out_dir = out_dir or folder(key)
     meta_in = tables.get("_meta") or {}
     today = date.today().isoformat()
     end = meta_in.get("end_date") or ""
@@ -388,7 +390,7 @@ def build(key, tables=None, db=None, sine_die=None):
         sponsors = []
         # (Primaries first, then the cosponsors: Open States' file lists them in the reverse of the Legislature's order,
         # which LegiScan's copy keeps: 1,159 of 1,159 bills of 2025-26 with two or more, 850 of 850 of 2023-24.)
-        sp = [s for s in b["sponsors"] if s[2]] + [s for s in b["sponsors"] if not s[2]][::-1]
+        sp = b["sponsors"] if official else [s for s in b["sponsors"] if s[2]] + [s for s in b["sponsors"] if not s[2]][::-1]
         for k, (name, pid, primary, cls) in enumerate(sp, 1):
             if not pid:
                 pid = match(name, "") or f"me:sponsor:{plain_name(name)}"
@@ -396,16 +398,16 @@ def build(key, tables=None, db=None, sine_die=None):
             sponsors.append(dict(p, sponsor_type_id=1 if primary else 2, sponsor_order=k, committee_sponsor=0))
         last = max((a["date"] for a in hist), default="")
         rec = {"bill_id": bid, "change_hash": "", "session_id": session["session_id"], "session": session,
-               "url": f"https://openstates.org/me/bills/{leg}/{num}/",
+               "url": f"https://legislature.maine.gov/legis/bills/display_ps.asp?LD={num[2:]}&snum={leg}" if official else f"https://openstates.org/me/bills/{leg}/{num}/",
                "state_link": f"https://legislature.maine.gov/legis/bills/display_ps.asp?LD={num[2:]}&snum={leg}",
                "completed": 0, "status": 0, "status_date": last, "progress": [], "state": "ME", "state_id": 19,
                "bill_number": num, "bill_type": "B", "bill_type_id": "1", "body": origin, "body_id": 0,
                "current_body": next((a["chamber"] for a in reversed(hist) if a["chamber"] in ("H", "S")), origin),
-               "current_body_id": 0, "title": title_case(b["title"]), "description": title_case(b["title"]), "pending_committee_id": 0,
+               "current_body_id": 0, "title": b["title"] if official else title_case(b["title"]), "description": b["title"] if official else title_case(b["title"]), "pending_committee_id": 0,
                "committee": [], "referrals": [], "history": hist, "sponsors": sponsors, "sasts": [],
                "subjects": [{"subject_id": 0, "subject_name": s} for s in b["subject"]], "texts": texts,
                "votes": sorted(votes_of.get(bid, []), key=lambda r: r["roll_call_id"]), "amendments": amendments,
-               "supplements": [], "calendar": [], "source": "openstates"}
+               "supplements": [], "calendar": [], "source": "legislature" if official else "openstates"}
         bills[num] = rec
     # Open States' Maine files leave out the citizens' initiatives (2023-24: LD 1610, 1611, 1677, 1772, 2232; 2025-26: LD
     # 1149, 1378, 2239): LegiScan's copy downloaded before the switch (data/me/legiscan/, kept) gives them, with their roll
@@ -484,7 +486,7 @@ def build(key, tables=None, db=None, sine_die=None):
         t = datetime.fromisoformat(upd.replace("Z", "+00:00")).timestamp() if upd else 0
     except ValueError:
         t = 0
-    meta = {"session": session, "source": "openstates", "file": meta_in.get("file") or "", "updated_at": upd,
+    meta = {"session": session, "source": "legislature" if official else "openstates", "file": meta_in.get("file") or "", "updated_at": upd,
             "dataset_date": upd[:10], "masterlist_time": t, "bills": {}, "version": VERSION}
     n += write_if_changed(os.path.join(out_dir, "meta.json"), meta)
     return n

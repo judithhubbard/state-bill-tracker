@@ -307,7 +307,16 @@ def sitting(today=None):
 
 
 def known(key):
-    """{("H", "699"), ("S", "955")}: the roll calls Open States' saved tables have for the Legislature."""
+    """{("H", "699"), ("S", "955")}: the roll calls the source's saved records have for the Legislature (the
+    Legislature's own services' since 2026-12-30, states/me/official_source.py; else Open States' saved tables)."""
+    if P.SOURCE == "official":
+        from states.me import official_source as OF
+        raw = OF.read_json(OF.raw_path(key))
+        if raw and raw.get("rollcalls"):
+            items = {k for k, it in (raw.get("items") or {}).items() if it.get("LDNum")}
+            rcs = [r for r in raw["rollcalls"].values() if str(r.get("LegislativeItemID")) in items and r.get("Chamber") in ("H", "S")]
+            return ({(r["Chamber"], str(r.get("SerialNumber"))) for r in rcs},
+                    max(((r.get("RollcallDateTime") or "")[:10] for r in rcs), default=""))
     from states.me import openstates_source as OS
     t = OS.read_json(OS.tables_path(key)) or {}
     out = set()

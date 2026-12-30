@@ -44,8 +44,9 @@ here; add a line here only for a new standing rule. Keep this file under about 2
 
 - **Official sources (2026-10-29):** every state is built from its own legislature's official files and done
   thoroughly, not from Open States. Exceptions, each the owner's: the LegiScan states (Tennessee, Oklahoma, Rhode
-  Island; Vermont left on 2026-12-18 for its Legislature's API, journals and pages, LegiScan's copy kept as the fallback); Maine (Open States' bulk files since
-  2026-12-17, in its own job; LegiScan's copy of 2023-26 kept as the fallback, `SOURCE` in its profile.py); Arizona (official for every year
+  Island; Vermont left on 2026-12-18 for its Legislature's API, journals and pages, LegiScan's copy kept as the fallback); Maine (official again since 2026-12-30:
+  the Legislature's own data services, in its own job; Open States' copy and LegiScan's of 2023-26 kept as fallbacks,
+  `SOURCE` in its profile.py); Arizona (official for every year
   since 2026-12-18: apps.azleg.gov by the webmaster's permission, its web service as the fallback; Open States' copies
   only until those are whole, then as the last fallback); Hawaii (the Legislature's pages on data.capitol.hawaii.gov with
   its IT's permission, every year since 2026-12-18; Open States' copy of a year until that year's is whole); Iowa (official pages, else Open

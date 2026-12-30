@@ -1,10 +1,64 @@
 # Maine
 
 Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and the site's code notes stay there.
-This state's data came from LegiScan until 2026-12-17 and now comes from Open States (next section); the shared LegiScan
-design (legiscan.py, the budget, states/legiscan_convert.py, still the converter) is in states/LEGISCAN.md.
+This state's data came from LegiScan until 2026-12-17, from Open States until 2026-12-30, and now comes from the
+Legislature's own data services (next paragraph); the shared LegiScan design (legiscan.py, the budget,
+states/legiscan_convert.py, still the converter) is in states/LEGISCAN.md.
 
-- **Open States as the source (2026-12-17, the owner's decision):** `states/me/openstates_source.py`, in Maine's own job
+- **The Legislature's own data services (2026-12-30, the owner's ok of the build order that day):**
+  `states/me/official_source.py`, in Maine's own job in place of openstates_source.py (whose daily Open States API
+  request stopped). Why: Plural said on 2026-12-29 that commercial use of Open States needs its paid subscription and
+  its bulk files face "near-future changes"; Open States' file is also a day behind, and the services are the same day.
+  Two keyless services on legislature.maine.gov, from the Legislature's API document (~/Downloads/"Legislature API
+  backend breeze.pdf": "It's all public data"; "subject to change without notice"): LawMakerWeb's
+  (/backendLM/breeze/data/: LegislativeItem with Stamps, Sponsors, Subjects; Rollcall with RollcallDetails; Member;
+  LegislativeSession, SessionID 16 the 132nd, 17 the 133rd) and the drafting system's (/backend/breeze/data/: Request
+  with RequestAction, the committee's "C" lines, and RequestItem, the documents; LawMakerMemberDomain, members with
+  district numbers; /api/QRY-META-ACTION, the actions' names). Plain OData: `$filter`, `$orderby`, `$top`/`$skip`,
+  `$expand`; a paper with no LD has LDNum 0, not null (`LDNum gt 0`). Each Legislature from 2025 is downloaded whole the
+  first time (the 132nd: 2,245 LDs, 1,541 of their roll calls, about 3 minutes and 45 requests, 4.6 MB kept), then weekly
+  while it sits and monthly after; between those each run asks only what changed since the last, less 2 hours (papers
+  with a stamp since, new papers and roll calls by id, requests whose actions or record were edited: about 6 small
+  requests, 16 s). Kept in data/me/official/raw_<session>.json.gz; tables_of() turns it into Open States' table shape and
+  openstates_source.build(official=True) writes data/me/official/<session>/. profile.py's SOURCE = "official";
+  ME_SOURCE=openstates or legiscan builds from the kept fallbacks (build_data.py's cache key includes ME_SOURCE).
+  Checked against Open States' copy of 2025-26 (2026-12-30): the same 2,245 bills and stage counts; the history the same
+  in 2,243 (the other two: Open States' raw "Voted: ANT, DIV. REP." written "Voted: Divided Report" as on its other 963);
+  the same sponsors, in the Legislature's order (the presenter, then the first cosponsor, L, then the rest as numbered;
+  Open States' and LegiScan's are alphabetical); the same amendments and texts, plus one chaptered law Open States
+  lacked (LD 1514) and the citizens' initiatives (IB papers: LD 1149, 1378, 2239), which no longer come from LegiScan's
+  copy; one more roll call (LD 1263's H-RC 341); every roll call's members the same except HD 108, where Open States
+  had Maureen Terry, the member before Parnell Terry (795 roll calls, the services right); titles as the Legislature
+  writes them ("Fort McClary", "MaineCare", "RESOLUTION, Proposing ...", 117 bills), which also fixed texts.py calling
+  constitutional resolutions bills. The 133rd: 36 LDs printed by 2026-12-30, where Open States had 1. Details:
+  - lines: each stamp split at "^^", markup ([B]) removed; "Unfinished Business" lines left out, as Open States and
+    LegiScan leave them (1,090 in 2025-26); the committee's "C" actions as "Work Session Held - TABLED" (history()
+    writes "Work Session Held: TABLED"); the governor's latest action (LatestGovernorActionId 21/22 "Signed by Governor",
+    the governor's line; 23/24 "Became Law without Governor's Signature", filed under the house the bill started in);
+    vetoes and holds come from the floor's stamps, as before;
+  - texts: RequestItem 1 is the bill as printed ("O", or "K" for 124 bills a committee or commission submitted), "A"
+    each filed amendment ("Amendment S-A to C-A (S-705)" when AffectedRequestItemId is another amendment), "C" the
+    chaptered law ("Chapter 766"; "ACTPS  Chapter 12" for a private and special law); links with the zero-padded paper
+    (getPDF.asp?paper=SP0029&item=1&snum=132);
+  - sponsors: Sponsors P/L/O by SeqNbr; a bill a committee or commission submitted has none, but its `Introducer`
+    (the chair) is listed as the primary sponsor, as Open States and LegiScan do (90 bills of 2025-26);
+  - members: each member code matched to the Open States people repository's person (data/me/openstates/people.json,
+    public domain; its listing on GitHub weekly, plus anyone on the current members' list, contacts.py's copy) by house,
+    district and last name, then first initial, then the longer service in the Legislature, then the same first name,
+    then the id on the current list (an older copy gave Mike Perkins and Doug Thomas two ids); else a made-up
+    "me:CODE" with the services' name, party and district (the 133rd: Adrienne Volpe, code PAULAD, whom the repository
+    doesn't have under that name yet). The roll calls name a few codes LawMakerMemberDomain lacks (MITCCR Christina
+    Mitchell, BEEBE-CA Pinny Beebe-Center under her legal name Anne, RAYDMI Mike Ray): more_members() reads them from
+    LawMakerWeb's Member table;
+  - roll calls: "H-RC 713"; PREVAILS passed; Y, N, else Absent; "Z" rows left out (Laurel Libby's 138 House roll calls
+    while censured in 2025, which the roll call's own count leaves out, as Open States did);
+  - not used yet: CommitteeVote and CommitteeVoteDetail (each committee member's vote on each report, by PersonId),
+    CommitteeStaffing (chairs), RequestEvent; committee votes by member are the next addition.
+  rollcalls.py and docket.py stay in the job as a backstop (their known()/committee_lines() read the official records);
+  data_check FAILs when the sitting Legislature's copy wasn't read for two days. Open States' folders
+  (data/me/openstates/, last downloaded 2026-12-27) stay as the fallback for a session the services haven't given.
+
+- **Open States as the source (2026-12-17, the owner's decision; the fallback since 2026-12-30, above):** `states/me/openstates_source.py`, in Maine's own job
   (`.github/states.json` "me", cache me-data-v1). Once a day one API request (Open States' jurisdiction with its sessions,
   OPENSTATES_API_KEY, through openstates_actions.py) gives the bulk files' names; each Legislature in the window whose
   file changed is downloaded from data.openstates.org/csv/latest/ (public domain, no API request), kept compactly as

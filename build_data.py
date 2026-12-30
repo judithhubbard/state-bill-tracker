@@ -5481,7 +5481,8 @@ def bundle_key():
     import state_hash
     h = hashlib.sha256()
     h.update(json.dumps([today_here(), STATE, ONLY, os.environ.get("SITE_URL", ""), os.environ.get("SITE_BASE", ""),
-                         os.environ.get("LAUNCHED", "0"), CURRENT, bool(GITHUB)]).encode())
+                         os.environ.get("LAUNCHED", "0"), CURRENT, bool(GITHUB),
+                         os.environ.get(f"{STATE.upper()}_SOURCE", "")]).encode())  # (ME_SOURCE: a test build from another source)
     state_hash.digest(h, state_hash.data_files(STATE))
     return h.hexdigest()
 

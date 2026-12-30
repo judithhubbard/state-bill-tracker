@@ -1,6 +1,7 @@
-"""Maine's bills from Open States' public-domain CSV bulk files (states/me/openstates_source.py, made into LegiScan's
-folder shape in data/me/openstates/<session>/; since 2026-12-17) or, with profile.py's SOURCE = "legiscan" (the
-fallback), LegiScan's files (data/me/legiscan/<session_id>/, and data/legiscan/me/ for sessions the LegiScan job
+"""Maine's bills from the Legislature's own data services (states/me/official_source.py, made into LegiScan's folder
+shape in data/me/official/<session>/; since 2026-12-30), Open States' public-domain CSV bulk files
+(states/me/openstates_source.py, data/me/openstates/<session>/; 2026-12-17 to 12-30, kept for a session the services
+haven't given; SOURCE = "openstates") or, with profile.py's SOURCE = "legiscan" (the fallback), LegiScan's files (data/me/legiscan/<session_id>/, and data/legiscan/me/ for sessions the LegiScan job
 downloads while the fallback is on), with each law's signing date and chapter from its page on legislature.maine.gov
 (states/me/laws.py, data/me/laws.json), in the shape build_data.py reads. The shared reading is
 states/legiscan_convert.py; this file says what's particular to Maine. Both sources carry the Legislature's own history
@@ -450,6 +451,11 @@ class Maine(L.Rules):
             # BY: Open States' file of 2023-24 lacks 84 bills' sponsors and about 420 bills' cosponsors. The owner,
             # 2026-12-18.)
             out = dict(OS.folders())
+            if P.SOURCE == "official":
+                # (The Legislature's own services, states/me/official_source.py, since 2026-12-30; Open States' folder
+                # for a session not built from them.)
+                from states.me import official_source as OF
+                out.update(OF.folders())
             kept = L.folders(P.DATA)
             out.update({s: f for s, f in kept.items() if s in P.LEGISCAN_KEPT})
             return dict(sorted(out.items()))
@@ -491,7 +497,7 @@ class Maine(L.Rules):
     def prepare(self, b, kind):
         """The lines LegiScan's record lacks that the bill's page settles (`page_lines()`); for Open States' records,
         the title the bill's page gives (laws.py: a new title an amendment gave it; Open States keeps the first)."""
-        if b.get("source") == "openstates":
+        if b.get("source") in ("openstates", "legislature"):
             t = facts_of(b).get("title")
             if t:
                 b["title"] = b["description"] = t

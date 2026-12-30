@@ -37,12 +37,15 @@ def session_label(session):
     return f"{session}–{str(session + 1)[2:]}"
 
 
-# Where the bills come from (the owner's decision of 2026-12-17, states/me/NOTES.md "Open States as the source"):
-# "openstates", Open States' public-domain CSV bulk files (states/me/openstates_source.py, Maine's own job, made into
-# LegiScan's folder shape in data/me/openstates/<session>/); or "legiscan", the fallback: LegiScan's copy (the copy kept
-# in data/me/legiscan/ for 2023-26, never deleted, and, while this is on, the LegiScan job's download of later sessions
-# into data/legiscan/me/, as Alabama's). ME_SOURCE in the environment overrides it (a test build, the comparison).
-SOURCE = os.environ.get("ME_SOURCE") or "openstates"
+# Where the bills come from (states/me/NOTES.md, "The Legislature's own data services"): "official", the Legislature's
+# own data services (states/me/official_source.py, since 2026-12-30, the owner's ok: Open States' files need Plural's paid
+# subscription for commercial use, and are a day late), made into LegiScan's folder shape in data/me/official/<session>/;
+# "openstates", Open States' public-domain CSV bulk files (states/me/openstates_source.py, the source from 2026-12-17 to
+# 2026-12-30; its folders in data/me/openstates/ are kept, and used for a session the services haven't given); or
+# "legiscan", LegiScan's copy (the copy kept in data/me/legiscan/ for 2023-26, never deleted, and, while this is on, the
+# LegiScan job's download of later sessions into data/legiscan/me/, as Alabama's). ME_SOURCE in the environment
+# overrides it (a test build, the comparison).
+SOURCE = os.environ.get("ME_SOURCE") or "official"
 
 
 # Finished Legislatures kept on LegiScan's copy whatever SOURCE says (convert.py's session_folders()).
@@ -53,15 +56,21 @@ def legiscan_on():
     return SOURCE == "legiscan"
 
 
+# How's paragraph while Open States' files are the source (SOURCE = "openstates").
+OPENSTATES_PARA = '      <p>Where the data comes from: <a href="https://openstates.org/me/" target="_blank" rel="noopener">Open States</a>, which copies the Maine Legislature\'s bills, histories, sponsors and roll-call votes from its website and publishes them in the public domain; its files are rebuilt each day the data changes, so this site can be a day behind the Legislature. Floor roll calls Open States doesn\'t have yet come from the House\'s and the Senate\'s roll-call records on the <a href="https://legislature.maine.gov/" target="_blank" rel="noopener">Legislature\'s website</a>, the day of the vote, and committees\' public hearings and work sessions from the Legislature\'s calendar. Laws\' signing dates and chapters, and a bill\'s new title when an amendment changes it, come from each bill\'s page on the <a href="https://legislature.maine.gov/" target="_blank" rel="noopener">Legislature\'s website</a>. The 2023–24 Legislature\'s bills, and the citizens\' initiatives of 2025–26, which Open States leaves out, come from <a href="https://legiscan.com/" target="_blank" rel="noopener">LegiScan</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Who holds each seat now, with party, email and phone, comes from the Legislature\'s lists of members; towns, plantations, unorganized territories and counties by district from the Census Bureau\'s district relationship files.</p>'
+
+
 def how_html(text):
-    """How's "About this data" (states/me/how.html names Open States): with the fallback on, LegiScan's paragraph instead
-    (its CC BY 4.0 license asks for the credit)."""
-    if not legiscan_on():
+    """How's "About this data" (states/me/how.html names the Legislature's own records): with Open States' files or
+    LegiScan's copy the source, their paragraph instead (LegiScan's CC BY 4.0 license asks for the credit)."""
+    if SOURCE == "official":
         return text
     at = text.find("      <p>Where the data comes from:")
     end = text.find("</p>", at) if at >= 0 else -1
     if end < 0:
         return text
+    if not legiscan_on():
+        return text[:at] + OPENSTATES_PARA + text[end + 4:]
     para = ("      <p>Where the data comes from: <a href=\"https://legiscan.com/\" target=\"_blank\" rel=\"noopener\">LegiScan</a>, "
             "which collects the Maine Legislature's bills, histories, sponsors, roll-call votes and legislators and publishes "
             "them under the <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">Creative "
