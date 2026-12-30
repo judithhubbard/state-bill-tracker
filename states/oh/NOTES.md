@@ -216,6 +216,7 @@ Assembly that needed it).
   number", Telephone Listing as of Feb. 3, 2026, posted by the Ohio Library Council). Senators' are Open States'
   (sd08@ohiosenate.gov for 32 of 33, entered by hand in February 2024; district 3's reynolds@ohiosenate.gov): the Senate
   prints none (contact forms only), and a February 2025 member directory (Contact Pro, posted by the Ohio School Boards
-  Association) gives name-based ones (blessing@ohiosenate.gov), so which form reaches a senator is unconfirmed. None is
-  guessed: a senator Open States lacks gets their page's contact form. Open States' Ohio emails come from neither house's
+  Association) gives name-based ones (blessing@ohiosenate.gov), so which form reaches a senator is unconfirmed. Senators
+  get their page's contact form (ohiosenate.gov/members/<name>/contact) instead: an address that bounces tells someone
+  their message didn't get through (the owner, 2026-12-30). Back to emails once the Senate confirms a form. Open States' Ohio emails come from neither house's
   site (its scraper sets none).
