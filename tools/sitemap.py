@@ -10,13 +10,14 @@ state and session (sitemap-bills-<st>-<session>.xml) from the state's status fil
 shows at /<st>/bill/<number>, the others at /<st>/bill/<session>/<number>, each bill once (its record's first number).
 sitemap.xml is the index of them all and of the pages' sitemap-1.xml (sitemap-2.xml ... past 50,000 addresses). Bills
 carry <lastmod>, the day of their latest action as their page says it (2026-12-15, the owner: so search engines fetch a
-bill again when its status changes; bill_worker.js's actionDay()). Other pages have none: unchanged states are copied
+bill again when its status changes; bill_worker.js's actionDay()), and the index gives each bills' sitemap its newest bill's day (2026-12-31). Other pages have none: unchanged states are copied
 from the last build, so file times don't say when a page changed.
 """
 import json
 import os
 import re
 import sys
+from datetime import datetime, timezone
 from xml.sax.saxutils import escape
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -104,8 +105,13 @@ for name, part in maps:
     write(os.path.join(OUT, name), part)
 with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as fh:
     fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
-    for name in [n for n, _ in maps] + ["sitemap-lists.xml"]:  # (the last: groups' public lists, from the Function)
-        fh.write(f"<sitemap><loc>{BASE}{name}</loc></sitemap>\n")
+    # (Each bills' sitemap with its newest bill's day, never past today (2026-12-31, the owner's Search Console: 444,000
+    # bills "Discovered - currently not indexed"): Google reads the index's <lastmod> to choose which sitemaps to fetch
+    # again, so a session's new and moving bills are read first, not the 2017 ones. The pages' sitemaps have no dates.)
+    today = datetime.now(timezone.utc).date().isoformat()
+    for name, part in maps + [("sitemap-lists.xml", [])]:  # (the last: groups' public lists, from the Function)
+        last = min(max((u[1] for u in part if isinstance(u, tuple) and u[1]), default=""), today) if part else ""
+        fh.write(f"<sitemap><loc>{BASE}{name}</loc>" + (f"<lastmod>{last}</lastmod>" if last else "") + "</sitemap>\n")
     fh.write("</sitemapindex>\n")
 print(f"sitemap: {len(urls)} pages, {sum(len(p) for n, p in maps if n.startswith('sitemap-bills-'))} bills in "
       f"{sum(1 for n, _ in maps if n.startswith('sitemap-bills-'))} files")
