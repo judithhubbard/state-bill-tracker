@@ -1414,3 +1414,24 @@ last action, so 2026's page already had their whole story. Now convert.py's `_lo
 bill that failed with every step before the session's year (`DIED_BEFORE`). **Check:** data_check.py, for a session not
 yet finished: a bill introduced before July of the year before, every step before the session's year, its last a death
 ("Left in", died, failed, tabled, stricken, indefinitely, inexpedient), FAILs above 5 (it found 407 in Virginia's 2027).
+Finished sessions too: Virginia's 2023 file listed 2022's continued bills that died before 2023 opened, so the change
+took 155 of them off 2023's page (2022 is outside the window, `states/window.py`); laws unchanged. The statistics check
+FAILed on the drop (2026-12-31) and was accepted (`stats_accept=va`).
+
+## A page re-read by the age of a file written on every run (2026-12-31)
+
+North Carolina: fetch.py re-read members' biography pages only when members.json was a week old, but members.json is
+saved on every run, so after the first read no page was ever read again. The emails decoded from those pages since
+2026-12-30 (`own_email()`) therefore reached no one; Open States' filled in until the owner's email rule of 2026-12-30
+stopped showing an address from Open States alone, and North Carolina's page showed an email for 0 of 168 members. Now
+each biography carries the day it was read (`"read"`), and one without it or without `"email"` is read again.
+**Check:** data_check.py's contacts check ("email or form for only 0 of 168 legislators"), which found it.
+
+## Two members of one last name in a journal, and reports without a roll call (2026-12-31)
+
+Oklahoma's Senate Journal of 2023 writes its two Thompsons "Thompson (Roger)", "Thompson (R)" and "Thompson (Kristen)",
+and once "Halls" for Senator Hall; convert.py's `senate_names()` matched bare last names only, so 599 votes were tied to
+no seat. It now reads a first name in parentheses as `house_names()` does, and a trailing "s" no senator has. Some 2023
+committee reports print no roll call; `senate_roll_calls()` added them as votes of 0-0 (32). A report with no names is
+now skipped. **Check:** data_check.py's "votes by names with parentheses not tied to a seat", "votes of 0-0 not marked as
+voice votes" and convert.py's "names in the Senate Journal match no member", which found them.

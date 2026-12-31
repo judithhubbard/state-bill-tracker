@@ -274,7 +274,9 @@ This state's data comes from LegiScan: the shared design (legiscan.py, the budge
   ("Lowe" after Jason Lowe left in 2025) is the one in LegiScan's ten newest House roll calls; "Mr. Speaker" is the
   member no floor roll call names. Unmatched names stay as written ("H?Name"); the data check FAILs above 3.
 - **The Senate's roll calls and committee votes from the Senate Journal (2026-12-30, the owner's ok of the build order
-  that day).** states/ok/senate_journal.py, in the LegiScan job after floor.py (when 15 minutes are left), reads
+  that day).** (2026-12-31, the first daily check of 2023-24: two senators of one last name are written "Thompson
+  (Roger)", "Thompson (R)", "Thompson (Kristen)", read as the House's are; "Halls" once for Hall; committee reports
+  printed without a roll call are skipped, not added as votes of 0-0. docs/data-traps.md.) states/ok/senate_journal.py, in the LegiScan job after floor.py (when 15 minutes are left), reads
   accessible.oksenate.gov's journal lists (calendar/journals?field_journals_files_date_value=MM/01/YYYY; robots.txt
   Drupal's stock file; www.oksenate.gov's Sucuri challenge isn't involved) and each journal PDF once, 3 s apart, at most 5
   minutes a run: this year's and last year's, listed every 4 hours February to May, weekly otherwise, and the window's

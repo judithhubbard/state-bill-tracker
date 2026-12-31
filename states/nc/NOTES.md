@@ -16,7 +16,10 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
   for an empty vote group. Emails: since 2026-12-30 (the owner's "ok, go ahead", as for Nevada and Milwaukee) the member's own @ncleg.gov
   address decoded from Cloudflare's email protection on the biography page fetch.py already reads weekly (`own_email()`:
   only what comes before "Legislative Assistant:", kept when its local part carries the last name; filled as each
-  biography is re-read, within a week); else from Open States, matched by seat and last name, a degree
+  biography is re-read, within a week: each carries the day it was read, `"read"`, since 2026-12-31, when it turned out
+  no page had been read again since its first read, the age having been members.json's, a file written every run, so
+  the page showed no emails at all once Open States' alone wasn't shown). Until the owner's email rule of 2026-12-30
+  (an address the legislature gives, or two copies agree on), else from Open States, matched by seat and last name, a degree
   after the name left out ("Grant L. Campbell, MD": three representatives had none until 2026-11-30); members who resigned
   stay on the member list with a note (contacts.py drops them; the profile's `VACANT`/`VACANT_WHO` mark the seat: Buck
   Newton, Senate District 4, resigned 2026-12-16, after losing in November; Jess Rivera takes it January 1). "What it does" is the Legislative Analysis Division's bill summary (neutral staff summaries,

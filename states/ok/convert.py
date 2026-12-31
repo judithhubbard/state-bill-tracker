@@ -734,8 +734,16 @@ def senate_names(session, S, files):
         for name in p["names"]:
             if name in out:
                 continue
-            c = by_last.get(_norm(name), [])
-            if len(c) > 1:
+            # (Two senators of one last name are "Thompson (Roger)" or "Thompson (R)" and "Thompson (Kristen)", 2023, as
+            # the House writes its own; and a misspelling once, "Halls" for Senator Hall: a trailing "s" no senator has.)
+            m = re.match(r"(.+?)\s*\(([^)]+)\)$", name)
+            last, first = (m.group(1), m.group(2)) if m else (name, "")
+            c = by_last.get(_norm(last), [])
+            if not c and _norm(last).endswith("s"):
+                c = by_last.get(_norm(last)[:-1], [])
+            if first:
+                c = [pid for pid in c if any(_norm(senate[pid].get(k)).startswith(_norm(first)) for k in ("nickname", "first_name", "middle_name"))]
+            elif len(c) > 1:
                 c = [pid for pid in c if pid in latest_voters(S, "S")] or c
             if len(c) == 1:
                 out[name] = S.member(c[0], "S")
@@ -787,6 +795,8 @@ def senate_roll_calls(session, recs):
                                                   "yea": v["counts"].get("aye", len(v["aye"])), "nay": v["counts"].get("nay", len(v["nay"])),
                                                   "result": "FAILED" if re.search(r"fail|lost|not", res) else "PASSED" if res else ""}))
             for i, r in enumerate(d.get("comm") or []):
+                if not r["aye"] and not r["nay"]:
+                    continue  # (a report printed without its roll call, 2023's: no vote to add or to take names from)
                 ns = {n: "Y" for n in r["aye"]}
                 ns.update({n: "N" for n in r["nay"]})
                 files.append(("C", f"{day}-c{i}", {"bill": r["bill"], "date": dd, "names": ns, "motion": r["motion"],

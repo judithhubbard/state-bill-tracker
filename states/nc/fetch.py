@@ -447,16 +447,21 @@ def members(year, folder, live, seen):
             save(mpath, [{"chamber": c, "name": n, "party": pa, "fromVotes": True} for (c, n), pa in sorted(seen.items())])
             print(f"{year}: {len(seen)} member names from the roll calls", flush=True)
         return
-    stale = live and (not os.path.exists(mpath) or (time.time() - os.path.getmtime(os.path.join(folder, "members.json"))) / 86400 >= REFRESH_DAYS)
+    # (Each biography carries the day it was read, and is read again after REFRESH_DAYS. Until 2026-12-31 the age was
+    # members.json's own, but that file is written on every run, so no page was ever read again: the emails read from
+    # the pages since 2026-12-30 reached no one, and contacts.py showed none of 168 members' once Open States' alone
+    # wasn't shown. A page read before then has no "email" and is read now.)
+    today, keep_from = date.today().isoformat(), (date.today() - timedelta(days=REFRESH_DAYS)).isoformat()
     bad = 0
     for p in people:
         key = f"{p['chamber']}:{p['id']}"
         prev = old.get(key, {}).get("bio")
-        if prev and not stale:
+        if prev and "email" in prev and prev.get("read", "") > keep_from:
             p["bio"] = prev
             continue
         b = biography(p["chamber"], p["id"])
         if b:
+            b["read"] = today
             p["bio"] = b
         elif prev:
             p["bio"] = prev
