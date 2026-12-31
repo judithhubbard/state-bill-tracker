@@ -902,6 +902,10 @@ def build(gp, cr, gs, em, now, span=None):
         ("Sorted or filtered the legislators list", lambda k: k.startswith("legislators/sort/") or k == "legislators/filter"),
         # (A prompt's use, with how often it was shown: nudge/<which>/shown.)
         ("Starred a bill from “Email me when it moves”", lambda k: k == "nudge/act/starred", lambda k: k == "nudge/act/shown"),
+        # (A bill's quiet row, "Email me when it moves", 2026-12-30, the owner: tracker.html's billMail().)
+        ("Opened “Email me when it moves” on a bill", lambda k: k == "emails/offer/opened", lambda k: k == "emails/offer/shown"),
+        ("Signed up for emails from a bill", lambda k: k == "emails/signed up/bill"),
+        ("Added a bill to their emails (signed up already)", lambda k: k == "emails/added a bill"),
         ("Clicked “Write now” on a decision coming up", lambda k: k.startswith("nudge/near/clicked/"), lambda k: k.startswith("nudge/near/shown/")),
         ("Shared a bill from “Multiply your impact”", lambda k: k == "nudge/share/clicked", lambda k: k == "nudge/share/shown"),
         ("Closed a prompt for good", lambda k: k.startswith("nudge/") and k.endswith("/dismissed")),

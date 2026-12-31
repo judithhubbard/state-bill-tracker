@@ -57,16 +57,26 @@ const BillEmails = (() => {
     } catch (e) { btn.disabled = false; btn.textContent = "Couldn’t turn on emails. Try again."; }
   }
   // (label: the line over the address, when the place says it better; focus: not when the box opens by itself.)
-  function form(box, slug, label = "", focus = true) {
-    box.innerHTML = `<form class="emailme" style="max-width:460px;margin:8px 0 16px"><label style="display:block;font-size:14px;margin:0 0 6px" for="emailmeto">${label || `Email me when ${slug ? "a bill on this list" : "a bill on your watchlist"} moves, at most one email per day.`}</label><span style="display:flex;flex-wrap:wrap;gap:8px"><input id="emailmeto" type="email" required autocomplete="email" placeholder="Your email" style="flex:1 1 220px;min-width:0;min-height:40px;box-sizing:border-box;padding:0 12px;font:inherit;font-size:16px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px"><button class="btn act-btn" style="min-height:40px">Email me</button></span><p role="status" style="margin:8px 0 0"></p></form>`;
+  // (o: a bill's quiet row, ask() below: no line over the address but a note under it, o.note; the input named by o.aria;
+  // the bill, o.extra ("nj:2026:S413"), sent with the starred bills; o.done(email) once the sign-up is in.)
+  function form(box, slug, label = "", focus = true, o = null) {
+    const input = (basis, aria) => `<input id="emailmeto" type="email" required autocomplete="email" placeholder="Your email"${aria ? ` aria-label="${aria.replace(/"/g, "&quot;")}"` : ""} style="flex:1 1 ${basis}px;min-width:0;min-height:40px;box-sizing:border-box;padding:0 12px;font:inherit;font-size:16px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px">`;
+    box.innerHTML = o
+      ? `<form class="emailme" style="width:100%;max-width:460px;margin:0"><span style="display:flex;flex-wrap:wrap;gap:8px">${input(150, o.aria)}<button class="btn act-btn" style="min-height:40px">Email me</button></span><p class="emnote" style="margin:6px 0 0;font-size:13.5px;color:var(--ink-2)">${o.note}</p><p role="status" style="margin:4px 0 0"></p></form>`
+      : `<form class="emailme" style="max-width:460px;margin:8px 0 16px"><label style="display:block;font-size:14px;margin:0 0 6px" for="emailmeto">${label || `Email me when ${slug ? "a bill on this list" : "a bill on your watchlist"} moves, at most one email per day.`}</label><span style="display:flex;flex-wrap:wrap;gap:8px">${input(220)}<button class="btn act-btn" style="min-height:40px">Email me</button></span><p role="status" style="margin:8px 0 0"></p></form>`;
     const f = box.firstChild, say = f.querySelector("[role=status]");
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
       const b = f.querySelector("button"), email = f.querySelector("input").value;
       b.disabled = true; say.textContent = "";
       try {
-        const r = await fetch("/emails/signup", { method: "POST", body: JSON.stringify(slug ? { email, lists: [slug] } : { email, bills: stars() || [], members: members() || [] }) }), d = await r.json();
-        if (d.ok) { try { window.countUse?.(slug ? "emails/signed up/list" : "emails/signed up/stars"); } catch (err) {} const p = document.createElement("p"); p.textContent = `Check your email: we sent ${email} a link to confirm.`; p.setAttribute("role", "status"); box.replaceChildren(p); return; }
+        const bills = [...new Set([...(stars() || []), ...(o && o.extra ? [o.extra] : [])])];
+        const r = await fetch("/emails/signup", { method: "POST", body: JSON.stringify(slug ? { email, lists: [slug] } : { email, bills, members: members() || [] }) }), d = await r.json();
+        if (d.ok) {
+          try { window.countUse?.(slug ? "emails/signed up/list" : o ? "emails/signed up/bill" : "emails/signed up/stars"); } catch (err) {}
+          if (o && o.done) { o.done(email); return; }
+          const p = document.createElement("p"); p.textContent = `Check your email: we sent ${email} a link to confirm.`; p.setAttribute("role", "status"); box.replaceChildren(p); return;
+        }
         say.textContent = d.error || "Something went wrong. Please try again.";
       } catch (err) { say.textContent = "Something went wrong. Please try again."; }
       b.disabled = false;
@@ -79,6 +89,25 @@ const BillEmails = (() => {
     if (!shown() || rec() || !box) return false;
     form(box, "", label, false);
     return true;
+  }
+  // A bill's "Email me when it moves" (tracker.html's billMail(), 2026-12-30, the owner): the address box with the note
+  // under it; the bill goes with the sign-up and o.done(email) stars it.
+  function ask(box, o) { if (shown() && box) form(box, "", "", true, o); }
+  // Where this browser stands: null where emails aren't offered, "" not signed up, "on" its starred bills' emails on,
+  // "off" signed up (for a list, say) with those off.
+  function state() { if (!shown()) return null; const r = rec(); return !r ? "" : r.stars !== false ? "on" : "off"; }
+  // Turns the starred bills' emails on for a browser signed up with them off; true once done.
+  async function starsOn() {
+    const r = rec();
+    if (!r) return false;
+    try {
+      const x = await fetch("/emails/list", { method: "POST", body: JSON.stringify({ key: r.key, slug: "", on: true }) });
+      if (x.status === 404) { put(KEY, null); return false; }
+      const d = await x.json();
+      if (!d.ok) return false;
+      put(KEY, JSON.stringify({ key: r.key, sent: [], stars: d.stars, lists: d.lists, msent: [] }));
+      return d.stars !== false;
+    } catch (e) { return false; }
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest && e.target.closest("[data-emailme]"), slug = b && b.dataset.emailme;
@@ -95,5 +124,5 @@ const BillEmails = (() => {
     setTimeout(sync, 3000);
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") sync(); });
   }
-  return { link, sync, offer };
+  return { link, sync, offer, ask, state, starsOn };
 })();

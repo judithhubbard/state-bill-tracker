@@ -273,6 +273,12 @@ a.act-btn { display: inline-block; text-align: center; text-decoration: none; }
 .billfoot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; font-size: 13.5px; color: var(--ink-2); padding-top: 10px; border-top: 1px solid var(--rule); }
 .billfoot .yourreps { margin: 0; font-size: 13.5px; min-width: 0; max-width: 100%; }  /* (a long place list's menu wraps, not the page) */
 .wcan .billfoot { border-top: 0; padding-top: 4px; }  /* (on a card it follows the rows' own last line) */
+/* "Email me when it moves" in the quiet row, its envelope on the text's line; the address box opens under the row
+   (billMail(); 2026-12-30, the owner: small, not a button of its own on a busy page). */
+.emlink { white-space: nowrap; }
+.emlink svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vertical-align: -2px; margin-right: 5px; }
+.log .emailbox:not(:empty) { margin-top: 10px; width: 100%; }
+.emdone { margin: 0; font-size: 14px; } .emdone b { color: var(--navy); }
 /* One bill shown (drawAll(): html.onebill): the bill and its "Showing one bill · Clear all" chip, nothing of the list's. */
 html.onebill #filtered:has(> #view-bills:not([hidden])) > #side, html.onebill .resultbar, html.onebill #more { display: none !important; }
 html.onebill #filtered:has(> #view-bills:not([hidden])) { display: block; }
@@ -10840,6 +10846,45 @@ const logShown = (b) => { const ks = new Set(keysOf(b)); return [...logOf(b), ..
 
 // (reps: "Your legislators: ... change" joins the quiet row, as at the foot of a bill's own panel.)
 // (acts: "Your actions" above the row; the bill panel has them under whom to write to, where there are rows.)
+// "Email me when it moves" in a bill's quiet row (2026-12-30, the owner: offered on every bill that can still move, not
+// only starred ones, where nobody found it; a small link, the address box opening under the row). The emails cover the
+// starred bills, so signing up stars the bill. Starring redraws the panel: what was said stays in MAIL_SAID for the visit
+// (while the bill stays starred). Not on a bill whose emails are on already (starred, emails on), nor where emails aren't
+// offered (lists_pages/emails.js: the public site). GoatCounter: emails/offer/shown|opened, emails/signed up/bill,
+// emails/added a bill (signed up already: one click).
+const MAIL_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.6"/><path d="M2.6 4.6 8 8.8l5.4-4.2"/></svg>';
+const MAIL_SAID = new Map();
+function billMail(b) {
+  const none = { link: "", box: "" }, st = typeof BillEmails !== "undefined" ? BillEmails.state() : null;
+  if (st == null) return none;
+  const k = billKey(b), said = isWatched(b) ? MAIL_SAID.get(k) : "";
+  if (said) return { link: "", box: `<p class="emdone" role="status">${said}</p>` };
+  MAIL_SAID.delete(k);
+  if (!stillAlive(b) || (st === "on" && isWatched(b))) return none;
+  countOnce("emails/offer/shown");
+  return { link: `<button type="button" class="linkish emlink" data-emailbill="${b.idx}" aria-expanded="false">${MAIL_ICON}Email me when it moves</button>`, box: "" };
+}
+async function mailClick(btn) {
+  const b = BILLS[+btn.dataset.emailbill], box = btn.closest(".log")?.querySelector(".emailbox");
+  if (!b || !box || typeof BillEmails === "undefined") return;
+  const name = SN(b.nums[0]), st = BillEmails.state(), on = "<b>★ Starred.</b> You’ll get an email when it moves.";
+  const starred = (said) => { MAIL_SAID.set(billKey(b), said); if (!isWatched(b)) toggleWatch(b); refreshWatchButtons(b); BillEmails.sync(); };
+  if (st === "on") { countUse("emails/added a bill"); starred(on); return; }
+  if (st === "off") {   // (signed up for a list, say, with the starred bills' emails off: turned on, then the bill starred)
+    btn.disabled = true;
+    if (await BillEmails.starsOn()) { countUse("emails/added a bill"); starred(on); }
+    else { btn.disabled = false; box.innerHTML = '<p class="emdone" role="status">Couldn’t turn on the emails. Try again.</p>'; }
+    return;
+  }
+  // Not signed up: the address box opens (a second click closes it).
+  const open = !box.firstChild;
+  box.replaceChildren();
+  btn.setAttribute("aria-expanded", String(open));
+  if (!open) return;
+  countUse("emails/offer/opened");
+  BillEmails.ask(box, { note: `When ${esc(name)} moves, at most one email a day.`, aria: `Your email, for news of ${name}`, extra: `${STATE.code}:${billKey(b)}`,
+    done: (email) => starred(`<b>★ Starred.</b> Check your email: we sent ${esc(email)} a link to confirm.`) });
+}
 function logBlock(x, reps = "", acts = true, card = true) {
   const { b } = x;
   const who = [];
@@ -10848,12 +10893,12 @@ function logBlock(x, reps = "", acts = true, card = true) {
   for (const p of x.plan?.book?.entries() || []) { const tt = `${TITLE[p.house]} ${p.name}`; if (!who.some((w) => lastName(w) === lastName(tt))) who.push(tt); }
   if (!who.includes(EXEC.office)) who.push(EXEC.office);
   who.push("Someone else");
-  // (A starred bill's own panel ends the row with "Email me updates", on the public site while the emails are tested:
-  // lists_pages/emails.js, notes/email-alerts.md. Its address field opens in the .emailbox under the row.)
-  const mail = !card && isWatched(b) && typeof BillEmails !== "undefined" ? BillEmails.link("", true) : "";
+  // (A bill's own panel: "Email me when it moves" beside "+ Log an action", its address box in the .emailbox under the row:
+  // billMail(). Until 2026-12-30 only a starred bill's panel had a link, "Email me updates".)
+  const m = card ? { link: "", box: "" } : billMail(b), mail = m.link || m.box;
   return `<div class="log"${mail ? " data-emailarea" : ""}>
     ${acts ? billActs(b, true) : ""}
-    <div class="billfoot"><button class="linkish" type="button" data-logopen="${b.idx}">+ Log an action</button>${reps}${mail}</div>${mail ? '<div class="emailbox"></div>' : ""}
+    <div class="billfoot"><button class="linkish" type="button" data-logopen="${b.idx}">+ Log an action</button>${m.link}${reps}</div>${mail ? `<div class="emailbox">${m.box}</div>` : ""}
     <form class="logform" data-logform="${b.idx}" hidden>
       <label>Date <input type="date" name="d" value="${isoToday()}" required></label>
       <label>Who <select name="who">${who.map((w) => `<option>${esc(w)}</option>`).join("")}</select></label>
@@ -12652,6 +12697,8 @@ function wire() {
   document.addEventListener("click", (e) => {
     const open = e.target.closest?.("[data-logopen]");
     if (open) { const f = open.closest(".log")?.querySelector("[data-logform]"); if (f) { f.hidden = false; open.hidden = true; } return; }
+    const em = e.target.closest?.("[data-emailbill]");   // ("Email me when it moves": billMail())
+    if (em) { mailClick(em); return; }
     const cancel = e.target.closest?.("[data-logcancel]");
     if (cancel) { const f = cancel.closest("form"); f.hidden = true; f.closest(".log")?.querySelector("[data-logopen]")?.removeAttribute("hidden"); return; }
     const del = e.target.closest?.("[data-unlog], [data-relog]");

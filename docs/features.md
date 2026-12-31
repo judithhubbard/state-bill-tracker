@@ -154,6 +154,19 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Follow button (below). GoatCounter: nudge/follow/shown|starred|dismissed,
   nudge/near/shown/<gov|floor|comm>, nudge/near/clicked/<kind>, nudge/near/dismissed, nudge/list/shown|followed|dismissed;
   compare acted ÷ shown, then act/sent and act/copied.
+- **"Email me when it moves" on every bill that can still move (2026-12-30, the owner approved the second mock).** The
+  traffic review found no stars and no new email sign-ups in ten days: the emails were offered only on a starred bill's
+  panel, Your bills and lists, and nobody stars. Now a bill's own panel (not watchlist cards) has a small link with an
+  envelope beside "+ Log an action" in the quiet row (tracker.html's `billMail()`; the owner rejected a rounded button under
+  "Next" as too big for a busy page). A click opens the address box under the row (lists_pages/emails.js's `ask()`: the
+  address, "Email me", and "When S413 moves, at most one email a day."); a second click closes it. The sign-up carries
+  the bill with the starred ones, and once it's in the bill is starred: "★ Starred. Check your email: we sent … a link to
+  confirm." (kept in `MAIL_SAID` for the visit, since starring redraws the panel). Signed up already: one click stars it
+  (and turns the starred bills' emails on if they were off, `starsOn()`): "★ Starred. You'll get an email when it moves."
+  Not on a bill that can't move (`stillAlive()`), nor on a starred bill whose emails are on; it replaced a starred
+  bill's "Email me updates". GoatCounter: emails/offer/shown (once a visit), emails/offer/opened, emails/signed up/bill,
+  emails/added a bill; readership's Features used. Checked by hand on a local build with the Worker's answers faked (not
+  signed up, signed up, emails off, a starred bill, a law, 375px): emails.js offers emails on the public site only.
 - **Congress (/us/, built 2026-11-16; on the front page's list, not its map)**: see states/us/NOTES.md.
 - **The front page's place list (2026-12-20, the owner):** three groups under the map, each with its own heading and
   rule: CONGRESS ("Federal bills"), STATES (the 50) and CITIES (Washington, D.C., and every three-letter place, as New

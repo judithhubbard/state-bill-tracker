@@ -45,7 +45,8 @@ SILENT = [
     (r"^(people|reached)/searched$", "searches: search/used"),
     (r"^nudge/follow/", "the follow prompt, off since 2026-12-23 (the owner)"),
     (r"^nudge/[a-z]+/shown", "a prompt shown: beside its use under Features used"),
-    (r"^emails/", "the email sign-ups: from the alerts Worker's own counts"),
+    (r"^emails/signed up/(stars|list)$", "the email sign-ups from Your bills and lists: the alerts Worker's own counts"),
+    (r"^emails/offer/shown$", "a bill's \"Email me when it moves\" shown: beside its use under Features used"),
     (r"^error/", "visitors' script errors: listed by this check"),
     (r"^unique/(day|week|month)$", "the unique counts before 2026-12-18's one event"),
 ]
