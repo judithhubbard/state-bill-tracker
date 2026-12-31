@@ -340,6 +340,7 @@ html.whopage .resultbar .qbox { flex: 1 1 320px; max-width: 560px; }
 html.solo .wrap { max-width: 860px; }
 html.solo .solofoot { margin: 22px 0 8px; font-weight: 600; }
 html.solo #list .bill > summary .title { font: 700 22px/1.25 var(--display); }
+#list .bill > summary h1.title { margin: 0; font-stretch: normal; letter-spacing: normal; text-wrap: wrap; }
 html.solo .solofoot a { color: var(--navy); text-decoration: none; }
 html.solo .solofoot a:hover { text-decoration: underline; }
 html.embed .mast, html.embed .views, html.embed .sitefoot, html.embed #wl, html.embed #wlActions, html.embed .frameload { display: none !important; }
@@ -9777,6 +9778,10 @@ function billRow(b) {
       const sp = BillFacts.specialOf(STATE.code, b.nums[0]), [first, second] = sp ? [sp.n, sp.w] : STATE.spacedNums ? b.nums.map(SN) : b.nums, over = sponsorsOver(b);
       const numOver = document.documentElement.classList.contains("solo") ? "" : `<div class="numov"><a href="${esc(billLink(b))}" title="${esc(`${first} on its own page`)}">${esc(first)}</a></div>`;
       const meet = isWatched(b) ? null : rowMeet(b);
+      // (On the bill's own page its title is the page's main heading, looking just as before: 2026-12-31, the owner. Google
+      // reads the page after its script runs, and found "New Jersey Bill Tracker" the only heading left: the server's
+      // heading for the bill is in the loading frame, hidden once the page is ready.)
+      const head = b.idx === ONE && document.documentElement.classList.contains("solo") ? "h1" : "div";
       const one = meet?.kind === "floor" ? `<span class="tag agenda${floorSure(meet) ? "" : " meets"}"${floorSure(meet) ? "" : ` title="${esc(floorLikely(meet) ? FLOOR_LIKELY_TIP : FLOOR_LISTED_TIP)}"`}>${esc(floorWords(meet))}</span>`
         : meet?.kind === "meets" ?`<span class="tag agenda meets" title="${esc(MEETS_TIP)}">${esc(meet.committee)} meets ${fmtMeet(meet.when)}</span>`
         : meet ? `<span class="tag agenda">${hearingTerm(meetHead(meet))}: ${esc(meet.committee)}, ${fmtMeet(meet.when)}</span>`
@@ -9786,7 +9791,7 @@ function billRow(b) {
         <summary>
           <div class="nums"><span${numOver ? ' class="spghost" aria-hidden="true"' : ""}>${esc(first)}</span>${numOver ? `<span class="vhid">${esc(first)}</span>` : ""}${second ? `<span class="other">${esc(second)}</span>` : ""}<span class="starspace" aria-hidden="true">${starSpace(b)}</span></div>
           <div class="main">
-            <div class="title">${esc(b.title)}${newsTags(b)}</div>${laterNote(b, false)}
+            <${head} class="title">${esc(b.title)}${newsTags(b)}</${head}>${laterNote(b, false)}
             <div class="meta">${pageRole(b)}${over ? sponsorsLine(b).replace('<span class="spline">', '<span class="spline spghost" aria-hidden="true">') : sponsorsLine(b)}</div>${issueWhy(b)}
             ${one ? `<div class="tags">${one}</div>` : ""}
           </div>

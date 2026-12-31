@@ -1618,7 +1618,13 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   Function ignores ?side (its cache key, canonical and og: text stay neutral; its early script keeps the query); the panel
   then says "The person who shared this opposes it." (`linkSideLine()`), and its "Your side" starts there as a suggestion
   (`linkSide()`: outlined, "from the link; pick one to keep it"), drafting with it but saving nothing until the visitor
-  picks; their own saved side wins.
+  picks; their own saved side wins. **The bill's title is the page's main heading there (2026-12-31, the owner, after
+  her Search Console review):** the server-drawn h1 for the bill is in the loading frame, hidden once the page is ready, so
+  Google, which reads the page after its script runs, found only the mast's "New Jersey Bill Tracker". `billRow()` now
+  writes the opened bill's title as `<h1 class="title">` when `b.idx === ONE` on html.solo, `<div>` everywhere else; the
+  CSS rule `#list .bill > summary h1.title` undoes h1's own margin, letter spacing, font stretch and balanced line breaks
+  so it looks exactly as before: checked pixel for pixel against a div on desktop, phone, light and dark, this session and
+  2018. (Screen readers flatten a heading inside a <summary>, as before; the panel's headings become h2 under it.)
 - **"Share" at the top of an open bill (2026-12-14, the owner: "Copy link to share" in the quiet bottom row was too easy
   to miss):** one small outlined button, a link icon and "Share", at the top right of every open bill (`copyLinks()`:
   first in fillDetail()'s panel and in a watchlist card's body, so the Bills tab, Watchlist, /your-bills/, /list/,
