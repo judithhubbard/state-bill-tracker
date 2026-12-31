@@ -2706,7 +2706,7 @@ def write_rules(site, issue):
 <div class="titlerow"><h1>Rules open for comment</h1></div>
 <p class="rback"><a href="../">&larr; {e(name)} bills</a> &middot; <a href="../../../rules/">All rules open for comment</a></p>
 <p class="lede rlede">Rules federal agencies have proposed. Anyone can comment before the deadline.</p>
-<ul class="rtips"><li>Comments are public, usually with your name.</li><li>It isn&rsquo;t a vote: say how the rule would affect you, with specifics.</li><li>Comments are due by 11:59 p.m. Eastern on the day shown, and the agency must answer significant comments when it makes the rule final.</li></ul>
+<ul class="rtips"><li>Comments are public, usually with your name.</li><li>Say how the rule would affect you, with specifics.</li><li>Comments are due by 11:59 p.m. Eastern on the day shown, and the agency must answer significant comments when it makes the rule final.</li></ul>
 {f"""<h2 style="font-size:19px;margin:0 0 10px">Federal agencies</h2>
 <ul class="rcards">{"".join(rule_card(r) for r in rs)}</ul>""" if rs else '<p class="rnone">No rules on this issue are open for comment right now.</p>'}
 {f"""<details class="rclosed"><summary>Comments closed ({len(shut)})</summary>
@@ -2744,7 +2744,7 @@ def write_all_rules(site):
 <p class="crumbs"><a href="../">State Bill Tracker</a> / <a href="../issues/">Issues</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>
 <div class="titlerow"><h1>{title}</h1></div>
 <p class="lede rlede">Rules federal agencies have proposed on the issues this site follows. Anyone can comment before the deadline.</p>
-<ul class="rtips"><li>Comments are public, usually with your name.</li><li>It isn&rsquo;t a vote: say how the rule would affect you, with specifics.</li><li>Comments are due by 11:59 p.m. Eastern on the day shown, and the agency must answer significant comments when it makes the rule final.</li></ul>
+<ul class="rtips"><li>Comments are public, usually with your name.</li><li>Say how the rule would affect you, with specifics.</li><li>Comments are due by 11:59 p.m. Eastern on the day shown, and the agency must answer significant comments when it makes the rule final.</li></ul>
 <p class="rfind"><input id="rfind" type="search" placeholder="Find a rule" aria-label="Find a rule" autocomplete="off"></p>
 <p class="rnone" id="rnomatch" hidden>No rule matches.</p>
 {f"""<h2 style="font-size:19px;margin:0 0 10px" id="rhopen">Federal agencies</h2>
