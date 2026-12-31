@@ -2022,9 +2022,10 @@ drawMine();
     enqueue(byPeople().map((st) => () => loadPast(st)));
   }
   // The query: a state named in it, bill numbers, and the other words.
-  function parse(raw) {
+  // anywhere: no place taken from the words (run()'s second try, when the state named has no bill with the other words).
+  function parse(raw, anywhere) {
     let text = " " + raw.replace(/\s+/g, " ") + " ", st = only === "all" ? "" : only;
-    if (!only) {
+    if (!only && !anywhere) {
       const lowText = fold(text);
       const names = [...codes().map((c) => [c, fold(stateName(c))]), ["us", "us congress"], ["us", "u.s. congress"], ["us", "federal"], ["us", "u.s."]]
         .sort((a, b) => b[1].length - a[1].length);
@@ -2052,64 +2053,82 @@ drawMine();
     const words = [...new Set(fold(text).replace(/[^a-z0-9]+/g, " ").split(" ").filter((w) => w && !STOP.has(w)))];
     return { st, nums, words, allNumbers, rest: text };
   }
+  // The bills the parsed query finds in the places wanted, best first by tier (numbers, every word, an issue named, most
+  // of the words), before the ranking within tiers.
+  function findHits(p, want) {
+      let hits = [];
+      if (p.nums.length) {
+        for (const st of want) {
+          const d = ready[st];
+          if (d) for (const s of sessionsOf(st)) for (const r of s.b) {
+            const [n, which] = numScore(r, p.nums);
+            if (n) hits.push({ st, name: d.name, s, r, tier: 10 + n, score: 0, shown: which });
+          }
+        }
+      }
+      const words = (p.allNumbers && hits.length ? [] : p.words).map(stem), need = words.length >= 2 ? Math.ceil(words.length / 2) : 1;
+      const phrase = words.length >= 2 ? ` ${p.words.join(" ")}` : "";
+      // A word matches the start of a title's word ("center" finds "centers"); words of three letters or fewer ("ai") only whole.
+      const keys = words.map((w) => (w.length <= 3 ? ` ${w} ` : ` ${w}`));
+      const byNum = new Set(hits.map((h) => h.r));
+      // An issue the query names lists all its bills first. One whose word is only part of a longer query lists its bills
+      // only when no bill has all the words (2026-11-24: "National Popular Vote Interstate Compact" listed 2,754 voting bills).
+      const qWords = fold(p.words.join(" ")).replace(/[^a-z0-9]+/g, " ").trim().split(" ");
+      const onTopic = p.allNumbers ? new Set() : topicsOf(qWords, true);
+      const inTopic = p.allNumbers || onTopic.size ? new Set() : topicsOf(qWords, false);
+      const fallback = [];
+      // Bills with some of the words rank by how rare the words they have are ("data" before "center").
+      const df = keys.map(() => 0), part = [];
+      let total = 0;
+      for (const st of words.length ? want : []) {
+        const d = ready[st];
+        if (!d) continue;
+        for (const s of sessionsOf(st)) for (const r of s.b) {
+          total++;
+          if (byNum.has(r)) continue;
+          const has = keys.map((w) => r.low.includes(w)), k = has.filter(Boolean).length;
+          has.forEach((x, i) => { if (x) df[i]++; });
+          if (onTopic.size && r.iss && r.iss.some((x) => onTopic.has(x))) {
+            hits.push({ st, name: d.name, s, r, tier: 6, score: k === words.length ? 1 : 0, shown: r[0] });
+            continue;
+          }
+          if (inTopic.size && k < words.length && r.iss && r.iss.some((x) => inTopic.has(x))) fallback.push({ st, name: d.name, s, r, tier: 6, score: 0, shown: r[0] });
+          if (k < need) continue;
+          const h = { st, name: d.name, s, r, tier: k === words.length ? 5 : 1, score: 0, shown: r[0], has };
+          if (h.tier === 5) h.score = phrase && r.low.includes(phrase) ? 1 : 0;
+          hits.push(h); part.push(h);
+        }
+      }
+      const idf = df.map((n) => Math.log((total + 1) / (n + 1)));
+      for (const h of part) if (h.tier === 1) h.score = h.has.reduce((t, x, i) => t + (x ? idf[i] : 0), 0);
+      if (fallback.length && !hits.some((h) => h.tier >= 5)) hits.push(...fallback);
+      // Bills with only some of the words are listed only when no bill has them all (or the number).
+      if (hits.some((h) => h.tier >= 5)) hits = hits.filter((h) => h.tier >= 5);
+    return hits;
+  }
   function run() {
     const raw = q.value.trim();
     if (!raw) { only = ""; close(); return; }
-    const p = parse(raw);
+    let p = parse(raw);
     loadTopics();
     loadPeople();
-    const want = p.st ? [p.st] : codes();
+    let want = p.st ? [p.st] : codes();
     const missing = want.filter((st) => !ready[st]);
     for (const st of missing) load(st);
     if (pastOn) { if (p.st) loadPast(p.st); warmPast(); }
-    let hits = [];
-    if (p.nums.length) {
-      for (const st of want) {
-        const d = ready[st];
-        if (d) for (const s of sessionsOf(st)) for (const r of s.b) {
-          const [n, which] = numScore(r, p.nums);
-          if (n) hits.push({ st, name: d.name, s, r, tier: 10 + n, score: 0, shown: which });
-        }
-      }
+    let hits = findHits(p, want);
+    // A state's name inside the words can be part of a title, not the place: "Finish the Arkansas Valley Conduit Act" is
+    // Congress's bill for a Colorado water project (2026-12-31, the owner). When the state named has no bill with the
+    // other words, every place is searched with the name kept as a word, for titles with every word ("Colorado River"
+    // finds Utah's and Arizona's river bills); if none has them all, the state's own results stay ("arkansas abortion":
+    // "No bills found in Arkansas", not every state's abortion bills).
+    if (p.st && !only && !p.nums.length && !want.some((st) => !ready[st]) && !hits.some((h) => h.tier >= 5)) {
+      const p2 = parse(raw, true), all = codes();
+      for (const st of all) if (!ready[st]) load(st);
+      // (Every word in the title: tier 5, or an issue's bill that has them all, tier 6 with score 1.)
+      const h2 = p2.words.length >= 2 ? findHits(p2, all).filter((h) => h.tier === 5 || (h.tier === 6 && h.score === 1)) : [];
+      if (h2.length || (p2.words.length >= 2 && all.some((st) => !ready[st]))) { p = p2; want = all; hits = h2; }
     }
-    const words = (p.allNumbers && hits.length ? [] : p.words).map(stem), need = words.length >= 2 ? Math.ceil(words.length / 2) : 1;
-    const phrase = words.length >= 2 ? ` ${p.words.join(" ")}` : "";
-    // A word matches the start of a title's word ("center" finds "centers"); words of three letters or fewer ("ai") only whole.
-    const keys = words.map((w) => (w.length <= 3 ? ` ${w} ` : ` ${w}`));
-    const byNum = new Set(hits.map((h) => h.r));
-    // An issue the query names lists all its bills first. One whose word is only part of a longer query lists its bills
-    // only when no bill has all the words (2026-11-24: "National Popular Vote Interstate Compact" listed 2,754 voting bills).
-    const qWords = fold(p.words.join(" ")).replace(/[^a-z0-9]+/g, " ").trim().split(" ");
-    const onTopic = p.allNumbers ? new Set() : topicsOf(qWords, true);
-    const inTopic = p.allNumbers || onTopic.size ? new Set() : topicsOf(qWords, false);
-    const fallback = [];
-    // Bills with some of the words rank by how rare the words they have are ("data" before "center").
-    const df = keys.map(() => 0), part = [];
-    let total = 0;
-    for (const st of words.length ? want : []) {
-      const d = ready[st];
-      if (!d) continue;
-      for (const s of sessionsOf(st)) for (const r of s.b) {
-        total++;
-        if (byNum.has(r)) continue;
-        const has = keys.map((w) => r.low.includes(w)), k = has.filter(Boolean).length;
-        has.forEach((x, i) => { if (x) df[i]++; });
-        if (onTopic.size && r.iss && r.iss.some((x) => onTopic.has(x))) {
-          hits.push({ st, name: d.name, s, r, tier: 6, score: k === words.length ? 1 : 0, shown: r[0] });
-          continue;
-        }
-        if (inTopic.size && k < words.length && r.iss && r.iss.some((x) => inTopic.has(x))) fallback.push({ st, name: d.name, s, r, tier: 6, score: 0, shown: r[0] });
-        if (k < need) continue;
-        const h = { st, name: d.name, s, r, tier: k === words.length ? 5 : 1, score: 0, shown: r[0], has };
-        if (h.tier === 5) h.score = phrase && r.low.includes(phrase) ? 1 : 0;
-        hits.push(h); part.push(h);
-      }
-    }
-    const idf = df.map((n) => Math.log((total + 1) / (n + 1)));
-    for (const h of part) if (h.tier === 1) h.score = h.has.reduce((t, x, i) => t + (x ? idf[i] : 0), 0);
-    if (fallback.length && !hits.some((h) => h.tier >= 5)) hits.push(...fallback);
-    // Bills with only some of the words are listed only when no bill has them all (or the number).
-    if (hits.some((h) => h.tier >= 5)) hits = hits.filter((h) => h.tier >= 5);
     // Within a tier: laws first, then vetoed bills, then the furthest along. Earlier sessions' bills come after this
     // session's, the newest session first.
     const rank = (r) => (r[2] === 5 ? 9 : r[2] === 6 ? 8 : r[2]);

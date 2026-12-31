@@ -735,7 +735,11 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   "c" for an amendment, the record's other numbers. home.html loads nothing until the search box is focused, then
   every state's file, the most populous first (`BY_PEOPLE`: Congress, California, Texas ...), four at a time (2026-11-18);
   a query naming a state ("texas data center", "NY A5663"; two-letter codes that are words, "in", "or", "me", count
-  only in capitals) or one picked in the results loads that one at once. Results update as each file arrives. Numbers in any form ("H.B. 1234", "hb1234"; "HB" also
+  only in capitals) or one picked in the results loads that one at once. A state's name can be part of a title: when the
+  state named has no bill with the other words, every place is searched with the name kept as a word, for titles with
+  every word (2026-12-31, the owner: "Finish the Arkansas Valley Conduit Act", Congress's bill for a Colorado water
+  project, said "No bills found in Arkansas"; "Colorado River" now finds the river bills in Congress, Arizona and Utah,
+  while "arkansas abortion" still says none in Arkansas rather than listing every state's abortion bills). Results update as each file arrives. Numbers in any form ("H.B. 1234", "hb1234"; "HB" also
   finds "H", "LD" Maine's "HLD"; aliases such as NY's other house's number) come first, then bills whose title has
   every word (a word matches the start of a title word; three letters or fewer only whole); bills with most of the
   words show only when none has them all ("No bill has all those words; these have most of them"), rarer words
