@@ -1448,3 +1448,11 @@ closed list as well as the open one; 17 other fields carried a head in mid-sente
 line's end split ("Commis- sion") is joined again (`unbreak()`, which keeps "low- or no-cost"). **Check:**
 data_check.py's `check_rules()`: a running head in any notice field, a rule both open and closed, a deadline on or before
 the notice's day.
+
+## A new year's member list written before the source has one (2027-01-01)
+
+Connecticut's and Oregon's contacts.py write contacts_<this year>.json on every run. On January 1 (by UTC for Oregon)
+neither legislature's files had 2027 yet, so each wrote a list of 0 legislators; balance.contacts_path() took it as the
+legislature in office, and build_data.py stopped both builds ("No legislators in the contacts file; not building"). Each
+kept its last pages. Now an empty list isn't written (an empty one already saved is removed), and contacts_path() passes
+over one in any state. **Check:** data_check.py fails on a contacts file with nobody in it.

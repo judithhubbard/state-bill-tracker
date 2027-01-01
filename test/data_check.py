@@ -1949,6 +1949,12 @@ def check(state):
             elif n < 0.9 * len(people):
                 say(state, "LOOK", f"{os.path.basename(path)}: {field} for {n} of {len(people)} legislators")
 
+    # A member list with nobody in it: Connecticut's and Oregon's of 2027, written on January 1 before their sources had
+    # the new session, stopped both states' builds (2027-01-01).
+    for path in sorted(glob.glob(os.path.join(P.DATA, "contacts_*.json"))):
+        if not json.load(open(path)).get("people"):
+            say(state, "FAIL", f"{os.path.basename(path)}: no legislators in it (a new year's list written before the source has one?)")
+
     # Legislators: degrees in names, odd spacing, duplicate phones, missing parties or phones.
     for path in sorted(glob.glob(os.path.join(P.DATA, "contacts_*.json")))[-1:]:
         people = json.load(open(path))["people"]

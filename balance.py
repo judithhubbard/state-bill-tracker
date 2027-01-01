@@ -67,14 +67,20 @@ def contacts_path(state, today=None, folder=None):
     """The member list of the session in office: contacts_<session>.json with the highest session whose members have
     taken office (New York's are at the top of data/). A next session's list of members-elect (Montana's and Nevada's
     contacts_2027.json from November 2026) isn't the legislature in office until they're sworn in: Montana's January 4,
-    2027, so its 2025 list counts until then (front_page.next_data shows the election's results meanwhile). `folder`: the
-    state's data folder when it isn't data/<state> (build_data.py's P.DATA)."""
+    2027, so its 2025 list counts until then (front_page.next_data shows the election's results meanwhile). A list with
+    nobody in it (Connecticut's and Oregon's of 2027 on January 1, before their sources had the new session) doesn't
+    count. `folder`: the state's data folder when it isn't data/<state> (build_data.py's P.DATA)."""
     from datetime import date
     today = today or date.today()
     folder = folder or (os.path.join(HERE, "data") if state == "ny" else os.path.join(HERE, "data", state))
     paths = glob.glob(os.path.join(folder, "contacts_*.json"))
     paths = [p for p in paths if re.search(r"contacts_\d{4}\.json$", p)]
     year = lambda p: int(re.search(r"(\d{4})", os.path.basename(p)).group(1))
+
+    def listed(p):
+        with open(p) as f:
+            return bool(json.load(f).get("people"))
+    paths = [p for p in paths if listed(p)] or paths
     begun = [p for p in paths if in_office_from(state, year(p)) <= today]
     return max(begun or paths, key=year) if paths else None
 

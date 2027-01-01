@@ -74,6 +74,13 @@ def build(year):
 def main(year):
     out = build(year)
     path = os.path.join(P.DATA, f"contacts_{year}.json")
+    if not out["people"]:
+        # A new year the source has no members for yet (January 1, 2027): no file, so last year's list stays the one in
+        # use; an empty one an earlier run saved goes. A list with members in it is kept.
+        if os.path.exists(path) and not json.load(open(path)).get("people"):
+            os.remove(path)
+        print(f"{path}: no legislators listed for {year} yet; not written")
+        return
     json.dump(out, open(path, "w"), indent=1, ensure_ascii=False)
     ppl = out["people"].values()
     print(f"{path}: {len(out['people'])} legislators ({sum(1 for p in ppl if p['phone'])} with a phone, "
