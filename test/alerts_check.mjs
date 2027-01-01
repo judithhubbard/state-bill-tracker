@@ -178,7 +178,7 @@ await call("/emails/sync", { key: cb.key, add: ["ny:2025:S902"] });
 files.ny[2025].e = [iso(t0 + 26 * D), "S902 A902"];
 await run(26);
 const died = sent[sent.length - 1];
-ok(died.to[0] === "bob@example.com" && died.subject === "NY S 902 died when the session ended" && died.text.includes("Died when the session ended,") && !died.html.includes("Write to"), `died with the session: ${died.subject}`);
+ok(died.to[0] === "bob@example.com" && died.subject === "NY S 902 died when the session ended" && died.text.includes("A bill you follow died when the New York session ended") && !died.html.includes("Write to"), `died with the session: ${died.subject}`);
 const n0 = sent.length;
 await run(27);
 ok(sent.length === n0, "said once");
@@ -309,6 +309,34 @@ ok((await call("/emails/signup", { email: "ann@example.com", bills: [] }, { ip: 
   ok(asks.length <= 40 && codes.filter((c) => c === 429).length === 45 - asks.length, `sign-ups past the cap turned away (${asks.length} sent)`);
   env.ALLOW = "ann@example.com";
 }
+// Bills that died with their session, several at once (2027-01-01): one notice, with the titles from the status pieces (this one's first number by way of its
+// other house's), none for a piece that can't be read, and no "Stop emails"; other news in the same email comes first.
+for (const x of ["people", "bills", "lists", "members", "mutes", "steps", "info", "states", "hits"]) db.exec(`DELETE FROM ${x}`);
+db.prepare("INSERT INTO people (id, email, created) VALUES ('zed', 'zed@example.com', 1)").run();
+const follow = (...xs) => { for (const x of xs) db.prepare("INSERT INTO bills VALUES ('zed', ?, ?)").run(x, t0); };
+env.ALLOW = "zed@example.com"; files = { ny: { 2025: { p: "./", bills: {} } }, us: { 2025: { p: "./", bills: {} } } };
+const fnv = (s) => { let h = 0x811c9dc5; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0; return h; };
+const gone_ = ["S910", "A911", "S912", "A913", "S914"], H = ["aaaaaaaa", "bbbbbbbb", "cccccccc", "dddddddd", "eeeeeeee", "ffffffff", "99999999"], piece = (x) => fnv(x) % 7;
+const P = H.map(() => ({ bills: {}, alias: {} })), into = (x, title) => { P[piece(x)].bills[x] = [`${x}A`, title, 0, "", "Died in committee"]; };
+into("S910", 'Enacts the "clean \\ water & air" act'); into("A911", "Second"); into("S912", `Third ${"word ".repeat(40)}`.slice(0, 140)); into("S999", "By way of its twin"); P[piece("A913")].alias.A913 = "S999";
+mfiles.ny = { index: { 2025: { l: false, h: H.join("") } }, pieces: Object.fromEntries(P.map((x, i) => [`2025.${H[i]}.t${i}.json`, x])) };
+follow(...gone_.map((x) => `ny:2025:${x}`));
+files.ny[2025].e = [iso(t0 + 79 * D), gone_.join(" ")];
+const nDied0 = sent.length;
+await run(80);
+const many = sent[sent.length - 1];
+if (process.argv.includes("--show")) console.log(many.subject + "\n\n" + many.text);
+ok(sent.length === nDied0 + 1 && many.subject === "5 bills you follow died when the New York session ended", `one notice: ${many.subject}`);
+ok(many.html.includes("clean \\ water &amp; air") && many.text.includes("NY A 913: By way of its twin") && many.text.includes("NY S 914\n") && !/Stop emails/.test(many.html + many.text), `titles: ${many.text}`);
+ok(/S 912: Third (word )+word…\n/.test(many.text), "a cut title ends at a whole word");
+await run(81);
+ok(sent.length === nDied0 + 1, "said once");
+follow("ny:2025:S915", "ny:2025:S916", "us:2025:HR77");
+files.ny[2025].e[1] += " S915"; files.ny[2025].bills.S916 = { n: "S916", t: "Moving", m: [["pass", iso(t0 + 82 * D), "Passed the Senate"]], x: ["floor", "x"] };
+files.us[2025].e = [iso(t0 + 81 * D), "HR77"]; mfiles.ny = null;
+await run(82);
+const mix = sent[sent.length - 1];
+ok(sent.length === nDied0 + 2 && mix.subject === "NY S 916 passed the Senate, and 2 more" && mix.text.indexOf("S 916") < mix.text.indexOf("S 915") && mix.text.includes("when the 119th Congress ended") && mix.text.includes("NY S 915\n"), `with other news, and no pieces to read: ${mix.subject} ${mix.text}`);
 fs.rmSync(tmp, { recursive: true });
 console.log(bad ? `alerts_check: ${bad} FAILED` : "alerts_check: OK");
 process.exit(bad ? 1 : 0);

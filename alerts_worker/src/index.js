@@ -372,11 +372,12 @@ async function readState(env, st, today, now) {
       else offs.push([`${key}|off|${comm}|${day}`, key, "off", day, comm]);
     }
     if (!x) {
-      // (Died with its session: only its number is in the file, "e": [day, "S1 S2 ..."]; its title is the one already had.)
+      // (Died with its session: only its number is in the file, "e": [day, "S1 S2 ..."]; its title is the one already had, else
+      // endedTitles()'s; "tt": looked for once.)
       if (ses.e && ` ${ses.e[1]} `.includes(` ${num} `)) {
         const h = had[key] || {};
         steps.push([`${key}|ended|`, key, "ended", ses.e[0], "Died when the session ended"]);
-        infos.push([key, JSON.stringify({ o: h.o || [], n: h.n || num, t: h.t || "", x: null, d: "", a: [], u: `${SITE}/${st}/bill/${ses.p === "./" ? "" : `${s}/`}${num}` })]);
+        infos.push([key, JSON.stringify({ o: h.o || [], n: h.n || num, t: h.t || "", ...(h.tt ? { tt: 1, ...(h.lead ? { lead: h.lead } : {}) } : {}), x: null, d: "", a: [], u: `${SITE}/${st}/bill/${ses.p === "./" ? "" : `${s}/`}${num}` })]);
       }
       continue;
     }
@@ -404,6 +405,41 @@ async function readState(env, st, today, now) {
     env.DB.prepare("INSERT OR REPLACE INTO info (bill, json) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?1)").bind(JSON.stringify(infos)),
     done(n, 0),
   ]);
+}
+// The titles of bills that died with their session this morning and came without one (2027-01-01, the owner: eleven bills
+// by number alone weren't useful), from the site's status pieces (build_data.py's write_status_shards()): a few pieces a
+// round, so a session's end never runs a round out of time. Each bill is looked for once, and marked before its piece is
+// read, so a piece that can't be read never holds the emails back: that bill goes by its number. The piece is searched as
+// text, not parsed (180 KB each). Returns whether it did anything.
+const PIECES = 5;
+async function endedTitles(env, start) {
+  const rows = (await env.DB.prepare("SELECT i.bill, i.json FROM info i JOIN steps s ON s.bill = i.bill WHERE s.kind = 'ended' AND s.seen >= ?1 AND json_extract(i.json, '$.t') = '' AND json_extract(i.json, '$.tt') IS NULL ORDER BY i.bill").bind(start).all()).results;
+  if (!rows.length) return false;
+  const [st, s] = rows[0].bill.split(":"), mine = rows.filter((r) => r.bill.startsWith(`${st}:${s}:`)).map((r) => ({ bill: r.bill, num: r.bill.split(":")[2], x: JSON.parse(r.json) }));
+  const put = (list) => env.DB.prepare("INSERT OR REPLACE INTO info (bill, json) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?1)").bind(JSON.stringify(list.map((m) => [m.bill, JSON.stringify(m.x)]))).run();
+  const file = (u) => fetch(`${SITE}/${st}/data/${u}`, { headers: { "Cache-Control": "no-cache" } }).then((r) => (r.ok ? r.text() : "")).catch(() => "");
+  let h = "";
+  try { h = JSON.parse(await file("status.json"))[s].h || ""; } catch (e) {}
+  const n = Math.floor(h.length / 8), at = (num) => fnv(num.replace(/(\d)[A-Z]$/, "$1")) % n;
+  const pieces = n ? [...new Set(mine.map((m) => at(m.num)))].slice(0, PIECES) : [];
+  const now_ = n ? mine.filter((m) => pieces.includes(at(m.num))) : mine;
+  for (const m of now_) m.x.tt = 1;
+  await put(now_);
+  const text = {};
+  await Promise.all(pieces.map(async (i) => { text[i] = await file(`v/${s}.${h.slice(8 * i, 8 * i + 8)}.t${i}.json`); }));
+  // (A row: "S28":["S28C","Relates to ...", ...]; an other house's number: "A8835":"S104", whose row may be in another piece.)
+  const row = (num) => { const m = new RegExp(`"${num}":(\\["(?:[^"\\\\]|\\\\.)*","(?:[^"\\\\]|\\\\.)*")`).exec(text[at(num)] || ""); try { return m && JSON.parse(`${m[1]}]`); } catch (e) { return null; } };
+  const lead = (num) => (new RegExp(`"${num}":"([A-Z]+\\d+[A-Z]?)"`).exec(text[at(num)] || "") || [])[1] || "";
+  for (const m of now_) {
+    const to = row(m.num) ? "" : lead(m.num);
+    if (to && !(at(to) in text)) text[at(to)] = await file(`v/${s}.${h.slice(8 * at(to), 8 * at(to) + 8)}.t${at(to)}.json`);
+    const r = row(to || m.num);
+    // (A row's title is cut at 140 characters, mid-word: end it at a whole one.)
+    if (r) m.x.t = r[1].length < 140 ? r[1] : `${r[1].replace(/\s+\S*$/, "").replace(/[,;:]$/, "")}…`;
+    if (to) m.x.lead = to;
+  }
+  await put(now_);
+  return true;
 }
 // Each person's email for the morning, or null when none of their bills moved.
 async function mailFor(env, p, today) {
@@ -434,7 +470,7 @@ async function mailFor(env, p, today) {
   const list = [];
   for (const b of keys.filter((b) => info[b])) {
     // (A bill followed under both its numbers is one.)
-    const [st, s] = b.split(":"), same = list.find((x) => x.st === st && x.s === s && x.n === info[b].n);
+    const [st, s] = b.split(":"), same = list.find((x) => x.st === st && x.s === s && (x.n === info[b].n || (info[b].lead || b.split(":")[2]) === (x.lead || x.key.split(":")[2])));
     if (same) { same.keys.push(b); same.steps.push(...by.get(b).filter((y) => !same.steps.some((z) => z.kind === y.kind && z.day === y.day && z.words === y.words))); }
     else list.push({ key: b, keys: [b], st, s, ...info[b], steps: by.get(b) });
   }
@@ -517,6 +553,8 @@ export async function morning(env, now = Date.now()) {
   const sts = (await env.DB.prepare("SELECT DISTINCT substr(bill, 1, 2) st FROM follows WHERE substr(bill, 1, 2) NOT IN (SELECT st FROM states WHERE day = ?) LIMIT 8").bind(today).all()).results;
   if (sts.length) { for (const { st } of sts) await readState(env, st, today, now).catch(() => {}); return; }
   const start = Date.parse(`${today}T05:00:00Z`);
+  // (Until 13:00 UTC; after that the emails go with the titles they have.)
+  if (new Date(now).getUTCHours() < 13 && await endedTitles(env, start).catch(() => false)) return;
   const key = `sent${today}`, used = (await env.DB.prepare("SELECT n FROM hits WHERE k = ?").bind(key).first())?.n || 0, room = Math.min(20, (+env.DAILY_CAP || 95) - used);
   if (room <= 0) return;
   // (Those with news, longest since their last email first. A state held today keeps its news for another day: none was taken in.)
