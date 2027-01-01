@@ -151,6 +151,12 @@ def check_refiled(state, loaded):
     by = collections.Counter(s for s, _ in hops)
     say(state, "LOOK", f"filed again: {', '.join(f'{s}: {n} of {sum(1 for r in loaded[s] if r['stage'] != 5)}' for s, n in sorted(by.items()))} "
         f"(left out: {why['carried']} carried over, {why['several']} with several new versions, {why['unsure']} unsure; {why['found']} found by sponsor and title)")
+    # (The emails' list, build_data.py's refiled_inputs(), keeps the last 55 days' by the new bill's filing date: New York's
+    # prefiled bills, whose only action is dated the session's first day, were all left out, 2027-01-01.)
+    undated = [loaded[t][j]["nums"][0] for t, j in hops.values() if not loaded[t][j].get("first") and
+               not any(a[0] for v in loaded[t][j]["vers"] for a in v.get("actions") or [])]
+    if undated:
+        say(state, "FAIL", f"{len(undated)} bills filed again have no filing date, so the emails never say so, e.g. {undated[:3]}")
     bad = [(s, loaded[s][i]["nums"][0]) for (s, i), (t, j) in hops.items()
            if (t - s == 1 and {RF.base(n) for n in loaded[s][i]["nums"]} & {RF.base(n) for n in loaded[t][j]["nums"]}) or loaded[s][i]["stage"] == 5]
     if bad:

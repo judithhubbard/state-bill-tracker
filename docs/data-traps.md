@@ -1470,3 +1470,9 @@ the seats (under 93% fails) and with parties.
 Six states' converters (AZ, CO, NC, SD, UT, WY) read a session with no member list of its own against the newest list, so 2027's
 took the party and seat from 2025's sponsors who had left; now the list nearest the session (`seated.nearest_contacts()`).
 **Check:** data_check.py's "have no D or R prime sponsor in parties()", which found it in Utah.
+
+## A prefiled bill with no action yet (2027-01-01)
+
+New York's prefiled bills carry one action, dated the session's first day, which the converter holds back until then. The
+emails' list of bills filed again took a bill's filing date from its actions, so New York's came out empty. It now reads
+the record's own `first`. **Check:** data_check.py's `check_refiled()` fails on a bill filed again with no filing date.

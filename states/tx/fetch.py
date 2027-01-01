@@ -163,8 +163,10 @@ def legislators():
     path = os.path.join(P.DATA, f"contacts_{CURRENT}.json")
     today = datetime.now(ZoneInfo(P.TIMEZONE)).strftime("%Y-%m-%d")
     try:
-        fresh = json.load(open(path)).get("fetched", "").startswith(today)
-    except (OSError, ValueError):
+        d = json.load(open(path))
+        # (Again the same day while many have no party: the House's 146 on January 1, 2027.)
+        fresh = d.get("fetched", "").startswith(today) and sum(1 for p in d["people"].values() if not p.get("party")) <= 8
+    except (OSError, ValueError, KeyError):
         fresh = False
     if fresh:
         print(f"contacts_{CURRENT}.json: already refreshed today")

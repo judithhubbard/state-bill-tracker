@@ -3532,7 +3532,8 @@ def refiled_inputs(session, loaded, current):
         if t != session or s >= current:
             continue
         new = loaded[t][0][j]
-        first = min((a[0] for v in new["vers"] for a in v.get("actions") or [] if a[0]), default="")
+        # (The record's own filing date: New York's prefiled bills have no action until the session opens, 2027-01-01.)
+        first = (new.get("first") or "")[:10] or min((a[0] for v in new["vers"] for a in v.get("actions") or [] if a[0]), default="")
         nums = [RF.base(n) for n in new["nums"]]
         for n in {RF.base(n) for n in loaded[s][0][i]["nums"]}:
             out[f"{s}:{n}"] = [next((x for x in nums if x[0] == n[0]), nums[0]), int(bool(REFILED_NAMED.get((s, i)))), int(s == before), first]
