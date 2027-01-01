@@ -395,50 +395,93 @@ async function readState(env, st, today, now) {
     }
     infos.push([key, JSON.stringify({ o: x.o || [], v: x.v || "", n: x.n, t: x.t, x: x.x || null, d: x.d || "", a: x.a || [], u: `${SITE}/${st}/bill/${ses.p === "./" ? "" : `${s}/`}${num}` })]);
   }
+  // A followed bill of a session that's over, filed again under a new number (2027-01-01, the owner; build_data.py's
+  // write_refiled()): news once. The words are {s, n: the new one, k: 1 when the legislature's own record names the earlier
+  // bill, l: 1 when that's last session's}; its title and sponsor come from refiledTitles(). The file is searched as text.
+  const again = await fetch(`${SITE}/${st}/data/refiled.json`, { headers: { "Cache-Control": "no-cache" } }).then((r) => (r.ok ? r.text() : "")).catch(() => "");
+  const back = [], bare = [];
+  for (const key of again ? want : []) {
+    const [, s, num] = key.split(":"), at = again.indexOf(`"${s}:${num}":[`);
+    if (at < 0) continue;
+    try {
+      const [n, k, l] = JSON.parse(again.slice(again.indexOf("[", at), again.indexOf("]", at) + 1)), to = (/"(\d{4})":\{[^{]*$/.exec(again.slice(0, at)) || [])[1];
+      if (!to) continue;
+      back.push([`${key}|refiled|${to}`, key, "refiled", today, JSON.stringify({ s: to, n, k, l })]);
+      bare.push([key, JSON.stringify({ o: [], n: num, t: "", tt: 1, x: null, d: "", a: [], u: `${SITE}/${st}/bill/${s}/${num}` })]);
+    } catch (e) {}
+  }
   const put = (list, seen) => env.DB.prepare("INSERT OR IGNORE INTO steps (key, bill, kind, day, words, seen) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]'), json_extract(value, '$[3]'), json_extract(value, '$[4]'), ?2 FROM json_each(?1)").bind(JSON.stringify(list), seen);
   // (Many meetings gone at once is more likely a failed agenda download than cancelations: none are said, and they're looked
   // at again the next morning. A moved meeting goes in before the plain new one, which has the same key.)
   const told = Object.values(ahead).reduce((n, x) => n + x.length, 0);
   if (offs.length >= 10 && offs.length * 2 > told) offs.length = 0;
   await env.DB.batch([
-    put(old, 1), put(moved, now), put(offs, now), put(steps, now),
+    put(old, 1), put(moved, now), put(offs, now), put(steps, now), put(back, now),
     env.DB.prepare("INSERT OR REPLACE INTO info (bill, json) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?1)").bind(JSON.stringify(infos)),
+    env.DB.prepare("INSERT OR IGNORE INTO info (bill, json) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?1)").bind(JSON.stringify(bare)),
     done(n, 0),
   ]);
 }
-// The titles of bills that died with their session this morning and came without one (2027-01-01, the owner: eleven bills
-// by number alone weren't useful), from the site's status pieces (build_data.py's write_status_shards()): a few pieces a
-// round, so a session's end never runs a round out of time. Each bill is looked for once, and marked before its piece is
-// read, so a piece that can't be read never holds the emails back: that bill goes by its number. The piece is searched as
-// text, not parsed (180 KB each). Returns whether it did anything.
+// Bills' rows in the site's status pieces (build_data.py's write_status_shards()), a few pieces a round, so a session's end
+// never runs a round out of time. items: [{num, ...}] of one session; mark() saves the ones about to be looked for, before
+// their pieces are read, so a piece that can't be read never holds the emails back. A piece is searched as text, not parsed
+// (180 KB each). Returns [[item, its row or null, its record's first number when that's another ("A8835": "S104")]].
 const PIECES = 5;
-async function endedTitles(env, start) {
-  const rows = (await env.DB.prepare("SELECT i.bill, i.json FROM info i JOIN steps s ON s.bill = i.bill WHERE s.kind = 'ended' AND s.seen >= ?1 AND json_extract(i.json, '$.t') = '' AND json_extract(i.json, '$.tt') IS NULL ORDER BY i.bill").bind(start).all()).results;
-  if (!rows.length) return false;
-  const [st, s] = rows[0].bill.split(":"), mine = rows.filter((r) => r.bill.startsWith(`${st}:${s}:`)).map((r) => ({ bill: r.bill, num: r.bill.split(":")[2], x: JSON.parse(r.json) }));
-  const put = (list) => env.DB.prepare("INSERT OR REPLACE INTO info (bill, json) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?1)").bind(JSON.stringify(list.map((m) => [m.bill, JSON.stringify(m.x)]))).run();
+async function findRows(st, s, items, mark) {
   const file = (u) => fetch(`${SITE}/${st}/data/${u}`, { headers: { "Cache-Control": "no-cache" } }).then((r) => (r.ok ? r.text() : "")).catch(() => "");
   let h = "";
   try { h = JSON.parse(await file("status.json"))[s].h || ""; } catch (e) {}
-  const n = Math.floor(h.length / 8), at = (num) => fnv(num.replace(/(\d)[A-Z]$/, "$1")) % n;
-  const pieces = n ? [...new Set(mine.map((m) => at(m.num)))].slice(0, PIECES) : [];
-  const now_ = n ? mine.filter((m) => pieces.includes(at(m.num))) : mine;
-  for (const m of now_) m.x.tt = 1;
-  await put(now_);
-  const text = {};
-  await Promise.all(pieces.map(async (i) => { text[i] = await file(`v/${s}.${h.slice(8 * i, 8 * i + 8)}.t${i}.json`); }));
-  // (A row: "S28":["S28C","Relates to ...", ...]; an other house's number: "A8835":"S104", whose row may be in another piece.)
-  const row = (num) => { const m = new RegExp(`"${num}":(\\["(?:[^"\\\\]|\\\\.)*","(?:[^"\\\\]|\\\\.)*")`).exec(text[at(num)] || ""); try { return m && JSON.parse(`${m[1]}]`); } catch (e) { return null; } };
-  const lead = (num) => (new RegExp(`"${num}":"([A-Z]+\\d+[A-Z]?)"`).exec(text[at(num)] || "") || [])[1] || "";
+  const n = Math.floor(h.length / 8), at = (num) => fnv(num.replace(/(\d)[A-Z]$/, "$1")) % n, text = {};
+  const read = async (i) => { text[i] = await file(`v/${s}.${h.slice(8 * i, 8 * i + 8)}.t${i}.json`); };
+  const pieces = n ? [...new Set(items.map((m) => at(m.num)))].slice(0, PIECES) : [], now_ = n ? items.filter((m) => pieces.includes(at(m.num))) : items;
+  await mark(now_);
+  await Promise.all(pieces.map(read));
+  const row = (num) => {
+    const x = text[at(num)] || "", i = x.indexOf(`"${num}":[`);
+    if (i < 0) return null;
+    let depth = 0, str = false;
+    for (let j = x.indexOf("[", i); j < x.length; j++) {
+      const c = x[j];
+      if (str) { if (c === "\\") j++; else if (c === '"') str = false; continue; }
+      if (c === '"') str = true;
+      else if (c === "[") depth++;
+      else if (c === "]" && !--depth) { try { return JSON.parse(x.slice(x.indexOf("[", i), j + 1)); } catch (e) { return null; } }
+    }
+    return null;
+  };
+  const out = [];
   for (const m of now_) {
-    const to = row(m.num) ? "" : lead(m.num);
-    if (to && !(at(to) in text)) text[at(to)] = await file(`v/${s}.${h.slice(8 * at(to), 8 * at(to) + 8)}.t${at(to)}.json`);
-    const r = row(to || m.num);
-    // (A row's title is cut at 140 characters, mid-word: end it at a whole one.)
-    if (r) m.x.t = r[1].length < 140 ? r[1] : `${r[1].replace(/\s+\S*$/, "").replace(/[,;:]$/, "")}…`;
-    if (to) m.x.lead = to;
+    const own = row(m.num), lead = own ? "" : (new RegExp(`"${m.num}":"([A-Z]+\\d+[A-Z]?)"`).exec(text[at(m.num)] || "") || [])[1] || "";
+    if (lead && !(at(lead) in text)) await read(at(lead));
+    out.push([m, own || (lead ? row(lead) : null), lead]);
   }
-  await put(now_);
+  return out;
+}
+// (A row's title is cut at 140 characters, mid-word: end it at a whole one.)
+const wholeWords = (t) => (t.length < 140 ? t : `${t.replace(/\s+\S*$/, "").replace(/[,;:]$/, "")}…`);
+const ofSession = (rows) => { const g = rows[0].at; return [...g.split(":"), rows.filter((r) => r.at === g)]; };
+// The titles of bills that died with their session this morning and came without one (2027-01-01, the owner: eleven bills
+// by number alone weren't useful), each looked for once ("tt"). Returns whether it did anything.
+async function endedTitles(env, start) {
+  const rows = (await env.DB.prepare("SELECT i.bill, i.json FROM info i JOIN steps s ON s.bill = i.bill WHERE s.kind = 'ended' AND s.seen >= ?1 AND json_extract(i.json, '$.t') = '' AND json_extract(i.json, '$.tt') IS NULL ORDER BY i.bill").bind(start).all()).results;
+  if (!rows.length) return false;
+  const [st, s, mine] = ofSession(rows.map((r) => ({ bill: r.bill, at: r.bill.split(":").slice(0, 2).join(":"), num: r.bill.split(":")[2], x: JSON.parse(r.json) })));
+  const put = (list) => env.DB.prepare("INSERT OR REPLACE INTO info (bill, json) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?1)").bind(JSON.stringify(list.map((m) => [m.bill, JSON.stringify(m.x)]))).run();
+  const got = await findRows(st, s, mine, (xs) => { for (const m of xs) m.x.tt = 1; return put(xs); });
+  for (const [m, r, lead] of got) { if (r) m.x.t = wholeWords(r[1]); if (lead) m.x.lead = lead; }
+  await put(got.map(([m]) => m));
+  return true;
+}
+// The same for the new versions of bills filed again: title and lead sponsor, into the step's words.
+async function refiledTitles(env, start) {
+  const rows = (await env.DB.prepare("SELECT key, bill, words FROM steps WHERE kind = 'refiled' AND seen >= ?1 AND json_extract(words, '$.tt') IS NULL ORDER BY key").bind(start).all()).results;
+  if (!rows.length) return false;
+  const [st, s, mine] = ofSession(rows.map((r) => { const x = JSON.parse(r.words); return { key: r.key, at: `${r.bill.split(":")[0]}:${x.s}`, num: x.n, x }; }));
+  const put = (list) => env.DB.prepare("UPDATE steps SET words = (SELECT json_extract(value, '$[1]') FROM json_each(?1) WHERE json_extract(value, '$[0]') = steps.key) WHERE key IN (SELECT json_extract(value, '$[0]') FROM json_each(?1))").bind(JSON.stringify(list.map((m) => [m.key, JSON.stringify(m.x)]))).run();
+  const got = await findRows(st, s, mine, (xs) => { for (const m of xs) m.x.tt = 1; return put(xs); });
+  // (A row's eighteenth item: its sponsors, [[name, party, page], ...], the lead first.)
+  for (const [m, r] of got) if (r) { m.x.t = wholeWords(r[1]); m.x.by = ((r[17] || [])[0] || [])[0] || ""; }
+  await put(got.map(([m]) => m));
   return true;
 }
 // Each person's email for the morning, or null when none of their bills moved.
@@ -460,6 +503,14 @@ async function mailFor(env, p, today) {
   if (!rows.length && !added.length) return null;
   const since = Object.fromEntries((await env.DB.prepare("SELECT bill, since FROM follows WHERE person = ?").bind(p.id).all()).results.map((x) => [x.bill, isoDay(x.since)]));
   const by = new Map();
+  // (Filed again: not when they follow the new one already, and then it isn't also "New bill by Sen. ...".)
+  const backAs = new Set();
+  for (let i = rows.length - 1; i >= 0; i--) if (rows[i].kind === "refiled") {
+    const x = JSON.parse(rows[i].words), to = `${rows[i].bill.split(":")[0]}:${x.s}:${x.n}`;
+    if (since[to] && !added.some((a) => a.bill === to)) rows.splice(i, 1);
+    else { rows[i].to = x; backAs.add(to); }
+  }
+  added = added.filter((a) => !backAs.has(a.bill));
   for (const s of rows) if (s.kind === "agenda" || s.day >= since[s.bill]) by.set(s.bill, [...(by.get(s.bill) || []), s]);
   if (!by.size && !added.length) return null;
   const keys = [...by.keys()], info = {};
@@ -554,7 +605,7 @@ export async function morning(env, now = Date.now()) {
   if (sts.length) { for (const { st } of sts) await readState(env, st, today, now).catch(() => {}); return; }
   const start = Date.parse(`${today}T05:00:00Z`);
   // (Until 13:00 UTC; after that the emails go with the titles they have.)
-  if (new Date(now).getUTCHours() < 13 && await endedTitles(env, start).catch(() => false)) return;
+  if (new Date(now).getUTCHours() < 13 && (await endedTitles(env, start).catch(() => false) || await refiledTitles(env, start).catch(() => false))) return;
   const key = `sent${today}`, used = (await env.DB.prepare("SELECT n FROM hits WHERE k = ?").bind(key).first())?.n || 0, room = Math.min(20, (+env.DAILY_CAP || 95) - used);
   if (room <= 0) return;
   // (Those with news, longest since their last email first. A state held today keeps its news for another day: none was taken in.)

@@ -308,6 +308,7 @@ def light_topics(r):
 
 
 REFILED = {}  # (session, record index) -> (session, record index): its newest version filed again (refiled_links())
+REFILED_NAMED = {}  # the same keys -> whether the legislature's own record names the earlier bill (refiled.named_by())
 REFILED_BY = {}  # the same keys -> who filed it again when not the old bill's lead sponsor ("Rep. McClain"), else ""
 
 
@@ -332,6 +333,14 @@ def refiled_links(loaded, hist, entry):
     REFILED.update(RF.chain(hops, recs))
     REFILED_BY.clear()
     REFILED_BY.update({k: RF.by_whom(recs[k[0]][k[1]], recs[v[0]][v[1]], TITLES) for k, v in REFILED.items()})
+    # (For the emails, write_refiled(): whether every step of the way is the legislature's own record of it, named_by().)
+    REFILED_NAMED.clear()
+    for k, end in REFILED.items():
+        at, named = k, True
+        while at != end:
+            named = named and RF.named_by(recs[at[0]][at[1]], at[0], recs[hops[at][0]][hops[at][1]], getattr(P, "PREV_NAMED", False))
+            at = hops[at]
+        REFILED_NAMED[k] = named
     by = Counter(s for s, _ in hops)
     if hops:
         print(f"   filed again: {', '.join(f'{s}: {n}' for s, n in sorted(by.items()))} (left out: {why['law']} laws, "
@@ -3509,6 +3518,42 @@ def write_moves(session, inputs, page, labels, keep=True):
         json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
 
 
+REFILED_DAYS = 55  # (Under the 60 days the emails Worker remembers what it has said, so no bill is said twice.)
+
+
+def refiled_inputs(session, loaded, current):
+    """The bills of sessions that are over filed again in this one (REFILED), for the emails (2027-01-01, the owner):
+    {"2025:A4716": [the new one's number (the same house's where it has two), 1 when the legislature's own record names the
+    earlier bill, 1 when it's from the session just before, the new one's first day]}, each of the old bill's numbers."""
+    import refiled as RF
+    out, before = {}, max((s for s in SESSIONS if s < session), default=None)
+    for (s, i), (t, j) in REFILED.items():
+        if t != session or s >= current:
+            continue
+        new = loaded[t][0][j]
+        first = min((a[0] for v in new["vers"] for a in v.get("actions") or [] if a[0]), default="")
+        nums = [RF.base(n) for n in new["nums"]]
+        for n in {RF.base(n) for n in loaded[s][0][i]["nums"]}:
+            out[f"{s}:{n}"] = [next((x for x in nums if x[0] == n[0]), nums[0]), int(bool(REFILED_NAMED.get((s, i)))), int(s == before), first]
+    return out
+
+
+def write_refiled(session, found):
+    """data/refiled.json, {session: {"2025:A4716": [number, named, last session's]}} (refiled_inputs()): only bills filed
+    in the last REFILED_DAYS, so a match from a year ago is never news. A file of its own, apart from moves.json: in a
+    session's first weeks it can be thousands of bills, and the emails Worker looks up a few without parsing it."""
+    from datetime import date, timedelta
+    since = (date.today() - timedelta(days=REFILED_DAYS)).isoformat()
+    path = os.path.join(GITHUB, "data", "refiled.json")
+    try:
+        out = json.load(open(path))
+    except (OSError, ValueError):
+        out = {}
+    out[str(session)] = {k: v[:3] for k, v in sorted(found.items()) if v[3] >= since}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
+
+
 def status_sponsors(cells, legs):
     """The status row's sponsors: [[name, party letter, their page here ("ritchie-torres/", relative to the state's
     folder) or ""], ...] from sponsor_cells(), a page only for a member of the legislators here (legs: the current session's;
@@ -5470,6 +5515,8 @@ def compute(prev=None):
                     return None
                 who = REFILED_BY.get((session, i))
                 return [k[0], re.sub(r"(?<=\d)[A-Z]$", "", loaded[k[0]][0][k[1]]["nums"][0])] + ([who] if who else [])
+            if session >= current:
+                core["refiled"] = refiled_inputs(session, loaded, current)
             core["status"] = status_inputs(session, recs, agenda_of, later_of, texts, follow_targets(session, recs) if session >= current else None,
                                            class_party)
         else:
@@ -5651,6 +5698,8 @@ def finish(session, core, current, urls):
             write_seats(session, core.get("legislators") or [])
         # (An earlier session too, for the weeks after it ended: its bills that died with it, billlabels.js's endOn.)
         write_moves(session, core["status"], urls.get(str(session)) or "./", labels, keep=session >= current)
+        if session >= current:
+            write_refiled(session, core.get("refiled") or {})
     # The template is written with New York's names (title, header and the script that updates them).
     template = open(TEMPLATE).read().replace("Albany Bill Tracker", P.SITE_NAME).replace("New York State Legislature", P.LEGISLATURE)
     template = template.replace("How a bill becomes law in New York", f"How a bill becomes law in {getattr(P, 'STATE_NAME_IN', P.STATE_NAME)}")

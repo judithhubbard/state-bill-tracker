@@ -112,6 +112,16 @@ function diedNotices(bills) {
       bills: xs.slice(0, DIED_MAX), more: Math.max(0, xs.length - DIED_MAX) };
   });
 }
+// Bills filed again in a new session under a new number (2027-01-01, the owner): "is back as" only where the
+// legislature's own record names the earlier bill (to.k); "may be back as" where the site matched them, with the new one's
+// title and sponsor to judge by. The old number first in both (the owner: the order swapped was confusing).
+function backLine(b, to) {
+  const old = shown(b.st, b.key.split(":")[2]), now = shown(b.st, to.n), pl = NAMES[b.st] || b.st.toUpperCase();
+  const from = to.l ? (b.st === "us" ? "from the last Congress" : "from last session") : `from the ${b.s} session`;
+  return { k: to.k, u: `${SITE}/${b.st}/bill/${to.s}/${to.n}`, t: to.t || "", by: to.by || "", pl, now, old, from,
+    is: to.k ? "is back as" : "may be back as", subject: `${pl} ${old} ${to.k ? "is" : "may be"} back as ${now}`,
+    text: `${pl} ${old} ${from} ${to.k ? "is" : "may be"} back as ${now}.` };
+}
 // The one thing to do, on the bill's page: none once the bill is decided.
 function action(b) {
   const meet = (b.a || []).find(([w, c]) => !/floor/i.test(c));
@@ -133,6 +143,15 @@ export function signedUp({ often = "d", stars = 1, lists = [], members = [], gov
 // most (index.js). The link is site_meta.py's SUPPORT.
 const CHIP = "https://buy.stripe.com/00w6oGfNWcyx4DI9R49EI00", CHIP_WORDS = "State Bill Tracker is free and run by one person.";
 export function alertMail(to, bills, key, today, added = [], who = {}) {
+  // (Filed again is its own block, and says more than that the old one died.)
+  const back = [];
+  for (const b of bills) {
+    const to = b.steps.find((s) => s.to);
+    if (!to) continue;
+    back.push(backLine(b, to.to));
+    b.steps = b.steps.filter((s) => s.kind !== "refiled" && s.kind !== "ended");
+  }
+  bills = bills.filter((b) => b.steps.length);
   for (const b of bills) {
     // (The whole title, but for the few that run on past 400 characters: ended at a whole word.)
     if (b.t.length > 400) b.t = `${b.t.slice(0, 400).replace(/\s+\S*$/, "").replace(/[,;:]$/, "")}…`;
@@ -147,7 +166,7 @@ export function alertMail(to, bills, key, today, added = [], who = {}) {
   bills = bills.filter((b) => !b.steps.every((s) => s.kind === "ended"));
   // (What a person can act on first, then the biggest news.)
   bills.sort((a, b) => !a.act - !b.act || rank(a.steps[0]) - rank(b.steps[0]) || a.key.localeCompare(b.key));
-  const big = [...bills].sort((a, b) => rank(a.steps[0]) - rank(b.steps[0]))[0], more = whole.length - 1;
+  const big = [...bills].sort((a, b) => rank(a.steps[0]) - rank(b.steps[0]))[0], more = whole.length + back.length - 1;
   const k = encodeURIComponent(key), set = `${SITE}/emails/settings?k=${k}`, unsub = `${SITE}/emails/unsubscribe?k=${k}`;
   const items = bills.map((b) => {
     const all = b.steps.map((s) => sentence(s, b)).filter((x, i, a) => a.indexOf(x) === i).slice(0, 4);
@@ -170,14 +189,20 @@ export function alertMail(to, bills, key, today, added = [], who = {}) {
   const line = (x) => `<p style="margin:0 0 10px">${x}</p>`;
   const from = (b) => [b.lists && b.lists.length ? `on ${b.lists.join(", ")}` : "", b.by && b.by.length ? `by ${b.by.join(" and ")}` : ""].filter(Boolean).join(", ");
   const diedSubject = nDied === 1 ? `${placed(whole.find((b) => b.steps.every((s) => s.kind === "ended")))} died when the session ended` : died.length === 1 ? died[0].head : `${nDied} bills you follow died when their sessions ended`;
+  const sureAll = back.every((x) => x.k), backHead = `${back.length === 1 ? "A bill" : `${back.length} bills`} you follow ${sureAll ? (back.length === 1 ? "is back" : "are back") : "may be back"}`;
+  const backNote = `To get emails about ${back.length === 1 ? "the new bill" : "a new bill"}, open it and star it.`, backMore = Math.max(0, back.length - DIED_MAX);
+  const backSubject = `${back.length === 1 ? back[0].subject : backHead}${nDied && back.length === 1 ? `, and ${nDied} more` : ""}`;
+  const link = (x, t) => `<a href="${esc(x.u)}" style="color:${T};font-weight:600;text-decoration:none;white-space:nowrap">${esc(t)}</a>`;
+  const backHtml = back.length ? `<div style="padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid ${L}"><p style="margin:0 0 4px;font-size:17px;line-height:1.4"><b>${esc(backHead)}</b></p><p style="margin:0 0 14px;font-size:15px;color:${M}">${esc(backNote)}</p>${back.slice(0, DIED_MAX).map((x) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.4">${esc(`${x.pl} ${x.old} ${x.from} ${x.is}`)} ${link(x, x.now)}.${x.t || x.by ? `<br><span style="color:${M}">${esc(x.t)}${x.by ? `${x.t ? " " : ""}(${esc(x.by)})` : ""}</span>` : ""}</p>`).join("")}${backMore ? `<p style="margin:0;font-size:15px;color:${M}">and ${backMore} more</p>` : ""}</div>` : "";
+  const backText = back.length ? `${backHead}\n${backNote}\n\n${back.slice(0, DIED_MAX).map((x) => `${x.text}${x.t ? ` ${x.t}` : ""}${x.by ? ` (${x.by})` : ""}\n${x.u}\n`).join("")}${backMore ? `and ${backMore} more\n` : ""}` : "";
   const diedHtml = died.map((g) => `<div style="padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid ${L}"><p style="margin:0 0 4px;font-size:17px;line-height:1.4"><b>${esc(g.head)}</b></p><p style="margin:0 0 14px;font-size:15px;color:${M}">${esc(g.note)}</p>${g.bills.map((b) => `<p style="margin:0 0 10px;font-size:15px;line-height:1.4"><a href="${esc(b.u)}" style="color:${T};font-weight:600;text-decoration:none;white-space:nowrap">${esc(placed(b))}</a>${b.t ? ` ${esc(b.t)}` : ""}${from(b) ? ` <span style="color:${M}">(${esc(from(b))})</span>` : ""}</p>`).join("")}${g.more ? `<p style="margin:0;font-size:15px;color:${M}">and ${g.more} more</p>` : ""}</div>`).join("");
   const diedText = died.map((g) => `${g.head}\n${g.note}\n\n${g.bills.map((b) => `${placed(b)}${b.t ? `: ${b.t}` : ""}${from(b) ? ` (${from(b)})` : ""}\n${b.u}\n`).join("")}${g.more ? `and ${g.more} more\n` : ""}`).join("\n");
-  return { from: FROM, to: [to], reply_to: REPLY, subject: big ? `${placed(big)} ${about(big.steps[0])}${more ? `, and ${more} more` : ""}` : nDied ? diedSubject : sentOnly ? `${added.length === 1 ? "A bill was" : `${added.length} bills were`} sent to ${heads.length === 1 ? heads[0] : "the governors you follow"}` : byOnly ? `${added.length === 1 ? "A new bill" : `${added.length} new bills`} by ${heads.length === 1 ? heads[0] : "legislators you follow"}` : `${added.length === 1 ? "A bill was" : `${added.length} bills were`} added to ${heads.length === 1 ? heads[0] : "your lists"}`,
+  return { from: FROM, to: [to], reply_to: REPLY, subject: big ? `${placed(big)} ${about(big.steps[0])}${more ? `, and ${more} more` : ""}` : back.length ? backSubject : nDied ? diedSubject : sentOnly ? `${added.length === 1 ? "A bill was" : `${added.length} bills were`} sent to ${heads.length === 1 ? heads[0] : "the governors you follow"}` : byOnly ? `${added.length === 1 ? "A new bill" : `${added.length} new bills`} by ${heads.length === 1 ? heads[0] : "legislators you follow"}` : `${added.length === 1 ? "A bill was" : `${added.length} bills were`} added to ${heads.length === 1 ? heads[0] : "your lists"}`,
     headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
     // (The change leads, in the biggest words; the title is small under it; what to do is a plain link: the owner, 2026-12-10.)
-    html: shell(items.map(({ b, first, also, next, stop }) => `<div style="padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid ${L}"><p style="margin:0 0 4px;font-size:17px;line-height:1.4"><a href="${esc(b.u)}" style="color:${T};font-weight:600;text-decoration:none;white-space:nowrap">${esc(placed(b))}</a> <b>${esc(first)}</b></p>${b.t ? `<p style="margin:0 0 4px;font-size:15px;color:${M}">${esc(b.t)}</p>` : ""}${also ? `<p style="margin:0 0 4px;font-size:15px">${esc(also)}</p>` : ""}${next ? `<p style="margin:0 0 4px;font-size:15px">Next: ${esc(next)}</p>` : ""}${b.lists && b.lists.length ? `<p style="margin:0 0 4px;font-size:14px;color:${M}">On ${esc(b.lists.join(", "))}</p>` : ""}${b.by && b.by.length ? `<p style="margin:0 0 4px;font-size:14px;color:${M}">By ${esc(b.by.join(" and "))}</p>` : ""}<p style="margin:8px 0 0;font-size:14px">${b.act ? `<a href="${esc(`${b.u}?contact`)}" style="color:${T}">${esc(b.act)}</a><span style="color:${M}"> &nbsp;·&nbsp; </span>` : ""}<a href="${esc(stop)}" style="color:${M}">Stop emails about this bill</a></p></div>`).join("") + diedHtml
+    html: shell(items.map(({ b, first, also, next, stop }) => `<div style="padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid ${L}"><p style="margin:0 0 4px;font-size:17px;line-height:1.4"><a href="${esc(b.u)}" style="color:${T};font-weight:600;text-decoration:none;white-space:nowrap">${esc(placed(b))}</a> <b>${esc(first)}</b></p>${b.t ? `<p style="margin:0 0 4px;font-size:15px;color:${M}">${esc(b.t)}</p>` : ""}${also ? `<p style="margin:0 0 4px;font-size:15px">${esc(also)}</p>` : ""}${next ? `<p style="margin:0 0 4px;font-size:15px">Next: ${esc(next)}</p>` : ""}${b.lists && b.lists.length ? `<p style="margin:0 0 4px;font-size:14px;color:${M}">On ${esc(b.lists.join(", "))}</p>` : ""}${b.by && b.by.length ? `<p style="margin:0 0 4px;font-size:14px;color:${M}">By ${esc(b.by.join(" and "))}</p>` : ""}<p style="margin:8px 0 0;font-size:14px">${b.act ? `<a href="${esc(`${b.u}?contact`)}" style="color:${T}">${esc(b.act)}</a><span style="color:${M}"> &nbsp;·&nbsp; </span>` : ""}<a href="${esc(stop)}" style="color:${M}">Stop emails about this bill</a></p></div>`).join("") + backHtml + diedHtml
       + news.map((x) => line(`<b>${esc(x.head)}:</b> ${x.links.map(([t, u]) => `<a href="${esc(u)}" style="color:${T}">${esc(t)}</a>`).join(", ")}`)).join("")
       // (Two groups: the site, then these emails and what can be done about them; the owner, 2026-12-10.)
       + `<p style="margin:0 0 20px;font-size:15px"><a href="${SITE}/your-bills/" style="color:${T}">See all your bills</a> on <a href="${SITE}/" style="color:${T}">${SIGN}</a></p>${who.chip ? `<p style="margin:0 0 20px;font-size:14px;color:${M}">${CHIP_WORDS} <a href="${CHIP}" style="color:${M}">Chip in</a> to keep it going.</p>` : ""}<p style="margin:0;color:${M};font-size:14px">${esc(signedUp(who))}<br><a href="${esc(set)}" style="color:${M}">Change the frequency</a> &nbsp;·&nbsp; <a href="${esc(unsub)}" style="color:${M}">Unsubscribe</a></p>`),
-    text: items.map(({ b, changed, next, stop }) => `${placed(b)}${b.lists && b.lists.length ? ` (on ${b.lists.join(", ")})` : ""}${b.by && b.by.length ? ` (by ${b.by.join(" and ")})` : ""}${b.t ? `: ${b.t}` : ""}\n${b.u}\nWhat changed: ${changed}\n${next ? `Next: ${next}\n` : ""}${b.act ? `${b.act}: ${b.u}?contact\n` : ""}Stop emails about this bill: ${stop}\n`).join("\n") + (items.length && diedText ? "\n" : "") + diedText + news.map((x) => `${x.head}: ${x.links.map(([t]) => t).join(", ")}\n`).join("") + `\nAll your bills: ${SITE}/your-bills/\n${who.chip ? `\n${CHIP_WORDS} Chip in to keep it going: ${CHIP}\n` : ""}\n${signedUp(who)}\nChange the frequency: ${set}\nUnsubscribe: ${unsub}\n${SIGN}: ${SITE}\n` };
+    text: items.map(({ b, changed, next, stop }) => `${placed(b)}${b.lists && b.lists.length ? ` (on ${b.lists.join(", ")})` : ""}${b.by && b.by.length ? ` (by ${b.by.join(" and ")})` : ""}${b.t ? `: ${b.t}` : ""}\n${b.u}\nWhat changed: ${changed}\n${next ? `Next: ${next}\n` : ""}${b.act ? `${b.act}: ${b.u}?contact\n` : ""}Stop emails about this bill: ${stop}\n`).join("\n") + (items.length && (backText || diedText) ? "\n" : "") + [backText, diedText].filter(Boolean).join("\n") + news.map((x) => `${x.head}: ${x.links.map(([t]) => t).join(", ")}\n`).join("") + `\nAll your bills: ${SITE}/your-bills/\n${who.chip ? `\n${CHIP_WORDS} Chip in to keep it going: ${CHIP}\n` : ""}\n${signedUp(who)}\nChange the frequency: ${set}\nUnsubscribe: ${unsub}\n${SIGN}: ${SITE}\n` };
 }

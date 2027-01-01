@@ -261,6 +261,12 @@ def earlier(session, b, num):
     return set()
 
 
+def named(session, b):
+    """The earlier numbers the sponsor's memo gives ("Formerly HB 1934"), that were bills last session (refiled.named_by())."""
+    prev = session - 2
+    return {(prev, n) for n in memo_title(b)[1] if n in _session(prev)} if prev in sessions() else set()
+
+
 def load_session(session):
     """A session's bills with its special sessions' (states/special.py)."""
     return ST.together(_load_session, session, specials(session), _PARTIES, P.DATA)
@@ -436,6 +442,7 @@ def _load_session(session):
         action_dates = [s[0] for s in steps if s[0]]
         rec = {
             "nums": [p], "base": [p], "prev": set() if SP.is_special(session) else earlier(session, b, p),
+            "named": set() if SP.is_special(session) else named(session, b),
             "title": title, "summary": official if memo else "", "act": "", "lawCode": "", "law": None, "laws": [],
             "comms": comm_list, "topics": topics, "places": [], "narrow": P.narrow_kind(title),
             "commFate": fate, "mainTopic": topics[0] if topics else "", "local": "local" in topics,

@@ -167,6 +167,15 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   bill's "Email me updates". GoatCounter: emails/offer/shown (once a visit), emails/offer/opened, emails/signed up/bill,
   emails/added a bill; readership's Features used. Checked by hand on a local build with the Worker's answers faked (not
   signed up, signed up, emails off, a starred bill, a law, 375px): emails.js offers emails on the public site only.
+- **Emails when a session ends and when a bill is filed again (2027-01-01, the owner, of eleven "Died when the session
+  ended" entries by number alone: "I'm not sure it's useful").** Bills whose only news is that they died with their
+  session are one notice per state's session, each a line with its title (alerts_worker/src/mail.js's `diedNotices()`).
+  A followed bill of a session that's over, filed again: "NY A 4716 from last session is back as S 123." only where the
+  legislature's own record names the earlier bill (refiled.py's `named_by()`: New York and New Jersey, the profile's
+  `PREV_NAMED`; Pennsylvania's "Formerly HB 1934" memos, the record's `named`), else "NY A 4716 from last session may be
+  back as S 123." (the old number first in both, the owner), both with the new one's title and lead sponsor. build_data.py's `write_refiled()` writes
+  data/refiled.json, only bills filed in the last 55 days (`REFILED_DAYS`, under the 60 the Worker remembers what it
+  sent); said once, not to someone following the new one already. test/alerts_check.mjs covers both.
 - **Congress (/us/, built 2026-11-16; on the front page's list, not its map)**: see states/us/NOTES.md.
 - **The front page's place list (2026-12-20, the owner):** three groups under the map, each with its own heading and
   rule: CONGRESS ("Federal bills"), STATES (the 50) and CITIES (Washington, D.C., and every three-letter place, as New

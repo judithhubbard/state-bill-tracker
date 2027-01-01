@@ -21,12 +21,13 @@ function go(sql, args) {
   return p.all(...args);
 }
 const env = { LINK_SECRET: "test", LISTS: { fetch: async (u) => { const l = lists[String(u).split("/").pop()]; return l ? new Response(JSON.stringify(l)) : new Response("", { status: 404 }); } }, ALLOW: "ann@example.com", DAILY_CAP: "95", DB: { prepare: (s) => stmt(s), batch: async (a) => { for (const x of a) await x.run(); } } };
-let sent = [], files = {}, mfiles = {};
+let sent = [], files = {}, mfiles = {}, rfiles = {};
 const lists = { earth: { title: "Earth list", state: "all", bills: ["-ny:2025:S500", "+us:2025:HR1"] }, ohio: { title: "Ohio", state: "oh", session: 2025, bills: ["HB7"] } };
 globalThis.fetch = async (u, o) => {
   if (String(u).includes("resend")) { sent.push(...JSON.parse(o.body)); return new Response("{}"); }
   const st = String(u).match(/org\/(..)\/data/)[1];
   // (A state's status index and its member pieces, for the legislators followed: build_data.py's write_members().)
+  if (/\/data\/refiled\.json$/.test(u)) return rfiles[st] ? new Response(JSON.stringify(rfiles[st])) : new Response("", { status: 404 });
   if (/\/data\/status\.json$/.test(u)) return mfiles[st] ? new Response(JSON.stringify(mfiles[st].index)) : new Response("", { status: 404 });
   if (/\/data\/v\//.test(u)) { const x = mfiles[st]?.pieces[String(u).split("/").pop()]; return x ? new Response(JSON.stringify(x)) : new Response("", { status: 404 }); }
   return files[st] ? new Response(JSON.stringify(files[st])) : new Response("", { status: 404 });
@@ -337,6 +338,24 @@ files.us[2025].e = [iso(t0 + 81 * D), "HR77"]; mfiles.ny = null;
 await run(82);
 const mix = sent[sent.length - 1];
 ok(sent.length === nDied0 + 2 && mix.subject === "NY S 916 passed the Senate, and 2 more" && mix.text.indexOf("S 916") < mix.text.indexOf("S 915") && mix.text.includes("when the 119th Congress ended") && mix.text.includes("NY S 915\n"), `with other news, and no pieces to read: ${mix.subject} ${mix.text}`);
+// Filed again (2027-01-01): "is back as" where the legislature's record says so, "may be back as" where the site matched them;
+// not to someone following the new one already, and instead of saying that the old one died.
+const last = () => sent[sent.length - 1];
+follow("ny:2025:A920", "ny:2023:S921", "ny:2025:S922", "ny:2027:S5", "us:2025:HR9");
+files.ny[2025].e = [iso(t0 + 83 * D), "A920"]; files.ny[2025].bills = {};
+rfiles = { ny: { 2027: { "2025:A920": ["A3", 1, 1] } }, us: {} };
+P[piece("A3")].bills.A3 = ["A3", "Enacts the filter act", 0, "", "", "", "", "", [], "", "", "", "", "", "", "D", "", [["Ann Lee", "D", ""], ["Bo Ray", "D", ""]]];
+mfiles.ny = { index: { 2025: { h: H.join("") }, 2027: { l: true, h: H.join("") } }, pieces: Object.fromEntries(P.flatMap((x, i) => [[`2025.${H[i]}.t${i}.json`, x], [`2027.${H[i]}.t${i}.json`, x]])) };
+const nBack = sent.length;
+await run(84);
+if (process.argv.includes("--show")) console.log(last().subject + "\n\n" + last().text);
+ok(sent.length === nBack + 1 && last().subject === "NY A 920 is back as A 3", `back: ${last().subject}`);
+ok(last().text.includes("NY A 920 from last session is back as A 3. Enacts the filter act (Ann Lee)\nhttps://statebilltracker.org/ny/bill/2027/A3") && !/died/.test(last().text), `back's words: ${last().text}`);
+await run(85);
+ok(sent.length === nBack + 1, "filed again is said once");
+rfiles.ny[2027]["2023:S921"] = ["S4", 0, 0]; rfiles.ny[2027]["2025:S922"] = ["S5", 1, 1]; rfiles.us = { 2027: { "2025:HR9": ["HR2", 0, 1] } };
+await run(86);
+ok(sent.length === nBack + 2 && last().subject === "2 bills you follow may be back" && last().text.includes("NY S 921 from the 2023 session may be back as S 4.") && last().text.includes("Congress HR 9 from the last Congress may be back as HR 2.") && !last().text.includes("S 922"), `matched by the site: ${last().subject} ${last().text}`);
 fs.rmSync(tmp, { recursive: true });
 console.log(bad ? `alerts_check: ${bad} FAILED` : "alerts_check: OK");
 process.exit(bad ? 1 : 0);

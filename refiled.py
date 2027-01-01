@@ -166,6 +166,14 @@ def one_hop(recs, links):
     return {**out, **more}, skipped
 
 
+def named_by(old, s, new, always):
+    """Whether the legislature's own record of the new bill names the old one (of session s): its "prev" where the
+    converter takes them all from the record (always: the profile's PREV_NAMED, New York and New Jersey), else the record's
+    "named" (Pennsylvania's memos, "Formerly HB 1934"). Any other link is the site's own match."""
+    mine = {(s, base(n)) for n in old["nums"]}
+    return any((ps, base(n)) in mine for ps, n in (new.get("prev") if always else new.get("named")) or ())
+
+
 def chain(hops, recs):
     """Each bill filed again to its newest version: a version that died and was filed again in turn is followed to the
     next (a law or a live bill stops it)."""

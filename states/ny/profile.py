@@ -288,3 +288,6 @@ WORDING = [
     (("“his or her”, “he or she”", r"\bhis or her\b|\bhe or she\b"), ("“their”, “they”", r"\btheir\b|\bthey\b"),
      "In 2025–26 bill summaries switched to gender-neutral wording: “his or her” almost vanished as “their” and “they” rose."),
 ]
+
+# Each bill's earlier versions ("prev") are the Legislature's own record of them (refiled.named_by()).
+PREV_NAMED = True

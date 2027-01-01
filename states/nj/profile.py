@@ -154,3 +154,6 @@ WORDING = [
     (("“marijuana”", r"marijuana|marihuana"), ("“cannabis”", r"cannabis"),
      "New Jersey's 2021 law legalizing adult use switched the statutes from “marijuana” to “cannabis.”"),
 ]
+
+# Each bill's earlier versions ("prev") are the Legislature's own record of them (refiled.named_by()).
+PREV_NAMED = True
