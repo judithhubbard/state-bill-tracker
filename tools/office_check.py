@@ -78,6 +78,16 @@ def run(states):
             chamber = {"S": "Senate", "L": "Legislature", "B": "Council"}.get(h) or re.sub(r" of Delegates$", "", lower)
             # (The site's line: "Democratic · Senate District 5", "Democratic · House, Nevada's 2nd".)
             here = [re.sub(r"^\S+ ", "", x[2]) for x in mine if h in ("L", "B") or re.search(rf"(^|· ){re.escape(chamber)}\b", x[3])]
+            # (The leader first: a house changing over, or whose table can't be read, was skipped with its leader, just when
+            # leaders change; 2027-01-01.)
+            lead = (getattr(P, "LEADERS", None) or {}).get(h)
+            box_art = art
+            if st == "us":
+                box_art = clean(page(["United States Senate" if h == "S" else "United States House of Representatives"], CACHE))
+            box = words("".join(re.findall(r'<table[^>]*class="[^"]*infobox.*?</table>', box_art, re.S)[:1]))
+            # (Not Chicago's, Milwaukee's or Seattle's: their articles' boxes don't name a council president.)
+            if lead and box and st not in ("chi", "mke", "sea") and last(lead[0]) not in box:
+                found.append((f"{st}|leader|{lead[0]}", f"{name or st}: {lead[0]}, {lead[1]}, isn't in the {chamber} article's box"))
             w, n = members_table(art, [last(x) for x in here])
             if not art or not here or n < len(here) * 0.6:
                 unread.append(f"{st} {h}: {'no article' if not art else f'{n} of {len(here)} names found'}")
@@ -88,12 +98,6 @@ def run(states):
                 unread.append(f"{st} {h}: changing over ({len(gone)} of {len(here)} not in the article's table)")
             else:
                 found += [(f"{st}|{h}|{x}", f"{name or st}, {chamber}: {x} isn't in the members' table on Wikipedia") for x in gone]
-            lead = (getattr(P, "LEADERS", None) or {}).get(h)
-            if st == "us":
-                art = clean(page(["United States Senate" if h == "S" else "United States House of Representatives"], CACHE))
-            box = words("".join(re.findall(r'<table[^>]*class="[^"]*infobox.*?</table>', art, re.S)[:1]))
-            if lead and box and last(lead[0]) not in box:
-                found.append((f"{st}|leader|{lead[0]}", f"{name or st}: {lead[0]}, {lead[1]}, isn't in the {chamber} article's box"))
         g = governors.facts_governor(facts[st])
         if st == "dc":
             w = words(clean(page(["Mayor of the District of Columbia"], CACHE)))
@@ -110,7 +114,7 @@ def run(states):
     new = [m for k, m in found if k not in known]
     print(f"{len(found)} differences, {len(found) - len(new)} already checked\n" + "\n".join("CHECK  " + m for m in new))
     print(f"\nNot compared ({len(unread)}):\n" + "\n".join("  " + u for u in unread))
-    over = [k for k in known if k not in {f[0] for f in found}]
+    over = [k for k in known if k not in {f[0] for f in found} and k.count("|") == 2]  # (four parts: floor_leaders.py's)
     if over and len(states) > 10:
         print("\nNo longer differ (take out of states/office_known.json): " + "; ".join(over))
     if os.environ.get("GITHUB_STEP_SUMMARY"):

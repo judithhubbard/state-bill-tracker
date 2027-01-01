@@ -408,6 +408,14 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: python3 tools/prune_caches.py contacts-audit- "contacts-audit-${{ github.run_id }}"
 
+      # Majority and minority leaders against Wikipedia's boxes (tools/floor_leaders.py; 2027-01-01, the owner's yes): a
+      # report in the run's summary, never a failure; daily January 1 to February 15, Mondays otherwise.
+      - name: Compare majority and minority leaders
+        if: ${{ always() }}
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python3 tools/floor_leaders.py
+
       # A session that has convened is the place's main page within 3 days (tools/session_watch.py; 2026-12-29, the
       # owner's yes): the January openings, watched instead of checked by hand.
       - name: Watch new sessions open

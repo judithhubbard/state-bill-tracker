@@ -2415,7 +2415,9 @@ holds only the tiles; the session notice is left out there too (`html.govpage`).
 on the site with Wikipedia's articles (ordinary pages, one every 1.2 s), which catch a death, a resignation or a new
 Speaker before the legislature's own list does. It changes nothing: a difference fails the run until it's checked against
 an official source and fixed (the profile's `VACANT` and `VACANT_WHO`, `LEADERS`) or put in states/office_known.json.
-Houses changing over after an election, and Congress's members (its own list is current), aren't compared.
+Houses changing over after an election, and Congress's members (its own list is current), aren't compared; their leaders
+are (2027-01-01). Majority and minority leaders (collected in the contacts' "position", shown nowhere yet) are compared by
+`tools/floor_leaders.py` in the daily data checks: a report of differences and blanks, never a failure.
 `test/vacant_check.py` (check.sh, and data_check every day) fails when someone who left a seat marked vacant is listed as
 a member-elect or leader. A successor sworn in whom the official list doesn't have yet goes in the profile's `SEATED`
 (balance.in_office()); each stops counting once the list has someone else in the seat. The daily contacts audit still watches each state's own list.

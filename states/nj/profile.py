@@ -157,3 +157,8 @@ WORDING = [
 
 # Each bill's earlier versions ("prev") are the Legislature's own record of them (refiled.named_by()).
 PREV_NAMED = True
+
+# Seats whose member died or resigned, until the official list drops them (balance.in_office()). Assembly 19: Yvonne Lopez
+# resigned effective December 31, 2026 (New Jersey Globe); the county committee picks an interim member by early February.
+VACANT = {"A:19b": "2026-12-31"}
+VACANT_WHO = {"A:19b": "Yvonne Lopez"}
