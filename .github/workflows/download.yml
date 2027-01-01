@@ -251,6 +251,8 @@ jobs:
           # Georgia's documents through the state-ga-relay Worker (runners can't reach www.legis.ga.gov): states/ga/daily.py.
           GA_RELAY_URL: ${{ secrets.GA_RELAY_URL }}
           GA_RELAY_KEY: ${{ secrets.GA_RELAY_KEY }}
+          # Each line reaches the log as it's printed, so a run that hangs shows where (Texas's printed nothing, 2027-01-01).
+          PYTHONUNBUFFERED: "1"
           # Scripts that read it stop on their own 5 minutes before the step's limit, with a summary.
           FETCH_MINUTES: ${{ matrix.minutes }}
           # A run from a branch (testing a downloader): a script may keep what it read for a look (states/tx/minutes.py).

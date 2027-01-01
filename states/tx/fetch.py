@@ -29,8 +29,9 @@ KINDS = ["house_bills", "senate_bills", "house_joint_resolutions", "senate_joint
 
 
 def curl(args, check=True):
+    # (A server that sends nothing for a minute is given up on: a run hung for its whole hour, 2027-01-01.)
     for attempt in range(4):
-        r = subprocess.run(["curl", "-sS", "--max-time", "600", *args], capture_output=True)
+        r = subprocess.run(["curl", "-sS", "--connect-timeout", "20", "--speed-limit", "1", "--speed-time", "60", "--max-time", "600", *args], capture_output=True)
         if r.returncode == 0:
             return r.stdout.decode("utf-8", "replace")
         if not check and r.returncode in (9, 19, 78):  # no such folder or file
