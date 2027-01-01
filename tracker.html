@@ -327,7 +327,7 @@ html.onebill #active { margin-top: 4px; }
 html.solo #sessions, html.solo #power, html.solo #legsBox, html.solo #whereBox:not(.hosted), html.solo #notice,
 html.solo .views, html.solo #side, html.solo .resultbar, html.solo #active, html.solo #more, html.solo .sitefoot { display: none !important; }
 html.solo .mast { padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--rule); }
-html.solo .mast h1 { font-size: 22px; }
+html.solo :is(.mast h1, .mast .h1) { font-size: 22px; }
 html.solo .mast .eyebrow { margin-bottom: 2px; }
 html.solo .layout { display: block; }
 /* A legislator's page: under the tabs only the search box, the count and their bills (2026-12-13, the owner). */
@@ -2035,8 +2035,8 @@ html.embed #notice { display: none !important; }
 
   <nav class="views" aria-label="Page sections">
     <button class="view-tab" type="button" data-view="bills" aria-current="page">Bills</button>
-    <a class="view-tab" id="tabIssues" href="issues/" hidden>Issues</a>
-    <a class="view-tab" id="tabRules" href="rules/" hidden>Rules</a>
+    <a class="view-tab" id="tabIssues" hidden>Issues</a>
+    <a class="view-tab" id="tabRules" hidden>Rules</a>
     <button class="view-tab" type="button" data-view="watch">★ Watchlist<span id="watchTabCount"></span></button>
     <button class="view-tab" type="button" data-view="act" hidden>Coming up</button>
     <button class="view-tab" type="button" data-view="stats"><span class="tab-long">Statistics</span><span class="tab-short">Statistics</span><span class="tab-tiny">Stats</span></button>

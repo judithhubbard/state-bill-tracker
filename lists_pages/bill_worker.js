@@ -454,6 +454,9 @@ async function trackerPage(env, origin, { st, name, bill, det, issue, issueLine,
   return new HTMLRewriter()
     // (data-bill-page: the tracker keeps this page's title, tracker.html's start.)
     .on("html", { element(e) { e.setAttribute("class", `${e.getAttribute("class") || ""} solo`.trim()); e.setAttribute("data-bill-page", ""); } })
+    // (The bill's title is the page's one main heading: the site's name above it a div that looks the same, as on a
+    // legislator's page; Bing's scan, 2027-01-01.)
+    .on(".mast h1", { element(e) { e.tagName = "div"; e.setAttribute("class", "h1"); } })
     .on("head", { element(e) {
       e.prepend(early, { html: true });
       e.onEndTag((end) => {

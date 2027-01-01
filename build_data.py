@@ -4575,13 +4575,14 @@ def frame_tabs(page, kind):
     # Issues and Rules, links to the place's own pages (2026-12-31, the owner: one row of tabs for its bills, issues and
     # rules): on its session pages in public builds (the pages exist only there: issues_site.py), Rules only where the
     # place has rules (data/<st>/rules.json); not on a legislator's page, the governor's or /watchlist/, nor a city's
-    # (a city's bills aren't on the issue pages).
+    # (a city's bills aren't on the issue pages). A hidden one has no address: search engines follow it (Bing's scan,
+    # 2027-01-01: /pa/rules/ and six more, not found).
     for tid, sub in (("tabIssues", "issues/"), ("tabRules", "rules/")):
         shown = f'<a class="view-tab" id="{tid}" href="{P.SITE_URL}{sub}">'
-        hidden = re.compile(rf'<a class="view-tab" id="{tid}" href="[^"]*"( hidden)?>')
+        hidden = re.compile(rf'<a class="view-tab" id="{tid}"(?: href="[^"]*")?(?: hidden)?>')
         want = (kind in ("", "past", "upcoming") and bool(P.SITE_URL) and len(STATE) == 2
                 and (tid == "tabIssues" or os.path.exists(os.path.join(HERE, "data", STATE, "rules.json"))))
-        page = hidden.sub(shown if want else f'<a class="view-tab" id="{tid}" href="{sub}" hidden>', page, count=1)
+        page = hidden.sub(shown if want else f'<a class="view-tab" id="{tid}" hidden>', page, count=1)
     return page
 
 

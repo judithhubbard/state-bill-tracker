@@ -1638,6 +1638,8 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   CSS rule `#list .bill > summary h1.title` undoes h1's own margin, letter spacing, font stretch and balanced line breaks
   so it looks exactly as before: checked pixel for pixel against a div on desktop, phone, light and dark, this session and
   2018. (Screen readers flatten a heading inside a <summary>, as before; the panel's headings become h2 under it.)
+  The site's name above it is a div there, not a second h1 (2027-01-01, Bing's Site Scan: lists_pages/bill_worker.js's
+  page for search engines). Long page titles (Bing's other warning) are the bills' own titles, already cut at a word, and stay.
 - **"Share" at the top of an open bill (2026-12-14, the owner: "Copy link to share" in the quiet bottom row was too easy
   to miss):** one small outlined button, a link icon and "Share", at the top right of every open bill (`copyLinks()`:
   first in fillDetail()'s panel and in a watchlist card's body, so the Bills tab, Watchlist, /your-bills/, /list/,
