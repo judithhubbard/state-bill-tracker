@@ -543,11 +543,13 @@ async function statePage(code, quick, counts, today, keyboard) {
     // Compared with the last count from an earlier day (a second run the same day compares with the same one).
     const prev = counts[code];
     const base = prev && (prev.date < today ? prev : prev.before);
-    if (base && prev.session === info.session && info.bills < base.bills * (1 - DROP))
+    // (Each count keeps its session: on January 1, 2027 the day's second run compared New York's 740 bills of 2027 with
+    // 2025's 21,128.)
+    if (base && base.session === info.session && info.bills < base.bills * (1 - DROP))
       FAIL("Bill counts", `${where}: ${info.bills} bills in ${info.session}, down from ${base.bills} on ${base.date} (${Math.round(100 - 100 * info.bills / base.bills)}% fewer)`);
     if (!info.bills) FAIL("Bill counts", `${where}: the ${info.session} page has no bills`);
     counts[code] = !prev || prev.date < today || prev.session !== info.session
-      ? { session: info.session, bills: info.bills, date: today, before: prev && prev.date < today ? { date: prev.date, bills: prev.bills } : prev?.before }
+      ? { session: info.session, bills: info.bills, date: today, before: prev && prev.date < today ? { date: prev.date, bills: prev.bills, session: prev.session } : prev?.before }
       : { ...prev, bills: info.bills };
     report("Script errors", `${where} on load`, errors);
     // The place's Issues and Rules tabs (2026-12-31, the owner: one row for its bills, issues and rules; build_data.py's
