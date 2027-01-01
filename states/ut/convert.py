@@ -211,11 +211,11 @@ def _load_session(session):
     """Read one year's bills and return (records, bill number -> record index, fetched time, delegation)."""
     path = os.path.join(P.DATA, f"contacts_{session}.json")
     if not os.path.exists(path):
-        paths = sorted(glob.glob(os.path.join(P.DATA, "contacts_*.json")))
-        path = paths[-1] if paths else ""
+        from states.seated import nearest_contacts
+        path = nearest_contacts(P.DATA, session)
     contacts = json.load(open(path)) if path else {}
     people = contacts.get("people", {})
-    by_id = {p["id"]: (sid, p) for sid, p in people.items()}
+    by_id = {p["id"]: (sid, p) for sid, p in people.items() if p["id"]}
     chaps = chapters(session)
     # Committee vote pages give "Peterson, K." (no district): (house, last name, first initial) -> seat.
     initials = {}

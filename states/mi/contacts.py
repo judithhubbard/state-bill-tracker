@@ -144,6 +144,16 @@ def build(session):
             "phone": ph or None, "phones": [["Lansing", ph]] if ph else [], "url": site.strip() or None, "image": None,
             "office": "", "position": None, "places": "", "dataName": name,
         }
+    from states import seated
+    # (The web service lists no websites for a new session's first days, 2027-01-01: a returning member's from last session.)
+    old = os.path.join(P.DATA, f"contacts_{session - 2}.json")
+    last = json.load(open(old)).get("people", {}) if os.path.exists(old) else {}
+    for sid, p in people.items():
+        q = last.get(sid)
+        if q and not p["url"] and seated.same_member(q["name"], p["name"]):
+            p["url"] = q.get("url")
+            p["party"] = p["party"] or q.get("party") or ""
+    seated.fill_elected("mi", people, session)
     leaders = {}
     for h, (name, role, _) in P.LEADERS.items():
         hit = next((p for sid, p in people.items() if sid[0] == h and p["key"] == name_key(name)), None)

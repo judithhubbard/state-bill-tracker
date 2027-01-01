@@ -184,8 +184,11 @@ def senate(session, lists):
 
 def build(session):
     lists = parties(session)
-    h_people, h_comms = house(session, lists)
-    s_people, s_comms = senate(session, lists)
+    # (The Library's page for a new Legislature is empty until it's sworn in, 2027-01-01: the last one's, for the members
+    # who sat in it; then November's winners.)
+    known = lists or parties(session - 2)
+    h_people, h_comms = house(session, known)
+    s_people, s_comms = senate(session, known)
     # The name the bill histories use: the last name, or "Last, First" where two members of a house share it.
     for people, h in ((h_people, "H"), (s_people, "S")):
         lasts = [name_key(p["name"]).split()[-1] for p in people.values()]
@@ -196,6 +199,8 @@ def build(session):
             last = raw.split(",")[0].strip()
             p["dataName"] = raw.strip() if lasts.count(name_key(p["name"]).split()[-1]) > 1 else last
     people = {**s_people, **h_people}
+    from states import seated
+    seated.fill_elected("tx", people, session, seats=False)
     for p in people.values():
         p["key"] = name_key(p["name"])
     # The Lieutenant Governor presides over the Senate and decides which bills come up, but isn't a senator.

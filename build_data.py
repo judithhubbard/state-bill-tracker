@@ -902,7 +902,8 @@ def seated(session):
     import balance
     now = balance.contacts_path(STATE, folder=P.DATA)
     year = lambda p: int(re.search(r"contacts_(\d{4})\.json$", p).group(1))
-    return now if now and year(now) > session else own
+    # (A new session with no list of its own yet: the last one's, not an empty page; Utah, 2027-01-01.)
+    return now if now and (year(now) > session or not os.path.exists(own)) else own
 
 
 def turnover(session):

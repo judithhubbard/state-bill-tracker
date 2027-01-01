@@ -56,7 +56,9 @@ def build(year):
             "position": m.get("leadership") or None, "places": m.get("counties") or "",
             "dataName": m.get("fullName") or m["formatName"],
         }
-    by_id = {p["id"]: p["name"] for p in people.values()}
+    from states import seated
+    seated.fill_elected("ut", people, year, line=MAIN_LINE)
+    by_id = {p["id"]: p["name"] for p in people.values() if p["id"]}
     comms = {"S": {}, "H": {}}
     for c in items(os.path.join(folder, "committees.json"), "committees"):
         full = c.get("description") or ""

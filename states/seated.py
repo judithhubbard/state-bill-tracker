@@ -152,6 +152,75 @@ def same_member(a, b, emails=None):
     return same_given(a, b) or bool(x and x == y)
 
 
+def nearest_contacts(folder, session):
+    """The member list for a session with none of its own: the first later one, else the last earlier ("" without any).
+    Six states took the newest, so once 2027's list came in, 2025's sponsors who had left lost their party and seat (2027-01-01)."""
+    import glob
+    by = {int(re.search(r"(\d{4})\.json$", f).group(1)): f for f in glob.glob(os.path.join(folder, "contacts_*.json"))
+          if re.search(r"contacts_\d{4}\.json$", f)}
+    later = [y for y in by if y >= int(session)]
+    return by[min(later)] if later else by[max(by)] if by else ""
+
+
+def fill_elected(state, people, session, seats=True, line=None):
+    """A new session's official list that isn't whole yet (Utah's and Michigan's on January 1, 2027: the members who left
+    were taken off, the new ones not put on): the seats it lacks, from November's winners (states/elected_members_2026.json),
+    each with a name and a party, and `line` ({house: (label, number)}, the house's main number); and the party of a listed member
+    who has none, where the winner of the seat is the same person. Never in place of someone a list that has
+    switched names, only from the day the members take office, and only when the list has most of the seats (a failed download isn't filled in).
+    seats=False: parties only (Texas, whose new members are sworn in on the session's first day). Returns how many seats."""
+    import balance
+    from datetime import date
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+    if int(session) != 2027:
+        return 0
+    won = json.load(open(os.path.join(root, "states", "elected_members_2026.json"), encoding="utf-8")).get(state, {}).get("members", [])
+    total = sum(balance.table()[state]["seats"].values())
+    seats = seats and balance.in_office_from(state, int(session)) <= date.today() and len(people) >= 0.6 * total
+    winners = {}
+    for h, d, name, party, *_ in won:
+        m = re.fullmatch(r"(?:District )?(\d+)(?:st|nd|rd|th)?", d)
+        if m:
+            winners[f"{h}:{int(m.group(1))}"] = (name, PARTY.get(party, ""))
+    # (A member who won a seat in the other house, still listed in the old one that someone else won: Utah's Doug Fiefia,
+    # House 48 to the Senate. They move, with their contact details, and the old seat is its winner's.)
+    for sid, (name, _) in winners.items() if seats else ():
+        if sid in people:
+            continue
+        was = next((k for k, p in people.items() if k[0] != sid[0] and k in winners and same_member(p["name"], name)
+                    and not same_member(p["name"], winners[k][0])), None)
+        if was:
+            people[sid] = people.pop(was)
+    # (A house whose official list hasn't switched at all: Michigan's Senate on January 1, 2027, while its House had. Where
+    # the seat's winner isn't its last holder, at least half still name the last holder, so those are the winners'. Once
+    # the list switches, whoever it names stands: a recount or an appointment after November is the list's to say.)
+    olds = [y for y in range(int(session) - 1, int(session) - 5, -1) if os.path.exists(os.path.join(root, "data", state, f"contacts_{y}.json"))]
+    last = json.load(open(os.path.join(root, "data", state, f"contacts_{olds[0]}.json"))).get("people", {}) if seats and olds else {}
+    for house in {sid[0] for sid in winners}:
+        new = [sid for sid, (name, _) in winners.items() if sid[0] == house and sid in last and not same_member(last[sid]["name"], name)]
+        stale = [sid for sid in new if sid in people and same_member(people[sid]["name"], last[sid]["name"])]
+        if len(stale) >= 3 and 2 * len(stale) >= len(new):
+            print(f"{state}: {len(stale)} {house} seats still list last session's members; November's winners instead")
+            for sid in stale:
+                del people[sid]
+    added = 0
+    for sid, (name, party) in winners.items():
+        h = sid[0]
+        p = people.get(sid)
+        if p:
+            if not p.get("party") and same_member(p["name"], name):
+                p["party"] = party
+        elif seats:
+            ph = list((line or {}).get(h) or ()) or None
+            people[sid] = {"name": name, "key": name_key(name), "id": None, "party": party, "email": None, "form": None,
+                           "phone": ph[1] if ph else None, "phones": [ph] if ph else [], "url": None, "image": None, "office": "",
+                           "position": None, "places": "", "dataName": name}
+            added += 1
+    if added:
+        print(f"{state}: {added} seats the official list doesn't have yet, from November's winners")
+    return added
+
+
 def merge(seats, before):
     """seats: {sid: {"name", "party", and any of "email", "phone", "phones", "url", "office", "position", "places"}} from
     the official source; before: the last contacts file's people. A returning member (the same seat and the same

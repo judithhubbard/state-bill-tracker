@@ -493,8 +493,8 @@ def load_session(session):
     """Read one session's bills and return (records, bill number -> record index, fetched time, delegation)."""
     path = os.path.join(P.DATA, f"contacts_{session}.json")
     if not os.path.exists(path):
-        paths = sorted(glob.glob(os.path.join(P.DATA, "contacts_*.json")))
-        path = paths[-1] if paths else ""
+        from states.seated import nearest_contacts
+        path = nearest_contacts(P.DATA, session)
     people = json.load(open(path))["people"] if path else {}
     seat_of = {p["id"]: sid for sid, p in people.items() if p.get("id")}
     # A name the people data (states/az/people.json, Open States' of 2023-26) doesn't know, as the Legislature's records

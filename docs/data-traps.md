@@ -1456,3 +1456,17 @@ neither legislature's files had 2027 yet, so each wrote a list of 0 legislators;
 legislature in office, and build_data.py stopped both builds ("No legislators in the contacts file; not building"). Each
 kept its last pages. Now an empty list isn't written (an empty one already saved is removed), and contacts_path() passes
 over one in any state. **Check:** data_check.py fails on a contacts file with nobody in it.
+
+## A new session's member list, half switched on January 1 (2027-01-01)
+
+Utah's API took off the members who left and hadn't put on the new ones (73 of 104), so contacts.py kept "the last
+contacts", and 2027 had none: the page listed nobody. Michigan's did the same for its House (76 of 110) and still listed
+the old Senate. Texas's parties come from the Legislative Reference Library's page for the new Legislature, empty until
+it's sworn in: 146 representatives had no party. check_site.py's contacts() says nothing of a new session until February
+15. Now states/seated.py's `fill_elected()` fills such seats and parties from November's winners
+(states/elected_members_2026.json) until the official list has them, and a session with no list of its own shows the last one's
+(build_data.py's `seated()`). **Check:** check_site.py's `listed()`, every day and with no grace: who the site lists, against
+the seats (under 93% fails) and with parties.
+Six states' converters (AZ, CO, NC, SD, UT, WY) read a session with no member list of its own against the newest list, so 2027's
+took the party and seat from 2025's sponsors who had left; now the list nearest the session (`seated.nearest_contacts()`).
+**Check:** data_check.py's "have no D or R prime sponsor in parties()", which found it in Utah.

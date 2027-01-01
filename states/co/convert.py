@@ -130,8 +130,8 @@ def _load_session(session):
     """Read one year's bills and return (records, bill number -> record index, fetched time, delegation)."""
     path = os.path.join(P.DATA, f"contacts_{session}.json")
     if not os.path.exists(path):
-        paths = sorted(glob.glob(os.path.join(P.DATA, "contacts_*.json")))
-        path = paths[-1] if paths else ""
+        from states.seated import nearest_contacts
+        path = nearest_contacts(P.DATA, session)
     people = json.load(open(path))["people"] if path else {}
     by_slug = {p["id"]: (sid, p) for sid, p in people.items()}
     # Floor votes: "Pelton B." where two share a surname, else the surname; committee votes: the full name.

@@ -364,6 +364,25 @@ def contacts(state, session, at_least):
         problems.append(f"{state}: only {len(d.get('people', {}))} legislators (expected at least {at_least})")
 
 
+def listed(states=None):
+    """Who the site lists as in office, in every state, against its seats and with their parties: no grace in January
+    (2027-01-01: Utah's page listed nobody, 146 of Texas's representatives had no party, and contacts() says nothing of a
+    new session until February 15)."""
+    import balance, importlib
+    for st, facts in sorted(balance.table().items()):
+        if states and st not in states or not os.path.isdir(DATA if st == "ny" else os.path.join(DATA, st)):
+            continue
+        path, seats = balance.contacts_path(st), sum(facts["seats"].values())
+        if not path:
+            continue
+        people = balance.in_office(importlib.import_module(f"states.{st}.profile"), json.load(open(path)).get("people", {}))
+        if len(people) < 0.93 * seats:
+            problems.append(f"{st}: lists {len(people)} legislators in office of {seats} seats ({os.path.basename(path)})")
+        none = [p["name"] for p in people.values() if not p.get("party")]
+        if not facts.get("nonpartisan") and len(none) > 0.04 * seats:
+            problems.append(f"{st}: {len(none)} of {len(people)} legislators have no party, e.g. {', '.join(none[:3])}")
+
+
 def va_opens(year):
     jan1 = date(year, 1, 1)
     return jan1 + timedelta((2 - jan1.weekday()) % 7 + 7)  # the second Wednesday
@@ -680,6 +699,7 @@ def emails_sent():
 
 
 emails_sent()
+listed()
 
 report = ("## Problems\n\n" + "\n".join(f"- {p}" for p in problems) + "\n") if problems else "## Data looks sound\n"
 if known:
