@@ -4525,6 +4525,48 @@ def frame_tabs(page, kind):
         page = page.replace('<details class="where" id="whereBox">', '<details class="where" id="whereBox" hidden>', 1)
     if kind == "watch":
         page = page.replace('<nav class="views" aria-label="Page sections">', '<nav class="views" aria-label="Page sections" hidden>', 1)
+    # Issues and Rules, links to the place's own pages (2026-12-31, the owner: one row of tabs for its bills, issues and
+    # rules): on its session pages in public builds (the pages exist only there: issues_site.py), Rules only where the
+    # place has rules (data/<st>/rules.json); not on a legislator's page, the governor's or /watchlist/, nor a city's
+    # (a city's bills aren't on the issue pages).
+    for tid, sub in (("tabIssues", "issues/"), ("tabRules", "rules/")):
+        shown = f'<a class="view-tab" id="{tid}" href="{P.SITE_URL}{sub}">'
+        hidden = re.compile(rf'<a class="view-tab" id="{tid}" href="[^"]*"( hidden)?>')
+        want = (kind in ("", "past", "upcoming") and bool(P.SITE_URL) and len(STATE) == 2
+                and (tid == "tabIssues" or os.path.exists(os.path.join(HERE, "data", STATE, "rules.json"))))
+        page = hidden.sub(shown if want else f'<a class="view-tab" id="{tid}" href="{sub}" hidden>', page, count=1)
+    return page
+
+
+# Where a place's proposed rules are published, for the places whose rules the site reads (data/<st>/rules.json:
+# states/registers/, issues_site.py's RULE_PLACES).
+REGISTERS = {"ny": "the State Register", "us": "the Federal Register"}
+
+
+def how_rules(page):
+    """How's two sentences on agencies' rules (2026-12-31, the owner: rules in the explanations): after the steps, what
+    comes after a law; and a last tip under "How to have an impact". Every state, DC and Congress, not a city; where the
+    site has the place's rules, which register prints them and a link to its rules page."""
+    if len(STATE) != 2:
+        return page
+    who = {"us": "Federal agencies", "dc": "District agencies"}.get(STATE, "State agencies")
+    rules = os.path.exists(os.path.join(HERE, "data", STATE, "rules.json")) and STATE in REGISTERS
+    link = (f' <a href="{P.SITE_URL}rules/">{"Federal" if STATE == "us" else html_escape(P.STATE_NAME)} rules open for comment&nbsp;&rsaquo;</a>'
+            if rules and P.SITE_URL else "")
+    after = (f'<p class="howafter"><b>After it becomes law.</b> {who} often write rules that spell out how a law works. '
+             + (f"Each proposed rule is published in {REGISTERS[STATE]}, and anyone can comment before it&rsquo;s final."
+                if rules else "Anyone can comment on a proposed rule before it&rsquo;s final.") + f"{link}</p>")
+    tip = ("<li><b>After it becomes law, watch for the rules.</b> The agency that carries out a law often proposes rules "
+           f"for it, and anyone can comment before they&rsquo;re final.{link}</li>\n    ")
+    i = page.find('<ol class="steps">')
+    j = page.find("</ol>", i)
+    if i < 0 or j < 0:
+        return page
+    page = page[:j + 5] + "\n    " + after + page[j + 5:]
+    i = page.find('<ul class="impact">')
+    j = page.find("</ul>", i)
+    if i >= 0 and j >= 0:
+        page = page[:j] + tip + page[j:]
     return page
 
 
@@ -5624,6 +5666,7 @@ def finish(session, core, current, urls):
         if hasattr(P, "how_html"):
             text = P.how_html(text)
         template = template[:start] + text + template[end:]
+    template = how_rules(template)
     # Where the legislators' photos come from, when photos.py found some (one shared sentence, at the end of "About this
     # data"'s notes: the second-to-last </div> of the section).
     if (photos.load(P.DATA) or photos.incoming(P.DATA)) and 'id="howData"' in template:

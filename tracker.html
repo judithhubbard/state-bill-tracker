@@ -1840,6 +1840,7 @@ details.morefilters #moreCount { margin-left: 6px; color: var(--gold); text-tran
 
 
 .steps { margin: 0; padding-left: 22px; display: grid; gap: 10px; max-width: 75ch; }
+.howafter { margin: 18px 0 0; max-width: 75ch; }  /* (after the steps, what comes after a law: build_data.py's how_rules()) */
 .steps b { font-weight: 600; }
 .steps details.fold > summary { cursor: pointer; list-style: none; color: var(--navy); }
 .steps details.fold > summary::-webkit-details-marker { display: none; }
@@ -1949,6 +1950,26 @@ html.whopage .whoseg:not(:empty) { display: inline-flex; }
 .mast { gap: 6px; }
 .mast-top { align-items: center; flex-wrap: nowrap; }
 .mast-top > div { min-width: 0; }
+/* (2026-12-31, the owner: "a little crowded because everything is smushed together", and the prefiled session's button on
+   a line of its own: the session buttons on one line beside the title, set at its foot; the time of the last update the
+   first words under the tabs, as before not on phones; more room between the rows.) */
+@media (min-width: 641px) {
+  .mast { gap: 12px; }
+  nav.views { margin-top: 14px; }
+  #main > .notice { padding-top: 12px; }
+}
+@media (min-width: 821px) {
+  .mast-top { align-items: end; column-gap: 32px; }
+  .mast-top > .sessions { flex: none; flex-wrap: nowrap; margin-top: 0; }
+  .mast .eyebrow { margin-bottom: 4px; }
+}
+@media (max-width: 640px) { #notice .nupd, #notice.onlyupd { display: none; } }
+/* (Six tabs on one line at 375px where the place has rules, "Stats" for Statistics: 336 of 343px.) */
+@media (max-width: 560px) { .views { gap: 2px; } .view-tab { padding: 7px; font-size: 14.5px; } }
+@media (max-width: 360px) { .view-tab { padding: 6px; font-size: 14px; } }
+/* (A link tab's words centered as a button's are: the row's items are as tall as "★ Watchlist", whose star comes from
+   another font, and a link's words sat at its top, 3px above the others.) */
+a.view-tab { text-decoration: none; line-height: normal; display: inline-flex; align-items: center; }
 .hdrrow > .power { display: inline; margin: 0 14px 0 0; }
 /* (One piece that moves to its own line rather than breaking, and wraps inside when longer than the line: Congress's "Your
    representative and senators: Sen. ..., Sen. ... and Rep. ..." made a 375px phone 554px wide when it was nowrap.) */
@@ -2014,9 +2035,11 @@ html.embed #notice { display: none !important; }
 
   <nav class="views" aria-label="Page sections">
     <button class="view-tab" type="button" data-view="bills" aria-current="page">Bills</button>
+    <a class="view-tab" id="tabIssues" href="issues/" hidden>Issues</a>
+    <a class="view-tab" id="tabRules" href="rules/" hidden>Rules</a>
     <button class="view-tab" type="button" data-view="watch">★ Watchlist<span id="watchTabCount"></span></button>
     <button class="view-tab" type="button" data-view="act" hidden>Coming up</button>
-    <button class="view-tab" type="button" data-view="stats">Statistics</button>
+    <button class="view-tab" type="button" data-view="stats"><span class="tab-long">Statistics</span><span class="tab-short">Statistics</span><span class="tab-tiny">Stats</span></button>
     <button class="view-tab" type="button" data-view="person" hidden>Record</button>
     <nav class="sessions psessions ptabs" id="personSessions" aria-label="Their sessions" hidden></nav>
     <button class="view-tab view-tab-end" type="button" data-view="how"><span class="tab-long">How a bill becomes law in New York</span><span class="tab-short">How laws are made</span><span class="tab-tiny">How</span></button>
@@ -12083,14 +12106,9 @@ function syncIssue() {
   // address with none here gets the national page alone.
   const link = $("issueLink");
   link.hidden = !!STATE.city || (!!state.issue && !ISSUE_BILLS);  // (a city's bills aren't on the national issue pages; shown once the menu's data is in)
-  if (!state.issue) {
-    // (No issue picked: the state's issues, /va/issues/, "Virginia bills by issue": 2026-12-30, the owner.)
-    $("issueHere").hidden = true;
-    link.firstChild.textContent = "";
-    $("issueAll").previousSibling.textContent = "";
-    $("issueAll").textContent = `${STATE.name} by issue \u203a`;
-    $("issueAll").href = `${siteTopUrl()}${STATE.code}/issues/`;
-  } else if (ISSUE_BILLS) {
+  // (No issue picked: nothing here. The state's issues, /va/issues/, are its Issues tab: 2026-12-31, the owner.)
+  if (!state.issue) link.hidden = true;
+  else if (ISSUE_BILLS) {
     const all = `${siteTopUrl()}issues/${encodeURIComponent(state.issue)}/`, here = ISSUE_BILLS?.get(state.issue)?.size;
     $("issueHere").textContent = STATE.name;
     $("issueHere").href = `${all}${STATE.code}/`;
@@ -12263,7 +12281,8 @@ function wire() {
   $("side").addEventListener("toggle", () => $("fbtn").setAttribute("aria-expanded", $("side").open));
   if (window.matchMedia?.("(max-width: 640px)").matches) $("q").placeholder = "Search bills";
   document.querySelector(".views").addEventListener("click", (e) => {
-    const tab = e.target.closest(".view-tab"); if (tab) showView(tab.dataset.view);
+    // (Issues and Rules are links to their own pages: no view here.)
+    const tab = e.target.closest(".view-tab"); if (tab?.dataset.view) showView(tab.dataset.view);
   });
   $("more").addEventListener("click", () => { state.shown += PAGE; renderList(); });
   // A legislator's page: Sponsored · All, for Bills and Coming up alike.
@@ -14315,7 +14334,9 @@ function hydrate(raw) {
   // the pages served with a title of their own, a legislator's "Asm. Anna Kelles · New York Bill Tracker" (2026-12-15:
   // the script put back "New York Bill Tracker", the title Google reads after running it).)
   if (!document.documentElement.hasAttribute("data-bill-page") && (!document.title || document.title.startsWith(SITE_TITLE))) document.title = raw.current ? SITE_TITLE : `${SITE_TITLE} ${span(raw.session)}`;
-  $("sessionLabel").innerHTML = esc(`${LEGISLATURE_NAME} · ${span(raw.session)} session`) + (raw.upcoming ? ` · prefiled bills · <span id="updWord">updated ${esc(fmtUpdated(raw.fetched))}</span>` : raw.current ? ` · <span id="updWord">updated ${esc(fmtUpdated(raw.fetched))}</span>` : " (final)");
+  // (When the page was last updated is the first words of the line under the tabs, not this line's end: beside the title it
+  // pushed the session buttons onto a second line. 2026-12-31, the owner.)
+  $("sessionLabel").innerHTML = esc(`${LEGISLATURE_NAME} · ${span(raw.session)} session`) + (raw.upcoming ? " · prefiled bills" : raw.current ? "" : " (final)");
   loadChecks();
   $("fetched").textContent = `Data as of ${raw.fetched}`;
   const embedded = document.documentElement.classList.contains("embed");  // (#embed=: only a card is shown)
@@ -14330,8 +14351,11 @@ function hydrate(raw) {
     // (The next session before it has bills: a way to its page from here, 2026-12-29, the owner: links into that page.)
     const nextLine = raw.current && raw.emptyNext ? `The ${span(raw.emptyNext)} session is next: <a href="${esc(`${BASE}${raw.emptyNext}.html`)}">see who’s in it ›</a>` : "";
     const parts = [staleNotice(raw), sessionNotice(raw), specLine, nextLine].filter(Boolean);
-    $("notice").innerHTML = shortNotice(parts);
-    $("notice").hidden = !parts.length;
+    // (Not when the stale notice is there: it says when, "Last updated Dec 4, 2026, 27 days ago".)
+    const when = fmtUpdated(raw.fetched), upd = (raw.current || raw.upcoming) && !staleNotice(raw) ? `<span class="nupd"><span id="updWord">Updated ${esc(when)}</span>${when.endsWith(".") ? "" : "."} </span>` : "";
+    $("notice").innerHTML = upd + (parts.length ? shortNotice(parts) : "");
+    $("notice").hidden = !parts.length && !upd;
+    $("notice").classList.toggle("onlyupd", !parts.length);
   }
   // (Not for prefiled bills: no governor's deadlines or committee meetings before the session opens.)
   if (raw.current && !raw.upcoming) $("sort").insertAdjacentHTML("beforeend", `<option value="due">${EXEC.title}'s deadline</option><option value="meeting">Next ${BILLS.some((b) => b.agenda.some((a) => a.kind === "floor")) ? "meeting or floor vote" : "committee meeting"}</option>`);
@@ -14536,7 +14560,7 @@ async function unpack(b64) {
     ROOT = el.dataset.root || "";
     // The public site's pages link back to the front page, the folder above the state's.
     if (ROOT) { try { $("siteHome").href = new URL("../", ROOT).href; $("siteAboutTop").href = new URL("../about/", ROOT).href; $("siteYours").href = new URL("../your-bills/", ROOT).href; painted().then(() => setTimeout(yoursNews, 1500)); $("siteReps").href = new URL("../your-legislators/", ROOT).href; $("siteNav").hidden = false; } catch (e) {} }
-    // And to the About page and the contribution link (site_meta.SUPPORT, in the page's head).
+      // And to the About page and the contribution link (site_meta.SUPPORT, in the page's head).
     if (ROOT) {
       try { $("siteAbout").href = new URL("../about/", ROOT).href; $("siteLegs").href = new URL("legislators/", ROOT).href; $("siteBills").href = new URL("bills/", ROOT).href; $("siteHow").href = new URL("how/", ROOT).href; } catch (e) {}
       const give = document.querySelector('meta[name="support"]')?.content;

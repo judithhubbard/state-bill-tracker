@@ -69,7 +69,8 @@ here; add a line here only for a new standing rule. Keep this file under about 2
 - **The site is nonpartisan;** wording is plain and short, like a person, not a program ("inflation", "actual dollars",
   no invented terms); explain jargon with `TIP("…")`/`TIPI("…")`, not paragraphs. Never rewrite the owner's own
   About/personal prose without asking.
-- **Tabs (2026-11-19):** a state's page has Bills, Watchlist, Statistics and How laws are made (no Weigh in tab).
+- **Tabs (2026-11-19; Issues and Rules 2026-12-31):** a state's page has Bills, Issues, Rules (where the site reads its
+  rules), Watchlist, Statistics and How laws are made (no Weigh in tab); Issues and Rules are links to its own pages.
   Watchlist and /your-bills/ are one watchlist (same rows, groups, order). Bills open in place in every list.
 - Still by hand: a new governor (`GOVERNORS`) every four years, next January 2030; January checks for new sessions
   (the january-2027-checks memory; docs/tracker-map.md's January list for New York).

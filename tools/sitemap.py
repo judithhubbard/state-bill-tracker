@@ -10,8 +10,9 @@ state and session (sitemap-bills-<st>-<session>.xml) from the state's status fil
 shows at /<st>/bill/<number>, the others at /<st>/bill/<session>/<number>, each bill once (its record's first number).
 sitemap.xml is the index of them all and of the pages' sitemap-1.xml (sitemap-2.xml ... past 50,000 addresses). Bills
 carry <lastmod>, the day of their latest action as their page says it (2026-12-15, the owner: so search engines fetch a
-bill again when its status changes; bill_worker.js's actionDay()), and the index gives each bills' sitemap its newest bill's day (2026-12-31). Other pages have none: unchanged states are copied
-from the last build, so file times don't say when a page changed.
+bill again when its status changes; bill_worker.js's actionDay()), and the index gives each bills' sitemap its newest bill's day (2026-12-31). Other pages have none (unchanged states are copied
+from the last build, so file times don't say when a page changed), but those that say their day themselves: the rules'
+pages' <meta name="sbt:changed"> (2026-12-31).
 """
 import json
 import os
@@ -51,6 +52,9 @@ def pages():
     for parts, f, head in found:
         if re.search(r'<meta[^>]+name="robots"[^>]+noindex', head, re.I):
             continue
+        # (A page that says when it last changed, a rule's and the rules' lists (issues_site.py's changed_meta()), carries
+        # that day: 2026-12-31, rules are open about 60 days.)
+        changed = re.search(r'<meta name="sbt:changed" content="(\d{4}-\d\d-\d\d)"', head)
         rel = "/".join(parts + [f])
         if rel == "index.html":
             rel = ""
@@ -60,7 +64,7 @@ def pages():
             continue  # (an issue's list.html is a part of its page, read by the page: issues_site.py)
         else:  # Cloudflare Pages serves "ny/2023.html" at "ny/2023" and redirects the first (308): list the address it keeps
             rel = rel[: -len(".html")]
-        yield BASE + rel
+        yield (BASE + rel, changed[1]) if changed else BASE + rel
 
 
 def write(path, urls):
@@ -107,7 +111,7 @@ with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as fh:
     fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
     # (Each bills' sitemap with its newest bill's day, never past today (2026-12-31, the owner's Search Console: 444,000
     # bills "Discovered - currently not indexed"): Google reads the index's <lastmod> to choose which sitemaps to fetch
-    # again, so a session's new and moving bills are read first, not the 2017 ones. The pages' sitemaps have no dates.)
+    # again, so a session's new and moving bills are read first, not the 2017 ones. The pages' sitemaps: their rules' newest.)
     today = datetime.now(timezone.utc).date().isoformat()
     for name, part in maps + [("sitemap-lists.xml", [])]:  # (the last: groups' public lists, from the Function)
         last = min(max((u[1] for u in part if isinstance(u, tuple) and u[1]), default=""), today) if part else ""

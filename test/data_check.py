@@ -2564,6 +2564,27 @@ def check_vacant(state):
         say(state, "FAIL", m)
 
 
+def check_rules(state):
+    """A place's agency rules (data/<st>/rules.json: states/registers/, tools/rules.py): no page's running head in a
+    notice's words ("NYS Register/December 30, 2026", "Rule Making Activities"), which once became two open rules'
+    deadline and closed them; no rule both open and closed; no deadline on or before the notice's day (2026-12-31)."""
+    try:
+        d = json.load(open(os.path.join(HERE, "data", state, "rules.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    heads = re.compile(r"NYS Register/[A-Z][a-z]+ \d{1,2}, \d{4}|Rule Making Activities")
+    rs, shut = d.get("rules") or [], d.get("closed") or []
+    bad = [f'{r.get("doc")} ({k})' for r in rs + shut for k, v in r.items() if isinstance(v, str) and heads.search(v)]
+    if bad:
+        say(state, "FAIL", f"rules: a page's running head in {len(bad)} notice field(s): {', '.join(bad[:5])}")
+    both = sorted({r.get("doc") for r in rs} & {r.get("doc") for r in shut})
+    if both:
+        say(state, "FAIL", f"rules: {len(both)} rule(s) both open and closed: {', '.join(both[:5])}")
+    early = [r.get("doc") for r in rs + shut if r.get("due") and r.get("published") and r["due"] <= r["published"]]
+    if early:
+        say(state, "FAIL", f"rules: {len(early)} deadline(s) on or before the notice: {', '.join(early[:5])}")
+
+
 def check_balance(state):
     """The balance of power (balance.py): every built state has its legislature in states/legislatures.json and a member
     list, and each chamber's party counts and vacancies add up to its seats."""
@@ -3121,6 +3142,7 @@ def main():
         check_vacant(state)
         check_balance(state)
         check_light(state)
+        check_rules(state)
     print(f"\n{len(fails)} problem(s)" + ("".join(f"\n- {f}" for f in fails) if fails else ""))
     sys.exit(1 if fails else 0)
 

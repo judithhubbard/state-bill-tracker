@@ -177,8 +177,8 @@ Moved from CLAUDE.md (2026-12-02), word for word.
   and ND, 666 pages fetched from `wrangler pages dev` and compared with the old build's files: all identical; the
   sitemap identical too). About 10,100 files now, and members no longer add files. So _routes.json now sends each
   state's folder, `/<st>/*` (52 rules, which take in `/*/bill/*`), less `/*/data/*`, `/*/20*.html` (session pages),
-  `/*.ico`, `/*.png`, `/*/watchlist/*`, `/*/governor/*`, `/us/president/*` and `/dc/mayor/*`: 55 includes and 9
-  excludes of Pages' 100. A rule ending in "/" or "/*" also takes the address without it and "*" spans slashes
+  `/*.ico`, `/*.png`, `/*/watchlist/*`, `/*/governor/*`, `/us/president/*`, `/dc/mayor/*` and (2026-12-31) a place's
+  rules, `/*/rules/*`: 55 includes and 10 excludes of Pages' 100. A rule ending in "/" or "/*" also takes the address without it and "*" spans slashes
   (wrangler's `isRoutingRuleMatch()`), so a rule can't pick out one-segment addresses: the state's own page (/ny/) and
   a session's (/ny/2023) reach the Function and are passed on to the files (about 0.1 ms; each counts as a Function
   request in the 100,000 a day, so watch cf_usage.py's count in January). Kept as Pages did: /ny/kelles and

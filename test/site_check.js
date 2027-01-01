@@ -154,7 +154,9 @@ const NATIONAL = [
   ["A state's issues", "va/issues/", "#sg li", 20],
   ["An issue page", "issues/popularvote/", "#ifollow button", 1],
   ["The compact page", "issues/popularvote/compact/", ".jl li", 15],
-  ["The rules page", "rules/", ".rcard .rmorebtn", 1],
+  ["The rules page", "rules/", "#rplaces li", 2],
+  ["New York's rules", "ny/rules/", ".rcard [data-write]", 10],
+  ["Federal rules", "us/rules/", ".rcard .rmorebtn", 1],
   ["An issue's rules page", "issues/immigration/rules/", "h1", 1],
   ["Compare", "compare/", "#rows > *", 10],
   ["How laws are made", "how/", "a[href$='/how/']", 40],
@@ -187,8 +189,9 @@ async function nationalPages() {
     await sleep(1000);
   }
   // The issues pages' tiles as built (the year they open on, for search engines: issues_site.py's by_issue_tiles()) and as
-  // the script draws that year again (BY_ISSUE_JS's tiles()) must be the same, and another year must draw.
-  for (const rel of ["issues/", "va/issues/"]) {
+  // the script draws that year again (BY_ISSUE_JS's tiles()) must be the same, and another year must draw. (New York's has
+  // the Rules column: by_issue_rules(), 2026-12-31.)
+  for (const rel of ["issues/", "va/issues/", "ny/issues/"]) {
     const pg = await newPage(errors);
     try {
       await pg.goto(BASE + rel, { waitUntil: "networkidle2" });
@@ -250,6 +253,7 @@ const COUNTED = [
   ["Issues", "issues/", "/issues/"],
   ["An issue page", "issues/popularvote/", "/issues/popularvote/"],
   ["The rules page", "rules/", "/rules/"],
+  ["New York's rules", "ny/rules/", "/ny/rules/"],
   ["Compare", "compare/", "/compare/"],
   ["Your bills", "your-bills/", "/your-bills/"],
   ["Your legislators", "your-legislators/", "/your-legislators/"],
@@ -519,7 +523,7 @@ async function statePage(code, quick, counts, today, keyboard) {
     // and counting records read each new pairing as lost bills: TX, WA, FL, HI, MD on 2026-11-30.)
     const info = await page.evaluate(() => ({ fetched: DATA.fetched, session: DATA.session, current: DATA.current,
       bills: BILLS.reduce((n, b) => n + (b.nums?.length || 1), 0),
-      label: document.getElementById("sessionLabel")?.textContent || "" }));
+      label: document.getElementById("notice")?.textContent || "" }));   // ("Updated ...", or "Last updated ..." when late)
     const tz = TZ[code];
     const when = tz && zoned(info.fetched, tz);
     if (!when) FAIL("Freshness", `${where}: no "updated" time (DATA.fetched = ${JSON.stringify(info.fetched)}${tz ? "" : ", no TIMEZONE in its profile.py"})`);
@@ -535,7 +539,7 @@ async function statePage(code, quick, counts, today, keyboard) {
       } else if (hours > limit) (KNOWN_OUT[code] && new Date() < new Date(KNOWN_OUT[code].until) ? LOOK : FAIL)("Freshness", `${where}: ${KNOWN_OUT[code] && new Date() < new Date(KNOWN_OUT[code].until) ? `known outage until ${KNOWN_OUT[code].until} (${KNOWN_OUT[code].why}); ` : ""}updated ${info.fetched} (${place}), ${hours.toFixed(1)} hours ago; limit ${limit} hours${quick ? " (quick lane)" : ""}${FAILED[code] ? `; its download failed in every recent run read (the last ${((Date.now() - FAILED[code]) / 3600000).toFixed(1)} hours ago; the job stays green: see its Download step's log)` : ""}`);
       if (hours < -1) LOOK("Freshness", `${where}: "updated" time ${info.fetched} is in the future`);
     }
-    if (!info.label.includes("updated")) LOOK("Freshness", `${where}: the header line doesn't say when it was updated ("${info.label.trim()}")`);
+    if (!/updated/i.test(info.label)) LOOK("Freshness", `${where}: the line under the tabs doesn't say when it was updated`);
     // Compared with the last count from an earlier day (a second run the same day compares with the same one).
     const prev = counts[code];
     const base = prev && (prev.date < today ? prev : prev.before);
@@ -546,10 +550,21 @@ async function statePage(code, quick, counts, today, keyboard) {
       ? { session: info.session, bills: info.bills, date: today, before: prev && prev.date < today ? { date: prev.date, bills: prev.bills } : prev?.before }
       : { ...prev, bills: info.bills };
     report("Script errors", `${where} on load`, errors);
+    // The place's Issues and Rules tabs (2026-12-31, the owner: one row for its bills, issues and rules; build_data.py's
+    // frame_tabs()): Issues on every state's page, linking to /<st>/issues/; Rules where the site has the place's rules
+    // (/rules/places.json), linking to /<st>/rules/, and nowhere else.
+    const tb = await page.evaluate(async (c) => {
+      const n = await fetch("/rules/places.json").then((r) => r.json()).catch(() => ({}));
+      const href = (id) => { const a = document.querySelector(`#${id}:not([hidden])`); return a ? new URL(a.href).pathname : ""; };
+      return { has: !!n[c], issues: href("tabIssues"), rules: href("tabRules") };
+    }, code);
+    if (code.length === 2 && tb.issues !== `/${code}/issues/`) FAIL("State pages", `${where}: no Issues tab linking to /${code}/issues/${tb.issues ? ` (it links to ${tb.issues})` : ""}`);
+    if (tb.has && tb.rules !== `/${code}/rules/`) FAIL("State pages", `${where}: no Rules tab linking to /${code}/rules/${tb.rules ? ` (it links to ${tb.rules})` : ""}`);
+    if (!tb.has && tb.rules) FAIL("State pages", `${where}: a Rules tab, but /rules/places.json has no rules for it`);
 
     log(`${where}: loaded`);
     // 2. Tabs: each one shows its view, then back to Bills.
-    const tabs = await page.$$eval(".view-tab", (ts) => ts.filter((t) => !t.hidden && t.offsetParent).map((t) => t.dataset.view));
+    const tabs = await page.$$eval(".view-tab[data-view]", (ts) => ts.filter((t) => !t.hidden && t.offsetParent).map((t) => t.dataset.view));
     for (const v of [...tabs.filter((v) => v !== "bills"), "bills"]) {
       await page.click(`.view-tab[data-view="${v}"]`);
       await sleep(v === "stats" ? 1200 : 300);

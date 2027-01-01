@@ -1435,3 +1435,16 @@ no seat. It now reads a first name in parentheses as `house_names()` does, and a
 committee reports print no roll call; `senate_roll_calls()` added them as votes of 0-0 (32). A report with no names is
 now skipped. **Check:** data_check.py's "votes by names with parentheses not tied to a seat", "votes of 0-0 not marked as
 voice votes" and convert.py's "names in the Senate Journal match no member", which found them.
+
+## A page's running head read as a rule's deadline (2026-12-31)
+
+The State Register's pages open with "NYS Register/December 30, 2026" or "Rule Making Activities". states/registers/ny.py
+dropped a head on a line of its own after a line break, but a head right after a page's form feed stayed in the text,
+inside the field it fell in: "Public comment will be received until: 60 days after publication of this notice. NYS
+Register/December 30, 2026" was read as a deadline of Dec 30, so two open rules were shown as closed (Unauthorized prize
+games at licensed lottery sales locations, due Feb 28, 2027) and a third, read correctly a week later, stayed on the
+closed list as well as the open one; 17 other fields carried a head in mid-sentence ("regula- NYS Register/November 4,
+2026 tions"). The head after a form feed is now dropped, a rule read again as open leaves the closed list, and a word a
+line's end split ("Commis- sion") is joined again (`unbreak()`, which keeps "low- or no-cost"). **Check:**
+data_check.py's `check_rules()`: a running head in any notice field, a rule both open and closed, a deadline on or before
+the notice's day.

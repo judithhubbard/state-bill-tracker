@@ -2033,14 +2033,15 @@ async function drawActs() {
   const bills = [...new Map(logs.map((x) => [crossKey(x.st, x.session, x.num), x])).values()]
     .map((x) => ({ st: x.st, session: x.session, num: x.num, stance: entryOf(readWatch(x.st)[`${x.session}:${x.num}`]).stance === "oppose" ? "oppose" : "" }));
   const by = new Map((bills.length ? await OneList.items(bills, true) : []).map((x) => [x.key, x]));
-  // (Comments on federal rules, from the rules pages: abt:rules:log, {document number: [entries]}; 2026-12-23.)
+  // (Comments on rules, from the rules pages: abt:rules:log, {document number: [entries]}; 2026-12-23, federal; New York's
+  // from 2026-12-31.)
   let rl = {};
   try { rl = JSON.parse(localStorage.getItem("abt:rules:log") || "{}") || {}; } catch (e) {}
   const now = new Date().toISOString().slice(0, 10), mdy = (d) => new Date(`${d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   // (What became of each rule after its comments closed: /rules/status.json, issues_site.py's write_all_rules(),
   // {doc: [due, outcome, its day, its link]}; read once, only when a rule was commented on.)
   if (Object.keys(rl).length && !RULE_FATE) { try { const r = await fetch("/rules/status.json"); RULE_FATE = r.ok ? await r.json() : {}; } catch (e) { RULE_FATE = {}; } }
-  const FATE = { final: "final rule published", withdrawn: "withdrawn", revised: "a revised proposal came out", reopened: "comments reopened" };
+  const FATE = { final: "final rule published", adopted: "adopted", withdrawn: "withdrawn", revised: "a revised proposal came out", reopened: "comments reopened" };
   const nowOf = (doc, due) => {
     const [, out, day] = (RULE_FATE || {})[doc] || [];
     if (out && FATE[out]) return `${FATE[out]}${day ? ` ${mdy(day)}` : ""}`;
@@ -2061,7 +2062,7 @@ async function drawActs() {
 }
 function drawActList() {
   const box = $("acts"), open = Opener.parkAll();
-  box.innerHTML = WatchRows.actionsHtml(ACTS, { stName: (s) => (s === "rule" ? "Federal rules" : stName(s)), only: ACT_ONLY });
+  box.innerHTML = WatchRows.actionsHtml(ACTS, { stName: (s) => (s === "rule" ? "Rules" : stName(s)), only: ACT_ONLY });
   box.hidden = false;  // (empty: one line saying where actions come from)
   for (const r of ACTS) if (r.x?.found && r.x.page) Opener.row(r.id, { st: r.st, session: r.session, page: r.x.page, full: r.x.full, stance: r.x.stance, href: r.x.href, name: `${r.st === "us" ? "" : `${stName(r.st)} `}${r.num}`, mine: true });
   Opener.wire(box);

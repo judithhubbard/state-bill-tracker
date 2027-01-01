@@ -288,6 +288,10 @@ h1 .h1x { font: 600 14px/1 var(--body); color: var(--navy); background: none; bo
   margin: 0 0 20px; padding: 18px 22px 16px; min-width: 0; }
 .groups .th, .ilist a { display: grid; grid-template-columns: minmax(0, 1fr) 3.6em 3.2em; align-items: baseline; column-gap: 8px; }
 .groups.nat .th, .groups.nat .ilist a { grid-template-columns: minmax(0, 1fr) 3.6em 3.4em 3.2em; }
+.groups.wr .th, .groups.wr .ilist a { grid-template-columns: minmax(0, 1fr) 3.6em 3.2em 3.2em; }
+.ilist .r { text-align: right; font-variant-numeric: tabular-nums; font-size: 15px; color: var(--ink); } .ilist .r.z { color: var(--rule); }
+.groups .th .r { overflow: visible; }
+@media (max-width: 560px) { .groups.wr .th, .groups.wr .ilist a { grid-template-columns: minmax(0, 1fr) 3em 2.4em 2.7em; column-gap: 6px; } }
 .groups .th { margin: 0 0 6px; }
 .groups h2 { font: 700 20px/1.2 var(--display); letter-spacing: 0; text-transform: none; color: var(--ink); margin: 0; }
 .groups .th span { font: 600 12px/1 var(--body); color: var(--ink-2); text-align: right; letter-spacing: .02em; }
@@ -807,7 +811,7 @@ footer { margin-top: 32px; color: var(--ink-2); font-size: 14px; }
 def css():
     # (A bill row's parts, the pips and the status label: lists_pages/rows.css, the same styles as every bill row.)
     rows = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists_pages", "rows.css"), encoding="utf-8").read()
-    return tokens() + CSS_PARTS + rows
+    return tokens() + CSS_PARTS + rows + SMAST_CSS
 
 
 def later_note(f, b):
@@ -1903,7 +1907,7 @@ def related_line(iid):
 
 
 def issue_page(issue, states, year, years, default, upcoming, congress=None, thin=(), spans=None, feed="", one=None, all_names=None,
-               lazy=False, one_with=None, cities=None):
+               lazy=False, one_with=None, cities=None, site=None):
     """One issue's page for a year, or for "all": every year the pages cover (2015 on), each bill once, the issue's main
     page (index.html). thin: the years most states have only from the older records (titles and short summaries);
     spans: {state: "2017–2022, 2024–2027"} for the states with fewer years than that.
@@ -2028,8 +2032,9 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
         page_title = f"{place} bills on {lower_name(issue['name'])}"
         facts = one_facts(iid, one, place, by, congress, yin)
         page_desc = f"{DESC.get(iid, '')} {facts}".strip()
-        meta = site_meta.tags(f"{page_title} · State Bill Tracker", page_desc, site_meta.root() + f"issues/{iid}/{one}/",
-                              image=site_meta.root() + f"cards/{one}.png", alt=f"{place} · State Bill Tracker") + site_meta.analytics()
+        meta = (site_meta.tags(f"{page_title} · State Bill Tracker", page_desc, site_meta.root() + f"issues/{iid}/{one}/",
+                               image=site_meta.root() + f"cards/{one}.png", alt=f"{place} · State Bill Tracker")
+                + crumbs_ld(one, place, ("Issues", f"{one}/issues/"), (issue["name"], f"issues/{iid}/{one}/")) + site_meta.analytics())
     else:
         meta = site_meta.tags(f"{page_title} · State Bill Tracker", page_desc,
                               site_meta.root() + f"issues/{iid}/" + ("" if year == "all" else f"{year}.html")) + site_meta.analytics()
@@ -2040,6 +2045,10 @@ def issue_page(issue, states, year, years, default, upcoming, congress=None, thi
     # is the foot's "All states".)
     crumbs = (f'<p class="crumbs"><a href="{up}">State Bill Tracker</a> / <a href="../../">Issues</a> / <a href="{up}{one}/issues/">{e(place)}</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>' if one
               else f'<p class="crumbs"><a href="{up}">State Bill Tracker</a> / <a href="../">Issues</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>')
+    # (A state's page for one issue is one of the state's own pages: its header, Issues the tab shown, 2026-12-31, the
+    # owner. Where the state's page isn't built, site=None, the way back.)
+    if one and site:
+        crumbs = place_mast(site, one, "issues", place)
     others = ""
     if one:
         # The other places with bills on the issue, each its own page.
@@ -2508,22 +2517,35 @@ FOLLOW_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists
 # /issues/<id>/rules/, lists them soonest deadline first, each with "Comment ›" (Regulations.gov's form) and "I did
 # this", which logs the comment in this browser (abt:rules:log, {document number: [entries]}) for Your actions.
 _RULES = None
+# The places whose proposed rules the pages list, each read from data/<st>/rules.json: Congress's job writes the federal
+# ones (states/us/rules.py), New York's job New York's (states/registers/ny.py, from the State Register; 2026-12-31).
+RULE_PLACES = {"us": "Federal", "ny": "New York"}
+RULE_REGISTER = {"us": "Federal Register", "ny": "State Register"}
 
 
 def _load_rules():
-    """(open, closed): the rules whose comments are open today, and those closed in the last year (rules.py's
-    "closed", with what became of each; a rule whose deadline passed since the last download joins them here)."""
+    """(open, closed): the rules whose comments are open today, soonest deadline first, and those closed in the last year
+    (each file's "closed", with what became of each; a rule whose deadline passed since the last download joins them
+    here), every place's together, each record with its place as "st". New York's notices about one company or one job
+    title (states/registers/ny.py's "narrow") and any it held back ("check": "title differs") are left out."""
     global _RULES
     if _RULES is None:
-        try:
-            d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "us", "rules.json"), encoding="utf-8"))
-        except (OSError, ValueError):
-            d = {}
         from datetime import date
         today = date.today().isoformat()
-        rs = d.get("rules", [])
-        _RULES = ([r for r in rs if (r.get("due") or "") >= today],
-                  sorted([r for r in rs if (r.get("due") or "9999") < today] + d.get("closed", []), key=lambda r: r.get("due") or "", reverse=True))
+        op, shut = [], []
+        for st in RULE_PLACES:
+            try:
+                d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", st, "rules.json"), encoding="utf-8"))
+            except (OSError, ValueError):
+                d = {}
+            for r in d.get("rules", []) + d.get("closed", []):
+                if r.get("narrow") or r.get("check") == "title differs" or not r.get("doc") or not r.get("title"):
+                    continue
+                r = dict(r, st=st)
+                (op if (r.get("due") or "") >= today and r.get("out") not in ("withdrawn", "revised") else shut).append(r)
+        op.sort(key=lambda r: (r.get("due") or "", r["title"]))
+        shut.sort(key=lambda r: r.get("due") or "", reverse=True)
+        _RULES = (op, shut)
     return _RULES
 
 
@@ -2535,9 +2557,107 @@ def closed_for(iid):
     return [r for r in _load_rules()[1] if iid in r.get("issues", [])]
 
 
+def rule_path(r):
+    """A rule's own page, under its place's rules (the owner, 2026-12-31: a page to share; rules live with their place,
+    as bills do, so the site holds more states): /ny/rules/PKR-48-26-00001-P/, /us/rules/2026-24239/."""
+    return f'{r["st"]}/rules/{r["doc"]}/'
+
+
+def place_title(st):
+    """A place's rules page's heading: "New York rules open for comment", "Federal rules open for comment"."""
+    return f"{RULE_PLACES[st]} rules open for comment"
+
+
+_PLACE_PAGES = {}
+
+
+def changed_meta(*days):
+    """The day a page last changed, for the sitemap's <lastmod> (tools/sitemap.py reads it): rules are open about 60 days,
+    so search engines should find a new one soon (2026-12-31)."""
+    d = max((x for x in days if x), default="")
+    return f'<meta name="sbt:changed" content="{d[:10]}">\n' if re.fullmatch(r"\d{4}-\d\d-\d\d", d[:10]) else ""
+
+
+def rule_day(r):
+    """When a rule's page last changed: its notice, or what became of it after."""
+    return max(r.get("published") or "", r.get("date") or "")
+
+
+def crumbs_ld(st, name, *more):
+    """A place's page's way back for search engines (2026-12-31: Google shows "State Bill Tracker › New York › Rules" in
+    place of a bare address, as for bills and legislators: build_data.py): the site, the place, then more ((name, path))."""
+    root = site_meta.root()
+    items = [("State Bill Tracker", root), (name, f"{root}{st}/")] + [(n, root + u) for n, u in more]
+    return ('<script type="application/ld+json">' + json.dumps(
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": k, "name": n, "item": u} for k, (n, u) in enumerate(items, 1)]},
+        ensure_ascii=False).replace("<", "\\u003c") + "</script>\n")
+
+
+def place_mast(site, st, cur, name):
+    """A place's own pages beside its bills (its issues, /ny/issues/; its rules, /ny/rules/ and each rule's page) open with
+    its header as its bills' page has it: its name, the site's links and the same row of tabs, links here, cur ("issues"
+    or "rules") the one shown (2026-12-31, the owner: how New York's rules fit with the rest of its pages). The name,
+    How's words and whether it has a Rules tab come from the place's page as built (site/<st>/index.html: build_data.py's
+    frame_tabs()), so the two say the same; a place not built here (an ONLY= build) gets its name's (name: "New York",
+    "Congress")."""
+    if st not in _PLACE_PAGES:
+        try:
+            with open(os.path.join(site, st, "index.html"), encoding="utf-8") as fh:
+                page = fh.read(400000)
+        except OSError:
+            page = ""
+        title = re.search(r'<h1><a id="homeLink"[^>]*>([^<]+)</a>', page)
+        how = re.search(r'data-view="how"[^>]*><span class="tab-long">([^<]+)</span>', page)
+        _PLACE_PAGES[st] = (html.unescape(title[1]) if title else f"{name} Bill Tracker",
+                            html.unescape(how[1]) if how else f"How a bill becomes law in {name}",
+                            bool(re.search(r'<a class="view-tab" id="tabRules" href="[^"]*">', page)) if page else st in RULE_PLACES)
+    title, how, rules = _PLACE_PAGES[st]
+    tab = lambda label, href, me=False, end=False: (f'<a class="view-tab{" view-tab-end" if end else ""}" href="/{st}/{href}"'
+                                                    + (' aria-current="page"' if me else "") + f">{label}</a>")
+    row = (tab("Bills", "") + tab("Issues", "issues/", cur == "issues")
+           + (tab("Rules", "rules/", cur == "rules") if rules or cur == "rules" else "")
+           + tab("&#9733; Watchlist", "#watch")
+           + tab('<span class="tab-long">Statistics</span><span class="tab-short">Statistics</span><span class="tab-tiny">Stats</span>', "#stats")
+           + tab(f'<span class="tab-long">{e(how)}</span><span class="tab-short">How laws are made</span><span class="tab-tiny">How</span>', "#how", end=True))
+    return (f'<header class="smast"><div class="smast-top"><p class="smast-t"><a href="/{st}/">{e(title)}</a></p>'
+            '<nav class="sitenav" aria-label="Site"><a href="/">&larr; State Bill Tracker</a><a href="/your-bills/">Your bills</a>'
+            '<a href="/your-legislators/">Your legislators</a><a class="about" href="/about/">About</a></nav></div>'
+            f'<nav class="stabs" aria-label="{e(name)}">{row}</nav></header>')
+
+
+# The header's styles (place_mast()): as the bills' page draws them (tracker.html's .views, .view-tab). Its row is
+# .stabs, not .views: an issue's page has a .views of its own (Map, Chart), which issueviews.js hides.
+SMAST_CSS = """
+.smast-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 24px; margin: 0 0 14px; }
+.smast-t { margin: 0; font: 800 clamp(26px, 4vw, 34px)/1.05 var(--display); font-stretch: 80%; letter-spacing: -.01em; }
+.smast-t a { color: var(--ink); text-decoration: none; }
+.smast .sitenav { display: flex; flex-wrap: wrap; gap: 4px 16px; font: 600 13px/1.2 var(--body); }
+.smast .sitenav a { text-decoration: none; }
+.smast .sitenav a:hover, .smast .sitenav a:focus-visible { text-decoration: underline; }
+.smast .stabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 2px solid var(--ink); margin: 0 0 26px; }
+.smast .view-tab { padding: 8px 14px; font: 700 16px/normal var(--display); font-stretch: 85%; color: var(--ink-2); border-radius: 5px 5px 0 0; text-decoration: none; display: inline-flex; align-items: center; }
+.smast .view-tab:hover { color: var(--ink); background: var(--chip); }
+.smast .view-tab[aria-current="page"] { background: var(--ink); color: var(--paper); }
+.smast .view-tab-end { margin-left: auto; }
+.smast .tab-short, .smast .tab-tiny { display: none; }
+.smast ~ h1, .smast ~ .titlerow h1 { font-size: 30px; margin-bottom: 8px; }
+@media (max-width: 760px) {
+  .smast .view-tab { padding: 7px 10px; font-size: 15px; }
+  .smast .tab-long { display: none; } .smast .tab-short { display: inline; } .smast .view-tab-end { margin-left: 0; }
+  .smast .sitenav { order: -1; width: 100%; gap: 4px 22px; font-size: 14px; } .smast .sitenav .about { display: none; }
+  .smast-top { gap: 10px; }
+  .smast ~ h1, .smast ~ .titlerow h1 { font-size: 25px; }
+}
+@media (max-width: 560px) { .smast .tab-short { display: none; } .smast .tab-tiny { display: inline; } .smast .stabs { gap: 2px; } .smast .view-tab { padding: 7px; font-size: 14.5px; } }
+@media (max-width: 360px) { .smast .view-tab { padding: 6px; font-size: 14px; } }
+"""
+
+
 def rule_fate(r):
     """What became of a rule after its comments closed, in words, with its link: ("Final rule published Apr 2, 2027", url)."""
-    words = {"final": "Final rule published", "withdrawn": "Withdrawn", "revised": "A revised proposal came out", "reopened": "Comments reopened"}
+    words = {"final": "Final rule published", "adopted": "Adopted", "withdrawn": "Withdrawn", "revised": "A revised proposal came out",
+             "reopened": "Comments reopened"}
     if not r.get("out") in words:
         return "", ""
     return f'{words[r["out"]]}{" " + day(r["date"]) if r.get("date") else ""}', r.get("url") or ""
@@ -2553,7 +2673,8 @@ def rules_link(iid, one=None):
             return f'<span class="rel rlink"><a href="{"../" if one else ""}compact/">The compact: {have} of 270 electoral votes &rsaquo;</a></span>'
         except (OSError, ValueError, KeyError):
             return ""
-    n = len(rules_for(iid))
+    # (A state's issue page counts federal rules and that state's: the page linked groups them by place.)
+    n = len([r for r in rules_for(iid) if not one or r["st"] in ("us", one)])
     if not n:
         return ""
     return f'<span class="rel rlink"><a href="{"../" if one else ""}rules/">{n} rule{"" if n == 1 else "s"} open for comment &rsaquo;</a></span>'
@@ -2572,70 +2693,280 @@ RULES_CSS = """
 .rcard .t { font-weight: 700; font-size: 16.5px; line-height: 1.35; margin-top: 2px; } .rcard .t a { color: inherit; text-decoration: none; } .rcard .t a:hover { text-decoration: underline; }
 .rcard .why { color: var(--ink-2); line-height: 1.45; margin-top: 3px; }
 .rcard .ract { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 10px; font-size: 14px; }
-.rcard .cbtn { display: inline-block; padding: 5px 14px; border: 1px solid var(--navy); border-radius: 999px; font-weight: 600; color: var(--navy); text-decoration: none; }
+.rcard .cbtn { display: inline-block; font: inherit; font-weight: 600; padding: 5px 14px; border: 1px solid var(--navy); border-radius: 999px; color: var(--navy); background: none; text-decoration: none; cursor: pointer; }
 .rcard .cbtn:hover { background: var(--navy); color: var(--sheet); }
-.rcard .rdid { font: inherit; background: none; border: 0; padding: 0; color: var(--navy); text-decoration: underline; cursor: pointer; }
-.rcard .rdone { color: var(--st-5-ink); font-weight: 600; } .rcard .rdone button { font: inherit; font-weight: 400; background: none; border: 0; padding: 0; color: var(--navy); text-decoration: underline; cursor: pointer; margin-left: 6px; }
+.rdid { font: inherit; background: none; border: 0; padding: 0; color: var(--navy); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.rdone { color: var(--st-5-ink); font-weight: 600; } .rdone button { font: inherit; font-weight: 400; background: none; border: 0; padding: 0; color: var(--navy); text-decoration: underline; cursor: pointer; margin-left: 6px; }
 .rcard .cn, .rcard .cn a { color: var(--ink-2); }
 .rclosed { margin: 26px 0 0; max-width: 860px; } .rclosed > summary { cursor: pointer; font-weight: 700; font-size: 17px; margin-bottom: 10px; color: var(--ink); }
 .rcard .due.shut { color: var(--ink-2); font-weight: 600; } .rcard .fate { color: var(--ink); } .rcard .fate a { color: var(--navy); }
 .rnone { color: var(--ink-2); max-width: 760px; }
-.rfind { margin: 0 0 18px; } .rfind input { width: min(420px, 100%); font: inherit; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink); }
 .rcard .ron { grid-column: 1 / -1; font-size: 13.5px; color: var(--ink-2); margin-top: 8px; } .rcard .ron a { color: var(--navy); }
 .rsrc { color: var(--ink-2); font-size: 13.5px; margin: 12px 0 0; max-width: 860px; }
 .rcard .rmorebtn { font: inherit; background: none; border: 0; padding: 0; color: var(--navy); cursor: pointer; }
 .rcard .rmorebtn::after { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 0 3px 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 .rcard .rmorebtn[aria-expanded="true"]::after { transform: rotate(-135deg); margin-bottom: 0; }
-.rcard .rmore { grid-column: 1 / -1; margin: 12px 0 0; padding: 12px 14px; border-radius: 8px; background: color-mix(in srgb, var(--navy) 5%, var(--sheet)); font-size: 15px; line-height: 1.5; }
-.rcard .rmore p { margin: 0; max-width: 72ch; } .rcard .rmore p + p { margin-top: 8px; }
+.rcard .rmore { grid-column: 1 / -1; margin: 12px 0 0; padding: 12px 14px; border-radius: 8px; background: color-mix(in srgb, var(--navy) 5%, var(--sheet)); font-size: 15px; line-height: 1.5; display: grid; gap: 10px; }
+.rcard .rmore[hidden] { display: none; }
+.rcard .rmore p { margin: 0; max-width: 72ch; }
 .rcard .rmore .rk { display: block; font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--ink-2); margin-bottom: 2px; }
 .rcard .rmore .rwhen { color: var(--ink-2); font-size: 14px; } .rcard .rmore a { color: var(--navy); }
-@media (max-width: 560px) { .rcard { grid-template-columns: 1fr; } .rcard .due { grid-column: 1; grid-row: auto; justify-self: start; } }
+.rshare { display: inline-flex; align-items: center; gap: 5px; font: inherit; background: none; border: 0; padding: 0; color: var(--navy); cursor: pointer; }
+.rcard .rshare { margin-left: auto; font-weight: 600; }
+.rshare svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.rshare.done { color: var(--st-5-ink); }
+/* Your side and the comment's draft (a rule's own page and a New York card's More) */
+.rside2 { display: flex; align-items: center; gap: 12px; font-size: 15px; }
+.rside2 .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); overflow: hidden; }
+.rside2 .seg button { font: inherit; font-size: 14.5px; padding: 5px 14px; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.rside2 .seg button + button { border-left: 1px solid var(--rule); }
+.rside2 .seg button[aria-pressed="true"] { background: var(--navy); color: var(--sheet); font-weight: 600; }
+details.wbox { border: 1.5px solid var(--navy); border-radius: 8px; background: var(--sheet); }
+details.wbox > summary, a.wbox { cursor: pointer; list-style: none; display: grid; gap: 2px; padding: 12px 14px; border-radius: 7px; }
+a.wbox { border: 1.5px solid var(--navy); background: var(--sheet); text-decoration: none; }
+details.wbox > summary::-webkit-details-marker { display: none; }
+details.wbox > summary:hover, a.wbox:hover { background: var(--chip); }
+details.wbox[open] > summary { border-bottom: 1px solid var(--rule); border-radius: 7px 7px 0 0; }
+.wh { font-size: 17px; font-weight: 700; color: var(--navy); } .wc { display: inline-block; margin-left: 2px; transition: transform .15s; } details.wbox[open] .wc { transform: rotate(90deg); }
+.ws { font-size: 14px; color: var(--ink-2); }
+.wb { padding: 12px 14px 14px; display: grid; gap: 8px; font-size: 15px; line-height: 1.45; }
+.wb > * { margin: 0; } .wb a { color: var(--navy); }
+.wb .to, .wb .subj { color: var(--ink-2); font-size: 14.5px; overflow-wrap: anywhere; } .wb .subj b { color: var(--ink); font-weight: 600; }
+.wb .lbl { font-size: 13px; font-weight: 600; color: var(--ink-2); margin-top: 4px; }
+.wb .fld { width: 100%; box-sizing: border-box; font: 15px/1.45 var(--body); padding: 8px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper, var(--sheet)); color: var(--ink); }
+.wb textarea.fld { min-height: 96px; resize: vertical; }
+.wb .send { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 4px; }
+.wb .send button { font: 600 14.5px var(--body); padding: 6px 14px; border-radius: 999px; border: 1px solid var(--navy); color: var(--navy); background: var(--sheet); cursor: pointer; }
+.wb .send .go { background: var(--navy); color: var(--sheet); }
+.wb .send label { font-size: 14px; color: var(--ink-2); } .wb .send select { font: inherit; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 3px 6px; }
+.wb .note { color: var(--ink-2); font-size: 13.5px; }
+.wb .ask { padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--gold, #c9a227) 16%, var(--sheet)); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.wb .ask button { font: 600 14px var(--body); padding: 4px 12px; border-radius: 999px; border: 1px solid var(--navy); color: var(--navy); background: var(--sheet); cursor: pointer; }
+.wb .ask .yes { background: var(--navy); color: var(--sheet); }
+@media (max-width: 560px) { .rcard { grid-template-columns: 1fr; } .rcard .due { grid-column: 1; grid-row: auto; justify-self: start; } .rcard .rshare { margin-left: 0; } }
 """
 
+# A rule's own page (the owner's design, 2026-12-31: action first): what it is, then one tinted card (the deadline, your
+# side, "Write a comment ›" opening the draft, "I sent a comment" and "Share this rule"), then what the notice says.
+RULE_PAGE_CSS = """
+.rp { max-width: 780px; }
+.rp .eyebrow { font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; color: var(--ink-2); margin: 6px 0 6px; }
+.rp h1 { margin: 0 0 8px; font-size: clamp(26px, 3.4vw, 32px); line-height: 1.12; }  /* (under the place's header, smaller than its name: 2026-12-31) */
+.rp .rline { font-size: 18px; line-height: 1.45; margin: 0 0 20px; max-width: 62ch; }
+.actcard { padding: 18px 18px 14px; border-radius: 12px; background: color-mix(in srgb, var(--navy) 7%, var(--sheet)); display: grid; gap: 14px; margin: 0 0 30px; }
+.actcard > * { margin: 0; }
+.dl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.dl b { font: 700 21px/1.2 var(--display); color: var(--ink); } .dl span { color: var(--st-3-ink); font-weight: 700; }
+.actcard.shut .dl b { color: var(--ink-2); } .actcard .fate a { color: var(--navy); }
+.quiet { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; font-size: 14.5px; } .quiet .rdidbox:empty { display: none; }
+.rp h2 { font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--ink-2); margin: 0 0 8px; }
+.rp section { margin: 0 0 24px; } .rp section > p { margin: 0; line-height: 1.5; max-width: 68ch; }
+.rp .more { margin: 8px 0 0; font-size: 14.5px; } .rp a { color: var(--navy); }
+.rp dl { display: grid; grid-template-columns: 9.5em 1fr; gap: 6px 16px; margin: 0; line-height: 1.45; }
+.rp dt { color: var(--ink-2); } .rp dd { margin: 0; overflow-wrap: anywhere; }
+.rp .zone { border-top: 1px solid var(--rule); padding-top: 22px; }
+.rp .solofoot { font-weight: 600; margin-top: 18px; } .rp .solofoot a { text-decoration: none; }
+@media (max-width: 560px) { .rp dl { grid-template-columns: 1fr; gap: 0; } .rp dd { margin-bottom: 8px; } .actcard { padding: 14px; } .dl b { font-size: 19px; } }
+.rp .rsumrest { margin: 8px 0 0; } .rp .rsumrest p { margin: 0; line-height: 1.5; max-width: 68ch; } .rp .rsumrest > summary { cursor: pointer; color: var(--navy); font-weight: 600; }
+.rp .rsumrest[open] > summary { margin-bottom: 6px; }
+"""
+
+# /rules/: a side bar to narrow the list (where, agency, issue) beside the search and the cards; on a phone, where as
+# chips and "Agency, issue" opening the rest (the owner, 2026-12-31: "Should there be search options, with a side bar?").
+RULE_LIST_CSS = """
+.rlay { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 36px; align-items: start; margin-top: 8px; }
+.rsb { position: sticky; top: 16px; font-size: 14.5px; }
+.rsb .sg { margin: 0 0 22px; } .rsb h2 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--ink-2); margin: 0 0 6px; }
+.rsb ul { list-style: none; margin: 0; padding: 0; }
+.rsb .opt { display: flex; width: calc(100% + 16px); justify-content: space-between; gap: 10px; padding: 4px 8px; margin: 0 -8px; border: 0; border-radius: 6px; font: inherit; text-align: left; color: var(--ink); background: none; cursor: pointer; line-height: 1.3; }
+.rsb .opt:hover { background: color-mix(in srgb, var(--navy) 6%, transparent); }
+.rsb .opt[aria-pressed="true"] { background: var(--navy); font-weight: 700; color: var(--sheet); } .rsb .opt[aria-pressed="true"] .c { color: inherit; }
+.rsb .c { color: var(--ink-2); font-variant-numeric: tabular-nums; font-weight: 400; }
+.rsb li.x { display: none; } .rsb .sg.all li.x { display: block; } .rsb li[hidden] { display: none !important; }
+.rsb .sm { font: inherit; font-size: 14px; color: var(--navy); background: none; border: 0; padding: 0; margin: 4px 0 0; cursor: pointer; }
+.rsb .filters { display: none; }
+.rbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 0 0 14px; }
+.rbar input { width: min(380px, 100%); font: inherit; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink); }
+.rbar .cnt { color: var(--ink-2); font-size: 14.5px; }
+.rlay .rcards, .rlay .rclosed, .rlay .rsrc { max-width: none; } .rtips { margin: 10px 0 18px; }
+@media (max-width: 760px) {
+  .rlay { grid-template-columns: 1fr; gap: 0; }
+  .rsb { position: static; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .rsb .sg { display: none; margin: 0; width: 100%; } .rsb .sg.where { display: block; width: auto; } .rsb .sg.where h2 { display: none; }
+  .rsb .sg.where ul { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rsb .sg.where .opt { width: auto; margin: 0; border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; white-space: nowrap; gap: 6px; }
+  .rsb .filters { display: inline-block; font: inherit; color: var(--navy); background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; white-space: nowrap; cursor: pointer; }
+  .rsb.open .sg { display: block; } .rsb.open .sg.where { width: auto; }
+}
+.rother { margin: 6px 0 0; font-size: 14px; } .rother a { color: var(--navy); }
+"""
+
+LINK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'
+
 RULES_JS = """<script>
-// "I did this" on a rule: the comment logged in this browser (abt:rules:log), for Your actions on /your-bills/.
+// The rules' pages (issues_site.py): "I did this" / "I sent a comment" (logged in this browser, abt:rules:log, for Your
+// actions on /your-bills/), More, Share, the days left, and a New York rule's comment: your side (abt:rules:side), why it
+// matters to you (abt:rules:why), your name and town (abt:signoff, the bills' own) and the way you send (abt:sendwith, the
+// bills' own), the draft built in place, sent by email or copied. Nothing of it leaves the browser.
 (() => {
   const KEY = "abt:rules:log";
-  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } };
-  const write = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
+  const getJ = (k) => { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } };
+  const putJ = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} };
+  const getS = (k) => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+  const putS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const day = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const md = (d) => new Date(`${d}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  function draw(li) {
-    const es = read()[li.dataset.doc] || [], box = li.querySelector(".rdidbox");
-    if (li.dataset.closed) { box.innerHTML = es.length ? `<span class="rdone">&check; You commented ${md(es[es.length - 1].d)}</span>` : ""; return; }
-    box.innerHTML = es.length ? `<span class="rdone">&check; You commented ${md(es[es.length - 1].d)}<button type="button" data-undo>Undo</button></span>`
-      : `<button type="button" class="rdid" data-did>I did this</button>`;
-  }
-  const cards = [...document.querySelectorAll(".rcard[data-doc]")];
-  cards.forEach(draw);
   const count = (path, title) => { try { window.goatcounter?.count?.({ path, title, event: true }); } catch (e) {} };
-  document.addEventListener("click", (e) => {
-    const li = e.target.closest(".rcard[data-doc]");
-    if (!li) return;
-    const o = read(), k = li.dataset.doc;
+  const SEND_WITH = [["gmail", "Gmail"], ["outlook", "Outlook"], ["yahoo", "Yahoo Mail"], ["app", "your email app"]];
+  function draw(el) {
+    const es = getJ(KEY)[el.dataset.doc] || [], box = el.querySelector(".rdidbox");
+    if (!box) return;
+    if (el.dataset.closed) { box.innerHTML = es.length ? `<span class="rdone">&check; You commented ${md(es[es.length - 1].d)}</span>` : ""; return; }
+    box.innerHTML = es.length ? `<span class="rdone">&check; You commented ${md(es[es.length - 1].d)}<button type="button" data-undo>Undo</button></span>`
+      : `<button type="button" class="rdid" data-did>${el.dataset.didword || "I did this"}</button>`;
+  }
+  const rules = () => [...document.querySelectorAll("[data-doc][data-due]")];
+  rules().forEach(draw);
+  { const sides = getJ("abt:rules:side"); for (const b of document.querySelectorAll("[data-side]")) b.setAttribute("aria-pressed", String(sides[b.closest("[data-doc]")?.dataset.doc] === b.dataset.side)); }
+  // (The days left, counted on the day it's read: the page is built every few hours.)
+  for (const s of document.querySelectorAll("[data-left]")) {
+    const n = Math.round((new Date(`${s.dataset.left}T12:00`) - new Date(`${day()}T12:00`)) / 864e5);
+    s.textContent = n > 1 ? `${n} days left` : n === 1 ? "1 day left" : n === 0 ? "Last day" : "";
+  }
+  const log = (el) => {
+    const o = getJ(KEY), k = el.dataset.doc;
+    (o[k] ||= []).push({ id: Date.now(), d: day(), how: "Comment", who: el.dataset.who, title: el.dataset.title, due: el.dataset.due, href: el.dataset.page || location.pathname });
+    putJ(KEY, o);
+    for (const x of rules()) if (x.dataset.doc === k) draw(x);
+    count(`rules/commented/${k}`, "Commented on a rule");
+  };
+  // The draft (a New York rule: by email to the person the notice names).
+  const sideOf = (k) => getJ("abt:rules:side")[k] || "";
+  const lineOf = (el) => {
+    const s = sideOf(el.dataset.doc), what = `the proposed rule \u201c${el.dataset.title}\u201d (I.D. No. ${el.dataset.doc})`;
+    return s === "support" ? `I support ${what}.` : s === "oppose" ? `I oppose ${what}.` : `I am writing about ${what}.`;
+  };
+  const textOf = (el) => {
+    const why = (getJ("abt:rules:why")[el.dataset.doc] || "").trim(), sign = getS("abt:signoff").trim();
+    return { to: el.dataset.email ? [el.dataset.email] : [], subject: `Comment on ${el.dataset.doc}, ${el.dataset.title}`,
+      body: `To the ${el.dataset.who}:\\n\\n${lineOf(el)}${why ? `\\n\\n${why}` : ""}\\n\\nThank you,\\n${sign || "[Your name, your town]"}` };
+  };
+  const sendUrl = (how, to, subject, body) => {
+    const q = encodeURIComponent;
+    if (how === "gmail") return `https://mail.google.com/mail/?view=cm&fs=1&to=${q(to.join(","))}&su=${q(subject)}&body=${q(body)}`;
+    if (how === "outlook") return `https://outlook.office.com/mail/deeplink/compose?to=${q(to.join(","))}&subject=${q(subject)}&body=${q(body)}`;
+    if (how === "yahoo") return `https://compose.mail.yahoo.com/?to=${q(to.join(","))}&subject=${q(subject)}&body=${q(body)}`;
+    return `mailto:${to.map(q).join(",")}?subject=${q(subject)}&body=${q(body)}`;
+  };
+  function fill(el, wb) {
+    const k = el.dataset.doc, id = k.replace(/[^\\w-]/g, ""), how = getS("abt:sendwith") || "app", name = (SEND_WITH.find(([v]) => v === how) || SEND_WITH[3])[1];
+    const t = textOf(el), why = getJ("abt:rules:why")[k] || "", sign = getS("abt:signoff");
+    wb.innerHTML = `${t.to.length ? `<p class="to">To: <a href="mailto:${esc(t.to[0])}">${esc(t.to[0])}</a></p>` : ""}
+      <p class="subj"><b>Subject:</b> ${esc(t.subject)}</p>
+      <p>To the ${esc(el.dataset.who)}:</p><p data-line>${esc(lineOf(el))}</p>
+      <label class="lbl" for="rw-${id}">Why it matters to you</label>
+      <textarea id="rw-${id}" class="fld" rows="4" data-why placeholder="How the rule would affect you, your family or your work, with specifics">${esc(why)}</textarea>
+      <p>Thank you,</p>
+      <label class="lbl" for="rs-${id}">Your name and town</label>
+      <input id="rs-${id}" class="fld" data-sign value="${esc(sign)}" placeholder="Your name and town" autocomplete="name">
+      <div class="send">${t.to.length ? `<button type="button" class="go" data-send>Open in ${esc(name)}</button>` : ""}<button type="button" data-copy>Copy message</button>${t.to.length ? `<label>Send with <select data-with>${SEND_WITH.map(([v, l]) => `<option value="${v}"${v === how ? " selected" : ""}>${esc(l.charAt(0).toUpperCase() + l.slice(1))}</option>`).join("")}</select></label>` : ""}</div>
+      <p class="note">The agency has to consider every comment before the rule is final.${el.dataset.mail ? ` ${t.to.length ? "Or mail a letter to" : "Mail it to"} ${esc(el.dataset.mail)}.` : ""}</p>`;
+  }
+  const ask = (wb) => { if (!wb.querySelector(".ask")) wb.insertAdjacentHTML("beforeend", `<p class="ask"><b>Did you send it?</b> <button type="button" class="yes" data-sent-yes>Yes, note it</button><button type="button" data-sent-no>Not yet</button></p>`); };
+  document.addEventListener("toggle", (e) => {
+    const d = e.target;
+    if (!d.matches?.("details.wbox") || !d.open) return;
+    const el = d.closest("[data-doc]"), wb = d.querySelector(".wb");
+    if (el && wb && !wb.childElementCount) { fill(el, wb); count(`rules/write/${el.dataset.doc}`, "Opened a rule's comment draft"); }
+  }, true);
+  document.addEventListener("input", (e) => {
+    const el = e.target.closest?.("[data-doc]");
+    if (!el) return;
+    if (e.target.matches("[data-why]")) { const o = getJ("abt:rules:why"); if (e.target.value.trim()) o[el.dataset.doc] = e.target.value; else delete o[el.dataset.doc]; putJ("abt:rules:why", o); }
+    else if (e.target.matches("[data-sign]")) putS("abt:signoff", e.target.value);
+  });
+  document.addEventListener("change", (e) => {
+    const sel = e.target.closest?.("[data-with]");
+    if (!sel) return;
+    putS("abt:sendwith", sel.value);
+    const btn = sel.closest(".send")?.querySelector("[data-send]"), name = (SEND_WITH.find(([v]) => v === sel.value) || [])[1];
+    if (btn && name) btn.textContent = `Open in ${name}`;
+  });
+  async function share(btn, el) {
+    const url = new URL(el.dataset.page, location.href).href, label = btn.querySelector("span") || btn, was = label.textContent;
+    count(`rules/share/${el.dataset.doc}`, "Shared a rule");
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ title: el.dataset.title, url }); return; } catch (err) { if (err && err.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(url); label.textContent = "Link copied"; btn.classList.add("done"); setTimeout(() => { label.textContent = was; btn.classList.remove("done"); }, 1800); }
+    catch (err) { prompt("Copy this link:", url); }
+  }
+  function openMore(el, more) {
+    const open = more.getAttribute("aria-expanded") !== "true", box = document.getElementById(more.getAttribute("aria-controls"));
+    more.setAttribute("aria-expanded", String(open));
+    more.textContent = open ? "Less" : "More";
+    if (box) box.hidden = !open;
+    if (open) count(`rules/more/${el.dataset.doc}`, "Opened a rule's More");
+    return box;
+  }
+  document.addEventListener("click", async (e) => {
+    const el = e.target.closest("[data-doc][data-due]");
+    if (!el) return;
+    const k = el.dataset.doc;
     const more = e.target.closest(".rmorebtn");
-    if (more) {
-      const open = more.getAttribute("aria-expanded") !== "true", box = document.getElementById(more.getAttribute("aria-controls"));
-      more.setAttribute("aria-expanded", String(open));
-      more.textContent = open ? "Less" : "More";
-      if (box) box.hidden = !open;
-      if (open) count(`rules/more/${k}`, "Opened a rule's More");
+    if (more) { openMore(el, more); return; }
+    // ("Comment by email ›" on a New York card: its More opens with the draft open.)
+    if (e.target.closest("[data-write]")) {
+      const mb = el.querySelector(".rmorebtn");
+      if (mb && mb.getAttribute("aria-expanded") !== "true") openMore(el, mb);
+      const d = el.querySelector("details.wbox");
+      if (d) { d.open = true; d.scrollIntoView({ block: "nearest", behavior: "smooth" }); setTimeout(() => d.querySelector("[data-why]")?.focus({ preventScroll: true }), 50); }
       return;
     }
-    // (Who goes on to comment: the form is on regulations.gov, so the click is all the site sees. 2026-12-30.)
-    if (e.target.closest(".cbtn")) count(`rules/comment/${k}`, "Went to comment on a rule");
-    if (e.target.closest("[data-did]")) {
-      (o[k] ||= []).push({ id: Date.now(), d: day(), how: "Comment", who: li.dataset.who, title: li.dataset.title, due: li.dataset.due, href: location.pathname });
-      write(o); draw(li);
-      if (window.goatcounter?.count) window.goatcounter.count({ path: `rules/commented/${k}`, title: "Commented on a rule", event: true });
-    } else if (e.target.closest("[data-undo]")) {
+    const sb = e.target.closest("[data-side]");
+    if (sb) {
+      const o = getJ("abt:rules:side"), v = sb.dataset.side;
+      if (o[k] === v) delete o[k]; else o[k] = v;
+      putJ("abt:rules:side", o);
+      for (const b of el.querySelectorAll("[data-side]")) b.setAttribute("aria-pressed", String(o[k] === b.dataset.side));
+      const ln = el.querySelector("[data-line]");
+      if (ln) ln.textContent = lineOf(el);
+      return;
+    }
+    const sd = e.target.closest("[data-send], [data-copy]");
+    if (sd) {
+      const t = textOf(el), wb = sd.closest(".wb");
+      if (sd.dataset.send != null) {
+        const how = getS("abt:sendwith") || "app", a = document.createElement("a");
+        a.href = sendUrl(how, t.to, t.subject, t.body);
+        if (how !== "app") { a.target = "_blank"; a.rel = "noopener"; }
+        document.body.append(a); a.click(); a.remove();
+        count(`rules/sent/${how}`, "Sent a rule comment");
+      } else {
+        const txt = `${t.to.length ? `To: ${t.to.join(", ")}\\n` : ""}Subject: ${t.subject}\\n\\n${t.body}`, was = sd.textContent;
+        try { await navigator.clipboard.writeText(txt); sd.textContent = "Copied"; setTimeout(() => { sd.textContent = was; }, 1600); } catch (err) { prompt("Copy this message:", txt); }
+        count("rules/copied", "Copied a rule comment");
+      }
+      if (wb) ask(wb);
+      return;
+    }
+    if (e.target.closest("[data-sent-yes]")) { e.target.closest(".ask")?.remove(); log(el); return; }
+    if (e.target.closest("[data-sent-no]")) { e.target.closest(".ask")?.remove(); return; }
+    const sh = e.target.closest(".rshare");
+    if (sh) { share(sh, el); return; }
+    // (Who goes on to comment on a federal rule: the form is on regulations.gov, so the click is all the site sees. 2026-12-30.)
+    if (e.target.closest(".cbtn, a.wbox")) count(`rules/comment/${k}`, "Went to comment on a rule");
+    if (e.target.closest("[data-did]")) log(el);
+    else if (e.target.closest("[data-undo]")) {
+      const o = getJ(KEY);
       (o[k] || []).pop();
       if (!(o[k] || []).length) delete o[k];
-      write(o); draw(li);
+      putJ(KEY, o);
+      for (const x of rules()) if (x.dataset.doc === k) draw(x);
     }
   });
-  addEventListener("storage", (e) => { if (e.key === KEY) cards.forEach(draw); });
+  addEventListener("storage", (e) => { if (e.key === KEY) rules().forEach(draw); });
 })();
 </script>"""
 
@@ -2645,51 +2976,152 @@ _ISSUE_NAMES = {i["id"]: i["name"] for i in issues.ISSUES}
 
 def rule_on(r, up):
     """'On: Child care · Immigration', each the issue's rules page (the all-rules page's cards)."""
-    return ('<span class="ron">On ' + " &middot; ".join(f'<a href="{up}issues/{i}/rules/">{e(_ISSUE_NAMES[i])}</a>' for i in r.get("issues", []) if i in _ISSUE_NAMES) + "</span>")
+    ons = [i for i in r.get("issues", []) if i in _ISSUE_NAMES]
+    return ('<span class="ron">On ' + " &middot; ".join(f'<a href="{up}issues/{i}/rules/">{e(_ISSUE_NAMES[i])}</a>' for i in ons) + "</span>") if ons else ""
+
+
+def _summary(r, n):
+    """The agency's summary, at most about n characters, without the heading a New York notice's text can open with
+    ("9 NYCRR Part 452Vessel Operation Underground This new Part ...")."""
+    s = re.sub(r"\s+", " ", r.get("summary") or "").strip()
+    m = re.match(r"\d+ NYCRR (?:Part|Subpart|Section|§) ?[\w.-]*?\d(?=[A-Z])", s)
+    if m and s[m.end():].lower().startswith(r["title"].lower()):
+        s = s[m.end() + len(r["title"]):].lstrip(" .:")
+    return _cut(s, n)
+
+
+def _cut(s, n):
+    """s at most about n characters, ended at a sentence (an agency's summary on a card or a rule's page)."""
+    s = re.sub(r"\s+", " ", s or "").strip()
+    if len(s) <= n:
+        return s
+    cut = s[:n]
+    # (A sentence's end: a period after a word, not an abbreviation's: "U.S. Coast Guard", "No. 5", "Inc.".)
+    ends = [m.end(1) for m in re.finditer(r"(\S+)\.(?= [A-Z\u201c\"(])", cut)
+            if not re.fullmatch(r"(?:[A-Za-z]\.)*[A-Z]|No|Nos|Inc|Co|Corp|Jr|Sr|St|Mr|Ms|Mrs|Dr|vs|Sec|Art|Ch|Pt", m.group(1))]
+    k = ends[-1] if ends else -1
+    return cut[:k + 1] if k > n // 3 else cut.rsplit(" ", 1)[0] + " \u2026"
+
+
+def _agency(r):
+    """The agency as cards and pages show it: "Gaming Commission" after "New York ·", not "New York State Gaming
+    Commission" (the draft's greeting keeps its whole name)."""
+    a = r.get("agency") or ""
+    return re.sub(r"^New York State (?=[A-Z])", "", a) if r["st"] == "ny" else a
+
+
+def _due(r):
+    return day(r["due"]).rsplit(",", 1)[0] if r.get("due") else ""
+
+
+def _notice(r):
+    """The notice's link and its words: "The notice in the State Register ›"."""
+    if r["st"] == "us":
+        return r.get("url") or "", "The notice in the Federal Register"
+    return r.get("notice") or "", "The notice in the State Register"
+
+
+def _when(r):
+    """'Proposed Dec 2, 2026 · 60 days for comments · No hearing scheduled'."""
+    from datetime import date
+    bits = []
+    if r.get("published"):
+        bits.append(f'Proposed {day(r["published"])}')
+        if r.get("due"):
+            n = (date.fromisoformat(r["due"]) - date.fromisoformat(r["published"])).days
+            if n > 0:
+                bits.append(f"{n} days for comments")
+    if r["st"] == "ny":
+        bits.append("Public hearing: " + e(r["hearing"]) if r.get("hearing") else "No hearing scheduled")
+    return " &middot; ".join(bits)
+
+
+def _attrs(r, page, did="I did this"):
+    """The data a rule's scripts read, on its card or its page's tinted card."""
+    a = (f'data-doc="{e(r["doc"])}" data-st="{e(r["st"])}" data-who="{e(r.get("agency") or "")}" data-title="{e(r["title"])}" '
+         f'data-due="{e(r.get("due") or "")}" data-page="/{e(rule_path(r))}" data-didword="{e(did)}"')
+    if r["st"] == "ny":
+        a += f' data-email="{e(r.get("email") or "")}" data-mail="{e(r.get("mail") or "")}"'
+    return a
+
+
+def rule_write(r):
+    """A New York rule's "Your side" and "Write a comment ›" (the draft is drawn when it opens: RULES_JS's fill())."""
+    if r["st"] != "ny":
+        return ""
+    to = "By email to the " + e(r["agency"]) if r.get("email") else "By letter to the " + e(r["agency"])
+    return ('<div class="rside2"><span>Your side</span><span class="seg">'
+            '<button type="button" data-side="support" aria-pressed="false">Support</button>'
+            '<button type="button" data-side="oppose" aria-pressed="false">Oppose</button></span></div>'
+            f'<details class="wbox"><summary><span class="wh">Write a comment <span class="wc">&rsaquo;</span></span>'
+            f'<span class="ws">{to}. Anyone can comment.</span></summary><div class="wb"></div></details>')
 
 
 def rule_more(r, closed=False):
-    """A rule's More (2026-12-30, the owner: "ways to allow users to expand these to see more"): the agency's own summary,
-    when it was proposed and how long comments were open, and the full notice. ("" when there's nothing more to say.)"""
+    """A rule's More (2026-12-30, the owner: "ways to allow users to expand these to see more"): a New York rule's side and
+    draft while it's open, the agency's own summary, when it was proposed and how long comments were open, and the full
+    notice. ("" when there's nothing more to say.)"""
     if not (r.get("summary") or r.get("published")):
         return "", ""
-    from datetime import date
-    when = ""
-    if r.get("published"):
-        when = f'Proposed {day(r["published"])}'
-        if r.get("due"):
-            n = (date.fromisoformat(r["due"]) - date.fromisoformat(r["published"])).days
-            when += f' &middot; {n} days for comments' if n > 0 else ""
-    url = r.get("url") or ""
+    url, words = _notice(r)
+    full = r.get("full") or ""
     box = (f'<div class="rmore" id="rm-{e(r["doc"])}" hidden>'
-           + (f'<p><span class="rk">The agency&rsquo;s summary</span>{e(r["summary"])}</p>' if r.get("summary") else "")
-           + (f'<p class="rwhen">{when}' + (f' &middot; <a href="{e(url)}">The full {"notice" if closed else "proposal"} &rsaquo;</a>' if url else "") + "</p>" if when or url else "")
+           + (rule_write(r) if not closed else "")
+           + (f'<p><span class="rk">The agency&rsquo;s summary</span>{e(_summary(r, 500))}'
+              + (f' <a href="{e(full)}">The full text &rsaquo;</a>' if full else "") + "</p>" if r.get("summary") else "")
+           + f'<p class="rwhen">{_when(r)}' + (f' &middot; <a href="{e(url)}">{words} &rsaquo;</a>' if url else "") + "</p>"
            + "</div>")
     btn = f'<button type="button" class="rmorebtn" aria-expanded="false" aria-controls="rm-{e(r["doc"])}">More</button>'
     return btn, box
 
 
-def rule_card(r, closed=False, on=""):
+def rule_card(r, closed=False, on="", up="../", place=False):
+    """One rule in a list (/rules/ and an issue's rules page): its title links to its own page. up: the way to the site's
+    root from the list. place: "New York · " before the agency (the all-rules page, where places mix)."""
     more, box = rule_more(r, closed)
+    page = up + rule_path(r)
+    ag = (RULE_PLACES[r["st"]] + " &middot; " if place else "") + e(_agency(r))
+    share = f'<button type="button" class="rshare">{LINK_SVG}<span>Share</span></button>'
+    filt = f' data-iss="{e(" ".join(r.get("issues", [])))}"'
     if closed:
         said, url = rule_fate(r)
-        word = {"final": "How the agency answered comments", "withdrawn": "The notice"}.get(r.get("out") or "", "Read it")
-        fate = (f'{e(said)} &middot; <a href="{e(url)}">{word} &rsaquo;</a>' if said and url else "No final rule yet")
+        word = {"final": "How the agency answered comments", "withdrawn": "The notice", "adopted": "The notice"}.get(r.get("out") or "", "Read it")
+        fate = (f'{e(said)} &middot; <a href="{e(url)}">{word} &rsaquo;</a>' if said and url
+                else "Not adopted yet" if r["st"] == "ny" else "No final rule yet")
         why = f'<span class="why">{e(r["line"])}</span>' if r.get("line") else ""
-        return (f'<li class="rcard closed" data-doc="{e(r["doc"])}" data-closed="1">'
-                f'<span class="ag">{e(r.get("agency") or "")}</span><span class="due shut">Comments closed {e(day(r["due"]))}</span>'
-                f'<span class="t"><a href="{e(r.get("url") or "")}">{e(r["title"])}</a></span>{why}'
-                f'<span class="ract"><span class="fate">{fate}</span><span class="rdidbox"></span>{more}</span>{box}{on}</li>')
-    due = day(r["due"]).rsplit(",", 1)[0] if r.get("due") else ""
-    comment = f'https://www.regulations.gov/commenton/{r["regdoc"]}' if r.get("regdoc") else r["url"]
+        return (f'<li class="rcard closed" {_attrs(r, page)} data-closed="1"{filt}>'
+                f'<span class="ag">{ag}</span><span class="due shut">Comments closed {e(day(r["due"]))}</span>'
+                f'<span class="t"><a href="{e(page)}">{e(r["title"])}</a></span>{why}'
+                f'<span class="ract"><span class="fate">{fate}</span><span class="rdidbox"></span>{more}{share}</span>{box}{on}</li>')
+    if r["st"] == "us":
+        comment = f'https://www.regulations.gov/commenton/{r["regdoc"]}' if r.get("regdoc") else r.get("url") or ""
+        btn = f'<a class="cbtn" href="{e(comment)}">Comment &rsaquo;</a>'
+    else:
+        btn = f'<button type="button" class="cbtn" data-write>{"Comment by email" if r.get("email") else "Comment"} &rsaquo;</button>'
     n = r.get("comments")
+    n = int(n) if str(n or "").isdigit() else 0
     seen = (f'<a href="https://www.regulations.gov/docket/{e(r["docket"])}/comments">{n:,} comment{"" if n == 1 else "s"} so far</a>' if n and r.get("docket")
             else f"{n:,} comments so far" if n else "")
-    return (f'<li class="rcard" data-doc="{e(r["doc"])}" data-who="{e(r["agency"])}" data-title="{e(r["title"])}" data-due="{e(r.get("due") or "")}">'
-            f'<span class="ag">{e(r["agency"])}</span><span class="due">Comments due {e(due)}</span>'
-            f'<span class="t"><a href="{e(r["url"])}">{e(r["title"])}</a></span><span class="why">{e(r.get("line") or "")}</span>'
-            f'<span class="ract"><a class="cbtn" href="{e(comment)}">Comment &rsaquo;</a><span class="rdidbox"></span>'
-            f'{f"<span class=cn>{seen}</span>" if seen else ""}{more}</span>{box}{on}</li>')
+    return (f'<li class="rcard" {_attrs(r, page)}{filt}>'
+            f'<span class="ag">{ag}</span><span class="due">Comments due {e(_due(r))}</span>'
+            f'<span class="t"><a href="{e(page)}">{e(r["title"])}</a></span><span class="why">{e(r.get("line") or "")}</span>'
+            f'<span class="ract">{btn}<span class="rdidbox"></span>'
+            f'{f"<span class=cn>{seen}</span>" if seen else ""}{more}{share}</span>{box}{on}</li>')
+
+
+RULE_TIPS = ('<ul class="rtips"><li>Say how the rule would affect you, with specifics.</li>'
+             '<li>The agency has to consider every comment before the rule is final.</li></ul>')
+
+
+def _rule_groups(rs, closed=False, on=None, up="../"):
+    """The cards under "Federal agencies" and "New York agencies" (an issue's rules page)."""
+    out = ""
+    for st, place in RULE_PLACES.items():
+        mine = [r for r in rs if r["st"] == st]
+        if mine:
+            out += (f'<h2 style="font-size:19px;margin:{"0" if not out else "22px"} 0 10px">{place} agencies</h2>' if not closed else "") + \
+                   f'<ul class="rcards">{"".join(rule_card(r, closed, on(r) if on else "", up) for r in mine)}</ul>'
+    return out
 
 
 def write_rules(site, issue):
@@ -2699,19 +3131,20 @@ def write_rules(site, issue):
         return 0
     name = issue["name"]
     title = f"{name}: rules open for comment"
-    body = HEAD.format(title=e(f"{title} · State Bill Tracker"), desc=e(f"Federal rules on {name.lower()} that agencies have proposed and are taking public comments on, with deadlines."),
-                       meta=site_meta.tags(f"{title} · State Bill Tracker", f"Federal rules on {name.lower()} that agencies have proposed and are taking public comments on, with deadlines.",
-                                           site_meta.root() + f"issues/{iid}/rules/") + site_meta.analytics(), css=css() + RULES_CSS) + f"""
+    who = " and ".join(sorted({RULE_PLACES[r["st"]] for r in rs + shut}, key=lambda p: p != "Federal"))
+    desc = f"{who} rules on {name.lower()} that agencies have proposed and are taking public comments on, with deadlines."
+    body = HEAD.format(title=e(f"{title} · State Bill Tracker"), desc=e(desc),
+                       meta=site_meta.tags(f"{title} · State Bill Tracker", desc, site_meta.root() + f"issues/{iid}/rules/") + site_meta.analytics(),
+                       css=css() + RULES_CSS) + f"""
 <p class="crumbs"><a href="../../../">State Bill Tracker</a> / <a href="../../">Issues</a> / <a href="../">{e(name)}</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>
 <div class="titlerow"><h1>Rules open for comment</h1></div>
 <p class="rback"><a href="../">&larr; {e(name)} bills</a> &middot; <a href="../../../rules/">All rules open for comment</a></p>
-<p class="lede rlede">Rules federal agencies have proposed. Anyone can comment before the deadline.</p>
-<ul class="rtips"><li>Comments are public, usually with your name.</li><li>Say how the rule would affect you, with specifics.</li><li>Comments are due by 11:59 p.m. Eastern on the day shown, and the agency must answer significant comments when it makes the rule final.</li></ul>
-{f"""<h2 style="font-size:19px;margin:0 0 10px">Federal agencies</h2>
-<ul class="rcards">{"".join(rule_card(r) for r in rs)}</ul>""" if rs else '<p class="rnone">No rules on this issue are open for comment right now.</p>'}
+<p class="lede rlede">Rules {who.replace("Federal", "federal")} agencies have proposed. Anyone can comment before the deadline.</p>
+{RULE_TIPS}
+{_rule_groups(rs, up="../../../") if rs else '<p class="rnone">No rules on this issue are open for comment right now.</p>'}
 {f"""<details class="rclosed"><summary>Comments closed ({len(shut)})</summary>
-<ul class="rcards">{"".join(rule_card(r, True) for r in shut)}</ul></details>""" if shut else ""}
-<p class="rsrc">Each line on what a rule would do is from the agency&rsquo;s summary in the Federal Register.</p>
+{_rule_groups(shut, True, up="../../../")}</details>""" if shut else ""}
+<p class="rsrc">Each line on what a rule would do is from the agency&rsquo;s notice in {" or ".join(("the Federal Register" if st == "us" else "New York&rsquo;s State Register") for st in RULE_PLACES if any(r["st"] == st for r in rs + shut))}.</p>
 </main>
 {RULES_JS}
 </body>
@@ -2722,56 +3155,316 @@ def write_rules(site, issue):
     return len(rs)
 
 
+def write_rule_page(site, r, closed=False):
+    """A rule's own page, /rules/<st>/<doc>/ (the owner, 2026-12-31: "We do need a way for people to share a rule page"):
+    action first, then what the notice says. Kept while the rule is on the closed list (a year), saying what became of it."""
+    place, page = RULE_PLACES[r["st"]], rule_path(r)
+    up = "../../../"
+    url, words = _notice(r)
+    head = f'{r["title"]}: {place} proposed rule'
+    desc = (f'Comments due {day(r["due"])}. ' if not closed and r.get("due") else "") + (r.get("line") or "")
+    if closed:
+        said, furl = rule_fate(r)
+        fate = (f'{e(said)} &middot; <a href="{e(furl)}">The notice &rsaquo;</a>' if said and furl
+                else "Not adopted yet." if r["st"] == "ny" else "No final rule yet.")
+        act = (f'<div class="actcard shut" {_attrs(r, page, "I sent a comment")} data-closed="1">'
+               f'<p class="dl"><b>Comments closed {e(day(r["due"]))}</b></p><p class="fate">{fate}</p>'
+               f'<div class="quiet"><span class="rdidbox"></span><button type="button" class="rshare">{LINK_SVG}<span>Share this rule</span></button></div></div>')
+    else:
+        if r["st"] == "us":
+            comment = f'https://www.regulations.gov/commenton/{r["regdoc"]}' if r.get("regdoc") else r.get("url") or ""
+            write = (f'<a class="wbox" href="{e(comment)}"><span class="wh">Comment on Regulations.gov <span class="wc">&rsaquo;</span></span>'
+                     f'<span class="ws">Anyone can comment. Comments there are public, usually with your name.</span></a>')
+        else:
+            write = rule_write(r)
+        act = (f'<div class="actcard" {_attrs(r, page, "I sent a comment")}>'
+               f'<p class="dl"><b>Comments due {e(_due(r))}</b><span data-left="{e(r["due"])}"></span></p>{write}'
+               f'<div class="quiet"><span class="rdidbox"></span><button type="button" class="rshare">{LINK_SVG}<span>Share this rule</span></button></div></div>')
+    full = r.get("full") or ""
+    # (The whole summary the notice gives, its first part shown and the rest folded under it: 2026-12-31, the summary's own
+    # words, the places, companies and laws it names, are what people search for. The reader keeps 3,000 characters,
+    # ended here at a sentence.)
+    first, whole = _summary(r, 900), _summary(r, 2990)
+    rest = whole[len(first):].strip() if whole.startswith(first) else ""
+    what = (f'<section><h2>The agency&rsquo;s summary</h2><p>{e(first)}</p>'
+            + (f'<details class="rsumrest"><summary>The rest of the summary</summary><p>{e(rest)}</p></details>' if len(rest) > 60 else "")
+            + (f'<p class="more"><a href="{e(full)}">The full text &rsaquo;</a></p>' if full else "") + "</section>") if r.get("summary") else ""
+    rows = []
+    if r.get("published"):
+        rows.append(("Proposed", f'{day(r["published"])}, in the {RULE_REGISTER[r["st"]]}' + (f' (I.D. No. {e(r["doc"])})' if r["st"] == "ny" else "")))
+    if r["st"] == "ny":
+        rows.append(("Hearing", e(r["hearing"]) if r.get("hearing") else "None scheduled"))
+        if r.get("statute"):
+            rows.append(("Under", e(r["statute"])))
+        if r.get("mail"):
+            rows.append(("Comments to", e(r["mail"]) + (f' &middot; <a href="mailto:{e(r["email"])}">{e(r["email"])}</a>' if r.get("email") else "")))
+    else:
+        if r.get("docket"):
+            rows.append(("Docket", f'<a href="https://www.regulations.gov/docket/{e(r["docket"])}">{e(r["docket"])}</a>'))
+        n = int(r["comments"]) if str(r.get("comments") or "").isdigit() else 0
+        if n:
+            rows.append(("Comments so far", f'<a href="https://www.regulations.gov/docket/{e(r["docket"])}/comments">{n:,}</a>' if r.get("docket") else f"{n:,}"))
+    ons = [i for i in r.get("issues", []) if i in _ISSUE_NAMES]
+    if ons:
+        # (Each to the issue's page for the rule's place, its bills on the issue with the rules beside them, where the place
+        # has bills on it; else the issue's rules: 2026-12-31, the owner, "should bills and rules be linked?")
+        st_page = lambda i: os.path.exists(os.path.join(site, "issues", i, r["st"], "index.html"))
+        rows.append(("Issues", " &middot; ".join(f'<a href="{up}issues/{i}/{r["st"] + "/" if st_page(i) else "rules/"}">{e(_ISSUE_NAMES[i])}</a>' for i in ons)))
+    notice = (f'<section><h2>From the notice</h2><dl>{"".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows)}</dl>'
+              + (f'<p class="more"><a href="{e(url)}">{words} &rsaquo;</a></p>' if url else "") + "</section>")
+    body = HEAD.format(title=e(f"{head} · State Bill Tracker"), desc=e(desc),
+                       meta=site_meta.tags(f"{head} · State Bill Tracker", desc, site_meta.root() + page)
+                       + crumbs_ld(r["st"], "Congress" if r["st"] == "us" else place, ("Rules", f'{r["st"]}/rules/'), (r["title"], page))
+                       + changed_meta(rule_day(r)) + site_meta.analytics(),
+                       css=css() + RULES_CSS + RULE_PAGE_CSS) + f"""
+{place_mast(site, r["st"], "rules", "Congress" if r["st"] == "us" else place)}
+<article class="rp">
+<p class="eyebrow">{place} proposed rule &middot; {e(_agency(r))}</p>
+<h1>{e(r["title"])}</h1>
+{f'<p class="rline">{e(r["line"])}</p>' if r.get("line") else ""}
+{act}
+<div class="zone">
+{what}
+{notice}
+<p class="solofoot"><a href="../">{e(place_title(r["st"]))} &rsaquo;</a></p>
+</div>
+</article>
+</main>
+{RULES_JS}
+</body>
+</html>
+"""
+    os.makedirs(os.path.join(site, page), exist_ok=True)
+    open(os.path.join(site, page, "index.html"), "w", encoding="utf-8").write(body)
+
+
 def write_all_rules(site):
-    """/rules/: every rule on any issue, open ones soonest deadline first, each naming its issues, and those closed in the
-    last year folded below (the owner, 2026-12-23); /rules/status.json: each rule's deadline and what became of it, for
-    Your bills' Your actions ({document number: [due, outcome, its day, its link]})."""
+    """The rules open for comment, by place (the owner, 2026-12-31: one page for every place wouldn't hold 50 states, and
+    New York's rules belong with New York's pages): each place's rules page, /ny/rules/ and /us/rules/ (place_rules());
+    each rule's own page under it; /rules/, the first page: a search across every place, the places with rules open and
+    the federal rules due soonest (rules_hub()). And the site's files: /rules/status.json, each rule's deadline and what
+    became of it, for Your bills' Your actions ({document number: [due, outcome, its day, its link]}); /rules/by-issue.json;
+    /rules/places.json, each place's count of rules open, for the link on a state's page ({st: n}); /rules/all.json, the
+    open rules for the first page's search."""
     op, shut = _load_rules()
+    # (Only places built here: a build of a few states, ONLY="wy sd", makes no /ny/ folder holding rules alone.)
+    op, shut = ([r for r in xs if os.path.isdir(os.path.join(site, r["st"]))] for xs in (op, shut))
     os.makedirs(os.path.join(site, "rules"), exist_ok=True)
-    json.dump({r["doc"]: [r.get("due") or "", r.get("out") or "", r.get("date") or "", r.get("url") or ""] for r in shut + op},
-              open(os.path.join(site, "rules", "status.json"), "w"), separators=(",", ":"))
+    dump = lambda name, o: json.dump(o, open(os.path.join(site, "rules", name), "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
+    dump("status.json", {r["doc"]: [r.get("due") or "", r.get("out") or "", r.get("date") or "", r.get("url") or ""] for r in shut + op})
     # (And each issue's open rules, {issue id: [[document number, deadline], ...]}, for Your bills' followed issues:
     # "2 rules open for comment ›", with "1 new" for one opened since last seen. The owner, 2026-12-23.)
     by = {}
     for r in op:
         for iid in r.get("issues", []):
             by.setdefault(iid, []).append([r["doc"], r.get("due") or ""])
-    json.dump(by, open(os.path.join(site, "rules", "by-issue.json"), "w"), separators=(",", ":"))
-    title = "Rules open for comment"
-    body = HEAD.format(title=e(f"{title} · State Bill Tracker"), desc=e("Federal rules that agencies have proposed and are taking public comments on, on the issues State Bill Tracker follows, with deadlines."),
-                       meta=site_meta.tags(f"{title} · State Bill Tracker", "Federal rules that agencies have proposed and are taking public comments on, with deadlines.", site_meta.root() + "rules/") + site_meta.analytics(),
-                       css=css() + RULES_CSS) + f"""
-<p class="crumbs"><a href="../">State Bill Tracker</a> / <a href="../issues/">Issues</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>
-<div class="titlerow"><h1>{title}</h1></div>
-<p class="lede rlede">Rules federal agencies have proposed on the issues this site follows. Anyone can comment before the deadline.</p>
-<ul class="rtips"><li>Comments are public, usually with your name.</li><li>Say how the rule would affect you, with specifics.</li><li>Comments are due by 11:59 p.m. Eastern on the day shown, and the agency must answer significant comments when it makes the rule final.</li></ul>
-<p class="rfind"><input id="rfind" type="search" placeholder="Find a rule" aria-label="Find a rule" autocomplete="off"></p>
+    dump("by-issue.json", by)
+    dump("places.json", {st: n for st in RULE_PLACES if (n := sum(r["st"] == st for r in op))})
+    dump("all.json", [[r["st"], r["doc"], r["title"], _short_agency(_agency(r)), r.get("due") or "", r.get("line") or ""] for r in op])
+    for r in op:
+        write_rule_page(site, r)
+    for r in shut:
+        write_rule_page(site, r, closed=True)
+    for st in RULE_PLACES:
+        mine, gone = [r for r in op if r["st"] == st], [r for r in shut if r["st"] == st]
+        if mine or gone:
+            place_rules(site, st, mine, gone)
+    rules_hub(site, op, shut)
+    return len(op) + len(shut)
+
+
+def _short_agency(a):
+    return re.sub(r"^(?:New York State |U\.S\. )?(?:Department of |Office of |Office for |Division of )?(?:the )?", "", a) or a
+
+
+def rule_source(st):
+    return {"us": "From the Federal Register.",
+            "ny": "From the State Register, the Department of State&rsquo;s weekly notices."}.get(st, "") + \
+        " Each line on what a rule would do is from the agency&rsquo;s notice."
+
+
+def place_rules(site, st, op, shut):
+    """A place's rules page, /ny/rules/: its rules open for comment, soonest deadline first, with a side bar to narrow
+    them (agency, issue; ?agency=...&issue=... in the address) and a search, those closed in the last year folded below
+    (the owner, 2026-12-23 and 2026-12-31). Linked from the place's own page (tracker.html's rulesLine())."""
+    from collections import Counter
+    up, place = "../../", RULE_PLACES[st]
+    ags = Counter(r.get("agency") or "" for r in op)
+    shorts = Counter(_short_agency(a) for a in ags)
+    iss = Counter(i for r in op for i in r.get("issues", []) if i in _ISSUE_NAMES)
+
+    def opts(cls, head, key, items, top=99, more=""):
+        li = "".join(f'<li{" class=x" if k >= top else ""}><button type="button" class="opt" data-f="{key}" data-v="{e(v)}" aria-pressed="{"true" if v == "" else "false"}">'
+                     f'<span>{e(label)}</span><span class="c">{n}</span></button></li>' for k, (v, label, n) in enumerate(items))
+        return (f'<section class="sg {cls}"><h2>{head}</h2><ul>{li}</ul>'
+                + (f'<button type="button" class="sm" data-all>{more}</button>' if len(items) > top else "") + "</section>")
+    side = (opts("agency", "Agency", "agency", [("", "All agencies", len(op))] + [(a, _short_agency(a) if shorts[_short_agency(a)] == 1 else a, n) for a, n in ags.most_common()],
+                 top=8, more="More agencies")
+            + (opts("issue", "Issue", "issue", [("", "All issues", len(op))] + [(i, _ISSUE_NAMES[i], n) for i, n in iss.most_common()], top=9, more="More issues") if iss else ""))
+    title = place_title(st)
+    who = "federal agencies" if st == "us" else f"{place}&rsquo;s state agencies"
+    # (The description says "regulations" too, the word most people search with: 2026-12-31.)
+    desc = (f"Proposed rules (regulations) from {who}, printed in the {RULE_REGISTER[st]} and open for public comment, with "
+            "deadlines and a way to comment.").replace("&rsquo;", "\u2019")
+    body = HEAD.format(title=e(f"{title} · State Bill Tracker"), desc=e(desc),
+                       meta=site_meta.tags(f"{title} · State Bill Tracker", desc, site_meta.root() + f"{st}/rules/")
+                       + crumbs_ld(st, "Congress" if st == "us" else place, ("Rules", f"{st}/rules/"))
+                       + changed_meta(*(rule_day(r) for r in op + shut)) + site_meta.analytics(),
+                       css=css() + RULES_CSS + RULE_LIST_CSS) + f"""
+{place_mast(site, st, "rules", "Congress" if st == "us" else place)}
+<div class="titlerow"><h1>{e(title)}</h1></div>
+<p class="lede rlede">Rules {who} have proposed. Anyone can comment before the deadline.</p>
+{RULE_TIPS}
+<div class="rlay">
+<aside class="rsb" id="rsb" aria-label="Narrow the rules">{side}<button type="button" class="filters" aria-expanded="false">Agency, issue &#9662;</button></aside>
+<div>
+<div class="rbar"><input id="rfind" type="search" placeholder="Find a rule" aria-label="Find a rule" autocomplete="off"><span class="cnt" id="rcnt">{len(op)} rule{"" if len(op) == 1 else "s"}, due soonest first</span></div>
 <p class="rnone" id="rnomatch" hidden>No rule matches.</p>
-{f"""<h2 style="font-size:19px;margin:0 0 10px" id="rhopen">Federal agencies</h2>
-<ul class="rcards" id="ropen">{"".join(rule_card(r, on=rule_on(r, "../")) for r in op)}</ul>""" if op else '<p class="rnone">No rules on the issues this site follows are open for comment right now.</p>'}
-{f"""<details class="rclosed"><summary>Comments closed ({len(shut)})</summary>
-<ul class="rcards">{"".join(rule_card(r, True, rule_on(r, "../")) for r in shut)}</ul></details>""" if shut else ""}
-<p class="rsrc">Each line on what a rule would do is from the agency&rsquo;s summary in the Federal Register.</p>
+{f'<ul class="rcards" id="ropen">{"".join(rule_card(r, on=rule_on(r, up), up=up) for r in op)}</ul>' if op else '<p class="rnone">No rules are open for comment right now.</p>'}
+{f"""<details class="rclosed"><summary>Comments closed (<span id="rshut">{len(shut)}</span>)</summary>
+<ul class="rcards">{"".join(rule_card(r, True, rule_on(r, up), up=up) for r in shut)}</ul></details>""" if shut else ""}
+<p class="rsrc">{rule_source(st)}</p>
+<p class="rother"><a href="{up}rules/">Rules open for comment in other places&nbsp;&rsaquo;</a></p>
+</div></div>
 </main>
 {RULES_JS}
 <script>
-// Find a rule: the cards holding every word typed (title, agency, its line, its issues); the closed ones open when one
-// matches (the owner, 2026-12-23: the closed list can reach a year's rules).
+// Narrowing the list: the side bar's choices (agency, issue), kept in the address (?agency=...&issue=..., so a narrowed
+// list can be shared), and the search: the cards holding every word typed. Each choice's count follows the other choice
+// and the words; a choice with none is hidden. The closed ones open when one matches (the owner, 2026-12-23).
 (() => {{
-  const box = document.getElementById("rfind"), det = document.querySelector("details.rclosed");
+  const box = document.getElementById("rfind"), det = document.querySelector("details.rclosed"), sb = document.getElementById("rsb");
   if (!box) return;
-  const cards = [...document.querySelectorAll(".rcard")];
+  const cards = [...document.querySelectorAll(".rcard")], F = {{ agency: "", issue: "" }};
+  const q = new URLSearchParams(location.search);
+  for (const k in F) F[k] = q.get(k) || "";
+  const fits = (c, f) => (!f.agency || c.dataset.who === f.agency) && (!f.issue || (c.dataset.iss || "").split(" ").includes(f.issue));
   const go = () => {{
     const ws = box.value.toLowerCase().trim().split(/\\s+/).filter(Boolean);
+    const said = new Map(cards.map((c) => [c, ws.every((w) => c.textContent.toLowerCase().includes(w))]));
     let open = 0, shut = 0;
     for (const c of cards) {{
-      const ok = ws.every((w) => c.textContent.toLowerCase().includes(w));
+      const ok = fits(c, F) && said.get(c);
       c.hidden = !ok;
       if (ok) c.dataset.closed ? shut++ : open++;
     }}
-    for (const id of ["ropen", "rhopen"]) {{ const el = document.getElementById(id); if (el) el.hidden = ws.length > 0 && !open; }}
-    if (det) {{ det.hidden = ws.length > 0 && !shut; if (ws.length && shut) det.open = true; }}
-    document.getElementById("rnomatch").hidden = !ws.length || open + shut > 0;
+    for (const b of sb.querySelectorAll(".opt")) {{
+      const f = {{ ...F, [b.dataset.f]: b.dataset.v }}, n = cards.filter((c) => !c.dataset.closed && said.get(c) && fits(c, f)).length;
+      b.querySelector(".c").textContent = n;
+      b.parentElement.hidden = !n && b.dataset.v !== "" && F[b.dataset.f] !== b.dataset.v;
+    }}
+    const ro = document.getElementById("ropen");
+    if (ro) ro.hidden = !open;
+    if (det) {{ det.hidden = !shut && (ws.length > 0 || F.agency || F.issue); if (ws.length && shut) det.open = true; const s = document.getElementById("rshut"); if (s) s.textContent = shut; }}
+    document.getElementById("rnomatch").hidden = open + shut > 0;
+    document.getElementById("rcnt").textContent = `${{open}} rule${{open === 1 ? "" : "s"}}, due soonest first`;
+    for (const b of sb.querySelectorAll(".opt")) b.setAttribute("aria-pressed", String(F[b.dataset.f] === b.dataset.v));
+  }};
+  sb.addEventListener("click", (e) => {{
+    const o = e.target.closest(".opt");
+    if (o) {{
+      F[o.dataset.f] = F[o.dataset.f] === o.dataset.v ? "" : o.dataset.v;
+      const p = new URLSearchParams();
+      for (const k in F) if (F[k]) p.set(k, F[k]);
+      history.replaceState(null, "", location.pathname + (p.toString() ? `?${{p}}` : ""));
+      go();
+      return;
+    }}
+    const all = e.target.closest("[data-all]");
+    if (all) {{ const g = all.closest(".sg"); g.classList.toggle("all"); all.textContent = g.classList.contains("all") ? "Fewer" : all.dataset.was || all.textContent; return; }}
+    const f = e.target.closest(".filters");
+    if (f) {{ sb.classList.toggle("open"); f.setAttribute("aria-expanded", String(sb.classList.contains("open"))); }}
+  }});
+  for (const b of sb.querySelectorAll("[data-all]")) b.dataset.was = b.textContent;
+  box.addEventListener("input", go);
+  go();
+}})();
+</script>
+</body>
+</html>
+"""
+    os.makedirs(os.path.join(site, st, "rules"), exist_ok=True)
+    open(os.path.join(site, st, "rules", "index.html"), "w", encoding="utf-8").write(body)
+
+
+RULE_HUB_CSS = """
+.rbar.hub input { width: min(520px, 100%); }
+.rplaces { list-style: none; margin: 4px 0 34px; padding: 0; max-width: 860px; border-top: 1px solid var(--rule); }
+.rplaces li { border-bottom: 1px solid var(--rule); }
+.rplaces a { display: flex; align-items: center; gap: 16px; padding: 13px 4px; text-decoration: none; color: var(--ink); }
+.rplaces a:hover .pn { text-decoration: underline; }
+.rplaces .pl { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 16px; flex: 1; }
+.rplaces .pn { font-size: 19px; font-weight: 700; color: var(--navy); min-width: 9em; }
+.rplaces .pi { color: var(--ink-2); font-size: 15px; font-variant-numeric: tabular-nums; } .rplaces .pi b { color: var(--ink); font-weight: 400; font-size: 16px; }
+.rplaces .go { color: var(--navy); font-weight: 700; font-size: 20px; }
+@media (max-width: 760px) { .rplaces .pl { flex-direction: column; } }
+.rhub h2 { font-size: 19px; margin: 0 0 10px; }
+.rhits { list-style: none; margin: 0 0 30px; padding: 0; max-width: 820px; }
+.rhits li { padding: 11px 0; border-bottom: 1px solid var(--rule); }
+.rhits a { font-weight: 700; } .rhits .w { display: block; color: var(--ink-2); font-size: 14.5px; margin-top: 2px; }
+.rmore { margin: 10px 0 0; font-weight: 600; }
+"""
+
+
+def rules_hub(site, op, shut):
+    """/rules/, the rules' first page: a search across every place (/rules/all.json, read on the first word), the places
+    with rules open, each its own page, the visitor's state first (abt:laststate), and the federal rules due soonest."""
+    rows = []
+    for st in RULE_PLACES:
+        mine = [r for r in op if r["st"] == st]
+        if not mine and not any(r["st"] == st for r in shut):
+            continue
+        nxt = next((_due(r) for r in mine if r.get("due")), "")
+        rows.append(f'<li data-st="{st}"><a href="../{st}/rules/"><span class="pl"><span class="pn">{e(RULE_PLACES[st])}</span>'
+                    f'<span class="pi"><b>{len(mine)} open</b>{f" &middot; next due {e(nxt)}" if nxt else ""}</span></span><span class="go" aria-hidden="true">&rsaquo;</span></a></li>')
+    fed = [r for r in op if r["st"] == "us"]
+    soon = (f'<section class="rsoon" id="rsoon"><h2>Federal rules due soonest</h2>'
+            f'<ul class="rcards">{"".join(rule_card(r, on=rule_on(r, "../"), up="../") for r in fed[:4])}</ul>'
+            + (f'<p class="rmore"><a href="../us/rules/">All {len(fed)} federal rules &rsaquo;</a></p>' if len(fed) > 4 else "") + "</section>") if fed else ""
+    title = "Rules open for comment"
+    names = [RULE_PLACES[st] for st in RULE_PLACES if any(r["st"] == st for r in op)]
+    desc = "Proposed rules (regulations) that government agencies are taking public comments on, with deadlines and a way to comment: " + ", ".join(names) + "."
+    body = HEAD.format(title=e(f"{title} · State Bill Tracker"), desc=e(desc),
+                       meta=site_meta.tags(f"{title} · State Bill Tracker", desc, site_meta.root() + "rules/")
+                       + changed_meta(*(rule_day(r) for r in op + shut)) + site_meta.analytics(),
+                       css=css() + RULES_CSS + RULE_LIST_CSS + RULE_HUB_CSS) + f"""
+<p class="crumbs"><a href="../">State Bill Tracker</a> / <a href="../issues/">Issues</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>
+<div class="titlerow"><h1>{title}</h1></div>
+<p class="lede rlede">Rules that government agencies have proposed. Anyone can comment before the deadline.</p>
+{RULE_TIPS}
+<div class="rhub">
+<div class="rbar hub"><input id="rfind" type="search" placeholder="Find a rule" aria-label="Find a rule" autocomplete="off"><span class="cnt" id="rcnt" hidden></span></div>
+<ul class="rhits" id="rhits" hidden></ul>
+<div id="rrest">
+<ul class="rplaces" id="rplaces">{"".join(rows)}</ul>
+{soon}
+</div>
+<p class="rsrc">{"; ".join(("Federal rules from the Federal Register" if st == "us" else f"{e(RULE_PLACES[st])}&rsquo;s from its State Register")
+                            for st in RULE_PLACES if any(r["st"] == st for r in op + shut))}. Each line on what a rule would do is from the agency&rsquo;s notice.</p>
+</div>
+</main>
+{RULES_JS}
+<script>
+// The visitor's state first (the last state page they visited, abt:laststate), and the search: every open rule in every
+// place (all.json: [place, document number, title, agency, deadline, line], read on the first word typed), the rules
+// holding every word, as links to their own pages, in place of the places while words are in the box.
+(() => {{
+  const NAMES = {json.dumps(RULE_PLACES)};
+  try {{ const st = localStorage.getItem("abt:laststate"), li = st && document.querySelector(`#rplaces li[data-st="${{st}}"]`); if (li && li.previousElementSibling) li.parentElement.prepend(li); }} catch (e) {{}}
+  const box = document.getElementById("rfind"), hits = document.getElementById("rhits"), rest = document.getElementById("rrest"), cnt = document.getElementById("rcnt");
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({{ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }}[c]));
+  const mdy = (d) => new Date(`${{d}}T12:00`).toLocaleDateString("en-US", {{ month: "short", day: "numeric" }});
+  let ALL = null, loading = null;
+  const go = async () => {{
+    const ws = box.value.toLowerCase().trim().split(/\\s+/).filter(Boolean);
+    rest.hidden = ws.length > 0; hits.hidden = cnt.hidden = !ws.length;
+    if (!ws.length) return;
+    if (!ALL) {{ loading ||= fetch("all.json").then((r) => (r.ok ? r.json() : [])).catch(() => []); ALL = await loading; }}
+    const got = ALL.filter((r) => {{ const t = `${{r[2]}} ${{r[3]}} ${{r[5]}} ${{NAMES[r[0]] || ""}} ${{r[1]}}`.toLowerCase(); return ws.every((w) => t.includes(w)); }});
+    cnt.textContent = got.length ? `${{got.length}} rule${{got.length === 1 ? "" : "s"}}, due soonest first` : "";
+    hits.innerHTML = got.length ? got.slice(0, 40).map((r) => `<li><a href="../${{esc(r[0])}}/rules/${{encodeURIComponent(r[1])}}/">${{esc(r[2])}}</a>`
+      + `<span class="w">${{esc(NAMES[r[0]] || "")}} &middot; ${{esc(r[3])}}${{r[4] ? ` &middot; Comments due ${{mdy(r[4])}}` : ""}}</span></li>`).join("")
+      + (got.length > 40 ? `<li class="w">${{got.length - 40}} more: add a word</li>` : "") : `<li>No rule matches.</li>`;
   }};
   box.addEventListener("input", go);
   if (box.value) go();
@@ -2881,18 +3574,32 @@ def by_issue_href(d, i, y):
     return (f'/issues/{i["id"]}/{d["st"]}/' if d["st"] and i["p"] else f'/issues/{i["id"]}/') + ("#all" if y == "all" else f"#all-{y}")
 
 
+def by_issue_rules(d, st):
+    """A place whose rules the site reads (RULE_PLACES): each issue's rules open for comment, the place's and federal ones
+    as the issue's page for the place counts them (rules_link()), a column after Laws on its issues page (2026-12-31, the
+    owner: "On the Issues page, should bills and rules be linked?"). Open now, whatever the year shown."""
+    if st not in RULE_PLACES or not os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", st, "rules.json")):
+        return
+    d["rules"] = {i["id"]: k for i in d["issues"] if (k := sum(1 for r in rules_for(i["id"]) if r["st"] in ("us", st)))}
+    tip = "Federal agencies&rsquo; rules open for comment now" if st == "us" else f"Rules open for comment now: {e(d['name'])}&rsquo;s agencies&rsquo; and federal ones"
+    d["rulesHead"] = '<span class="r">' + iterm("Rules", html.unescape(tip)) + "</span>"
+
+
 def by_issue_tiles(d, y):
     """The groups' tiles for year y (BY_ISSUE_JS's tiles() draws the same)."""
     out, yr, nat = [], "any year" if y == "all" else y, not d["st"]
+    rules = d.get("rules")  # (a place whose rules the site reads: its rules open for comment on each issue, by_issue_rules())
     for g in d["groups"]:
         xs = [i for i in d["issues"] if i["g"] == g]
         has = [i for i in xs if y in i["c"]]
         none = [i for i in xs if y not in i["c"]]
         def row(i):
             b, l, *n = i["c"][y]
+            k = rules.get(i["id"], 0) if rules is not None else None
             return (f'<li data-q="{e(i["q"])}"><a href="{by_issue_href(d, i, y)}"><span class="n">{e(i["name"])}</span><span class="b">{b:,}</span>'
-                    + (f'<span class="s">{n[0]}</span>' if nat else "") + f'<span class="l{"" if l else " z"}">{f"{l:,}" if l else "&ndash;"}</span></a></li>')
-        out.append(f'<section><div class="th"><h2>{e(g)}</h2><span class="b">Bills</span>{"<span class=s>States</span>" if nat else ""}<span class="l">Laws</span></div>'
+                    + (f'<span class="s">{n[0]}</span>' if nat else "") + f'<span class="l{"" if l else " z"}">{f"{l:,}" if l else "&ndash;"}</span>'
+                    + ("" if k is None else f'<span class="r{"" if k else " z"}">{k if k else "&ndash;"}</span>') + '</a></li>')
+        out.append(f'<section><div class="th"><h2>{e(g)}</h2><span class="b">Bills</span>{"<span class=s>States</span>" if nat else ""}<span class="l">Laws</span>{d.get("rulesHead", "")}</div>'
                    + (f'<ul class="ilist">{"".join(row(i) for i in has)}</ul>' if has else "")
                    + (f'<p class="quiet">None in {yr}: ' + "".join(f'<a href="{by_issue_href(d, i, y)}" data-q="{e(i["q"])}">{e(i["name"])}</a>' for i in none) + "</p>" if none else "")
                    + "</section>")
@@ -2927,7 +3634,7 @@ def by_issue_body(d, names):
             f'<div class="stools">{menu}<div class="yrs" role="group" aria-label="Year">{btns}</div>'
             '<input id="find" type="search" placeholder="Find an issue" aria-label="Find an issue" autocomplete="off"></div>\n'
             '<p class="inone" id="none" hidden>No issue by that name.</p>\n'
-            f'<div class="groups{"" if d["st"] else " nat"}" id="sg">{by_issue_tiles(d, d["start"])}</div>')
+            f'<div class="groups{"" if d["st"] else " nat"}{" wr" if d.get("rules") is not None else ""}" id="sg">{by_issue_tiles(d, d["start"])}</div>')
 
 
 def by_issue_script(d):
@@ -2935,15 +3642,18 @@ def by_issue_script(d):
             + "</script>\n" + BY_ISSUE_JS)
 
 
-def by_issue_page(d, names):
+def by_issue_page(d, names, site=None):
     st, name = d["st"], d["name"]
     h1 = "Bills in Congress by issue" if st == "us" else f"{name} bills by issue"
     said = by_issue_sentence(d, d["start"])
     desc = f'{said} Each issue&rsquo;s bills and laws, year by year since {d["first"]}.'.replace("&rsquo;", "\u2019")
     meta = site_meta.tags(f"{h1} · State Bill Tracker", desc, site_meta.root() + f"{st}/issues/", image=site_meta.root() + f"cards/{st}.png",
-                          alt=f"{name} · State Bill Tracker") + site_meta.analytics()
+                          alt=f"{name} · State Bill Tracker") + crumbs_ld(st, name, ("Issues", f"{st}/issues/")) + site_meta.analytics()
+    # (Its header is the state's, Issues the tab shown: 2026-12-31, the owner. Where the state's page isn't built, the way back.)
+    crumbs = (f'<p class="crumbs"><a href="/">State Bill Tracker</a> / <a href="/issues/">Issues</a> / <a href="/{st}/">{e(name)}</a>'
+              '<span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>')
     return HEAD.format(title=e(f"{h1} · State Bill Tracker"), desc=e(desc), css=css(), meta=meta) + f"""
-<p class="crumbs"><a href="/">State Bill Tracker</a> / <a href="/issues/">Issues</a> / <a href="/{st}/">{e(name)}</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>
+{place_mast(site, st, "issues", name) if site else crumbs}
 <h1>{e(h1)}</h1>
 <p class="lede" id="slede">{e(said)}</p>
 {by_issue_body(d, names)}
@@ -2971,10 +3681,12 @@ BY_ISSUE_JS = """<script>
       const xs = D.issues.filter((i) => i.g === g), has = xs.filter((i) => i.c[y]), none = xs.filter((i) => !i.c[y]);
       const row = (i) => {
         const [b, l, s] = i.c[y];
+        const k = D.rules ? D.rules[i.id] || 0 : null;
         return `<li data-q="${esc(i.q)}"><a href="${href(i, y)}"><span class="n">${esc(i.name)}</span><span class="b">${n(b)}</span>`
-          + (D.st ? "" : `<span class="s">${s}</span>`) + `<span class="l${l ? "" : " z"}">${l ? n(l) : "&ndash;"}</span></a></li>`;
+          + (D.st ? "" : `<span class="s">${s}</span>`) + `<span class="l${l ? "" : " z"}">${l ? n(l) : "&ndash;"}</span>`
+          + (k === null ? "" : `<span class="r${k ? "" : " z"}">${k || "&ndash;"}</span>`) + `</a></li>`;
       };
-      return `<section><div class="th"><h2>${esc(g)}</h2><span class="b">Bills</span>${D.st ? "" : "<span class=s>States</span>"}<span class="l">Laws</span></div>`
+      return `<section><div class="th"><h2>${esc(g)}</h2><span class="b">Bills</span>${D.st ? "" : "<span class=s>States</span>"}<span class="l">Laws</span>${D.rulesHead || ""}</div>`
         + (has.length ? `<ul class="ilist">${has.map(row).join("")}</ul>` : "")
         + (none.length ? `<p class="quiet">None in ${yr}: ` + none.map((i) => `<a href="${href(i, y)}" data-q="${esc(i.q)}">${esc(i.name)}</a>`).join("") + "</p>" : "")
         + "</section>";
@@ -3120,7 +3832,7 @@ def main(site):
         for st in sorted(with_bills):
             sub = {st: states[st]} if st != "us" else {}
             spage = issue_page(issue, sub, "all", years, default, False, congress if st == "us" else None, thin_years,
-                               {st: spans[st]} if st in spans else {}, "", one=st, all_names=all_names, one_with=with_bills)[0]
+                               {st: spans[st]} if st in spans else {}, "", one=st, all_names=all_names, one_with=with_bills, site=site)[0]
             os.makedirs(os.path.join(site, "issues", iid, st), exist_ok=True)
             open(os.path.join(site, "issues", iid, st, "index.html"), "w", encoding="utf-8").write(spage)
         state_pages += len(with_bills)
@@ -3169,7 +3881,7 @@ def main(site):
                         meta=site_meta.tags("Issues across the states · State Bill Tracker", f"{lede} {idx_facts}", site_meta.root() + "issues/") + site_meta.analytics()) + f"""
 <p class="crumbs"><a href="../">State Bill Tracker</a><span class="sitenav"><a href="/your-bills/">Your bills</a><a href="/your-legislators/">Your legislators</a><a href="/about/">About</a></span></p>
 <h1>Issues across the states</h1>
-<p class="lede">{e(lede).replace("the same issue", iterm("the same issue", "Found by words in bills' titles and summaries. Congress is on each issue's page."), 1)}{f' <a class="nw" href="../rules/">{len(_load_rules()[0])} federal rule{"" if len(_load_rules()[0]) == 1 else "s"} open for comment &rsaquo;</a>' if _load_rules()[0] else ""}</p>
+<p class="lede">{e(lede).replace("the same issue", iterm("the same issue", "Found by words in bills' titles and summaries. Congress is on each issue's page."), 1)}{f' <a class="nw" href="../rules/">{len(_load_rules()[0])} rule{"" if len(_load_rules()[0]) == 1 else "s"} open for comment &rsaquo;</a>' if _load_rules()[0] else ""}</p>
 {by_issue_body(nat, all_names)}
 <footer><a href="/about/">About</a> &middot; <a href="{site_meta.SUPPORT}">Support this site</a></footer>
 </main>
@@ -3182,8 +3894,9 @@ def main(site):
     places = [st for st in all_names if os.path.isdir(os.path.join(site, st))]
     for st in places:
         d = by_issue_data(summary, st, all_names[st], years, thin_years, default, opened, pages_of)
+        by_issue_rules(d, st)
         os.makedirs(os.path.join(site, st, "issues"), exist_ok=True)
-        open(os.path.join(site, st, "issues", "index.html"), "w", encoding="utf-8").write(by_issue_page(d, all_names))
+        open(os.path.join(site, st, "issues", "index.html"), "w", encoding="utf-8").write(by_issue_page(d, all_names, site))
     write_all_rules(site)
     json.dump({"years": years, "thin": thin_years, "cover": cover, "lightst": lightst, "spans": spans, "states": len(states),
                "default": default, "open": opened, "nodata": nodata, "groups": issues.GROUPS, "issues": summary},

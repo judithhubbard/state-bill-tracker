@@ -284,3 +284,32 @@ bill is law. test/data_check.py prints the shares (law_refs.py's `checks()`).
   S10421 in committee). `bill_stage()` counts a delivery only with both passages, so it shows as passed by the Assembly,
   the delivery in its History; data_check LOOKs at such records. If the governor signs or vetoes it, data_check FAILs
   again: then look again.
+
+## Proposed rules from the State Register (2026-12-31)
+
+The Department of State publishes the State Register every Wednesday as one PDF (about 70 to 100 pages, two columns):
+dos.ny.gov/state-register lists the last nine issues; each issue's address (/december-2-2026vol-xlviii-issue-48)
+forwards to /system/files/documents/YYYY/MM/MMDDYY.pdf. robots.txt allows both. states/registers/ny.py reads each issue
+once (one page and one PDF a week once the first nine are saved in data/ny/register/). What the notices hold, checked on
+the Dec 2 issue and the eight around it:
+- Every notice opens with the agency's name (only over its first notice in an issue), the kind ("PROPOSED RULE MAKING",
+  "EMERGENCY/PROPOSED RULE MAKING", "REVISED RULE MAKING", "NOTICE OF ADOPTION", "NOTICE OF WITHDRAWAL"), "NO
+  HEARING(S) SCHEDULED" or a hearing, the title, then "I.D. No. AGY-WW-YY-NNNNN-K" (K: P proposed, EP emergency and
+  proposed, RP revised, E emergency, A adopted, W withdrawn; an adoption or withdrawal keeps the proposal's number).
+- Then fixed labels: Proposed Action, Statutory authority, Subject, Purpose, "Substance of proposed rule (Full text is
+  posted at the following State website: ...)" or "Text of proposed rule:" ("Text of emergency/proposed rule:" and
+  "Substance of revised rule" in the others), "Text of proposed rule and any required statements and analyses may be
+  obtained from" (a person, address, phone, email; the colon sometimes missing), "Data, views or arguments may be
+  submitted to:" ("Same as above" or another person: the Public Service Commission's notices name its Secretary,
+  secretary@dps.ny.gov), "Public comment will be received until:" ("60 days after publication of this notice", "45 days"
+  for a revised one, "Five days after the last scheduled public hearing", or a day), then the impact statements.
+- Comments go by email or letter to the person named; no agency named a web form in these issues. The Register's own
+  guidance: no special form, a handwritten letter will do.
+- On 2026-12-31: 109 proposals open, 42 of them about one company or one job title (marked narrow, left off the pages),
+  67 shown. The Public Service Commission filed 44 of the 109 (24 shown). All 109 name an email, each in its agency's
+  own domain.
+- Howe Caverns' email gave Jan 29 for PKR-48-26-00001-P; the notice says 60 days after Dec 2, which is Jan 31 (a
+  Sunday). The page shows the notice's date.
+- The pages' running heads ("NYS Register/December 30, 2026", "Rule Making Activities") can follow a page's form feed
+  inside a field: one in "Public comment will be received until:" once closed two open rules (docs/data-traps.md,
+  2026-12-31). After the fix: 111 proposals open, 43 narrow, 68 shown; words split at a line's end are joined again.

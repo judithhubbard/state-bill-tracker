@@ -51,8 +51,9 @@ def main(out):
         # passed on to the files. 52 + 4 includes and 9 excludes: Pages allows 100 rules.)
         # (/robots.txt: Pages' own address says "Disallow: /" there, lists_pages/bill_worker.js; 2026-12-27.)
         include = [f"/{st}/*" for st in NAMES] + ["/issues/*.xml", "/list/*", "/by/*", "/sitemap-lists.xml", "/robots.txt"]
+        # (A place's rules, /ny/rules/ and each rule's page, are files: issues_site.py's place_rules(), 2026-12-31.)
         exclude = ["/issues/*/feed.xml", "/*/data/*", "/*/20*.html", "/*.ico", "/*.png", "/*/watchlist/*", "/*/governor/*",
-                   "/us/president/*", "/dc/mayor/*"]
+                   "/us/president/*", "/dc/mayor/*", "/*/rules/*"]
         assert len(include) + len(exclude) <= 100
         json.dump({"version": 1, "include": include, "exclude": exclude}, f)
     stored_pages(out, src)

@@ -385,7 +385,7 @@ ARCHITECTURE.md (repo root) is the map of the whole site: the pipeline from down
   once the list part is drawn, and what `listNeeds()` or a bill in the address needs). This stops layout jumps, which Cloudflare scores as CLS, and
   early taps that ran code before `DATA` existed. The build writes the header line (`#sessionLabel`), the session
   buttons (`sessions_nav()`), the front page link (`github_page()`) and the tabs the page will have (`frame_tabs()`:
-  past sessions, prefiled bills, legislators' pages, /watchlist/) into the page so they don't change on load. Anything added later above the tabs, like a banner that appears after loading, makes
+  past sessions, prefiled bills, legislators' pages, /watchlist/; the Issues and Rules links, 2026-12-31) into the page so they don't change on load. Anything added later above the tabs, like a banner that appears after loading, makes
   the tabs jump: the notice (`#notice`) still does, when there is one.
 - **Public-only features check `ROOT`:** the publish box, analytics, the stale notice and the
   legislator page links. ROOT is empty on Claude copies.

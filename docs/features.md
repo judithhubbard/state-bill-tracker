@@ -135,7 +135,7 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
   settings). Every watchlist scan (`/^abt:([a-z]{2}):watch$/`) needs the state in the name. Site-wide names stay plain:
   abt:follows, abt:lists, abt:memberfollows (legislators followed), abt:all:published, abt:yourbills:*, abt:tabseen, abt:billseen, abt:groupby, abt:listmoving (a list's "Only bills still moving"), abt:listfold, abt:bulkwatch (Add all's Undo, below), abt:issueview, abt:supportnote, abt:visitdays and abt:opens (regularNote(), below), abt:yoursnews (the header count, below), abt:laststate (the
   front page's "Your state" menu: the last state page visited, set by tracker.html and the front page's links),
-  abt:did (today's steps already counted as "people/<step>", the readership page's people counts, 2026-12-20), abt:lastvisit (the day of the browser's last visit to any state's page, for the visit counts' first or returning, 2026-12-17; each state's own STORE + "lastvisit" gates its watchlist-size count), abt:wlweek (the week, from Monday Eastern, the whole watchlist's size was last counted as watchlists/week/<size>, the readership page's Watchlists tile, 2026-12-28), abt:signoff (Take action's "Your name and town", for every state), abt:nudge (the first-step prompts' state, below), abt:rules:log (comments on rules open for comment, below) and abt:sendwith (how its emails are sent: gmail,
+  abt:did (today's steps already counted as "people/<step>", the readership page's people counts, 2026-12-20), abt:lastvisit (the day of the browser's last visit to any state's page, for the visit counts' first or returning, 2026-12-17; each state's own STORE + "lastvisit" gates its watchlist-size count), abt:wlweek (the week, from Monday Eastern, the whole watchlist's size was last counted as watchlists/week/<size>, the readership page's Watchlists tile, 2026-12-28), abt:signoff (Take action's "Your name and town", for every state), abt:nudge (the first-step prompts' state, below), abt:rules:log (comments on rules open for comment, below), abt:rules:side and abt:rules:why (a rule's side and the reason in its draft, 2026-12-31) and abt:sendwith (how its emails are sent: gmail,
   outlook, yahoo, app). Per state, STORE + "why": Take action's "Why it matters to you", one per bill; never published.
 - **First steps for visitors (2026-12-05, the owner approved after a mock; engagement: ~135 visits and 27 bills opened a
   week, but no stars, drafts or follows).** Three quiet prompts, each at the moment it fits, each with a ×, never again
@@ -2683,6 +2683,50 @@ The beside-the-map finder says "Find an issue"; the small "All issues" link abov
   filter: a year at most is kept), linked from each rules page and the Issues index; /rules/status.json gives Your
   actions what became of a rule commented on ("final rule published Dec 1"). Next (notes/todo.md): state rules on the
   same page, starring a rule, linking Congressional Review Act resolutions.
+- **New York's rules and each rule's own page (2026-12-31, the owner, after a Howe Caverns email asked her to comment on
+  Parks' PKR-48-26-00001-P: "We do need a way for people to share a rule page"; the layout approved from mocks, action
+  first).** states/registers/ny.py (in New York's download job, after fetch.py; there and not in states/ny/, whose files
+  are in every state's build hash) reads the Department of State's weekly State Register (dos.ny.gov/state-register lists
+  the last nine issues; each issue's address forwards to its PDF): each PDF once, column by column (pdftotext per half
+  page: read whole, two notices side by side ran together), its text kept gzipped in data/ny/register/ for 120 days.
+  Each notice of proposed rule making (-P, -EP, -RP) becomes a record in data/ny/rules.json: the agency (the heading over
+  its notices), subject, purpose (the cards' line), the agency's text (its summary), statutory authority, hearings, the
+  full text's address, the comment deadline (60 days after the issue, 45 for a revised one, a day the notice names, or
+  five days after the last hearing) and whom to write to (the "Data, views or arguments may be submitted to" person, or
+  the one above: name, address, email). Guards: fields are read only inside the notice (up to its impact statements; a
+  contact once came from the next notice), an email outside the agency's usual domain is dropped (LOOK), a notice whose
+  printed title and Subject differ is held back (LOOK). The Public Service Commission's one-company notices (submetering,
+  escrow, securities, a minor rate filing, a tariff waiver ...) and Civil Service's single job titles ("Jurisdictional
+  Classification") are kept but marked narrow and left off the pages (42 of 109 on 2026-12-31). Issues: issues.py's
+  matcher plus the federal RULE_PATTERNS; NOT_ISSUE by I.D. number drops a passing mention ("the second amendment to Part
+  400"). Closed rules stay a year; a later notice with the same number says what became of it (-A adopted, -W
+  withdrawn, -RP revised), as rule_fate()'s "Adopted Mar 4, 2027". issues_site.py reads both places (RULE_PLACES).
+  **Rules live with their place, as bills do** (the owner, 2026-12-31: one page of every place's rules wouldn't hold 50
+  states, and New York's rules should fit with New York's pages): each place's rules page, /ny/rules/ and /us/rules/
+  (place_rules(): the place's header and tabs with Rules shown, "New York rules open for comment", a side bar of Agency and
+  Issue, kept in the address as ?agency=...&issue=..., each choice's count following the other choice and the words, a
+  choice with none hidden; on a phone "Agency, issue ▾"; "Find a rule" and "N rules, due soonest first"; at the foot "Rules
+  open for comment in other places ›"); /rules/, the
+  first page (rules_hub(): a search across every place, from /rules/all.json, read on the first word; the places with
+  rules open, "New York · 67 open · next due Jan 3 ›", the visitor's state first by abt:laststate; the federal rules due
+  soonest). A place's way in is its Rules tab (below, "One row: Bills, Issues, Rules"; /rules/places.json, {place: rules
+  open}, is what the site check compares it with). The addresses are files, not the Function (_routes.json leaves out
+  /*/rules/*). Cards link their title to the rule's own page and have Share; a New York card's "Comment by email ›"
+  opens its More in place
+  with the draft open. Each rule's own page, /<st>/rules/<doc>/ (write_rule_page(), for open and closed rules, in the
+  sitemap): eyebrow, title, the line, then one tinted card (the deadline and days left, counted in the browser; "Your
+  side" Support/Oppose; "Write a comment ›", which opens the draft: To, Subject, "To the <agency>:", "I support the
+  proposed rule "<title>" (I.D. No. ...).", "Why it matters to you", "Thank you,", "Your name and town", "Open in Gmail",
+  "Copy message", "Send with", then "Did you send it? Yes, note it"; or, for a federal rule, "Comment on Regulations.gov
+  ›"; "I sent a comment" and "Share this rule"), then the agency's summary (its first 900 characters, cut at a sentence,
+  and the rest of the 3,000 the reader keeps folded under "The rest of the summary") and "From the notice" (proposed,
+  hearing, the law it's under, whom comments go to; its issues, each to the issue's page for the rule's place, else to
+  the issue's rules). The side, the reason and the sign-off are
+  kept in the browser (abt:rules:side, abt:rules:why; abt:signoff and abt:sendwith are the bills'). Counted:
+  rules/write/<doc>, rules/sent/<how>, rules/copied, rules/share/<doc>. An issue's rules page groups its cards under
+  "Federal agencies" and "New York agencies" (a state's issue page counts federal rules and its own). Your bills' Your
+  actions labels them "Rules" and knows "adopted". Next: a law's own bill panel line ("Rules to carry it out: comments due ...") where the
+  notice names the section the bill changed, and other states' registers (notes/todo.md).
 
 
 ## When the site last checked (the owner, 2026-12-17; plumbing 2026-12-23)
@@ -2742,8 +2786,7 @@ and elections (26) and firearms (24)." (the index keeps its own sentence: the ow
 year the same way (issues_site.py's `by_issue_data()`, `by_issue_tiles()`, `by_issue_sentence()` and `BY_ISSUE_JS`'s
 tiles() and sentence(), which must match: the browser test compares them). Ways in: the place menu on /issues/; a state's
 issue page's crumbs ("State Bill Tracker / Issues / Virginia", and at its foot "Virginia's other issues"; the issue in
-every state is the foot's first link); the state's bills page, under the Issue menu when no issue is picked ("Virginia by
-issue ›", tracker.html's syncIssue()); the sitemap.
+every state is the foot's first link); the state's Issues tab (2026-12-31, below); the sitemap.
 
 On a state's issue page, All years and Laws passed list the bills by year (below). The rules pages' cards have a More
 (the same day, the owner: "ways to allow users to expand these to see more"): the agency's own summary, when the rule
@@ -2769,6 +2812,41 @@ by the year it was introduced), with a Years column (a "Jump to a year" menu on 
 they ended: "Since 2015: 26 bills in Virginia", became law, sent to the voters, still moving, vetoed, didn't become law
 (issueviews.js's `byYears()` and `summaryAll()`; the page's own list stays, hidden, as the rows' source and for readers
 without scripts). The national page's views are as they were (the map is its summary).
+
+## One row: Bills, Issues, Rules (the owner, 2026-12-31)
+
+The owner asked whether a state's bills, issues and rules should be options at the top, and found the sidebar's
+"Agency rules open for comment (67) ›" under the Issue menu confusing. Now a state's page has one row of tabs: Bills,
+Issues, Rules (only where the site reads the place's rules: data/<st>/rules.json, New York and Congress), ★ Watchlist,
+Statistics, How. Issues and Rules are links to the place's own pages (build_data.py's `frame_tabs()` writes them in,
+public builds only, on the session pages, not a legislator's, the governor's, /watchlist/ or a city's; tracker.html's
+click handler skips a tab without a view). The Issue menu's line is only for an issue picked ("Issue page: Virginia ·
+every state"). The place's own pages, /<st>/issues/, /issues/<id>/<st>/, /<st>/rules/ and each rule's page, open with the
+place's header: its name, the site's links and the same row, their tab shown (issues_site.py's `place_mast()`, which
+reads the name, How's words and whether there's a Rules tab from the place's page as built, so the two agree); their own
+heading under it is smaller (30px). On a phone the six tabs fit one line at 375px: 14.5px, 7px padding, 2px apart,
+"Stats" for Statistics. The site check fails a state page without its Issues tab, or without a Rules tab where
+/rules/places.json has rules, or with one where it hasn't.
+
+The header (the same day, the owner: "a little crowded because everything is smushed together", and the prefiled
+session's button on a line of its own): the session buttons on one line beside the title, set at its foot (from 821px);
+"Updated Dec 31, 10:46 a.m." moved from the line above the title to the start of the line under the tabs, keeping its
+tip on the checks (not shown on phones, as before); more room between the rows from 641px.
+
+Bills and rules are linked by issue: the issues page of a place with rules has a Rules column, its rules open for
+comment now on each issue, its own and federal ones as the issue's page for the place counts them (`by_issue_rules()`;
+the tip says "open for comment now", since the bills' columns follow the year picked); the issue's page for the place
+links "N rules open for comment ›"; a rule's issues link back to it. How explains rules for every state, DC and Congress
+(build_data.py's `how_rules()`): after the steps, "After it becomes law. State agencies often write rules that spell out
+how a law works. Anyone can comment on a proposed rule before it's final." (where the site reads the rules: which
+register prints them and a link, "New York rules open for comment ›"), and a last tip under "How to have an impact",
+"After it becomes law, watch for the rules."
+
+For search engines (the owner asked whether the pages are designed for SEO): the place's pages carry breadcrumbs
+(schema.org BreadcrumbList, `crumbs_ld()`: State Bill Tracker › New York › Rules › the rule), as bills' and legislators'
+pages do; the rules pages say "Proposed rules (regulations)" in their descriptions, the word people search with; each
+rule's page and the rules lists carry the day they last changed (`<meta name="sbt:changed">`, `changed_meta()`), which
+tools/sitemap.py gives as <lastmod>, since a rule is open only about 60 days.
 
 ## Small councils, search words and issue filters (the owner, 2026-12-24)
 
