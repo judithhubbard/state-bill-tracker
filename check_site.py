@@ -364,7 +364,7 @@ def contacts(state, session, at_least):
         problems.append(f"{state}: only {len(d.get('people', {}))} legislators (expected at least {at_least})")
 
 
-def listed(states=None):
+def members_listed(states=None):
     """Who the site lists as in office, in every state, against its seats and with their parties: no grace in January
     (2027-01-01: Utah's page listed nobody, 146 of Texas's representatives had no party, and contacts() says nothing of a
     new session until February 15)."""
@@ -699,7 +699,7 @@ def emails_sent():
 
 
 emails_sent()
-listed()
+members_listed()
 
 report = ("## Problems\n\n" + "\n".join(f"- {p}" for p in problems) + "\n") if problems else "## Data looks sound\n"
 if known:

@@ -45,6 +45,7 @@ HOUSE = {"S": "Senate", "H": "House"}
 # HOUSE WITH IMMEDIATE EFFECT" in the Senate's, when the bill arrives) starts with "PASSED" too, and was read as the
 # Senate's passage (192 House bills of 2023-24 and 472 of 2025-26 showed "Passed the Senate"; HB 4001 of 2025).
 PASSAGES = ("PASSED HOUSE", "PASSED SENATE")
+from states.seated import own_time
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
 _PARTIES = {}
 # The bills' subject categories -> topics (by the category's first words).
@@ -216,7 +217,7 @@ class VoteTies:
         self.people = {}  # (house, last) -> [(seat, name_key)]
         for sid, p in people.items():
             self.people.setdefault((sid[0], name_key(p["name"]).split(" ")[-1]), []).append((sid, name_key(p["name"])))
-        self.current = session == CURRENT
+        self.current = session == CURRENT or own_time(P.DATA, session)
         self.stats = Counter()
         self.by_bill = {}
         for v in self.parsed["committee"]:
@@ -541,7 +542,7 @@ def load_session(session):
     # The members who served this session (as sponsors), so a roll call's surname is tied only to a sitting member who
     # was there then.
     # (Seats are today's: a past session's names are tied to today's members who served then.)
-    now = os.path.join(P.DATA, f"contacts_{CURRENT}.json")
+    now = os.path.join(P.DATA, f"contacts_{session if own_time(P.DATA, session) else CURRENT}.json")
     vt = VoteTies(session, json.load(open(now))["people"] if os.path.exists(now) else people, served)
     for rec in recs:
         rec["votes"] = [v for d, h, a in rec["votes"] if (v := vt.floor(rec["nums"][0], d, h, a))] + vt.committee(rec)

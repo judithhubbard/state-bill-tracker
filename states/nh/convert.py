@@ -39,6 +39,7 @@ from states.undated import settle
 from states.named_day import named_day
 
 HOUSE = {"S": "Senate", "H": "House"}
+from states.seated import own_time
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
 _PARTIES = {}
 # A bill's kind (LSRs column 4) -> its number's letters; 3 and 13 are CACRs.
@@ -348,7 +349,7 @@ def load_session(session):
     f = P.first_year(session)
     parties = _PARTIES.setdefault(session, {})
     who = people(f)
-    seats = seat_ids(f) if f == P.first_year(CURRENT) else {}
+    seats = seat_ids(f) if f == P.first_year(CURRENT) or any(own_time(P.DATA, y, f + 2 - y) for y in (f, f + 1)) else {}
     subjects = subject_codes(f)
     rc_by_bill, rc_members = roll_calls(session)
     paths = glob.glob(os.path.join(P.DATA, str(f), f"*_{session}.txt")) + glob.glob(os.path.join(P.DATA, str(f), f"*_{session + 1}.txt"))

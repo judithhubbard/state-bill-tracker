@@ -173,5 +173,5 @@ WORDING = []
 
 
 # Seats whose member died or resigned, until the official list drops them (balance.in_office()). Checked 2026-12-11 (tools/office_check.py).
-VACANT = {"H:103": "2026-11-11"}
-VACANT_WHO = {"H:103": "Mike Bayham"}
+VACANT = {"H:94": "2026-12-31", "H:99": "2026-12-31", "H:103": "2026-11-11"}
+VACANT_WHO = {"H:94": "Stephanie Hilferty", "H:99": "Candace N. Newell", "H:103": "Mike Bayham"}  # (94, 99: house.louisiana.gov, 2027-01-01)

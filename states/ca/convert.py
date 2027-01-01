@@ -23,6 +23,7 @@ from states import floorcal
 from states import rewrites as RW
 from states import special as SP
 
+from states.seated import own_time
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
 HOUSE = {"A": "Assembly", "S": "Senate"}
 LETTER = {"Assembly": "A", "Senate": "S"}
@@ -328,11 +329,12 @@ def _load_session(session):
     # Committee. Reconsideration granted"), to tell a vote to reconsider from a vote on the bill.
     motions = {r[0]: r[1] or "" for r in rows(session, "BILL_MOTION")}
 
-    seat_of, party_of = seats(session) if current else ({}, {})
+    tied = current or own_time(P.DATA, session)
+    seat_of, party_of = seats(session) if tied else ({}, {})
     if not current:
         # Past sessions' parties from that session's member table (no seats: today's members hold them).
-        party_of = {(r[3], r[4]): {"DEM": "D", "REP": "R"}.get(r[11] or "", "")
-                    for r in rows(session, "LEGISLATOR") if r[3] in ("A", "S") and r[4]}
+        party_of = {**{(r[3], r[4]): {"DEM": "D", "REP": "R"}.get(r[11] or "", "")
+                       for r in rows(session, "LEGISLATOR") if r[3] in ("A", "S") and r[4]}, **party_of}
     vetoes = veto_messages(session)
     # The digests (states/ca/texts.py), for finding similar bills; they aren't put in the page.
     tpath = os.path.join(P.DATA, f"texts_{session}.json")

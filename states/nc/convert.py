@@ -22,6 +22,7 @@ from states import special as SP
 from states import special_texts as ST
 
 HOUSE = {"S": "Senate", "H": "House"}
+from states.seated import own_time
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
 _PARTIES = {}
 
@@ -160,7 +161,7 @@ def _load_session(session):
         from states.seated import nearest_contacts
         path = nearest_contacts(P.DATA, session)
     people = json.load(open(path))["people"] if path else {}
-    current = int(session) == CURRENT
+    current = int(session) == CURRENT or own_time(P.DATA, session)
     seat_of = {str(p["id"]): sid for sid, p in people.items() if p.get("id")}
     # Roll-call names: "Adams", or "D. Hall" where two members share a last name.
     by_name = {}

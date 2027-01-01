@@ -38,7 +38,7 @@ what such resolutions do (CRA_LINE), labelled as the site's.
 """
 import glob, html, io, json, os, re, unicodedata, xml.etree.ElementTree as ET, zipfile
 from collections import Counter, defaultdict
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from states.us import committee_reports as CR
@@ -49,7 +49,9 @@ from states import twins as TW
 # The 117th Congress (2021-22) onward, to the current one (the 120th from January 3, 2027). The 117th is older than the
 # shared window's 2023 (states/window.py) but was kept from the start, as California's and Illinois's 2021 are: it gives
 # the 118th its earlier versions and the statistics a second finished Congress.
-CONGRESSES = list(range(117, P.congress_of(P.session_of(date.today().year)) + 1))
+# (A Congress runs to January 3 at noon: on January 1, 2027 the 119th was taken for over, and four members who had left it
+# were listed again, its committees gone.)
+CONGRESSES = list(range(117, P.congress_of(P.session_of((date.today() - timedelta(days=2)).year)) + 1))
 TYPES = ("hr", "s", "hjres", "sjres")
 HOUSE = {"S": "Senate", "H": "House"}
 OTHER = {"S": "H", "H": "S"}

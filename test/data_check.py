@@ -245,7 +245,8 @@ def check_fiscal(state, loaded):
         last = max(share)
         # (Not a session still to begin: Virginia's prefiled 2027 bills had no statement yet in December, the DPB writing
         # them 1-8 weeks after a bill is filed.)
-        if last <= date.today().year and share[last][1] >= 200 and share[last][0] == 0 and any(v[0] >= 0.05 for k, v in share.items() if k != last):
+        # (Nor a session's first weeks: North Dakota's, South Carolina's, Texas's and Washington's on January 1, 2027.)
+        if (last < date.today().year or date.today() >= date(date.today().year, 2, 15)) and last <= date.today().year and share[last][1] >= 200 and share[last][0] == 0 and any(v[0] >= 0.05 for k, v in share.items() if k != last):
             say(state, "FAIL", f"{last}: fiscal notes: none linked, though earlier sessions had them (a reader stopped finding them?)")
 
 

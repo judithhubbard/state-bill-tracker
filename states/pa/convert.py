@@ -21,6 +21,7 @@ from states import special_texts as ST
 from states.undated import settle
 
 HOUSE = {"S": "Senate", "H": "House"}
+from states.seated import own_time
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
 _PARTIES = {}
 
@@ -274,7 +275,7 @@ def load_session(session):
 
 def _load_session(session):
     """Read one session's bills and return (records, bill number -> record index, fetched time, delegation)."""
-    con = contacts(session) if int(session) == CURRENT else {"people": {}, "senateCommittees": {}, "assemblyCommittees": {}}
+    con = contacts(session) if int(session) == CURRENT or own_time(P.DATA, session) else {"people": {}, "senateCommittees": {}, "assemblyCommittees": {}}
     seat_of_id = {p["id"]: sid for sid, p in con["people"].items() if p.get("id")}
     comm_name = {re.sub(r"[^a-z]", "", c["name"].lower().replace("and", "").replace("&", "")): c["name"]
                  for k in ("senateCommittees", "assemblyCommittees") for c in con[k].values()}

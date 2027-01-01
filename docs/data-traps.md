@@ -1465,7 +1465,7 @@ the old Senate. Texas's parties come from the Legislative Reference Library's pa
 it's sworn in: 146 representatives had no party. check_site.py's contacts() says nothing of a new session until February
 15. Now states/seated.py's `fill_elected()` fills such seats and parties from November's winners
 (states/elected_members_2026.json) until the official list has them, and a session with no list of its own shows the last one's
-(build_data.py's `seated()`). **Check:** check_site.py's `listed()`, every day and with no grace: who the site lists, against
+(build_data.py's `seated()`). **Check:** check_site.py's `members_listed()`, every day and with no grace: who the site lists, against
 the seats (under 93% fails) and with parties.
 Six states' converters (AZ, CO, NC, SD, UT, WY) read a session with no member list of its own against the newest list, so 2027's
 took the party and seat from 2025's sponsors who had left; now the list nearest the session (`seated.nearest_contacts()`).
@@ -1476,3 +1476,20 @@ took the party and seat from 2025's sponsors who had left; now the list nearest 
 New York's prefiled bills carry one action, dated the session's first day, which the converter holds back until then. The
 emails' list of bills filed again took a bill's filing date from its actions, so New York's came out empty. It now reads
 the record's own `first`. **Check:** data_check.py's `check_refiled()` fails on a bill filed again with no filing date.
+
+## Last session's votes untied from their members at midnight on January 1 (2027-01-01)
+
+Eight converters (CA, HI, MI, NC, NH, PA, TX, VA) tied votes to seats only for the calendar's session, so on January 1 every
+2025-26 vote became a bare name, though those bills were still the main page's. Now a session with a member list written
+in its time keeps its seats (`seated.own_time()`). New Jersey's converter still ties only the calendar's session (its next
+is January 2028). **Check:** data_check.py's "left as names, not seats" and "aren't tied to a seat", which found it; they
+had failed on the owner's computer that morning and were taken for old data: read them.
+
+Washington's service listed 121 of 146 members' emails and phones on January 1: a returning member keeps last session's
+(states/wa/contacts.py). **Check:** the contacts audit.
+
+## The old Congress taken for over on January 1 (2027-01-01)
+
+states/us/convert.py's CONGRESSES went by the year, but a Congress runs to January 3: members who had resigned (Boebert,
+Gonzales, Cherfilus-McCormick, Gomez) were listed as in office again and the committees dropped. It now turns on January 3.
+**Check:** tools/office_check.py, daily January 1 to February 15, which found it.

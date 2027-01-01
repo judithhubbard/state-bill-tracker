@@ -63,6 +63,7 @@ OTHER = {"S": "H", "H": "S"}
 MONEY_COMM = {"S": "Ways and Means", "H": "Finance"}
 ORG = {"upper": "S", "lower": "H"}
 KEEP = re.compile(r"(HB|SB)\d+$")
+from states.seated import own_time
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
 _PARTIES, _CACHE = {}, {}
 
@@ -196,14 +197,23 @@ def split_names(s):
     return out
 
 
-def _match(h, name):
+def _own_people(session):
+    """people()'s rows from the session's own member list, for a Legislature that has ended."""
+    key = ("own", int(session))
+    if key not in _CACHE:
+        d = json.load(open(os.path.join(P.DATA, f"contacts_{int(session)}.json"), encoding="utf-8"))["people"]
+        _CACHE[key] = [(s[0], s, p["name"], p["name"].partition(" ")[2], p["name"], (p.get("party") or "")[:1]) for s, p in d.items()]
+    return _CACHE[key]
+
+
+def _match(h, name, who=None):
     """A surname ("Lee, M.", "Keohokapu-Lee Loy", "DELA CRUZ") -> the seats of today's members in that house it fits."""
     last, _, init = name.partition(",")
     last, init = fold(last), init.strip(" .")[:1].upper()
     if not last:
         return []
     hits = []
-    for hh, seat, full, fam, given, party in people():
+    for hh, seat, full, fam, given, party in who or people():
         if hh != h:
             continue
         f = fold(full)
@@ -237,8 +247,9 @@ def seat_of(session, h, name):
     Legislature, not one who also serves in the current one)."""
     k = (session, h, name)
     if k not in _CACHE:
-        hits = _match(h, name)
-        if session != CURRENT and fold(name.partition(",")[0]) not in current_names()[h]:
+        own = int(session) != CURRENT and own_time(P.DATA, int(session))
+        hits = _match(h, name, _own_people(session) if own else None)
+        if session != CURRENT and not own and fold(name.partition(",")[0]) not in current_names()[h]:
             hits = []
         _CACHE[k] = hits[0] if len(hits) == 1 else f"{h}?{display(name)}"
     return _CACHE[k]

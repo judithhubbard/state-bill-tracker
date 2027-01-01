@@ -112,6 +112,18 @@ def build(session):
             "position": next((p for p in c["positions"] if p != "all leadership positions"), None),
             "places": "", "dataName": c["last"],
         }
+    # (The web service's list of a new session's sponsors isn't whole on its first days, 25 of 146 missing on 2027-01-01: a
+    # member still in the same house keeps the email and phone the service gave for the last session.)
+    from states.seated import same_member
+    try:
+        last = json.load(open(os.path.join(P.DATA, f"contacts_{session - 2}.json")))["people"]
+    except (OSError, ValueError, KeyError):
+        last = {}
+    for sid, p in people.items():
+        if not p["email"] and not p["phone"]:
+            old = next((q for k, q in last.items() if k[0] == sid[0] and q.get("id") == p["id"] and same_member(q["name"], p["name"])), None)
+            if old:
+                p.update({k: old.get(k) for k in ("email", "phone", "phones")})
     leaders = {}
     for h, (name, role, _) in P.LEADERS.items():
         hit = next((p for sid, p in people.items() if sid[0] == h and p["key"] == name_key(name)), None)

@@ -152,6 +152,19 @@ def same_member(a, b, emails=None):
     return same_given(a, b) or bool(x and x == y)
 
 
+def own_time(folder, session, years=2):
+    """Whether a session has a member list of its own (contacts_<session>.json) written while it ran, so its votes and
+    sponsors can be tied to its members' seats after the year turns. Six states tied only the calendar's session: on
+    January 1, 2027 every 2025-26 vote became a bare name, though those bills were still the main page's. (A list written
+    later names later members: legiscan_convert.of_its_time().)"""
+    from states.legiscan_convert import of_its_time
+    try:
+        c = json.load(open(os.path.join(folder, f"contacts_{int(session)}.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return bool(c.get("people")) and of_its_time(c, int(session), years)
+
+
 def nearest_contacts(folder, session):
     """The member list for a session with none of its own: the first later one, else the last earlier ("" without any).
     Six states took the newest, so once 2027's list came in, 2025's sponsors who had left lost their party and seat (2027-01-01)."""

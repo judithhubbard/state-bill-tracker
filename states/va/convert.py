@@ -26,6 +26,7 @@ from states import special as SP, special_texts as ST
 from states.undated import settle
 from states.twins import choose, merged as _merged
 
+from states.seated import own_time
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
 HOUSE = {"H": "House", "S": "Senate"}
 
@@ -454,12 +455,12 @@ def _load_session(session):
 
     # The current session's members are tied to their seats ("S:34", "H:71"), so the page can show how each
     # legislator voted and which bills they sponsor; earlier sessions' members keep their names.
-    seat_of, party_of = seats(session) if int(session) == CURRENT else ({}, {})
+    seat_of, party_of = seats(session) if int(session) == CURRENT or own_time(P.DATA, session, 1) else ({}, {})
     # Parties for the other sessions too (2026-11-26: 2023-25 and 2027 showed none): LIS member ids ("H0386") are the same
     # in every session, so a member's party comes from the newest contacts file that has them; then from the other
     # sessions' own lists (states/va/parties.json: members who have left, from Open States' public-domain people data).
     if int(session) != CURRENT:
-        party_of = {**old_parties(), **newest_parties()}
+        party_of = {**old_parties(), **newest_parties(), **party_of}
 
     def member(mid):
         return seat_of.get(mid) or f"{mid[:1]}?{names.get(mid, mid)}"

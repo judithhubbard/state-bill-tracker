@@ -30,6 +30,7 @@ from states import twins as TW
 from states import letters as L
 from states import special as SP
 
+from states.seated import own_time
 CURRENT = P.session_of(datetime.now(ZoneInfo(P.TIMEZONE)).year)
 HOUSE = {"H": "House", "S": "Senate"}
 
@@ -260,7 +261,7 @@ def floor_members(session, house="H"):
     """The journal's name for a member ("Bell, C.", "Wu", "Speaker"; the Senate's "A. Hinojosa") -> seat id, for the
     current session."""
     path = os.path.join(P.DATA, f"contacts_{session}.json")
-    if int(session) != CURRENT or not os.path.exists(path):  # (int: a special session is not its year, states/special.py)
+    if not (int(session) == CURRENT or own_time(P.DATA, session)) or not os.path.exists(path):  # (int: a special session is not its year, states/special.py)
         return {}
     people = [(sid, p) for sid, p in json.load(open(path))["people"].items() if sid[0] == house]
     out = {}
@@ -433,7 +434,7 @@ def load_session(session):
 def _load_session(session):
     """Read one session's bills and return (records, bill number -> record index, fetched time, delegation)."""
     data = bills(session)
-    seat_of, party_of, full = seats()
+    seat_of, party_of, full = seats(session)
     vpath = os.path.join(P.DATA, P.code_of(session), "house_votes.json")
     house_votes = json.load(open(vpath)) if os.path.exists(vpath) else {}
     members = floor_members(session)
@@ -767,11 +768,12 @@ def past_party(h, n):
     return found.pop() if len(found) == 1 and found <= {"D", "R"} else ""
 
 
-def seats():
+def seats(session=None):
     """(house, the name the histories use) -> seat id, party letter and full name, from the current legislators
     (data/tx/contacts_<session>.json, states/tx/contacts.py)."""
     seat_of, party_of, full = {}, {}, {}
-    path = os.path.join(P.DATA, f"contacts_{CURRENT}.json")
+    # (A Legislature that has ended: its own list, seated.own_time().)
+    path = os.path.join(P.DATA, f"contacts_{int(session) if session and own_time(P.DATA, int(session)) else CURRENT}.json")
     if os.path.exists(path):
         got = json.load(open(path))
         _PAST_LISTS.clear()
