@@ -75,6 +75,7 @@ Usage: python3 photos.py data/<state> ...   (folders that aren't a state's are s
 import csv, glob, hashlib, io, json, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 from collections import Counter
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 
 import openstates_people as OP
 
@@ -282,6 +283,34 @@ def hi_legislators(get_, folder=None):
         name = re.sub(r"\s*\([A-Z]\)\s*$", "", re.sub(r"\s+", " ", name)).strip()
         last, _, first = name.partition(", ")  # "Alcos III, David"
         out[f"{house[0]}:{int(d)}"] = ["https://data.capitol.hawaii.gov" + urllib.parse.quote(pic), f"{first} {last}".strip()]
+    return {**out, **hi_new_members(out, folder)}
+
+
+def hi_new_members(listed, folder):
+    """New members' official portraits (2027-01-02): the Legislature puts them on its server within days of the election
+    (/MemberFiles/RepSenPhotos/Rosenlee.jpg) and lists them only once the session opens. Asked for by last name, and
+    taken only when the file was posted after that election, so a former member of the same name isn't shown."""
+    import glob
+    files = sorted(glob.glob(os.path.join(folder or "", "contacts_20*.json")))
+    if not files:
+        return {}
+    year = int(re.search(r"contacts_(\d{4})", files[-1]).group(1))
+    election = f"{year - 1 if year % 2 else year - 2}-11-02"
+    out = {}
+    for seat, p in json.load(open(files[-1])).get("people", {}).items():
+        if p.get("name") and not same_person(p, [(listed.get(seat) or ["", ""])[1]]):
+            last = re.sub(r"[,\s]+(?:Jr|Sr|II|III|IV)\.?$", "", p["name"]).split()[-1]
+            url = "https://data.capitol.hawaii.gov/MemberFiles/RepSenPhotos/" + urllib.parse.quote(last) + ".jpg"
+            if robots(url) is None or not allowed(url):
+                break
+            pace(url, 1)
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, method="HEAD", headers=UA), timeout=30) as r:
+                    posted = parsedate_to_datetime(r.headers["Last-Modified"]).date().isoformat() if r.headers.get("Last-Modified") else ""
+                    if posted >= election and (r.headers.get("Content-Type") or "").startswith("image/"):
+                        out[seat] = [url, p["name"]]
+            except (OSError, ValueError):
+                pass
     return out
 
 
@@ -624,6 +653,10 @@ def nyc_council(get_, folder=None):
 LOCAL_ROSTERS = {"de": [de_caucuses], "nyc": [nyc_council], "chi": [nyc_council], "sea": [nyc_council], "mke": [nyc_council]}  # (Chicago's contacts.py writes "headshot" the same way: the Clerk's photos)
 
 
+# A state whose reader learned something new: copies read before this moment are read again at once, not a week later.
+ROSTERS_NEW = {"hi": 1798902600}  # 2027-01-02 15:10 UTC (hi_new_members())
+
+
 def rosters(folder, st, force=False):
     path = os.path.join(folder, "photos_roster.json")
     try:
@@ -635,7 +668,7 @@ def rosters(folder, st, force=False):
         local.update(fn(None, folder))
     if st not in ROSTERS:
         return local
-    if old and not force and time.time() - old.get("t", 0) < WEEK:
+    if old and not force and time.time() - old.get("t", 0) < WEEK and old.get("t", 0) > ROSTERS_NEW.get(st, 0):
         return {**old["seats"], **local}
     seats = {}
     for fn in ROSTERS[st]:
