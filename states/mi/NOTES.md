@@ -306,3 +306,9 @@ day, as before).
 - Read here against the official files (17 bills with changes, 4 with none): wholly rewritten SB 596, HB 4420, HB 4162,
   SB 163; trivial HB 4122 (a date), SB 532, SB 686; HB 4180, 4579, 4595, 4808, 4824, 5807, SB 178, 413, 433, 512. And the 65
   texts' words matched a second reading of the same files by Python's HTML parser.
+
+**New members' details from the houses' own lists (2027-01-02).** In a new Legislature's first days the web service lists only
+part of the members (114 on January 2). `fill_from_lists()` in contacts.py takes a missing email, phone, site or party from
+www.house.mi.gov/AllRepresentatives and senate.michigan.gov/senators/all-senators/ (both robots.txt allow them), for the same
+seat and the same person only, and asks them only while something is missing. All 58 were there. Three representatives'
+emails differ between the two (Alexander, Cavitt, Green); the web service's is kept.

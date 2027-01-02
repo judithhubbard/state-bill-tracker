@@ -108,6 +108,64 @@ def senate_committees(people):
     return out
 
 
+def house_list(t):
+    """{"H:2": {name, party, phone, email, url}} from www.house.mi.gov/AllRepresentatives: "Whaley, Rep. Joanna (Democrat)
+    District-2" linked to the member's own site, then the office, phone and email."""
+    out = {}
+    for li in re.findall(r"(?s)<li\b.*?</li>", t):
+        w = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", li)))
+        m = re.search(r"([^,]+), Rep\. (.+?) \((Democrat|Republican)[^)]*\)\s*District-(\d+)", w)
+        mail = re.search(r"mailto:\s*([\w.'-]+@house\.mi\.gov)", li)
+        tel = re.search(r"tel:\+?([\d-]+)", li)
+        url = re.search(r'href="(https?://[^"]+)"', li)
+        if m:
+            out[f"H:{int(m.group(4))}"] = {"name": f"{m.group(2).strip()} {m.group(1).strip()}", "email": mail and mail.group(1),
+                                           "party": {"Democrat": "Democratic"}.get(m.group(3), m.group(3)),
+                                           "phone": phone(tel.group(1)) if tel else None, "url": url and url.group(1).strip()}
+    return out
+
+
+def senate_list(t):
+    """{"S:1": {...}} from senate.michigan.gov's list of senators, whose page holds them as JSON objects."""
+    out = {}
+    for m in re.finditer(r'\{"id":\d+,"firstName":[^{}]*\}', html.unescape(t)):
+        try:
+            x = json.loads(m.group(0))
+        except ValueError:
+            continue
+        if str(x.get("district") or "").isdigit():
+            out[f"S:{int(x['district'])}"] = {"name": text(f"{x.get('firstName')} {x.get('lastName')}"), "email": x.get("email") or None,
+                                              "party": {"D": "Democratic", "R": "Republican"}.get(x.get("party"), ""),
+                                              "phone": phone(x.get("phone")) or None, "url": (x.get("website") or "").strip() or None}
+    return out
+
+
+def fill_from_lists(people):
+    """Members the web service doesn't have yet, from the two houses' own lists of members (2027-01-02: it listed 114 on
+    the new Legislature's second day, and 58 new or moved members had no email or phone, while both houses' sites had
+    every one). Only for a gap, the same seat and the same person; the sites are asked only when there is a gap."""
+    from states import seated
+    lists = {}
+    for h, url, read in (("H", "https://www.house.mi.gov/AllRepresentatives", house_list),
+                         ("S", "https://senate.michigan.gov/senators/all-senators/", senate_list)):
+        if any(s[0] == h and not (p["email"] and p["phone"]) for s, p in people.items()):
+            try:
+                lists.update(read(page(url, ca_bundle())))
+            except Exception as e:  # noqa: BLE001  (never holds the run back)
+                print(f"contacts: {url} not read ({type(e).__name__})")
+    n = 0
+    for s, p in people.items():
+        q = lists.get(s)
+        if not q or (p["email"] and p["phone"]) or not seated.same_member(q["name"], p["name"]):
+            continue
+        n += 1
+        p["email"], p["url"], p["party"] = p["email"] or q["email"], p["url"] or q["url"], p["party"] or q["party"]
+        if q["phone"] and not p["phone"]:
+            p["phone"], p["phones"] = q["phone"], [["Lansing", q["phone"]]]
+    if lists:
+        print(f"contacts: {n} members' details from the houses' own lists ({len(lists)} listed)")
+
+
 def phone(p):
     d = re.sub(r"\D", "", p or "")
     return f"({d[:3]}) {d[3:6]}-{d[6:10]}" if len(d) == 10 else ""
@@ -154,6 +212,7 @@ def build(session):
             p["url"] = q.get("url")
             p["party"] = p["party"] or q.get("party") or ""
     seated.fill_elected("mi", people, session)
+    fill_from_lists(people)
     leaders = {}
     for h, (name, role, _) in P.LEADERS.items():
         hit = next((p for sid, p in people.items() if sid[0] == h and p["key"] == name_key(name)), None)
