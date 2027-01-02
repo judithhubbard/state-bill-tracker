@@ -213,6 +213,9 @@ def api_get(path, k, **q):
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return None
+            if e.code == 400:  # (the request itself is wrong: asking again won't help, so the log says why)
+                print(f"Congress.gov API: {path} refused: {e.read()[:200].decode('utf-8', 'replace')!r}")
+                return None
         except Exception:  # noqa: BLE001
             pass
         time.sleep(5 * (n + 1))
@@ -253,6 +256,8 @@ def recent(congress):
     start = datetime.now(timezone.utc)
     since = st.get("apiSince") or (start - timedelta(days=API_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
     cutoff = (start.date() - timedelta(days=API_DAYS)).isoformat()
+    if "T" not in since:  # (the API refuses a day without a time: below, and docs/data-traps.md, 2027-01-02)
+        since += "T00:00:00Z"
     seen = st.setdefault("apiLatest", {})
     listed = fetched = 0
     offset = 0
@@ -313,6 +318,9 @@ def recent(congress):
         time.sleep(0.4)
     # Read from a little before this run started, so a bill changed while the list was read isn't missed; or, when the
     # run's time ran out, from the last bill read.
+    # (A bill's updateDate is often a day alone; the day is read again from its start, its bills already read skipped.)
+    if last_done and "T" not in last_done:
+        last_done += "T00:00:00Z"
     st["apiSince"] = last_done.replace("+00:00", "Z") if stopped and last_done else \
         (start - timedelta(minutes=15)).strftime("%Y-%m-%dT%H:%M:%SZ")
     old = time.time() - 60 * 86400

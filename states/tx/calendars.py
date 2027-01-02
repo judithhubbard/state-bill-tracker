@@ -99,7 +99,7 @@ def run(folder, tz="America/Chicago"):
     tmp = path + ".tmp"
     json.dump(have, open(tmp, "w"), indent=0)
     os.replace(tmp, path)
-    print(f"calendars: {len(docs)} listed, {n} read, {sum(len(v['bills']) for v in have.values())} bill listings", flush=True)
+    print(f"calendars: {len(docs)} listed, {n} read, {sum(len(v['bills']) for v in have.values() if isinstance(v, dict))} bill listings", flush=True)
 
 
 if __name__ == "__main__":

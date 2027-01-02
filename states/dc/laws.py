@@ -102,6 +102,7 @@ def refresh(period):
             time.sleep(0.25)
             if read % 100 == 0:
                 json.dump(shas, open(state_path, "w"), indent=0)
+    os.makedirs(folder, exist_ok=True)  # (a new Council's first days: neither list exists yet, 2027-01-02)
     json.dump(shas, open(state_path, "w"), indent=0)
     return read
 

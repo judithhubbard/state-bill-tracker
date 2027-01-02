@@ -124,6 +124,9 @@ def fetch(folder, agent):
     today = datetime.now(timezone.utc).date().isoformat()
     read = f"{today} {READER}"
     feed = meta.get("feed") != read
+    # Statements that look like a signing or veto and couldn't be read, {address: {"title", "day"}}, until they can be:
+    # test/data_check.py's check_desk() fails on a new one, so it isn't only a line in the download's log (2027-01-02).
+    unread = meta.setdefault("unread", {})
     new = 0
     for title, url, day in posts(agent, feed):
         got = bills_of(title)
@@ -136,10 +139,14 @@ def fetch(folder, agent):
                 rows = batch_of(_get(url, agent))
             except Exception as x:  # noqa: BLE001
                 print(f"White House statements: {name!r} not read ({type(x).__name__})")
+                unread[url] = {"title": name, "day": day}
                 continue
             said = sum(int(c) for c in COUNTS.findall(name))
             if len(rows) != said or not rows:
                 print(f"White House statements: LOOK: {name!r} gave {len(rows)} bills")
+                unread[url] = {"title": name, "day": day}
+            else:
+                unread.pop(url, None)
             for n, what, on in rows:
                 new += n not in have
                 have[n] = {"what": what, "date": on or day, "url": url, "title": name, "batch": True}
@@ -151,7 +158,9 @@ def fetch(folder, agent):
         if not got:
             if re.search(r"\b(?:signed|veto)", name, re.I) and re.search(r"\b(?:bills?|resolutions?|into law)\b", name, re.I):
                 print(f"White House statements: LOOK: {name!r} may be a signing or veto, not read")
+                unread[url] = {"title": name, "day": day}
             continue
+        unread.pop(url, None)
         what, nums = got
         for n in nums:
             if n not in have:

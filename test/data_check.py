@@ -565,7 +565,8 @@ def check(state):
     P = importlib.import_module(f"states.{state}.profile")
     C = importlib.import_module(f"states.{state}.convert")
     print(f"== {P.STATE_NAME}")
-    loaded = {s: C.load_session(s)[0] for s in importlib.import_module("states.window").shown(P.DATA, C.sessions())}
+    whole = {s: C.load_session(s) for s in importlib.import_module("states.window").shown(P.DATA, C.sessions())}
+    loaded = {s: x[0] for s, x in whole.items()}
     if not loaded:  # (no session's data at all: the District's folder before its first LegiScan download crashed here)
         say(state, "FAIL", "no session's data to check (download missing?)")
         return
@@ -606,6 +607,11 @@ def check(state):
         desk = [r["nums"][0] for r in recs if r.get("ballot") and r["stage"] in (4, 5, 6)]
         if desk:
             say(state, "FAIL", f"{s}: measures for the voters shown at the governor's stages: {desk[:4]}")
+    # (2027-01-02, after Congress, in every state: bills still on the governor's desk past the state's own deadline,
+    # test/desk_check.py. Congress has its own, check_desk().)
+    if state != "us":
+        for level, msg in importlib.import_module("desk_check").check(state, {s: (x[0], x[2]) for s, x in list(whole.items())[-2:]}):
+            say(state, level, msg)
     wording(state, loaded)
     check_caps(state, P, C, loaded)
     check_name_suffix(state, loaded)
@@ -3165,6 +3171,11 @@ def check_desk(state):
         kept = os.path.join(C.folder(c), "whitehouse.json")
         if not os.path.exists(kept):
             continue
+        # (A statement that looks like a signing or veto and couldn't be read: whitehouse.py keeps it until it can. FAIL for
+        # a week, so it's seen and the reader taught, then LOOK: it may be about something else.)
+        for url, u in (json.load(open(kept)).get("_read", {}).get("unread") or {}).items():
+            say(state, "FAIL" if u["day"] >= (date.today() - timedelta(7)).isoformat() else "LOOK",
+                f"{c}th Congress: a White House statement that may be a signing or veto wasn't read: {u['title']!r} ({u['day']}) {url}")
         asof = date.fromtimestamp(os.path.getmtime(kept))
         late = []
         for r in C.load_session(P.session_of_congress(c))[0]:

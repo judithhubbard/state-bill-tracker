@@ -422,6 +422,46 @@ jobs:
         if: ${{ always() }}
         run: python3 tools/session_watch.py
 
+      # Our federal laws against Congress.gov's own list (tools/law_check.py; 2027-01-02, the owner's yes): a bill on that
+      # list that isn't a law here fails the run. Two or three requests.
+      - name: Compare federal laws with Congress.gov's list
+        if: ${{ always() }}
+        timeout-minutes: 8
+        env:
+          CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
+        run: python3 tools/law_check.py
+
+      # New kinds of "couldn't read" lines and crashes in the last day's download logs (tools/log_warnings.py; 2027-01-02,
+      # the owner's yes): each fails the run once, then is listed in the summary while it lasts. What's known is kept in
+      # an Actions cache from day to day.
+      - name: Restore the known log warnings
+        if: ${{ always() }}
+        uses: actions/cache/restore@v4
+        with:
+          path: .log-warnings
+          key: log-warnings-${{ github.run_id }}
+          restore-keys: log-warnings-
+      - name: Look for new warnings in the downloads' logs
+        id: logwarnings
+        if: ${{ always() }}
+        timeout-minutes: 8
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/log_warnings.py
+      - name: Keep the known log warnings
+        if: ${{ always() && steps.logwarnings.conclusion != 'skipped' && hashFiles('.log-warnings/seen.json') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .log-warnings
+          key: log-warnings-${{ github.run_id }}
+      - name: Drop older copies of the known log warnings
+        if: ${{ always() && steps.logwarnings.conclusion != 'skipped' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 tools/prune_caches.py log-warnings- "log-warnings-${{ github.run_id }}"
+
       # The statistics on the LIVE site against themselves (tools/stats_check.py; 2026-12-22, the owner's yes): the past
       # sessions' laws the same in Outcomes by session, the Odds and Timing charts and /compare/, and each finished
       # session's numbers the same as yesterday's (snapshots in .stats-audit/, an Actions cache, as the contacts audit's;

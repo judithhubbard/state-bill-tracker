@@ -1506,8 +1506,19 @@ it passed them over, and 72 (H.R. 2306 among them) still showed "On the Presiden
 Congress's record had "Signed by President.": convert.py waited for the law number, which comes days to weeks later. A
 signature alone now makes it a law. It now reads such a statement's page (`batch_of()`), and prints LOOK when a page gives a different number
 of bills than its title, or a title looks like a signing it can't read. Most of these pages don't say the day signed, so the
-step says "announced by the White House this day". **Check:** data_check.py's `check_desk()`.
+step says "announced by the White House this day". **Checks:** data_check.py's `check_desk()`, which also fails for a week
+on a statement that looks like a signing or veto and couldn't be read (whitehouse.json's `_read.unread`); and
+`tools/law_check.py`, daily in publish.yml: every law on Congress.gov's own list must be a law here, with its number.
 
 Also: H.R. 2280 of the 119th, never out of committee, had "Presented to President" in GovInfo's file (a clerk's slip,
 since taken off Congress.gov). A bill neither house passed isn't taken as presented. When scanning BILLSTATUS files for a
 line, read the bill's own `<actions>`: related bills' latest actions are in the same file.
+
+## Congress's newest actions refused for a day (2027-01-02)
+
+states/us/fetch.py's recent() saves where the next run should start; when a run's time ran out it saved the last bill's
+updateDate, which is often a day alone ("2026-12-26"), and the Congress.gov API refuses a start without a time (HTTP 400).
+Every run from 2027-01-01 21:30 UTC failed the same way and said only "the bill list failed", so Congress's actions came a
+day or more late, from GovInfo alone. The start now always has a time, and a refused request prints the API's reason. The
+same day D.C.'s law reader crashed on the new Council Period's first day (no folder yet), and Texas's calendars said
+"failed (TypeError)" after saving correctly. **Check:** tools/log_warnings.py, daily in publish.yml.

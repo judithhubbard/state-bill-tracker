@@ -201,6 +201,7 @@ data/dc/*
 # The contacts audit's snapshots (tools/contacts_audit.py; kept in an Actions cache).
 .contacts-audit/
 .stats-audit/
+.log-warnings/
 data/nyc/*
 !data/nyc/district_towns.json
 !data/nyc/district_names.json

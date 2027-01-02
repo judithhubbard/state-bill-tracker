@@ -60,6 +60,15 @@ Moved from CLAUDE.md (2026-12-02), word for word. Each paragraph: what was built
     main page within 3 days (counted from January 1 for one that convenes in December, as the main page follows the
     calendar year: California's December 7). Fails otherwise; notes a session whose first day isn't known, or that opens
     within 21 days and isn't on the site yet. `WATCH_TODAY=2027-01-15` tries another day. Replaces the January list by hand.
+  - *Bills past the governor's deadline* (`test/desk_check.py`, in data_check.py; 2027-01-02, the owner's ok): a bill still
+    on the desk more than 10 days after the state's own deadline (profile.js's `govDeadline()`), as of its last download:
+    a LOOK, a failure at five. A state that posts outcomes late goes in `SLOW` there, with its reason.
+  - *Federal laws against Congress.gov's list* (`tools/law_check.py`, daily in publish.yml; 2027-01-02, the owner's ok):
+    a bill on that list that isn't a law here, or has another number, fails.
+  - *New warnings in the download logs* (`tools/log_warnings.py`, daily in publish.yml; 2027-01-02, the owner's yes): a
+    download that can't read something says so in its log and goes on. A new kind of such line fails the run once, if it's
+    a crash or in each of the job's last three runs; then the run's summary lists it while it lasts, and it fails again
+    after 30 days. Its first reading found Congress's and D.C.'s failures below (docs/data-traps.md).
   - *Who's in office daily in January* (office-check.yml): daily from January 1 to February 15, weekly otherwise.
   - *Links to other sites* (`tools/links_check.py`, links-check.yml, Tuesdays): a sample changing weekly of each place's
     legislature bill pages (the bill page's sameAs) and members' official pages, contact forms and photos (the list part's
