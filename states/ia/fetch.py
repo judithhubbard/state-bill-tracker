@@ -121,6 +121,10 @@ PDFTOTEXT = shutil.which("pdftotext")
 # saved and a summary printed, rather than be cut off silently mid-request.
 START = time.time()
 BUDGET = max(0.0, float(os.environ.get("FETCH_MINUTES") or 0) - 5) * 60
+# Once there's a first copy, a run takes at most this long: the other states' publish waits for it, and the site isn't asked
+# for hours at a time (2027-01-02: 1,022 requests in 105 minutes, the bot check not stopping it for once).
+if BUDGET and os.path.exists(os.path.join(DATA, "last_checked")):
+    BUDGET = min(BUDGET, 25 * 60)
 FAILS = Counter()  # why requests failed, for the summary
 STATS = Counter()  # what was read, for the summary
 LAST = [0.0]  # when the last answer ended
@@ -1023,8 +1027,8 @@ def main():
             folder = os.path.join(DATA, str(first_year(ga)))
             if not out_of_time():
                 enrolled(ga, folder, states[ga])
-            if not out_of_time():
-                roll_calls(ga, folder, states[ga])
+            # (Not roll_calls(): the converter takes floor votes from the journals, 2026-12-18, and never read these PDFs,
+            # over half of them unreadable; 2027-01-02, the first run the bot check didn't stop asked for 1,000 of them.)
             if not out_of_time():
                 journals(ga, folder, states[ga])
             save(states[ga], os.path.join(folder, "state.json"))

@@ -217,3 +217,6 @@ MEYER" / "Meyer, A"); 2025-26 built from the lists alone: 2,758 records, 370 law
 the next General Assembly's first year begins, and fetch.py's members() no longer asks for its pages: from January 1 the
 download failed in every run (only Open States' changing list was left) and its requests went to old member pages until the
 bot check. The 92nd's members come once the Legislature lists them (`members?ga=92`, asked each run).
+
+**Floor-vote PDFs no longer asked for; runs of 25 minutes at most (2027-01-02).** The first run the bot check didn't stop read 468 roll-call
+PDFs of 1,022 requests in 105 minutes; the converter never used them (floor votes come from the journals).
