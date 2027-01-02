@@ -649,11 +649,11 @@ def wv_legislators(get_, folder=None):
 # The legislature's own roster pages, one request each, read weekly into photos_roster.json (seat -> url, or
 # [url, name] for a list whose seats may have changed hands: used only for the member of that name): for the newest
 # contacts, preferred to Open States' when the photo answers.
-ROSTERS = {"ok": [ok_house], "fl": [fl_senate], "hi": [hi_legislators], "id": [id_membership], "mi": [mi_senate],
+ROSTERS = {"ok": [ok_house], "fl": [fl_senate], "hi": [hi_legislators], "id": [id_membership],
            "me": [me_house, me_senate_dems, me_senate_gop],
            "ct": [ct_house_dems, ct_house_gop, ct_senate_dems, ct_senate_gop],
            "co": [co_house_gop, co_house_dems, co_senate_dems], "tn": [tn_house_gop, tn_house_dems, tn_senate_gop],
-           "mi": [mi_house_dems, mi_house_gop], "mo": [mo_senate], "nv": [nv_legislators], "nh": [nh_senate],
+           "mi": [mi_house_dems, mi_house_gop, mi_senate], "mo": [mo_senate], "nv": [nv_legislators], "nh": [nh_senate],
            "wv": [wv_legislators], "in": [in_senate_gop, in_senate_dems]}
 # The states whose pattern or roster only fills gaps: a member's official photo from Open States that still answers stays.
 FILL = {"ak", "co", "ga", "ma", "mi", "mo", "nc", "nv", "tn", "wi", "wv"}
@@ -670,7 +670,7 @@ LOCAL_ROSTERS = {"de": [de_caucuses], "nyc": [nyc_council], "chi": [nyc_council]
 
 
 # A state whose reader learned something new: copies read before this moment are read again at once, not a week later.
-ROSTERS_NEW = {"hi": 1798902600}  # 2027-01-02 15:10 UTC (hi_new_members())
+ROSTERS_NEW = {"hi": 1798902600, "mi": 1798918327}  # 2027-01-02 (hi_new_members(), mi_senate())
 
 
 def rosters(folder, st, force=False):
