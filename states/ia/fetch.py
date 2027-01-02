@@ -749,6 +749,10 @@ def members(ga):
     last = load(path) or {}
     if last and not last.get("missing") and (ga < ga_of(YEAR) or not stale(last.get("read"))):
         return
+    # One that's over isn't asked for again, even with pages never read: many of them fail now, three tries each, and
+    # every run from 2027-01-01 spent its requests on them until the bot check stopped it.
+    if len(last.get("members") or []) >= 140 and ga < ga_of(YEAR):
+        return
     os.makedirs(os.path.join(folder, "pages"), exist_ok=True)
     rows = []
     for house in ("house", "senate"):

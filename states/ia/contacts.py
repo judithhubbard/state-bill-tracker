@@ -99,10 +99,23 @@ def build(session):
 
 def main(sessions):
     for session in sessions:
+        path = os.path.join(P.DATA, f"contacts_{session}.json")
+        # A General Assembly that's over keeps its last whole list. Built again, it would come from Open States' list of
+        # today's members (there's no list of the new one yet), which closes the old terms on January 1, adds the new
+        # members over the next days and has no page links or committees (2027-01-02: 110 members, and every run since
+        # January 1 had failed over it, so Iowa's "updated" time stood still). Noted as check_site.py reads it.
+        last = C.load(path, {}) or {}
+        if session < C.current_session() and len(last.get("people") or {}) >= 140:
+            today = datetime.now(ZoneInfo(P.TIMEZONE)).date().isoformat()
+            last["kept"] = {"checked": today, "since": (last.get("kept") or {}).get("since") or today,
+                            "why": "the General Assembly is over and the new one's member list isn't posted yet"}
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(last, f, indent=1, ensure_ascii=False)
+            print(f"contacts {session}: the General Assembly is over; its member list is kept")
+            continue
         out = build(session)
         if len(out["people"]) < 140:
             raise SystemExit(f"only {len(out['people'])} legislators; kept the last contacts")
-        path = os.path.join(P.DATA, f"contacts_{session}.json")
         with open(path, "w", encoding="utf-8") as f:
             json.dump(out, f, indent=1, ensure_ascii=False)
         ppl = out["people"].values()

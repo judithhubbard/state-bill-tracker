@@ -212,3 +212,8 @@ request a run, data/ia/<year>/all_bills.json) with the Disposition of Bills' las
 history pages' (2,501 and 3,048 bills), the lead sponsor the same but for name forms the seat matching already reads ("A.
 MEYER" / "Meyer, A"); 2025-26 built from the lists alone: 2,758 records, 370 laws, as from the pages.
 
+
+**An ended General Assembly's member list is kept (2027-01-02).** contacts.py no longer rewrites contacts_<session>.json once
+the next General Assembly's first year begins, and fetch.py's members() no longer asks for its pages: from January 1 the
+download failed in every run (only Open States' changing list was left) and its requests went to old member pages until the
+bot check. The 92nd's members come once the Legislature lists them (`members?ga=92`, asked each run).

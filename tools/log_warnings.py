@@ -23,7 +23,7 @@ SEEN = os.path.join(HERE, ".log-warnings", "seen.json")
 REPO = os.environ.get("GITHUB_REPOSITORY", "judithhubbard/state-bill-tracker")
 STEADY, REMIND, FORGET = 3, 30, 10
 SAYS = re.compile(r"(?-i:\bLOOK\b)|\bnot read\b|couldn't|could not|\bunread(?:able)?\b|not parsed|\bfailed\b|didn't answer|"
-                  r"\brefused\b|gave up|timed out|^Traceback|^\w*(?:Error|Exception)\b", re.I)
+                  r"^##\[error\]|\brefused\b|gave up|timed out|^Traceback|^\w*(?:Error|Exception)\b", re.I)
 CRASH = re.compile(r"^Traceback|^(?:\w+\.)*\w*(?:Error|Exception): |\b(?:Type|Key|Name|Attribute|Index|Value|FileNotFound|Assertion|"
                    r"UnboundLocal|ZeroDivision)Error\b")
 # Not warnings: a count of none, work already done, and the runner's own lines.
