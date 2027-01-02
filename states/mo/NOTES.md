@@ -257,3 +257,6 @@ In the light files, from the House's past exports and the Senate's pages. Bills 
 26/1 (SB 5, abortion); September 2018 4/2; 2019 36/1; 2020 first 90/2 and second 7/1; 2021 13/1; 2022 42/2 (SB 3, the income
 tax cut). May 2018's, which the houses called themselves, has no bills in either export, only the budget bills the House
 site lists again. The House site's page codes are S1, S2; its "S1" of 2018 is that May session, so September's is "S2".
+- **Old files that never come (2027-01-02):** the Senate answers some past years' committees and minutes with HTTP 500, and
+  six of 2023's House summaries aren't PDFs. A year that is over asks for them again once a week (fetch.py's `waiting()`;
+  the summaries after three failed runs), not every two hours; the last copies stay.

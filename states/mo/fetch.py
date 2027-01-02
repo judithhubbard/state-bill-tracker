@@ -521,6 +521,7 @@ def summaries(year):
         return
     state = load_state(year, "house")
     done = state.setdefault("summaries", {})
+    failed = state.setdefault("summaries_failed", {})  # {bill: [address, runs it failed in, the last day]}
     wanted = {}
     for f in sorted(os.listdir(base)):
         links = re.findall(r"<SummaryTextLink>\s*([^<]+?)\s*</SummaryTextLink>", read_text(os.path.join(base, f)))
@@ -528,6 +529,8 @@ def summaries(year):
         if links:
             wanted[f[:-4]] = HOUSE + links[-1][len(HOUSE):]
     todo = [k for k, u in wanted.items() if done.get(k) != u or not os.path.exists(folder(year, "house", "summaries", k + ".txt"))]
+    # (An address that gave no PDF in three runs: waiting().)
+    todo = [k for k in todo if not (k in failed and failed[k][0] == wanted[k] and failed[k][1] >= 3 and waiting(year, failed[k][2]))]
     if not todo:
         return
     log(f"{year} House summaries: {len(wanted)} bills with one; {len(todo)} to read")
@@ -538,7 +541,11 @@ def summaries(year):
         body = request(wanted[k], f"{year} House summary {k}", must=b"%PDF", binary=True)
         t = pdf_text(body)
         if t is None:
+            if not out_of_time():
+                was = failed.get(k) or ["", 0, ""]
+                failed[k] = [wanted[k], (was[1] if was[0] == wanted[k] else 0) + 1, TODAY.isoformat()]
             continue
+        failed.pop(k, None)
         save_text(t, folder(year, "house", "summaries", k + ".txt"))
         done[k] = wanted[k]
         got += 1
@@ -678,12 +685,20 @@ def senate_year(year):
     save_state(year, "senate", sen)
 
 
+def waiting(year, tried):
+    """A past year's pages that failed are asked for again once a week, not every run: the Senate answers some old
+    committees with an error for good, and one of them had the year's whole list read again every two hours (2027-01-02:
+    181 requests and 12 minutes a run)."""
+    return bool(tried) and not live(year) and tried > (TODAY - timedelta(days=MEMBER_DAYS)).isoformat()
+
+
 def committees(year, sen):
     """The year's Senate committees and their members: read once for a past year, weekly for a live one."""
     last = sen.get("committees") or ""
     if last and (not live(year) or last >= (TODAY - timedelta(days=MEMBER_DAYS)).isoformat()):
         return
-    if out_of_time():
+    if out_of_time() or (waiting(year, sen.get("committees_tried"))
+                         and os.path.exists(folder(year, "senate", "committees.json"))):
         return
     home = request(f"{SENATE}/Committees", "Senate committees", must=b"CommitteeGroup")
     types = sorted(set(re.findall(r"CommitteeGroup\?type=(\d+)", home or "")), key=int) or ["1", "2", "5", "8"]
@@ -720,6 +735,8 @@ def committees(year, sen):
             members.append({"name": html.unescape(full).strip(), "house": "S" if house == "Senator" else "H",
                             "short": html.unescape(short).strip(), "role": html.unescape(role).strip()})
         out.append(dict(c, name=text(name.group(1)) if name else "", members=members))
+    if not ok and out and not out_of_time():  # (none read at all is an outage: asked again next run)
+        sen["committees_tried"] = TODAY.isoformat()
     if not ok and os.path.exists(folder(year, "senate", "committees.json")):
         log(f"{year} Senate committees: {len(out)} of {len(found)} read; kept the last list")
         return
@@ -743,8 +760,8 @@ def committee_votes(year, sen):
     listed_path = folder(year, "senate", "committee_votes.json")
     listed = load(listed_path, {}) or {}
     last = sen.get("minutes") or ""
-    if not last or (live(year) and last < (TODAY - timedelta(days=1 if in_session() else MEMBER_DAYS)).isoformat()):
-        ok = True
+    if (not last and not waiting(year, sen.get("minutes_tried"))) or (last and live(year) and last < (TODAY - timedelta(days=1 if in_session() else MEMBER_DAYS)).isoformat()):
+        ok, read = True, 0
         for cid in sorted(ids, key=int):
             if out_of_time():
                 return
@@ -753,11 +770,14 @@ def committee_votes(year, sen):
             if page is None:
                 ok = False
                 continue
+            read += 1
             for vid in re.findall(rf"handler=BillVoteReport&(?:amp;)?year={year}&(?:amp;)?voteId=(\d+)&(?:amp;)?src=Votes\b", page):
                 listed[vid] = int(cid)
         save(listed, listed_path)
         if ok:
             sen["minutes"] = TODAY.isoformat()
+        elif read and not out_of_time():
+            sen["minutes_tried"] = TODAY.isoformat()
     out = folder(year, "senate", "committee_votes")
     todo = [v for v in sorted(listed, key=int) if not os.path.exists(os.path.join(out, f"{v}.txt"))]
     if not todo:
