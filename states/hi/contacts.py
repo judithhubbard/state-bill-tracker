@@ -407,6 +407,41 @@ def sitting(session):
                         "the Office of Elections' 2026 results, the holdover senators and the PAR's directory")
 
 
+def ended(session):
+    """A Legislature that has ended keeps its member list as it stood: written again from the list of today's legislators
+    (until 2027-01-01), it took today's date, so its votes lost their seats (seated.own_time()), and it would have named
+    the next Legislature's members. A 2025 file written since is put back with its own members (members_2025.json), its
+    contact details kept where the member is the same. False when there is no list yet: built as before."""
+    from states.legiscan_convert import of_its_time
+    from states.seated import same_member
+    path = os.path.join(P.DATA, f"contacts_{session}.json")
+    try:
+        d = json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    if not d.get("people"):
+        return False
+    own = os.path.join(os.path.dirname(os.path.abspath(__file__)), f"members_{session}.json")
+    if of_its_time(d, session) or not os.path.exists(own):
+        print(f"contacts {session}: the Legislature has ended; its member list is kept")
+        return True
+    people, back = {}, 0
+    for sid, (name, party, family) in json.load(open(own, encoding="utf-8"))["members"].items():
+        p = d["people"].get(sid)
+        if not p or not same_member(p.get("name") or "", name):
+            back += 1
+            p = {"name": name, "key": name_key(name), "id": None, "party": party, "email": None, "form": None, "phone": None,
+                 "phones": [], "url": None, "image": None, "office": "", "position": None,
+                 "places": f"District {sid.split(':')[1]}", "dataName": family}
+        people[sid] = p
+    d["people"], d["fetched"] = people, f"{session + 1}-12-31 00:00"
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(d, f, indent=1, ensure_ascii=False)
+    os.replace(path + ".tmp", path)
+    print(f"contacts {session}: the Legislature's own member list put back ({back} members who had been replaced)")
+    return True
+
+
 def main(sessions):
     import balance
     from datetime import date
@@ -414,6 +449,8 @@ def main(sessions):
     if balance.in_office_from("hi", nxt) <= date.today() and len(sys.argv) == 1:
         sitting(nxt)  # the next Legislature's members, sitting from election day, before its first bills
     for session in sessions:
+        if session + 1 < datetime.now(ZoneInfo(P.TIMEZONE)).year and ended(session):
+            continue
         out = build(session)
         if len(out["people"]) < 70:
             raise SystemExit(f"only {len(out['people'])} legislators; kept the last contacts")

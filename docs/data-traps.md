@@ -1485,6 +1485,10 @@ in its time keeps its seats (`seated.own_time()`). New Jersey's converter still 
 is January 2028). **Check:** data_check.py's "left as names, not seats" and "aren't tied to a seat", which found it; they
 had failed on the owner's computer that morning and were taken for old data: read them.
 
+Hawaii's stayed untied after that: its contacts.py wrote every session's list again on each run, from today's
+legislators, so the 2025-26 list was dated 2027. An ended Legislature's list is now kept as it stood (`ended()`), and a
+2025 list written since is put back from states/hi/members_2025.json.
+
 Washington's service listed 121 of 146 members' emails and phones on January 1: a returning member keeps last session's
 (states/wa/contacts.py). **Check:** the contacts audit.
 

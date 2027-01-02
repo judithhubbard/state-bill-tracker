@@ -1,0 +1,385 @@
+{
+"about": "Hawaii's members of the 2025-26 Legislature, as its member list stood on November 15, 2026: {seat: [name, party, family name]}. states/hi/contacts.py puts them back in contacts_2025.json if that file was written again after the Legislature ended.",
+"members": {
+"H:24": [
+"Adrian Tam",
+"Democratic",
+"Tam"
+],
+"H:46": [
+"Amy Perruso",
+"Democratic",
+"Perruso"
+],
+"H:22": [
+"Andrew Garrett",
+"Democratic",
+"Garrett"
+],
+"S:6": [
+"Angus McKelvey",
+"Democratic",
+"McKelvey"
+],
+"S:16": [
+"Brandon Elefante",
+"Democratic",
+"Elefante"
+],
+"S:23": [
+"Brenton Awa",
+"Republican",
+"Awa"
+],
+"S:11": [
+"Carol Fukunaga",
+"Democratic",
+"Fukunaga"
+],
+"S:25": [
+"Chris Lee",
+"Democratic",
+"Lee"
+],
+"H:45": [
+"Chris Muraoka",
+"Republican",
+"Muraoka"
+],
+"H:3": [
+"Chris Todd",
+"Democratic",
+"Todd"
+],
+"H:35": [
+"Cory Chun",
+"Democratic",
+"Chun"
+],
+"H:28": [
+"Cov Ratcliffe",
+"Democratic",
+"Ratcliffe"
+],
+"H:36": [
+"Daisy Hartsfield",
+"Democratic",
+"Hartsfield"
+],
+"S:18": [
+"Danielle Bass",
+"Democratic",
+"Bass"
+],
+"H:44": [
+"Darius Kila",
+"Democratic",
+"Kila"
+],
+"H:8": [
+"David Tarnas",
+"Democratic",
+"Tarnas"
+],
+"H:41": [
+"David Alcos",
+"Republican",
+"Alcos"
+],
+"H:17": [
+"Dee Morikawa",
+"Democratic",
+"Morikawa"
+],
+"H:26": [
+"Della Belatti",
+"Democratic",
+"Belatti"
+],
+"H:42": [
+"Diamond Garcia",
+"Republican",
+"Garcia"
+],
+"S:14": [
+"Donna Kim",
+"Democratic",
+"Kim"
+],
+"S:17": [
+"Donovan Dela Cruz",
+"Democratic",
+"Dela Cruz"
+],
+"S:3": [
+"Dru Kanuha",
+"Democratic",
+"Kanuha"
+],
+"H:39": [
+"Elijah Pierick",
+"Republican",
+"Pierick"
+],
+"H:14": [
+"Elle Cochran",
+"Republican",
+"Cochran"
+],
+"H:32": [
+"Garner Shimizu",
+"Republican",
+"Shimizu"
+],
+"S:15": [
+"Glenn Wakai",
+"Democratic",
+"Wakai"
+],
+"H:34": [
+"Gregg Takayama",
+"Democratic",
+"Takayama"
+],
+"H:4": [
+"Greggor Ilagan",
+"Democratic",
+"Ilagan"
+],
+"S:4": [
+"Tim Richards",
+"Democratic",
+"Richards"
+],
+"H:29": [
+"Ikaika Hussey",
+"Democratic",
+"Hussey"
+],
+"H:23": [
+"Ikaika Olds",
+"Democratic",
+"Olds"
+],
+"H:21": [
+"Jackson Sayama",
+"Democratic",
+"Sayama"
+],
+"S:24": [
+"Jarrett Keohokalole",
+"Democratic",
+"Keohokalole"
+],
+"H:5": [
+"Jeanné Kapela",
+"Democratic",
+"Kapela"
+],
+"H:27": [
+"Jenna Takenouchi",
+"Democratic",
+"Takenouchi"
+],
+"H:18": [
+"Joe Gedeon",
+"Republican",
+"Gedeon"
+],
+"S:2": [
+"Joy San Buenaventura",
+"Democratic",
+"San Buenaventura"
+],
+"H:40": [
+"Julie Reyes Oda",
+"Republican",
+"Reyes Oda"
+],
+"H:9": [
+"Justin Woodson",
+"Democratic",
+"Woodson"
+],
+"H:43": [
+"Kanani Souza",
+"Republican",
+"Souza"
+],
+"S:13": [
+"Karl Rhoads",
+"Democratic",
+"Rhoads"
+],
+"H:25": [
+"Kim Coco Iwamoto",
+"Democratic",
+"Iwamoto"
+],
+"H:6": [
+"Kirstin Kahaloa",
+"Democratic",
+"Kahaloa"
+],
+"S:20": [
+"Kurt Fevella",
+"Republican",
+"Fevella"
+],
+"H:12": [
+"Kyle Yamashita",
+"Democratic",
+"Yamashita"
+],
+"H:38": [
+"Lauren Matsumoto",
+"Republican",
+"Matsumoto"
+],
+"S:10": [
+"Les Ihara",
+"Democratic",
+"Ihara"
+],
+"H:31": [
+"Linda Ichiyama",
+"Democratic",
+"Ichiyama"
+],
+"H:48": [
+"Lisa Kitagawa",
+"Democratic",
+"Kitagawa"
+],
+"H:51": [
+"Lisa Marten",
+"Democratic",
+"Marten"
+],
+"S:1": [
+"Lorraine Inouye",
+"Democratic",
+"Inouye"
+],
+"H:16": [
+"Luke Evslin",
+"Democratic",
+"Evslin"
+],
+"S:7": [
+"Lynn DeCoite",
+"Democratic",
+"DeCoite"
+],
+"H:13": [
+"Mahina Poepoe",
+"Democratic",
+"Poepoe"
+],
+"H:19": [
+"Mark Hashem",
+"Democratic",
+"Hashem"
+],
+"H:1": [
+"Matthias Kusch",
+"Democratic",
+"Kusch"
+],
+"S:21": [
+"Mike Gabbard",
+"Democratic",
+"Gabbard"
+],
+"H:50": [
+"Mike Lee",
+"Democratic",
+"Lee"
+],
+"H:15": [
+"Nadine Nakamura",
+"Democratic",
+"Nakamura"
+],
+"H:7": [
+"Nicole Lowen",
+"Democratic",
+"Lowen"
+],
+"S:19": [
+"Rachele Lamosao",
+"Democratic",
+"Lamosao"
+],
+"S:8": [
+"Ron Kouchi",
+"Democratic",
+"Kouchi"
+],
+"H:33": [
+"Sam Kong",
+"Democratic",
+"Kong"
+],
+"S:22": [
+"Samantha DeCorte",
+"Republican",
+"DeCorte"
+],
+"H:49": [
+"Scot Matayoshi",
+"Democratic",
+"Matayoshi"
+],
+"H:47": [
+"Sean Quinlan",
+"Democratic",
+"Quinlan"
+],
+"S:12": [
+"Sharon Moriwaki",
+"Democratic",
+"Moriwaki"
+],
+"H:30": [
+"Shirley Templo",
+"Democratic",
+"Templo"
+],
+"S:9": [
+"Stanley Chang",
+"Democratic",
+"Chang"
+],
+"H:2": [
+"Sue Lee Loy",
+"Democratic",
+"Lee Loy"
+],
+"H:11": [
+"Terez Amato",
+"Democratic",
+"Amato"
+],
+"H:20": [
+"Tina Grandinetti",
+"Democratic",
+"Grandinetti"
+],
+"H:37": [
+"Trish La Chica",
+"Democratic",
+"La Chica"
+],
+"S:5": [
+"Troy Hashimoto",
+"Democratic",
+"Hashimoto"
+],
+"H:10": [
+"Tyson Miyake",
+"Democratic",
+"Miyake"
+]
+}
+}

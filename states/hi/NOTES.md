@@ -260,3 +260,6 @@ Record any answer in notes/data-requests.md.
   Matsumoto ...), 9 phones the PAR directory lacked (the members leaving in 2027: Cochran, Gedeon, Sayama, Belatti,
   Shimizu, Pierick, Ihara, Rhoads, Fevella), Sue Lee Loy's email as the Legislature writes it (repkeohokapuleeloy@), and 10
   members' page links that pointed at 2019 addresses.
+
+**An ended Legislature's member list is kept (2027-01-01).** contacts.py no longer rewrites contacts_<session>.json once the
+session's second year is over (`ended()`); members_2025.json is the 2025-26 list as of November 15, 2026, to repair one written since.
