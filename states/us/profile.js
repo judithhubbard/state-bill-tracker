@@ -24,7 +24,7 @@ const STATE = {
     if (m) return `Passed the ${m[1][0] + m[1].slice(1).toLowerCase()}` + (short || !m[2] ? "" : `: ${m[2].replace(/^Passed (?:House|Senate) /, "")}`);
     m = t.match(/^FAILED IN THE (HOUSE|SENATE)(?:: (.*))?$/);
     if (m) return `Failed in the ${m[1][0] + m[1].slice(1).toLowerCase()}` + (short || !m[2] ? "" : `: ${m[2]}`);
-    if (t === "SIGNED BY THE PRESIDENT") return "Signed by the President";
+    if (/^SIGNED BY THE PRESIDENT/.test(t)) return t.replace(/^SIGNED BY THE PRESIDENT/, "Signed by the President");
     if (/^VETOED by the President/.test(t)) return t.replace(/^VETOED/, "Vetoed");
     // (A committee discharged by petition didn't approve the bill: senators' petition took it out, as the Congressional
     // Review Act allows. S.J.Res. 204 of the 119th, 2026-12-05.)

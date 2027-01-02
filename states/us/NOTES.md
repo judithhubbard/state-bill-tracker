@@ -291,3 +291,8 @@ Moved from CLAUDE.md (2026-11-19). Shared conventions, the data traps list and t
 - **Companions' votes (2026-12-06).** A paired record's votes of the bill that isn't the lead carry its number (vote[9],
   states/twins.py's `of_bill()`), committee votes too: "S 1872: Approved by the Senate Commerce ...". The floor votes said
   it in their motion before ("on passage of S 1872").
+- **The White House's statements (2026-12-17; batches 2027-01-02):** `states/us/whitehouse.py` reads signings and vetoes from
+  whitehouse.gov's statements, used until Congress's record has its own line. A title with only a count is read from its
+  page (docs/data-traps.md, "Signed bills left on the President's desk"). Until March 1 of a new Congress's first year the
+  statements are kept for the Congress just ended too; bill numbers start over, so convert.py takes one only for a bill sent
+  to the President by the statement's day. Raise `READER` there when it learns a new title: the whole feed is read again.

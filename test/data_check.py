@@ -3149,6 +3149,41 @@ def recorded(recs, h, k):
     return _RECORDED[key]
 
 
+def check_desk(state):
+    """Congress: bills still "on the President's desk" well past his 10 days (Sundays not counted), as of the last
+    download (2027-01-02: 72 signed on December 30, announced under a title with only a count, whitehouse.py's
+    batch_of()). A signature can take a few days to reach Congress's record: LOOK, and FAIL at 5 bills over 3 days late."""
+    if state != "us":
+        return
+    from states.us import convert as C
+    from states.us import profile as P
+    congress = max(C.CONGRESSES)
+    for c in (congress - 1, congress):
+        kept = os.path.join(C.folder(c), "whitehouse.json")
+        if not os.path.exists(kept):
+            continue
+        asof = date.fromtimestamp(os.path.getmtime(kept))
+        late = []
+        for r in C.load_session(P.session_of_congress(c))[0]:
+            sent = [str(d)[:10] for x in r["vers"] for d, a in x["actions"] if a.startswith("Presented to the President")]
+            if r["stage"] != 4 or not sent:
+                continue
+            d, n = date.fromisoformat(min(sent)), 0
+            while n < 10:
+                d += timedelta(1)
+                n += d.weekday() != 6
+            if d < asof:
+                late.append(((asof - d).days, r["nums"][0]))
+        old = [x for x in late if x[0] > 3]
+        signed = [r["nums"][0] for r in C.load_session(P.session_of_congress(c))[0] if r["stage"] == 4
+                  and any(re.match(r"SIGNED BY THE PRESIDENT", a) for x in r["vers"] for _, a in x["actions"])]
+        if signed:
+            say(state, "FAIL", f"{c}th Congress: {len(signed)} bills the President signed still shown on the desk: {signed[:12]}")
+        if late:
+            say(state, "FAIL" if len(old) >= 5 else "LOOK", f"{c}th Congress: {len(late)} bills on the President's desk past the "
+                f"10 days, no outcome known ({len(old)} by more than 3 days): {[n for _, n in sorted(late, reverse=True)][:12]}")
+
+
 def main():
     for state in (sys.argv[1:] or STATES):
         check(state)
@@ -3156,6 +3191,7 @@ def main():
         check_balance(state)
         check_light(state)
         check_rules(state)
+        check_desk(state)
     print(f"\n{len(fails)} problem(s)" + ("".join(f"\n- {f}" for f in fails) if fails else ""))
     sys.exit(1 if fails else 0)
 

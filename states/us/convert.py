@@ -126,6 +126,12 @@ def raw_bills(congress):
 _WH = {}
 
 
+def wh_note(text):
+    """Where a White House action comes from; a batch statement may not say which day it was done, only announce it."""
+    return (" (announced by the White House this day; Congress's record doesn't show it yet)" if text.endswith("Announced this day.")
+            else " (the White House's statement; Congress's record doesn't show it yet)")
+
+
 def white_house(congress, num, b):
     """The White House's statement of a signing or veto (states/us/whitehouse.py: data/us/<congress>/whitehouse.json),
     added as the President's action while Congress's record doesn't have one yet, for a bill presented to the President
@@ -141,13 +147,17 @@ def white_house(congress, num, b):
     if not w or acts is None:
         return
     texts = [a.findtext("text") or "" for a in acts]
-    if not any(t.startswith("Presented to President") for t in texts):
+    # (Sent to the President by the day of the statement: bill numbers start over with each Congress, and a statement
+    # doesn't say which Congress its bills are from.)
+    sent = [a.findtext("actionDate") or "" for a in acts if (a.findtext("text") or "").startswith("Presented to President")]
+    if not sent or min(sent) > w["date"]:
         return
     if any(re.match(r"(?:Signed by President|Vetoed by President|Pocket Vetoed by President|Became (?:Public|Private) Law)", t) for t in texts):
         return
     it = ET.Element("item")
     for tag, val in (("actionDate", w["date"]), ("actionCode", ""), ("type", "President"),
-                     ("text", "Vetoed by President." if w["what"] == "vetoed" else "Signed by President.")):
+                     ("text", ("Vetoed by President." if w["what"] == "vetoed" else "Signed by President.")
+                      + (" Announced this day." if w.get("posted") else ""))):
         ET.SubElement(it, tag).text = val
     ET.SubElement(ET.SubElement(it, "sourceSystem"), "name").text = "White House"
     acts.insert(0, it)  # (newest first, as the file lists them)
@@ -1385,7 +1395,7 @@ def record(congress, p, b):
             if a["src"] == "W":
                 # (The White House's statement, white_house(): a law, its number not yet known.)
                 law, law_kind = True, law_kind or "Public"
-                add(d, "G", "SIGNED BY THE PRESIDENT (the White House's statement; Congress's record doesn't show it yet)", "signed")
+                add(d, "G", "SIGNED BY THE PRESIDENT" + wh_note(t), "signed")
             else:
                 add(d, "G", "SIGNED BY THE PRESIDENT", "signed")
             continue
@@ -1402,7 +1412,7 @@ def record(congress, p, b):
             continue
         if t.startswith("Vetoed by President"):
             vetoed = True
-            add(d, "G", "VETOED by the President" + (" (the White House's statement; Congress's record doesn't show it yet)" if a["src"] == "W" else ""), "vetoed")
+            add(d, "G", "VETOED by the President" + (wh_note(t) if a["src"] == "W" else ""), "vetoed")
             continue
         if a["type"] == "Veto" or codes & {"32000", "33000", "34000", "35000"}:
             # (The vote's own count decides, where the line gives one: two-thirds of those voting carries it. 2026-12-18,
@@ -1461,6 +1471,16 @@ def record(congress, p, b):
                       or [s[0] for s in steps] or [""])
             add(day, "G", f"Became {law_kind} Law {law_no}", "law")
 
+    # Signed, and the record gives no law number yet (days to weeks later): it's law that day (2027-01-02: 106 bills signed
+    # in late December still showed "On the President's desk").
+    if signed and not law and not vetoed:
+        law = True
+        law_kind = "Private" if re.match(r"(?:An act )?for the relief of\b", b.findtext("title") or "", re.I) else "Public"
+    # "Presented to President" on a bill neither house ever passed is a clerk's slip (2027-01-02, H.R. 2280 of the 119th,
+    # never out of committee: GovInfo's file said so after Congress.gov had taken the line down).
+    if presented and not passed and not (signed or vetoed or law):
+        presented = both = False
+        steps[:] = [x for x in steps if not (x[1] == "G" and x[3] == "sent")]
     # Laws and vetoes. A veto stands unless both houses overrode it.
     overridden = vetoed and overrides >= {"S", "H"}
     if law and vetoed and not overridden:

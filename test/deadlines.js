@@ -643,4 +643,4 @@ if (require.main === module) {
   const table = extra.length ? Object.assign({}, ...extra.map((f) => require(path.resolve(f)))) : CASES;
   process.exit(run(table) ? 1 : 0);
 }
-module.exports = { CASES, run };
+module.exports = { CASES, run, load };

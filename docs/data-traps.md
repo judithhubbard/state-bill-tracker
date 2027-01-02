@@ -1497,3 +1497,17 @@ Washington's service listed 121 of 146 members' emails and phones on January 1: 
 states/us/convert.py's CONGRESSES went by the year, but a Congress runs to January 3: members who had resigned (Boebert,
 Gonzales, Cherfilus-McCormick, Gomez) were listed as in office again and the committees dropped. It now turns on January 3.
 **Check:** tools/office_check.py, daily January 1 to February 15, which found it.
+
+## Signed bills left on the President's desk (2027-01-02)
+
+On December 30-31, 2026 the White House announced 178 signings and vetoes in three statements whose titles give only a
+count ("President Trump Signed 65 Congressional Bills Into Law"). states/us/whitehouse.py read bill numbers from titles, so
+it passed them over, and 72 (H.R. 2306 among them) still showed "On the President's desk". Another 106 did too, though
+Congress's record had "Signed by President.": convert.py waited for the law number, which comes days to weeks later. A
+signature alone now makes it a law. It now reads such a statement's page (`batch_of()`), and prints LOOK when a page gives a different number
+of bills than its title, or a title looks like a signing it can't read. Most of these pages don't say the day signed, so the
+step says "announced by the White House this day". **Check:** data_check.py's `check_desk()`.
+
+Also: H.R. 2280 of the 119th, never out of committee, had "Presented to President" in GovInfo's file (a clerk's slip,
+since taken off Congress.gov). A bill neither house passed isn't taken as presented. When scanning BILLSTATUS files for a
+line, read the bill's own `<actions>`: related bills' latest actions are in the same file.

@@ -595,7 +595,11 @@ def main():
         print(f"Newest roll calls: failed ({type(e).__name__}: {e})")
     try:  # never holds the run back: the President's signings and vetoes from the White House's statements
         from states.us import whitehouse
-        whitehouse.fetch(os.path.join(DATA, str(max(C.CONGRESSES))), AGENT)
+        # (The Congress just ended too, until March 1: the President acts on its last bills in January. The statements don't
+        # say which Congress; convert.py's white_house() takes one only for a bill sent to the President by that day.)
+        newest = max(C.CONGRESSES)
+        for c in [newest] + ([newest - 1] if NOW.date() < date(P.session_of_congress(newest), 3, 1) else []):
+            whitehouse.fetch(os.path.join(DATA, str(c)), AGENT)
     except Exception as e:  # noqa: BLE001
         print(f"White House statements: failed ({type(e).__name__}: {e})")
     try:  # never holds the run back
