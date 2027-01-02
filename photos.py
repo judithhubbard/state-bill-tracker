@@ -286,6 +286,22 @@ def hi_legislators(get_, folder=None):
     return {**out, **hi_new_members(out, folder)}
 
 
+def mi_senate(get_, folder=None):
+    """The Michigan Senate's own list of senators (2027-01-02), which has the members elected in November before the
+    Legislature's web service does: {"S:1": [portrait, "Justin Onwenu"]}, from the JSON objects its page holds."""
+    page = html_text(get_("https://senate.michigan.gov/senators/all-senators/").decode("utf-8", "replace"))
+    out = {}
+    for m in re.finditer(r'\{"id":\d+,"firstName":[^{}]*\}', page):
+        try:
+            x = json.loads(m.group(0))
+        except ValueError:
+            continue
+        if str(x.get("district") or "").isdigit() and re.match(r"/media/.+\.(?:jpe?g|png)", x.get("image") or "", re.I):
+            out[f"S:{int(x['district'])}"] = ["https://senate.michigan.gov" + urllib.parse.quote(x["image"], safe="/%"),
+                                              f"{x.get('firstName')} {x.get('lastName')}"]
+    return out
+
+
 def hi_new_members(listed, folder):
     """New members' official portraits (2027-01-02): the Legislature puts them on its server within days of the election
     (/MemberFiles/RepSenPhotos/Rosenlee.jpg) and lists them only once the session opens. Asked for by last name, and
@@ -633,7 +649,7 @@ def wv_legislators(get_, folder=None):
 # The legislature's own roster pages, one request each, read weekly into photos_roster.json (seat -> url, or
 # [url, name] for a list whose seats may have changed hands: used only for the member of that name): for the newest
 # contacts, preferred to Open States' when the photo answers.
-ROSTERS = {"ok": [ok_house], "fl": [fl_senate], "hi": [hi_legislators], "id": [id_membership],
+ROSTERS = {"ok": [ok_house], "fl": [fl_senate], "hi": [hi_legislators], "id": [id_membership], "mi": [mi_senate],
            "me": [me_house, me_senate_dems, me_senate_gop],
            "ct": [ct_house_dems, ct_house_gop, ct_senate_dems, ct_senate_gop],
            "co": [co_house_gop, co_house_dems, co_senate_dems], "tn": [tn_house_gop, tn_house_dems, tn_senate_gop],
