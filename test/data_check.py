@@ -1701,6 +1701,9 @@ def check(state):
     laws_ch = {}
     for s, recs in loaded.items():
         laws = [r for r in recs if r["stage"] == 5 and "const" not in r["topics"]]
+        if state == "us":  # (a law's number comes days to weeks after the signature, which alone makes it one here: 2027-01-02)
+            new = (date.today() - timedelta(days=45)).isoformat()
+            laws = [r for r in laws if r.get("chapter") or (r["keyDates"][5] or "") < new]
         if len(laws) >= 20:
             laws_ch[s] = (sum(1 for r in laws if r.get("chapter")) / len(laws), len(laws))
     against_others("laws with a chapter or act number", laws_ch, known=CHAPTER_GAPS.get(state, ()))
