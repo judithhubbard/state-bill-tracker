@@ -16,7 +16,9 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 GRACE, RECENT, MANY = 10, 120, 5
 # States whose outcomes come later than GRACE, each with its reason.
-SLOW = {}
+SLOW = {
+    "ma": 30,  # the session laws are posted weeks late over the holidays (January 2, 2027: none approved after December 14)
+}
 SPECIAL = re.compile(r"^[A-Z]{2,}X[A-I]\d+$")
 
 

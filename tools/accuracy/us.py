@@ -6,6 +6,7 @@ House vote of Dec 1). Its actions are the
 Library of Congress's and each chamber's floor lines (some days listed twice); its "laws" names a public law."""
 import json, os, re
 import xml.etree.ElementTree as ET
+from datetime import date, timedelta
 
 PACE = 1.0
 BULK = "https://www.govinfo.gov/bulkdata/BILLSTATUS"
@@ -49,6 +50,20 @@ def api_lines(c, t, n, ctx):
         return None
 
 
+def white_house(c, num, sent):
+    """5 or 6 for a bill the White House has announced signed or vetoed (data/us/<congress>/whitehouse.json, read from its
+    statements by states/us/whitehouse.py) while Congress's record, days behind over the holidays, still ends at "Presented
+    to President" (2027-01-02: three of the day's sample failed for being ahead of it). For 45 days: after that Congress's
+    record should have it, and the difference counts again."""
+    try:
+        w = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "us", str(c), "whitehouse.json"))).get(num)
+    except (OSError, ValueError):
+        return None
+    if not w or w["date"] < sent or w["date"] < (date.today() - timedelta(45)).isoformat():
+        return None
+    return 6 if w["what"] == "vetoed" else 5
+
+
 def official(session, num, ctx):
     m = re.match(r"(HR|S|HJRES|SJRES)(\d+)$", num)
     if not m:
@@ -76,6 +91,8 @@ def official(session, num, ctx):
     elif any(re.match(r"Vetoed by President|Pocket Vetoed", w) for _, w in lines) and \
             not any("over veto" in w.lower() or "objections of the president" in w.lower() and "agreed" in w.lower() for _, w in lines):
         stage = 6
+    if stage is None and any(w.startswith("Presented to President") for _, w in lines):
+        stage = white_house(c, num, max(d for d, w in lines if w.startswith("Presented to President")))
     # (The latest real step: what the converter shows is the floor or committee step, not the law's paperwork, which
     # ROUTINE leaves out; the law itself is the stage.)
     return {"lines": lines, "stage": stage,

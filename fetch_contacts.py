@@ -317,6 +317,10 @@ def main():
         if m.get("phones"):
             p["phones"] = m["phones"]
             p["phone"] = m["phones"][0][1]
+    # A new member's party from November's results, for the same seat and person, until Open States has them (2027-01-02:
+    # the Assembly's list named its 37 new members on January 2 and gives no parties).
+    from states import seated
+    seated.fill_elected("ny", out["people"], SESSION, seats=False)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
         json.dump(out, f, indent=1, sort_keys=True)
