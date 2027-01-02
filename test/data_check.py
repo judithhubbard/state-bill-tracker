@@ -4,7 +4,9 @@ not only the newest ones. Each trap that can be checked by a program is a check 
 should look at. Add a check here whenever a new trap goes on the list.
 
 FAIL: a trap is present (exit status 1). LOOK: numbers or examples to read over (official totals, odd wording).
-Usage: python3 test/data_check.py [state ...]   (default: every state with data; New York's own data isn't checked)
+Usage: python3 test/data_check.py [--jobs N] [state ...]   (default: every state with data)
+--jobs N: N states at a time, each in its own process, printed in the same order (the daily check: one at a time took
+40 to 50 minutes). On a computer short of memory, keep N small.
 """
 import collections, glob, importlib, json, os, re, sys, unicodedata
 from datetime import date, timedelta
@@ -3198,8 +3200,35 @@ def check_desk(state):
                 f"10 days, no outcome known ({len(old)} by more than 3 days): {[n for _, n in sorted(late, reverse=True)][:12]}")
 
 
+def side_by_side(states, jobs):
+    """Each state's check in its own process, `jobs` at a time; printed in the order given. A check that stops without
+    its closing count (an error, or out of memory) is a FAIL of that state, and the others still run."""
+    import subprocess
+    from concurrent.futures import ThreadPoolExecutor
+    one = lambda s: subprocess.run([sys.executable, os.path.abspath(__file__), s], stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT, text=True, errors="replace")
+    with ThreadPoolExecutor(jobs) as pool:
+        for state, run in zip(states, pool.map(one, states)):
+            body, mark, tail = run.stdout.rpartition("\n\n")
+            m = re.match(r"(\d+) problem\(s\)((?:\n- .*)*)\s*$", tail)
+            found = m.group(2).split("\n- ")[1:] if m else []
+            if m and len(found) == int(m.group(1)) and run.returncode == (1 if found else 0):
+                print(body, flush=True)
+                fails.extend(found)
+            else:
+                print(run.stdout, flush=True)
+                say(state, "FAIL", f"the check itself stopped before its end (exit {run.returncode})")
+
+
 def main():
-    for state in (sys.argv[1:] or STATES):
+    args, jobs = sys.argv[1:], 1
+    if args[:1] == ["--jobs"]:
+        jobs, args = int(args[1]), args[2:]
+    states = args or STATES
+    if jobs > 1:
+        side_by_side(states, jobs)
+        states = []
+    for state in states:
         check(state)
         check_vacant(state)
         check_balance(state)

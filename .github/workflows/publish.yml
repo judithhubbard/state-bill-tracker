@@ -337,7 +337,7 @@ jobs:
       # Every state against the "Data traps found so far" list in CLAUDE.md.
       - name: Check every state for the known data traps
         if: ${{ always() }}
-        run: python3 test/data_check.py
+        run: python3 test/data_check.py --jobs 4  # (four states at a time, about 0.6 GB each, 2027-01-02)
 
       # Each live session against Open States (tools/openstates_check.py): our newest action a week behind theirs, or our
       # bills falling against their count, fails the run; about 55 requests of the free tier's 250 a day. Its state (each
