@@ -131,6 +131,13 @@ def main():
         fresh = False
     if fresh:
         print("\n== Contacts: already refreshed today")
+        # (New members' parties from November's results, also into a list made before fetch_contacts.py did it, 2027-01-02.)
+        d = json.load(open(cpath))
+        if any(not p.get("party") for p in d["people"].values()):
+            from states import seated
+            seated.fill_elected("ny", d["people"], CURRENT, seats=False)
+            with open(cpath, "w") as f:
+                json.dump(d, f, indent=1, sort_keys=True)
     elif not SRC.note(OWN, "contacts", "contacts", "The Senate's and Assembly's member pages",
                       step(f"Contacts {CURRENT}", ["fetch_contacts.py", str(CURRENT)], 10), every=24):
         print("Contacts refresh failed; the last copy is kept")
